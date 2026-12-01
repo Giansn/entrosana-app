@@ -160,7 +160,7 @@
     }
     function send(btn, where) {
       btn.disabled = true; note(where, "idle", t("me.sending", "Sending…"));
-      api("/api/verify/request", { method: "POST", body: JSON.stringify({ email: email.value.trim(), name: name.value.trim(), purpose: "login", age_ok: true }) })
+      api("/api/verify/request", { method: "POST", body: JSON.stringify(Object.assign({ email: email.value.trim(), name: name.value.trim(), purpose: "login", age_ok: true }, I18N.lang !== "en" ? { ui_lang: I18N.lang } : {})) })
         .then(function (r) {
           btn.disabled = false;
           if (r.s === 202) { if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }

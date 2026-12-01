@@ -142,7 +142,7 @@ routes.set("GET /api/me", (ctx) => {
 
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
 // die Kette, nur ein Kürzel ihres Hashes.
-async function startVerification(email, name, purpose) {
+async function startVerification(email, name, purpose, pageLang = null) {
   if (limited("mail:global", MAIL_CAP)) {
     auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `global mail cap ${MAIL_CAP}/h reached, verification not sent` });
     return { ok: false, code: 429, err: "mail cap" };
@@ -153,9 +153,10 @@ async function startVerification(email, name, purpose) {
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name) VALUES (?,?,?,?,?)")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null);
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
-  // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst Englisch.
+  // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
+  // (ui_lang im Rumpf, i18n 2026-12-01); sonst Englisch.
   const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
-  const m = compose("verify", known && known.ui_lang, { name, purpose, link });
+  const m = compose("verify", (known && known.ui_lang) || pageLang, { name, purpose, link });
   const r = await mail(email, m.subject, m.text);
   auditAppend(db, { kind: "verify.request", actor_id: null, resource: "email:" + sha(email).slice(0, 12),
     text: r.ok ? `verification mail sent (${purpose})` : "verification mail failed: " + (r.err || r.code) });
@@ -172,7 +173,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (purpose === "login" && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
-  const r = await startVerification(email, name, purpose);
+  const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });
 });
@@ -289,7 +290,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   if (known && !limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC }))
     .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   let mailed = null;
-  if (!known) mailed = (await startVerification(email, name, "contribution")).ok;
+  if (!known) mailed = (await startVerification(email, name, "contribution", parseUiLang(body.ui_lang) || null)).ok;
   send(ctx.res, 202, { ok: true, id, status: known ? "confirmed" : "received", mail: mailed, trail_ok: trailOk });
 });
 
@@ -528,8 +529,8 @@ routes.set("POST /api/me/invites", async (ctx) => {
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires) VALUES (?,?,?,?)")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
-  // Die eingeladene Adresse hat kein Konto, also keine Sprache: Englisch.
-  const m = compose("invite", null, { inviter: ctx.actor.name, inviterEmail: ctx.actor.email, message, link: `${PUBLIC}/me?verify=${token}` });
+  // Die eingeladene Adresse hat kein Konto, also keine Sprache: die der einladenden Person.
+  const m = compose("invite", ctx.actor.ui_lang, { inviter: ctx.actor.name, inviterEmail: ctx.actor.email, message, link: `${PUBLIC}/me?verify=${token}` });
   const r = await mail(email, m.subject, m.text);
   if (!r.ok) { auditAppend(db, { kind: "invite.failed", actor_id: ctx.actor.id, resource: "email:" + sha(email).slice(0, 12), text: "invitation mail failed: " + (r.err || r.code) }); throw new HttpError(502, "the mail could not be sent"); }
   const id = db.prepare("INSERT INTO invites(inviter_id, email, message, created) VALUES (?,?,?,?)").run(ctx.actor.id, email, message || null, now.toISOString()).lastInsertRowid;
@@ -788,9 +789,9 @@ routes.set("POST /api/requests", async (ctx) => {
     mail((kind === "report" || kind === "contribute") ? INBOX : INFO, im.subject, im.text)
       .then(r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
         auditAppend(db, { kind: "request.mail", actor_id: null, resource: "request:" + id, text: r.ok ? "info inbox notified" : "info mail failed: " + (r.err || r.code) }); });
-    // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst Englisch.
+    // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst die der Seite (ui_lang im Rumpf); sonst Englisch.
     const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
-    const m = compose("requestReceived", known && known.ui_lang, { id, phone: PHONE });
+    const m = compose("requestReceived", (known && known.ui_lang) || parseUiLang(body.ui_lang) || null, { id, phone: PHONE });
     mail(email, m.subject, m.text);
   }
   send(ctx.res, 202, { ok: true, id });

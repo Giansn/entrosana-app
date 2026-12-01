@@ -3,76 +3,173 @@
 // geordnet, damit eine Übersetzung neben dem Englischen stehen kann. server.mjs
 // entscheidet weiter, wer wann was bekommt, und reicht nur die Werte herein.
 //
-// MAILS: was an Personen geht, je Sprache. Jede Vorlage ist eine Funktion
-// (Werte) → { subject, text }. Fehlt eine Sprache oder in ihr eine Vorlage, gilt
-// die englische (compose). Englisch ist Byte für Byte der Text vor dem Umbau,
-// festgehalten in test/mails-en.fixture.json (master b841c63) und dort geprüft.
+// MAIL_EN: die Bausteine der Mails an Personen als Text mit {platzhaltern}, einer je Schlüssel
+// (mail.<vorlage>.<teil>). tools/i18n-extract.mjs sammelt sie, die Arbeitsblätter tragen sie, eine
+// Übersetzung steht in api/i18n/<sprache>.json ({ text, src } wie in assets/i18n/). Die Vorlagen in
+// MAILS setzen die Bausteine zusammen; fehlt ein Baustein oder ist er veraltet (src passt nicht zum
+// Englisch), gilt der englische. Englisch ist Byte für Byte der Text vor dem Umbau, festgehalten in
+// test/mails-en.fixture.json (master b841c63) und dort geprüft. Verweise auf entrosana.app tragen in
+// einer anderen Sprache ?lang=xx, damit die Seite in der Sprache der Mail aufgeht.
 // INBOX_MAILS: Meldungen an das eigene Postfach (Team, info@), nur Englisch.
+import { readFileSync, statSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { uiLang } from "./i18n.mjs";
+import { hashOf } from "../i18n-html.mjs";
 
 const CONSOLE = "http://100.115.236.97:8396";   // die Konsole im Tailnet, nur in Meldungen an das Team
+const DICT_DIR = process.env.MAIL_I18N_DIR || join(dirname(fileURLToPath(import.meta.url)), "i18n");   // MAIL_I18N_DIR nur für Tests
+const LOCALES = { de: "de-CH", es: "es-ES" };
 
-const en = {
+export const MAIL_EN = {
+  "mail.hello": "Hello {name},",
+  "mail.helloAnon": "Hello,",
+  "mail.signature": "entrosana",
+  "mail.unknown": "unknown",
+  // Entscheid über einen Beitrag
+  "mail.decision.subject.admitted": "entrosana Hub: your contribution «{title}» was admitted",
+  "mail.decision.subject.rejected": "entrosana Hub: your contribution «{title}» was rejected",
+  "mail.decision.subject.published": "entrosana Hub: your contribution «{title}» was published",
+  "mail.decision.subject.other": "entrosana Hub: your contribution «{title}» was {what}",
+  "mail.decision.body.admitted": "your contribution #{id} «{title}» was admitted — it waits for publication.",
+  "mail.decision.body.rejected": "your contribution #{id} «{title}» was rejected.",
+  "mail.decision.body.published": "your contribution #{id} «{title}» was published.",
+  "mail.decision.body.other": "your contribution #{id} «{title}» was {what}.",
+  "mail.decision.reason": "Reason given by the reviewer:\n{reason}",
+  "mail.decision.listed": "It is listed as a draft under your name at {url}",
+  "mail.decision.status": "Its status page: {url}",
+  // Bestätigungsverweis
+  "mail.verify.subject.contribution": "entrosana Hub: confirm your contribution",
+  "mail.verify.subject.login": "entrosana Hub: your sign-in link",
+  "mail.verify.subject.address": "entrosana Hub: confirm your address",
+  "mail.verify.body.contribution": "someone (probably you) entered a contribution to the entrosana Hub under this address.\nOpen this link within one hour to confirm it:",
+  "mail.verify.body.login": "someone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
+  "mail.verify.body.address": "someone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:",
+  "mail.verify.ignore": "If that was not you, ignore this mail; nothing happens.",
+  // Neues Gerät
+  "mail.signin.subject": "entrosana Hub: a new device signed in to your account",
+  "mail.signin.body": "a device just signed in to your entrosana Hub account with a link sent to this address.",
+  "mail.signin.when": "When: {when} UTC\nFrom: {from}",
+  "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under Devices, and request a fresh link.",
+  // Einladung
+  "mail.invite.subject": "{inviter} invites you to the entrosana Hub",
+  "mail.invite.body": "{inviter} ({email}) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.",
+  "mail.invite.words": "Their words:\n{message}",
+  "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
+  "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
+  // Ruhendes Konto
+  "mail.dormant.subject": "entrosana Hub: your account has been quiet for two years",
+  "mail.dormant.body": "your entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
+  "mail.dormant.erase": "Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.",
+  // Bewerbung als Beitragende
+  "mail.application.subject.approved": "entrosana Hub: you can contribute",
+  "mail.application.subject.declined": "entrosana Hub: about your contributor application",
+  "mail.application.body.approved": "your application to contribute was approved.",
+  "mail.application.body.declined": "your application to contribute was declined.",
+  "mail.application.body.other": "your application to contribute was {outcome}.",
+  "mail.application.reason": "Reason given by the team:\n{reason}",
+  "mail.application.next.approved": "Proposals you send can be published under your name once admitted: {url}",
+  "mail.application.next.declined": "You keep everything a collector has, and you may apply again later: {url}",
+  // Eingang einer Anfrage
+  "mail.requestReceived.subject": "entrosana: we received your request",
+  "mail.requestReceived.body": "your request #{id} reached entrosana. info@entrosana.com answers within a few days; you can also call {phone}.",
+  "mail.requestReceived.ignore": "If you sent nothing to entrosana.app, ignore this mail.",
+};
+
+// Wörterbuch einer Sprache aus api/i18n/<sprache>.json, neu gelesen, wenn sich die Datei ändert (kein Neustart nötig).
+const dicts = new Map();
+function dictOf(lang) {
+  if (lang === "en") return null;
+  const f = join(DICT_DIR, lang + ".json");
+  let tag = ""; try { const st = statSync(f); tag = st.mtimeMs + ":" + st.size; } catch { return null; }
+  const hit = dicts.get(lang); if (hit && hit.tag === tag) return hit.d;
+  let d = null; try { d = JSON.parse(readFileSync(f, "utf8")); } catch { d = null; }
+  dicts.set(lang, { tag, d }); return d;
+}
+const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m));
+// Ein Baustein in der Sprache; nur eine Übersetzung, deren src zum heutigen Englisch passt, sonst Englisch.
+// used.n zählt, wie viele Bausteine übersetzt kamen.
+function piece(lang, dict, used = { n: 0 }) {
+  return (key, vars) => {
+    const en = MAIL_EN[key], e = dict && dict[key], tx = e && typeof e === "object" ? e.text : e;
+    const ok = typeof tx === "string" && tx.trim() && (!(e && typeof e === "object" && e.src) || e.src === hashOf(en));
+    if (ok) used.n++;
+    return fill(ok ? tx : en, vars);
+  };
+}
+// Verweis auf den Hub in der Sprache der Mail.
+const withLang = (url, lang) => lang === "en" || !url ? url : url + (url.includes("?") ? "&" : "?") + "lang=" + lang;
+// «JJJJ-MM-TT hh:mm» in der Schreibweise der Sprache; en unverändert.
+function whenIn(when, lang) {
+  if (lang === "en" || !when) return when;
+  const d = new Date(String(when).replace(" ", "T") + ":00Z");
+  if (isNaN(d.getTime())) return when;
+  try { return new Intl.DateTimeFormat(LOCALES[lang] || lang, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(d); } catch { return when; }
+}
+const hello = (m, name) => name ? m("mail.hello", { name }) : m("mail.helloAnon");
+const join2 = (...parts) => parts.filter((x) => x !== null && x !== undefined && x !== false).join("\n\n");
+
+// Die Vorlagen: (Werte, m = Baustein in der Sprache, lang) → { subject, text }.
+const templates = {
   // Entscheid über einen Beitrag. what: admitted | rejected | published; url nur bei published.
-  decision: ({ name, id, title, what, reason, url, site }) => {
-    const words = { admitted: "admitted — it waits for publication", rejected: "rejected", published: "published" };
+  decision: ({ name, id, title, what, reason, url, site }, m, lang) => {
+    const known = ["admitted", "rejected", "published"].includes(what);
     return {
-      subject: `entrosana Hub: your contribution «${title}» was ${what}`,
-      text: `Hello${name ? " " + name : ""},\n\nyour contribution #${id} «${title}» was ${words[what] || what}.\n\n` +
-        `Reason given by the reviewer:\n${reason}` + (url ? `\n\nIt is listed as a draft under your name at ${url}` : "") +
-        `\n\nIts status page: ${site}/contribute/status?id=${id}\n\nentrosana`,
+      subject: known ? m("mail.decision.subject." + what, { title }) : m("mail.decision.subject.other", { title, what }),
+      text: join2(hello(m, name), known ? m("mail.decision.body." + what, { id, title }) : m("mail.decision.body.other", { id, title, what }),
+        m("mail.decision.reason", { reason }), url ? m("mail.decision.listed", { url: withLang(url, lang) }) : null,
+        m("mail.decision.status", { url: withLang(`${site}/contribute/status?id=${id}`, lang) }), m("mail.signature")),
     };
   },
   // Bestätigungsverweis. purpose: contribution | login | address.
-  verify: ({ name, purpose, link }) => {
-    const login = purpose === "login";
-    const what = purpose === "contribution" ? "entered a contribution to the entrosana Hub under this address"
-               : login ? "asked to sign in to the entrosana Hub with this address" : "entered this address on entrosana.app";
-    return {
-      subject: purpose === "contribution" ? "entrosana Hub: confirm your contribution" : login ? "entrosana Hub: your sign-in link" : "entrosana Hub: confirm your address",
-      text: `Hello${name ? " " + name : ""},\n\nsomeone (probably you) ${what}.\n` +
-        `Open this link within ${login ? "20 minutes on the device you want to use" : "one hour"} to ${login ? "sign in" : "confirm it"}:\n\n${link}\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana`,
-    };
+  verify: ({ name, purpose, link }, m, lang) => {
+    const p = purpose === "contribution" || purpose === "login" ? purpose : "address";
+    return { subject: m("mail.verify.subject." + p), text: join2(hello(m, name), m("mail.verify.body." + p), withLang(link, lang), m("mail.verify.ignore"), m("mail.signature")) };
   },
   // Hinweis an ein bestehendes Konto: ein neues Gerät hat sich angemeldet. when: «JJJJ-MM-TT hh:mm», from: gekürzte Adresse.
-  signin: ({ name, when, from, site }) => ({
-    subject: "entrosana Hub: a new device signed in to your account",
-    text: `Hello${name ? " " + name : ""},\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\n` +
-      `When: ${when} UTC\nFrom: ${from || "unknown"}\n\n` +
-      `If that was you, nothing to do. If not, open ${site}/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana`,
+  signin: ({ name, when, from, site }, m, lang) => ({
+    subject: m("mail.signin.subject"),
+    text: join2(hello(m, name), m("mail.signin.body"), m("mail.signin.when", { when: whenIn(when, lang), from: from || m("mail.unknown") }),
+      m("mail.signin.action", { url: withLang(`${site}/me`, lang) }), m("mail.signature")),
   }),
-  // Einladung. Die eingeladene Adresse hat noch kein Konto, also auch keine Sprache: der Aufrufer gibt keine mit.
-  invite: ({ inviter, inviterEmail, message, link }) => ({
-    subject: `${inviter} invites you to the entrosana Hub`,
-    text: `Hello,\n\n${inviter} (${inviterEmail}) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\n` +
-      (message ? `Their words:\n${message}\n\n` : "") +
-      `Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\n${link}\n\n` +
-      `If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana`,
+  // Einladung, in der Sprache der einladenden Person (die eingeladene Adresse hat noch kein Konto).
+  invite: ({ inviter, inviterEmail, message, link }, m, lang) => ({
+    subject: m("mail.invite.subject", { inviter }),
+    text: join2(m("mail.helloAnon"), m("mail.invite.body", { inviter, email: inviterEmail }), message ? m("mail.invite.words", { message }) : null,
+      m("mail.invite.open"), withLang(link, lang), m("mail.invite.ignore"), m("mail.signature")),
   }),
   // Ruhendes Konto: 24 Monate ohne Anmeldung.
-  dormant: ({ name, site }) => ({
-    subject: "entrosana Hub: your account has been quiet for two years",
-    text: `Hello${name ? " " + name : ""},\n\nyour entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: ${site}/me\n\n` +
-      `Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana`,
+  dormant: ({ name, site }, m, lang) => ({
+    subject: m("mail.dormant.subject"),
+    text: join2(hello(m, name), m("mail.dormant.body", { url: withLang(`${site}/me`, lang) }), m("mail.dormant.erase"), m("mail.signature")),
   }),
   // Entscheid über eine Bewerbung als Beitragende. outcome: approved | declined.
-  application: ({ name, outcome, reason, site }) => {
+  application: ({ name, outcome, reason, site }, m, lang) => {
     const ok = outcome === "approved";
+    const body = outcome === "approved" || outcome === "declined" ? m("mail.application.body." + outcome) : m("mail.application.body.other", { outcome });
     return {
-      subject: ok ? "entrosana Hub: you can contribute" : "entrosana Hub: about your contributor application",
-      text: `Hello${name ? " " + name : ""},\n\nyour application to contribute was ${outcome}.\n\nReason given by the team:\n${reason}\n\n` +
-        (ok ? `Proposals you send can be published under your name once admitted: ${site}/contribute/submit` : `You keep everything a collector has, and you may apply again later: ${site}/me`) + `\n\nentrosana`,
+      subject: m(ok ? "mail.application.subject.approved" : "mail.application.subject.declined"),
+      text: join2(hello(m, name), body, m("mail.application.reason", { reason }),
+        ok ? m("mail.application.next.approved", { url: withLang(`${site}/contribute/submit`, lang) }) : m("mail.application.next.declined", { url: withLang(`${site}/me`, lang) }), m("mail.signature")),
     };
   },
   // Eingangsbestätigung einer Anfrage, ohne fremden Text.
-  requestReceived: ({ id, phone }) => ({
-    subject: "entrosana: we received your request",
-    text: `Hello,\n\nyour request #${id} reached entrosana. info@entrosana.com answers within a few days; you can also call ${phone}.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`,
+  requestReceived: ({ id, phone }, m) => ({
+    subject: m("mail.requestReceived.subject"),
+    text: join2(m("mail.helloAnon"), m("mail.requestReceived.body", { id, phone }), m("mail.requestReceived.ignore"), m("mail.signature")),
   }),
 };
 
-// Übersetzungen kommen hierher, Vorlage für Vorlage; was fehlt, bleibt Englisch.
-export const MAILS = { en, de: {}, es: {} };
+// MAILS[lang][name](vars) → { subject, text }; für Tests und Aufrufer wie bisher. Eine Sprache ohne
+// Wörterbuch ergibt Englisch.
+// Kam kein einziger Baustein übersetzt (Sprache noch leer), geht die Mail ganz englisch hinaus, auch Datum
+// und Verweise: lieber durchgehend englisch als englischer Text mit Schweizer Datum.
+const bind = (lang) => Object.fromEntries(Object.entries(templates).map(([k, f]) => [k, (vars) => {
+  if (lang === "en") return f(vars, piece("en", null), "en");
+  const used = { n: 0 }, m = f(vars, piece(lang, dictOf(lang), used), lang);
+  return used.n ? m : f(vars, piece("en", null), "en");
+}]));
+export const MAILS = { en: bind("en"), de: bind("de"), es: bind("es") };
 
 export const INBOX_MAILS = {
   // Ein Beitrag wurde über den Verweis bestätigt.
@@ -106,7 +203,7 @@ export const INBOX_MAILS = {
 };
 
 // Eine Mail an eine Person in ihrer Sprache (ui_lang des Kontos, sonst Englisch).
-// dict nur für Tests, die eine Übersetzung unterschieben.
+// dict nur für Tests, die eine Vorlage unterschieben.
 export function compose(name, lang, vars, dict = MAILS) {
   const l = uiLang(lang);
   const tpl = (dict[l] && dict[l][name]) || dict.en[name];

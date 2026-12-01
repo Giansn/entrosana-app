@@ -66,8 +66,10 @@
     if (text.value.trim().length < 10) { bad(fText, t("request.check.text", "A few words on what you need.")); fails.push(fText); }
     if (fails.length) { note("warn", tn("request.check.fails", fails.length, "One field needs attention.", "{count} fields need attention.")); fails[0].input.focus(); return; }
     go.disabled = true; note("idle", t("request.sending", "Sending…"));
+    // Eingangsbestätigung in der Sprache der Seite, wenn die Adresse kein Konto hat (i18n).
+    function withLang(b) { if (I.lang !== "en") b.ui_lang = I.lang; return b; }
     fetch("/api/requests", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: name.value.trim(), email: email.value.trim(), org: org.value.trim(), kind: kind.value, text: text.value.trim(), website: hp.value, module: (q.get("module") || "") }) })
+      body: JSON.stringify(withLang({ name: name.value.trim(), email: email.value.trim(), org: org.value.trim(), kind: kind.value, text: text.value.trim(), website: hp.value, module: (q.get("module") || "") })) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (r) {
         if (r.s === 202) { note("ok", t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.", { id: r.j.id, email: email.value.trim() })); go.textContent = t("request.sent", "Sent"); }

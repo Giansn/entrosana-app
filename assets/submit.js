@@ -155,6 +155,7 @@
     // The device's record trail stays on the device: nothing of it goes with a proposal (owner 2026-11-01).
     var body = { email: email.value.trim(), name: name.value.trim(), title: title.value.trim(), area: area.value,
                  summary: summary.value.trim(), website: hp.value, files: v.files, attribution: keep.checked ? "keep" : "remove" };
+    if (I.lang !== "en") body.ui_lang = I.lang;   // Bestätigungsmail in der Sprache der Seite (ohne Konto)
     var headers = { "Content-Type": "application/json" }; if (tk) headers["Authorization"] = "Bearer " + tk.token;
     go.disabled = true; say("idle", t("submit.sending", "Sending…"));
     fetch("/api/contributions", { method: "POST", headers: headers, body: JSON.stringify(body) })
