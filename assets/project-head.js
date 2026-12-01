@@ -4,9 +4,11 @@
  * und bekommt deren Werkzeuge hineingehängt. Farbe, Schatten, Radius und
  * Geometrie sind damit buchstäblich dieselben wie auf jeder anderen Seite.
  * Die Kopie zeichnet bei jeder Änderung neu, deshalb der MutationObserver.
+ * Texte über I18N.t (i18n, 2026-12-01).
  */
 (function () {
   "use strict";
+  var I = window.I18N, t = I.t, tn = I.tn;
 
   function sync() {
     var top = document.querySelector("header.top");
@@ -73,7 +75,7 @@
     var tasks = p.tasks || [];
     var offen = tasks.filter(function (t) { return bahn(t) !== "done"; }).length;
     var fertig = tasks.length > 0 && offen === 0;
-    var name = p.name || "Untitled";
+    var name = p.name || t("projectHead.untitled", "Untitled");
 
     if (!window.__dlg) return;
     var halter = document.createElement("div");
@@ -83,15 +85,15 @@
     b.className = "top__more" + (fertig && !p.is_archived ? " top__more--fertig" : "");
     b.textContent = "⋯";
     b.title = fertig && !p.is_archived
-      ? "Everything is done — you can archive this project"
-      : "Archive or delete this project";
-    b.setAttribute("aria-label", "Archive or delete this project");
+      ? t("projectHead.menu.doneTitle", "Everything is done — you can archive this project")
+      : t("projectHead.menu.title", "Archive or delete this project");
+    b.setAttribute("aria-label", t("projectHead.menu.title", "Archive or delete this project"));
     b.setAttribute("aria-haspopup", "menu");
     b.setAttribute("aria-expanded", "false");
 
     var punkte = [];
     if (p.is_archived) {
-      punkte.push({ text: "Restore from archive", tun: function () {
+      punkte.push({ text: t("projectHead.menu.restore", "Restore from archive"), tun: function () {
         schreibe(function (st) {
           var pr = st.projects[st.active];
           if (!pr) return;
@@ -102,7 +104,7 @@
       } });
     } else {
       // Ist alles erledigt, sagt der Eintrag es auch — das ist der Vorschlag.
-      punkte.push({ text: fertig ? "Archive · everything done" : "Archive project",
+      punkte.push({ text: fertig ? t("projectHead.menu.archiveDone", "Archive · everything done") : t("projectHead.menu.archive", "Archive project"),
                     tun: function () {
         schreibe(function (st) {
           var pr = st.projects[st.active];
@@ -114,12 +116,11 @@
         location.href = "/projects";
       } });
     }
-    punkte.push({ text: "Delete project", gefahr: true, tun: function () {
+    punkte.push({ text: t("projectHead.menu.delete", "Delete project"), gefahr: true, tun: function () {
       window.__dlg.frage({
-        titel: "Delete “" + name + "”?",
-        text: "This removes the project and all its tasks from this device. "
-            + "It cannot be undone. To keep it without it being in the way, archive it instead.",
-        knopf: "Delete", gefahr: true,
+        titel: t("projectHead.delete.title", "Delete “{name}”?", { name: name }),
+        text: t("projectHead.delete.text", "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead."),
+        knopf: t("projectHead.delete.button", "Delete"), gefahr: true,
         weiter: function () {
           schreibe(function (st) {
             var weg = st.active;
@@ -135,7 +136,8 @@
     tools.appendChild(halter);
   }
 
-  sync();
+  // Erste Zeichnung, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
+  I.ready(sync);
   var main = document.getElementById("main");
   if (main) new MutationObserver(sync).observe(main, { childList: true, subtree: true });
 })();

@@ -6,9 +6,11 @@
  *   Done
  * Drag a task onto another section to move it.
  * Board = same sections side-by-side (optional).
+ * Texte über I18N.t (i18n, 2026-12-01); Bahnnamen nur in der Anzeige (laneName), gespeichert bleibt Englisch.
  */
 (function () {
   "use strict";
+  var I = window.I18N, t = I.t, tn = I.tn;
   var KEY = "entrosana-todo-demo:v3";
 
   // Fixed workflow sections — vertical lanes
@@ -21,14 +23,23 @@
 
   var drag = { id: null };
 
+  // Angezeigter Name einer Bahn; LANES und p.sections behalten das Englische.
+  function laneName(id) {
+    return id === "in_progress" ? t("project.lane.inProgress", "In progress")
+         : id === "audit" ? t("project.lane.audit", "To be audited")
+         : id === "done" ? t("project.lane.done", "Done")
+         : t("project.lane.pending", "Pending");
+  }
+
   function uid(p) { return (p || "x") + Math.random().toString(36).slice(2, 9); }
   // Fälligkeit in Worten: heute, morgen, in n Tagen, n Tage überfällig.
   function dueWord(date) {
     var t0 = new Date(today() + "T00:00:00Z").getTime(), t1 = new Date(date + "T00:00:00Z").getTime(), n = Math.round((t1 - t0) / 86400e3);
-    if (n === 0) return { text: "due today", today: true, over: false };
-    if (n === 1) return { text: "due tomorrow", today: false, over: false };
-    if (n < 0) return { text: (-n) + (n === -1 ? " day overdue" : " days overdue"), today: false, over: true };
-    return { text: n <= 14 ? "due in " + n + " days" : "due " + date, today: false, over: false };
+    if (n === 0) return { text: t("project.due.today", "due today"), today: true, over: false };
+    if (n === 1) return { text: t("project.due.tomorrow", "due tomorrow"), today: false, over: false };
+    var late = -n;
+    if (n < 0) return { text: tn("project.due.overdue", late, "{count} day overdue", "{count} days overdue"), today: false, over: true };
+    return { text: n <= 14 ? tn("project.due.inDays", n, "due in {count} day", "due in {count} days") : t("project.due.on", "due {date}", { date: I.date(date, "day", date) }), today: false, over: false };
   }
   function today() {
     var d = new Date();
@@ -192,7 +203,7 @@
     var next = ui >= 4 ? 1 : ui + 1;
     task.priority = 5 - next;
     save(); paint();
-    toast("Priority p" + next);
+    toast(t("project.toast.priority", "Priority p{n}", { n: next }));
   }
 
   function moveToSection(p, task, sectionId, beforeTask, after) {
@@ -229,7 +240,7 @@
     var head = el("div", "modal__head");
     head.appendChild(el("h2", "modal__title", frage));
     var x = el("button", "modal__x", "\u2715");
-    x.type = "button"; x.title = "Close";
+    x.type = "button"; x.title = t("project.modal.close", "Close");
     box.appendChild(head);
 
     var inp = el("input", "modal__input");
@@ -238,9 +249,9 @@
     box.appendChild(inp);
 
     var foot = el("div", "modal__foot");
-    var cancel = el("button", "btn-cancel", "Cancel");
+    var cancel = el("button", "btn-cancel", t("project.modal.cancel", "Cancel"));
     cancel.type = "button";
-    var ok = el("button", "btn-primary", "Create");
+    var ok = el("button", "btn-primary", t("project.ask.create", "Create"));
     ok.type = "button";
     foot.appendChild(cancel); foot.appendChild(ok);
     box.appendChild(foot);
@@ -290,64 +301,64 @@
     backdrop.id = "task-modal";
     backdrop.setAttribute("role", "dialog");
     backdrop.setAttribute("aria-modal", "true");
-    backdrop.setAttribute("aria-label", "Task details");
+    backdrop.setAttribute("aria-label", t("project.details.aria", "Task details"));
 
     var box = el("div", "modal");
     box.addEventListener("click", function (ev) { ev.stopPropagation(); });
 
     var head = el("div", "modal__head");
-    head.appendChild(el("h2", "modal__title", task.content || "Task"));
+    head.appendChild(el("h2", "modal__title", task.content || t("project.details.untitled", "Task")));
     var x = el("button", "modal__x", "✕");
     x.type = "button";
-    x.title = "Close";
+    x.title = t("project.modal.close", "Close");
     x.addEventListener("click", closeDetails);
     head.appendChild(x);
     box.appendChild(head);
 
     var meta = el("p", "modal__meta",
-      laneMeta(laneOf(task)).name + " · priority p" + uiPrio(task));
+      t("project.details.meta", "{lane} · priority p{p}", { lane: laneName(laneOf(task)), p: uiPrio(task) }));
     box.appendChild(meta);
 
     // Title edit
-    box.appendChild(el("label", "modal__label", "Title"));
+    box.appendChild(el("label", "modal__label", t("project.details.title", "Title")));
     var titleIn = el("input", "modal__input");
     titleIn.type = "text";
     titleIn.value = task.content;
-    titleIn.placeholder = "Task title";
+    titleIn.placeholder = t("project.task.titlePlaceholder", "Task title");
     box.appendChild(titleIn);
 
     // Short description (shown on card)
-    box.appendChild(el("label", "modal__label", "Description (on card)"));
+    box.appendChild(el("label", "modal__label", t("project.details.description", "Description (on card)")));
     var descIn = el("textarea", "modal__area");
     descIn.rows = 3;
     descIn.value = task.description || "";
-    descIn.placeholder = "Short summary visible on the board card…";
+    descIn.placeholder = t("project.details.descriptionPlaceholder", "Short summary visible on the board card…");
     box.appendChild(descIn);
 
     // Detailed instructions (popup only)
-    box.appendChild(el("label", "modal__label", "Detailed instructions"));
+    box.appendChild(el("label", "modal__label", t("project.details.instructions", "Detailed instructions")));
     var instIn = el("textarea", "modal__area modal__area--tall");
     instIn.rows = 10;
     instIn.value = task.instructions || "";
-    instIn.placeholder = "Step-by-step instructions, checklist, links, notes for the person doing the work…";
+    instIn.placeholder = t("project.details.instructionsPlaceholder", "Step-by-step instructions, checklist, links, notes for the person doing the work…");
     box.appendChild(instIn);
 
     // Fälligkeit (2026-09-09): Datum setzen oder leeren; die Karte zeigt es als Pille.
-    box.appendChild(el("label", "modal__label", "Due date"));
+    box.appendChild(el("label", "modal__label", t("project.details.due", "Due date")));
     var dueRow = el("div", "modal__row");
     var dueIn = el("input", "modal__input modal__input--date"); dueIn.type = "date"; dueIn.value = task.due && task.due.date ? task.due.date : "";
-    var dueClear = el("button", "btn-cancel", "Clear"); dueClear.type = "button"; dueClear.addEventListener("click", function () { dueIn.value = ""; });
+    var dueClear = el("button", "btn-cancel", t("project.details.dueClear", "Clear")); dueClear.type = "button"; dueClear.addEventListener("click", function () { dueIn.value = ""; });
     dueRow.appendChild(dueIn); dueRow.appendChild(dueClear); box.appendChild(dueRow);
 
     var foot = el("div", "modal__foot");
-    var cancel = el("button", "btn-cancel", "Cancel");
+    var cancel = el("button", "btn-cancel", t("project.modal.cancel", "Cancel"));
     cancel.type = "button";
     cancel.addEventListener("click", closeDetails);
-    var saveBtn = el("button", "btn-primary", "Save");
+    var saveBtn = el("button", "btn-primary", t("project.details.save", "Save"));
     saveBtn.type = "button";
     saveBtn.addEventListener("click", function () {
       var t = titleIn.value.trim();
-      if (!t) { toast("Title can’t be empty"); return; }
+      if (!t) { toast(I.t("project.toast.titleEmpty", "Title can’t be empty")); return; }
       task.content = t;
       task.description = descIn.value.trim();
       task.instructions = instIn.value; // keep internal newlines
@@ -355,7 +366,7 @@
       save();
       closeDetails();
       paint();
-      toast("Details saved");
+      toast(I.t("project.toast.detailsSaved", "Details saved"));
     });
     foot.appendChild(cancel);
     foot.appendChild(saveBtn);
@@ -422,7 +433,7 @@
     main.textContent = "";
     var p = project();
     if (!p) {
-      main.appendChild(el("div", "view", "No project."));
+      main.appendChild(el("div", "view", t("project.empty", "No project.")));
       return;
     }
     ensureLanes(p);
@@ -450,7 +461,7 @@
       var ico = el("span", "ico");
       ico.textContent = "≡";
       b.appendChild(ico);
-      b.appendChild(document.createTextNode(lane.name));
+      b.appendChild(document.createTextNode(laneName(lane.id)));
       b.appendChild(el("span", "cnt", n ? String(n) : ""));
       b.addEventListener("click", function () {
         state.focus = state.focus === lane.id ? null : lane.id;
@@ -499,7 +510,7 @@
 
     var tools = el("div", "view__tools");
     var seg = el("div", "seg");
-    [["list", "List"], ["board", "Board"]].forEach(function (v) {
+    [["list", t("project.view.list", "List")], ["board", t("project.view.board", "Board")]].forEach(function (v) {
       var b = el("button", p.view === v[0] ? "is-on" : "", v[1]);
       b.type = "button";
       b.addEventListener("click", function () { p.view = v[0]; save(); paint(); });
@@ -508,7 +519,7 @@
     tools.appendChild(seg);
 
     var sel = el("select");
-    [["manual", "Manual order"], ["priority", "Priority"], ["due", "Due date"]].forEach(function (o) {
+    [["manual", t("project.sort.manual", "Manual order")], ["priority", t("project.sort.priority", "Priority")], ["due", t("project.sort.due", "Due date")]].forEach(function (o) {
       var op = el("option", null, o[1]); op.value = o[0];
       if (p.sort === o[0]) op.selected = true;
       sel.appendChild(op);
@@ -516,7 +527,7 @@
     sel.addEventListener("change", function () { p.sort = sel.value; save(); paint(); });
     tools.appendChild(sel);
 
-    var hide = el("button", "ghost", p.showDone ? "Hide done" : "Show done");
+    var hide = el("button", "ghost", p.showDone ? t("project.view.hideDone", "Hide done") : t("project.view.showDone", "Show done"));
     hide.type = "button";
     hide.addEventListener("click", function () { p.showDone = !p.showDone; save(); paint(); });
     tools.appendChild(hide);
@@ -539,13 +550,13 @@
       var badge = el("span", "sec__badge");
       badge.setAttribute("data-lane", sec.id);
       h.appendChild(badge);
-      h.appendChild(el("span", "sec__name", sec.name));
+      h.appendChild(el("span", "sec__name", laneName(sec.id)));
       var mine = tops(p, sec.id);
       h.appendChild(el("span", "sec__n", String(mine.length)));
       // collapse toggle
       var chev = el("button", "sec__chev", "▾");
       chev.type = "button";
-      chev.title = "Collapse section";
+      chev.title = t("project.section.collapse", "Collapse section");
       chev.addEventListener("click", function () {
         block.classList.toggle("is-collapsed");
         chev.textContent = block.classList.contains("is-collapsed") ? "▸" : "▾";
@@ -558,7 +569,7 @@
       wireSectionDrop(body, block, p, sec.id);
 
       if (!mine.length) {
-        body.appendChild(el("div", "sec__empty", "Drop tasks here · or add below"));
+        body.appendChild(el("div", "sec__empty", t("project.section.empty", "Drop tasks here · or add below")));
       }
       mine.forEach(function (task) {
         body.appendChild(taskRow(p, task, false));
@@ -568,7 +579,7 @@
       });
 
       // add in this section
-      var add = el("button", "sec__add", "+ Add task");
+      var add = el("button", "sec__add", t("project.section.addTask", "+ Add task"));
       add.type = "button";
       add.addEventListener("click", function () {
         openInlineAdd(body, p, sec.id);
@@ -586,11 +597,11 @@
     var box = el("div", "inline-add");
     var inp = el("input");
     inp.type = "text";
-    inp.placeholder = "Task name · Enter to add · Esc cancel";
+    inp.placeholder = t("project.inlineAdd.placeholder", "Task name · Enter to add · Esc cancel");
     var row = el("div", "inline-add__row");
-    var ok = el("button", "btn-primary", "Add task");
+    var ok = el("button", "btn-primary", t("project.inlineAdd.add", "Add task"));
     ok.type = "button";
-    var cancel = el("button", "btn-cancel", "Cancel");
+    var cancel = el("button", "btn-cancel", t("project.modal.cancel", "Cancel"));
     cancel.type = "button";
     function commit() {
       var q = parseQuick(inp.value, p);
@@ -601,7 +612,7 @@
         section_id: q.section_id || sectionId,
         order: p.tasks.length
       }));
-      save(); paint(); toast("Added");
+      save(); paint(); toast(t("project.toast.added", "Added"));
     }
     ok.addEventListener("click", commit);
     cancel.addEventListener("click", function () { box.remove(); });
@@ -623,7 +634,7 @@
     var bar = el("div", "lanebar");
     var lanes = sections(p).filter(function (s) { return s.id !== "done" || p.showDone; });
     lanes.forEach(function (sec) {
-      var b = el("button", "lanebar__b", sec.name + " "); b.type = "button"; b.dataset.section = sec.id;
+      var b = el("button", "lanebar__b", laneName(sec.id) + " "); b.type = "button"; b.dataset.section = sec.id;
       b.appendChild(el("span", "lanebar__n", String(tops(p, sec.id).length)));
       b.addEventListener("click", function () {
         var col = board.querySelector('.col[data-section="' + sec.id + '"]');
@@ -653,18 +664,18 @@
       var badge = el("span", "sec__badge");
       badge.setAttribute("data-lane", sec.id);
       h.appendChild(badge);
-      h.appendChild(document.createTextNode(sec.name));
+      h.appendChild(document.createTextNode(laneName(sec.id)));
       var mine = tops(p, sec.id);
       h.appendChild(el("span", "col__cnt", String(mine.length)));
       col.appendChild(h);
       var body = el("div", "col__body");
       wireSectionDrop(body, col, p, sec.id);
       mine.forEach(function (task) { body.appendChild(taskRow(p, task, false)); });
-      if (!mine.length) body.appendChild(el("div", "sec__empty", "Drop here"));
-      var add = el("button", "col__add", "+ Add");
+      if (!mine.length) body.appendChild(el("div", "sec__empty", t("project.column.empty", "Drop here")));
+      var add = el("button", "col__add", t("project.column.add", "+ Add"));
       add.type = "button";
       add.addEventListener("click", function () {
-        ask("Task in " + sec.name, "", function (name) {
+        ask(t("project.ask.taskIn", "Task in {lane}", { lane: laneName(sec.id) }), "", function (name) {
           p.tasks.push(taskObj({ id: uid("t"), content: name, section_id: sec.id, order: p.tasks.length }));
           save(); paint();
         });
@@ -684,11 +695,11 @@
     var rail = el("div", "task__rail");
 
     var grip = el("span", "grip", "⠿");
-    grip.title = "Drag to another column";
+    grip.title = t("project.task.dragTitle", "Drag to another column");
     grip.draggable = true;
-    grip.setAttribute("aria-label", "Drag handle");
+    grip.setAttribute("aria-label", t("project.task.dragAria", "Drag handle"));
     grip.addEventListener("dragstart", function (ev) {
-      if (p.sort !== "manual") { p.sort = "manual"; toast("Sort → manual"); }
+      if (p.sort !== "manual") { p.sort = "manual"; toast(t("project.toast.sortManual", "Sort → manual")); }
       drag.id = task.id;
       row.classList.add("is-dragging");
       if (ev.dataTransfer) {
@@ -709,7 +720,7 @@
         ev.preventDefault();
         return;
       }
-      if (p.sort !== "manual") { p.sort = "manual"; toast("Sort → manual"); }
+      if (p.sort !== "manual") { p.sort = "manual"; toast(t("project.toast.sortManual", "Sort → manual")); }
       drag.id = task.id;
       row.classList.add("is-dragging");
       if (ev.dataTransfer) {
@@ -727,8 +738,8 @@
     var ui = uiPrio(task);
     var prio = el("button", "prio prio--" + ui, "p" + ui);
     prio.type = "button";
-    prio.title = "Priority — click for p1 red → p2 orange → p3 blue → p4 grey";
-    prio.setAttribute("aria-label", "Priority p" + ui + ", click to change");
+    prio.title = t("project.task.prioTitle", "Priority — click for p1 red → p2 orange → p3 blue → p4 grey");
+    prio.setAttribute("aria-label", t("project.task.prioAria", "Priority p{n}, click to change", { n: ui }));
     prio.addEventListener("click", function (ev) {
       ev.stopPropagation();
       cyclePriority(p, task);
@@ -738,8 +749,8 @@
     // Done TICK (circle) — grey until complete
     var check = el("button", "check" + (task.checked ? " on" : ""));
     check.type = "button";
-    check.title = laneOf(task) === "done" ? "Done — click to reopen" : "Mark done (moves to Done column)";
-    check.setAttribute("aria-label", task.checked ? "Mark not done" : "Mark done");
+    check.title = laneOf(task) === "done" ? t("project.task.checkReopen", "Done — click to reopen") : t("project.task.checkDone", "Mark done (moves to Done column)");
+    check.setAttribute("aria-label", task.checked ? t("project.task.markNotDone", "Mark not done") : t("project.task.markDone", "Mark done"));
     check.addEventListener("click", function () {
       if (laneOf(task) === "done") moveToSection(p, task, "pending");
       else moveToSection(p, task, "done");
@@ -752,7 +763,7 @@
     var name = el("textarea", "task__content");
     name.rows = 1;
     name.value = task.content;
-    name.setAttribute("aria-label", "Task title");
+    name.setAttribute("aria-label", t("project.task.titleAria", "Task title"));
     // Don't start a drag when selecting text in the title
     name.draggable = false;
     name.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
@@ -770,14 +781,14 @@
         name.rows = name.rows + 1;
       }
     }
-    name.placeholder = "Task title";
+    name.placeholder = t("project.task.titlePlaceholder", "Task title");
     name.addEventListener("input", function () { task.content = name.value; fitRows(); });
     name.addEventListener("change", function () {
       var v = name.value.trim();
       if (!v) {
         name.value = task.content || "";
         fitRows();
-        toast("Title can’t be empty");
+        toast(t("project.toast.titleEmpty", "Title can’t be empty"));
         return;
       }
       task.content = v;
@@ -802,7 +813,7 @@
     // Short description preview on the card
     if (task.description) {
       var descPrev = el("p", "task__desc", task.description);
-      descPrev.title = "Open Details for full instructions";
+      descPrev.title = t("project.task.descTitle", "Open Details for full instructions");
       descPrev.addEventListener("click", function (ev) {
         ev.stopPropagation();
         openDetails(p, task);
@@ -813,10 +824,10 @@
     var meta = el("div", "task__meta");
     // Compact move control (avoids 3 full-width pills cluttering the card)
     var move = el("select", "move-sel");
-    move.setAttribute("aria-label", "Move to column");
-    move.title = "Move to column";
+    move.setAttribute("aria-label", t("project.task.moveTo", "Move to column"));
+    move.title = t("project.task.moveTo", "Move to column");
     LANES.forEach(function (lane) {
-      var op = el("option", null, lane.name);
+      var op = el("option", null, laneName(lane.id));
       op.value = lane.id;
       if (lane.id === laneOf(task)) op.selected = true;
       move.appendChild(op);
@@ -826,7 +837,7 @@
       if (dest === laneOf(task)) return;
       moveToSection(p, task, dest);
       save(); paint();
-      toast("→ " + laneMeta(dest).name);
+      toast("→ " + laneName(dest));
     });
     // stop drag/select quirks
     move.addEventListener("mousedown", function (ev) { ev.stopPropagation(); });
@@ -834,9 +845,9 @@
 
     // Details / instructions popup
     var hasDetail = !!(task.description || task.instructions);
-    var det = el("button", "pill pill--detail" + (hasDetail ? " has-text" : ""), hasDetail ? "Details" : "+ Details");
+    var det = el("button", "pill pill--detail" + (hasDetail ? " has-text" : ""), hasDetail ? t("project.task.details", "Details") : t("project.task.addDetails", "+ Details"));
     det.type = "button";
-    det.title = "Description & detailed instructions";
+    det.title = t("project.task.detailsTitle", "Description & detailed instructions");
     det.addEventListener("click", function (ev) {
       ev.stopPropagation();
       openDetails(p, task);
@@ -846,7 +857,7 @@
     if (task.due && task.due.date) {
       var done = laneOf(task) === "done", d = dueWord(task.due.date);
       var pd = el("span", "pill " + (done ? "pill--due" : d.over ? "pill--over" : d.today ? "pill--today" : "pill--due"), d.text);
-      pd.title = "Due " + task.due.date; meta.appendChild(pd);
+      pd.title = t("project.due.title", "Due {date}", { date: I.date(task.due.date, "day", task.due.date) }); meta.appendChild(pd);
     }
     (task.labels || []).forEach(function (l) {
       meta.appendChild(el("span", "pill pill--lbl", l));
@@ -856,25 +867,25 @@
 
     var acts = el("div", "task__actions");
     var up = el("button", null, "↑");
-    up.type = "button"; up.title = "Move up";
-    up.setAttribute("aria-label", "Move up");
+    up.type = "button"; up.title = t("project.task.moveUp", "Move up");
+    up.setAttribute("aria-label", t("project.task.moveUp", "Move up"));
     up.addEventListener("click", function () { nudge(p, task, -1); });
     var down = el("button", null, "↓");
-    down.type = "button"; down.title = "Move down";
-    down.setAttribute("aria-label", "Move down");
+    down.type = "button"; down.title = t("project.task.moveDown", "Move down");
+    down.setAttribute("aria-label", t("project.task.moveDown", "Move down"));
     down.addEventListener("click", function () { nudge(p, task, 1); });
     var det2 = el("button", null, "ⓘ");
-    det2.type = "button"; det2.title = "Details & instructions";
-    det2.setAttribute("aria-label", "Open details");
+    det2.type = "button"; det2.title = t("project.task.details2Title", "Details & instructions");
+    det2.setAttribute("aria-label", t("project.task.openDetails", "Open details"));
     det2.addEventListener("click", function (ev) {
       ev.stopPropagation();
       openDetails(p, task);
     });
     var del = el("button", null, "✕");
-    del.type = "button"; del.title = "Delete";
-    del.setAttribute("aria-label", "Delete task");
+    del.type = "button"; del.title = t("project.task.delete", "Delete");
+    del.setAttribute("aria-label", t("project.task.deleteAria", "Delete task"));
     del.addEventListener("click", function () {
-      if (!confirm("Delete “" + task.content + "”?")) return;
+      if (!confirm(t("project.task.deleteConfirm", "Delete “{name}”?", { name: task.content }))) return;
       p.tasks = p.tasks.filter(function (x) { return x.id !== task.id && x.parent_id !== task.id; });
       save(); paint();
     });
@@ -905,7 +916,7 @@
       if (!moving) return;
       moveToSection(p, moving, laneOf(task), task, after);
       save(); paint();
-      toast("→ " + laneMeta(laneOf(task)).name);
+      toast("→ " + laneName(laneOf(task)));
     });
 
     wireTouch(p, task, row, grip);
@@ -924,10 +935,10 @@
   }
   function shiftLane(p, task, dir) {
     var order = laneOrder(p), i = order.indexOf(laneOf(task)), j = i + dir;
-    if (i < 0 || j < 0 || j >= order.length) { toast(dir > 0 ? "Already in the last lane" : "Already in the first lane"); return; }
+    if (i < 0 || j < 0 || j >= order.length) { toast(dir > 0 ? t("project.toast.lastLane", "Already in the last lane") : t("project.toast.firstLane", "Already in the first lane")); return; }
     if (p.sort !== "manual") p.sort = "manual";
     moveToSection(p, task, order[j], null, false);
-    save(); paint(); toast("→ " + laneMeta(order[j]).name);
+    save(); paint(); toast("→ " + laneName(order[j]));
   }
   function wireTouch(p, task, row, grip) {
     function lift(x, y, pointerId) {
@@ -974,7 +985,7 @@
       var moving = p.tasks.filter(function (z) { return z.id === task.id; })[0]; if (!moving) return;
       var before = tg.row ? p.tasks.filter(function (z) { return z.id === tg.row.dataset.id; })[0] : null;
       moveToSection(p, moving, tg.section, before || null, tg.after);
-      save(); paint(); toast("→ " + laneMeta(tg.section).name);
+      save(); paint(); toast("→ " + laneName(tg.section));
     }
     function down(ev, immediate) {
       if (ev.pointerType !== "touch") return;
@@ -1050,7 +1061,7 @@
       // if already handled by task drop, skip — but task drop stops propagation
       moveToSection(p, moving, sectionId, null, false);
       save(); paint();
-      toast("→ " + laneMeta(sectionId).name);
+      toast("→ " + laneName(sectionId));
     });
   }
 
@@ -1058,7 +1069,7 @@
     var wrap = el("div", "addbar");
     var inp = el("input", "addbar__input");
     inp.type = "text";
-    inp.placeholder = "Add task…  pending | doing | audit | done · @label · p1 · today";
+    inp.placeholder = t("project.addbar.placeholder", "Add task…  pending | doing | audit | done · @label · p1 · today");
     inp.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" || !inp.value.trim()) return;
       var q = parseQuick(inp.value, p);
@@ -1069,7 +1080,7 @@
         labels: q.labels, due: q.due, section_id: sec, order: p.tasks.length
       }));
       save(); paint();
-      toast("Added → " + laneMeta(sec).name);
+      toast(t("project.toast.addedTo", "Added → {lane}", { lane: laneName(sec) }));
       setTimeout(function () {
         var n = document.querySelector(".addbar__input");
         if (n) n.focus();
@@ -1079,11 +1090,11 @@
 
     var chips = el("div", "addbar__statuses");
     LANES.forEach(function (lane) {
-      var b = el("button", "chipbtn", lane.name);
+      var b = el("button", "chipbtn", laneName(lane.id));
       b.type = "button";
-      b.title = "Add in " + lane.name;
+      b.title = t("project.addbar.addIn", "Add in {lane}", { lane: laneName(lane.id) });
       b.addEventListener("click", function () {
-        ask("Task in " + lane.name, "", function (name) {
+        ask(t("project.ask.taskIn", "Task in {lane}", { lane: laneName(lane.id) }), "", function (name) {
           p.tasks.push(taskObj({
             id: uid("t"), content: name, section_id: lane.id, order: p.tasks.length
           }));
@@ -1094,15 +1105,14 @@
     });
     wrap.appendChild(chips);
     wrap.appendChild(el("p", "addbar__hint",
-      "Board columns: Pending → In progress → To be audited → Done. Drag cards between columns. " +
-      "Square p# = priority (click). Circle = done. Dropdown = move."));
+      t("project.addbar.hint", "Board columns: Pending → In progress → To be audited → Done. Drag cards between columns. Square p# = priority (click). Circle = done. Dropdown = move.")));
     return wrap;
   }
 
   /* chrome */
   var addBtn = document.getElementById("btn-add-project");
   if (addBtn) addBtn.addEventListener("click", function () {
-    ask("Project name", "New project", function (name) {
+    ask(t("project.ask.projectName", "Project name"), t("project.ask.newProject", "New project"), function (name) {
       var id = uid("p");
       var pr = {
         id: id, name: name, color: "#299438", view: "board", sort: "manual",
@@ -1119,8 +1129,10 @@
      seeds.js (oder die Hub-Datei aus app.js) wird ein Projekt dieses Bretts,
      Schritte werden Aufgaben in «Pending», Notizen zur Beschreibung. Gibt es das
      Projekt schon, wird es nur aktiv. Vorher landete «Open the checklist» auf
-     einem leeren Projekt, weil dieses Brett die Saaten nie gelesen hat. */
-  (function openFromQuery() {
+     einem leeren Projekt, weil dieses Brett die Saaten nie gelesen hat.
+     Erst wenn das Wörterbuch feststeht (i18n): sonst würden beim ersten Besuch in einer anderen Sprache
+     die englischen Schritte zu Karten; für en sofort, wie vorher. */
+  I.ready(function openFromQuery() {
     var pid = new URLSearchParams(location.search).get("p"); if (!pid) return;
     if (state.projects[pid]) { if (state.active !== pid) { state.active = pid; state.focus = null; save(); } return; }
     var seed = (window.__seeds || {})[pid], hubP = null;
@@ -1133,7 +1145,8 @@
       tasks: steps.map(function (s, i) { return taskObj({ id: uid("t"), content: s.t, description: s.n, instructions: s.i || "", section_id: s.done ? "done" : "pending", checked: s.done, order: i, added_at: now }); }) };
     state.projects[pid] = np; state.active = pid; state.focus = null; save();
     try { if (window.__hub && !hubP) window.__hub.record("open", "Project opened from checklist " + pid, pid); } catch (e) {}
-  })();
+  });
 
-  paint();
+  // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
+  I.ready(function () { paint(); });
 })();
