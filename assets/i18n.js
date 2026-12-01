@@ -119,10 +119,12 @@
     }
     if (l !== lang) location.reload();
   }
-  // Der Umschalter unter dem Konto in der Leiste; erscheint erst, wenn mehr als eine Sprache an ist.
+  // Der Umschalter in der Leiste; erscheint erst, wenn mehr als eine Sprache an ist. Zweimal eingesetzt,
+  // sichtbar ist je nach Breite einer: auf dem Schreibtisch über den Verweisen in .rail__end, unter 760 px
+  // im aufgeklappten Kontoblock .rail__account (app.css blendet je den anderen Ort aus).
   function switcher() {
     if (ENABLED.length < 2) return;
-    Array.prototype.forEach.call(document.querySelectorAll(".rail__account"), function (box) {
+    Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end"), function (box) {
       if (box.querySelector(".rail__lang")) return;
       var g = document.createElement("div"); g.className = "rail__lang"; g.setAttribute("role", "group"); g.setAttribute("aria-label", t("lang.label", "Language"));
       ENABLED.forEach(function (l) {
@@ -131,7 +133,7 @@
         b.addEventListener("click", function () { pick(l); });
         g.appendChild(b);
       });
-      box.appendChild(g);
+      if (box.classList.contains("rail__end")) box.insertBefore(g, box.firstChild); else box.appendChild(g);
     });
   }
   if (ENABLED.length > 1) domReady(function () { ready(switcher); });
