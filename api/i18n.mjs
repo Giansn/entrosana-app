@@ -7,8 +7,11 @@
 export const UI_LANGS = ["en", "de", "es"];
 export const FALLBACK = "en";
 // Schreibweise von Zahlen und Daten je Sprache (Mails, Docs). Dieselbe Tabelle steht als LOCALES in assets/i18n.js
-// (test/i18n.test.mjs prüft das). de in Schweizer Form; es-ES oder es-419 ist ein Entscheid des Eigentümers (PLAN 4.2).
-export const LOCALES = { en: "en", de: "de-CH", es: "es-ES" };
+// (test/i18n.test.mjs prüft das). de in Schweizer Form, es lateinamerikanisch (es-419, Entscheid des Eigentümers
+// 2026-12-01: 1,234.5 und 35% statt 1234,5 und 35 % in es-ES). Das Sprachkürzel selbst (html lang, hreflang,
+// Content-Language, ?lang=es, /es/) bleibt «es»: eine spanische Fassung für alle, und hreflang kennt 419 nicht.
+// Anrede: de «Sie», es «usted»; das ist allein Sache des Textes (Wörterbuch), kein Schalter.
+export const LOCALES = { en: "en", de: "de-CH", es: "es-419" };
 
 // Eine bekannte Sprache oder der Rückfall; für Mails und alles, was eine Sprache braucht.
 export function uiLang(x) {

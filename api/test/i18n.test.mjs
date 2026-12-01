@@ -95,7 +95,7 @@ test("i18n.js: ?lang= gilt und wird gemerkt, das konto vor dem gerät, browsersp
   assert.equal(boot({ enabled: ["en", "de"], auto: true, store: { "entrosana-app:lang": "en" } }).I18N.lang, "en");   // gewählt schlägt Browser
 });
 
-test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-ES", () => {
+test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-419", () => {
   const d = { "x.n.one": tr("{count} Aufgabe", "{count} task"), "x.n.other": tr("{count} Aufgaben", "{count} tasks") };
   const de = boot({ enabled: ["en", "de"], store: cache("de", d) }).I18N;
   assert.equal(de.locale, "de-CH");
@@ -106,7 +106,16 @@ test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-ES", () => {
   assert.equal(de.date("2026-12-01T09:05:00Z", "minute", "x"), "01.12.2026, 09:05 UTC");
   assert.equal(de.date("kaputt", "day", "kaputt"), "kaputt");
   const es = boot({ enabled: ["en", "es"], store: cache("es", {}) }).I18N;
-  assert.equal(es.date("2026-12-01", "day", "2026-12-01"), "01/12/2026");
+  assert.equal(es.locale, "es-419");                                            // lateinamerikanisch (Eigentümer 2026-12-01)
+  assert.equal(es.date("2026-12-01", "day", "2026-12-01"), "01/12/2026");      // Datum wie in es-ES
+  assert.equal(es.date("2026-12-01T09:05:00Z", "minute", "x"), "01/12/2026, 09:05 UTC");
+  assert.equal(es.num(1234.5), "1,234.5");                                      // es-ES schriebe 1234,5
+  assert.equal(es.num(12345.67), "12,345.67");                                  // es-ES: 12.345,67
+  assert.equal(es.num(0.35, { style: "percent" }), "35%");                      // es-ES: 35 %
+  assert.equal(es.tn("x.n", 1234, "{count} task", "{count} tasks"), "1,234 tasks");
+  const en = boot({ enabled: ["en", "es"] }).I18N;                               // Englisch bleibt String(n) und das mitgegebene Datum
+  assert.equal(en.num(1234.5), "1234.5");
+  assert.equal(en.date("2026-12-01", "day", "2026-12-01"), "2026-12-01");
 });
 
 test("i18n.js: katalog und checklisten werden beim zuweisen übersetzt, beiträge nie; schlüssel wie im werkzeug", () => {

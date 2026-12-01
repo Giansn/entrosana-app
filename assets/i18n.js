@@ -48,8 +48,9 @@
   // data-i18n-stale="show" die alte Übersetzung (SHOW_STALE in serve.mjs).
   var SHOW_STALE = root.getAttribute("data-i18n-stale") === "show";
   var NAMES = { en: "English", de: "Deutsch", es: "Español" };
-  // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026). Wie LOCALES in api/i18n.mjs.
-  var LOCALES = { en: "en", de: "de-CH", es: "es-ES" };
+  // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026), es lateinamerikanisch
+  // (1,234.5, 01/12/2026). Wie LOCALES in api/i18n.mjs.
+  var LOCALES = { en: "en", de: "de-CH", es: "es-419" };
   var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", WAIT_MS = 1000;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
