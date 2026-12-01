@@ -4,46 +4,57 @@
 // den Neustart der API auf. Geprüft wird an gestellten Seiten; an den echten nur die Schlüssel.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { UI_LANGS } from "../i18n.mjs";
-import { fromHtml, fromJs, collect, hashOf, KEY_RE } from "../../tools/i18n-extract.mjs";
+import { fromHtml, fromJs, collect, hashOf, KEY_RE, contentKeys, readGlobal } from "../../tools/i18n-extract.mjs";
 import { compare, check } from "../../tools/i18n-check.mjs";
+import { extract, apply, lookupOf, richSource, parse } from "../../i18n-html.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RUNTIME = readFileSync(join(ROOT, "assets", "i18n.js"), "utf8");
 
 // i18n.js in einem Sandkasten: localStorage und document gestellt, fetch zählt nur mit.
-function boot({ store = {}, enabled = null, version = "v1" } = {}) {
-  const src = enabled ? RUNTIME.replace(/var ENABLED = \[[^\]]*\];/, `var ENABLED = ${JSON.stringify(enabled)};`) : RUNTIME;
+export function boot({ store = {}, enabled = null, version = "v1", search = "", auto = false, stale = null, languages = ["de-CH", "en"] } = {}) {
   const attrs = { "data-i18n-v": version }, classes = new Set(), fetched = [];
+  if (enabled) attrs["data-i18n-on"] = enabled.join(",");
+  if (auto) attrs["data-i18n-auto"] = "1";
+  if (stale) attrs["data-i18n-stale"] = stale;
   const root = { getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = String(v); }, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
   const ls = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
   const win = {};
-  const ctx = { window: win, localStorage: ls, navigator: { languages: ["de-CH", "en"] }, location: { reload() {} }, setTimeout: () => 0, clearTimeout() {},
+  const ctx = { window: win, localStorage: ls, navigator: { languages }, location: { search, href: "https://entrosana.app/x" + search, reload() {} },
+    URLSearchParams, URL, history: { replaceState() {} }, setTimeout: () => 0, clearTimeout() {},
     fetch: (u) => { fetched.push(u); return new Promise(() => {}); }, CustomEvent: function () {},
     document: { documentElement: root, readyState: "loading", addEventListener() {}, querySelectorAll: () => [] } };
-  vm.runInNewContext(src, ctx);
-  return { I18N: win.I18N, attrs, classes, fetched, store };
+  vm.runInNewContext(RUNTIME, ctx);
+  return { I18N: win.I18N, win, attrs, classes, fetched, store };
 }
+const cache = (lang, d, v = "v1") => ({ "entrosana-app:lang": lang, [`entrosana-app:i18n:${lang}`]: JSON.stringify({ v, d }) });
+const tr = (text, english) => ({ text, src: hashOf(english) });
 
-test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs, ENABLED nur aus KNOWN und mit en", () => {
+test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs; ohne data-i18n-on nur en", () => {
   assert.deepEqual(JSON.parse(/var KNOWN = (\[[^\]]*\])/.exec(RUNTIME)[1]), UI_LANGS);
-  const enabled = JSON.parse(/var ENABLED = (\[[^\]]*\])/.exec(RUNTIME)[1]);
-  assert.ok(enabled.includes("en")); assert.ok(enabled.every((l) => UI_LANGS.includes(l)));
+  assert.deepEqual([...boot().I18N.enabled], ["en"]);
+  assert.deepEqual([...boot({ enabled: ["de", "es"] }).I18N.enabled], ["en", "de", "es"]);   // en ist immer dabei
 });
 
 test("i18n.js: en tut nichts (kein abruf, keine klasse, lang bleibt), t() fällt auf englisch zurück", () => {
   const { I18N, attrs, classes, fetched } = boot({ store: { "entrosana-app:lang": "de" } });   // de gewählt, aber nicht an
   assert.equal(I18N.lang, "en"); assert.equal(fetched.length, 0); assert.equal(classes.size, 0); assert.equal(attrs.lang, undefined);
+  assert.equal(I18N.locale, undefined);
   assert.equal(I18N.t("rail.tools", "Tools"), "Tools");
   assert.equal(I18N.t("x.y", "Hello {name}, {n} new", { name: "Ada", n: 3 }), "Hello Ada, 3 new");
   assert.equal(I18N.t("x.y", "Keep {missing}", {}), "Keep {missing}");
   assert.equal(I18N.t("x.y"), "x.y");                       // nie leer
   assert.equal(I18N.hint, "de");                            // Browsersprache nur als Hinweis
+  assert.equal(I18N.tn("x.n", 1, "{count} task", "{count} tasks"), "1 task");
+  assert.equal(I18N.tn("x.n", 1234, "{count} task", "{count} tasks"), "1234 tasks");   // wie String(n)
+  assert.equal(I18N.num(1234.5), "1234.5");
+  assert.equal(I18N.date("2026-12-01T10:00:00Z", "day", "2026-12-01"), "2026-12-01");    // das mitgegebene Englisch
   let ran = false; I18N.ready(() => { ran = true; }); assert.ok(ran);   // für en synchron
 });
 
@@ -52,76 +63,146 @@ test("i18n.js: eine eingeschaltete sprache holt das wörterbuch, aus dem speiche
   assert.equal(b.I18N.lang, "de"); assert.equal(b.attrs.lang, "de"); assert.ok(b.classes.has("i18n-wait"));
   assert.deepEqual(b.fetched, ["/assets/i18n/de.json?v=v1"]);
   let ran = false; b.I18N.ready(() => { ran = true; }); assert.ok(!ran);   // wartet auf das Wörterbuch
-  const cached = JSON.stringify({ v: "v1", d: { "rail.tools": { text: "Werkzeuge", src: "abc" }, "top.search": "Suche", "x.empty": "" } });
-  b = boot({ enabled: ["en", "de"], store: { "entrosana-app:lang": "de", "entrosana-app:i18n:de": cached } });
+  const d = { "rail.tools": tr("Werkzeuge", "Tools"), "top.search": "Suche", "x.empty": "", "x.old": tr("Alt", "Old English") };
+  b = boot({ enabled: ["en", "de"], store: cache("de", d) });
   assert.equal(b.fetched.length, 0);
   assert.equal(b.I18N.t("rail.tools", "Tools"), "Werkzeuge"); assert.equal(b.I18N.t("top.search", "Search"), "Suche");
   assert.equal(b.I18N.t("x.empty", "Empty"), "Empty");       // leere Übersetzung zählt nicht
   assert.equal(b.I18N.t("x.none", "Missing"), "Missing");
+  assert.equal(b.I18N.t("x.old", "New English"), "New English");   // veraltet: Englisch
   ran = false; b.I18N.ready(() => { ran = true; }); assert.ok(ran);
-  b = boot({ enabled: ["en", "de"], version: "v2", store: { "entrosana-app:lang": "de", "entrosana-app:i18n:de": cached } });
+  assert.equal(boot({ enabled: ["en", "de"], stale: "show", store: cache("de", d) }).I18N.t("x.old", "New English"), "Alt");   // SHOW_STALE
+  b = boot({ enabled: ["en", "de"], version: "v2", store: cache("de", d) });
   assert.deepEqual(b.fetched, ["/assets/i18n/de.json?v=v2"]);   // anderer Stand: neu holen
 });
 
-test("i18n.js: die sprache des kontos gewinnt vor der des geräts", () => {
+test("i18n.js: ?lang= gilt und wird gemerkt, das konto vor dem gerät, browsersprache nur mit data-i18n-auto", () => {
+  let b = boot({ enabled: ["en", "de"], search: "?lang=de" });
+  assert.equal(b.I18N.lang, "de"); assert.equal(b.store["entrosana-app:lang"], "de");
+  b = boot({ enabled: ["en"], search: "?lang=de" });         // nicht an: nichts
+  assert.equal(b.I18N.lang, "en"); assert.equal(b.store["entrosana-app:lang"], undefined);
   const tok = JSON.stringify({ token: "x", expires: "2999-01-01T00:00:00Z", ui_lang: "es" });
-  let b = boot({ enabled: ["en", "de", "es"], store: { "entrosana-app:lang": "de", "entrosana-app:token": tok } });
+  b = boot({ enabled: ["en", "de", "es"], store: { "entrosana-app:lang": "de", "entrosana-app:token": tok } });
   assert.equal(b.I18N.lang, "es");
   b = boot({ enabled: ["en", "de"], store: { "entrosana-app:lang": "de", "entrosana-app:token": tok } });   // es nicht an
   assert.equal(b.I18N.lang, "de");
   const old = JSON.stringify({ token: "x", expires: "2000-01-01T00:00:00Z", ui_lang: "es" });
   b = boot({ enabled: ["en", "de", "es"], store: { "entrosana-app:token": old } });   // abgelaufen
   assert.equal(b.I18N.lang, "en");
+  assert.equal(boot({ enabled: ["en", "de"] }).I18N.lang, "en");                 // Browser de, aber AUTO aus
+  assert.equal(boot({ enabled: ["en", "de"], auto: true }).I18N.lang, "de");
+  assert.equal(boot({ enabled: ["en", "de"], auto: true, store: { "entrosana-app:lang": "en" } }).I18N.lang, "en");   // gewählt schlägt Browser
 });
 
-test("i18n-extract: text, erster eigener textknoten, attribute, entitäten, svg", () => {
+test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-ES", () => {
+  const d = { "x.n.one": tr("{count} Aufgabe", "{count} task"), "x.n.other": tr("{count} Aufgaben", "{count} tasks") };
+  const de = boot({ enabled: ["en", "de"], store: cache("de", d) }).I18N;
+  assert.equal(de.locale, "de-CH");
+  assert.equal(de.tn("x.n", 1, "{count} task", "{count} tasks"), "1 Aufgabe");
+  assert.equal(de.tn("x.n", 1234, "{count} task", "{count} tasks"), new Intl.NumberFormat("de-CH").format(1234) + " Aufgaben");   // 1’234 im Browser, je nach ICU
+  assert.equal(de.tn("x.m", 2, "{count} file", "{count} files"), "2 files");     // ohne Übersetzung: englisch, Zahl lokal
+  assert.equal(de.date("2026-12-01", "day", "2026-12-01"), "01.12.2026");
+  assert.equal(de.date("2026-12-01T09:05:00Z", "minute", "x"), "01.12.2026, 09:05 UTC");
+  assert.equal(de.date("kaputt", "day", "kaputt"), "kaputt");
+  const es = boot({ enabled: ["en", "es"], store: cache("es", {}) }).I18N;
+  assert.equal(es.date("2026-12-01", "day", "2026-12-01"), "01/12/2026");
+});
+
+test("i18n.js: katalog und checklisten werden beim zuweisen übersetzt, beiträge nie; schlüssel wie im werkzeug", () => {
+  const cat = { modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "now" }],
+    list: [{ slug: "a-b", track: "available", title: "Value System", facts: [["What", "Nothing"]], downloads: [{ files: [["Slides", "https://x/y.pdf"]] }] },
+           { slug: "c", track: "contributed", title: "Garden lab" }] } };
+  const keys = []; contentKeys("cat", cat, (k, t) => keys.push(k + "=" + t));
+  assert.deepEqual(keys, ["cat.modules.title=Modules", "cat.modules.tracks.available.name=Available now", "cat.modules.tracks.available.short=now",
+    "cat.modules.a-b.title=Value System", "cat.modules.a-b.facts.0.0=What", "cat.modules.a-b.facts.0.1=Nothing", "cat.modules.a-b.downloads.0.files.0.0=Slides"]);
+  const d = { "cat.modules.a-b.title": tr("Wertesystem", "Value System"), "cat.modules.c.title": tr("Gartenlabor", "Garden lab"), "seed.hub.001.steps.0.t": tr("Lesen", "Read") };
+  const b = boot({ enabled: ["en", "de"], store: cache("de", d) });
+  const rt = []; b.I18N.contentKeys("cat", cat, (k, t) => rt.push(k + "=" + t));
+  assert.deepEqual(rt, keys);                                // Laufzeit und Werkzeug zählen gleich
+  b.win.__catalogue = JSON.parse(JSON.stringify(cat));
+  assert.equal(b.win.__catalogue.modules.list[0].title, "Wertesystem");
+  assert.equal(b.win.__catalogue.modules.list[0].__en.title, "Value System");
+  assert.equal(b.win.__catalogue.modules.list[1].title, "Garden lab");   // Beitrag bleibt
+  b.win.__seeds = { "hub/001": { section: "hub", title: "Docs", steps: [{ t: "Read", n: "Note" }] } };
+  assert.equal(b.win.__seeds["hub/001"].steps[0].t, "Lesen");
+  // Am echten Katalog: dieselben Schlüssel aus Laufzeit und Werkzeug.
+  for (const [file, name, kind] of [["assets/catalogue.js", "__catalogue", "cat"], ["assets/seeds.js", "__seeds", "seed"]]) {
+    const data = readGlobal(join(ROOT, file), name), a = [], z = [];
+    contentKeys(kind, data, (k) => a.push(k)); boot().I18N.contentKeys(kind, data, (k) => z.push(k));
+    assert.deepEqual(z, a, file);
+  }
+});
+
+test("i18n-html: text, erster eigener textknoten, grössenhülle, geleertes feld, attribute, entitäten, svg", () => {
   const html = `<title data-i18n="p.title">A &amp; B</title><a class="x" data-i18n="rail.tools" href="/t"><span><svg><text>no</text></svg></span> Tools
     <span class="rail__count">2</span></a><button aria-label="Search the Hub" data-i18n-attr="aria-label:top.searchLabel;title:top.missing"><span data-i18n="top.search">Search</span></button>
-    <span class="crumb" data-i18n="crumb.a">Contribute <i>/</i> <b data-i18n="crumb.b">Status</b></span><p data-i18n="p.empty"><b>only child</b></p>`;
+    <span class="crumb" data-i18n="crumb.a">Contribute <i>/</i> <b data-i18n="crumb.b">Status</b></span><p data-i18n="p.empty"><b>only child</b></p>
+    <h2 data-i18n="p.fs"><span class="fs-lg">Big</span></h2><p data-i18n="p.leer" hidden data-leer><!--leer--></p>`;
   const got = Object.fromEntries(fromHtml(html, "x.html").map((e) => [e.key, e.error ? "ERR " + e.error : e.text]));
   assert.deepEqual(got, { "p.title": "A & B", "rail.tools": "Tools", "top.searchLabel": "Search the Hub", "top.missing": "ERR attribute title missing",
-    "top.search": "Search", "crumb.a": "Contribute", "crumb.b": "Status", "p.empty": "ERR no text" });
+    "top.search": "Search", "crumb.a": "Contribute", "crumb.b": "Status", "p.empty": "ERR no text", "p.fs": "Big" });
 });
 
-test("i18n-extract: t() in skripten, kommentare übersprungen, englisch muss ein literal sein", () => {
-  const js = `/* Beispiel: t("ex.ample", "No") */ var a = t("a.one", "One \\"q\\" {n}", { n: 1 }); I18N.t("a.two", "Two");
-    x.t("not.this", "Nope"); t("a.bad", "x" + y); t("a.var", label);`;
+test("i18n-html: data-i18n-rich, marken umordnen, zahlen undurchsichtig, ohne übersetzung byte-gleich", () => {
+  const html = `<p data-i18n-rich="a.p">Read the <a href="/g" title="Guide" data-i18n-attr="title:a.g">guidelines</a> first,<br>then <b>go</b> (<span id="n">3</span>).</p>`;
+  const src = richSource(html, parse(html).kids[0]);
+  assert.equal(src, "Read the <0>guidelines</0> first,<1/>then <2>go</2> (<3/>).");
+  assert.deepEqual(extract(html).map((e) => e.key + "=" + e.text), [`a.p=${src}`, "a.g=Guide"]);
+  assert.equal(apply(html, () => null), html);
+  const d = { "a.p": tr("Zuerst<1/>die <0>Regeln</0> lesen, dann <2>los</2> (<3/>).", src), "a.g": tr("Leitfaden", "Guide") };
+  assert.equal(apply(html, lookupOf(d)), `<p data-i18n-rich="a.p">Zuerst<br>die <a href="/g" title="Leitfaden" data-i18n-attr="title:a.g">Regeln</a> lesen, dann <b>los</b> (<span id="n">3</span>).</p>`);
+  const bad = { "a.p": tr("Ohne Marken", src) };
+  assert.equal(apply(html, lookupOf(bad)), html);             // Marken fehlen: Englisch bleibt
+});
+
+test("i18n-extract: t() und tn() in skripten, kommentare übersprungen, englisch muss ein literal sein", () => {
+  const js = `/* Beispiel: t("ex.ample", "No") */ var a = t("a.one", "One \\"q\\" {n}", { n: 1 }); I18N.t("a.two", "Two"); I.t("a.three", "Three");
+    x.t("not.this", "Nope"); t("a.bad", "x" + y); t("a.var", label); tn("a.n", list.length, "{count} item", "{count} items"); I.tn("a.m", f(x), "one", "many");
+    tn("a.loose", n, one, other);`;
   const got = fromJs(js, "assets/x.js").map((e) => [e.key, e.error || e.text]);
-  assert.deepEqual(got, [["a.one", 'One "q" {n}'], ["a.two", "Two"], ["a.var", "English is not a string literal"], ["a.bad", "English is concatenated; use {placeholders}"]]);
+  assert.deepEqual(got, [["a.one", 'One "q" {n}'], ["a.two", "Two"], ["a.three", "Three"], ["a.var", "English is not a string literal"],
+    ["a.bad", "English is concatenated; use {placeholders}"], ["a.n.one", "{count} item"], ["a.n.other", "{count} items"], ["a.m.one", "one"], ["a.m.other", "many"],
+    ["tn.call", "1 tn() call(s) without literal one/other or with a complex count expression"]]);
 });
 
-test("i18n-extract und -check: sammlung, widersprüche, missing, stale, orphan", () => {
+test("i18n-extract und -check: sammlung, widersprüche, missing, stale, invalid, orphan, zwei wörterbücher", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-i18n-"));
   try {
-    mkdirSync(join(dir, "assets", "i18n"), { recursive: true });
+    mkdirSync(join(dir, "assets", "i18n"), { recursive: true }); mkdirSync(join(dir, "api", "i18n"), { recursive: true });
     writeFileSync(join(dir, "a.html"), `<a data-i18n="rail.tools">Tools</a><b data-i18n="top.search">Search</b>`);
     writeFileSync(join(dir, "b.html"), `<a data-i18n="rail.tools">Tools</a>`);
-    writeFileSync(join(dir, "assets", "x.js"), `t("x.hello", "Hello");`);
-    writeFileSync(join(dir, "assets", "catalogue.js"), `t("cat.no", "Not collected");`);
-    let r = collect(dir);
+    writeFileSync(join(dir, "assets", "x.js"), `t("x.hello", "Hello {name}");`);
+    writeFileSync(join(dir, "assets", "catalogue.js"), `window.__catalogue = { tools: { title: "Tools", list: [{ slug: "a", track: "x", title: "A tool" }] } };`);
+    writeFileSync(join(dir, "api", "mails.mjs"), `export const MAIL_EN = { "mail.hi.subject": "Hi {name}" };`);
+    let r = await collect(dir);
     assert.deepEqual(r.errors, []);
-    assert.deepEqual(Object.keys(r.entries), ["rail.tools", "top.search", "x.hello"]);
-    assert.deepEqual(r.entries["rail.tools"], { text: "Tools", src: hashOf("Tools"), where: ["a.html", "b.html"] });
+    assert.deepEqual(Object.keys(r.entries), ["cat.tools.a.title", "cat.tools.title", "mail.hi.subject", "rail.tools", "top.search", "x.hello"]);
+    assert.deepEqual(r.entries["rail.tools"], { text: "Tools", src: hashOf("Tools"), where: ["a.html", "b.html"], part: "shell", bundle: "ui" });
+    assert.equal(r.entries["cat.tools.a.title"].part, "content");
+    assert.equal(r.entries["mail.hi.subject"].bundle, "mail");
     writeFileSync(join(dir, "assets", "i18n", "de.json"), JSON.stringify({
-      "rail.tools": { text: "Werkzeuge", src: hashOf("Tools") }, "top.search": { text: "Suche", src: hashOf("Find") }, "gone.key": "Weg" }));
-    const c = check(dir);
+      "rail.tools": tr("Werkzeuge", "Tools"), "top.search": tr("Suche", "Find"), "x.hello": tr("Hallo {nom}", "Hello {name}"), "gone.key": "Weg", "mail.hi.subject": tr("Hallo {name}", "Hi {name}") }));
+    writeFileSync(join(dir, "api", "i18n", "de.json"), JSON.stringify({ "mail.hi.subject": tr("Hallo {name}", "Hi {name}") }));
+    const c = await check(dir);
     assert.equal(c.enStale, true);
-    assert.deepEqual(c.report.de, { total: 3, ok: ["rail.tools"], missing: ["x.hello"], stale: ["top.search"], orphan: ["gone.key"] });
+    const de = c.report.de;
+    assert.deepEqual([de.ok.sort(), de.missing.sort(), de.stale, de.orphan.sort()], [["mail.hi.subject", "rail.tools"], ["cat.tools.a.title", "cat.tools.title"], ["top.search"], ["gone.key", "mail.hi.subject"]]);
+    assert.deepEqual(de.invalid.map((i) => i.key), ["x.hello"]);   // falscher Platzhalter
     assert.deepEqual(compare(r.entries, { "rail.tools": "Werkzeuge" }).stale, ["rail.tools"]);   // ohne src: veraltet
     writeFileSync(join(dir, "b.html"), `<a data-i18n="rail.tools">Werkzeuge</a>`);   // Konsole schrieb nur eine Seite um
-    r = collect(dir);
+    r = await collect(dir);
     assert.equal(r.errors.length, 1); assert.match(r.errors[0], /rail\.tools.*differs/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("i18n: schlüssel in den echten seiten sind wohlgeformt, wörterbücher sind json", () => {
+test("i18n: schlüssel in den echten seiten sind wohlgeformt, nichts ohne schlüssel, wörterbücher sind json", async () => {
   for (const f of readdirSync(ROOT).filter((f) => f.endsWith(".html"))) {
     const src = readFileSync(join(ROOT, f), "utf8");
-    for (const m of src.matchAll(/\sdata-i18n="([^"]*)"/g)) assert.match(m[1], KEY_RE, f);
-    for (const m of src.matchAll(/\sdata-i18n-attr="([^"]*)"/g)) for (const p of m[1].split(";")) assert.match(p, /^[a-z-]+:[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9]+)+$/, f);
+    for (const m of src.matchAll(/\sdata-i18n(?:-rich)?="([^"]*)"/g)) assert.match(m[1], KEY_RE, f);
+    for (const m of src.matchAll(/\sdata-i18n-attr="([^"]*)"/g)) for (const p of m[1].split(";")) assert.match(p, /^[a-z-]+:[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_-]+)+$/, f);
   }
-  for (const f of readdirSync(join(ROOT, "assets", "i18n")).filter((f) => f.endsWith(".json"))) {
-    const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", f), "utf8"));
-    assert.equal(typeof d, "object", f);
-  }
+  const { findings } = await import("../../tools/i18n-lint.mjs");
+  for (const f of readdirSync(ROOT).filter((f) => f.endsWith(".html"))) assert.deepEqual(findings(readFileSync(join(ROOT, f), "utf8")).map((x) => x.text), [], f);
+  for (const dir of [join(ROOT, "assets", "i18n"), join(ROOT, "api", "i18n")]) if (existsSync(dir))
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json"))) assert.equal(typeof JSON.parse(readFileSync(join(dir, f), "utf8")), "object", f);
 });
