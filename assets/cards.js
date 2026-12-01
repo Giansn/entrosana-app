@@ -150,7 +150,7 @@
     m.className = "mcard__m";
     var c = document.createElement("span");
     c.className = (c.className || "") + fsClass(e, "meta");
-    c.textContent = [e.seed ? I.t("cards.card.steps", "{n} steps", { n: I.num(steps(e)) }) : "", e.meta]
+    c.textContent = [e.seed ? I.tn("cards.card.steps", steps(e), "{n} steps", "{n} steps", { n: I.num(steps(e)) }) : "", e.meta]
       .filter(function (x) { return x; }).join(" · ");
     var go = document.createElement("span");
     go.className = "mcard__go";

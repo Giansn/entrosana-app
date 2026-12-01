@@ -427,8 +427,8 @@
         card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project">' + I.t("app.workspace.open", "Open") + '</a>';
         card.querySelector(".h3").textContent = p.title;
         card.querySelector(".resume__m").textContent = first
-          ? I.t("app.workspace.suggestMetaFirst", "{n} steps · first: {first}", { n: p.steps.length, first: first.toLowerCase() })
-          : I.t("app.workspace.suggestMeta", "{n} steps", { n: p.steps.length });
+          ? I.tn("app.workspace.suggestMetaFirst", p.steps.length, "{n} steps · first: {first}", "{n} steps · first: {first}", { n: p.steps.length, first: first.toLowerCase() })
+          : I.tn("app.workspace.suggestMeta", p.steps.length, "{n} steps", "{n} steps", { n: p.steps.length });
         card.querySelector("a.btn").addEventListener("click", function () {
           try { var s = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (s) { s.active = p.id; localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(s)); } } catch (e) {}
         });
@@ -489,13 +489,13 @@
     verifyChain().then(function (ok) {
       if (ok == null) {
         note.className = "note note--idle";
-        note.textContent = I.t("app.chain.cannotVerifyCount", "cannot verify here — seals need HTTPS · {n} records", { n: state.records.length });
+        note.textContent = I.tn("app.chain.cannotVerifyCount", state.records.length, "cannot verify here — seals need HTTPS · {n} records", "cannot verify here — seals need HTTPS · {n} records", { n: state.records.length });
         return;
       }
       note.className = "note note--" + (ok ? "ok" : "warn");
       note.textContent = ok
-        ? I.t("app.chain.verifiedCount", "chain verified · {n} of {total} records", { n: state.records.length, total: state.records.length })
-        : I.t("app.chain.brokenCount", "chain broken · {n} of {total} records", { n: state.records.length, total: state.records.length });
+        ? I.tn("app.chain.verifiedCount", state.records.length, "chain verified · {n} of {total} records", "chain verified · {n} of {total} records", { n: state.records.length, total: state.records.length })
+        : I.tn("app.chain.brokenCount", state.records.length, "chain broken · {n} of {total} records", "chain broken · {n} of {total} records", { n: state.records.length, total: state.records.length });
       var last = state.records[state.records.length - 1];
       var r = el("div", "receipt");
       r.innerHTML = '<div class="receipt__perf"></div><div class="receipt__body">' +
@@ -505,7 +505,7 @@
         '<p class="receipt__status" data-state="' + (ok ? "ok" : "warn") + '"></p></div>';
       r.querySelector(".receipt__in").textContent = last.text;
       r.querySelector(".receipt__hash").textContent = (last.h || "").slice(0, 16);
-      r.querySelector(".receipt__meta").textContent = I.t("app.chain.recomputed", "recomputed from {n} records", { n: state.records.length });
+      r.querySelector(".receipt__meta").textContent = I.tn("app.chain.recomputed", state.records.length, "recomputed from {n} records", "recomputed from {n} records", { n: state.records.length });
       r.querySelector(".receipt__status").textContent = ok ? I.t("app.chain.receiptOk", "every line matches its predecessor") : I.t("app.chain.receiptBroken", "a line does not match");
       box.appendChild(r);
     });
@@ -549,8 +549,8 @@
     head.querySelector(".h3").textContent = p.title;
     var nRec = state.records.filter(function (r) { return r.project === p.seed; }).length;
     head.querySelector(".file__m").textContent = p.own
-      ? I.t("app.project.metaOwn", "your own file · opened {time} · {n} records", { time: hhmm(p.opened), n: nRec })
-      : I.t("app.project.metaSeed", "seed {seed} · opened {time} · {n} records", { seed: p.seed, time: hhmm(p.opened), n: nRec });
+      ? I.tn("app.project.metaOwn", nRec, "your own file · opened {time} · {n} records", "your own file · opened {time} · {n} records", { time: hhmm(p.opened), n: nRec })
+      : I.tn("app.project.metaSeed", nRec, "seed {seed} · opened {time} · {n} records", "seed {seed} · opened {time} · {n} records", { seed: p.seed, time: hhmm(p.opened), n: nRec });
     file.appendChild(head);
     file.appendChild(toolbar(p, host));
 
@@ -564,7 +564,7 @@
         if (!n) { say(I.t("app.import.nothing", "Nothing in that file looked like a task."), "warn"); return; }
         save(state);
         record("import", "Template imported — " + n + " tasks from " + f.name, p.seed)
-          .then(function () { say(I.t("app.import.done", "{n} tasks imported.", { n: n }), "ok"); drawProject(host, p); paintRail(); });
+          .then(function () { say(I.tn("app.import.done", n, "{n} tasks imported.", "{n} tasks imported.", { n: n }), "ok"); drawProject(host, p); paintRail(); });
       };
       rd.readAsText(f);
     });
@@ -1124,7 +1124,7 @@
     var seal = el("div", "file__seal");
     seal.innerHTML = '<span>' + I.t("app.seal.label", "seal") + '</span> <b>…</b> <span></span>';
     seal.querySelectorAll("span")[1].textContent =
-      I.t("app.seal.recomputed", "recomputed from {n} tasks", { n: p.steps.length });
+      I.tn("app.seal.recomputed", p.steps.length, "recomputed from {n} tasks", "recomputed from {n} tasks", { n: p.steps.length });
     file.appendChild(seal);
     projectSeal(p).then(function (h) { seal.querySelector("b").textContent = h ? h.slice(0, 10) : I.t("app.seal.unavailable", "unavailable — needs https"); });
   }
@@ -1708,7 +1708,7 @@
       var n = ok == null
         ? el("p", "note note--idle", I.t("app.trail.cannotVerify", "cannot verify here — seals need HTTPS"))
         : el("p", "note note--" + (ok ? "ok" : "warn"),
-             ok ? I.t("app.trail.verified", "chain verified · {n} records", { n: state.records.length })
+             ok ? I.tn("app.trail.verified", state.records.length, "chain verified · {n} records", "chain verified · {n} records", { n: state.records.length })
                 : I.t("app.trail.broken", "chain broken · a line does not match its predecessor"));
       n.style.marginTop = "1rem";
       host.appendChild(n);
@@ -1760,7 +1760,7 @@
     host.appendChild(card);
 
     var meta = el("p", "note note--idle",
-      I.t("app.services.meta", "{host} · read {read} · {n} services", { host: String(d.host), read: String(d.read), n: d.services.length }));
+      I.tn("app.services.meta", d.services.length, "{host} · read {read} · {n} services", "{host} · read {read} · {n} services", { host: String(d.host), read: String(d.read), n: d.services.length }));
     meta.style.marginTop = "1rem";
     host.appendChild(meta);
   }
@@ -1775,8 +1775,8 @@
     b.innerHTML = '<span class="pick__t"></span><span class="pick__m"></span>';
     b.querySelector(".pick__t").textContent = seeds[id].title;
     b.querySelector(".pick__m").textContent = state.projects[id]
-      ? I.t("app.seed.metaOpen", "{n} steps · {id} · already open", { n: seeds[id].steps.length, id: id })
-      : I.t("app.seed.meta", "{n} steps · {id}", { n: seeds[id].steps.length, id: id });
+      ? I.tn("app.seed.metaOpen", seeds[id].steps.length, "{n} steps · {id} · already open", "{n} steps · {id} · already open", { n: seeds[id].steps.length, id: id })
+      : I.tn("app.seed.meta", seeds[id].steps.length, "{n} steps · {id}", "{n} steps · {id}", { n: seeds[id].steps.length, id: id });
     b.addEventListener("click", function () {
       if (state.projects[id]) { location.href = "/project?p=" + encodeURIComponent(id); return; }
       openProject(id).then(function () { location.href = "/project?p=" + encodeURIComponent(id); });
@@ -1812,7 +1812,7 @@
       if (!state.records.length) return say(I.t("app.verify.nothing", "Nothing to verify yet."), "idle");
       verifyChain().then(function (ok) {
         if (ok == null) return say(I.t("app.verify.cannot", "Cannot verify here — seals need HTTPS."), "warn");
-        say(ok ? I.t("app.verify.ok", "Chain verified, {n} records match.", { n: state.records.length })
+        say(ok ? I.tn("app.verify.ok", state.records.length, "Chain verified, {n} records match.", "Chain verified, {n} records match.", { n: state.records.length })
                : I.t("app.verify.broken", "Chain broken: a line does not match its predecessor."), ok ? "ok" : "warn");
       });
     }

@@ -16,6 +16,12 @@
   var ROLES = [["", "—"], ["teacher", t("me.role.teacher", "Teacher")], ["student", t("me.role.student", "Student")], ["parent", t("me.role.parent", "Parent")], ["social-worker", t("me.role.socialWorker", "Social worker")], ["developer", t("me.role.developer", "Developer")], ["researcher", t("me.role.researcher", "Researcher")], ["other", t("me.role.other", "Other")]];
   // Sprachen der Welt (ISO 639-1 plus gsw) aus assets/languages.js: [Code, englischer Name, Eigenname].
   var LANGS = window.__languages || [["de", "German", "Deutsch"], ["en", "English", "English"], ["fr", "French", "Français"], ["it", "Italian", "Italiano"], ["es", "Spanish", "Español"]];
+  // Sprachnamen in der Sprache der Oberfläche (Intl.DisplayNames, i18n); für en bleibt die englische Liste, der Name
+  // in der Sprache selbst (dritte Stelle) bleibt immer.
+  if (window.I18N && I18N.lang !== "en" && window.Intl && Intl.DisplayNames) try {
+    var dn = new Intl.DisplayNames([I18N.locale || I18N.lang], { type: "language" });
+    LANGS = LANGS.map(function (l) { var n = null; try { n = dn.of(l[0]); } catch (e) {} return n && n !== l[0] ? [l[0], n, l[2]] : l; });
+  } catch (e) { /* ältere Browser: englische Namen */ }
   function langByCode(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i]; return null; }
   function langName(c) { var l = langByCode(c); return l ? (l[2] || l[1]) : c; }
   // Sprachwähler: Tippen filtert, Pfeile und Enter wählen, Chips zeigen die Auswahl (Buchstabenleiste entfernt 2026-09-10).
@@ -243,7 +249,7 @@
     var fW = field(I18N.t("me.edit.website", "Website"), webIn, I18N.t("me.edit.websiteHelp", "https only."), true);
     var fC = field(I18N.t("me.edit.contact", "Public e-mail"), contactIn, I18N.t("me.edit.contactHelp", "Shown on your public page, for anyone who wants to write to you. Your sign-in address ({email}) stays private and is not affected.", { email: me.email }), true);
     var picker = langPicker(pr.langs || [], 12);
-    var fL = field(I18N.t("me.edit.langs", "Languages"), picker.input, I18N.t("me.edit.langsHelp", "Type a name; Enter adds it. Up to 12, from {n} languages.", { n: LANGS.length }), true);
+    var fL = field(I18N.t("me.edit.langs", "Languages"), picker.input, I18N.tn("me.edit.langsHelp", LANGS.length, "Type a name; Enter adds it. Up to 12, from {n} languages.", "Type a name; Enter adds it. Up to 12, from {n} languages.", { n: LANGS.length }), true);
     fL.insertBefore(picker.el, fL.querySelector(".help")); picker.el.insertBefore(picker.input, picker.el.querySelector(".langpick__list"));
     var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);

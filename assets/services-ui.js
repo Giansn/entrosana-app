@@ -101,9 +101,9 @@
     var bar = el("div", "svcbar");
     var nOk = items.filter(function (r) { return r.state === "ok"; }).length, nBad = items.filter(function (r) { return r.state === "warn" || r.state === "off"; }).length, nWait = items.length - nOk - nBad;
     if (items.length) {
-      var ok = el("span", "note note--ok"); ok.appendChild(el("span", "led")); ok.appendChild(document.createTextNode(I.t("services.state.running", "{n} running", { n: I.num(nOk) }))); bar.appendChild(ok);
-      if (nBad) { var w = el("span", "note note--warn"); w.appendChild(el("span", "led led--warn")); w.appendChild(document.createTextNode(I.t("services.state.down", "{n} down", { n: I.num(nBad) }))); bar.appendChild(w); }
-      if (nWait) { var q = el("span", "note note--idle"); q.appendChild(el("span", "led led--wait")); q.appendChild(document.createTextNode(I.t("services.state.waiting", "{n} waiting", { n: I.num(nWait) }))); bar.appendChild(q); }
+      var ok = el("span", "note note--ok"); ok.appendChild(el("span", "led")); ok.appendChild(document.createTextNode(I.tn("services.state.running", nOk, "{n} running", "{n} running", { n: I.num(nOk) }))); bar.appendChild(ok);
+      if (nBad) { var w = el("span", "note note--warn"); w.appendChild(el("span", "led led--warn")); w.appendChild(document.createTextNode(I.tn("services.state.down", nBad, "{n} down", "{n} down", { n: I.num(nBad) }))); bar.appendChild(w); }
+      if (nWait) { var q = el("span", "note note--idle"); q.appendChild(el("span", "led led--wait")); q.appendChild(document.createTextNode(I.tn("services.state.waiting", nWait, "{n} waiting", "{n} waiting", { n: I.num(nWait) }))); bar.appendChild(q); }
     }
     var add = el("button", "btn", I.t("services.addButton", "+ Add a service")); add.type = "button"; add.addEventListener("click", openAdd); bar.appendChild(add);
     bar.appendChild(infoBtn(infoDialog(true)));
@@ -129,7 +129,7 @@
       var d = el("details", "grp"); d.open = openState[g] != null ? !!openState[g] : true;
       d.addEventListener("toggle", function () { openState[g] = d.open; write(K_OPEN, openState); });
       var sum = el("summary"); sum.appendChild(el("span", "grp__n", g)); sum.appendChild(el("span", "grp__c", String(list.length)));
-      sum.appendChild(el("span", "grp__s " + (bad ? "warn" : wait ? "" : "ok"), bad ? I.t("services.state.down", "{n} down", { n: I.num(bad) }) : wait ? I.t("services.state.waiting", "{n} waiting", { n: I.num(wait) }) : I.t("services.state.allOk", "all ok"))); d.appendChild(sum);
+      sum.appendChild(el("span", "grp__s " + (bad ? "warn" : wait ? "" : "ok"), bad ? I.tn("services.state.down", bad, "{n} down", "{n} down", { n: I.num(bad) }) : wait ? I.tn("services.state.waiting", wait, "{n} waiting", "{n} waiting", { n: I.num(wait) }) : I.t("services.state.allOk", "all ok"))); d.appendChild(sum);
       var body = el("div", "grp__body"), tbl = el("table", "tbl");
       tbl.innerHTML = "<thead><tr><th></th><th>" + I.t("services.table.service", "service") + "</th><th>" + I.t("services.table.what", "what it serves") + "</th><th>" + I.t("services.table.where", "where") + "</th><th>" + I.t("services.table.check", "check") + "</th><th class='num'>" + I.t("services.table.state", "state") + "</th><th></th></tr></thead>";
       var tb = el("tbody");
@@ -191,7 +191,7 @@
       })(0);
     });
     var drop = el("button", "btn btn--quiet", I.t("services.legacy.discard", "Discard them")); drop.type = "button";
-    drop.addEventListener("click", function () { if (!confirm(I.t("services.legacy.discardConfirm", "Discard the {n} entries from the earlier page? They exist nowhere else.", { n: I.num(list.length) }))) return; try { localStorage.removeItem(K_LEGACY); } catch (e) {} paint(); });
+    drop.addEventListener("click", function () { if (!confirm(I.tn("services.legacy.discardConfirm", list.length, "Discard the {n} entries from the earlier page? They exist nowhere else.", "Discard the {n} entries from the earlier page? They exist nowhere else.", { n: I.num(list.length) }))) return; try { localStorage.removeItem(K_LEGACY); } catch (e) {} paint(); });
     act.appendChild(mv); act.appendChild(drop); box.appendChild(act);
     return box;
   }

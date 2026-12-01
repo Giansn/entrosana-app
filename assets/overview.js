@@ -65,7 +65,7 @@
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     }
     if (tage <= 1) return I.t("overview.when.yesterday", "yesterday");
-    if (tage < 7) return I.t("overview.when.daysAgo", "{n} days ago", { n: I.num(tage) });
+    if (tage < 7) return I.tn("overview.when.daysAgo", tage, "{n} days ago", "{n} days ago", { n: I.num(tage) });
     return I.date(d, "day", d.toISOString().slice(0, 10));
   }
   function ring(done, total) {
@@ -190,7 +190,7 @@
     aktiv.forEach(function (k) { offen += k.total - k.done; gesamt += k.total; p1 += k.p1; });
     var kopf = el("p", "work__sub");
     kopf.textContent = I.tn("overview.head.projects", aktiv.length, "{count} project", "{count} projects") + " · " +
-      I.t("overview.head.openOf", "{open} open of {total} tasks", { open: I.num(offen), total: I.num(gesamt) }) +
+      I.tn("overview.head.openOf", gesamt, "{open} open of {total} tasks", "{open} open of {total} tasks", { open: I.num(offen), total: I.num(gesamt) }) +
       (p1 ? " · " + I.t("overview.head.p1", "{n} at rank p1", { n: I.num(p1) }) : "") +
       (archiv.length ? " · " + I.t("overview.head.archived", "{n} archived", { n: I.num(archiv.length) }) : "");
     host.appendChild(kopf);
