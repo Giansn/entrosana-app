@@ -2661,3 +2661,8 @@ html.i18n-wait [data-i18n], html.i18n-wait [data-i18n-rich]{ visibility:hidden }
 @media (max-width:759.98px){ .rail:not(.is-open) .rail__lang{ display:none } }
 /* Auf Seiten ohne Leiste (/start, Profil) sitzt der Umschalter in der Kopfzeile vor dem Themenknopf. */
 .rail__lang--solo{ padding:0; align-items:center }
+/* Docs-Hosts: der Umschalter steht als Verweise in .rail__end (Schreibtisch) und in der Kopfzeile (unter 760 px). */
+.top > .rail__lang{ display:none; padding:0 }
+@media (max-width:759.98px){ .top > .rail__lang{ display:flex } }
+a.rail__langbtn{ text-decoration:none }
+a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal) }

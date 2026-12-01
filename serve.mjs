@@ -5,8 +5,9 @@
 // Pfad gebaut, deshalb ist Pfad-Traversal strukturell ausgeschlossen und nicht
 // bloss abgesichert. Neue Seite heisst: neuer Eintrag in ROUTES.
 import { createServer } from "node:http";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, existsSync, readdirSync } from "node:fs";
 import { manifest as docsManifest, sitePage, siteIndex, siteStamp } from "./docs-render.mjs";
+import { apply as applyI18n, lookupOf, langUrlOf, hreflangLinks, sitemapXml } from "./i18n-html.mjs";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
 import { join, dirname } from "node:path";
@@ -31,6 +32,18 @@ const ATRIUM_HOST = process.env.ATRIUM_HOST || "atrium.entrosana.com";
 // und sitemap.xml richten sich danach. Routen mit private: true (was auf dem
 // Gerät liegt, Konto, Team) behalten den noindex-Kopf auch dann.
 const INDEXABLE = false;
+// Sprachen der Oberfläche (i18n, 2026-12-01). Die eine Stelle, an der eine Sprache veröffentlicht wird:
+// erst wenn sie hier steht, bekommt jede Seite sie als data-i18n-on (assets/i18n.js zeigt dann den
+// Umschalter), gibt es /de/… auf den Docs, ?lang=de mit Übersetzung schon im HTML, hreflang und
+// Alternativen in der Sitemap. Für einen Testbau ohne Veröffentlichung: Umgebung I18N_ENABLED=en,de,es
+// (dazu I18N_EXTRA_DIR=/pfad für ein Wörterbuch ausserhalb des Repos, etwa die Pseudo-Sprache xx).
+const UI_LANGS_ON = ["en"];
+const LANGS_ON = process.env.I18N_ENABLED ? ["en"].concat(process.env.I18N_ENABLED.split(",").map((l) => l.trim()).filter((l) => /^[a-z]{2}$/.test(l) && l !== "en")) : UI_LANGS_ON;
+// Sprache des Browsers beim ersten Besuch übernehmen (ohne Umleitung, im Browser): Entscheid des Eigentümers
+// offen, Vorgabe nach PLAN aus. Veraltete Übersetzung zeigen statt Englisch: aus (Englisch ist dann richtig).
+const UI_LANG_FROM_BROWSER = false;
+const SHOW_STALE = false;
+const I18N_EXTRA_DIR = process.env.I18N_EXTRA_DIR || "";
 // Was in die sitemap.xml gehört: die inhaltlichen Seiten. /project, /records,
 // /projects und /services zeigen, was auf dem jeweiligen Gerät liegt — nichts
 // davon hat in einem Suchindex etwas verloren.
@@ -86,6 +99,7 @@ const ROUTES = new Map([
   ["/assets/i18n.js",     { file: "assets/i18n.js",     type: JS }],
   ["/assets/i18n/de.json", { file: "assets/i18n/de.json", type: JSON_T }],
   ["/assets/i18n/es.json", { file: "assets/i18n/es.json", type: JSON_T }],
+  // Weitere Wörterbücher nur im Testbau, aus I18N_EXTRA_DIR (ausserhalb des Repos, siehe unten).
   ["/assets/status.js",   { file: "assets/status.js",   type: JS }],
   ["/assets/me.js",       { file: "assets/me.js",       type: JS }],
   ["/assets/review.js",       { file: "assets/review.js",       type: JS }],
@@ -106,6 +120,9 @@ const ROUTES = new Map([
   // von fremden Diensten geholt, deshalb greift die CSP hier nicht.
   ["/assets/share-1200x630.png", { file: "assets/share-1200x630.png", type: "image/png" }],
 ]);
+
+if (I18N_EXTRA_DIR && existsSync(I18N_EXTRA_DIR)) for (const f of readdirSync(I18N_EXTRA_DIR).filter((f) => /^[a-z]{2}\.json$/.test(f)))
+  ROUTES.set(`/assets/i18n/${f}`, { file: `assets/i18n/${f}`, path: join(I18N_EXTRA_DIR, f), type: JSON_T });
 
 // Die Seiten sind eigenständig: kein fremdes Skript, kein fremder Stil, kein
 // fremdes Bild. Das einzige Skript ist der Themenumschalter von hier, deshalb
@@ -132,7 +149,7 @@ function deriveRoutes() {
     for (const e of ((cat[sec] || {}).list || [])) {
       if (typeof e.slug === "string" && /^[a-z0-9][a-z0-9-]{0,60}$/.test(e.slug)) {
         const title = oneLine(e.title);
-        m.set(`/${sec}/${e.slug}`, { file: "detail.html", type: HTML, draft: !!e.draft,
+        m.set(`/${sec}/${e.slug}`, { file: "detail.html", type: HTML, draft: !!e.draft, sec, slug: e.slug, contributed: e.track === "contributed",
                                      meta: title ? { title, description: clip(e.lede, 200) } : null });
       }
     }
@@ -167,16 +184,19 @@ function assetTag(name) {
 // Dazu data-i18n-v (2026-12-01): ein Kürzel über alle Wörterbücher. i18n.js hängt es als ?v= an den
 // Abruf und hält das Wörterbuch damit im Speicher des Geräts, bis sich eine Übersetzung ändert.
 const I18N_DICTS = () => [...ROUTES.keys()].filter(p => /^\/assets\/i18n\/[a-z]{2}\.json$/.test(p)).map(p => p.slice(8));
+// Die Schalter von oben als Attribute am <html>, nur wenn sie vom Englisch-allein abweichen (sonst bleibt jede
+// Seite Byte für Byte, was sie war, ausser data-i18n-v).
+const i18nAttrs = () => (LANGS_ON.length > 1 ? ` data-i18n-on="${LANGS_ON.join(",")}"` : "") + (UI_LANG_FROM_BROWSER ? ' data-i18n-auto="1"' : "") + (SHOW_STALE ? ' data-i18n-stale="show"' : "");
 function i18nTag() {
   return createHash("sha1").update(I18N_DICTS().map(n => n + ":" + (assetTag(n) || "")).join("|")).digest("base64url").slice(0, 10);
 }
 function version(src) {
   const cv = assetTag("catalogue.js") || "", iv = i18nTag();
   return src.replace(ASSET_REF, (m, q, name) => { const tag = assetTag(name); return tag ? `${q}/assets/${name}?v=${tag}${q}` : m; })
-            .replace(/<html(\s|>)/, (m, s) => `<html data-cv="${cv}" data-i18n-v="${iv}"${s}`);
+            .replace(/<html(\s|>)/, (m, s) => `<html data-cv="${cv}" data-i18n-v="${iv}"${i18nAttrs()}${s}`);
 }
 function load(route) {
-  const path = join(ROOT, route.file);
+  const path = route.path || join(ROOT, route.file);
   const source = readFileSync(path);
   const s = statSync(path);
   const srcTag = `${s.mtimeMs.toString(36)}-${source.length.toString(36)}`;
@@ -194,10 +214,10 @@ const DETAIL = { file: "detail.html", type: HTML };
 // unter /tools und /contribute, den Kopf der Modulübersicht. Gehalten, bis
 // detail.html, ein Asset (neue ?v=) oder der Katalog sich ändert.
 const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-function withMeta(path, route, base) {
-  const hit = metaCache.get(path);
-  if (hit && hit.base === base && hit.meta === route.meta) return hit.entry;
-  const title = attr(route.meta.title + " | entrosana"), desc = attr(route.meta.description), url = attr(`https://${CANON}${path}`);
+function withMeta(path, route, base, meta = route.meta, cacheKey = path) {
+  const hit = metaCache.get(cacheKey);
+  if (hit && hit.base === base && hit.meta === meta) return hit.entry;
+  const title = attr(meta.title + " | entrosana"), desc = attr(meta.description), url = attr(`https://${CANON}${path}`);
   // Ersetzen über Funktionen, damit ein «$» im Katalogtext nicht als Muster gilt.
   const set = (html, re, value) => html.replace(re, (m, a, b) => a + value + b);
   let html = base.body.toString("utf8").replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`);
@@ -212,8 +232,71 @@ function withMeta(path, route, base) {
   }
   const body = Buffer.from(html, "utf8");
   const entry = { body, etag: `W/"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"`, type: HTML };
-  metaCache.set(path, { base, meta: route.meta, entry });
+  metaCache.set(cacheKey, { base, meta, entry });
   return entry;
+}
+
+// Sprache im HTML (i18n, 2026-12-01). Mit ?lang=xx (eingeschaltet, nicht en) kommt die Seite schon übersetzt
+// an: Link-Vorschauen und Suchmaschinen führen kein JS aus. Dieselben Regeln wie assets/i18n.js (i18n-html.mjs),
+// Übersetzungen nur über dem Englisch, aus dem sie entstanden. Ist mehr als eine Sprache an, trägt jede Seite
+// hreflang-Verweise auf ihre Fassungen; canonical und og:url zeigen auf die Fassung selbst.
+const dictCache = new Map();
+function dictFor(lang) {
+  const name = `i18n/${lang}.json`, tag = assetTag(name);
+  if (!tag) return null;
+  const hit = dictCache.get(lang);
+  if (hit && hit.tag === tag) return hit;
+  let dict = {};
+  try { dict = JSON.parse(cache.get("assets/" + name).body.toString("utf8")); } catch { /* kaputtes Wörterbuch: Englisch */ }
+  const d = { tag, dict, lookup: lookupOf(dict, { showStale: SHOW_STALE }) };
+  dictCache.set(lang, d);
+  return d;
+}
+function askedLang(url) {
+  const q = url.indexOf("?");
+  if (q < 0) return "en";
+  const l = (new URLSearchParams(url.slice(q + 1)).get("lang") || "").toLowerCase();
+  return LANGS_ON.includes(l) ? l : "en";
+}
+const langUrl = (path, lang) => langUrlOf(CANON, path, lang);
+// Kopf eines Katalogeintrags in der Sprache (cat.<abschnitt>.<slug>.title/lede); Beiträge bleiben, wie sie sind.
+const metaLang = new Map();
+function metaIn(route, lang) {
+  if (lang === "en" || route.contributed) return route.meta;
+  const d = dictFor(lang); if (!d) return route.meta;
+  const k = `${route.sec}/${route.slug}/${lang}`, hit = metaLang.get(k);
+  if (hit && hit.tag === d.tag && hit.src === route.meta) return hit.meta;
+  const cat = readCatalogueRaw(), e = ((cat[route.sec] || {}).list || []).find((x) => x.slug === route.slug) || {};
+  const title = d.lookup(`cat.${route.sec}.${route.slug}.title`, oneLine(e.title)), lede = d.lookup(`cat.${route.sec}.${route.slug}.lede`, oneLine(e.lede));
+  const meta = { title: title ? oneLine(title) : route.meta.title, description: lede ? clip(lede, 200) : route.meta.description };
+  metaLang.set(k, { tag: d.tag, src: route.meta, meta });
+  return meta;
+}
+let rawCat = { tag: "", cat: {} };
+function readCatalogueRaw() {
+  if (rawCat.tag === catalogueTag) return rawCat.cat;
+  const sandbox = { window: {} };
+  try { vm.runInNewContext(readFileSync(CATALOGUE, "utf8"), sandbox, { timeout: 1000 }); } catch { /* wie deriveRoutes */ }
+  rawCat = { tag: catalogueTag, cat: sandbox.window.__catalogue || {} };
+  return rawCat.cat;
+}
+const langCache = new Map();
+function localized(entry, lang, path, cacheKey) {
+  if (lang === "en" && LANGS_ON.length < 2) return entry;
+  const d = lang === "en" ? null : dictFor(lang);
+  const key = cacheKey + "|" + lang, hit = langCache.get(key);
+  if (hit && hit.base === entry && hit.tag === (d ? d.tag : "")) return hit.entry;
+  let html = entry.body.toString("utf8");
+  if (d) {
+    html = applyI18n(html, d.lookup).replace(/(<html\b[^>]*\slang=")en(")/, (m, a, b) => a + lang + b);
+    const self = attr(langUrl(path, lang));
+    html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + self + b).replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + self + b);
+  }
+  html = html.replace("</head>", () => hreflangLinks(CANON, path, LANGS_ON) + "</head>");
+  const body = Buffer.from(html, "utf8");
+  const out = { body, etag: `W/"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"`, type: entry.type };
+  langCache.set(key, { base: entry, tag: d ? d.tag : "", entry: out });
+  return out;
 }
 // /p/<id> und /contributors/<name>: das öffentliche Profil, alleinstehend ohne
 // Leiste und Kopfleiste (2026-09-10).
@@ -230,7 +313,7 @@ setInterval(() => {
   let assetsChanged = false;
   for (const route of FILES()) {
     try {
-      const s = statSync(join(ROOT, route.file));
+      const s = statSync(route.path || join(ROOT, route.file));
       const tag = `${s.mtimeMs.toString(36)}-${s.size.toString(36)}`;
       if (cache.get(route.file).srcTag !== tag) { load(route); if (route.type !== HTML) assetsChanged = true; }
     } catch { /* Datei kurzzeitig weg: alte Fassung weiter ausliefern */ }
@@ -248,7 +331,7 @@ function normalize(url) {
 // liefern die erste Seite mit 404, wie beim Hub. Gehalten, bis Quelle, Hülle, Glyphen oder app.css sich ändern.
 const docsCache = new Map();
 // Gemeinsamer Weg für Markdown-Hosts: Seite rendern, halten, mit den Köpfen der App ausliefern.
-function sendSite(req, res, proto, cacheKey, known, build, type = HTML) {
+function sendSite(req, res, proto, cacheKey, known, build, type = HTML, lang = "en") {
   const stamp = build.stamp();
   let e = docsCache.get(cacheKey);
   if (!e || e.stamp !== stamp) {
@@ -260,42 +343,60 @@ function sendSite(req, res, proto, cacheKey, known, build, type = HTML) {
   if (status === 200 && req.headers["if-none-match"] === e.etag) { res.writeHead(304, { ETag: e.etag, "Cache-Control": "no-cache" }).end(); return; }
   const headers = { "Content-Type": type, "Content-Length": e.body.length, "Cache-Control": "no-cache", "ETag": e.etag,
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP };
+  if (type === HTML) headers["Content-Language"] = lang;
   if (!INDEXABLE) headers["X-Robots-Tag"] = "noindex, nofollow";
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : e.body);
 }
 const assetsStamp = () => (assetTag("app.css") || "") + (assetTag("theme.js") || "") + (assetTag("docs.js") || "");
+// Sprache auf den Markdown-Hosts (i18n, 2026-12-01): das erste Stück des Pfads (/de/…, /docs/de/…), nur für
+// eingeschaltete Sprachen; ausgeschaltet führt es auf die englische Seite (302). Das Wörterbuch der Oberfläche
+// übersetzt Hülle, Navigation und die Texte des Renderers, die Seite selbst kommt aus <dir>/<lang>/<key>.md.
+function docsLang(rel) {
+  const m = /^([a-z]{2})(?:\/(.*))?$/.exec(rel || "");
+  if (!m || m[1] === "en" || !(LANGS_ON.includes(m[1]) || ["de", "es"].includes(m[1]))) return { lang: "en", rel, off: false };
+  return { lang: m[1], rel: m[2] || "", off: !LANGS_ON.includes(m[1]) };
+}
+const docsOpts = (lang, host) => { const d = lang === "en" ? null : dictFor(lang); return { lang, langs: LANGS_ON, dict: d ? d.lookup : null, host, hub: "https://" + CANON, locale: { de: "de-CH", es: "es-ES" }[lang] }; };
+const dictStamp = (lang) => (lang === "en" ? "" : assetTag(`i18n/${lang}.json`) || "") + ":" + LANGS_ON.join(",");
 // Ein Markdown-Host: dir = Ordner der Seiten (pages.json + <key>.md), shellFile = Hülle, base = Pfadpräfix ("" oder "/docs").
-function serveMarkdown(req, res, path, proto, { dir, shellFile, base, extra, tag, site }) {
+function serveMarkdown(req, res, path, proto, { dir, shellFile, base, extra, tag, site, host }) {
   const shellPath = join(ROOT, shellFile);
-  const rel = base ? (path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1) : null) : path.replace(/^\//, "");
-  if (rel === null) return false;
-  const stamp = () => siteStamp(ROOT, dir) + ":" + statSync(shellPath).mtimeMs + ":" + assetsStamp();
+  const rel0 = base ? (path === base ? "" : path.startsWith(base + "/") ? path.slice(base.length + 1) : null) : path.replace(/^\//, "");
+  if (rel0 === null) return false;
+  const { lang, rel, off } = docsLang(rel0);
+  if (off) { res.writeHead(302, { Location: (base || "") + "/" + rel, "Content-Length": 0 }).end(); return true; }
+  const opts = docsOpts(lang, host), ltag = tag + ":" + lang;
+  const stamp = () => siteStamp(ROOT, dir, lang) + ":" + statSync(shellPath).mtimeMs + ":" + assetsStamp() + ":" + dictStamp(lang);
   if (rel === "index.json" || (!base && rel === "docs-index.json")) {
-    sendSite(req, res, proto, tag + ":index.json", true, { stamp, html: () => JSON.stringify(siteIndex(ROOT, { dir, base })) }, "application/json; charset=utf-8");
+    sendSite(req, res, proto, ltag + ":index.json", true, { stamp, html: () => JSON.stringify(siteIndex(ROOT, Object.assign({ dir, base }, opts))) }, "application/json; charset=utf-8", lang);
     return true;
   }
   const key = rel.replace(/\/+$/, "") || "index";
   const LEGACY = { "getting-started": "get-started/create-an-account", "accounts": "concepts/standings-and-roles", "contribute": "how-to/propose-a-module",
                    "services": "concepts/services-and-heartbeats", "api": "reference/api-overview", "privacy": "privacy/summary" };   // die sechs Seiten vom 2026-09-10
-  if (LEGACY[key]) { res.writeHead(301, { Location: (base || "") + "/" + LEGACY[key], "Content-Length": 0 }).end(); return true; }   // relativer Ort: der Browser hängt den Host an
-  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(key)) { sendSite(req, res, proto, tag + ":index", false, { stamp, html: () => sitePage(ROOT, "index", readFileSync(shellPath, "utf8"), { dir, base, extra, site }) }); return true; }
+  if (LEGACY[key] && lang === "en") { res.writeHead(301, { Location: (base || "") + "/" + LEGACY[key], "Content-Length": 0 }).end(); return true; }   // relativer Ort: der Browser hängt den Host an
+  const o = Object.assign({ dir, base, extra, site }, opts);
+  if (!/^[a-z0-9-]+(\/[a-z0-9-]+)?$/.test(key)) { sendSite(req, res, proto, ltag + ":index", false, { stamp, html: () => sitePage(ROOT, "index", readFileSync(shellPath, "utf8"), o) }, HTML, lang); return true; }
   const known = docsManifest(ROOT, dir).has(key);
   const page = known ? key : "index";
-  sendSite(req, res, proto, tag + ":" + page, known, { stamp, html: () => sitePage(ROOT, page, readFileSync(shellPath, "utf8"), { dir, base, extra, site }) });
+  sendSite(req, res, proto, ltag + ":" + page, known, { stamp, html: () => sitePage(ROOT, page, readFileSync(shellPath, "utf8"), o) }, HTML, lang);
   return true;
 }
-function serveDocs(req, res, path, proto) { serveMarkdown(req, res, path, proto, { dir: "docs-site", shellFile: "docs-site/shell.html", base: "", tag: "docs" }); }
+function serveDocs(req, res, path, proto) { serveMarkdown(req, res, path, proto, { dir: "docs-site", shellFile: "docs-site/shell.html", base: "", tag: "docs", host: DOCS_HOST }); }
 // atrium.entrosana.com: "/" ist die Landung (atrium-site/index.md), "/docs…" die Docs in Entwicklung (docs-dev/).
 function serveAtrium(req, res, path, proto) {
   const glyphs = JSON.parse(readFileSync(join(ROOT, "docs-site", "glyphs.json"), "utf8"));
-  const home = { href: "/", label: "Atrium", glyph: glyphs.index };
-  if (path === "/docs" || path.startsWith("/docs/")) { serveMarkdown(req, res, path, proto, { dir: "docs-dev", shellFile: "atrium-site/shell.html", base: "/docs", extra: [home], tag: "atrium", site: "entrosana atrium" }); return; }
+  const home = { href: "/", label: "Atrium", labelKey: "atrium.nav.index.label", glyph: glyphs.index };
+  if (path === "/docs" || path.startsWith("/docs/")) { serveMarkdown(req, res, path, proto, { dir: "docs-dev", shellFile: "atrium-site/shell.html", base: "/docs", extra: [home], tag: "atrium", site: "entrosana atrium", host: ATRIUM_HOST }); return; }
+  const { lang, rel, off } = docsLang(path.replace(/^\//, ""));
+  if (off) { res.writeHead(302, { Location: "/" + rel, "Content-Length": 0 }).end(); return; }
   const shellPath = join(ROOT, "atrium-site", "shell.html");
-  const stamp = () => siteStamp(ROOT, "atrium-site") + ":" + statSync(shellPath).mtimeMs + ":" + assetsStamp();
-  sendSite(req, res, proto, "atrium:home", path === "/", { stamp: () => stamp() + ":" + siteStamp(ROOT, "docs-dev"),
-    html: () => sitePage(ROOT, "index", readFileSync(shellPath, "utf8"), { dir: "atrium-site", navDir: "docs-dev", base: "/docs", extra: [Object.assign({ active: true }, home)], site: "entrosana atrium" }) });
+  const stamp = () => siteStamp(ROOT, "atrium-site", lang) + ":" + statSync(shellPath).mtimeMs + ":" + assetsStamp() + ":" + dictStamp(lang);
+  // Die Landung zeigt die Navigation der Docs in Entwicklung; ihre Verweise tragen das Sprachstück der Landung.
+  sendSite(req, res, proto, "atrium:home:" + lang, rel === "", { stamp: () => stamp() + ":" + siteStamp(ROOT, "docs-dev", lang),
+    html: () => sitePage(ROOT, "index", readFileSync(shellPath, "utf8"), Object.assign({ dir: "atrium-site", navDir: "docs-dev", base: "/docs", extra: [Object.assign({ active: true }, home)], site: "entrosana atrium" }, docsOpts(lang, ATRIUM_HOST))) }, HTML, lang);
 }
 
 createServer((req, res) => {
@@ -341,9 +442,7 @@ createServer((req, res) => {
   }
   if (path === "/sitemap.xml") {
     if (!INDEXABLE) { res.writeHead(404, { "Content-Type": "text/plain" }).end("404\n"); return; }
-    const urls = SITEMAP.list.map((p) => `  <url><loc>https://${CANON}${p}</loc></url>`).join("\n");
-    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" })
-       .end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" }).end(sitemapXml(CANON, SITEMAP.list, LANGS_ON));
     return;
   }
 
@@ -359,7 +458,10 @@ createServer((req, res) => {
   const route = ROUTES.get(path) || DERIVED.get(path) || ((/^\/p\/\d{1,12}$/.test(path) || /^\/contributors\/[a-z0-9_-]{1,80}$/.test(path)) ? PROFILE : undefined);
   // Unbekannte Pfade liefern die Startseite mit 404, damit nichts vorgetäuscht wird.
   const base = cache.get((route ?? ROUTES.get("/workspace")).file);
-  const entry = route && route.meta ? withMeta(path, route, base) : base;
+  const isHtml = base.type === HTML, lang = isHtml ? askedLang(req.url) : "en";
+  const meta = route && route.meta ? metaIn(route, lang) : null;
+  let entry = meta ? withMeta(path, route, base, meta, path + "|" + lang) : base;
+  if (isHtml) entry = localized(entry, lang, route ? path : "/workspace", route ? path : "404");
   const status = route ? 200 : 404;
 
   if (status === 200 && req.headers["if-none-match"] === entry.etag) {
@@ -378,6 +480,9 @@ createServer((req, res) => {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": CSP,
   };
+  // Sprache der Antwort. Kein Vary nötig: die Sprache steht in der Adresse (?lang=), nie in einem Kopf der
+  // Anfrage; was im Browser gemerkt ist, setzt i18n.js dort um.
+  if (isHtml) headers["Content-Language"] = lang;
   if (!INDEXABLE || (route && route.private)) headers["X-Robots-Tag"] = "noindex, nofollow";
   // Die .app-Zone ist ohnehin HSTS-vorgeladen; die Kopfzeile macht es explizit.
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";

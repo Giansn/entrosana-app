@@ -39,7 +39,8 @@ export function sharedKeys(files) {
   }
   return map;
 }
-const IGNORE_TEXT = /^(entrosana|AGPL-3\.0|⌘K|Ctrl K|[^A-Za-zÀ-ž]*)$/;
+// Platzhalter der Docs-Hüllen ({{title}} …) füllt docs-render.mjs, in der Sprache der Seite.
+const IGNORE_TEXT = /^(entrosana|AGPL-3\.0|⌘K|Ctrl K|[^A-Za-zÀ-ž]*|.*\{\{\w+\}\}.*)$/;
 const PAGE_NAMES = { "index.html": "workspace" };
 export const pageName = (file) => PAGE_NAMES[file] || file.replace(/\.html$/, "").replace(/[^a-z0-9]+(.)/g, (m, c) => c.toUpperCase());
 const words = (s) => glatt(s).replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/).filter(Boolean).slice(0, 4)

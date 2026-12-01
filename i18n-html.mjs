@@ -204,3 +204,20 @@ export function lookupOf(dict, { showStale = false } = {}) {
     return t;
   };
 }
+
+// Adressen je Sprache für serve.mjs: Englisch ohne Zusatz, sonst ?lang=xx (die Sprache steht in der Adresse,
+// damit Vorschauen, Suchmaschinen und der Sprung von entrosana.com/de/ sie sehen).
+export const langUrlOf = (canon, path, lang) => `https://${canon}${path}${lang === "en" ? "" : (path.includes("?") ? "&" : "?") + "lang=" + lang}`;
+export function hreflangLinks(canon, path, langs) {
+  if (!langs || langs.length < 2) return "";
+  return langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${escAttr(langUrlOf(canon, path, l))}">`).join("\n") +
+    `\n<link rel="alternate" hreflang="x-default" href="${escAttr(langUrlOf(canon, path, "en"))}">\n`;
+}
+// sitemap.xml; mit mehr als einer Sprache je Adresse jede Fassung mit allen Alternativen (xhtml:link).
+export function sitemapXml(canon, list, langs) {
+  const many = langs && langs.length > 1, use = many ? langs : ["en"];
+  const alt = (p) => !many ? "" : use.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${escAttr(langUrlOf(canon, p, l))}"/>`).join("") +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(langUrlOf(canon, p, "en"))}"/>`;
+  const urls = list.flatMap((p) => use.map((l) => `  <url><loc>${escAttr(langUrlOf(canon, p, l))}</loc>${alt(p)}</url>`)).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${many ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ""}>\n${urls}\n</urlset>\n`;
+}

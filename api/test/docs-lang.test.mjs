@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sitePage, siteIndex, siteStamp, pageFile, manifest } from "../../docs-render.mjs";
+import { hashOf, lookupOf } from "../../i18n-html.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHELL = `<!DOCTYPE html>\n<html lang="en">\n<title>{{titletag}}</title><main>{{content}}</main>`;
@@ -20,26 +21,36 @@ test("docs: übersetzte seite aus <dir>/<lang>/, sonst je seite das englische", 
     writeFileSync(join(root, "docs-site", "how-to", "propose.md"), "# Propose a module\n\nLede.\n\nSend it.\n");
     writeFileSync(join(root, "docs-site", "how-to", "erase.md"), "# Erase\n\nLede.\n\nGone.\n");
     writeFileSync(join(root, "docs-site", "de", "how-to", "propose.md"), "# Ein Modul vorschlagen\n\nKurz.\n\nSchick es.\n");
-    const page = (key, lang) => sitePage(root, key, SHELL, { lang });
-    assert.match(page("how-to/propose", "de"), /<html lang="de">[\s\S]*Ein Modul vorschlagen[\s\S]*Schick es\./);
-    assert.match(page("how-to/erase", "de"), /<html lang="en">[\s\S]*Gone\./);          // fehlt auf Deutsch: Englisch
-    assert.equal(page("index", "de"), page("index"));
-    for (const l of ["es", "en", "", null, "../de", "DE"]) assert.equal(page("how-to/propose", l), page("how-to/propose"), String(l));
+    const page = (key, lang, o = {}) => sitePage(root, key, SHELL, Object.assign({ lang }, o));
+    assert.match(page("how-to/propose", "de"), /<html lang="de" data-i18n-fixed="de">[\s\S]*Ein Modul vorschlagen[\s\S]*Schick es\./);
+    const erase = page("how-to/erase", "de");                                      // fehlt auf Deutsch: Text englisch, mit Hinweis
+    assert.match(erase, /<html lang="de"[\s\S]*This page is not translated yet[\s\S]*Gone\./);
+    for (const l of ["en", "", null, "../de", "DE", "deu"]) assert.equal(page("how-to/propose", l), page("how-to/propose"), String(l));
+    // Mit Wörterbuch: Navigation und Texte des Renderers übersetzt, nur über passendem Englisch.
+    const dict = { "docs.untranslated": { text: "Noch nicht übersetzt.", src: hashOf("This page is not translated yet; it is shown in English.") } };
+    assert.match(page("how-to/erase", "de", { dict: lookupOf(dict) }), /Noch nicht übersetzt\./);
+    // Zwei Sprachen an: Umschalter mit Verweisen und hreflang.
+    const two = sitePage(root, "how-to/propose", SHELL.replace("</title>", "</title></head><div>{{langs}}</div>"), { lang: "de", langs: ["en", "de"], host: "docs.example" });
+    assert.match(two, /<a class="rail__langbtn" href="\/how-to\/propose" hreflang="en"[^>]*>EN<\/a><a class="rail__langbtn" href="\/de\/how-to\/propose" hreflang="de"[^>]*aria-current="true">DE<\/a>/);
+    assert.match(two, /<link rel="alternate" hreflang="de" href="https:\/\/docs\.example\/de\/how-to\/propose">/);
     assert.equal(pageFile(root, "docs-site", "how-to/propose", "de").lang, "de");
     assert.equal(pageFile(root, "docs-site", "how-to/propose", "es").lang, "en");
     const idx = siteIndex(root, { lang: "de" });
-    assert.equal(idx.find((p) => p.path === "/how-to/propose").title, "Ein Modul vorschlagen");
-    assert.equal(idx.find((p) => p.path === "/how-to/erase").title, "Erase");
+    assert.equal(idx.find((p) => p.path === "/de/how-to/propose").title, "Ein Modul vorschlagen");
+    assert.equal(idx.find((p) => p.path === "/de/how-to/erase").title, "Erase");
     assert.notEqual(siteStamp(root, "docs-site", "de"), siteStamp(root, "docs-site"));    // übersetzte Dateien zählen im Stempel
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-test("docs: jede echte seite ohne übersetzung ist mit lang=de dieselbe wie englisch (trockenlauf)", () => {
+test("docs: jede echte seite ohne übersetzung zeigt mit lang=de denselben text wie englisch, nur mit /de/-verweisen und hinweis", () => {
   const shell = readFileSync(join(ROOT, "docs-site", "shell.html"), "utf8");
   const keys = manifest(ROOT, "docs-site").flat.map((p) => p.key);
   assert.ok(keys.length > 5);
+  const article = (h) => /<article class="doc"[^>]*>([\s\S]*?)<\/article>/.exec(h)[1];
   for (const k of keys) {
     if (pageFile(ROOT, "docs-site", k, "de").lang !== "en") continue;   // sobald es übersetzte Seiten gibt, gelten nur die übrigen
-    assert.equal(sitePage(ROOT, k, shell, { lang: "de" }), sitePage(ROOT, k, shell), k);
+    const en = sitePage(ROOT, k, shell), de = sitePage(ROOT, k, shell, { lang: "de" });
+    assert.equal(article(de).replace(/<p class="note note--idle">This page is not translated yet; it is shown in English\.<\/p>\n/, "").replace(/href="\/de\//g, 'href="/').replace(/href="\/de"/g, 'href="/"').replace(/([?&])lang=de/g, "").replace(/\?"/g, '"'), article(en), k);
+    assert.match(de, /<article class="doc" lang="en">/);
   }
 });

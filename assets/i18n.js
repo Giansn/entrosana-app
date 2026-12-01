@@ -41,6 +41,9 @@
   var ENABLED = (root.getAttribute("data-i18n-on") || "en").split(",").filter(function (l) { return /^[a-z]{2}$/.test(l); });
   if (ENABLED.indexOf("en") < 0) ENABLED.unshift("en");
   var AUTO = root.getAttribute("data-i18n-auto") === "1";
+  // Docs-Hosts: dort steht die Sprache in der Adresse (/de/…) und docs-render.mjs setzt sie fest; kein Umschalter
+  // von hier, die Seite bringt ihre eigenen Verweise mit.
+  var FIXED = root.getAttribute("data-i18n-fixed");
   // Übersetzung zu einem Englisch, das sich seither geändert hat: Englisch zeigen (Vorgabe), oder mit
   // data-i18n-stale="show" die alte Übersetzung (SHOW_STALE in serve.mjs).
   var SHOW_STALE = root.getAttribute("data-i18n-stale") === "show";
@@ -57,8 +60,9 @@
   try { (navigator.languages || [navigator.language]).some(function (x) { var l = String(x || "").slice(0, 2).toLowerCase(); if (KNOWN.indexOf(l) >= 0) { hint = l; return true; } return false; }); } catch (e) {}
   var asked = null;
   try { asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
-  if (asked && on(asked)) set(KEY, asked);   // ausdrücklich verlangt: gilt und wird gemerkt
+  if (asked && on(asked) && !FIXED) set(KEY, asked);   // ausdrücklich verlangt: gilt und wird gemerkt
   function choose() {
+    if (FIXED) return on(FIXED) ? FIXED : "en";
     if (asked && on(asked)) return asked;
     var t = token();
     if (t && t.ui_lang && on(t.ui_lang)) return t.ui_lang;   // das Konto gewinnt, sobald es bekannt ist
@@ -286,7 +290,7 @@
   // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
   // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf.
   function switcher() {
-    if (ENABLED.length < 2) return;
+    if (ENABLED.length < 2 || FIXED) return;
     Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end, .solo__top"), function (box) {
       if (box.querySelector(".rail__lang")) return;
       var g = document.createElement("div"); g.className = "rail__lang"; g.setAttribute("role", "group"); g.setAttribute("aria-label", t("lang.label", "Language"));
