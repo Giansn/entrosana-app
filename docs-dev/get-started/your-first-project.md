@@ -4,11 +4,11 @@ The Workspace is your own board: projects with lanes and cards, kept in your bro
 
 ## What you find on a new board
 
-Three projects are proposed to every board once, the Hub's own current work:
+Three projects are proposed to every new board once, the ways into the Hub:
 
-- **Docs in plain language, in several languages**, 8 steps.
-- **Translate the website text**, 8 steps.
-- **Work out the requests**, 6 steps.
+- **Add your own language**, 7 steps.
+- **Work out a module**, 8 steps.
+- **Prepare a request**, 6 steps.
 
 Each step is a card with a title, a note and instructions. Open a card to read the instructions, tick it when done, give it a due date, or move it between lanes. The rail counts done and open cards per project.
 
