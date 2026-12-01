@@ -5,6 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
@@ -12,8 +13,9 @@ import { fileURLToPath } from "node:url";
 import { hashOf } from "../../i18n-html.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-function start(env) {
-  const port = 4500 + Math.floor(Math.random() * 400);
+const freePort = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
+async function start(env) {
+  const port = await freePort();
   const p = spawn(process.execPath, [join(ROOT, "serve.mjs")], { env: Object.assign({}, process.env, { PORT: String(port), HOST: "127.0.0.1", DOCS_HOST: "docs.test" }, env), stdio: ["ignore", "pipe", "pipe"] });
   return new Promise((ok, bad) => {
     let out = "";

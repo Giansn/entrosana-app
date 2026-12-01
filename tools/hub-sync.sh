@@ -20,7 +20,9 @@ if [ "$branch" != "master" ]; then log branch false "auf Zweig $branch, nicht ma
 
 # 1) Texte aus der Konsole
 shopt -s nullglob
-TEXT=(*.html assets/catalogue.js assets/seeds.js assets/catalogue-sizes.js docs-site/pages.json docs-site/*.md docs-site/*/*.md docs-dev/pages.json docs-dev/*.md docs-dev/*/*.md atrium-site/*.md assets/i18n/*.json)
+# Übersetzungen (i18n, 2026-12-01): Wörterbücher der Seiten und der Mails, übersetzte Docs-Seiten in <dir>/<sprache>/…
+TEXT=(*.html assets/catalogue.js assets/seeds.js assets/catalogue-sizes.js docs-site/pages.json docs-site/*.md docs-site/*/*.md docs-dev/pages.json docs-dev/*.md docs-dev/*/*.md atrium-site/*.md assets/i18n/*.json
+      api/i18n/*.json docs-site/*/*/*.md docs-dev/*/*/*.md atrium-site/*/*.md)
 changed=$(git status --short --untracked-files=no -- "${TEXT[@]}" 2>/dev/null | wc -l)
 if [ "$changed" -gt 0 ]; then
   if git add -- "${TEXT[@]}" && git -c user.name=Giansn -c user.email=gianson@pm.me commit -q -m "texte: abgleich $(date '+%Y-%m-%d %H:%M') aus der konsole"; then
@@ -52,13 +54,13 @@ DEPLOYED="$HOME/.sygnif/entrosana-deployed"
 seit() { local f="$DEPLOYED-$1"; [ -s "$f" ] && git cat-file -e "$(cat "$f")^{commit}" 2>/dev/null && cat "$f" || echo "$before"; }
 gestartet() { echo "$after" > "$DEPLOYED-$1"; }
 files_api=$(git diff --name-only "$(seit api)" "$after")
-if echo "$files_api" | grep -qE '^api/'; then
+if echo "$files_api" | grep -qE '^(api/|i18n-html\.mjs$)'; then   # mails.mjs liest i18n-html.mjs
   if node --test api/test/*.test.mjs >/dev/null 2>&1; then
     systemctl --user restart entrosana-api.service && log restart true "api neu gestartet" && gestartet api
   else log restart false "api: tests fehlgeschlagen, kein neustart"; fi
 else gestartet api; fi
 files_app=$(git diff --name-only "$(seit app)" "$after")
-if echo "$files_app" | grep -qE '^(serve\.mjs|docs-render\.mjs)$'; then
+if echo "$files_app" | grep -qE '^(serve\.mjs|docs-render\.mjs|i18n-html\.mjs)$'; then
   systemctl --user restart entrosana-app.service && log restart true "app neu gestartet" && gestartet app
 else gestartet app; fi
 files_konsole=$(git diff --name-only "$(seit konsole)" "$after")
