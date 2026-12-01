@@ -1,1 +1,14 @@
-{}
+{
+ "lang.hint.dismiss": {
+  "text": "Schliessen",
+  "src": "265915f3"
+ },
+ "lang.hint.go": {
+  "text": "Auf Deutsch lesen",
+  "src": "8e9cbb29"
+ },
+ "lang.hint.text": {
+  "text": "Diese Seite gibt es auch auf Deutsch.",
+  "src": "db1236e7"
+ }
+}

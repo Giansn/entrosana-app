@@ -25,7 +25,13 @@
  * Stelle); ohne das Attribut nur en. Welche Sprache gilt: ?lang=xx in der Adresse (wird gemerkt;
  * so kommt man von entrosana.com/de/ in Deutsch an), sonst angemeldet die des Kontos (ui_lang),
  * sonst localStorage["entrosana-app:lang"], sonst, wenn serve.mjs data-i18n-auto="1" setzt, die
- * Sprache des Browsers, sonst en. Die Sprache des Browsers liegt immer als Hinweis in I18N.hint.
+ * Sprache des Browsers (mit der Länder-Erkennung: data-i18n-suggest), sonst en. Die Sprache des Browsers
+ * liegt immer als Hinweis in I18N.hint.
+ *
+ * Länder-Erkennung (2026-12-01, aus; COUNTRY_HINT in serve.mjs): setzt serve.mjs data-i18n-suggest="de",
+ * erscheint einmal ein Hinweis in dieser Sprache («Diese Seite gibt es auch auf Deutsch»), aber nur ohne
+ * ?lang=, ohne ui_lang im Konto und ohne gemerkte Wahl, und nur wenn das Wörterbuch alle drei Texte hat.
+ * «Auf Deutsch lesen» wählt wie der Umschalter; Schliessen merkt die Sprache der Seite als Wahl.
  *
  * Für en geschieht nichts: kein Abruf, keine Klasse, kein Eingriff ins DOM. Für eine andere
  * Sprache bekommt <html> lang und die Klasse i18n-wait (app.css blendet [data-i18n] so lange
@@ -41,6 +47,7 @@
   var ENABLED = (root.getAttribute("data-i18n-on") || "en").split(",").filter(function (l) { return /^[a-z]{2}$/.test(l); });
   if (ENABLED.indexOf("en") < 0) ENABLED.unshift("en");
   var AUTO = root.getAttribute("data-i18n-auto") === "1";
+  var SUGGEST = root.getAttribute("data-i18n-suggest") || "";
   // Docs-Hosts: dort steht die Sprache in der Adresse (/de/…) und docs-render.mjs setzt sie fest; kein Umschalter
   // von hier, die Seite bringt ihre eigenen Verweise mit.
   var FIXED = root.getAttribute("data-i18n-fixed");
@@ -69,7 +76,13 @@
     if (t && t.ui_lang && on(t.ui_lang)) return t.ui_lang;   // das Konto gewinnt, sobald es bekannt ist
     var l = get(KEY) || "";
     if (on(l)) return l;
-    return AUTO && hint && on(hint) ? hint : "en";
+    var auto = SUGGEST || hint;
+    return AUTO && auto && on(auto) ? auto : "en";
+  }
+  // Eine Wahl liegt vor: ?lang=, die Sprache des Kontos oder die auf dem Gerät gemerkte.
+  function chosen() {
+    var t = token();
+    return !!((asked && on(asked)) || (t && t.ui_lang) || on(get(KEY) || ""));
   }
 
   var lang = choose(), dict = null, waiting = [], settled = lang === "en";
@@ -331,6 +344,38 @@
     });
   }
   if (ENABLED.length > 1) domReady(function () { ready(switcher); });
+
+  // Der Hinweis der Länder-Erkennung (siehe oben). Die Texte kommen aus dem Wörterbuch der vorgeschlagenen Sprache,
+  // nicht der Seite: er spricht die an, die diese Sprache lesen. Fehlt einer, erscheint nichts (nie Englisch).
+  function offer() {
+    var s = SUGGEST;
+    if (!s || FIXED || s === lang || !on(s) || chosen() || document.querySelector(".langhint")) return;
+    var ver = root.getAttribute("data-i18n-v") || "0";
+    var show = function (d) {
+      if (!d || typeof d !== "object") return;
+      var t = function (key, english) {                      // wie lookup(), aber im Wörterbuch d
+        var v = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : null, x = v && typeof v === "object" ? v.text : v;
+        if (typeof x !== "string" || !x) return null;
+        return !SHOW_STALE && v && typeof v === "object" && v.src && v.src !== hash(english) ? null : x;
+      };
+      var text = t("lang.hint.text", "This page is also available in English."), go = t("lang.hint.go", "Read it in English"),
+          close = t("lang.hint.dismiss", "Dismiss");
+      if (!text || !go || !close || chosen()) return;
+      var box = document.createElement("div"); box.className = "langhint"; box.lang = s; box.setAttribute("role", "note");
+      var p = document.createElement("p"); p.className = "langhint__text"; p.textContent = text;
+      var a = document.createElement("button"); a.type = "button"; a.className = "langhint__go"; a.textContent = go;
+      a.addEventListener("click", function () { pick(s); });
+      var x = document.createElement("button"); x.type = "button"; x.className = "langhint__close"; x.setAttribute("aria-label", close); x.title = close;
+      x.textContent = "×";
+      x.addEventListener("click", function () { set(KEY, lang); if (box.parentNode) box.parentNode.removeChild(box); });
+      box.appendChild(p); box.appendChild(a); box.appendChild(x);
+      document.body.appendChild(box);
+    };
+    try { var c = JSON.parse(get(CACHE + s) || "null"); if (c && c.d) { show(c.d); return; } } catch (e) {}
+    fetch("/assets/i18n/" + s + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d === "object") { set(CACHE + s, JSON.stringify({ v: ver, d: d })); show(d); } }).catch(function () {});
+  }
+  if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
                   t: t, tn: tn, num: num, date: date, apply: apply, ready: ready, set: pick, switcher: switcher,

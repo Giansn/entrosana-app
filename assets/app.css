@@ -2681,3 +2681,13 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
   html:not([lang="en"]) .app--docs .top .crumb{ font-size:0 }
   html:not([lang="en"]) .app--docs .top .crumb b{ font-size:var(--step-0) }
 }
+/* Hinweis der Länder-Erkennung (2026-12-01, aus; assets/i18n.js offer): einmal, unten rechts, in der vorgeschlagenen
+   Sprache. Fest positioniert, damit keine Seite ihr Raster dafür ändern muss. */
+.langhint{ position:fixed; right:1rem; bottom:1rem; z-index:19; display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem .9rem;
+  max-width:min(30rem, calc(100% - 2rem)); padding:.6rem .7rem .6rem 1rem; border:1px solid var(--line-ui); border-radius:12px;
+  background:var(--card-bg); color:var(--ink-2); font-size:.88rem; box-shadow:0 6px 24px rgba(0,0,0,.25) }
+.langhint__text{ margin:0 }
+.langhint__go{ font:inherit; padding:0; border:0; background:none; color:var(--seal); cursor:pointer; text-decoration:underline; text-underline-offset:.2em }
+.langhint__close{ margin-left:auto; font:inherit; font-size:1.2em; line-height:1; padding:0 .3rem; border:0; background:none; color:var(--muted); cursor:pointer }
+.langhint__go:focus-visible, .langhint__close:focus-visible{ outline:2px solid var(--seal); outline-offset:2px }
+.langhint__close:hover{ color:var(--ink) }

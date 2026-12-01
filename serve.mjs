@@ -44,6 +44,15 @@ const LANGS_ON = process.env.I18N_ENABLED ? ["en"].concat(process.env.I18N_ENABL
 // offen, Vorgabe nach PLAN aus. Veraltete Übersetzung zeigen statt Englisch: aus (Englisch ist dann richtig).
 const UI_LANG_FROM_BROWSER = false;
 const SHOW_STALE = false;
+// Länder-Erkennung (2026-12-01, vorbereitet, aus). An: eine englische Seite ohne ?lang= bekommt am <html>
+// data-i18n-suggest="de", wenn die gemeinsame Regel (lang-rule.js, dieselbe Datei wie auf entrosana.com) aus
+// Accept-Language und Land eine andere eingeschaltete Sprache ergibt; assets/i18n.js zeigt dann einmal den Hinweis
+// «Diese Seite gibt es auch auf Deutsch», sofern auf dem Gerät keine Wahl liegt und das Konto keine ui_lang hat.
+// Nie eine Umleitung. Das Land (CF-IPCountry) gilt nur von 127.0.0.1, also von nginx, und erst, wenn nginx es
+// überschreibt (deploy/nginx/app-country.conf: nur für Anfragen von Cloudflare-Adressen); vorher die Zeile dort
+// installieren. Das Land wird nirgends gespeichert. Testbau: I18N_COUNTRY=1.
+const COUNTRY_HINT = false;
+const SUGGEST = COUNTRY_HINT || process.env.I18N_COUNTRY === "1";
 const I18N_EXTRA_DIR = process.env.I18N_EXTRA_DIR || "";
 // Was in die sitemap.xml gehört: die inhaltlichen Seiten. /project, /records,
 // /projects und /services zeigen, was auf dem jeweiligen Gerät liegt — nichts
@@ -132,6 +141,28 @@ if (I18N_EXTRA_DIR && existsSync(I18N_EXTRA_DIR)) for (const f of readdirSync(I1
 const CSP = "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; " +
             "img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self'; " +
             "form-action 'none'; frame-ancestors 'none'; base-uri 'none'";
+
+// Die Regel läuft hier wie im Browser der .com-Seite: als Skript im Sandkasten (wie der Katalog unten).
+const LANG_RULE = (() => { const box = {}; vm.runInNewContext(readFileSync(join(ROOT, "lang-rule.js"), "utf8"), box, { timeout: 1000 }); return box.EntrosanaLangRule; })();
+const COUNTRY_LANG = JSON.parse(readFileSync(join(ROOT, "country-lang.json"), "utf8"));
+// Sprache für den Hinweis, oder "": nur mit SUGGEST, mehr als einer Sprache und auf einer englischen Seite ohne ?lang=.
+function suggestFor(req, lang, trusted) {
+  if (!SUGGEST || LANGS_ON.length < 2 || lang !== "en") return "";
+  const country = trusted ? String(req.headers["cf-ipcountry"] || "") : "";
+  return LANG_RULE.hint({ browser: LANG_RULE.parseAccept(req.headers["accept-language"]), country, table: COUNTRY_LANG,
+                          published: LANGS_ON, page: "en" }) || "";
+}
+// Dieselbe Seite mit data-i18n-suggest; je Fassung und Sprache gehalten (eigener ETag).
+const suggestCache = new WeakMap();
+function suggested(entry, s) {
+  if (!s) return entry;
+  let m = suggestCache.get(entry); if (!m) { m = new Map(); suggestCache.set(entry, m); }
+  if (!m.has(s)) {
+    const body = Buffer.from(entry.body.toString("utf8").replace(/<html(\s|>)/, (x, c) => `<html data-i18n-suggest="${s}"${c}`), "utf8");
+    m.set(s, { body, etag: `W/"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"`, type: entry.type });
+  }
+  return m.get(s);
+}
 
 // Abgeleitete Routen: der Katalog wird so gelesen, wie der Browser ihn liest
 // (im Sandkasten, ohne Netz), und je Eintrag entsteht /abschnitt/slug auf
@@ -467,10 +498,13 @@ createServer((req, res) => {
   const meta = route && route.meta ? metaIn(route, lang) : null;
   let entry = meta ? withMeta(path, route, base, meta, path + "|" + lang) : base;
   if (isHtml) entry = localized(entry, lang, route ? path : "/workspace", route ? path : "404");
+  if (isHtml) entry = suggested(entry, suggestFor(req, lang, loopback));
   const status = route ? 200 : 404;
+  // Mit der Länder-Erkennung hängt das HTML auch an Accept-Language und dem Land (data-i18n-suggest).
+  const vary = isHtml && SUGGEST && LANGS_ON.length > 1 ? { "Vary": "Accept-Language, CF-IPCountry" } : {};
 
   if (status === 200 && req.headers["if-none-match"] === entry.etag) {
-    res.writeHead(304, { ETag: entry.etag, "Cache-Control": "no-cache" }).end();
+    res.writeHead(304, Object.assign({ ETag: entry.etag, "Cache-Control": "no-cache" }, vary)).end();
     return;
   }
   const headers = {
@@ -488,6 +522,7 @@ createServer((req, res) => {
   // Sprache der Antwort. Kein Vary nötig: die Sprache steht in der Adresse (?lang=), nie in einem Kopf der
   // Anfrage; was im Browser gemerkt ist, setzt i18n.js dort um.
   if (isHtml) headers["Content-Language"] = lang;
+  Object.assign(headers, vary);
   if (!INDEXABLE || (route && route.private)) headers["X-Robots-Tag"] = "noindex, nofollow";
   // Die .app-Zone ist ohnehin HSTS-vorgeladen; die Kopfzeile macht es explizit.
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";

@@ -6320,6 +6320,39 @@
   "how": "t()",
   "at": "docs-render.mjs:129"
  },
+ "lang.hint.dismiss": {
+  "text": "Dismiss",
+  "src": "265915f3",
+  "where": [
+   "assets/i18n.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/i18n.js:362"
+ },
+ "lang.hint.go": {
+  "text": "Read it in English",
+  "src": "8e9cbb29",
+  "where": [
+   "assets/i18n.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/i18n.js:361"
+ },
+ "lang.hint.text": {
+  "text": "This page is also available in English.",
+  "src": "db1236e7",
+  "where": [
+   "assets/i18n.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/i18n.js:361"
+ },
  "lang.label": {
   "text": "Language",
   "src": "9a73db9b",
@@ -6330,7 +6363,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:321"
+  "at": "assets/i18n.js:334"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",
