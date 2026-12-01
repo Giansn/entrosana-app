@@ -20,7 +20,7 @@ if [ "$branch" != "master" ]; then log branch false "auf Zweig $branch, nicht ma
 
 # 1) Texte aus der Konsole
 shopt -s nullglob
-TEXT=(*.html assets/catalogue.js assets/seeds.js assets/catalogue-sizes.js docs-site/pages.json docs-site/*.md docs-site/*/*.md docs-dev/pages.json docs-dev/*.md docs-dev/*/*.md atrium-site/*.md)
+TEXT=(*.html assets/catalogue.js assets/seeds.js assets/catalogue-sizes.js docs-site/pages.json docs-site/*.md docs-site/*/*.md docs-dev/pages.json docs-dev/*.md docs-dev/*/*.md atrium-site/*.md assets/i18n/*.json)
 changed=$(git status --short --untracked-files=no -- "${TEXT[@]}" 2>/dev/null | wc -l)
 if [ "$changed" -gt 0 ]; then
   if git add -- "${TEXT[@]}" && git -c user.name=Giansn -c user.email=gianson@pm.me commit -q -m "texte: abgleich $(date '+%Y-%m-%d %H:%M') aus der konsole"; then
