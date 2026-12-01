@@ -4,9 +4,11 @@
  * Server, der schreiben könnte: serve.mjs lässt nur GET und HEAD zu, und die
  * Inhaltssicherheitsregel setzt form-action 'none' (handoff-design.md §6, §10).
  * Die Siegel sind echt, sie kommen aus crypto.subtle und nicht aus einer Attrappe.
+ * Texte über I18N.t (i18n, 2026-12-01); die Zeilen der Kette bleiben englisch, sie sind gesiegelte Daten.
  */
 (function () {
   "use strict";
+  var I = window.I18N;
 
   var KEY = "entrosana-app:v1";
   var seeds = window.__seeds || {};
@@ -96,9 +98,9 @@
   }
   function dueLabel(due) {
     if (!due) return "";
-    return due.date === todayISO() ? "today"
-      : due.date === plusDays(1) ? "tomorrow"
-      : due.date === plusDays(-1) ? "yesterday" : due.date;
+    return due.date === todayISO() ? I.t("app.due.today", "today")
+      : due.date === plusDays(1) ? I.t("app.due.tomorrow", "tomorrow")
+      : due.date === plusDays(-1) ? I.t("app.due.yesterday", "yesterday") : I.date(due.date, "day", due.date);
   }
   // Nächster Termin einer wiederkehrenden Aufgabe.
   function nextDue(due) {
@@ -184,7 +186,7 @@
       if (h == null) {
         // Ohne Siegel keine Zeile: eine ungesiegelte Zeile wäre eine Attrappe.
         // Die Handlung selbst bleibt erlaubt, aber sie wird laut angesagt.
-        say("No seal possible here (needs HTTPS) — this action left no record.", "warn");
+        say(I.t("app.seal.impossible", "No seal possible here (needs HTTPS) — this action left no record."), "warn");
         return null;
       }
       r.h = h;
@@ -262,7 +264,7 @@
           fresh: PROPOSED.indexOf(id) >= 0 && tasks.every(function (t) { return !t.checked && (t.section_id || "pending") === "pending"; }),
           id: id,
           seed: id,
-          title: p.name || "Untitled",
+          title: p.name || I.t("app.project.untitled", "Untitled"),
           opened: p.updated_at || p.updated || p.created_at || p.opened || "",
           board: true,
           steps: tasks.map(function (t) {
@@ -417,14 +419,16 @@
     if (list.length && resumeBox && list.every(function (p) { return p.fresh; })) {
       // Nur Vorschläge: alle zeigen, als Angebote, nicht als «your projects».
       var gs = document.getElementById("greeting-suggest"), ls = document.getElementById("lede-suggest"), lr = document.getElementById("lede-resume");
-      if (gr) gr.textContent = (gs && gs.textContent.trim()) || "Projects you can join";
+      if (gr) gr.textContent = (gs && gs.textContent.trim()) || I.t("app.workspace.suggestTitle", "Projects you can join");
       if (lr) lr.textContent = (ls && ls.textContent.trim()) || "";
       list.sort(function (a, b) { return PROPOSED.indexOf(a.id) - PROPOSED.indexOf(b.id); }).forEach(function (p) {
         var first = (p.steps[0] || {}).content || "";
         var card = el("div", "card resume");
-        card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project">Open</a>';
+        card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project">' + I.t("app.workspace.open", "Open") + '</a>';
         card.querySelector(".h3").textContent = p.title;
-        card.querySelector(".resume__m").textContent = p.steps.length + " steps" + (first ? " · first: " + first.toLowerCase() : "");
+        card.querySelector(".resume__m").textContent = first
+          ? I.t("app.workspace.suggestMetaFirst", "{n} steps · first: {first}", { n: p.steps.length, first: first.toLowerCase() })
+          : I.t("app.workspace.suggestMeta", "{n} steps", { n: p.steps.length });
         card.querySelector("a.btn").addEventListener("click", function () {
           try { var s = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (s) { s.active = p.id; localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(s)); } } catch (e) {}
         });
@@ -438,9 +442,9 @@
       var lede = document.getElementById("lede-resume");
       if (lede) {
         if (list.length === 1) {
-          lede.textContent = (one && one.textContent.trim()) || "One project open.";
+          lede.textContent = (one && one.textContent.trim()) || I.t("app.workspace.oneOpen", "One project open.");
         } else {
-          var manyTpl = (many && many.textContent.trim()) || "{n} projects open.";
+          var manyTpl = (many && many.textContent.trim()) || I.t("app.workspace.manyOpen", "{n} projects open.");
           lede.textContent = manyTpl.replace(/\{n\}/g, String(list.length));
         }
       }
@@ -453,11 +457,12 @@
           : "/project?p=" + encodeURIComponent(p.seed);
         card.innerHTML = ring(pr.done, pr.total) +
           '<div><p class="h3"></p><p class="resume__m"></p></div>' +
-          '<a class="btn" href="' + openHref + '">Open project</a>';
+          '<a class="btn" href="' + openHref + '">' + I.t("app.workspace.openProject", "Open project") + '</a>';
         card.querySelector(".h3").textContent = p.title;
         card.querySelector(".resume__m").textContent =
-          (p.board ? "" : p.seed + " · ") + pr.done + "/" + pr.total + " done" +   // Titel steht schon darüber (2026-10-31)
-          (next ? " · next: " + (next.content || "").toLowerCase() : " · finished");
+          (p.board ? "" : p.seed + " · ") +   // Titel steht schon darüber (2026-10-31)
+          (next ? I.t("app.workspace.resumeNext", "{done}/{total} done · next: {next}", { done: pr.done, total: pr.total, next: (next.content || "").toLowerCase() })
+                : I.t("app.workspace.resumeFinished", "{done}/{total} done · finished", { done: pr.done, total: pr.total }));
         if (p.board) {
           card.querySelector("a.btn").addEventListener("click", function () {
             try {
@@ -484,23 +489,24 @@
     verifyChain().then(function (ok) {
       if (ok == null) {
         note.className = "note note--idle";
-        note.textContent = "cannot verify here — seals need HTTPS · " + state.records.length + " records";
+        note.textContent = I.t("app.chain.cannotVerifyCount", "cannot verify here — seals need HTTPS · {n} records", { n: state.records.length });
         return;
       }
       note.className = "note note--" + (ok ? "ok" : "warn");
-      note.textContent = (ok ? "chain verified · " : "chain broken · ") + state.records.length +
-        " of " + state.records.length + " records";
+      note.textContent = ok
+        ? I.t("app.chain.verifiedCount", "chain verified · {n} of {total} records", { n: state.records.length, total: state.records.length })
+        : I.t("app.chain.brokenCount", "chain broken · {n} of {total} records", { n: state.records.length, total: state.records.length });
       var last = state.records[state.records.length - 1];
       var r = el("div", "receipt");
       r.innerHTML = '<div class="receipt__perf"></div><div class="receipt__body">' +
-        '<div class="receipt__row"><span class="receipt__k">last</span><span class="receipt__in"></span></div>' +
-        '<div class="receipt__row"><span class="receipt__k">seal</span><span class="receipt__hash"></span></div>' +
+        '<div class="receipt__row"><span class="receipt__k">' + I.t("app.chain.receiptLast", "last") + '</span><span class="receipt__in"></span></div>' +
+        '<div class="receipt__row"><span class="receipt__k">' + I.t("app.chain.receiptSeal", "seal") + '</span><span class="receipt__hash"></span></div>' +
         '<p class="receipt__meta"></p>' +
         '<p class="receipt__status" data-state="' + (ok ? "ok" : "warn") + '"></p></div>';
       r.querySelector(".receipt__in").textContent = last.text;
       r.querySelector(".receipt__hash").textContent = (last.h || "").slice(0, 16);
-      r.querySelector(".receipt__meta").textContent = "recomputed from " + state.records.length + " records";
-      r.querySelector(".receipt__status").textContent = ok ? "every line matches its predecessor" : "a line does not match";
+      r.querySelector(".receipt__meta").textContent = I.t("app.chain.recomputed", "recomputed from {n} records", { n: state.records.length });
+      r.querySelector(".receipt__status").textContent = ok ? I.t("app.chain.receiptOk", "every line matches its predecessor") : I.t("app.chain.receiptBroken", "a line does not match");
       box.appendChild(r);
     });
   }
@@ -511,9 +517,9 @@
     var sid = new URLSearchParams(location.search).get("p");
     if (state.projects[sid]) { drawProject(host, state.projects[sid]); paintRail(); return; }
     if (!seeds[sid]) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">Not found</span>' +
-        "<h4>No such file.</h4><p>The three sections list every Hub file, and your own ones are in " +
-        "the rail.</p><a class=\"btn\" href=\"/\">Back to the workspace</a></div>";
+      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.project.notFound", "Not found") + '</span>' +
+        "<h4>" + I.t("app.project.noSuchFile", "No such file.") + "</h4><p>" + I.t("app.project.noSuchFileHint", "The three sections list every Hub file, and your own ones are in the rail.") +
+        "</p><a class=\"btn\" href=\"/\">" + I.t("app.back.workspace", "Back to the workspace") + "</a></div>";
       return;
     }
     openProject(sid).then(function (p) { drawProject(host, p); paintRail(); });
@@ -524,7 +530,7 @@
     var pr = progress(p);
     var where = seeds[p.seed]
       ? seeds[p.seed].section.replace(/^./, function (c) { return c.toUpperCase(); })
-      : "Your projects";
+      : I.t("app.project.yourProjects", "Your projects");
     document.getElementById("crumb").innerHTML = where + ' <i>/</i> <b></b>';
     document.querySelector("#crumb b").textContent = p.title;
 
@@ -535,15 +541,16 @@
     head.innerHTML = ring(pr.done, pr.total) +
       '<div><p class="h3"></p><p class="file__m"></p></div>' +
       '<div class="file__act">' +
-      '<button class="btn btn--quiet" type="button" data-act="export-project">Markdown</button>' +
-      '<button class="btn btn--quiet" type="button" data-act="export-csv">Template</button>' +
-      '<label class="btn btn--quiet" for="csv-in" title="Import a Todoist template">Import</label>' +
+      '<button class="btn btn--quiet" type="button" data-act="export-project">' + I.t("app.project.exportMarkdown", "Markdown") + '</button>' +
+      '<button class="btn btn--quiet" type="button" data-act="export-csv">' + I.t("app.project.exportTemplate", "Template") + '</button>' +
+      '<label class="btn btn--quiet" for="csv-in" title="' + I.t("app.project.importTitle", "Import a Todoist template") + '">' + I.t("app.project.import", "Import") + '</label>' +
       '<input id="csv-in" type="file" accept=".csv,text/csv" hidden>' +
-      '<button class="btn btn--danger" type="button" data-act="reset">Reset to seed</button></div>';
+      '<button class="btn btn--danger" type="button" data-act="reset">' + I.t("app.project.reset", "Reset to seed") + '</button></div>';
     head.querySelector(".h3").textContent = p.title;
-    head.querySelector(".file__m").textContent =
-      (p.own ? "your own file" : "seed " + p.seed) + " · opened " + hhmm(p.opened) + " · " +
-      state.records.filter(function (r) { return r.project === p.seed; }).length + " records";
+    var nRec = state.records.filter(function (r) { return r.project === p.seed; }).length;
+    head.querySelector(".file__m").textContent = p.own
+      ? I.t("app.project.metaOwn", "your own file · opened {time} · {n} records", { time: hhmm(p.opened), n: nRec })
+      : I.t("app.project.metaSeed", "seed {seed} · opened {time} · {n} records", { seed: p.seed, time: hhmm(p.opened), n: nRec });
     file.appendChild(head);
     file.appendChild(toolbar(p, host));
 
@@ -554,10 +561,10 @@
       var rd = new FileReader();
       rd.onload = function () {
         var n = fromTemplate(p, String(rd.result));
-        if (!n) { say("Nothing in that file looked like a task.", "warn"); return; }
+        if (!n) { say(I.t("app.import.nothing", "Nothing in that file looked like a task."), "warn"); return; }
         save(state);
         record("import", "Template imported — " + n + " tasks from " + f.name, p.seed)
-          .then(function () { say(n + " tasks imported.", "ok"); drawProject(host, p); paintRail(); });
+          .then(function () { say(I.t("app.import.done", "{n} tasks imported.", { n: n }), "ok"); drawProject(host, p); paintRail(); });
       };
       rd.readAsText(f);
     });
@@ -566,9 +573,10 @@
       // Eigene Klasse statt des Rasters von .step: das hat vier Spalten, und
       // eine Leerzeile mit drei Zellen landet sonst in der Kästchenspalte.
       var none = el("div", "step--empty");
-      none.innerHTML = '<p class="step__t">No steps yet.' +
-        '<span class="step__n">Add the first one below. Each step you finish writes a record, ' +
-        "exactly as in a Hub file.</span></p>";
+      none.innerHTML = '<p class="step__t">' + I.t("app.project.noSteps", "No steps yet.") +
+        '<span class="step__n">' + I.t("app.project.noStepsHint", "Add the first one below. Each step you finish writes a record, exactly as in a Hub file.") +
+        "</span></p>";
+
       file.appendChild(none);
     }
 
@@ -589,6 +597,12 @@
     var s = (p.sections || []).filter(function (x) { return x.id === id; })[0];
     return s ? s.name : "no section";
   }
+  // Dasselbe für die Ansage: Bahnen im Wortlaut der Sprache, eigene Namen wie sie sind.
+  function sectionLabel(p, id) {
+    if (!id) return I.t("app.section.noneLower", "no section");
+    var s = (p.sections || []).filter(function (x) { return x.id === id; })[0];
+    return s ? secName(s) : I.t("app.section.noneLower", "no section");
+  }
   function clearMarks() {
     document.querySelectorAll(".drop-before,.drop-after,.drop-nest,.is-over,.is-dragging").forEach(function (n) {
       n.classList.remove("drop-before", "drop-after", "drop-nest", "is-over", "is-dragging");
@@ -597,7 +611,7 @@
   function ensureManual(p) {
     if (p.sort !== "manual") {
       p.sort = "manual";
-      say("Sort set to manual so the new order sticks.", "idle");
+      say(I.t("app.sort.setManual", "Sort set to manual so the new order sticks."), "idle");
     }
   }
   function isAncestor(p, maybeParent, s) {
@@ -646,13 +660,19 @@
       c.section_id = s.section_id;
     });
     save(state);
-    var bits = [];
-    if ((s.section_id || null) !== fromSec) bits.push("section " + sectionName(p, s.section_id));
-    if ((s.parent_id || null) !== fromPar) bits.push(s.parent_id ? "nested" : "unnested");
+    var bits = [], shown = [];   // bits für die Zeile der Kette (englisch), shown für die Ansage
+    if ((s.section_id || null) !== fromSec) {
+      bits.push("section " + sectionName(p, s.section_id));
+      shown.push(I.t("app.move.bitSection", "section {name}", { name: sectionLabel(p, s.section_id) }));
+    }
+    if ((s.parent_id || null) !== fromPar) {
+      bits.push(s.parent_id ? "nested" : "unnested");
+      shown.push(s.parent_id ? I.t("app.move.bitNested", "nested") : I.t("app.move.bitUnnested", "unnested"));
+    }
     record("move", "Task moved — " + s.content +
            (bits.length ? " (" + bits.join(", ") + ")" : " (order)"),
            p.seed).then(function () {
-      say(bits.length ? "Moved (" + bits.join(", ") + ")." : "Order recorded.", "ok");
+      say(shown.length ? I.t("app.move.moved", "Moved ({what}).", { what: shown.join(", ") }) : I.t("app.move.order", "Order recorded."), "ok");
       drawProject(host, p); paintRail();
     });
   }
@@ -766,7 +786,7 @@
     list.forEach(function (x, k) { x.section_order = k; });
     save(state);
     record("move", "Section reordered — " + moved.name, p.seed)
-      .then(function () { say("Section order recorded.", "ok"); drawProject(host, p); });
+      .then(function () { say(I.t("app.section.orderRecorded", "Section order recorded."), "ok"); drawProject(host, p); });
   }
 
   // ---------------------------------------------------------------- Details
@@ -785,64 +805,64 @@
     back.id = "task-modal";
     back.setAttribute("role", "dialog");
     back.setAttribute("aria-modal", "true");
-    back.setAttribute("aria-label", "Task details");
+    back.setAttribute("aria-label", I.t("app.details.aria", "Task details"));
 
     var box = el("div", "modal");
     box.addEventListener("click", function (ev) { ev.stopPropagation(); });
 
     var head = el("div", "modal__head");
-    head.appendChild(el("h2", "modal__title", s.content || "Task"));
+    head.appendChild(el("h2", "modal__title", s.content || I.t("app.details.untitled", "Task")));
     var x = el("button", "modal__x", "✕");
-    x.type = "button"; x.title = "Close";
+    x.type = "button"; x.title = I.t("app.details.close", "Close");
     x.addEventListener("click", closeDetails);
     head.appendChild(x);
     box.appendChild(head);
 
     box.appendChild(el("p", "modal__meta",
-      laneMeta(laneOf(s)).name + " · priority p" + uiPrio(s) +
-      (s.due ? " · due " + (s.due.is_recurring ? s.due.string : s.due.date) : "") +
+      laneName(laneOf(s)) + I.t("app.details.metaPriority", " · priority p{p}", { p: uiPrio(s) }) +
+      (s.due ? I.t("app.details.metaDue", " · due {due}", { due: s.due.is_recurring ? s.due.string : I.date(s.due.date, "day", s.due.date) }) : "") +
       (s.labels.length ? " · @" + s.labels.join(" @") : "")));
 
-    box.appendChild(el("label", "modal__label", "Title"));
+    box.appendChild(el("label", "modal__label", I.t("app.details.title", "Title")));
     var titleIn = el("input", "modal__input");
     titleIn.type = "text"; titleIn.value = s.content;
     box.appendChild(titleIn);
 
-    box.appendChild(el("label", "modal__label", "Description (shown on the card)"));
+    box.appendChild(el("label", "modal__label", I.t("app.details.description", "Description (shown on the card)")));
     var descIn = el("textarea", "modal__area");
     descIn.rows = 3; descIn.value = s.description || "";
-    descIn.placeholder = "Short summary visible on the board card…";
+    descIn.placeholder = I.t("app.details.descriptionPlaceholder", "Short summary visible on the board card…");
     box.appendChild(descIn);
 
-    box.appendChild(el("label", "modal__label", "Detailed instructions"));
+    box.appendChild(el("label", "modal__label", I.t("app.details.instructions", "Detailed instructions")));
     var instIn = el("textarea", "modal__area modal__area--tall");
     instIn.rows = 10; instIn.value = s.instructions || "";
-    instIn.placeholder = "Step-by-step instructions, checklist, links, notes for whoever does the work…";
+    instIn.placeholder = I.t("app.details.instructionsPlaceholder", "Step-by-step instructions, checklist, links, notes for whoever does the work…");
     box.appendChild(instIn);
 
-    box.appendChild(el("label", "modal__label", "Lane"));
+    box.appendChild(el("label", "modal__label", I.t("app.details.lane", "Lane")));
     var laneIn = el("select", "modal__input");
     LANES.forEach(function (l) {
-      var op = el("option", null, l.name); op.value = l.id;
+      var op = el("option", null, laneName(l.id)); op.value = l.id;
       if (l.id === laneOf(s)) op.selected = true;
       laneIn.appendChild(op);
     });
     box.appendChild(laneIn);
 
-    box.appendChild(el("label", "modal__label", "What was actually decided"));
+    box.appendChild(el("label", "modal__label", I.t("app.details.decided", "What was actually decided")));
     var noteIn = el("input", "modal__input");
     noteIn.type = "text"; noteIn.value = s.note || "";
     box.appendChild(noteIn);
 
     var foot = el("div", "modal__foot");
-    var cancel = el("button", "btn btn--ghost", "Cancel");
+    var cancel = el("button", "btn btn--ghost", I.t("app.details.cancel", "Cancel"));
     cancel.type = "button";
     cancel.addEventListener("click", closeDetails);
-    var ok = el("button", "btn", "Save");
+    var ok = el("button", "btn", I.t("app.details.save", "Save"));
     ok.type = "button";
     ok.addEventListener("click", function () {
       var title = titleIn.value.trim();
-      if (!title) { say("A task needs a title.", "warn"); return; }
+      if (!title) { say(I.t("app.details.needsTitle", "A task needs a title."), "warn"); return; }
       var before = s.content, lane = laneIn.value, laneBefore = laneOf(s);
       var changed = [];
       if (title !== s.content) changed.push("title");
@@ -856,11 +876,11 @@
       save(state);
       closeDetails();
       if (lane !== laneBefore) { moveLane(p, s, lane, host); return; }
-      if (!changed.length) { say("Nothing changed.", "idle"); drawProject(host, p); return; }
+      if (!changed.length) { say(I.t("app.details.unchanged", "Nothing changed."), "idle"); drawProject(host, p); return; }
       record("details", "Details changed — " + before +
              (title !== before ? " → " + title : "") +
              " (" + changed.join(", ") + ")", p.seed)
-        .then(function () { say("Details recorded.", "ok"); drawProject(host, p); paintRail(); });
+        .then(function () { say(I.t("app.details.recorded", "Details recorded."), "ok"); drawProject(host, p); paintRail(); });
     });
     foot.appendChild(cancel); foot.appendChild(ok);
     box.appendChild(foot);
@@ -885,6 +905,18 @@
   ];
   function laneMeta(id) {
     return LANES.filter(function (l) { return l.id === id; })[0] || LANES[0];
+  }
+  // Angezeigter Name einer Bahn; name in LANES bleibt englisch (steht in p.sections und in der Kette).
+  function laneName(id) {
+    var l = laneMeta(id).id;
+    return l === "in_progress" ? I.t("app.lane.inProgress", "In progress")
+      : l === "audit" ? I.t("app.lane.audit", "To be audited")
+      : l === "done" ? I.t("app.lane.done", "Done") : I.t("app.lane.pending", "Pending");
+  }
+  // Abschnitt zum Anzeigen: eine Bahn mit ihrem gespeicherten englischen Namen übersetzt, sonst der Name, wie er ist.
+  function secName(sec) {
+    var l = LANES.filter(function (x) { return x.id === sec.id; })[0];
+    return l && l.name === sec.name ? laneName(l.id) : sec.name;
   }
   function laneOf(s) {
     var id = s.section_id;
@@ -926,7 +958,8 @@
     record("lane", "Task moved — " + s.content + ": " +
            laneMeta(from).name + " → " + laneMeta(laneId).name, p.seed)
       .then(function () {
-        say("Moved to " + laneMeta(laneId).name + ".", laneId === "done" ? "ok" : "idle");
+        say(I.t("app.lane.movedTo", "Moved to {lane}.", { lane: laneName(laneId) }), laneId === "done" ? "ok" : "idle");
+
         drawProject(host, p); paintRail();
       });
   }
@@ -974,38 +1007,38 @@
     s.priority = 5 - next;
     save(state);
     record("edit", "Priority set — " + s.content + " p" + next, p.seed)
-      .then(function () { say("Priority p" + next + ".", "ok"); drawProject(host, p); paintRail(); });
+      .then(function () { say(I.t("app.priority.set", "Priority p{p}.", { p: next }), "ok"); drawProject(host, p); paintRail(); });
   }
   function setPriority(p, s, ui, host) {
     if (!(ui >= 1 && ui <= 4)) return;
     s.priority = 5 - ui;
     save(state);
     record("edit", "Priority set — " + s.content + " p" + ui, p.seed)
-      .then(function () { say("Priority p" + ui + ".", "ok"); drawProject(host, p); paintRail(); });
+      .then(function () { say(I.t("app.priority.set", "Priority p{p}.", { p: ui }), "ok"); drawProject(host, p); paintRail(); });
   }
   // Einrücken: Unteraufgabe des vorherigen Geschwisters (Todoist Tab).
   function indent(p, s, host) {
     ensureManual(p);
     var sib = siblings(p, s);
     var i = sib.indexOf(s);
-    if (i <= 0) return say("Nothing above to nest under.", "idle");
+    if (i <= 0) return say(I.t("app.indent.nothingAbove", "Nothing above to nest under."), "idle");
     var parent = sib[i - 1];
     if (isAncestor(p, s, parent)) return;
     reorder(p, s, parent.section_id, parent.id, null, false);
     save(state);
     record("move", "Task nested — " + s.content + " under " + parent.content, p.seed)
-      .then(function () { say("Nested under “" + parent.content + "”.", "ok"); drawProject(host, p); });
+      .then(function () { say(I.t("app.indent.nested", "Nested under “{task}”.", { task: parent.content }), "ok"); drawProject(host, p); });
   }
   // Ausrücken: eine Stufe hoch, hinter dem bisherigen Elternteil.
   function outdent(p, s, host) {
-    if (!s.parent_id) return say("Already at the top level.", "idle");
+    if (!s.parent_id) return say(I.t("app.outdent.atTop", "Already at the top level."), "idle");
     ensureManual(p);
     var parent = p.steps.filter(function (x) { return x.id === s.parent_id; })[0];
     if (!parent) { s.parent_id = null; save(state); drawProject(host, p); return; }
     reorder(p, s, parent.section_id, parent.parent_id || null, parent, true);
     save(state);
     record("move", "Task unnested — " + s.content, p.seed)
-      .then(function () { say("Moved to top level of the section.", "ok"); drawProject(host, p); });
+      .then(function () { say(I.t("app.outdent.done", "Moved to top level of the section."), "ok"); drawProject(host, p); });
   }
   function removeTask(p, s, host) {
     var kids = p.steps.filter(function (c) { return c.parent_id === s.id; });
@@ -1013,7 +1046,7 @@
     save(state);
     record("delete", "Task deleted — " + s.content +
            (kids.length ? " (with " + kids.length + (kids.length === 1 ? " sub-task)" : " sub-tasks)") : ""), p.seed)
-      .then(function () { say("Task deleted.", "warn"); drawProject(host, p); paintRail(); });
+      .then(function () { say(I.t("app.task.deleted", "Task deleted."), "warn"); drawProject(host, p); paintRail(); });
   }
   // Aufgabe als Schnelleingabe darstellen, damit man sie mit denselben Zeichen ändert.
   function taskToQuick(p, s) {
@@ -1043,16 +1076,16 @@
     }
     var seg = el("div", "seg");
     ["list", "board"].forEach(function (v) {
-      seg.appendChild(btn(v, p.view_style === v ? "is-on" : "", function () {
+      seg.appendChild(btn(v === "board" ? I.t("app.toolbar.viewBoard", "board") : I.t("app.toolbar.viewList", "list"), p.view_style === v ? "is-on" : "", function () {
         p.view_style = v; save(state); drawProject(host, p);
       }, "view_style " + v));
     });
     bar.appendChild(seg);
 
     var sortWrap = el("label", "bar__sel");
-    sortWrap.appendChild(el("span", null, "sort"));
+    sortWrap.appendChild(el("span", null, I.t("app.toolbar.sort", "sort")));
     var sel = el("select");
-    [["manual", "manual"], ["due", "due date"], ["priority", "priority"]].forEach(function (o) {
+    [["manual", I.t("app.toolbar.sortManual", "manual")], ["due", I.t("app.toolbar.sortDue", "due date")], ["priority", I.t("app.toolbar.sortPriority", "priority")]].forEach(function (o) {
       var op = el("option", null, o[1]); op.value = o[0];
       if (p.sort === o[0]) op.selected = true;
       sel.appendChild(op);
@@ -1062,13 +1095,13 @@
     bar.appendChild(sortWrap);
 
     bar.title = p.sort === "manual"
-      ? "Drag ⠿ to reorder. Drop on the right half of a row to nest. Click p to cycle priority."
-      : "Dragging a task switches sort to manual so the new order is kept.";
-    bar.appendChild(btn(p.show_completed ? "hide done" : "show done", "", function () {
+      ? I.t("app.toolbar.hintManual", "Drag ⠿ to reorder. Drop on the right half of a row to nest. Click p to cycle priority.")
+      : I.t("app.toolbar.hintSorted", "Dragging a task switches sort to manual so the new order is kept.");
+    bar.appendChild(btn(p.show_completed ? I.t("app.toolbar.hideDone", "hide done") : I.t("app.toolbar.showDone", "show done"), "", function () {
       p.show_completed = !p.show_completed; save(state); drawProject(host, p);
     }));
-    bar.appendChild(btn("rename", "", function () {
-      var n = prompt("Project name?", p.title);
+    bar.appendChild(btn(I.t("app.toolbar.rename", "rename"), "", function () {
+      var n = prompt(I.t("app.toolbar.renamePrompt", "Project name?"), p.title);
       if (!n || !n.trim() || n.trim() === p.title) return;
       var old = p.title; p.title = n.trim(); save(state);
       record("rename", "Project renamed — " + old + " → " + p.title, p.seed)
@@ -1089,11 +1122,11 @@
 
     // Das Siegel steht am Rand, nicht als Tafel: eine Zeile in der kleinsten Stufe.
     var seal = el("div", "file__seal");
-    seal.innerHTML = '<span>seal</span> <b>…</b> <span></span>';
+    seal.innerHTML = '<span>' + I.t("app.seal.label", "seal") + '</span> <b>…</b> <span></span>';
     seal.querySelectorAll("span")[1].textContent =
-      "recomputed from " + p.steps.length + " tasks";
+      I.t("app.seal.recomputed", "recomputed from {n} tasks", { n: p.steps.length });
     file.appendChild(seal);
-    projectSeal(p).then(function (h) { seal.querySelector("b").textContent = h ? h.slice(0, 10) : "unavailable — needs https"; });
+    projectSeal(p).then(function (h) { seal.querySelector("b").textContent = h ? h.slice(0, 10) : I.t("app.seal.unavailable", "unavailable — needs https"); });
   }
 
   function orderedSections(p) {
@@ -1125,24 +1158,24 @@
         h.setAttribute("data-lane", sec.id || "");
         if (sec.id) {
           var g = el("span", "grip", "⠿");
-          g.title = "Drag section";
+          g.title = I.t("app.section.dragTitle", "Drag section");
           g.setAttribute("aria-hidden", "true");
           h.appendChild(g);
         }
-        h.appendChild(document.createTextNode(sec.id ? sec.name : "No section"));
+        h.appendChild(document.createTextNode(sec.id ? secName(sec) : I.t("app.section.none", "No section")));
         h.appendChild(el("span", "sec__n",
-          mine.filter(function (s) { return !s.checked; }).length + " open"));
+          I.t("app.section.openCount", "{n} open", { n: mine.filter(function (s) { return !s.checked; }).length })));
         makeDropZone(h, p, sec.id, host);
         if (sec.id) makeSectionDraggable(h, p, sec, host);
         // Aus dem Vorbau: jede Bahn lässt sich für sich befüllen.
         var qa = el("button", "sec__add", "+");
         qa.type = "button";
-        qa.title = "Add a task in " + sec.name;
+        qa.title = I.t("app.section.addTitle", "Add a task in {section}", { section: String(secName(sec)) });
         qa.addEventListener("click", function (ev) {
           ev.stopPropagation();
           var inp = el("input", "sec__addin");
           inp.type = "text";
-          inp.placeholder = "Task in " + sec.name + "\u2026  @label  p1  today";
+          inp.placeholder = I.t("app.section.addPlaceholder", "Task in {section}…  @label  p1  today", { section: String(secName(sec)) });
           inp.addEventListener("keydown", function (e2) {
             if (e2.key === "Escape") { drawProject(host, p); return; }
             if (e2.key !== "Enter" || !inp.value.trim()) return;
@@ -1158,7 +1191,8 @@
       zone.setAttribute("data-section", sec.id || "");
       makeDropZone(zone, p, sec.id, host);
       if (!mine.length) {
-        var empty = el("div", "sec__empty", "Drop tasks here, or move a task into this lane");
+        var empty = el("div", "sec__empty", I.t("app.section.emptyList", "Drop tasks here, or move a task into this lane"));
+
         zone.appendChild(empty);
       }
       mine.forEach(function (s) {
@@ -1181,22 +1215,22 @@
 
     var rail = el("div", "task__rail");
     var grip = el("span", "grip", "⠿");
-    grip.title = "Drag to another column";
-    grip.setAttribute("aria-label", "Drag handle");
+    grip.title = I.t("app.card.dragTitle", "Drag to another column");
+    grip.setAttribute("aria-label", I.t("app.task.dragHandle", "Drag handle"));
     rail.appendChild(grip);
 
     var ui = uiPrio(s);
     var prio = el("button", "prio prio--" + ui, "p" + ui);
     prio.type = "button";
-    prio.title = "Priority — click to cycle p1 (highest) to p4 (lowest)";
-    prio.setAttribute("aria-label", "Priority p" + ui + ", click to change");
+    prio.title = I.t("app.card.prioTitle", "Priority — click to cycle p1 (highest) to p4 (lowest)");
+    prio.setAttribute("aria-label", I.t("app.card.prioAria", "Priority p{p}, click to change", { p: ui }));
     prio.addEventListener("click", function (ev) { ev.stopPropagation(); cyclePriority(p, s, host); });
     rail.appendChild(prio);
 
     var check = el("button", "check" + (s.checked ? " on" : ""));
     check.type = "button";
-    check.title = laneOf(s) === "done" ? "Done — click to reopen" : "Mark done (moves to Done)";
-    check.setAttribute("aria-label", s.checked ? "Mark not done" : "Mark done");
+    check.title = laneOf(s) === "done" ? I.t("app.card.checkReopen", "Done — click to reopen") : I.t("app.card.checkDone", "Mark done (moves to Done)");
+    check.setAttribute("aria-label", s.checked ? I.t("app.card.markNotDone", "Mark not done") : I.t("app.card.markDone", "Mark done"));
     check.addEventListener("click", function (ev) {
       ev.stopPropagation();
       moveLane(p, s, laneOf(s) === "done" ? "pending" : "done", host);
@@ -1206,7 +1240,7 @@
 
     var body = el("div", "task__body");
     var title = el("p", "task__content", s.content);
-    title.title = "Open details";
+    title.title = I.t("app.card.openDetails", "Open details");
     title.addEventListener("click", function () { openDetails(p, s, host); });
     body.appendChild(title);
     if (s.description) body.appendChild(el("p", "task__desc", s.description));
@@ -1219,17 +1253,17 @@
     s.labels.forEach(function (l) { meta.appendChild(el("span", "lbl", l)); });
     var kids = p.steps.filter(function (c) { return c.parent_id === s.id; });
     if (kids.length) meta.appendChild(el("span", "rep2",
-      kids.filter(function (c) { return c.checked; }).length + "/" + kids.length + " sub"));
-    if (s.instructions) meta.appendChild(el("span", "rep2", "has instructions"));
+      I.t("app.card.subCount", "{done}/{total} sub", { done: kids.filter(function (c) { return c.checked; }).length, total: kids.length })));
+    if (s.instructions) meta.appendChild(el("span", "rep2", I.t("app.card.hasInstructions", "has instructions")));
 
     var lane = el("select", "lane");
     LANES.forEach(function (l) {
-      var op = el("option", null, l.name);
+      var op = el("option", null, laneName(l.id));
       op.value = l.id;
       if (l.id === laneOf(s)) op.selected = true;
       lane.appendChild(op);
     });
-    lane.title = "Move to another lane";
+    lane.title = I.t("app.task.laneTitle", "Move to another lane");
     lane.addEventListener("click", function (ev) { ev.stopPropagation(); });
     lane.addEventListener("change", function () { moveLane(p, s, lane.value, host); });
     meta.appendChild(lane);
@@ -1242,11 +1276,11 @@
       b.addEventListener("click", function (ev) { ev.stopPropagation(); fn(); });
       return b;
     }
-    act.appendChild(ab("ⓘ", "Details", function () { openDetails(p, s, host); }));
-    act.appendChild(ab("↑", "Move up", function () { move(p, s, -1, host); }));
-    act.appendChild(ab("↓", "Move down", function () { move(p, s, 1, host); }));
-    act.appendChild(ab("✕", "Delete", function () {
-      if (confirm("Delete “" + s.content + "”?")) removeTask(p, s, host);
+    act.appendChild(ab("ⓘ", I.t("app.task.details", "Details"), function () { openDetails(p, s, host); }));
+    act.appendChild(ab("↑", I.t("app.task.moveUp", "Move up"), function () { move(p, s, -1, host); }));
+    act.appendChild(ab("↓", I.t("app.task.moveDown", "Move down"), function () { move(p, s, 1, host); }));
+    act.appendChild(ab("✕", I.t("app.task.delete", "Delete"), function () {
+      if (confirm(I.t("app.task.deleteConfirm", "Delete “{task}”?", { task: s.content }))) removeTask(p, s, host);
     }));
     card.appendChild(act);
 
@@ -1270,22 +1304,22 @@
       var badge = el("span", "sec__badge");
       badge.setAttribute("data-lane", sec.id || "");
       h.appendChild(badge);
-      h.appendChild(document.createTextNode(sec.name));
+      h.appendChild(document.createTextNode(secName(sec)));
       h.appendChild(el("span", "col__cnt", String(mine.length)));
       col.appendChild(h);
 
       var body = el("div", "col__body");
       makeDropZone(body, p, sec.id, host);
       mine.forEach(function (s) { body.appendChild(boardCard(p, s, host)); });
-      if (!mine.length) body.appendChild(el("div", "sec__empty", "Drop here"));
+      if (!mine.length) body.appendChild(el("div", "sec__empty", I.t("app.board.dropHere", "Drop here")));
 
-      var add = el("button", "col__add", "+ Add");
+      var add = el("button", "col__add", I.t("app.board.add", "+ Add"));
       add.type = "button";
       add.addEventListener("click", function () {
         add.replaceWith((function () {
           var inp = el("input", "col__addin");
           inp.type = "text";
-          inp.placeholder = "Task in " + sec.name + "…  @label  p1  today";
+          inp.placeholder = I.t("app.section.addPlaceholder", "Task in {section}…  @label  p1  today", { section: String(secName(sec)) });
           inp.addEventListener("keydown", function (ev) {
             if (ev.key === "Escape") { drawProject(host, p); return; }
             if (ev.key !== "Enter" || !inp.value.trim()) return;
@@ -1306,14 +1340,14 @@
     var row = el("div", "step" + (s.checked ? " done" : "") + (isSub ? " step--sub" : ""));
 
     var grip = el("span", "grip", "⠿");
-    grip.title = "Drag to reorder · drop on right half to nest";
-    grip.setAttribute("aria-label", "Drag handle");
+    grip.title = I.t("app.task.dragTitle", "Drag to reorder · drop on right half to nest");
+    grip.setAttribute("aria-label", I.t("app.task.dragHandle", "Drag handle"));
     row.appendChild(grip);
 
     var box = el("button", "box" + (s.checked ? " on" : ""), s.checked ? "✓" : "");
     box.type = "button";
     box.setAttribute("aria-pressed", String(s.checked));
-    box.setAttribute("aria-label", (s.checked ? "Undo: " : "Done: ") + s.content);
+    box.setAttribute("aria-label", s.checked ? I.t("app.task.undoAria", "Undo: {task}", { task: s.content }) : I.t("app.task.doneAria", "Done: {task}", { task: s.content }));
     box.addEventListener("click", function () { toggle(p, s, host); });
     row.appendChild(box);
 
@@ -1323,14 +1357,14 @@
     var pr = el("button", "prio prio--" + ui + " prio--btn" + (ui >= 4 ? " prio--idle" : ""),
       ui < 4 ? "p" + ui : "");
     pr.type = "button";
-    pr.title = "Priority: click to cycle p1 (highest) → p4 (lowest)";
-    pr.setAttribute("aria-label", "Priority p" + ui);
+    pr.title = I.t("app.task.prioTitle", "Priority: click to cycle p1 (highest) → p4 (lowest)");
+    pr.setAttribute("aria-label", I.t("app.task.prioAria", "Priority p{p}", { p: ui }));
     pr.addEventListener("click", function (ev) {
       ev.stopPropagation(); cyclePriority(p, s, host);
     });
     pr.addEventListener("contextmenu", function (ev) {
       ev.preventDefault();
-      var n = prompt("Priority p1 (highest) … p4 (lowest)", String(ui));
+      var n = prompt(I.t("app.task.prioPrompt", "Priority p1 (highest) … p4 (lowest)"), String(ui));
       if (!n) return;
       setPriority(p, s, parseInt(n, 10), host);
     });
@@ -1351,32 +1385,32 @@
 
     var right = el("div", "step__side");
     right.appendChild(el("span", "step__r" + (s.completed_at ? " has" : ""),
-      s.completed_at ? hhmm(s.completed_at) : "no record yet"));
+      s.completed_at ? hhmm(s.completed_at) : I.t("app.task.noRecord", "no record yet")));
     var act = el("div", "step__act");
     function ab(label, title, fn) {
       var b = el("button", "act", label); b.type = "button"; b.title = title;
       b.addEventListener("click", fn); return b;
     }
-    act.appendChild(ab("✎", "Edit (quick syntax)", function () { editRow(p, s, host, row); }));
-    act.appendChild(ab("ⓘ", "Details", function () { openDetails(p, s, host); }));
-    act.appendChild(ab("↑", "Move up", function () { move(p, s, -1, host); }));
-    act.appendChild(ab("↓", "Move down", function () { move(p, s, 1, host); }));
-    act.appendChild(ab("↳", "Indent — nest under task above", function () { indent(p, s, host); }));
-    act.appendChild(ab("↰", "Outdent — leave parent", function () { outdent(p, s, host); }));
-    act.appendChild(ab("✕", "Delete", function () {
-      if (confirm("Delete “" + s.content + "”?")) removeTask(p, s, host);
+    act.appendChild(ab("✎", I.t("app.task.edit", "Edit (quick syntax)"), function () { editRow(p, s, host, row); }));
+    act.appendChild(ab("ⓘ", I.t("app.task.details", "Details"), function () { openDetails(p, s, host); }));
+    act.appendChild(ab("↑", I.t("app.task.moveUp", "Move up"), function () { move(p, s, -1, host); }));
+    act.appendChild(ab("↓", I.t("app.task.moveDown", "Move down"), function () { move(p, s, 1, host); }));
+    act.appendChild(ab("↳", I.t("app.task.indent", "Indent — nest under task above"), function () { indent(p, s, host); }));
+    act.appendChild(ab("↰", I.t("app.task.outdent", "Outdent — leave parent"), function () { outdent(p, s, host); }));
+    act.appendChild(ab("✕", I.t("app.task.delete", "Delete"), function () {
+      if (confirm(I.t("app.task.deleteConfirm", "Delete “{task}”?", { task: s.content }))) removeTask(p, s, host);
     }));
     right.appendChild(act);
     row.appendChild(right);
 
     var lane = el("select", "lane");
     LANES.forEach(function (l) {
-      var op = el("option", null, l.name);
+      var op = el("option", null, laneName(l.id));
       op.value = l.id;
       if (l.id === laneOf(s)) op.selected = true;
       lane.appendChild(op);
     });
-    lane.title = "Move to another lane";
+    lane.title = I.t("app.task.laneTitle", "Move to another lane");
     lane.addEventListener("click", function (ev) { ev.stopPropagation(); });
     lane.addEventListener("change", function () { moveLane(p, s, lane.value, host); });
     right.appendChild(lane);
@@ -1385,13 +1419,13 @@
     var ni = el("input");
     ni.type = "text";
     ni.value = s.note || "";
-    ni.placeholder = "add what you actually decided";
+    ni.placeholder = I.t("app.task.notePlaceholder", "add what you actually decided");
     ni.addEventListener("change", function () {
       s.note = ni.value.trim();
       save(state);
       record("note", (s.note ? "Note on “" + s.content + "”: " + s.note
                              : "Note cleared on “" + s.content + "”"), p.seed)
-        .then(function () { say("Note recorded.", "ok"); paintRail(); });
+        .then(function () { say(I.t("app.task.noteRecorded", "Note recorded."), "ok"); paintRail(); });
     });
     note.appendChild(ni);
     row.appendChild(note);
@@ -1404,7 +1438,7 @@
     var inp = el("input");
     inp.type = "text";
     inp.value = taskToQuick(p, s);
-    var hint = el("span", "edit__h", "Enter saves, Esc cancels");
+    var hint = el("span", "edit__h", I.t("app.edit.hint", "Enter saves, Esc cancels"));
     box.appendChild(inp); box.appendChild(hint);
     row.replaceWith(box);
     inp.focus(); inp.select();
@@ -1416,7 +1450,7 @@
       save(state);
       record("edit", "Task changed — " + before +
              (before === s.content ? "" : " → " + s.content), p.seed)
-        .then(function () { say("Change recorded.", "ok"); drawProject(host, p); paintRail(); });
+        .then(function () { say(I.t("app.edit.recorded", "Change recorded."), "ok"); drawProject(host, p); paintRail(); });
     });
   }
 
@@ -1424,7 +1458,7 @@
     var qa = el("div", "qa");
     var inp = el("input");
     inp.type = "text";
-    inp.placeholder = "Add a task…  #Section  @label  p1  today  every week  ·  “> ” makes a sub-task";
+    inp.placeholder = I.t("app.quick.placeholder", "Add a task…  #Section  @label  p1  today  every week  ·  “> ” makes a sub-task");
     inp.addEventListener("keydown", function (ev) {
       if (ev.key !== "Enter" || !inp.value.trim()) return;
       addTask(p, inp.value, host);
@@ -1432,8 +1466,7 @@
     });
     qa.appendChild(inp);
     qa.appendChild(el("p", "qa__hint",
-      "Enter adds it. p1 is the highest rank and p4 the lowest, @ is a label, # a section, " +
-      "and a weekday, a date or “every week” sets the due day."));
+      I.t("app.quick.hint", "Enter adds it. p1 is the highest rank and p4 the lowest, @ is a label, # a section, and a weekday, a date or “every week” sets the due day.")));
     file.appendChild(qa);
   }
 
@@ -1458,7 +1491,7 @@
       (uiPrio(s) < 4 ? " [p" + uiPrio(s) + "]" : "") +
       (s.labels.length ? " @" + s.labels.join(" @") : "");
     record("add", what, p.seed).then(function () {
-      say("Task added.", "ok"); drawProject(host, p); paintRail();
+      say(I.t("app.task.added", "Task added."), "ok"); drawProject(host, p); paintRail();
     });
   }
 
@@ -1481,8 +1514,9 @@
       ? "Occurrence done — " + s.content + ", next " + moved.date
       : (wasOpen ? "Step done — " : "Step reopened — ") + s.content;
     record(moved ? "done" : (wasOpen ? "done" : "undone"), text, p.seed).then(function () {
-      say(moved ? "Recorded. Next occurrence " + moved.date + "."
-                : (wasOpen ? "Record written." : "Record written, step reopened."), "ok");
+      say(moved ? I.t("app.toggle.next", "Recorded. Next occurrence {date}.", { date: I.date(moved.date, "day", moved.date) })
+                : (wasOpen ? I.t("app.toggle.done", "Record written.") : I.t("app.toggle.reopened", "Record written, step reopened.")), "ok");
+
       drawProject(host, p);
       paintRail();
     });
@@ -1646,14 +1680,15 @@
     var rows = state.records.slice().reverse();
     if (when === "today") rows = rows.filter(function (r) { return isToday(r.t); });
     if (!rows.length) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">Empty</span>' +
-        "<h4>Nothing recorded yet.</h4><p>Each page you open and each step you take leaves a record.</p>" +
-        '<a class="btn" href="/workspace">Back to the workspace</a></div>';
+      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.trail.empty", "Empty") + '</span>' +
+        "<h4>" + I.t("app.trail.emptyTitle", "Nothing recorded yet.") + "</h4><p>" + I.t("app.trail.emptyHint", "Each page you open and each step you take leaves a record.") + "</p>" +
+        '<a class="btn" href="/workspace">' + I.t("app.back.workspace", "Back to the workspace") + '</a></div>';
       return;
     }
     var card = el("div", "card"); card.style.padding = "0";
     var tbl = el("table", "tbl");
-    tbl.innerHTML = "<thead><tr><th>time</th><th>what happened</th><th>kind</th><th class='num'>seal</th></tr></thead>";
+    tbl.innerHTML = "<thead><tr><th>" + I.t("app.trail.colTime", "time") + "</th><th>" + I.t("app.trail.colWhat", "what happened") + "</th><th>" +
+      I.t("app.trail.colKind", "kind") + "</th><th class='num'>" + I.t("app.trail.colSeal", "seal") + "</th></tr></thead>";
     var body = el("tbody");
     rows.forEach(function (r) {
       var tr = el("tr");
@@ -1671,10 +1706,10 @@
 
     verifyChain().then(function (ok) {
       var n = ok == null
-        ? el("p", "note note--idle", "cannot verify here — seals need HTTPS")
+        ? el("p", "note note--idle", I.t("app.trail.cannotVerify", "cannot verify here — seals need HTTPS"))
         : el("p", "note note--" + (ok ? "ok" : "warn"),
-             ok ? "chain verified · " + state.records.length + " records"
-                : "chain broken · a line does not match its predecessor");
+             ok ? I.t("app.trail.verified", "chain verified · {n} records", { n: state.records.length })
+                : I.t("app.trail.broken", "chain broken · a line does not match its predecessor"));
       n.style.marginTop = "1rem";
       host.appendChild(n);
     });
@@ -1685,14 +1720,16 @@
     if (!host) return;
     var d = window.__services;
     if (!d) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">No snapshot</span>' +
-        "<h4>Nothing has been read yet.</h4><p>Run <span class=\"mono\">tools/services-snapshot.sh</span> on e14.</p></div>";
+      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.services.noSnapshot", "No snapshot") + '</span>' +
+        "<h4>" + I.t("app.services.nothingRead", "Nothing has been read yet.") + "</h4><p>" +
+        I.t("app.services.runSnapshot", "Run <span class=\"mono\">tools/services-snapshot.sh</span> on e14.") + "</p></div>";
       return;
     }
     var card = el("div", "card"); card.style.padding = "0";
     var tbl = el("table", "tbl");
-    tbl.innerHTML = "<thead><tr><th></th><th>service</th><th>what it serves</th><th>where</th>" +
-      "<th class='num'>state</th></tr></thead>";
+    tbl.innerHTML = "<thead><tr><th></th><th>" + I.t("app.services.colService", "service") + "</th><th>" + I.t("app.services.colWhat", "what it serves") +
+      "</th><th>" + I.t("app.services.colWhere", "where") + "</th>" +
+      "<th class='num'>" + I.t("app.services.colState", "state") + "</th></tr></thead>";
     var body = el("tbody"), group = null;
     d.services.forEach(function (s) {
       if (s.group !== group) {
@@ -1723,7 +1760,7 @@
     host.appendChild(card);
 
     var meta = el("p", "note note--idle",
-      d.host + " · read " + d.read + " · " + d.services.length + " services");
+      I.t("app.services.meta", "{host} · read {read} · {n} services", { host: String(d.host), read: String(d.read), n: d.services.length }));
     meta.style.marginTop = "1rem";
     host.appendChild(meta);
   }
@@ -1737,8 +1774,9 @@
     b.type = "button";
     b.innerHTML = '<span class="pick__t"></span><span class="pick__m"></span>';
     b.querySelector(".pick__t").textContent = seeds[id].title;
-    b.querySelector(".pick__m").textContent =
-      seeds[id].steps.length + " steps · " + id + (state.projects[id] ? " · already open" : "");
+    b.querySelector(".pick__m").textContent = state.projects[id]
+      ? I.t("app.seed.metaOpen", "{n} steps · {id} · already open", { n: seeds[id].steps.length, id: id })
+      : I.t("app.seed.meta", "{n} steps · {id}", { n: seeds[id].steps.length, id: id });
     b.addEventListener("click", function () {
       if (state.projects[id]) { location.href = "/project?p=" + encodeURIComponent(id); return; }
       openProject(id).then(function () { location.href = "/project?p=" + encodeURIComponent(id); });
@@ -1771,41 +1809,41 @@
     var act = t.getAttribute("data-act");
     if (act === "verify") {
       ev.preventDefault();
-      if (!state.records.length) return say("Nothing to verify yet.", "idle");
+      if (!state.records.length) return say(I.t("app.verify.nothing", "Nothing to verify yet."), "idle");
       verifyChain().then(function (ok) {
-        if (ok == null) return say("Cannot verify here — seals need HTTPS.", "warn");
-        say(ok ? "Chain verified, " + state.records.length + " records match."
-               : "Chain broken: a line does not match its predecessor.", ok ? "ok" : "warn");
+        if (ok == null) return say(I.t("app.verify.cannot", "Cannot verify here — seals need HTTPS."), "warn");
+        say(ok ? I.t("app.verify.ok", "Chain verified, {n} records match.", { n: state.records.length })
+               : I.t("app.verify.broken", "Chain broken: a line does not match its predecessor."), ok ? "ok" : "warn");
       });
     }
     if (act === "export") {
       ev.preventDefault();
-      if (!state.records.length) return say("Nothing to export yet.", "idle");
-      download("entrosana-record-trail.md", markdownTrail()) ? say("Trail exported.", "ok")
-        : say("The browser refused the download.", "warn");
+      if (!state.records.length) return say(I.t("app.export.nothingYet", "Nothing to export yet."), "idle");
+      download("entrosana-record-trail.md", markdownTrail()) ? say(I.t("app.export.trailDone", "Trail exported."), "ok")
+        : say(I.t("app.export.refused", "The browser refused the download."), "warn");
     }
     if (act === "export-project") {
       ev.preventDefault();
       var sid = new URLSearchParams(location.search).get("p");
       var p = state.projects[sid];
-      if (!p) return say("Nothing to export here.", "idle");
-      download(sid.replace("/", "-") + ".md", markdown(p)) ? say("Project exported.", "ok")
-        : say("The browser refused the download.", "warn");
+      if (!p) return say(I.t("app.export.nothingHere", "Nothing to export here."), "idle");
+      download(sid.replace("/", "-") + ".md", markdown(p)) ? say(I.t("app.export.projectDone", "Project exported."), "ok")
+        : say(I.t("app.export.refused", "The browser refused the download."), "warn");
     }
     if (act === "export-csv") {
       ev.preventDefault();
       var cid = new URLSearchParams(location.search).get("p");
       var cp = state.projects[cid];
-      if (!cp) return say("Nothing to export here.", "idle");
+      if (!cp) return say(I.t("app.export.nothingHere", "Nothing to export here."), "idle");
       download(cid.replace("/", "-") + "-template.csv", toTemplate(cp))
-        ? say("Template exported. It imports into Todoist as it is.", "ok")
-        : say("The browser refused the download.", "warn");
+        ? say(I.t("app.export.templateDone", "Template exported. It imports into Todoist as it is."), "ok")
+        : say(I.t("app.export.refused", "The browser refused the download."), "warn");
     }
     if (act === "reset") {
       ev.preventDefault();
       var id = new URLSearchParams(location.search).get("p");
       if (!state.projects[id]) return;
-      if (!confirm("Reset this file to the state every visitor starts from? The records stay.")) return;
+      if (!confirm(I.t("app.reset.confirm", "Reset this file to the state every visitor starts from? The records stay."))) return;
       delete state.projects[id];
       save(state);
       record("reset", "File reset to seed " + id, id).then(function () {
@@ -1815,12 +1853,16 @@
   });
 
   // ---------------------------------------------------------------- Start
-  paintRail();
-  paintWorkspace();
-  paintSeedList();
-  paintProject();
-  paintTrail();
-  paintServices();
+  // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vor 2026-12-01.
+  I.ready(function () {
+    paintRail();
+    paintWorkspace();
+    paintSeedList();
+    paintProject();
+    paintTrail();
+    paintServices();
+  });
+
   // Jeder Seitenaufruf ist eine Zeile der Spur (Eigentümer 2026-10-31, «record the page loaded»).
   // Ohne HTTPS kein Siegel: dann still keine Zeile statt einer Warnung bei jedem Aufruf.
   if (sealable()) record("view", "Page opened — " + location.pathname).then(function (r) {
