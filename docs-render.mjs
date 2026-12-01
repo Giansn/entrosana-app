@@ -1,7 +1,7 @@
 // docs-render.mjs — Markdown-Hosts (docs.entrosana.app, atrium.entrosana.com): eine kleine Teilmenge Markdown, in eine
 // Hülle gesetzt, mit Seitenleiste nach Gruppen (docs-site/pages.json), Brotkrume, «On this page», Vor/Zurück,
 // Hinweiskästen und Suchindex. Bewusst ohne Abhängigkeit: die Seiten schreiben wir selbst.
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -78,13 +78,23 @@ export function render(md) {
   return { title, lede, toc, html: out.join("\n"), text: plain.join(" ").replace(/[`*\[\]]/g, "").slice(0, 4000) };
 }
 
+// Sprache (i18n, 2026-12-01): eine übersetzte Seite liegt als <dir>/<lang>/<key>.md neben dem Englischen;
+// fehlt sie, gilt je Seite die englische <dir>/<key>.md. Englisch (en, leer, Unbekanntes) liest nie einen
+// Unterordner. Noch gibt es keine übersetzten Seiten und serve.mjs reicht keine Sprache herein (wie ein
+// Docs-Host die Sprache erfährt, ist offen); die Navigation aus pages.json bleibt englisch.
+const DOC_LANGS = ["de", "es"];
+export function pageFile(root, dir, key, lang) {
+  if (lang && DOC_LANGS.includes(lang)) { const f = join(root, dir, lang, key + ".md"); if (existsSync(f)) return { file: f, lang }; }
+  return { file: join(root, dir, key + ".md"), lang: "en" };
+}
+
 // Eine Seite: Hülle mit {{title}} {{desc}} {{lede}} {{path}} {{crumb}} {{nav}} {{toc}} {{content}} {{prevnext}} {{updated}} {{group}}.
-// opts: dir, base ("" oder "/docs"), extra (Rail-Einträge vor den Gruppen), host.
+// opts: dir, base ("" oder "/docs"), extra (Rail-Einträge vor den Gruppen), host, lang (siehe pageFile).
 export function sitePage(root, key, shell, opts = {}) {
   const dir = opts.dir || "docs-site", base = opts.base || "";
   const man = manifest(root, dir);
   const page = man.flat.find((p) => p.key === key) || man.flat[0];
-  const file = join(root, dir, page.key + ".md");
+  const { file, lang } = pageFile(root, dir, page.key, opts.lang);
   const r = render(readFileSync(file, "utf8"));
   const hrefOf = (k) => (k === "index" ? (base || "/") : base + "/" + k);
   const navMan = opts.navDir ? manifest(root, opts.navDir) : man;   // navDir: Rail aus einem anderen Verzeichnis (Landung des Atriums zeigt die Docs)
@@ -103,6 +113,7 @@ export function sitePage(root, key, shell, opts = {}) {
   const updated = statSync(file).mtime.toISOString().slice(0, 10);
   const crumb = page.key === "index" ? esc(page.label) : `${esc(page.group)} <i>/</i> <b>${esc(page.label)}</b>`;
   const titletag = page.key === "index" ? esc(r.title || page.label) : `${esc(r.title || page.label)} | ${esc(opts.site || "entrosana docs")}`;
+  if (lang !== "en") shell = shell.replace(/<html lang="en"/, `<html lang="${lang}"`);
   return shell.replace("{{titletag}}", titletag).replace(/\{\{title\}\}/g, esc(r.title || page.label)).replace(/\{\{desc\}\}/g, esc(desc)).replace("{{lede}}", inline(r.lede)).replace(/\{\{path\}\}/g, hrefOf(page.key))
               .replace("{{crumb}}", crumb).replace("{{group}}", esc(page.group)).replace("{{nav}}", nav).replace("{{toc}}", toc).replace("{{content}}", r.html)
               .replace("{{prevnext}}", prevnext).replace("{{updated}}", updated);
@@ -112,9 +123,10 @@ export function sitePage(root, key, shell, opts = {}) {
 export function siteIndex(root, opts = {}) {
   const dir = opts.dir || "docs-site", base = opts.base || "";
   const man = manifest(root, dir);
-  return man.flat.map((p) => { const r = render(readFileSync(join(root, dir, p.key + ".md"), "utf8")); return { path: p.key === "index" ? (base || "/") : base + "/" + p.key, title: r.title || p.label, group: p.group, heads: r.toc.map((t) => t.text), text: r.text.slice(0, 1200) }; });
+  return man.flat.map((p) => { const r = render(readFileSync(pageFile(root, dir, p.key, opts.lang).file, "utf8")); return { path: p.key === "index" ? (base || "/") : base + "/" + p.key, title: r.title || p.label, group: p.group, heads: r.toc.map((t) => t.text), text: r.text.slice(0, 1200) }; });
 }
-export function siteStamp(root, dir = "docs-site") {
+export function siteStamp(root, dir = "docs-site", lang = null) {
   const man = manifest(root, dir);
-  return [join(root, dir, "pages.json")].concat(man.flat.map((p) => join(root, dir, p.key + ".md"))).map((f) => { try { return statSync(f).mtimeMs; } catch { return 0; } }).join(":");
+  const langFiles = lang && DOC_LANGS.includes(lang) ? man.flat.map((p) => join(root, dir, lang, p.key + ".md")) : [];   // fehlt: 0, kommt sie dazu, ändert sich der Stempel
+  return [join(root, dir, "pages.json")].concat(man.flat.map((p) => join(root, dir, p.key + ".md")), langFiles).map((f) => { try { return statSync(f).mtimeMs; } catch { return 0; } }).join(":");
 }
