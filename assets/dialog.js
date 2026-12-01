@@ -6,9 +6,11 @@
  * Liegt in einer eigenen Datei, weil die Übersicht (/projects) und die
  * Projektansicht (/project) dieselbe Rückfrage stellen und dieselbe Form
  * zeigen sollen. window.__dlg ist die einzige Aussenkante.
+ * Texte über I18N.t (i18n, 2026-12-01).
  */
 (function () {
   "use strict";
+  var I = window.I18N, t = I.t;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -77,9 +79,9 @@
     if (o.text) box.appendChild(el("p", "dlg__text", o.text));
 
     var foot = el("div", "dlg__foot");
-    var ab = el("button", "dlg__cancel", "Cancel");
+    var ab = el("button", "dlg__cancel", t("dialog.cancel", "Cancel"));
     ab.type = "button";
-    var ok = el("button", "dlg__ok" + (o.gefahr ? " dlg__ok--warn" : ""), o.knopf || "OK");
+    var ok = el("button", "dlg__ok" + (o.gefahr ? " dlg__ok--warn" : ""), o.knopf || t("dialog.ok", "OK"));
     ok.type = "button";
     foot.appendChild(ab); foot.appendChild(ok);
     box.appendChild(foot);

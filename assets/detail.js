@@ -1,8 +1,10 @@
 /* Unterseite eines Katalogeintrags, für beide Abteilungen. Der Pfad sagt
    alles: /modules/<slug> und /tools/<slug>. Jeder Slug steht als eigener
    Eintrag in ROUTES und zeigt auf dieselbe Datei — die Allowlist in serve.mjs
-   bleibt damit unangetastet, es wird nie ein Pfad aus der Anfrage gebaut. */
+   bleibt damit unangetastet, es wird nie ein Pfad aus der Anfrage gebaut.
+   Texte über I18N.t (i18n, 2026-12-01); gezeichnet in I.ready, für en sofort und synchron. */
 (function () {
+  var I = window.I18N;
   var host = document.getElementById("detail");
   if (!host) return;
   var cat = window.__catalogue || {};
@@ -28,11 +30,12 @@
     return " fs-" + s;
   }
 
+  I.ready(function () {
   if (!e) {
     var b = block();
-    b.appendChild(el("span", "eyebrow", "Not found"));
-    b.appendChild(el("h1", "work__h", "Nothing here under that name."));
-    var back = el("a", "btn", "Back to " + (data ? data.title : "the workspace"));
+    b.appendChild(el("span", "eyebrow", I.t("detail.notFound.eyebrow", "Not found")));
+    b.appendChild(el("h1", "work__h", I.t("detail.notFound.title", "Nothing here under that name.")));
+    var back = el("a", "btn", data ? I.t("detail.notFound.backTo", "Back to {title}", { title: data.title }) : I.t("detail.notFound.backWorkspace", "Back to the workspace"));
     back.href = data ? "/" + section : "/workspace";
     b.appendChild(back);
     return;
@@ -55,13 +58,13 @@
 
   // Kopf
   var b1 = block();
-  var back2 = el("a", "mod__back", "‹ All " + data.title.toLowerCase());
+  var back2 = el("a", "mod__back", I.t("detail.backAll", "‹ All {section}", { section: data.title.toLowerCase() }));
   back2.href = "/" + section;
   b1.appendChild(back2);
   var head = el("div", "mcard__head");
   head.appendChild(el("span", "chip chip--head", trackName));
-  var STATE = { finished: ["note--ok", "finished"], available: ["note--ok", "finished"], running: ["note--ok", "running"],
-                development: ["note--dev", "still in development"], idea: ["note--idea", "only an idea"] };
+  var STATE = { finished: ["note--ok", I.t("detail.state.finished", "finished")], available: ["note--ok", I.t("detail.state.finished", "finished")], running: ["note--ok", I.t("detail.state.running", "running")],
+                development: ["note--dev", I.t("detail.state.development", "still in development")], idea: ["note--idea", I.t("detail.state.idea", "only an idea")] };
   if (STATE[e.state]) {
     var led = el("span", "note " + STATE[e.state][0]);
     led.appendChild(el("span", "led"));
@@ -71,18 +74,18 @@
   b1.appendChild(head);
   b1.appendChild(el("h1", "work__h" + fsClass("title"), e.title));
   if (e.who) b1.appendChild(el("p", "mod__who" + fsClass("who"), e.who));
-  if (e.by) b1.appendChild(el("p", "mod__by", "Contributed by " + e.by + (e.updated ? " · last update " + e.updated : "")));
+  if (e.by) b1.appendChild(el("p", "mod__by", I.t("detail.by", "Contributed by {name}", { name: e.by }) + (e.updated ? " · " + I.t("detail.lastUpdate", "last update {date}", { date: I.date(e.updated, "day", e.updated) }) : "")));
   b1.appendChild(el("p", "mod__lede" + fsClass("lede"), e.lede));
   if (e.draft) {
     b1.appendChild(el("p", "draftnote",
-      "Draft page — the wording below is a placeholder until it is replaced."));
+      I.t("detail.draftNote", "Draft page — the wording below is a placeholder until it is replaced.")));
   }
 
   // Was es ist. Nur, wenn es Text gibt: die drei Checklisten unter /tools tragen keinen,
   // und eine Zwischenüberschrift über nichts ist ein Fehler (2026-10-31).
   if ((e.about && e.about.trim()) || e.note) {
     var b2 = block();
-    b2.appendChild(el("span", "eyebrow", "What it is"));
+    b2.appendChild(el("span", "eyebrow", I.t("detail.about.eyebrow", "What it is")));
     if (e.about && e.about.trim()) b2.appendChild(el("p", "measure" + (e.draft ? " draft" : "") + fsClass("about"), e.about));
     if (e.note) b2.appendChild(el("p", "hint" + fsClass("note"), e.note));
   }
@@ -90,7 +93,7 @@
   // Eckdaten
   if (e.facts && e.facts.length) {
     var b3 = block();
-    b3.appendChild(el("span", "eyebrow", "At a glance"));
+    b3.appendChild(el("span", "eyebrow", I.t("detail.facts.eyebrow", "At a glance")));
     var dl = el("dl", "facts" + (e.draft ? " draft" : ""));
     e.facts.forEach(function (p) {
       var d = el("div");
@@ -106,10 +109,10 @@
     // Zwei Ebenen (2026-10-31, wie /guidelines): erster Schritt und Zahl stehen da,
     // die ganze Liste auf Klick. «Open the checklist» unten zeigt sie ohnehin.
     var b4 = block();
-    b4.appendChild(el("span", "eyebrow", "How it is prepared"));
+    b4.appendChild(el("span", "eyebrow", I.t("detail.steps.eyebrow", "How it is prepared")));
     var folds = el("div", "folds"), fold = el("details", "fold"), sm = el("summary");
     sm.appendChild(el("b", null, "1. " + seed.steps[0].t));
-    sm.appendChild(el("span", null, seed.steps.length === 1 ? "one step · every tick leaves a record" : seed.steps.length + " steps · every tick leaves a record"));
+    sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step · every tick leaves a record", "{count} steps · every tick leaves a record")));
     fold.appendChild(sm);
     var ol = el("ol", "steps fold__body");
     seed.steps.forEach(function (s) {
@@ -125,9 +128,9 @@
   // jemand die Seite offen hat.
   if (e.downloads && e.downloads.length) {
     var bd = block();
-    bd.appendChild(el("span", "eyebrow", "Take it with you"));
+    bd.appendChild(el("span", "eyebrow", I.t("detail.downloads.eyebrow", "Take it with you")));
     bd.appendChild(el("p", "work__sub measure",
-      "The files sit on entrosana.com."));
+      I.t("detail.downloads.where", "The files sit on entrosana.com.")));
     e.downloads.forEach(function (g) {
       bd.appendChild(el("p", "dl__lang", g.lang));
       var row = el("div", "actions");
@@ -143,7 +146,7 @@
   // Was bleibt
   if (e.gets && e.gets.length) {
     var b5 = block();
-    b5.appendChild(el("span", "eyebrow", "What the school ends up with"));
+    b5.appendChild(el("span", "eyebrow", I.t("detail.gets.eyebrow", "What the school ends up with")));
     var ul = el("ul", "measure" + (e.draft ? " draft" : ""));
     e.gets.forEach(function (g) { ul.appendChild(el("li", null, g)); });
     b5.appendChild(ul);
@@ -153,41 +156,43 @@
   var b6 = block();
   var act = el("div", "actions");
   if (e.seed) {
-    var open = el("a", "btn", "Open the checklist");
+    var open = el("a", "btn", I.t("detail.openChecklist", "Open the checklist"));
     open.href = "/project?p=" + e.seed;
     act.appendChild(open);
   }
   if (e.repo) {
-    var repo = el("a", "btn", "Open the repository");
+    var repo = el("a", "btn", I.t("detail.openRepo", "Open the repository"));
     repo.href = e.repo;
     act.appendChild(repo);
   }
   // Punkte und Meldung (2026-09-09): ein Punkt je Konto, umschaltbar; Meldungen gehen per Formular an sygnif@.
-  var bp = block(); bp.appendChild(el("span", "eyebrow", "Your word on it"));
-  var ptbar = el("div", "ptbar"), ptn = el("span", "note", "…"), ptb = el("button", "btn btn--ghost", "Give a point"); ptb.type = "button";
+  var bp = block(); bp.appendChild(el("span", "eyebrow", I.t("detail.points.eyebrow", "Your word on it")));
+  var ptbar = el("div", "ptbar"), ptn = el("span", "note", "…"), ptb = el("button", "btn btn--ghost", I.t("detail.points.give", "Give a point")); ptb.type = "button";
   var tok = null; try { var tk = JSON.parse(localStorage.getItem("entrosana-app:token") || "null"); tok = tk && tk.expires > new Date().toISOString() ? tk : null; } catch (er) {}
-  function paintPoints(n, mine) { ptn.textContent = n === 1 ? "1 point" : n + " points"; ptb.textContent = mine ? "Take your point back" : "Give a point"; ptb.className = "btn " + (mine ? "btn--ghost" : ""); }
+  function paintPoints(n, mine) { ptn.textContent = I.tn("detail.points.count", n, "{count} point", "{count} points"); ptb.textContent = mine ? I.t("detail.points.takeBack", "Take your point back") : I.t("detail.points.give", "Give a point"); ptb.className = "btn " + (mine ? "btn--ghost" : ""); }
   fetch("/api/points", { headers: tok ? { Authorization: "Bearer " + tok.token } : {} }).then(function (r) { return r.json(); })
     .then(function (j) { paintPoints((j.counts || {})[e.slug] || 0, (j.mine || []).indexOf(e.slug) >= 0); }).catch(function () { ptn.textContent = ""; });
   ptb.addEventListener("click", function () {
     if (!tok) { location.href = "/me"; return; }
     fetch("/api/modules/" + e.slug + "/point", { method: "POST", headers: { Authorization: "Bearer " + tok.token } }).then(function (r) { return r.json(); })
-      .then(function (j) { if (j.ok) paintPoints(j.points, j.mine); else ptn.textContent = j.error || "not saved"; }).catch(function () { ptn.textContent = "not reachable"; });
+      .then(function (j) { if (j.ok) paintPoints(j.points, j.mine); else ptn.textContent = j.error || I.t("detail.points.notSaved", "not saved"); }).catch(function () { ptn.textContent = I.t("detail.points.unreachable", "not reachable"); });
   });
   ptbar.appendChild(ptb); ptbar.appendChild(ptn);
-  var NOUN = { tools: "tool", modules: "module", contribute: "checklist" }[section] || "page";   // ein Wort je Sache (2026-10-31)
-  var rep = el("a", "btn btn--quiet", "Report this " + NOUN); rep.href = "/request?kind=report&module=" + encodeURIComponent(e.slug); ptbar.appendChild(rep);
+  // Ein Wort je Sache (2026-10-31); je Sache ein ganzer Satz, damit er sich übersetzen lässt (2026-12-01).
+  var REPORT = { tools: I.t("detail.report.tool", "Report this tool"), modules: I.t("detail.report.module", "Report this module"), contribute: I.t("detail.report.checklist", "Report this checklist") }[section] || I.t("detail.report.page", "Report this page");
+  var ASK = { tools: I.t("detail.ask.tool", "Ask about this tool"), contribute: I.t("detail.ask.checklist", "Ask about this checklist") }[section] || I.t("detail.ask.page", "Ask about this page");
+  var rep = el("a", "btn btn--quiet", REPORT); rep.href = "/request?kind=report&module=" + encodeURIComponent(e.slug); ptbar.appendChild(rep);
   // Wer das Modul bearbeiten darf (Beitragende, Team), bekommt den Weg dorthin (2026-09-09).
   if (tok) {
-    fetch("/api/me/modules/" + e.slug, { headers: { Authorization: "Bearer " + tok.token } }).then(function (r) { if (r.status !== 200) return; var ed = el("a", "btn btn--ghost", "Edit this module"); ed.href = "/me/modules#" + e.slug; ptbar.appendChild(ed); }).catch(function () {});
+    fetch("/api/me/modules/" + e.slug, { headers: { Authorization: "Bearer " + tok.token } }).then(function (r) { if (r.status !== 200) return; var ed = el("a", "btn btn--ghost", I.t("detail.editModule", "Edit this module")); ed.href = "/me/modules#" + e.slug; ptbar.appendChild(ed); }).catch(function () {});
   }
   bp.appendChild(ptbar);
-  bp.appendChild(el("p", "fine", tok ? "One point per account. A report goes to the team with the reason you give." : "Sign in to give a point. A report goes to the team with the reason you give."));
+  bp.appendChild(el("p", "fine", tok ? I.t("detail.points.hint", "One point per account. A report goes to the team with the reason you give.") : I.t("detail.points.hintSignIn", "Sign in to give a point. A report goes to the team with the reason you give.")));
 
   var ask = el("a", (e.seed || e.repo) ? "btn btn--ghost" : "btn",
                section === "modules"
-                 ? (e.downloads ? "Ask us to run it with you" : "Request this module")
-                 : "Ask about this " + NOUN);
+                 ? (e.downloads ? I.t("detail.ask.run", "Ask us to run it with you") : I.t("detail.ask.request", "Request this module"))
+                 : ASK);
   // Vorher zeigte «Ask about this tool» auf /contribute, auf einer Contribute-Seite also im Kreis.
   // Alles über /request des Hubs (2026-10-31); das Formular auf entrosana.com bleibt für Aussenstehende.
   ask.href = "/request?kind=" + (section === "modules" ? "module" : section === "tools" ? "tool" : section === "contribute" ? "contribute" : "other") + "&module=" + encodeURIComponent(e.slug);
@@ -199,7 +204,7 @@
   var others = data.list.filter(function (x) { return x.slug !== e.slug; }).slice(0, 3);
   if (others.length) {
     var b7 = block();
-    b7.appendChild(el("span", "eyebrow", "More in " + data.title.toLowerCase()));
+    b7.appendChild(el("span", "eyebrow", I.t("detail.more", "More in {section}", { section: data.title.toLowerCase() })));
     var grid = el("div", "cards");
     others.forEach(function (o) {
       var a = el("a", "mcard");
@@ -211,4 +216,5 @@
     });
     b7.appendChild(grid);
   }
+  });
 })();

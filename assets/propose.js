@@ -4,28 +4,32 @@
  * Die Schritte folgen dem Code: Bestätigung per Link (unbestätigt nach 7 Tagen gelöscht,
  * api/maintenance.mjs DAYS), Entscheid admitted/rejected mit Mail (server.mjs notify),
  * Tor vor der Veröffentlichung (contributions.mjs publishChecks: Name, als Beitragende
- * zugelassen, Annahme vermerkt). */
+ * zugelassen, Annahme vermerkt).
+ * Texte über I18N.t (i18n, 2026-12-01); die Schritte entstehen erst beim Bauen des Fensters. */
 (function () {
   "use strict";
-  var STEPS = [
-    ["Send", "Fill in the form. No account needed."],
-    ["Confirm", "We mail you a link. Open it within 7 days, or the proposal is deleted."],
-    ["Review", "entrosana assesses and decides."],
-    ["Decision", "Admitted or not, by mail, with the reason."],
-    ["Published", "It goes into the catalogue under your name. For that you need an account the team has approved for contributing; you apply on your account page."]
-  ];
+  var I = window.I18N, t = I.t;
+  function steps() {
+    return [
+      [t("propose.step.send.title", "Send"), t("propose.step.send.text", "Fill in the form. No account needed.")],
+      [t("propose.step.confirm.title", "Confirm"), t("propose.step.confirm.text", "We mail you a link. Open it within 7 days, or the proposal is deleted.")],
+      [t("propose.step.review.title", "Review"), t("propose.step.review.text", "entrosana assesses and decides.")],
+      [t("propose.step.decision.title", "Decision"), t("propose.step.decision.text", "Admitted or not, by mail, with the reason.")],
+      [t("propose.step.published.title", "Published"), t("propose.step.published.text", "It goes into the catalogue under your name. For that you need an account the team has approved for contributing; you apply on your account page.")]
+    ];
+  }
   var dlg = null;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function build() {
     dlg = el("dialog", "pick propose"); dlg.setAttribute("aria-labelledby", "propose-h");
     var box = el("div", "pick__box");
-    var h = el("p", "h3", "How a proposal goes in"); h.id = "propose-h"; box.appendChild(h);
+    var h = el("p", "h3", t("propose.title", "How a proposal goes in")); h.id = "propose-h"; box.appendChild(h);
     var ol = el("ol", "propose__steps");
-    STEPS.forEach(function (s) { var li = el("li"); li.appendChild(el("b", null, s[0])); li.appendChild(el("span", null, s[1])); ol.appendChild(li); });
+    steps().forEach(function (s) { var li = el("li"); li.appendChild(el("b", null, s[0])); li.appendChild(el("span", null, s[1])); ol.appendChild(li); });
     box.appendChild(ol);
     var row = el("div", "actions");
-    var go = el("a", "btn", "Continue to the form"); go.href = "/contribute/submit";
-    var no = el("button", "btn btn--ghost", "Cancel"); no.type = "button"; no.addEventListener("click", function () { dlg.close(); });
+    var go = el("a", "btn", t("propose.continue", "Continue to the form")); go.href = "/contribute/submit";
+    var no = el("button", "btn btn--ghost", t("propose.cancel", "Cancel")); no.type = "button"; no.addEventListener("click", function () { dlg.close(); });
     row.appendChild(go); row.appendChild(no); box.appendChild(row);
     dlg.appendChild(box); document.body.appendChild(dlg);
     dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });

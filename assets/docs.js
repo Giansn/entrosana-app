@@ -1,10 +1,12 @@
-/* docs.js — Docs-Hosts: Kopierknöpfe an Codeblöcken und die Suche über /docs-index.json. ES5, keine Inline-Skripte (CSP). */
+/* docs.js — Docs-Hosts: Kopierknöpfe an Codeblöcken und die Suche über /docs-index.json. ES5, keine Inline-Skripte (CSP).
+ * Texte über I18N.t (i18n, 2026-12-01); fehlt i18n.js in der Hülle, bleibt das Englische. */
 (function () {
   "use strict";
+  var t = window.I18N ? I18N.t : function (k, f, v) { return String(f).replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; }); };
   document.querySelectorAll(".code__copy").forEach(function (b) {
     b.addEventListener("click", function () {
       var pre = b.parentNode.querySelector("pre"); if (!pre || !navigator.clipboard) return;
-      navigator.clipboard.writeText(pre.textContent).then(function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); });
+      navigator.clipboard.writeText(pre.textContent).then(function () { b.textContent = t("docs.copy.done", "Copied"); setTimeout(function () { b.textContent = t("docs.copy.button", "Copy"); }, 1500); });
     });
   });
   var q = document.getElementById("doc-q"), box = document.getElementById("doc-r"); if (!q || !box) return;
@@ -13,7 +15,7 @@
   function load() { if (idx) return Promise.resolve(idx); return fetch(src).then(function (r) { return r.json(); }).then(function (j) { idx = j; return j; }); }
   function show(list) {
     box.textContent = "";
-    if (!list.length) { var n = document.createElement("p"); n.className = "docsearch__none"; n.textContent = "Nothing found."; box.appendChild(n); box.hidden = false; return; }
+    if (!list.length) { var n = document.createElement("p"); n.className = "docsearch__none"; n.textContent = t("docs.search.none", "Nothing found."); box.appendChild(n); box.hidden = false; return; }
     list.slice(0, 8).forEach(function (p) {
       var a = document.createElement("a"); a.className = "docsearch__a"; a.href = p.path + (p.head ? "#" + slug(p.head) : "");
       var b = document.createElement("b"); b.textContent = p.title + (p.head ? " › " + p.head : ""); var s = document.createElement("span"); s.textContent = p.group;

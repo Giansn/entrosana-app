@@ -1,8 +1,10 @@
 /* Kartenwand für Modules und Tools. Ein Behälter sagt über data-section,
    welche Abteilung er zeigt, und über data-track, ob nur ein Gleis davon.
    Die ganze Karte ist der Link: auf dem Telefon ist ein Knopf in der Ecke
-   das einzige Ziel, das man verfehlen kann. */
+   das einzige Ziel, das man verfehlen kann.
+   Texte über I18N.t (i18n, 2026-12-01); t ist hier ein Name in card(), darum I.t. */
 (function () {
+  var I = window.I18N;
   var cat = window.__catalogue;
   if (!cat) return;
 
@@ -21,7 +23,7 @@
   }
 
   // Gebiet eines Eintrags (2026-09-09): ausdrücklich gesetzt, sonst aus der ersten Zeile abgeleitet.
-  var AREA_NAME = { "nature-based": "Nature", social: "Social", technical: "Technical", other: "Other" };
+  function areaName(a) { return { "nature-based": I.t("cards.area.nature", "Nature"), social: I.t("cards.area.social", "Social"), technical: I.t("cards.area.technical", "Technical"), other: I.t("cards.area.other", "Other") }[a]; }
   function areaOf(e) {
     if (e.area) return e.area;
     var w = String(e.who || "").toLowerCase();
@@ -58,24 +60,24 @@
     function paintContact(meta) {
       c.textContent = "";
       var m = (meta || {})[e.slug] || { contributors: [], points: 0 };
-      var byLabel = document.createElement("span"); byLabel.textContent = "Contributor" + ((m.contributors.length || 1) > 1 ? "s" : "") + ": ";
+      var byLabel = document.createElement("span"); byLabel.textContent = I.tn("cards.contact.contributors", (m.contributors.length || 1), "Contributor", "Contributors") + ": ";
       c.appendChild(byLabel);
       if (m.contributors.length) {
         m.contributors.forEach(function (p, i) {
           if (i) c.appendChild(document.createTextNode(", "));
-          var a = document.createElement("a"); a.href = "/p/" + p.id; a.textContent = p.name || ("account " + p.id); c.appendChild(a);
+          var a = document.createElement("a"); a.href = "/p/" + p.id; a.textContent = p.name || I.t("cards.contact.account", "account {id}", { id: p.id }); c.appendChild(a);
         });
       } else {
         c.appendChild(document.createTextNode(e.by || "entrosana"));
       }
-      var upd = document.createElement("span"); upd.className = "mcard__sep"; upd.textContent = " · last update " + (e.updated || "—") + " · " + (fileCount(e) === 1 ? "1 file" : fileCount(e) + " files") + (m.points ? " · " + (m.points === 1 ? "1 point" : m.points + " points") : "");
+      var upd = document.createElement("span"); upd.className = "mcard__sep"; upd.textContent = " · " + I.t("cards.contact.lastUpdate", "last update {date}", { date: e.updated ? I.date(e.updated, "day", e.updated) : "—" }) + " · " + I.tn("cards.contact.files", fileCount(e), "{count} file", "{count} files") + (m.points ? " · " + I.tn("cards.contact.points", m.points, "{count} point", "{count} points") : "");
       c.appendChild(upd);
       var br = document.createElement("br"); c.appendChild(br);
-      var contact = document.createElement("span"); contact.textContent = "Contribute to it: ";
+      var contact = document.createElement("span"); contact.textContent = I.t("cards.contact.contribute", "Contribute to it:") + " ";
       c.appendChild(contact);
-      var join = document.createElement("a"); join.href = "/request?kind=contribute&module=" + encodeURIComponent(e.slug); join.textContent = "offer your part ›"; c.appendChild(join);
+      var join = document.createElement("a"); join.href = "/request?kind=contribute&module=" + encodeURIComponent(e.slug); join.textContent = I.t("cards.contact.offer", "offer your part ›"); c.appendChild(join);
       c.appendChild(document.createTextNode(" · "));
-      var mail = document.createElement("a"); mail.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Contribution to " + (e.title || e.slug)); mail.textContent = "info@entrosana.com"; c.appendChild(mail);
+      var mail = document.createElement("a"); mail.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(I.t("cards.contact.mailSubject", "Contribution to {title}", { title: e.title || e.slug })); mail.textContent = "info@entrosana.com"; c.appendChild(mail);
       c.appendChild(document.createTextNode(" · "));
       var tel = document.createElement("a"); tel.href = "tel:+41775297301"; tel.textContent = "077 529 73 01"; c.appendChild(tel);
     }
@@ -85,7 +87,7 @@
     withMine(function (mine) {
       if (!mine[e.slug] || wrap.querySelector(".mcard__editbtn")) return;
       wrap.classList.add("mitem--editable");
-      var ed = document.createElement("a"); ed.className = "btn btn--ghost mcard__editbtn"; ed.href = "/me/modules#" + e.slug; ed.textContent = "Edit"; ed.setAttribute("aria-label", "Edit " + (e.title || e.slug));
+      var ed = document.createElement("a"); ed.className = "btn btn--ghost mcard__editbtn"; ed.href = "/me/modules#" + e.slug; ed.textContent = I.t("cards.edit", "Edit"); ed.setAttribute("aria-label", I.t("cards.editLabel", "Edit {title}", { title: e.title || e.slug }));
       wrap.appendChild(ed);
     });
     wrap.appendChild(c);
@@ -108,8 +110,8 @@
     // Stand des Eintrags (2026-09-09): finished/available grün, running grün,
     // development bernstein, idea grau. Gesetzt im Katalog-Editor der Konsole
     // oder von der beitragenden Person auf /me/modules.
-    var STATE = { finished: ["note--ok", "finished"], available: ["note--ok", "finished"], running: ["note--ok", "running"],
-                  development: ["note--dev", "still in development"], idea: ["note--idea", "only an idea"] };
+    var STATE = { finished: ["note--ok", I.t("cards.state.finished", "finished")], available: ["note--ok", I.t("cards.state.finished", "finished")], running: ["note--ok", I.t("cards.state.running", "running")],
+                  development: ["note--dev", I.t("cards.state.development", "still in development")], idea: ["note--idea", I.t("cards.state.idea", "only an idea")] };
     var st = STATE[e.state];
     if (st) {
       var led = document.createElement("span");
@@ -135,7 +137,7 @@
     if (e.by) {
       var by = document.createElement("p");
       by.className = "mcard__by";
-      by.textContent = "by " + e.by;
+      by.textContent = I.t("cards.card.by", "by {name}", { name: e.by });
       a.appendChild(by);
     }
 
@@ -148,11 +150,11 @@
     m.className = "mcard__m";
     var c = document.createElement("span");
     c.className = (c.className || "") + fsClass(e, "meta");
-    c.textContent = [e.seed ? steps(e) + " steps" : "", e.meta]
+    c.textContent = [e.seed ? I.t("cards.card.steps", "{n} steps", { n: I.num(steps(e)) }) : "", e.meta]
       .filter(function (x) { return x; }).join(" · ");
     var go = document.createElement("span");
     go.className = "mcard__go";
-    go.textContent = "open ›";
+    go.textContent = I.t("cards.card.open", "open ›");
     m.appendChild(c);
     m.appendChild(go);
     a.appendChild(m);
@@ -177,13 +179,13 @@
     if (!shown) {
       var empty = document.createElement("div");
       empty.className = "card empty";
-      empty.innerHTML = "<h4>Nothing here yet.</h4>";
+      empty.innerHTML = "<h4>" + I.t("cards.empty", "Nothing here yet.") + "</h4>";
       box.appendChild(empty);
     }
   }
 
   var boxes = document.querySelectorAll("[data-cards]");
-  for (var i = 0; i < boxes.length; i++) paint(boxes[i]);
+  I.ready(function () { for (var i = 0; i < boxes.length; i++) paint(boxes[i]); });
 
   // Gebiete als Reiter (2026-09-10): Nature, Social, Technical, je einer zur Zeit. «Other» erscheint nur, wenn dort etwas liegt.
   // Die Wahl bleibt im Gerät; ?area= und #area führen direkt hin, die Gebietseinleitung steht im Reiter oben.
@@ -193,14 +195,14 @@
     if (!strip || !panel || !data) return;
     var K = "entrosana-area:v1";
     var areas = ["nature-based", "social", "technical", "other"].map(function (a) {
-      return { id: a, name: AREA_NAME[a], intro: null, mods: [] };
+      return { id: a, name: areaName(a), intro: null, mods: [] };
     });
     data.list.forEach(function (e) {
       var a = areas.filter(function (x) { return x.id === areaOf(e); })[0]; if (!a) return;
       if (e.track === "onrequest") a.intro = e; else a.mods.push(e);
     });
     areas = areas.filter(function (a) { return a.id !== "other" || a.mods.length; });
-    var EMPTY = { "nature-based": "No nature module yet. Propose one, or ask for one.", social: "No further social module yet. Propose one, or ask for one.", technical: "No technical module yet. Propose one, or ask for one.", other: "" };
+    var EMPTY = { "nature-based": I.t("cards.area.emptyNature", "No nature module yet. Propose one, or ask for one."), social: I.t("cards.area.emptySocial", "No further social module yet. Propose one, or ask for one."), technical: I.t("cards.area.emptyTechnical", "No technical module yet. Propose one, or ask for one."), other: "" };
     var btns = [];
     areas.forEach(function (a, i) {
       var b = document.createElement("button");
@@ -209,7 +211,7 @@
       b.appendChild(document.createTextNode(a.name));
       var n = document.createElement("span"); n.className = "tabs__n"; n.textContent = String(a.mods.length); b.appendChild(n);
       // Ein leeres Gebiet ist kein Reiter (Eigentümer 2026-10-31): ausgegraut, nicht klickbar, die 0 bleibt sichtbar.
-      if (!a.mods.length) { b.disabled = true; b.classList.add("is-empty"); b.title = "No module in this area yet"; }
+      if (!a.mods.length) { b.disabled = true; b.classList.add("is-empty"); b.title = I.t("cards.area.emptyTitle", "No module in this area yet"); }
       b.addEventListener("click", function () { show(i, true); });
       b.addEventListener("keydown", function (ev) {
         var to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? areas.length - 1 : -1;
@@ -230,12 +232,12 @@
       if (a.intro) {
         var intro = document.createElement("div"); intro.className = "area__intro";
         var pth = document.createElement("p"); pth.className = "work__sub measure"; pth.textContent = a.intro.lede || a.intro.about || ""; intro.appendChild(pth);
-        var go = document.createElement("a"); go.className = "fine"; go.href = "/modules/" + a.intro.slug; go.textContent = "What this area covers, and how a module is scoped on request ›"; intro.appendChild(go);
+        var go = document.createElement("a"); go.className = "fine"; go.href = "/modules/" + a.intro.slug; go.textContent = I.t("cards.area.introLink", "What this area covers, and how a module is scoped on request ›"); intro.appendChild(go);
         panel.appendChild(intro);
       }
       var grid = document.createElement("div"); grid.className = "cards cards--1";
       a.mods.forEach(function (e) { grid.appendChild(item("modules", e)); });
-      if (!a.mods.length) { var empty = document.createElement("p"); empty.className = "note note--idle"; empty.textContent = EMPTY[a.id] || "Nothing here yet."; grid.appendChild(empty); }
+      if (!a.mods.length) { var empty = document.createElement("p"); empty.className = "note note--idle"; empty.textContent = EMPTY[a.id] || I.t("cards.empty", "Nothing here yet."); grid.appendChild(empty); }
       panel.appendChild(grid);
       if (remember) { try { localStorage.setItem(K, a.id); } catch (e) {} if (history.replaceState) history.replaceState(null, "", "/modules?area=" + a.id); }
     }
@@ -246,6 +248,6 @@
     if (start < 0) { areas.forEach(function (a, i) { if (start < 0 && a.mods.length) start = i; }); }
     show(start < 0 ? 0 : start, false);
   }
-  areaTabs();
+  I.ready(areaTabs);
 
 })();

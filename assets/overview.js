@@ -16,15 +16,18 @@
  *
  *   Löschen  ist nie ein Vorschlag. Es steckt im Dreipunktmenü oben rechts an
  *            der Karte, hinter einer Rückfrage, und ist endgültig.
+ *
+ * Texte über I18N.t (i18n, 2026-12-01); t ist hier oft eine Aufgabe, darum I.t.
  */
 (function () {
   "use strict";
+  var I = window.I18N;
   var KEY = "entrosana-todo-demo:v3";
   var LANES = [
-    { id: "pending", name: "Pending" },
-    { id: "in_progress", name: "In progress" },
-    { id: "audit", name: "To be audited" },
-    { id: "done", name: "Done" }
+    { id: "pending", name: function () { return I.t("overview.lane.pending", "Pending"); } },
+    { id: "in_progress", name: function () { return I.t("overview.lane.inProgress", "In progress"); } },
+    { id: "audit", name: function () { return I.t("overview.lane.audit", "To be audited"); } },
+    { id: "done", name: function () { return I.t("overview.lane.done", "Done"); } }
   ];
 
   function el(tag, cls, text) {
@@ -55,15 +58,15 @@
   }
   function uiPrio(t) { return 5 - (t.priority || 1); }
   function when(iso) {
-    if (!iso) return "no date";
+    if (!iso) return I.t("overview.when.none", "no date");
     var d = new Date(iso), n = new Date();
     var tage = Math.floor((n - d) / 86400000);
     if (d.toDateString() === n.toDateString()) {
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     }
-    if (tage <= 1) return "yesterday";
-    if (tage < 7) return tage + " days ago";
-    return d.toISOString().slice(0, 10);
+    if (tage <= 1) return I.t("overview.when.yesterday", "yesterday");
+    if (tage < 7) return I.t("overview.when.daysAgo", "{n} days ago", { n: I.num(tage) });
+    return I.date(d, "day", d.toISOString().slice(0, 10));
   }
   function ring(done, total) {
     var r = 21.5, c = 2 * Math.PI * r, off = total ? c * (1 - done / total) : c;
@@ -106,10 +109,9 @@
   }
   function loesche(id, name) {
     window.__dlg.frage({
-      titel: "Delete “" + name + "”?",
-      text: "This removes the project and all its tasks from this device. "
-          + "It cannot be undone. To keep it without it being in the way, archive it instead.",
-      knopf: "Delete", gefahr: true,
+      titel: I.t("overview.delete.title", "Delete “{name}”?", { name: name }),
+      text: I.t("overview.delete.text", "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead."),
+      knopf: I.t("overview.delete.button", "Delete"), gefahr: true,
       weiter: function () {
         write(function (s) {
           delete s.projects[id];
@@ -129,20 +131,20 @@
     var b = el("button", "ov__more" + (k.fertig && !k.abgelegt ? " ov__more--fertig" : ""), "⋯");
     b.type = "button";
     b.title = k.fertig && !k.abgelegt
-      ? "Everything is done — you can archive this project"
-      : "Archive or delete this project";
-    b.setAttribute("aria-label", "Archive or delete " + (k.p.name || "Untitled"));
+      ? I.t("overview.menu.titleDone", "Everything is done — you can archive this project")
+      : I.t("overview.menu.title", "Archive or delete this project");
+    b.setAttribute("aria-label", I.t("overview.menu.ariaLabel", "Archive or delete {name}", { name: k.p.name || I.t("overview.untitled", "Untitled") }));
     b.setAttribute("aria-haspopup", "menu");
     b.setAttribute("aria-expanded", "false");
     var punkte = [];
     if (k.abgelegt) {
-      punkte.push({ text: "Restore from archive", tun: function () { hole(k.id); } });
+      punkte.push({ text: I.t("overview.menu.restore", "Restore from archive"), tun: function () { hole(k.id); } });
     } else {
-      punkte.push({ text: k.fertig ? "Archive · everything done" : "Archive project",
+      punkte.push({ text: k.fertig ? I.t("overview.menu.archiveDone", "Archive · everything done") : I.t("overview.menu.archive", "Archive project"),
                     tun: function () { archiviere(k.id); } });
     }
-    punkte.push({ text: "Delete project", gefahr: true,
-                  tun: function () { loesche(k.id, k.p.name || "Untitled"); } });
+    punkte.push({ text: I.t("overview.menu.delete", "Delete project"), gefahr: true,
+                  tun: function () { loesche(k.id, k.p.name || I.t("overview.untitled", "Untitled")); } });
     window.__dlg.menu(b, punkte);
     halter.appendChild(b);
     return halter;
@@ -178,20 +180,19 @@
     var archiv = alles.filter(function (k) { return k.abgelegt; });
 
     if (!alles.length) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">Empty</span>' +
-        "<h4>No projects yet.</h4><p>Open a checklist from one of the three sections, " +
-        "or create your own in the project view.</p>" +
-        '<a class="btn" href="/project">Go to the project view</a></div>';
+      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("overview.empty.eyebrow", "Empty") + '</span>' +
+        "<h4>" + I.t("overview.empty.title", "No projects yet.") + "</h4><p>" + I.t("overview.empty.text", "Open a checklist from one of the three sections, or create your own in the project view.") + "</p>" +
+        '<a class="btn" href="/project">' + I.t("overview.empty.go", "Go to the project view") + '</a></div>';
       return;
     }
 
     var offen = 0, gesamt = 0, p1 = 0;
     aktiv.forEach(function (k) { offen += k.total - k.done; gesamt += k.total; p1 += k.p1; });
     var kopf = el("p", "work__sub");
-    kopf.textContent = aktiv.length + (aktiv.length === 1 ? " project" : " projects") + " · " +
-      offen + " open of " + gesamt + " tasks" +
-      (p1 ? " · " + p1 + " at rank p1" : "") +
-      (archiv.length ? " · " + archiv.length + " archived" : "");
+    kopf.textContent = I.tn("overview.head.projects", aktiv.length, "{count} project", "{count} projects") + " · " +
+      I.t("overview.head.openOf", "{open} open of {total} tasks", { open: I.num(offen), total: I.num(gesamt) }) +
+      (p1 ? " · " + I.t("overview.head.p1", "{n} at rank p1", { n: I.num(p1) }) : "") +
+      (archiv.length ? " · " + I.t("overview.head.archived", "{n} archived", { n: I.num(archiv.length) }) : "");
     host.appendChild(kopf);
 
     aktiv.sort(function (a, b) { return String(b.letzte || "").localeCompare(String(a.letzte || "")); });
@@ -201,9 +202,8 @@
 
     if (!aktiv.length) {
       var leer = el("div", "card ov__none");
-      leer.appendChild(el("p", "h3", "Nothing open."));
-      leer.appendChild(el("p", "ov__m", "Every project is archived. Restore one below, "
-        + "or start a new one from the rail."));
+      leer.appendChild(el("p", "h3", I.t("overview.none.title", "Nothing open.")));
+      leer.appendChild(el("p", "ov__m", I.t("overview.none.text", "Every project is archived. Restore one below, or start a new one from the rail.")));
       host.appendChild(leer);
     }
 
@@ -214,9 +214,9 @@
       var head = el("div", "ov__head");
       head.innerHTML = ring(k.done, k.total);
       var titel = el("div", "ov__titel");
-      titel.appendChild(el("p", "h3", k.p.name || "Untitled"));
+      titel.appendChild(el("p", "h3", k.p.name || I.t("overview.untitled", "Untitled")));
       // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31).
-      titel.appendChild(el("p", "ov__m", (k.fertig ? "all done" : "in progress") + (k.letzte ? " · last activity " + when(k.letzte) : " · not started yet")));
+      titel.appendChild(el("p", "ov__m", (k.fertig ? I.t("overview.card.allDone", "all done") : I.t("overview.card.inProgress", "in progress")) + (k.letzte ? " · " + I.t("overview.card.lastActivity", "last activity {when}", { when: when(k.letzte) }) : " · " + I.t("overview.card.notStarted", "not started yet"))));
       head.appendChild(titel);
       head.appendChild(dreiPunkte(k));
       a.appendChild(head);
@@ -226,26 +226,26 @@
         var row = el("div", "ov__lane");
         row.appendChild(el("span", "sec__badge ov__dot"));
         row.lastChild.setAttribute("data-lane", l.id);
-        row.appendChild(el("span", "ov__lname", l.name));
+        row.appendChild(el("span", "ov__lname", l.name()));
         row.appendChild(el("span", "ov__lcount", String(k.proBahn[l.id] || 0)));
         bahnen.appendChild(row);
       });
       a.appendChild(bahnen);
 
       var fuss = el("div", "ov__foot");
-      if (k.p1) fuss.appendChild(el("span", "ov__p1", k.p1 + " at p1"));
+      if (k.p1) fuss.appendChild(el("span", "ov__p1", I.t("overview.card.p1", "{n} at p1", { n: I.num(k.p1) })));
       // Der Schalter kommt von selbst, sobald nichts mehr offen ist — und nur dann.
       if (k.fertig) {
-        var ab = el("button", "ov__arch", "Archive");
+        var ab = el("button", "ov__arch", I.t("overview.card.archive", "Archive"));
         ab.type = "button";
-        ab.title = "Move to the archive. Nothing is deleted.";
+        ab.title = I.t("overview.card.archiveTitle", "Move to the archive. Nothing is deleted.");
         ab.addEventListener("click", function (ev) {
           ev.stopPropagation();
           archiviere(k.id);
         });
         fuss.appendChild(ab);
       }
-      var go = el("a", "ov__go", "Open →");
+      var go = el("a", "ov__go", I.t("overview.open", "Open →"));
       go.href = "/project";
       go.addEventListener("click", function (ev) { ev.preventDefault(); oeffne(k.id); });
       fuss.appendChild(go);
@@ -263,26 +263,26 @@
     if (!archiv.length) return;
 
     var trenner = el("p", "eyebrow ov__abschnitt");
-    trenner.textContent = "ARCHIVE";   // den Strich davor setzt .eyebrow::before
+    trenner.textContent = I.t("overview.archive.eyebrow", "ARCHIVE");   // den Strich davor setzt .eyebrow::before
     host.appendChild(trenner);
     var hinweis = el("p", "work__sub");
-    hinweis.textContent = "Out of the way, not gone. Open one to read it, or put it back.";
+    hinweis.textContent = I.t("overview.archive.hint", "Out of the way, not gone. Open one to read it, or put it back.");
     host.appendChild(hinweis);
 
     var liste = el("div", "card ov__archiv");
     archiv.forEach(function (k) {
       var row = el("div", "ov__row");
       row.appendChild(el("span", "pdot"));
-      row.appendChild(el("span", "ov__rname", k.p.name || "Untitled"));
+      row.appendChild(el("span", "ov__rname", k.p.name || I.t("overview.untitled", "Untitled")));
       row.appendChild(el("span", "ov__rcount", k.done + "/" + k.total));
-      row.appendChild(el("span", "ov__rwhen", "archived " + when(k.p.archived_at)));
+      row.appendChild(el("span", "ov__rwhen", I.t("overview.archive.when", "archived {when}", { when: when(k.p.archived_at) })));
 
-      var zurueck = el("button", "ov__back", "Restore");
+      var zurueck = el("button", "ov__back", I.t("overview.archive.restore", "Restore"));
       zurueck.type = "button";
       zurueck.addEventListener("click", function () { hole(k.id); });
       row.appendChild(zurueck);
 
-      var go = el("a", "ov__go", "Open →");
+      var go = el("a", "ov__go", I.t("overview.open", "Open →"));
       go.href = "/project";
       go.addEventListener("click", function (ev) { ev.preventDefault(); oeffne(k.id); });
       row.appendChild(go);
@@ -292,5 +292,5 @@
     host.appendChild(liste);
   }
 
-  zeichne();
+  I.ready(function () { zeichne(); });
 })();
