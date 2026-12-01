@@ -581,9 +581,10 @@
     show(want === "invite" ? "account" : want, want === "invite" ? "invite" : null);
   }
 
+  // ui_lang (i18n, 2026-12-01): die Sprache des Kontos wandert mit in die Marke; i18n.js liest sie im <head>.
   function refresh() {
     api("/api/me").then(function (r) {
-      if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; saveToken(tk); } paintRail(); profile(r.j); }
+      if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
       else { dropToken(); paintRail(); signedOut(r.s === 401 ? { kind: "idle", text: "Your sign-in on this device has expired. Ask for a new link." } : null); }
     }).catch(function () { host.textContent = ""; block("Your account", "Not reachable", "The Hub's server is not reachable right now. What is on this device stays on this device."); });
   }

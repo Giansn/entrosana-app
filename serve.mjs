@@ -41,6 +41,7 @@ const SITEMAP = { get list() { return SITEMAP_BASE.concat([...DERIVED].filter(([
 const HTML = "text/html; charset=utf-8";
 const CSS = "text/css; charset=utf-8";
 const JS = "text/javascript; charset=utf-8";
+const JSON_T = "application/json; charset=utf-8";
 const ROUTES = new Map([
   ["/workspace",  { file: "index.html",      type: HTML }],   // Arbeitsfläche, bis 2026-10-31 auf "/"
   ["/start",      { file: "start.html",      type: HTML }],   // Landeseite (2026-09-11)
@@ -80,6 +81,11 @@ const ROUTES = new Map([
   ["/assets/project-shell.css", { file: "assets/project-shell.css", type: CSS }],
   ["/assets/seeds.js",    { file: "assets/seeds.js",    type: JS }],
   ["/assets/theme.js",    { file: "assets/theme.js",    type: JS }],
+  // Sprache der Oberfläche (i18n, 2026-12-01): Laufzeit und je Sprache ein Wörterbuch. en.json wird nicht
+  // ausgeliefert: Englisch steht in den Seiten selbst, die Datei ist nur Arbeitsstand für tools/i18n-*.
+  ["/assets/i18n.js",     { file: "assets/i18n.js",     type: JS }],
+  ["/assets/i18n/de.json", { file: "assets/i18n/de.json", type: JSON_T }],
+  ["/assets/i18n/es.json", { file: "assets/i18n/es.json", type: JSON_T }],
   ["/assets/status.js",   { file: "assets/status.js",   type: JS }],
   ["/assets/me.js",       { file: "assets/me.js",       type: JS }],
   ["/assets/review.js",       { file: "assets/review.js",       type: JS }],
@@ -158,10 +164,16 @@ function assetTag(name) {
   const e = cache.get("assets/" + name);
   return e ? createHash("sha1").update(e.body).digest("base64url").slice(0, 10) : null;
 }
+// Dazu data-i18n-v (2026-12-01): ein Kürzel über alle Wörterbücher. i18n.js hängt es als ?v= an den
+// Abruf und hält das Wörterbuch damit im Speicher des Geräts, bis sich eine Übersetzung ändert.
+const I18N_DICTS = () => [...ROUTES.keys()].filter(p => /^\/assets\/i18n\/[a-z]{2}\.json$/.test(p)).map(p => p.slice(8));
+function i18nTag() {
+  return createHash("sha1").update(I18N_DICTS().map(n => n + ":" + (assetTag(n) || "")).join("|")).digest("base64url").slice(0, 10);
+}
 function version(src) {
-  const cv = assetTag("catalogue.js") || "";
+  const cv = assetTag("catalogue.js") || "", iv = i18nTag();
   return src.replace(ASSET_REF, (m, q, name) => { const tag = assetTag(name); return tag ? `${q}/assets/${name}?v=${tag}${q}` : m; })
-            .replace(/<html(\s|>)/, (m, s) => `<html data-cv="${cv}"${s}`);
+            .replace(/<html(\s|>)/, (m, s) => `<html data-cv="${cv}" data-i18n-v="${iv}"${s}`);
 }
 function load(route) {
   const path = join(ROOT, route.file);

@@ -18,6 +18,7 @@
   var PROJ = "entrosana-todo-demo:v3";
   var HUB = "entrosana-app:v1";
   var LANES = ["pending", "in_progress", "audit", "done"];
+  var t = window.I18N ? window.I18N.t : function (k, f) { return f; };   // i18n.js steht im <head> (2026-12-01)
 
   function read(key) {
     try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; }
@@ -41,7 +42,7 @@
     if (!ids.length) {
       var none = document.createElement("p");
       none.className = "rail__none";
-      none.textContent = "none yet";
+      none.textContent = t("rail.projectsNone", "none yet");
       box.appendChild(none);
     }
     ids.forEach(function (id) {
@@ -55,7 +56,7 @@
       a.className = "navitem" + (id === s.active ? " is-on" : "");
       a.href = "/project";
       a.appendChild(document.createElement("span")).className = "pdot";
-      var nm = document.createElement("span"); nm.className = "navitem__t"; nm.textContent = p.name || "Untitled"; a.appendChild(nm);   // Ellipse statt abgeschnittenem Zähler (2026-09-09)
+      var nm = document.createElement("span"); nm.className = "navitem__t"; nm.textContent = p.name || t("rail.projectUntitled", "Untitled"); a.appendChild(nm);   // Ellipse statt abgeschnittenem Zähler (2026-09-09)
       var cnt = document.createElement("span");
       cnt.className = "cnt";
       cnt.textContent = done + "/" + tasks.length;

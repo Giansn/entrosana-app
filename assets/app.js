@@ -344,7 +344,7 @@
       box.textContent = "";
       var list = projectList();
       if (!list.length) {
-        var none = el("p", "rail__none", "none yet");
+        var none = el("p", "rail__none", window.I18N ? I18N.t("rail.projectsNone", "none yet") : "none yet");
         box.appendChild(none);
       }
       list.forEach(function (p) {
@@ -1840,48 +1840,57 @@
 /* Konto in der Leiste (2026-09-08): liest die Marke der Anmeldung (localStorage
  * entrosana-app:token, gesetzt von /me und /contribute/status) und zeigt Name und
  * Stand statt «Not signed in». Kein Netz: die Marke trägt Name und Stand seit dem
- * letzten Besuch von /me; ist sie abgelaufen, steht wieder «Not signed in». */
+ * letzten Besuch von /me; ist sie abgelaufen, steht wieder «Not signed in».
+ * Wortlaut über I18N.t (i18n, 2026-12-01); kommt das Wörterbuch erst nach dem Zeichnen, zeichnet
+ * «entrosana:i18n» noch einmal. Die Felder selbst tragen kein data-i18n: dort steht oft ein Name. */
 (function () {
   "use strict";
-  var KEY = "entrosana-app:token", WORDS = { collector: "collector", contributor: "contributor", reviewer: "team", owner: "owner" };
+  var t = window.I18N ? window.I18N.t : function (k, f) { return f; };
+  var KEY = "entrosana-app:token";
+  // Stand in der Zeile unter dem Namen; jeder Schlüssel ausgeschrieben, damit tools/i18n-extract.mjs ihn findet.
+  function standing(s) {
+    return s === "collector" ? t("account.standing.collector", "collector") : s === "contributor" ? t("account.standing.contributor", "contributor")
+         : s === "reviewer" ? t("account.standing.reviewer", "team") : s === "owner" ? t("account.standing.owner", "owner") : t("account.signedInLower", "signed in");
+  }
   function read() { try { var t = JSON.parse(localStorage.getItem(KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function paint() {
-    var t = read();
+    var tk = read();
     Array.prototype.forEach.call(document.querySelectorAll(".rail__acct"), function (a) {
       var name = a.querySelector(".rail__acctname"), sub = a.querySelector(".rail__acctsub"), av = a.querySelector(".rail__avatar");
       if (!name || !sub || !av) return;
-      if (t) {
-        var label = t.name || t.email || "Signed in";
-        name.textContent = label; sub.textContent = (WORDS[t.standing] || "signed in") + (t.name && t.email ? " · " + t.email : "");
+      if (tk) {
+        var label = tk.name || tk.email || t("account.signedIn", "Signed in");
+        name.textContent = label; sub.textContent = standing(tk.standing) + (tk.name && tk.email ? " · " + tk.email : "");
         av.textContent = "";
-        if (t.avatar && t.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + t.id + "?v=" + encodeURIComponent(t.avatar); im.alt = ""; im.className = "rail__avatarimg"; av.appendChild(im); }
+        if (tk.avatar && tk.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + tk.id + "?v=" + encodeURIComponent(tk.avatar); im.alt = ""; im.className = "rail__avatarimg"; av.appendChild(im); }
         else av.textContent = label.trim().charAt(0).toUpperCase();
-        a.classList.add("is-in"); a.setAttribute("aria-label", "Your account: " + label);
+        a.classList.add("is-in"); a.setAttribute("aria-label", t("account.yourAccount", "Your account: {name}", { name: label }));
         if (location.pathname === "/me") a.setAttribute("aria-current", "page");
       } else {
-        name.textContent = "Not signed in"; sub.textContent = "local device only"; av.textContent = "?";
-        a.classList.remove("is-in"); a.setAttribute("aria-label", "Sign in or register");
+        name.textContent = t("account.notSignedIn", "Not signed in"); sub.textContent = t("account.localOnly", "local device only"); av.textContent = "?";
+        a.classList.remove("is-in"); a.setAttribute("aria-label", t("account.signInOrRegister", "Sign in or register"));
       }
       // Sichtbarer Knopf darunter: anmelden führt zu /me, abmelden löscht die Marke dieses Geräts.
       var foot = a.parentNode; if (!foot) return;
       var row = foot.querySelector(".rail__auth"); if (!row) { row = document.createElement("div"); row.className = "rail__auth"; foot.appendChild(row); }
       row.textContent = "";
-      if (t) {
-        var out = document.createElement("button"); out.type = "button"; out.className = "btn btn--ghost rail__authbtn"; out.textContent = "Sign out";
+      if (tk) {
+        var out = document.createElement("button"); out.type = "button"; out.className = "btn btn--ghost rail__authbtn"; out.textContent = t("account.signOut", "Sign out");
         out.addEventListener("click", function () {
-          var h = { "Authorization": "Bearer " + t.token };
+          var h = { "Authorization": "Bearer " + tk.token };
           var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} paint(); if (location.pathname === "/me") location.reload(); };
           fetch("/api/me/token", { method: "DELETE", headers: h }).then(done, done);
         });
         row.appendChild(out);
       } else {
         // Anmelden und Registrieren sind derselbe Weg (Link per Mail auf /me): ein Knopf (Eigentümer 2026-10-31).
-        var inn = document.createElement("a"); inn.className = "btn rail__authbtn"; inn.href = "/me"; inn.textContent = "Login"; if (location.pathname === "/me") inn.setAttribute("aria-current", "page"); row.appendChild(inn);
+        var inn = document.createElement("a"); inn.className = "btn rail__authbtn"; inn.href = "/me"; inn.textContent = t("account.login", "Login"); if (location.pathname === "/me") inn.setAttribute("aria-current", "page"); row.appendChild(inn);
       }
     });
   }
   paint();
   window.addEventListener("storage", function (e) { if (e.key === KEY) paint(); });
+  window.addEventListener("entrosana:i18n", paint);   // Wörterbuch kam nach dem ersten Zeichnen
   window.__account = { paint: paint, read: read };
 })();
 
