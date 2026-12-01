@@ -2,50 +2,70 @@
  * beim Tippen, zuerst aus dem, was der Browser schon hat (Seiten, Katalog,
  * Projekte dieses Geräts), dann vom Dienst (Personen, Journal, veröffentlichte
  * Module); Tastatur zuerst; nichts wird gespeichert oder protokolliert (der
- * Dienst schreibt nur den Pfad, nie die Frage). Eine Palette, kein eigener Ort. */
+ * Dienst schreibt nur den Pfad, nie die Frage). Eine Palette, kein eigener Ort.
+ * Sprache (i18n, 2026-12-01): Seiten, Gruppen und Hinweise über I.t; der Katalog kommt schon übersetzt
+ * (assets/i18n.js), gesucht wird zusätzlich im englischen Original (__en), damit englische Wörter weiter
+ * treffen. Treffer vom Dienst (Personen, Journal, Module von Beitragenden) bleiben, wie sie geschrieben sind. */
 (function () {
   "use strict";
+  var I = window.I18N;
   // Die ersten sechs zeigt die leere Suche. «Account» heisst überall gleich: Kopfpille, Seitenname,
   // Suche; Login ist der Knopf dazu (2026-10-31). /start steht drin, seit / dorthin führt.
-  var PAGES = [["Workspace", "/workspace", "Your projects and the record"], ["Modules", "/modules", "Lessons for schools"], ["Tools", "/tools", "What actually runs"], ["Contribute", "/contribute", "Ways in, rules, checklists"],
-    ["Account", "/me", "Login, your page, files, journal"], ["About entrosana", "/start", "What the Hub is, in plain words"],
-    ["Propose a module", "/contribute/submit", "The proposal form"], ["Request", "/request", "Ask for a module, a tool or a service"], ["Projects", "/projects", "Your projects on this device"],
-    ["Record trail", "/records", "Append-only and sealed"], ["Running services", "/services", "What is up"], ["Contribution status", "/contribute/status", "What you sent and where it stands"]];
-  var GROUPS = ["Pages", "Your projects", "Modules", "Tools", "Contribute", "People", "Journal"];
+  // [Titel, Pfad, Zeile, englischer Titel, englische Zeile]; erst beim Öffnen gebaut, wenn das Wörterbuch da ist.
+  function pages() {
+    return [[I.t("search.page.workspace", "Workspace"), "/workspace", I.t("search.page.workspaceLine", "Your projects and the record"), "Workspace", "Your projects and the record"],
+      [I.t("search.page.modules", "Modules"), "/modules", I.t("search.page.modulesLine", "Lessons for schools"), "Modules", "Lessons for schools"],
+      [I.t("search.page.tools", "Tools"), "/tools", I.t("search.page.toolsLine", "What actually runs"), "Tools", "What actually runs"],
+      [I.t("search.page.contribute", "Contribute"), "/contribute", I.t("search.page.contributeLine", "Ways in, rules, checklists"), "Contribute", "Ways in, rules, checklists"],
+      [I.t("search.page.account", "Account"), "/me", I.t("search.page.accountLine", "Login, your page, files, journal"), "Account", "Login, your page, files, journal"],
+      [I.t("search.page.about", "About entrosana"), "/start", I.t("search.page.aboutLine", "What the Hub is, in plain words"), "About entrosana", "What the Hub is, in plain words"],
+      [I.t("search.page.propose", "Propose a module"), "/contribute/submit", I.t("search.page.proposeLine", "The proposal form"), "Propose a module", "The proposal form"],
+      [I.t("search.page.request", "Request"), "/request", I.t("search.page.requestLine", "Ask for a module, a tool or a service"), "Request", "Ask for a module, a tool or a service"],
+      [I.t("search.page.projects", "Projects"), "/projects", I.t("search.page.projectsLine", "Your projects on this device"), "Projects", "Your projects on this device"],
+      [I.t("search.page.records", "Record trail"), "/records", I.t("search.page.recordsLine", "Append-only and sealed"), "Record trail", "Append-only and sealed"],
+      [I.t("search.page.services", "Running services"), "/services", I.t("search.page.servicesLine", "What is up"), "Running services", "What is up"],
+      [I.t("search.page.status", "Contribution status"), "/contribute/status", I.t("search.page.statusLine", "What you sent and where it stands"), "Contribution status", "What you sent and where it stands"]];
+  }
+  var GROUPS = ["Pages", "Your projects", "Modules", "Tools", "Contribute", "People", "Journal"];   // Kennungen, gezeigt über groupLabel
+  function groupLabel(g) {
+    return g === "Pages" ? I.t("search.group.pages", "Pages") : g === "Your projects" ? I.t("search.group.projects", "Your projects") : g === "Modules" ? I.t("search.group.modules", "Modules")
+         : g === "Tools" ? I.t("search.group.tools", "Tools") : g === "Contribute" ? I.t("search.group.contribute", "Contribute") : g === "People" ? I.t("search.group.people", "People")
+         : g === "Journal" ? I.t("search.group.journal", "Journal") : g;
+  }
   var dlg = null, input = null, list = null, hi = -1, rows = [], server = { q: "", people: [], journal: [], modules: [] }, timer = null;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function localIndex() {
-    var items = PAGES.map(function (p) { return { group: "Pages", title: p[0], line: p[2] || "", href: p[1] }; });
+    var items = pages().map(function (p) { return { group: "Pages", title: p[0], line: p[2] || "", href: p[1], alt: p[3] + " " + p[4] }; });
     var cat = window.__catalogue || {};
     [["modules", "Modules"], ["tools", "Tools"], ["contribute", "Contribute"]].forEach(function (s) {
-      ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), href: "/" + s[0] + "/" + e.slug, tag: e.draft ? "draft" : (e.by ? "by " + e.by : "") }); });
+      ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), href: "/" + s[0] + "/" + e.slug, tag: e.draft ? I.t("search.tag.draft", "draft") : (e.by ? I.t("search.tag.by", "by {name}", { name: e.by }) : ""), alt: e.__en ? [e.__en.title, e.__en.who, e.__en.lede].filter(Boolean).join(" ") : "" }); });
     });
-    try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || "Untitled", line: (p.tasks || []).length + " tasks · on this device", href: "/project" }); }); } catch (e) {}
-    try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: "Hub file on this device", href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
+    try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || I.t("search.untitled", "Untitled"), line: I.t("search.projectLine", "{n} tasks · on this device", { n: I.num((p.tasks || []).length) }), href: "/project" }); }); } catch (e) {}
+    try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: I.t("search.hubFileLine", "Hub file on this device"), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     return items;
   }
-  function score(item, q) { var t = item.title.toLowerCase(), l = (item.line || "").toLowerCase(); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0) return 3; return -1; }
+  function score(item, q) { var t = item.title.toLowerCase(), l = (item.line || "").toLowerCase(); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0) return 3; if (item.alt && item.alt.toLowerCase().indexOf(q) >= 0) return 3; return -1; }
   function results(q) {
     q = q.trim().toLowerCase();
     var out = [];
-    if (!q) { PAGES.slice(0, 6).forEach(function (p) { out.push({ group: "Pages", title: p[0], line: p[2], href: p[1] }); }); return out; }
+    if (!q) { pages().slice(0, 6).forEach(function (p) { out.push({ group: "Pages", title: p[0], line: p[2], href: p[1] }); }); return out; }
     localIndex().forEach(function (it) { var s = score(it, q); if (s >= 0) { it.s = s; out.push(it); } });
     out.sort(function (a, b) { return a.s - b.s || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group); });
     var seen = {}; out.forEach(function (it) { seen[it.href] = true; });
     if (server.q === q) {
-      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, line: p.line || "profile", href: p.href, s: 2 }); });
+      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, line: p.line || I.t("search.profile", "profile"), href: p.href, s: 2 }); });
       server.journal.forEach(function (j) { if (!seen[j.href]) out.push({ group: "Journal", title: j.name, line: j.text, href: j.href, s: 3 }); });
-      server.modules.forEach(function (m) { if (!seen[m.href]) out.push({ group: "Modules", title: m.title, line: "by " + m.name, href: m.href, s: 2 }); });
+      server.modules.forEach(function (m) { if (!seen[m.href]) out.push({ group: "Modules", title: m.title, line: I.t("search.tag.by", "by {name}", { name: m.name }), href: m.href, s: 2 }); });
     }
     return out.slice(0, 40);
   }
   function render(q) {
     var items = results(q); list.textContent = ""; rows = [];
-    if (!items.length) { list.appendChild(el("div", "palette__none", "Nothing matches «" + q.trim() + "» yet. Try a shorter word, or a name.")); hi = -1; return; }
+    if (!items.length) { list.appendChild(el("div", "palette__none", I.t("search.none", "Nothing matches «{q}» yet. Try a shorter word, or a name.", { q: q.trim() }))); hi = -1; return; }
     var byGroup = {}; items.forEach(function (it) { (byGroup[it.group] = byGroup[it.group] || []).push(it); });
     GROUPS.forEach(function (g) {
       if (!byGroup[g]) return;
-      var box = el("div", "palette__group"); box.appendChild(el("span", "eyebrow", g));
+      var box = el("div", "palette__group"); box.appendChild(el("span", "eyebrow", groupLabel(g)));
       byGroup[g].slice(0, 8).forEach(function (it) {
         var a = el("a", "palette__row"); a.href = it.href; a.setAttribute("role", "option"); a.id = "pal-" + rows.length;
         a.appendChild(el("span", "palette__t", it.title)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(el("span", "palette__l", it.line));
@@ -70,12 +90,12 @@
   }
   function build() {
     if (dlg) return;
-    dlg = el("dialog", "pick palette"); dlg.id = "palette"; dlg.setAttribute("aria-label", "Search the Hub");
+    dlg = el("dialog", "pick palette"); dlg.id = "palette"; dlg.setAttribute("aria-label", I.t("search.label", "Search the Hub"));
     var box = el("div", "pick__box"), head = el("div", "palette__head"); head.appendChild(el("span", "palette__g", "⌕"));
-    input = el("input", "palette__in"); input.type = "search"; input.placeholder = "Pages, modules, tools, people, journal…"; input.setAttribute("aria-label", "Search the Hub"); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
+    input = el("input", "palette__in"); input.type = "search"; input.placeholder = I.t("search.placeholder", "Pages, modules, tools, people, journal…"); input.setAttribute("aria-label", I.t("search.label", "Search the Hub")); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
     head.appendChild(input); box.appendChild(head);
     list = el("div", "palette__list"); list.id = "palette-list"; list.setAttribute("role", "listbox"); box.appendChild(list);
-    box.appendChild(el("p", "palette__foot", "↑ ↓ move · Enter opens · Esc closes · nothing you type is stored or logged"));
+    box.appendChild(el("p", "palette__foot", I.t("search.foot", "↑ ↓ move · Enter opens · Esc closes · nothing you type is stored or logged")));
     dlg.appendChild(box); document.body.appendChild(dlg);
     input.addEventListener("input", function () { render(input.value); askServer(input.value); });
     input.addEventListener("keydown", function (e) {
@@ -93,7 +113,7 @@
   document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); toggle(); } });
   // Die Taste so zeigen, wie sie auf dem Gerät heisst: ⌘K nur auf Apple, sonst Ctrl K.
   var apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-search] kbd"), function (k) { k.textContent = apple ? "⌘K" : "Ctrl K"; });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-search] kbd"), function (k) { k.textContent = apple ? "⌘K" : I.t("search.ctrlK", "Ctrl K"); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-search]"), function (b) { b.addEventListener("click", function (e) { e.preventDefault(); open(); }); });
   window.__search = { open: open, close: close };
 })();
