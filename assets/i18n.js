@@ -7,14 +7,25 @@
  * ganze Sprache, bleibt das Englische stehen, nie ein leerer Text.
  *
  *   <a data-i18n="rail.tools">…</a>                 der Text des Elements; hat es Kindelemente
- *                                                   (Glyphe, Zähler), nur sein erster eigener Textknoten
+ *                                                   (Glyphe, Zähler), nur sein erster eigener Textknoten,
+ *                                                   oder der Text in einer Grössenhülle der Konsole
+ *   <p data-i18n-rich="k">Read <a>this</a>.</p>     Text mit Inline-Kindern: «Read <0>this</0>.»; die
+ *                                                   Übersetzung ordnet die Marken um, die Elemente bleiben
  *   data-i18n-attr="placeholder:k1;aria-label:k2"   Attribute, Englisch = der Wert im HTML
  *   I18N.t("key", "English {name}", { name: x })    Text aus Skripten, mit {name}-Platzhaltern
+ *   I18N.tn("key", n, "{count} item", "{count} items")   Mehrzahl nach Intl.PluralRules; Schlüssel
+ *                                                   key.one, key.other (und few/many, wo die Sprache sie hat)
+ *   I18N.num(n), I18N.date(iso, "day"|"minute", englisch)   Zahlen und Daten; für en genau das
+ *                                                   mitgegebene Englisch, sonst Intl mit I18N.locale
+ *   Katalog und Checklisten (window.__catalogue, window.__seeds) werden beim Zuweisen übersetzt:
+ *   cat.<abschnitt>.<slug>.<feld>, seed.<id>.<feld>; Einträge auf dem Gleis «contributed» (Text
+ *   von Beitragenden) nie.
  *
- * Welche Sprache: angemeldet die des Kontos (ui_lang, von /me in die Marke geschrieben),
- * sonst localStorage["entrosana-app:lang"], sonst en. Es gilt nur, was in ENABLED steht.
- * Die Sprache des Browsers schaltet nichts um (Entscheid des Eigentümers steht aus); sie
- * liegt nur als Hinweis in I18N.hint.
+ * Welche Sprachen an sind, setzt serve.mjs als data-i18n-on am <html> (UI_LANGS_ON, die eine
+ * Stelle); ohne das Attribut nur en. Welche Sprache gilt: ?lang=xx in der Adresse (wird gemerkt;
+ * so kommt man von entrosana.com/de/ in Deutsch an), sonst angemeldet die des Kontos (ui_lang),
+ * sonst localStorage["entrosana-app:lang"], sonst, wenn serve.mjs data-i18n-auto="1" setzt, die
+ * Sprache des Browsers, sonst en. Die Sprache des Browsers liegt immer als Hinweis in I18N.hint.
  *
  * Für en geschieht nichts: kein Abruf, keine Klasse, kein Eingriff ins DOM. Für eine andere
  * Sprache bekommt <html> lang und die Klasse i18n-wait (app.css blendet [data-i18n] so lange
@@ -25,60 +36,208 @@
  * ready() sofort und synchron zurück, die Reihenfolge der Skripte bleibt dieselbe. */
 (function () {
   "use strict";
-  var ENABLED = ["en"];                   // die eine Stelle: erst wenn de/es hier stehen, sieht jemand etwas davon
-  var KNOWN = ["en", "de", "es"];         // wie UI_LANGS in api/i18n.mjs (api/test/i18n.test.mjs prüft das)
-  var NAMES = { en: "English", de: "Deutsch", es: "Español" };
-  var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", WAIT_MS = 1000;
   var root = document.documentElement;
+  var KNOWN = ["en", "de", "es"];         // wie UI_LANGS in api/i18n.mjs (api/test/i18n.test.mjs prüft das)
+  var ENABLED = (root.getAttribute("data-i18n-on") || "en").split(",").filter(function (l) { return /^[a-z]{2}$/.test(l); });
+  if (ENABLED.indexOf("en") < 0) ENABLED.unshift("en");
+  var AUTO = root.getAttribute("data-i18n-auto") === "1";
+  // Übersetzung zu einem Englisch, das sich seither geändert hat: Englisch zeigen (Vorgabe), oder mit
+  // data-i18n-stale="show" die alte Übersetzung (SHOW_STALE in serve.mjs).
+  var SHOW_STALE = root.getAttribute("data-i18n-stale") === "show";
+  var NAMES = { en: "English", de: "Deutsch", es: "Español" };
+  // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026).
+  var LOCALES = { en: "en", de: "de-CH", es: "es-ES" };
+  var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", WAIT_MS = 1000;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* Speicher gesperrt */ } }
   function token() { try { var t = JSON.parse(get(TOKEN) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function on(l) { return ENABLED.indexOf(l) >= 0; }
+  var hint = null;
+  try { (navigator.languages || [navigator.language]).some(function (x) { var l = String(x || "").slice(0, 2).toLowerCase(); if (KNOWN.indexOf(l) >= 0) { hint = l; return true; } return false; }); } catch (e) {}
+  var asked = null;
+  try { asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
+  if (asked && on(asked)) set(KEY, asked);   // ausdrücklich verlangt: gilt und wird gemerkt
   function choose() {
+    if (asked && on(asked)) return asked;
     var t = token();
     if (t && t.ui_lang && on(t.ui_lang)) return t.ui_lang;   // das Konto gewinnt, sobald es bekannt ist
     var l = get(KEY) || "";
-    return on(l) ? l : "en";
+    if (on(l)) return l;
+    return AUTO && hint && on(hint) ? hint : "en";
   }
-  var hint = null;
-  try { (navigator.languages || [navigator.language]).some(function (x) { var l = String(x || "").slice(0, 2).toLowerCase(); if (KNOWN.indexOf(l) >= 0) { hint = l; return true; } return false; }); } catch (e) {}
 
   var lang = choose(), dict = null, waiting = [], settled = lang === "en";
+  var locale = LOCALES[lang] || lang;
 
-  function lookup(key) {
-    var v = dict && Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null;
-    if (v && typeof v === "object") v = v.text;               // Form mit Quell-Hash: { text, src }
-    return typeof v === "string" && v ? v : null;
+  // Kürzel wie hashOf in i18n-html.mjs (FNV-1a, 32 Bit, 8 Hex-Zeichen).
+  function hash(x) {
+    var h = 0x811c9dc5, str = String(x);
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ("0000000" + h.toString(16)).slice(-8);
+  }
+  function glatt(x) { return String(x).replace(/\s+/g, " ").trim(); }
+  // Übersetzung zu key; mit english nur, wenn sie aus genau diesem Englisch entstand (src), siehe SHOW_STALE.
+  function lookup(key, english) {
+    var v = dict && Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : null, x = v;
+    if (v && typeof v === "object") x = v.text;               // Form mit Quell-Hash: { text, src }
+    if (typeof x !== "string" || !x) return null;
+    if (!SHOW_STALE && english != null && v && typeof v === "object" && v.src && v.src !== hash(english)) return null;
+    return x;
   }
   function fill(s, vars) {
     return !vars ? s : String(s).replace(/\{(\w+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(vars, k) && vars[k] != null ? String(vars[k]) : m; });
   }
   // Text aus Skripten: Übersetzung, sonst das mitgegebene Englisch, sonst der Schlüssel; nie leer.
-  function t(key, fallback, vars) { return fill(lookup(key) || fallback || key, vars); }
+  function t(key, fallback, vars) { return fill(lookup(key, fallback) || fallback || key, vars); }
+  // Zahl: für en wie bisher String(n), sonst in der Schreibweise der Sprache.
+  function num(n, opts) {
+    if (lang === "en" || typeof n !== "number" || !isFinite(n)) return String(n);
+    try { return new Intl.NumberFormat(locale, opts).format(n); } catch (e) { return String(n); }
+  }
+  // Mehrzahl: key.one / key.other (de, es); Englisch wie bisher n === 1. {count} ist die Zahl.
+  var rules = null;
+  function tn(key, n, one, other, vars) {
+    var v = {}, k; for (k in (vars || {})) v[k] = vars[k];
+    if (v.count == null) v.count = num(n);
+    if (lang !== "en" && dict) {
+      try { rules = rules || new Intl.PluralRules(locale); } catch (e) { rules = { select: function (x) { return x === 1 ? "one" : "other"; } }; }
+      var cat = rules.select(n), hit = lookup(key + "." + cat, cat === "one" ? one : other) || lookup(key + ".other", other);
+      if (hit) return fill(hit, v);
+    }
+    return fill(n === 1 ? one : other, v);
+  }
+  // Datum: iso (oder Date) als Tag ("day") oder mit Uhrzeit in UTC ("minute"). Für en gilt das
+  // mitgegebene Englisch, damit die Seite Zeichen für Zeichen bleibt, was sie war.
+  function date(v, kind, english) {
+    if (lang === "en" && english !== undefined) return english;
+    if (v == null || v === "") return english !== undefined ? english : "";
+    var d = v instanceof Date ? v : new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? v + "T00:00:00Z" : v);
+    if (isNaN(d.getTime())) return english !== undefined ? english : String(v);
+    var o = { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" };
+    if (kind === "minute") { o.hour = "2-digit"; o.minute = "2-digit"; o.hourCycle = "h23"; }
+    try { return new Intl.DateTimeFormat(locale, o).format(d) + (kind === "minute" ? " UTC" : ""); } catch (e) { return english !== undefined ? english : String(v); }
+  }
 
-  // Der erste eigene Textknoten mit Inhalt; Leerraum davor und danach bleibt stehen.
+  var FS = /^\s*(fs-(xs|sm|md|lg|xl|2xl)\s*)+$/;
+  function isFs(n) { return n && n.nodeType === 1 && n.tagName === "SPAN" && FS.test(n.className || ""); }
+  // Der erste eigene Textknoten mit Inhalt; sonst der in einer alleinigen Grössenhülle der Konsole.
   function ownText(el) {
     for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return n;
+    if (el.children.length === 1 && isFs(el.firstElementChild)) return ownText(el.firstElementChild);
     return null;
+  }
+  function swap(n, v) { var m = /^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue); n.nodeValue = m[1] + v + m[2]; }
+  // data-i18n-rich: Marken <N>…</N> und <N/> gegen die Kindelemente. Die Quelle entsteht wie richSource in
+  // i18n-html.mjs; Kinder ohne Buchstaben (Zahl, Glyphe, <br>) sind undurchsichtig und behalten ihren Inhalt.
+  var RICH = /<(\d+)>([\s\S]*?)<\/\1>|<(\d+)\/>/g;
+  function tags(x) { var a = [], m; RICH.lastIndex = 0; while ((m = RICH.exec(x))) a.push(Number(m[1] || m[3])); return a.sort().join(","); }
+  function richSrc(el) {
+    var out = "", i = 0;
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) out += n.nodeValue;
+      else if (n.nodeType === 1) {
+        var idx = i++, inner = null;
+        if (!n.children.length) inner = n.textContent;
+        else if (n.children.length === 1 && isFs(n.firstElementChild) && !n.firstElementChild.children.length) inner = n.firstElementChild.textContent;
+        out += inner != null && /[A-Za-z]/.test(inner) ? "<" + idx + ">" + glatt(inner) + "</" + idx + ">" : "<" + idx + "/>";
+      }
+    }
+    return glatt(out);
+  }
+  function rich(el, key) {
+    var src = richSrc(el), v = lookup(key, src);
+    if (!v || tags(v) !== tags(src)) return;                  // keine, veraltet, oder Marken passen nicht: Englisch bleibt
+    var kids = Array.prototype.slice.call(el.children), open = {}, m;
+    RICH.lastIndex = 0; while ((m = RICH.exec(src))) if (m[1]) open[m[1]] = true;
+    var frag = document.createDocumentFragment(), pos = 0;
+    var lead = el.firstChild && el.firstChild.nodeType === 3 ? /^\s*/.exec(el.firstChild.nodeValue)[0] : "";
+    var tail = el.lastChild && el.lastChild.nodeType === 3 ? /\s*$/.exec(el.lastChild.nodeValue)[0] : "";
+    if (lead) frag.appendChild(document.createTextNode(lead));
+    RICH.lastIndex = 0;
+    while ((m = RICH.exec(v))) {
+      if (m.index > pos) frag.appendChild(document.createTextNode(v.slice(pos, m.index)));
+      pos = RICH.lastIndex;
+      var k = kids[Number(m[1] || m[3])];
+      if (m[1] && open[m[1]]) { var tx = ownText(k); if (tx) swap(tx, m[2]); }
+      frag.appendChild(k);
+    }
+    if (pos < v.length) frag.appendChild(document.createTextNode(v.slice(pos)));
+    if (tail) frag.appendChild(document.createTextNode(tail));
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(frag);
   }
   function apply(scope) {
     if (!dict) return;
     var host = scope || document;
-    var list = host.querySelectorAll ? host.querySelectorAll("[data-i18n],[data-i18n-attr]") : [];
+    var list = host.querySelectorAll ? host.querySelectorAll("[data-i18n],[data-i18n-attr],[data-i18n-rich]") : [];
     Array.prototype.forEach.call(list, function (el) {
-      var k = el.getAttribute("data-i18n"), v = k ? lookup(k) : null;
-      if (v) {
-        if (!el.firstElementChild) el.textContent = v;
-        else { var n = ownText(el); if (n) { var m = /^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue); n.nodeValue = m[1] + v + m[2]; } }
-      }
+      var k = el.getAttribute("data-i18n"), n = k && !el.hasAttribute("data-leer") ? ownText(el) : null;
+      var v = n ? lookup(k, glatt(n.nodeValue)) : null;       // nur über dem Englisch, aus dem die Übersetzung entstand
+      if (v) swap(n, v);
+      var r = el.getAttribute("data-i18n-rich");
+      if (r) rich(el, r);
       var a = el.getAttribute("data-i18n-attr");
       if (a) a.split(";").forEach(function (pair) {
         var i = pair.indexOf(":"); if (i < 1) return;
-        var w = lookup(pair.slice(i + 1).trim()); if (w) el.setAttribute(pair.slice(0, i).trim(), w);
+        var an = pair.slice(0, i).trim(), cur = el.getAttribute(an);
+        var x = cur == null ? null : lookup(pair.slice(i + 1).trim(), glatt(cur)); if (x) el.setAttribute(an, x);
       });
     });
   }
+
+  // Katalog und Checklisten: jeder Text eines Eintrags hat einen Schlüssel aus seinem Pfad. Dieselbe
+  // Regel steht in tools/i18n-extract.mjs (contentKeys); api/test/i18n-runtime.test.mjs hält beide gleich.
+  var SKIP_FIELD = { slug: 1, seed: 1, track: 1, area: 1, updated: 1, state: 1, by: 1, repo: 1, id: 1, section: 1, draft: 1 };
+  function contentKeys(kind, data, fn) {
+    if (!data || typeof data !== "object") return;
+    if (kind === "cat") {
+      Object.keys(data).forEach(function (sec) {
+        var s = data[sec]; if (!s || typeof s !== "object") return;
+        if (typeof s.title === "string") fn("cat." + sec + ".title", s.title, s, "title");
+        (s.tracks || []).forEach(function (tr) { if (tr && tr.id) ["name", "short"].forEach(function (f) { if (typeof tr[f] === "string") fn("cat." + sec + ".tracks." + tr.id + "." + f, tr[f], tr, f); }); });
+        (s.list || []).forEach(function (e) {
+          if (!e || !e.slug || e.track === "contributed") return;          // Text von Beitragenden wird nie übersetzt
+          visit(e, "cat." + sec + "." + e.slug, fn);
+        });
+      });
+    } else {
+      Object.keys(data).forEach(function (id) { visit(data[id], "seed." + id.replace(/\//g, "."), fn); });
+    }
+  }
+  // Jeder Text unter obj mit Pfad, Eltern und Feld, damit sich der Wert ersetzen lässt.
+  function visit(obj, prefix, fn) {
+    if (!obj || typeof obj !== "object") return;
+    var keys = Array.isArray(obj) ? obj.map(function (x, i) { return i; }) : Object.keys(obj).filter(function (k) { return !SKIP_FIELD[k]; });
+    keys.forEach(function (k) {
+      var v = obj[k], p = prefix + "." + k;
+      if (typeof v === "string") { if (/\S/.test(v) && !/^(https?:|mailto:|\/)/.test(v)) fn(p, v, obj, k); }
+      else visit(v, p, fn);
+    });
+  }
+  function overlay(kind, data) {
+    if (!dict || !data) return data;
+    contentKeys(kind, data, function (key, english, parent, field) {
+      var v = lookup(key, glatt(english)); if (!v) return;
+      // Das Englische bleibt unsichtbar am Eintrag (parent.__en), damit die Suche auch englische Wörter findet.
+      try { if (!parent.__en) Object.defineProperty(parent, "__en", { value: {}, enumerable: false }); parent.__en[field] = english; } catch (e) {}
+      parent[field] = v;
+    });
+    return data;
+  }
+  // window.__catalogue und window.__seeds werden von ihren Dateien zugewiesen; für eine andere Sprache
+  // als en fängt ein Setter das ab und übersetzt, sobald das Wörterbuch da ist (auch nachträglich).
+  var content = {};
+  function trap(name, kind) {
+    try {
+      var cur = window[name];
+      Object.defineProperty(window, name, { configurable: true, enumerable: true,
+        get: function () { return content[name]; }, set: function (v) { content[name] = overlay(kind, v); } });
+      if (cur !== undefined) window[name] = cur;
+    } catch (e) { /* ohne Setter bleibt der Katalog englisch */ }
+  }
+  function overlayAll() { overlay("cat", content.__catalogue); overlay("seed", content.__seeds); }
+
   // ready(fn): fn läuft, sobald feststeht, womit t() übersetzt (Wörterbuch da, oder Englisch nach WAIT_MS).
   function settle() {
     if (settled) return;
@@ -94,6 +253,7 @@
   if (lang !== "en") {
     root.setAttribute("lang", lang);
     root.classList.add("i18n-wait");
+    trap("__catalogue", "cat"); trap("__seeds", "seed");
     var ver = root.getAttribute("data-i18n-v") || "0";
     try { var c = JSON.parse(get(CACHE + lang) || "null"); if (c && c.v === ver && c.d) dict = c.d; } catch (e) {}
     if (dict) { settle(); domReady(function () { apply(); show(); }); }
@@ -102,13 +262,15 @@
       fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || typeof d !== "object") return;
         dict = d; set(CACHE + lang, JSON.stringify({ v: ver, d: d }));
+        overlayAll();
         domReady(function () { clearTimeout(timer); apply(); show(); settle(); announce(); });
       }).catch(function () { /* bleibt Englisch, nach WAIT_MS sichtbar */ });
     }
   }
 
   // Sprache wählen: merken, beim angemeldeten Konto auch dort (ui_lang), dann die Seite neu laden,
-  // damit auch der Text aus Skripten in der neuen Sprache entsteht.
+  // damit auch der Text aus Skripten in der neuen Sprache entsteht. Ein ?lang= in der Adresse fällt
+  // dabei weg, sonst gälte nach dem Laden wieder die alte Wahl.
   function pick(l) {
     if (!on(l)) return;
     set(KEY, l);
@@ -117,14 +279,15 @@
       tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
       try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).catch(function () {}); } catch (e) {}
     }
-    if (l !== lang) location.reload();
+    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {} }
+    if (l !== lang || asked) location.reload();
   }
-  // Der Umschalter in der Leiste; erscheint erst, wenn mehr als eine Sprache an ist. Zweimal eingesetzt,
-  // sichtbar ist je nach Breite einer: auf dem Schreibtisch über den Verweisen in .rail__end, unter 760 px
-  // im aufgeklappten Kontoblock .rail__account (app.css blendet je den anderen Ort aus).
+  // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den
+  // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
+  // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf.
   function switcher() {
     if (ENABLED.length < 2) return;
-    Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end"), function (box) {
+    Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end, .solo__top"), function (box) {
       if (box.querySelector(".rail__lang")) return;
       var g = document.createElement("div"); g.className = "rail__lang"; g.setAttribute("role", "group"); g.setAttribute("aria-label", t("lang.label", "Language"));
       ENABLED.forEach(function (l) {
@@ -133,11 +296,14 @@
         b.addEventListener("click", function () { pick(l); });
         g.appendChild(b);
       });
-      if (box.classList.contains("rail__end")) box.insertBefore(g, box.firstChild); else box.appendChild(g);
+      if (box.classList.contains("rail__end")) box.insertBefore(g, box.firstChild);
+      else if (box.classList.contains("solo__top")) { g.className += " rail__lang--solo"; box.insertBefore(g, box.querySelector("[data-theme-toggle]")); }
+      else box.appendChild(g);
     });
   }
   if (ENABLED.length > 1) domReady(function () { ready(switcher); });
 
-  window.I18N = { lang: lang, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, apply: apply, ready: ready, set: pick, switcher: switcher };
+  window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
+                  t: t, tn: tn, num: num, date: date, apply: apply, ready: ready, set: pick, switcher: switcher,
+                  contentKeys: contentKeys };
 })();
