@@ -22,7 +22,11 @@
     if (h) s.appendChild(el("h1", "work__h", h)); if (sub) s.appendChild(el("p", "work__sub", sub)); host.appendChild(s); return s;
   }
   function row(card, k, v) { var r = el("div", "status__row"); r.appendChild(el("span", "status__k", k)); r.appendChild(el("span", null, v == null || v === "" ? "—" : String(v))); card.appendChild(r); }
-  function when(iso) { return iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : ""; }
+  function when(iso) { var en = iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : ""; return iso && I.date ? I.date(iso, "minute", en) : en; }
+  function areaWord(a) {
+    return a === "social" ? t("status.area.social", "social") : a === "nature-based" ? t("status.area.natureBased", "nature-based")
+         : a === "technical" ? t("status.area.technical", "technical") : a === "other" ? t("status.area.other", "other") : a;
+  }
   function word(s) {
     return s === "received" ? t("status.state.received", "received, waiting for your confirmation") : s === "confirmed" ? t("status.state.confirmed", "confirmed, waiting for review")
          : s === "reviewing" ? t("status.state.reviewing", "in review") : s === "admitted" ? t("status.state.admitted", "admitted, waiting for publication")
@@ -37,7 +41,7 @@
 
   function showItem(sec, c) {
     var card = el("div", "card");
-    row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), c.area); row(card, t("status.row.status", "status"), word(c.status));
+    row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), areaWord(c.area)); row(card, t("status.row.status", "status"), word(c.status));
     row(card, t("status.row.received", "received"), when(c.created)); row(card, t("status.row.confirmed", "confirmed"), when(c.confirmed)); row(card, t("status.row.decided", "decided"), when(c.decided));
     if (c.reason) row(card, t("status.row.reason", "reason"), c.reason);
     if (c.trail_ok === 1) row(card, t("status.row.trail", "trail"), t("status.trail.verified", "verified on the server")); else if (c.trail_ok === 0) row(card, t("status.row.trail", "trail"), t("status.trail.failed", "did not verify"));

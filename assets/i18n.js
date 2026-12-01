@@ -48,7 +48,7 @@
   // data-i18n-stale="show" die alte Übersetzung (SHOW_STALE in serve.mjs).
   var SHOW_STALE = root.getAttribute("data-i18n-stale") === "show";
   var NAMES = { en: "English", de: "Deutsch", es: "Español" };
-  // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026).
+  // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026). Wie LOCALES in api/i18n.mjs.
   var LOCALES = { en: "en", de: "de-CH", es: "es-ES" };
   var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", WAIT_MS = 1000;
 
@@ -258,9 +258,23 @@
     root.setAttribute("lang", lang);
     root.classList.add("i18n-wait");
     trap("__catalogue", "cat"); trap("__seeds", "seed");
-    var ver = root.getAttribute("data-i18n-v") || "0";
-    try { var c = JSON.parse(get(CACHE + lang) || "null"); if (c && c.v === ver && c.d) dict = c.d; } catch (e) {}
-    if (dict) { settle(); domReady(function () { apply(); show(); }); }
+    var ver = root.getAttribute("data-i18n-v") || "0", cachedV = null;
+    // Woher das Wörterbuch kommt, in dieser Reihenfolge, damit auch der allererste Besuch übersetzt zeichnet:
+    // 1. aus dem Speicher des Geräts, auch wenn es zu einem älteren Stand gehört (jede Übersetzung gilt ohnehin
+    //    nur über ihrem Englisch); ein neuerer Stand wird dann leise für die nächste Seite geholt;
+    // 2. aus der Seite selbst: bei ?lang=xx legt serve.mjs es als <script type="application/json" id="i18n-dict">
+    //    vor dieses Skript (Daten, kein Code, also mit der CSP vereinbar);
+    // 3. per Abruf, höchstens WAIT_MS gewartet.
+    try { var c = JSON.parse(get(CACHE + lang) || "null"); if (c && c.d) { dict = c.d; cachedV = c.v; } } catch (e) {}
+    if (!dict) try {
+      var inl = document.getElementById("i18n-dict");
+      if (inl && inl.getAttribute("data-lang") === lang) { dict = JSON.parse(inl.textContent); cachedV = ver; set(CACHE + lang, JSON.stringify({ v: ver, d: dict })); }
+    } catch (e) { dict = null; }
+    if (dict) {
+      settle(); domReady(function () { apply(); show(); });
+      if (cachedV !== ver) fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d && typeof d === "object") set(CACHE + lang, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
+    }
     else {
       var timer = setTimeout(function () { show(); settle(); }, WAIT_MS);   // langsames Netz: lieber Englisch als nichts
       fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -278,6 +292,15 @@
   function pick(l) {
     if (!on(l)) return;
     set(KEY, l);
+    // Vor dem Neuladen das Wörterbuch holen und merken, damit die neue Seite sofort übersetzt zeichnet.
+    var ver = root.getAttribute("data-i18n-v") || "0", done = false;
+    var once = function () { if (!done) { done = true; reload(l); } };
+    if (l === "en") { once(); return; }
+    setTimeout(once, 1500);
+    fetch("/assets/i18n/" + l + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d === "object") set(CACHE + l, JSON.stringify({ v: ver, d: d })); once(); }).catch(once);
+  }
+  function reload(l) {
     var tk = token();
     if (tk) {
       tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
@@ -288,10 +311,11 @@
   }
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den
   // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
-  // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf.
+  // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf
+  // (Schreibtisch) und am Anfang der Fusszeile .solo__foot (unter 760 px, wo die Kopfzeile voll ist).
   function switcher() {
     if (ENABLED.length < 2 || FIXED) return;
-    Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end, .solo__top"), function (box) {
+    Array.prototype.forEach.call(document.querySelectorAll(".rail__account, .rail__end, .solo__top, .solo__foot"), function (box) {
       if (box.querySelector(".rail__lang")) return;
       var g = document.createElement("div"); g.className = "rail__lang"; g.setAttribute("role", "group"); g.setAttribute("aria-label", t("lang.label", "Language"));
       ENABLED.forEach(function (l) {
@@ -300,7 +324,7 @@
         b.addEventListener("click", function () { pick(l); });
         g.appendChild(b);
       });
-      if (box.classList.contains("rail__end")) box.insertBefore(g, box.firstChild);
+      if (box.classList.contains("rail__end") || box.classList.contains("solo__foot")) { if (box.classList.contains("solo__foot")) g.className += " rail__lang--foot"; box.insertBefore(g, box.firstChild); }
       else if (box.classList.contains("solo__top")) { g.className += " rail__lang--solo"; box.insertBefore(g, box.querySelector("[data-theme-toggle]")); }
       else box.appendChild(g);
     });

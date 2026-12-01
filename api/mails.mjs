@@ -14,12 +14,11 @@
 import { readFileSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { uiLang } from "./i18n.mjs";
+import { uiLang, LOCALES } from "./i18n.mjs";
 import { hashOf } from "../i18n-html.mjs";
 
 const CONSOLE = "http://100.115.236.97:8396";   // die Konsole im Tailnet, nur in Meldungen an das Team
 const DICT_DIR = process.env.MAIL_I18N_DIR || join(dirname(fileURLToPath(import.meta.url)), "i18n");   // MAIL_I18N_DIR nur für Tests
-const LOCALES = { de: "de-CH", es: "es-ES" };
 
 export const MAIL_EN = {
   "mail.hello": "Hello {name},",

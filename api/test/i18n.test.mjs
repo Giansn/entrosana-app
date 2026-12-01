@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { UI_LANGS } from "../i18n.mjs";
+import { UI_LANGS, LOCALES } from "../i18n.mjs";
 import { fromHtml, fromJs, collect, hashOf, KEY_RE, contentKeys, readGlobal } from "../../tools/i18n-extract.mjs";
 import { compare, check } from "../../tools/i18n-check.mjs";
 import { extract, apply, lookupOf, richSource, parse } from "../../i18n-html.mjs";
@@ -38,6 +38,7 @@ const tr = (text, english) => ({ text, src: hashOf(english) });
 
 test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs; ohne data-i18n-on nur en", () => {
   assert.deepEqual(JSON.parse(/var KNOWN = (\[[^\]]*\])/.exec(RUNTIME)[1]), UI_LANGS);
+  assert.deepEqual(JSON.parse(/var LOCALES = (\{[^}]*\})/.exec(RUNTIME)[1].replace(/(\w+):/g, '"$1":')), LOCALES);   // eine Tabelle, zwei Orte
   assert.deepEqual([...boot().I18N.enabled], ["en"]);
   assert.deepEqual([...boot({ enabled: ["de", "es"] }).I18N.enabled], ["en", "de", "es"]);   // en ist immer dabei
 });

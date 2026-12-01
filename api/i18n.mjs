@@ -6,6 +6,9 @@
 // Nicht zu verwechseln mit languages.mjs: die ISO-Liste für «Sprachen, die ich spreche».
 export const UI_LANGS = ["en", "de", "es"];
 export const FALLBACK = "en";
+// Schreibweise von Zahlen und Daten je Sprache (Mails, Docs). Dieselbe Tabelle steht als LOCALES in assets/i18n.js
+// (test/i18n.test.mjs prüft das). de in Schweizer Form; es-ES oder es-419 ist ein Entscheid des Eigentümers (PLAN 4.2).
+export const LOCALES = { en: "en", de: "de-CH", es: "es-ES" };
 
 // Eine bekannte Sprache oder der Rückfall; für Mails und alles, was eine Sprache braucht.
 export function uiLang(x) {

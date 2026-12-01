@@ -8,6 +8,7 @@ import { createServer } from "node:http";
 import { readFileSync, statSync, existsSync, readdirSync } from "node:fs";
 import { manifest as docsManifest, sitePage, siteIndex, siteStamp } from "./docs-render.mjs";
 import { apply as applyI18n, lookupOf, langUrlOf, hreflangLinks, sitemapXml } from "./i18n-html.mjs";
+import { LOCALES } from "./api/i18n.mjs";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
 import { join, dirname } from "node:path";
@@ -289,6 +290,10 @@ function localized(entry, lang, path, cacheKey) {
   let html = entry.body.toString("utf8");
   if (d) {
     html = applyI18n(html, d.lookup).replace(/(<html\b[^>]*\slang=")en(")/, (m, a, b) => a + lang + b);
+    // Das Wörterbuch als Datenblock vor i18n.js: so zeichnen auch die Skripte schon beim ersten Besuch übersetzt
+    // (assets/i18n.js liest ihn, wenn das Gerät noch keins hat). Kein Code, deshalb mit script-src 'self' vereinbar.
+    const data = JSON.stringify(d.dict).replace(/</g, "\\u003c");
+    html = html.replace(/<script src="\/assets\/i18n\.js/, (m) => `<script type="application/json" id="i18n-dict" data-lang="${lang}">${data}</script>\n${m}`);
     const self = attr(langUrl(path, lang));
     html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, (m, a, b) => a + self + b).replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + self + b);
   }
@@ -358,7 +363,7 @@ function docsLang(rel) {
   if (!m || m[1] === "en" || !(LANGS_ON.includes(m[1]) || ["de", "es"].includes(m[1]))) return { lang: "en", rel, off: false };
   return { lang: m[1], rel: m[2] || "", off: !LANGS_ON.includes(m[1]) };
 }
-const docsOpts = (lang, host) => { const d = lang === "en" ? null : dictFor(lang); return { lang, langs: LANGS_ON, dict: d ? d.lookup : null, host, hub: "https://" + CANON, locale: { de: "de-CH", es: "es-ES" }[lang] }; };
+const docsOpts = (lang, host) => { const d = lang === "en" ? null : dictFor(lang); return { lang, langs: LANGS_ON, dict: d ? d.lookup : null, host, hub: "https://" + CANON, locale: LOCALES[lang] }; };
 const dictStamp = (lang) => (lang === "en" ? "" : assetTag(`i18n/${lang}.json`) || "") + ":" + LANGS_ON.join(",");
 // Ein Markdown-Host: dir = Ordner der Seiten (pages.json + <key>.md), shellFile = Hülle, base = Pfadpräfix ("" oder "/docs").
 function serveMarkdown(req, res, path, proto, { dir, shellFile, base, extra, tag, site, host }) {

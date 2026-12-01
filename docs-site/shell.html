@@ -33,8 +33,8 @@
     <nav class="nav__projects" id="projects" hidden></nav>
 
     <div class="rail__end">{{langs}}
-      <a href="https://entrosana.com/privacy/" data-i18n="rail.end.privacy">Privacy</a>
-      <a href="https://entrosana.com/imprint/" data-i18n="rail.end.imprint">Imprint</a>
+      <a href="https://entrosana.com/privacy/" data-i18n="rail.end.privacy" data-i18n-attr="href:rail.end.privacyHref">Privacy</a>
+      <a href="https://entrosana.com/imprint/" data-i18n="rail.end.imprint" data-i18n-attr="href:rail.end.imprintHref">Imprint</a>
       <a href="https://github.com/Giansn/entrosana-app" data-i18n="rail.end.source">Source</a>
       <span class="rail__lic">AGPL-3.0</span>
     </div>
@@ -45,7 +45,7 @@
     <header class="top">
       <span class="crumb" data-i18n="docs.shell.crumb">Docs <i>/</i> {{crumb}}</span>
       <div class="docsearch"><input type="search" id="doc-q" placeholder="Search the docs" aria-label="Search the docs" data-i18n-attr="placeholder:docs.shell.search;aria-label:docs.shell.search" autocomplete="off" data-index="/docs-index.json"><div class="docsearch__r" id="doc-r" hidden></div></div>
-      <span class="top__acct"><a class="btn btn--ghost" href="https://entrosana.app/me" data-i18n="docs.shell.account">Your account</a></span>{{langs}}
+      <span class="top__acct"><a class="btn btn--ghost" href="https://entrosana.app/me" data-i18n="docs.shell.account">Your account</a></span>
       <button class="iconbtn" type="button" data-theme-toggle aria-label="Dark or light" data-i18n-attr="aria-label:top.theme">◐</button>
     </header>
     <div class="work" id="docs">
@@ -60,7 +60,7 @@
 {{content}}
           </article>
           {{prevnext}}
-          <p class="fine doc__meta">{{updatedline}}</p>
+          <p class="fine doc__meta">{{updatedline}}</p>{{langs}}
         </div>
         <aside class="doctoc">
           {{toc}}
