@@ -11,6 +11,8 @@
 //           Englische ändert (auch, wenn die Konsole einen Text umschreibt)
 //   where   Dateien, in denen der Schlüssel vorkommt
 //   part    Teil der Arbeitsblätter, in der Reihenfolge aus PLAN 4.4: shell, mails, docs, content
+//   how, ctx, at   wie und wo der Text steht (text/rich/attr:…/t()/tn()/content/nav/mail; Tag mit Klassen;
+//           Datei:Zeile des ersten Fundes), für die Spalte «context» der Arbeitsblätter
 //   bundle  wohin die Übersetzung gehört: ui → assets/i18n/<sprache>.json (an den Browser),
 //           mail → api/i18n/<sprache>.json (nur der Dienst liest sie)
 // Quellen:
@@ -63,15 +65,16 @@ const PLURAL_RE = new RegExp(PRE + String.raw`tn\(\s*"([^"\\\n]+)"\s*,\s*(?:[^,(
 const PLURAL_LOOSE_RE = new RegExp(PRE + String.raw`tn\(\s*"([a-z][a-zA-Z0-9.]+)"`, "g");
 export function fromJs(src, file) {
   const out = [];
-  src = src.replace(/\/\*[\s\S]*?\*\//g, "");   // Blockkommentare: dort stehen Beispiele wie t("key", "English")
+  src = src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));   // Blockkommentare (Beispiele wie t("key", "English")) leeren, Zeilen bleiben
   const un = (s) => JSON.parse('"' + s + '"');
-  for (const m of src.matchAll(CALL_RE)) out.push({ key: m[1], text: un(m[2]), file, how: "t()" });
+  const lineAt = (i) => src.slice(0, i).split("\n").length;
+  for (const m of src.matchAll(CALL_RE)) out.push({ key: m[1], text: un(m[2]), file, how: "t()", line: lineAt(m.index) });
   for (const m of src.matchAll(LOOSE_RE)) out.push({ key: m[1], text: "", file, how: "t()", error: "English is not a string literal" });
   for (const m of src.matchAll(CONCAT_RE)) out.push({ key: m[1], text: "", file, how: "t()", error: "English is concatenated; use {placeholders}" });
   let plurals = 0;
   for (const m of src.matchAll(PLURAL_RE)) {
     plurals++;
-    out.push({ key: m[1] + ".one", text: un(m[2]), file, how: "tn()" }, { key: m[1] + ".other", text: un(m[3]), file, how: "tn()" });
+    out.push({ key: m[1] + ".one", text: un(m[2]), file, how: "tn() one", line: lineAt(m.index) }, { key: m[1] + ".other", text: un(m[3]), file, how: "tn() other", line: lineAt(m.index) });
   }
   const loose = [...src.matchAll(PLURAL_LOOSE_RE)].length;
   if (loose > plurals) out.push({ key: "tn.call", text: "", file, how: "tn()", error: `${loose - plurals} tn() call(s) without literal one/other or with a complex count expression` });
@@ -155,7 +158,7 @@ export async function collect(root = ROOT) {
     if (!e.text) { errors.push(`${e.file}: ${e.key}: empty English`); continue; }
     const text = e.text;   // Mails behalten ihre Zeilenumbrüche; Seiten sind schon geglättet
     const have = entries[e.key];
-    if (!have) entries[e.key] = { text, src: hashOf(text), where: [e.file], part: e.part || "shell", bundle: e.bundle || "ui" };
+    if (!have) entries[e.key] = { text, src: hashOf(text), where: [e.file], part: e.part || "shell", bundle: e.bundle || "ui", how: e.how, ...(e.ctx ? { ctx: e.ctx } : {}), ...(e.line ? { at: `${e.file}:${e.line}` } : {}) };
     else if (have.text !== text) errors.push(`${e.file}: ${e.key}: «${text}» differs from «${have.text}» in ${have.where.join(", ")}`);
     else if (!have.where.includes(e.file)) have.where.push(e.file);
   }

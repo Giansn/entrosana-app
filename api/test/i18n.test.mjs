@@ -177,7 +177,7 @@ test("i18n-extract und -check: sammlung, widersprüche, missing, stale, invalid,
     let r = await collect(dir);
     assert.deepEqual(r.errors, []);
     assert.deepEqual(Object.keys(r.entries), ["cat.tools.a.title", "cat.tools.title", "mail.hi.subject", "rail.tools", "top.search", "x.hello"]);
-    assert.deepEqual(r.entries["rail.tools"], { text: "Tools", src: hashOf("Tools"), where: ["a.html", "b.html"], part: "shell", bundle: "ui" });
+    assert.deepEqual(r.entries["rail.tools"], { text: "Tools", src: hashOf("Tools"), where: ["a.html", "b.html"], part: "shell", bundle: "ui", how: "text", ctx: "a", at: "a.html:1" });
     assert.equal(r.entries["cat.tools.a.title"].part, "content");
     assert.equal(r.entries["mail.hi.subject"].bundle, "mail");
     writeFileSync(join(dir, "assets", "i18n", "de.json"), JSON.stringify({

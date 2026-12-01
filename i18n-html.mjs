@@ -124,24 +124,26 @@ export function richTags(s) { const a = []; for (const m of String(s).matchAll(R
 export const richOk = (source, translation) => JSON.stringify(richTags(source)) === JSON.stringify(richTags(translation));
 
 // [{ key, text, how, error? }] aus einer Seite.
+// ctx: wo der Text steht, für die Arbeitsblätter (Tag und Klassen, z. B. «a.rail__item»).
+const ctxOf = (el) => el.name + (el.attrs.class ? "." + el.attrs.class.value.trim().split(/\s+/).join(".") : "");
 export function extract(src) {
   const out = [], tree = parse(src);
   for (const el of walk(tree)) {
     if (el.t !== "el") continue;
-    const a = el.attrs;
+    const a = el.attrs, ctx = ctxOf(el), line = src.slice(0, el.s).split("\n").length;
     if (a["data-i18n"]) {
       const key = a["data-i18n"].value, n = ownText(src, el);
-      if (n) out.push({ key, text: glatt(decode(src.slice(n.s, n.e))), how: "text" });
+      if (n) out.push({ key, text: glatt(decode(src.slice(n.s, n.e))), how: "text", ctx, line });
       else if (!isLeer(src, el) && !(isFsWrap(elKids(el)[0]) && isLeer(src, elKids(el)[0]))) out.push({ key, text: "", how: "text", error: "no text" });
     }
     if (a["data-i18n-rich"]) {
       const key = a["data-i18n-rich"].value, text = richSource(src, el);
-      if (text) out.push({ key, text, how: "rich" }); else out.push({ key, text: "", how: "rich", error: "no text" });
+      if (text) out.push({ key, text, how: "rich", ctx, line }); else out.push({ key, text: "", how: "rich", error: "no text" });
     }
     if (a["data-i18n-attr"]) for (const p of a["data-i18n-attr"].value.split(";")) {
       const i = p.indexOf(":"); if (i < 1) continue;
       const an = p.slice(0, i).trim().toLowerCase(), k = p.slice(i + 1).trim(), v = a[an];
-      out.push(v === undefined ? { key: k, text: "", how: "attr:" + an, error: `attribute ${an} missing` } : { key: k, text: glatt(v.value), how: "attr:" + an });
+      out.push(v === undefined ? { key: k, text: "", how: "attr:" + an, error: `attribute ${an} missing` } : { key: k, text: glatt(v.value), how: "attr:" + an, ctx, line });
     }
   }
   return out;
