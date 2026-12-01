@@ -1,0 +1,312 @@
+[
+ {
+  "step": "dormant notice",
+  "mails": [
+   {
+    "to": "old@example.org",
+    "subject": "entrosana Hub: your account has been quiet for two years",
+    "text": "Hello Olga,\n\nyour entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna login: link",
+  "mails": [
+   {
+    "to": "anna@example.org",
+    "subject": "entrosana Hub: your sign-in link",
+    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna verify, new account",
+  "mails": []
+ },
+ {
+  "step": "anna login again: link",
+  "mails": [
+   {
+    "to": "anna@example.org",
+    "subject": "entrosana Hub: your sign-in link",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna verify, existing account",
+  "mails": [
+   {
+    "to": "anna@example.org",
+    "subject": "entrosana Hub: a new device signed in to your account",
+    "text": "Hello Anna,\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "address confirmation, no name",
+  "mails": [
+   {
+    "to": "addr@example.org",
+    "subject": "entrosana Hub: confirm your address",
+    "text": "Hello,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "address confirmation, with name",
+  "mails": [
+   {
+    "to": "addr2@example.org",
+    "subject": "entrosana Hub: confirm your address",
+    "text": "Hello Ada,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "contribution, anonymous",
+  "mails": [
+   {
+    "to": "bob@example.org",
+    "subject": "entrosana Hub: confirm your contribution",
+    "text": "Hello Bob,\n\nsomeone (probably you) entered a contribution to the entrosana Hub under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "bob verify, inbox notified (and a sign-in notice: the contribution created the account)",
+  "mails": [
+   {
+    "to": "bob@example.org",
+    "subject": "entrosana Hub: a new device signed in to your account",
+    "text": "Hello Bob,\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 198.51.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
+    "reply_to": null
+   },
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana Hub: contribution #1 «Honest records» waits for review",
+    "text": "Bob <bob@example.org> confirmed contribution #1 «Honest records» (social).\n\nRead and decide in the console (tailnet): http://100.115.236.97:8396/contributions/1\nStatus page of the submitter: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "contribution, signed in",
+  "mails": [
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana Hub: contribution #2 «Garden lab» waits for review",
+    "text": "Anna <anna@example.org> submitted contribution #2 «Garden lab» (nature-based) from a signed-in device.\n\nRead and decide in the console (tailnet): http://100.115.236.97:8396/contributions/2\nStatus page of the submitter: https://entrosana.app/contribute/status?id=2\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "bob #1 reviewing",
+  "mails": []
+ },
+ {
+  "step": "bob #1 admitted",
+  "mails": [
+   {
+    "to": "bob@example.org",
+    "subject": "entrosana Hub: your contribution «Honest records» was admitted",
+    "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was admitted — it waits for publication.\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna #2 reviewing",
+  "mails": []
+ },
+ {
+  "step": "anna #2 rejected",
+  "mails": [
+   {
+    "to": "anna@example.org",
+    "subject": "entrosana Hub: your contribution «Garden lab» was rejected",
+    "text": "Hello Anna,\n\nyour contribution #2 «Garden lab» was rejected.\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "bob #1 published",
+  "mails": [
+   {
+    "to": "bob@example.org",
+    "subject": "entrosana Hub: your contribution «Honest records» was published",
+    "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was published.\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "invite with message",
+  "mails": [
+   {
+    "to": "carl@example.org",
+    "subject": "Anna invites you to the entrosana Hub",
+    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "invite without message",
+  "mails": [
+   {
+    "to": "cleo@example.org",
+    "subject": "Anna invites you to the entrosana Hub",
+    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna applies",
+  "mails": [
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana Hub: contributor application #1 from Anna",
+    "text": "Anna <anna@example.org> applies as contributor:\n\nI teach and want to share modules.\n\nDecide in the console (tailnet): http://100.115.236.97:8396/applications\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "anna approved",
+  "mails": [
+   {
+    "to": "anna@example.org",
+    "subject": "entrosana Hub: you can contribute",
+    "text": "Hello Anna,\n\nyour application to contribute was approved.\n\nReason given by the team:\nWelcome aboard.\n\nProposals you send can be published under your name once admitted: https://entrosana.app/contribute/submit\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "dora login: link",
+  "mails": [
+   {
+    "to": "dora@example.org",
+    "subject": "entrosana Hub: your sign-in link",
+    "text": "Hello Dora,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "dora verify",
+  "mails": []
+ },
+ {
+  "step": "dora applies",
+  "mails": [
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana Hub: contributor application #2 from Dora",
+    "text": "Dora <dora@example.org> applies as contributor:\n\nI build tools for schools, mostly.\n\nDecide in the console (tailnet): http://100.115.236.97:8396/applications\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "dora declined",
+  "mails": [
+   {
+    "to": "dora@example.org",
+    "subject": "entrosana Hub: about your contributor application",
+    "text": "Hello Dora,\n\nyour application to contribute was declined.\n\nReason given by the team:\nNot yet, sorry.\n\nYou keep everything a collector has, and you may apply again later: https://entrosana.app/me\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "request module with org",
+  "mails": [
+   {
+    "to": "eva@example.org",
+    "subject": "entrosana: we received your request",
+    "text": "Hello,\n\nyour request #1 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "reply_to": null
+   },
+   {
+    "to": "info@example.org",
+    "subject": "entrosana: module request #1 from Eva",
+    "text": "Eva <eva@example.org> · School A asks (module):\n\nWe need a module on gardens.\n\nReply to eva@example.org.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "request report with module",
+  "mails": [
+   {
+    "to": "finn@example.org",
+    "subject": "entrosana: we received your request",
+    "text": "Hello,\n\nyour request #2 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "reply_to": null
+   },
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana: module report #2 from Finn",
+    "text": "Finn <finn@example.org> reports:\n\nModule: https://entrosana.app/modules/honest-records\n\nA link in it is broken.\n\nReply to finn@example.org.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "request contribute",
+  "mails": [
+   {
+    "to": "gil@example.org",
+    "subject": "entrosana: we received your request",
+    "text": "Hello,\n\nyour request #3 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "reply_to": null
+   },
+   {
+    "to": "inbox@example.org",
+    "subject": "entrosana: offer to contribute #3 from Gil",
+    "text": "Gil <gil@example.org> offers to contribute:\n\nI would like to help out.\n\nReply to gil@example.org.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "request other",
+  "mails": [
+   {
+    "to": "hana@example.org",
+    "subject": "entrosana: we received your request",
+    "text": "Hello,\n\nyour request #4 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "reply_to": null
+   },
+   {
+    "to": "info@example.org",
+    "subject": "entrosana: other request #4 from Hana",
+    "text": "Hana <hana@example.org> asks (other):\n\nJust a question here.\n\nReply to hana@example.org.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "contact",
+  "mails": [
+   {
+    "to": "info@example.org",
+    "subject": "Access request: Hub · co-created learning",
+    "text": "Name: Ivo\nOrganisation: —\nEmail: ivo@example.org\nInterested in: Hub · co-created learning\n\nHello there.\n\nReply to ivo@example.org.\n\n(sent by the form on entrosana.com)",
+    "reply_to": "ivo@example.org"
+   }
+  ]
+ }
+]
