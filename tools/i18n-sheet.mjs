@@ -55,7 +55,7 @@ export function parseCsv(text) {
 // Wo der Platz knapp ist: Leiste, Kopfzeile, Knöpfe, Reiter, Pillen, Zähler, Umschalter, Brotkrume.
 const TIGHT = /(^|\.)(rail|top|crumb|lang|tabs?|pill|chip|badge|btn|button)(\.|$)|rail__|btn|tabs__b|pill|chip|badge|crumb|eyebrow|palette__k|count/;
 function maxOf(key, e) {
-  const tight = /^(rail|top|crumb|lang|account)\./.test(key) || TIGHT.test(e.ctx || "") || /\.(button|btn|tab|label|chip|pill)$/i.test(key);
+  const tight = /^(rail|top|crumb|lang|account)\./.test(key) || /^(docs|dev|atrium)\.nav\.(.*\.label|group\..*)$/.test(key) || TIGHT.test(e.ctx || "") || /\.(button|btn|tab|label|chip|pill)$/i.test(key);
   return tight ? Math.max(Math.ceil(e.text.length * 1.3), e.text.length + 4) : "";
 }
 function notesOf(key, e, sameAs) {
@@ -69,6 +69,7 @@ function notesOf(key, e, sameAs) {
   if (/\.other$/.test(key) && /\{count\}/.test(e.text)) n.push("plural: other (add .few/.many keys only if the language needs them)");
   if (e.bundle === "mail") n.push("mail; \\n is a line break, keep blank lines");
   if (e.how === "content") n.push("catalogue/checklist text written in the console");
+  if (/Href$/.test(key)) n.push("a URL, not text: the address of this page in the language (e.g. the German privacy statement); leave empty to keep the English page");
   if (/^project\.addbar\.placeholder$/.test(key)) n.push("keep the words pending|doing|audit|done|today: the quick-add parser only understands English");
   const g = GLOSSARY.filter((w) => new RegExp(`\\b${w.replace(/ /g, "\\s")}s?\\b`).test(e.text));
   if (g.length) n.push("glossary: " + [...new Set(g.map((w) => w.toLowerCase()))].join(", "));
