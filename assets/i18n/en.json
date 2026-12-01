@@ -1,0 +1,1291 @@
+{
+ "a11y.skip": {
+  "text": "Skip to content",
+  "src": "ac576a66d4",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "account.localOnly": {
+  "text": "local device only",
+  "src": "0619662570",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.login": {
+  "text": "Login",
+  "src": "9d6322c1f4",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.notSignedIn": {
+  "text": "Not signed in",
+  "src": "491fc91cd7",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.signInOrRegister": {
+  "text": "Sign in or register",
+  "src": "7d3976ba16",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.signOut": {
+  "text": "Sign out",
+  "src": "48f0d3d397",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.signedIn": {
+  "text": "Signed in",
+  "src": "ca566c8968",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.signedInLower": {
+  "text": "signed in",
+  "src": "1f841473cc",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.standing.collector": {
+  "text": "collector",
+  "src": "0736fd5b7c",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.standing.contributor": {
+  "text": "contributor",
+  "src": "7ee8a8789d",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.standing.owner": {
+  "text": "owner",
+  "src": "4c1029697e",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.standing.reviewer": {
+  "text": "team",
+  "src": "ca8b22d0db",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "account.yourAccount": {
+  "text": "Your account: {name}",
+  "src": "8d1b9756d6",
+  "where": [
+   "assets/app.js"
+  ]
+ },
+ "crumb.account": {
+  "text": "Account",
+  "src": "7e1b0d5641",
+  "where": [
+   "me.html",
+   "module.html"
+  ]
+ },
+ "crumb.contribute": {
+  "text": "Contribute",
+  "src": "97b0c61b99",
+  "where": [
+   "contribute.html",
+   "guidelines.html",
+   "status.html",
+   "submit.html"
+  ]
+ },
+ "crumb.guidelines": {
+  "text": "Guidelines",
+  "src": "c4f9417b90",
+  "where": [
+   "guidelines.html"
+  ]
+ },
+ "crumb.modules": {
+  "text": "Modules",
+  "src": "76c86c4c32",
+  "where": [
+   "modules.html"
+  ]
+ },
+ "crumb.projects": {
+  "text": "Projects",
+  "src": "04e2a9728a",
+  "where": [
+   "projects.html"
+  ]
+ },
+ "crumb.records": {
+  "text": "Record trail",
+  "src": "689580ff46",
+  "where": [
+   "records.html"
+  ]
+ },
+ "crumb.request": {
+  "text": "Request",
+  "src": "59f03d642b",
+  "where": [
+   "request.html"
+  ]
+ },
+ "crumb.review": {
+  "text": "Review",
+  "src": "aff0766a52",
+  "where": [
+   "review.html"
+  ]
+ },
+ "crumb.services": {
+  "text": "Running Services",
+  "src": "7e677440de",
+  "where": [
+   "services.html"
+  ]
+ },
+ "crumb.status": {
+  "text": "Status",
+  "src": "920e413c7d",
+  "where": [
+   "status.html"
+  ]
+ },
+ "crumb.submit": {
+  "text": "Submit",
+  "src": "155f816c04",
+  "where": [
+   "submit.html"
+  ]
+ },
+ "crumb.team": {
+  "text": "Team",
+  "src": "5985039f10",
+  "where": [
+   "review.html"
+  ]
+ },
+ "crumb.tools": {
+  "text": "Tools",
+  "src": "ea93d6a262",
+  "where": [
+   "tools.html"
+  ]
+ },
+ "crumb.workspace": {
+  "text": "Workspace",
+  "src": "87bb59ba2f",
+  "where": [
+   "index.html"
+  ]
+ },
+ "crumb.yourModules": {
+  "text": "Your modules",
+  "src": "e4fffa1cfe",
+  "where": [
+   "module.html"
+  ]
+ },
+ "crumb.yourProjects": {
+  "text": "Your projects",
+  "src": "e82a6eb21a",
+  "where": [
+   "project.html"
+  ]
+ },
+ "lang.label": {
+  "text": "Language",
+  "src": "a4fe65264e",
+  "where": [
+   "assets/i18n.js"
+  ]
+ },
+ "rail.addProject": {
+  "text": "Add project",
+  "src": "5ebd1527b6",
+  "where": [
+   "project.html"
+  ]
+ },
+ "rail.brand": {
+  "text": "entrosana, workspace",
+  "src": "f152b62d6d",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.contribute": {
+  "text": "Contribute",
+  "src": "97b0c61b99",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.end.docs": {
+  "text": "Docs",
+  "src": "7af023c430",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.end.guidelines": {
+  "text": "Guidelines",
+  "src": "c4f9417b90",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.end.imprint": {
+  "text": "Imprint",
+  "src": "d198ed30d0",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.end.privacy": {
+  "text": "Privacy",
+  "src": "54a57c3147",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.end.source": {
+  "text": "Source",
+  "src": "0e570ca6fa",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.group.lanes": {
+  "text": "Lanes",
+  "src": "7d9d22f90b",
+  "where": [
+   "project.html"
+  ]
+ },
+ "rail.group.records": {
+  "text": "Record trail",
+  "src": "689580ff46",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.group.sections": {
+  "text": "Sections",
+  "src": "9bae918add",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.menu": {
+  "text": "Menu",
+  "src": "99af6606ff",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.modules": {
+  "text": "Modules",
+  "src": "76c86c4c32",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.newProject": {
+  "text": "New project",
+  "src": "a41eb2bf72",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.projectUntitled": {
+  "text": "Untitled",
+  "src": "f59ab8d133",
+  "where": [
+   "assets/rail-projects.js"
+  ]
+ },
+ "rail.projects": {
+  "text": "Projects",
+  "src": "04e2a9728a",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.projectsNone": {
+  "text": "none yet",
+  "src": "98ca0d5189",
+  "where": [
+   "assets/app.js",
+   "assets/rail-projects.js"
+  ]
+ },
+ "rail.projectsToggle": {
+  "text": "Show or hide project list",
+  "src": "ac4585b867",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.records.all": {
+  "text": "All records",
+  "src": "1aa1e44dea",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.records.export": {
+  "text": "Export trail",
+  "src": "2e5d02750b",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.records.today": {
+  "text": "Today",
+  "src": "2b065c7c9c",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.records.verify": {
+  "text": "Verify chain",
+  "src": "65f60ee7bc",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.services": {
+  "text": "Running Services",
+  "src": "7e677440de",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.tools": {
+  "text": "Tools",
+  "src": "ea93d6a262",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "rail.workspace": {
+  "text": "Workspace",
+  "src": "87bb59ba2f",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "status.attribution.fresh": {
+  "text": "needs a fresh sign-in",
+  "src": "9ad175a781",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.attribution.freshWhy": {
+  "text": "Changing the attribution needs a fresh sign-in.",
+  "src": "e4dfc2fce7",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.attribution.keep": {
+  "text": "the module stays under my name",
+  "src": "8f5d00c3ca",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.attribution.notSaved": {
+  "text": "not saved ({code})",
+  "src": "1a517d6647",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.attribution.remove": {
+  "text": "the module goes with it",
+  "src": "49740a5396",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.attribution.unreachable": {
+  "text": "not saved, server unreachable",
+  "src": "29bbb57f8e",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.delete.button": {
+  "text": "Delete this contribution",
+  "src": "dafe3edfe9",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.delete.confirm": {
+  "text": "Delete this contribution entirely? Its text and files leave the Hub; one chain line stays, without your name.",
+  "src": "fd47ec80bf",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.delete.failed": {
+  "text": "Not deleted ({code}): {error}",
+  "src": "2c41cea7e1",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.button": {
+  "text": "Erase my data",
+  "src": "4201bf7ebe",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.confirm": {
+  "text": "Erase your data now? This cannot be undone. The chain keeps its lines without your name or address.",
+  "src": "dc5de4e083",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.download": {
+  "text": "Download my data",
+  "src": "edbfbe2631",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.failed": {
+  "text": "Not erased ({code}): {error}",
+  "src": "e094c56115",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.freshWhy": {
+  "text": "Erasing needs a fresh sign-in.",
+  "src": "b034ec4251",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.intro": {
+  "text": "Erase everything the Hub holds about this address: your contributions, the confirmation records, this device's access. ",
+  "src": "b7201b2d0d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.introPublished": {
+  "text": "For published modules you decide now whether each one stays in the catalogue under your name.",
+  "src": "a172313ded",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.keep": {
+  "text": "keep «{title}» published under my name",
+  "src": "3f92d8cdf7",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.owner": {
+  "text": "The owner account cannot erase itself. Hand ownership over first; every other account erases itself here.",
+  "src": "9c6ccb8f90",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erase.tag": {
+  "text": "your data",
+  "src": "a499f4a5f7",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erased.counts": {
+  "text": "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.",
+  "src": "40c864bf09",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erased.eyebrow": {
+  "text": "Erased",
+  "src": "1c9a70fabc",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.erased.title": {
+  "text": "Your data is gone.",
+  "src": "b7c9a9e37b",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.button": {
+  "text": "Send me a fresh link",
+  "src": "70877cadc8",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.hint": {
+  "text": "{why} We mail you a new link; open it on this device, then come back and try again.",
+  "src": "522df3815d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.notSent": {
+  "text": "Not sent ({code})",
+  "src": "e2139128e7",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.sent": {
+  "text": "Sent to {mail}",
+  "src": "04777225f5",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.signInFirst": {
+  "text": "Sign in first",
+  "src": "cadcad9e7c",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.fresh.unreachable": {
+  "text": "Not reachable",
+  "src": "5ad99230df",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.item.eyebrow": {
+  "text": "Contribution #{id}",
+  "src": "08d70a09f0",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.item.notFound": {
+  "text": "Not found.",
+  "src": "0802559db1",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.item.private": {
+  "text": "Only the person who submitted this can read it. Open the link from your confirmation mail on this device first.",
+  "src": "055c5a3d50",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.item.title": {
+  "text": "Status",
+  "src": "920e413c7d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.account": {
+  "text": "Your account",
+  "src": "dbb5f6371b",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.empty": {
+  "text": "Nothing submitted from this address yet.",
+  "src": "f60ab9db08",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.eyebrow": {
+  "text": "Your contributions",
+  "src": "c7aeca772e",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.item": {
+  "text": "#{id} · {title} — {state}",
+  "src": "0e35354b99",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.noToken": {
+  "text": "No confirmed address on this device yet. Open the link from your mail here, and your contributions appear.",
+  "src": "54f6b91e2e",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.readFailed": {
+  "text": "Could not read your contributions ({code}).",
+  "src": "0f5e0544c2",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.sub": {
+  "text": "What you sent to the Hub from this address, and where each one stands.",
+  "src": "ef3b37d38a",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.submit": {
+  "text": "Submit a new proposal",
+  "src": "f8ba1b1893",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.list.title": {
+  "text": "Status",
+  "src": "920e413c7d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.offline": {
+  "text": "The Hub's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com.",
+  "src": "7389d36ad6",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.area": {
+  "text": "area",
+  "src": "4a91ee5f01",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.confirmed": {
+  "text": "confirmed",
+  "src": "9599915bd8",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.decided": {
+  "text": "decided",
+  "src": "8d3c6686ec",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.ifErase": {
+  "text": "if I erase my data",
+  "src": "6d4f95c098",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.listedAt": {
+  "text": "listed at",
+  "src": "c1844ec59b",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.reason": {
+  "text": "reason",
+  "src": "8fcfccf675",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.received": {
+  "text": "received",
+  "src": "318c5ad51e",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.status": {
+  "text": "status",
+  "src": "073c1634c4",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.title": {
+  "text": "title",
+  "src": "aaf2320646",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.row.trail": {
+  "text": "trail",
+  "src": "897abbb178",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.admitted": {
+  "text": "admitted, waiting for publication",
+  "src": "5e62cc5996",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.confirmed": {
+  "text": "confirmed, waiting for review",
+  "src": "9f7f12731a",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.published": {
+  "text": "published as a draft",
+  "src": "56398ebb62",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.received": {
+  "text": "received, waiting for your confirmation",
+  "src": "8f0067c038",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.rejected": {
+  "text": "rejected",
+  "src": "20cd938a2e",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.reviewing": {
+  "text": "in review",
+  "src": "009f3d6b6d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.state.withdrawn": {
+  "text": "withdrawn",
+  "src": "fd60c459d0",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.title": {
+  "text": "Contribution status | entrosana",
+  "src": "81dee232f5",
+  "where": [
+   "status.html"
+  ]
+ },
+ "status.trail.failed": {
+  "text": "did not verify",
+  "src": "3f1b48f8e1",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.trail.verified": {
+  "text": "verified on the server",
+  "src": "22e412b743",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.bad": {
+  "text": "This link does not work.",
+  "src": "4078bc1489",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.badHint": {
+  "text": "It was already used, or it is older than an hour. Submit again to get a new one.",
+  "src": "f6ee2377ee",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.confirmed": {
+  "text": "{n} contribution(s) confirmed. ",
+  "src": "8d3f4ab02c",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.device": {
+  "text": "This device can now read your contributions for 30 days.",
+  "src": "cecddf30ee",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.eyebrow": {
+  "text": "Confirmation",
+  "src": "d743070540",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.ok": {
+  "text": "Address confirmed.",
+  "src": "206a606f8f",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.verify.title": {
+  "text": "Confirming your address…",
+  "src": "7d29f42ab7",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.withdraw.button": {
+  "text": "Withdraw",
+  "src": "164546a9c5",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.withdraw.confirm": {
+  "text": "Withdraw this contribution? The record of it stays.",
+  "src": "6edc224093",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "status.withdraw.failed": {
+  "text": "Not withdrawn ({code}).",
+  "src": "5778001f0d",
+  "where": [
+   "assets/status.js"
+  ]
+ },
+ "top.search": {
+  "text": "Search",
+  "src": "49c266baaa",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "top.searchLabel": {
+  "text": "Search the Hub",
+  "src": "6099244db1",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ },
+ "top.theme": {
+  "text": "Dark or light",
+  "src": "e8b4aece64",
+  "where": [
+   "contribute.html",
+   "detail.html",
+   "guidelines.html",
+   "index.html",
+   "me.html",
+   "module.html",
+   "modules.html",
+   "project.html",
+   "projects.html",
+   "records.html",
+   "request.html",
+   "review.html",
+   "services.html",
+   "status.html",
+   "submit.html",
+   "tools.html"
+  ]
+ }
+}
