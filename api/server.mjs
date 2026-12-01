@@ -24,6 +24,7 @@ import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicP
 import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha } from "./auth.mjs";
+import { compose, inbox } from "./mails.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4324);
@@ -105,14 +106,15 @@ function mail(to, subject, text, replyTo) {
   });
 }
 
+// Eine fertige Mail aus mails.mjs ({ subject, text }) verschicken.
+const deliver = (to, m, replyTo) => mail(to, m.subject, m.text, replyTo);
+
 // Die einreichende Person erfährt jede Entscheidung mit ihrer Begründung.
+// Wortlaut in mails.mjs, Sprache aus dem Konto (i18n, 2026-12-01).
 function notify(submitter, c, what, reason, url) {
   if (!submitter || !submitter.email || limited("mail:global", MAIL_CAP)) return;
-  const words = { admitted: "admitted — it waits for publication", rejected: "rejected", published: "published" };
-  mail(submitter.email, `entrosana Hub: your contribution «${c.title}» was ${what}`,
-    `Hello${submitter.name ? " " + submitter.name : ""},\n\nyour contribution #${c.id} «${c.title}» was ${words[what] || what}.\n\n` +
-    `Reason given by the reviewer:\n${reason}` + (url ? `\n\nIt is listed as a draft under your name at ${url}` : "") +
-    `\n\nIts status page: ${PUBLIC}/contribute/status?id=${c.id}\n\nentrosana`).then(r => {
+  const m = compose("decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
+  mail(submitter.email, m.subject, m.text).then(r => {
       auditAppend(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? `${what}: decision mail sent` : "decision mail failed: " + (r.err || r.code) });
     });
 }
@@ -149,11 +151,10 @@ async function startVerification(email, name, purpose) {
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name) VALUES (?,?,?,?,?)")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null);
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
-  const what = purpose === "contribution" ? "entered a contribution to the entrosana Hub under this address"
-             : login ? "asked to sign in to the entrosana Hub with this address" : "entered this address on entrosana.app";
-  const r = await mail(email, purpose === "contribution" ? "entrosana Hub: confirm your contribution" : login ? "entrosana Hub: your sign-in link" : "entrosana Hub: confirm your address",
-    `Hello${name ? " " + name : ""},\n\nsomeone (probably you) ${what}.\n` +
-    `Open this link within ${login ? "20 minutes on the device you want to use" : "one hour"} to ${login ? "sign in" : "confirm it"}:\n\n${link}\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana`);
+  // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst Englisch.
+  const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
+  const m = compose("verify", known && known.ui_lang, { name, purpose, link });
+  const r = await mail(email, m.subject, m.text);
   auditAppend(db, { kind: "verify.request", actor_id: null, resource: "email:" + sha(email).slice(0, 12),
     text: r.ok ? `verification mail sent (${purpose})` : "verification mail failed: " + (r.err || r.code) });
   return r;
@@ -211,20 +212,16 @@ routes.set("GET /api/verify", (ctx) => {
     db.prepare("UPDATE contributions SET status = 'confirmed', confirmed = ? WHERE id = ?").run(nowIso, c.id);
     auditAppend(db, { kind: "contribution.confirmed", actor_id: actor.id, resource: "contribution:" + c.id, text: "confirmed by email link" });
     // Das Team erfährt es im Postfach: ein bestätigter Beitrag wartet auf Prüfung.
-    if (!limited("mail:global", MAIL_CAP)) mail(INBOX, `entrosana Hub: contribution #${c.id} «${c.title}» waits for review`,
-      `${actor.name || "(no name yet)"} <${actor.email}> confirmed contribution #${c.id} «${c.title}» (${c.area}).\n\n` +
-      `Read and decide in the console (tailnet): http://100.115.236.97:8396/contributions/${c.id}\n` +
-      `Status page of the submitter: ${PUBLIC}/contribute/status?id=${c.id}\n\nentrosana`)
+    const im = inbox("confirmed", { name: actor.name, email: actor.email, id: c.id, title: c.title, area: c.area, site: PUBLIC });
+    if (!limited("mail:global", MAIL_CAP)) mail(INBOX, im.subject, im.text)
       .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   }
   const t = issueToken(db, actor.id);
   // Hinweis (2026-09-10): ein bestehendes Konto erfährt jede neue Anmeldung per Mail, mit dem Weg zum Abmelden.
   if (existed && actor.email && !limited("mail:global", MAIL_CAP)) {
     const origin = String(ctx.ip || "").replace(/^(\d+\.\d+)\.\d+\.\d+$/, "$1.x.x");
-    mail(actor.email, "entrosana Hub: a new device signed in to your account",
-      `Hello${actor.name ? " " + actor.name : ""},\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\n` +
-      `When: ${nowIso.slice(0, 16).replace("T", " ")} UTC\nFrom: ${origin || "unknown"}\n\n` +
-      `If that was you, nothing to do. If not, open ${PUBLIC}/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana`)
+    const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: origin, site: PUBLIC });
+    mail(actor.email, m.subject, m.text)
       .then(r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }
   const roles = rolesOf(db, actor.id);
@@ -287,9 +284,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   // Kette pseudonym (2026-10-31): kein Titel, keine Begründung in audit.text; beides steht auf der Beitragszeile.
   auditAppend(db, { kind: known ? "contribution.confirmed" : "contribution.received", actor_id: actor.id, resource: "contribution:" + id, text: `module contribution (${area})` });
   // Mit Marke eingereicht heisst sofort bestätigt: das Postfach erfährt es hier, nicht erst über den Verweis.
-  if (known && !limited("mail:global", MAIL_CAP)) mail(INBOX, `entrosana Hub: contribution #${id} «${title}» waits for review`,
-    `${actor.name || name || "(no name yet)"} <${email}> submitted contribution #${id} «${title}» (${area}) from a signed-in device.\n\n` +
-    `Read and decide in the console (tailnet): http://100.115.236.97:8396/contributions/${id}\nStatus page of the submitter: ${PUBLIC}/contribute/status?id=${id}\n\nentrosana`)
+  if (known && !limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC }))
     .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   let mailed = null;
   if (!known) mailed = (await startVerification(email, name, "contribution")).ok;
@@ -531,11 +526,9 @@ routes.set("POST /api/me/invites", async (ctx) => {
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires) VALUES (?,?,?,?)")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
-  const r = await mail(email, `${ctx.actor.name} invites you to the entrosana Hub`,
-    `Hello,\n\n${ctx.actor.name} (${ctx.actor.email}) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\n` +
-    (message ? `Their words:\n${message}\n\n` : "") +
-    `Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\n${PUBLIC}/me?verify=${token}\n\n` +
-    `If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana`);
+  // Die eingeladene Adresse hat kein Konto, also keine Sprache: Englisch.
+  const m = compose("invite", null, { inviter: ctx.actor.name, inviterEmail: ctx.actor.email, message, link: `${PUBLIC}/me?verify=${token}` });
+  const r = await mail(email, m.subject, m.text);
   if (!r.ok) { auditAppend(db, { kind: "invite.failed", actor_id: ctx.actor.id, resource: "email:" + sha(email).slice(0, 12), text: "invitation mail failed: " + (r.err || r.code) }); throw new HttpError(502, "the mail could not be sent"); }
   const id = db.prepare("INSERT INTO invites(inviter_id, email, message, created) VALUES (?,?,?,?)").run(ctx.actor.id, email, message || null, now.toISOString()).lastInsertRowid;
   auditAppend(db, { kind: "invite.sent", actor_id: ctx.actor.id, resource: "email:" + sha(email).slice(0, 12), text: "invitation mailed" });
@@ -663,9 +656,7 @@ setTimeout(() => { svcTick(); setInterval(svcTick, 60e3); }, 20e3);
 // Ruhende Konten (2026-09-10): alle 6 Stunden nachsehen; Hinweis per Mail, Löschung wie die Selbstlöschung.
 function dormantTick() {
   try {
-    const r = dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : mail(a.email, "entrosana Hub: your account has been quiet for two years",
-      `Hello${a.name ? " " + a.name : ""},\n\nyour entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: ${PUBLIC}/me\n\n` +
-      `Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana`),
+    const r = dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : deliver(a.email, compose("dormant", a.ui_lang, { name: a.name, site: PUBLIC })),
       (a) => eraseActor(a, new Set(), new Set(), "dormant account erased after 27 months without a sign-in"));
     if (r.noticed || r.erased) console.log("dormant sweep:", JSON.stringify(r));
   } catch (e) { console.error("dormant sweep failed:", e.message); }
@@ -748,8 +739,7 @@ routes.set("POST /api/me/apply", async (ctx) => {
   if (!can(ctx.actor, "apply")) throw new HttpError(403, "not allowed");
   const body = await readJson(ctx.req);
   const a = lift(() => openApplication(db, ctx.actor, body.text));
-  if (!limited("mail:global", MAIL_CAP)) mail(INBOX, `entrosana Hub: contributor application #${a.id} from ${ctx.actor.name}`,
-    `${ctx.actor.name} <${ctx.actor.email}> applies as contributor:\n\n${a.text}\n\nDecide in the console (tailnet): http://100.115.236.97:8396/applications\n\nentrosana`)
+  if (!limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text }))
     .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
   send(ctx.res, 202, { ok: true, application: { id: a.id, created: a.created } });
 });
@@ -765,10 +755,8 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
     const body = await readJson(ctx.req);
     const { application, applicant } = lift(() => decideApplication(db, id, ctx.actor, String(body.outcome || ""), body.reason));
     if (applicant && applicant.email && !limited("mail:global", MAIL_CAP)) {
-      const ok = application.outcome === "approved";
-      mail(applicant.email, ok ? "entrosana Hub: you can contribute" : "entrosana Hub: about your contributor application",
-        `Hello${applicant.name ? " " + applicant.name : ""},\n\nyour application to contribute was ${application.outcome}.\n\nReason given by the team:\n${application.reason}\n\n` +
-        (ok ? `Proposals you send can be published under your name once admitted: ${PUBLIC}/contribute/submit` : `You keep everything a collector has, and you may apply again later: ${PUBLIC}/me`) + `\n\nentrosana`)
+      const m = compose("application", applicant.ui_lang, { name: applicant.name, outcome: application.outcome, reason: application.reason, site: PUBLIC });
+      mail(applicant.email, m.subject, m.text)
         .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
     }
     send(ctx.res, 200, { ok: true, application });
@@ -792,10 +780,14 @@ routes.set("POST /api/requests", async (ctx) => {
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
   if (!limited("mail:global", MAIL_CAP)) {
-    mail((kind === "report" || kind === "contribute") ? INBOX : INFO, `entrosana: ${kind === "report" ? "module report" : kind === "contribute" ? "offer to contribute" : kind + " request"} #${id} from ${name}`, `${name} <${email}>${org ? " · " + org : ""} ${kind === "report" ? "reports" : kind === "contribute" ? "offers to contribute" : "asks (" + kind + ")"}:\n\n${moduleSlug ? "Module: " + PUBLIC + "/modules/" + moduleSlug + "\n\n" : ""}${text}\n\nReply to ${email}.\n\nentrosana`)
+    const im = inbox("request", { kind, id, name, email, org, module: moduleSlug, text, site: PUBLIC });
+    mail((kind === "report" || kind === "contribute") ? INBOX : INFO, im.subject, im.text)
       .then(r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
         auditAppend(db, { kind: "request.mail", actor_id: null, resource: "request:" + id, text: r.ok ? "info inbox notified" : "info mail failed: " + (r.err || r.code) }); });
-    mail(email, "entrosana: we received your request", `Hello,\n\nyour request #${id} reached entrosana. info@entrosana.com answers within a few days; you can also call ${PHONE}.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`);
+    // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst Englisch.
+    const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
+    const m = compose("requestReceived", known && known.ui_lang, { id, phone: PHONE });
+    mail(email, m.subject, m.text);
   }
   send(ctx.res, 202, { ok: true, id });
 });
@@ -815,8 +807,8 @@ routes.set("POST /api/contact", async (ctx) => {
   if (!interest) throw new HttpError(400, "interest missing");
   if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
   if (limited("mail:contact", CONTACT_CAP) || limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
-  const r = await mail(INFO, `Access request: ${interest}`,
-    `Name: ${name}\nOrganisation: ${org || "—"}\nEmail: ${email}\nInterested in: ${interest}\n\n${msg}\n\nReply to ${email}.\n\n(sent by the form on entrosana.com)`, email);
+  const im = inbox("contact", { name, email, org, interest, msg });
+  const r = await mail(INFO, im.subject, im.text, email);
   auditAppend(db, { kind: "contact.mail", actor_id: null, resource: null, text: r.ok ? "website form relayed to the info inbox" : "website form mail failed: " + (r.err || r.code) });
   if (!r.ok) throw new HttpError(502, "sending failed");
   send(ctx.res, 200, { ok: true });

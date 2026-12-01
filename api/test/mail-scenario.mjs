@@ -123,13 +123,13 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     await step("dora declined", 1, () => call("PATCH", "/api/applications/2", { outcome: "declined", reason: "Not yet, sorry." }, S));
     // Anfragen: an info@ und an das Beitragspostfach, je mit Bestätigung an die anfragende Person.
     await step("request module with org", 2, () => call("POST", "/api/requests", { name: "Eva", email: "eva@example.org", org: "School A", kind: "module", text: "We need a module on gardens." }));
+    await step("request other", 2, () => call("POST", "/api/requests", { name: "Hana", email: "hana@example.org", kind: "nonsense", text: "Just a question here." }));
     // report und contribute scheitern auf master an der CHECK-Regel von requests (008-requests.sql kennt sie nicht,
     // Fund 2026-12-01): nur mit kinds, gegen eine Kopie mit gelockerter Regel.
     if (kinds) {
       await step("request report with module", 2, () => call("POST", "/api/requests", { name: "Finn", email: "finn@example.org", kind: "report", module: "honest-records", text: "A link in it is broken." }));
       await step("request contribute", 2, () => call("POST", "/api/requests", { name: "Gil", email: "gil@example.org", kind: "contribute", text: "I would like to help out." }));
     }
-    await step("request other", 2, () => call("POST", "/api/requests", { name: "Hana", email: "hana@example.org", kind: "nonsense", text: "Just a question here." }));
     // Kontaktformular von entrosana.com.
     await step("contact", 1, () => call("POST", "/api/contact", { name: "Ivo", email: "ivo@example.org", org: "", interest: "Hub · co-created learning", msg: "Hello there." }));
   } finally {

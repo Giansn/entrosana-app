@@ -248,17 +248,34 @@
   ]
  },
  {
-  "step": "request report with module",
+  "step": "request other",
   "mails": [
    {
-    "to": "finn@example.org",
+    "to": "hana@example.org",
     "subject": "entrosana: we received your request",
     "text": "Hello,\n\nyour request #2 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
+    "to": "info@example.org",
+    "subject": "entrosana: other request #2 from Hana",
+    "text": "Hana <hana@example.org> asks (other):\n\nJust a question here.\n\nReply to hana@example.org.\n\nentrosana",
+    "reply_to": null
+   }
+  ]
+ },
+ {
+  "step": "request report with module",
+  "mails": [
+   {
+    "to": "finn@example.org",
+    "subject": "entrosana: we received your request",
+    "text": "Hello,\n\nyour request #3 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "reply_to": null
+   },
+   {
     "to": "inbox@example.org",
-    "subject": "entrosana: module report #2 from Finn",
+    "subject": "entrosana: module report #3 from Finn",
     "text": "Finn <finn@example.org> reports:\n\nModule: https://entrosana.app/modules/honest-records\n\nA link in it is broken.\n\nReply to finn@example.org.\n\nentrosana",
     "reply_to": null
    }
@@ -270,30 +287,13 @@
    {
     "to": "gil@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #3 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
-    "reply_to": null
-   },
-   {
-    "to": "inbox@example.org",
-    "subject": "entrosana: offer to contribute #3 from Gil",
-    "text": "Gil <gil@example.org> offers to contribute:\n\nI would like to help out.\n\nReply to gil@example.org.\n\nentrosana",
-    "reply_to": null
-   }
-  ]
- },
- {
-  "step": "request other",
-  "mails": [
-   {
-    "to": "hana@example.org",
-    "subject": "entrosana: we received your request",
     "text": "Hello,\n\nyour request #4 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
-    "to": "info@example.org",
-    "subject": "entrosana: other request #4 from Hana",
-    "text": "Hana <hana@example.org> asks (other):\n\nJust a question here.\n\nReply to hana@example.org.\n\nentrosana",
+    "to": "inbox@example.org",
+    "subject": "entrosana: offer to contribute #4 from Gil",
+    "text": "Gil <gil@example.org> offers to contribute:\n\nI would like to help out.\n\nReply to gil@example.org.\n\nentrosana",
     "reply_to": null
    }
   ]
