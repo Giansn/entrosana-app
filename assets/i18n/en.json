@@ -6330,7 +6330,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:320"
+  "at": "assets/i18n.js:321"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",
