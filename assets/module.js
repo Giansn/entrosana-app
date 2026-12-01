@@ -1,8 +1,10 @@
 /* Eigene Module (2026-09-09): wer als Beitragende eines veröffentlichten Moduls
    eingetragen ist, ändert hier Text und Stand und trägt weitere Beitragende ein.
    Der Dienst prüft die Berechtigung; die Datei catalogue.js wird an Ort und Stelle
-   neu geschrieben und ist binnen Sekunden live. */
+   neu geschrieben und ist binnen Sekunden live.
+   Texte über I18N.t (i18n, 2026-12-01). */
 (function () {
+  var I = window.I18N, t = I.t, tn = I.tn;
   var host = document.getElementById("mymods");
   if (!host) return;
   var TOKEN_KEY = "entrosana-app:token";
@@ -13,19 +15,21 @@
     return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); });
   }
   function block(eyebrow, h, sub) { var s = el("section", "block hair"); if (eyebrow) s.appendChild(el("span", "eyebrow", eyebrow)); if (h) s.appendChild(el("h1", "work__h", h)); if (sub) s.appendChild(el("p", "work__sub work__sub--wide", sub)); host.appendChild(s); return s; }
-  var STATES = [["idea", "only an idea"], ["development", "still in development"], ["finished", "finished"]];
+  // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
+  I.ready(function () {
+  var STATES = [["idea", t("module.state.idea", "only an idea")], ["development", t("module.state.development", "still in development")], ["finished", t("module.state.finished", "finished")]];
   var tk = token();
-  if (!tk) { var s0 = block("Your modules", "Sign in first", "Published modules are edited by the people listed as their contributors."); var a0 = el("a", "btn", "Sign in"); a0.href = "/me"; s0.appendChild(a0); return; }
+  if (!tk) { var s0 = block(t("module.eyebrow", "Your modules"), t("module.signedOut.title", "Sign in first"), t("module.signedOut.sub", "Published modules are edited by the people listed as their contributors.")); var a0 = el("a", "btn", t("module.signIn", "Sign in")); a0.href = "/me"; s0.appendChild(a0); return; }
 
-  var sec = block("Your modules", "Published under your name", "Text and state change on the live page within seconds. Co-contributors need an approved contributor account.");
-  var back = el("a", "fine", "‹ Your account"); back.href = "/me"; sec.appendChild(back);
-  var out = el("div", "mods"); sec.appendChild(out); out.appendChild(el("p", "fine", "Loading…"));
+  var sec = block(t("module.eyebrow", "Your modules"), t("module.title", "Published under your name"), t("module.sub", "Text and state change on the live page within seconds. Co-contributors need an approved contributor account."));
+  var back = el("a", "fine", t("module.back", "‹ Your account")); back.href = "/me"; sec.appendChild(back);
+  var out = el("div", "mods"); sec.appendChild(out); out.appendChild(el("p", "fine", t("module.loading", "Loading…")));
 
   function field(label, input, help) { var w = el("div", "field"); var l = el("label", null, label); w.appendChild(l); w.appendChild(input); if (help) w.appendChild(el("span", "help", help)); return w; }
 
   function card(m) {
     var c = el("div", "card me"); c.id = "m-" + m.slug;
-    var head = el("div", "ptbar"); head.appendChild(el("span", "chip", m.track === "contributed" ? "contributed" : (m.track || "module"))); if (m.area) head.appendChild(el("span", "fine", m.area)); var live = el("a", "fine", "open the live page ›"); live.href = m.url; head.appendChild(live); c.appendChild(head);
+    var head = el("div", "ptbar"); head.appendChild(el("span", "chip", m.track === "contributed" ? t("module.card.contributed", "contributed") : (m.track || t("module.card.module", "module")))); if (m.area) head.appendChild(el("span", "fine", m.area)); var live = el("a", "fine", t("module.card.live", "open the live page ›")); live.href = m.url; head.appendChild(live); c.appendChild(head);
     var form = el("div", "rev__form");
     var title = el("input"); title.value = m.title; title.maxLength = 120;
     var who = el("input"); who.value = m.who; who.maxLength = 160;
@@ -36,44 +40,44 @@
     var meta = el("input"); meta.value = m.meta || ""; meta.maxLength = 160;
     var facts = el("textarea"); facts.rows = Math.max(3, (m.facts || []).length + 1); facts.value = (m.facts || []).map(function (f) { return f[0] + ": " + f[1]; }).join("\n");
     var gets = el("textarea"); gets.rows = Math.max(3, (m.gets || []).length + 1); gets.value = (m.gets || []).join("\n");
-    form.appendChild(field("Title", title, "The address of the page stays as it is."));
-    form.appendChild(field("One line under the title", who, "Area, format, languages; for example «social · 9 slides · English and German»."));
-    form.appendChild(field("Lead sentence", lede, null));
-    form.appendChild(field("What it is", about, null));
-    form.appendChild(field("Closing note", note, "Optional."));
-    form.appendChild(field("State", state, "Shows on the card as «only an idea», «still in development» or «finished»."));
-    form.appendChild(field("Footer line", meta, "The small line at the bottom of the card, for example «still in development · open to build on it»."));
-    form.appendChild(field("Facts", facts, "One per line as «Label: value», up to twelve; shown as the facts table on the module page."));
-    form.appendChild(field("What you get", gets, "One line each, up to eight."));
-    var bar = el("div", "actions"); var save = el("button", "btn", "Save"); save.type = "button"; var msg = el("span", "fine", ""); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
+    form.appendChild(field(t("module.field.title", "Title"), title, t("module.field.titleHelp", "The address of the page stays as it is.")));
+    form.appendChild(field(t("module.field.who", "One line under the title"), who, t("module.field.whoHelp", "Area, format, languages; for example «social · 9 slides · English and German».")));
+    form.appendChild(field(t("module.field.lede", "Lead sentence"), lede, null));
+    form.appendChild(field(t("module.field.about", "What it is"), about, null));
+    form.appendChild(field(t("module.field.note", "Closing note"), note, t("module.field.noteHelp", "Optional.")));
+    form.appendChild(field(t("module.field.state", "State"), state, t("module.field.stateHelp", "Shows on the card as «only an idea», «still in development» or «finished».")));
+    form.appendChild(field(t("module.field.meta", "Footer line"), meta, t("module.field.metaHelp", "The small line at the bottom of the card, for example «still in development · open to build on it».")));
+    form.appendChild(field(t("module.field.facts", "Facts"), facts, t("module.field.factsHelp", "One per line as «Label: value», up to twelve; shown as the facts table on the module page.")));
+    form.appendChild(field(t("module.field.gets", "What you get"), gets, t("module.field.getsHelp", "One line each, up to eight.")));
+    var bar = el("div", "actions"); var save = el("button", "btn", t("module.save", "Save")); save.type = "button"; var msg = el("span", "fine", ""); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
     save.addEventListener("click", function () {
       msg.textContent = "…"; save.disabled = true;
       var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
-        .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = "Saved. Live within seconds."; } else { msg.textContent = r.j.error || ("HTTP " + r.s); } })
-        .catch(function () { save.disabled = false; msg.textContent = "The Hub's server is not reachable."; });
+        .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = r.j.error || ("HTTP " + r.s); } })
+        .catch(function () { save.disabled = false; msg.textContent = t("module.unreachable", "The Hub's server is not reachable."); });
     });
     c.appendChild(form);
     // Beitragende
-    c.appendChild(el("span", "eyebrow", "Contributors"));
+    c.appendChild(el("span", "eyebrow", t("module.contributors", "Contributors")));
     var cl = el("ul", "measure");
     (m.contributors || []).forEach(function (p) {
-      var li = el("li"); li.appendChild(document.createTextNode(p.name || ("actor " + p.id)));
-      if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", "remove"); rm.type = "button"; rm.addEventListener("click", function () {
+      var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
+      if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
         api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = r.j.error || ("HTTP " + r.s); });
       }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
       cl.appendChild(li);
     });
     c.appendChild(cl);
-    var addf = el("div", "actions"); var em = el("input"); em.type = "email"; em.placeholder = "e-mail of an approved contributor"; em.className = "field__in";
-    var addb = el("button", "btn btn--ghost", "Add contributor"); addb.type = "button"; var cmsg = el("span", "fine", "");
+    var addf = el("div", "actions"); var em = el("input"); em.type = "email"; em.placeholder = t("module.add.placeholder", "e-mail of an approved contributor"); em.className = "field__in";
+    var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", "");
     addb.addEventListener("click", function () {
-      var v = em.value.trim(); if (!v) { cmsg.textContent = "Address missing."; return; } cmsg.textContent = "…";
+      var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";
       api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = r.j.error || ("HTTP " + r.s); });
     });
     addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf);
-    c.appendChild(el("p", "fine", "Everyone listed may edit this module; the card says «by " + (m.by || "") + "». " + (m.points === 1 ? "1 point" : m.points + " points") + " given so far."));
+    c.appendChild(el("p", "fine", t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: m.by || "" }) + " " + tn("module.card.points", m.points, "{count} point given so far.", "{count} points given so far.")));
     return c;
   }
   function render(m, oldCard) { var n = card(m); if (oldCard && oldCard.parentNode) oldCard.parentNode.replaceChild(n, oldCard); else out.appendChild(n); }
@@ -82,13 +86,14 @@
     out.textContent = "";
     if (r.s === 401) {   // 2026-10-31: abgelaufen oder abgemeldet, wie /me: Marke weg, Anmeldung anbieten
       try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
-      host.textContent = ""; var s1 = block("Your modules", "Sign in again", "Your sign-in on this device has expired. Ask for a new link."); var a1 = el("a", "btn", "Sign in"); a1.href = "/me"; s1.appendChild(a1); return;
+      host.textContent = ""; var s1 = block(t("module.eyebrow", "Your modules"), t("module.expired.title", "Sign in again"), t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")); var a1 = el("a", "btn", t("module.signIn", "Sign in")); a1.href = "/me"; s1.appendChild(a1); return;
     }
-    if (r.s !== 200) { out.appendChild(el("p", "note note--warn", "Your modules could not be loaded. Try again in a moment.")); return; }
+    if (r.s !== 200) { out.appendChild(el("p", "note note--warn", t("module.loadFailed", "Your modules could not be loaded. Try again in a moment."))); return; }
     var items = r.j.items || [];
-    if (r.j.team) out.appendChild(el("p", "fine", "You are on the team: every module of the catalogue is listed, not only your own. Area descriptions are edited in the console."));
-    if (!items.length) { var p = el("p", "fine"); p.appendChild(document.createTextNode("No published module under your name yet. ")); var a = el("a", null, "Propose a module"); a.href = "/contribute/submit"; p.appendChild(a); p.appendChild(document.createTextNode(" to start one.")); out.appendChild(p); return; }
+    if (r.j.team) out.appendChild(el("p", "fine", t("module.team", "You are on the team: every module of the catalogue is listed, not only your own. Area descriptions are edited in the console.")));
+    if (!items.length) { var p = el("p", "fine"); p.appendChild(document.createTextNode(t("module.empty.before", "No published module under your name yet. "))); var a = el("a", null, t("module.empty.link", "Propose a module")); a.href = "/contribute/submit"; p.appendChild(a); p.appendChild(document.createTextNode(t("module.empty.after", " to start one."))); out.appendChild(p); return; }
     items.forEach(function (m) { render(m, null); });
     if (location.hash) { var target = document.getElementById("m-" + location.hash.slice(1)); if (target) target.scrollIntoView(); }
-  }).catch(function () { out.textContent = ""; out.appendChild(el("p", "note note--warn", "The Hub's server is not reachable right now.")); });
+  }).catch(function () { out.textContent = ""; out.appendChild(el("p", "note note--warn", t("module.unreachableNow", "The Hub's server is not reachable right now."))); });
+  });
 })();
