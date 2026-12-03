@@ -33,7 +33,7 @@ export const COLS = ["key", "part", "status", "english", "translation", "previou
 export const SHEETS = [["1-shell-mails", ["shell", "mails"]], ["2-docs", ["docs"]], ["3-content", ["content"]]];
 const PART_ORDER = { shell: 1, mails: 2, docs: 3, content: 4 };
 // Begriffe aus ~/entrosana-i18n/GLOSSARY.md, damit die Spalte notes darauf zeigt.
-const GLOSSARY = ["Open the Hub", "Value System", "record trail", "Record trail", "Hub", "module", "tool", "contribution", "proposal", "trail", "record", "account",
+const GLOSSARY = ["Open the app", "Voice Room", "Value System", "record trail", "Record trail", "the entrosana app", "module", "tool", "contribution", "proposal", "trail", "record", "account",
   "checklist", "collector", "contributor", "reviewer", "owner", "standing", "workspace", "Workspace", "project", "service", "heartbeat", "journal", "seal", "chain"];
 
 // CSV nach RFC 4180.
