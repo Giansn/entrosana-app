@@ -59,10 +59,10 @@
   function remember(id) { try { var l = JSON.parse(localStorage.getItem(SUBS_KEY) || "[]"); if (l.indexOf(id) < 0) l.push(id); localStorage.setItem(SUBS_KEY, JSON.stringify(l)); } catch (e) {} }
   function markDone() {
     if (!p || !hub) return;
-    var s = p.steps.filter(function (x) { return /^(Submit to the Hub|Send your proposal)/i.test(stepText(x)); })[0];
+    var s = p.steps.filter(function (x) { return /^(Submit to the (Hub|app)|Send your proposal)/i.test(stepText(x)); })[0];
     if (!s || s.checked || s.done) return;
     s.checked = true; s.done = true; s.completed_at = s.at = new Date().toISOString(); if (s.section_id !== undefined) s.section_id = "done";
-    hub.save(); hub.record("done", "Step done — Submit to the Hub", seed);
+    hub.save(); hub.record("done", "Step done — Submit to the app", seed);
   }
   // Dateien: eine Zeile je Datei, «Name https://…» oder nur der Verweis. Höchstens zehn, nur https.
   function parseFiles(text) {
