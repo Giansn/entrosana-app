@@ -56,7 +56,7 @@
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
         .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = r.j.error || ("HTTP " + r.s); } })
-        .catch(function () { save.disabled = false; msg.textContent = t("module.unreachable", "The Hub's server is not reachable."); });
+        .catch(function () { save.disabled = false; msg.textContent = t("module.unreachable", "The app's server is not reachable."); });
     });
     c.appendChild(form);
     // Beitragende
@@ -94,6 +94,6 @@
     if (!items.length) { var p = el("p", "fine"); p.appendChild(document.createTextNode(t("module.empty.before", "No published module under your name yet. "))); var a = el("a", null, t("module.empty.link", "Propose a module")); a.href = "/contribute/submit"; p.appendChild(a); p.appendChild(document.createTextNode(t("module.empty.after", " to start one."))); out.appendChild(p); return; }
     items.forEach(function (m) { render(m, null); });
     if (location.hash) { var target = document.getElementById("m-" + location.hash.slice(1)); if (target) target.scrollIntoView(); }
-  }).catch(function () { out.textContent = ""; out.appendChild(el("p", "note note--warn", t("module.unreachableNow", "The Hub's server is not reachable right now."))); });
+  }).catch(function () { out.textContent = ""; out.appendChild(el("p", "note note--warn", t("module.unreachableNow", "The app's server is not reachable right now."))); });
   });
 })();

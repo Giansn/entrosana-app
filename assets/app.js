@@ -518,7 +518,7 @@
     if (state.projects[sid]) { drawProject(host, state.projects[sid]); paintRail(); return; }
     if (!seeds[sid]) {
       host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.project.notFound", "Not found") + '</span>' +
-        "<h4>" + I.t("app.project.noSuchFile", "No such file.") + "</h4><p>" + I.t("app.project.noSuchFileHint", "The three sections list every Hub file, and your own ones are in the rail.") +
+        "<h4>" + I.t("app.project.noSuchFile", "No such file.") + "</h4><p>" + I.t("app.project.noSuchFileHint", "The three sections list every app file, and your own ones are in the rail.") +
         "</p><a class=\"btn\" href=\"/\">" + I.t("app.back.workspace", "Back to the workspace") + "</a></div>";
       return;
     }
@@ -574,7 +574,7 @@
       // eine Leerzeile mit drei Zellen landet sonst in der Kästchenspalte.
       var none = el("div", "step--empty");
       none.innerHTML = '<p class="step__t">' + I.t("app.project.noSteps", "No steps yet.") +
-        '<span class="step__n">' + I.t("app.project.noStepsHint", "Add the first one below. Each step you finish writes a record, exactly as in a Hub file.") +
+        '<span class="step__n">' + I.t("app.project.noStepsHint", "Add the first one below. Each step you finish writes a record, exactly as in an app file.") +
         "</span></p>";
 
       file.appendChild(none);

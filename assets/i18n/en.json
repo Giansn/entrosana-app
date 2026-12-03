@@ -1077,8 +1077,8 @@
   "at": "assets/app.js:576"
  },
  "app.project.noStepsHint": {
-  "text": "Add the first one below. Each step you finish writes a record, exactly as in a Hub file.",
-  "src": "7a594b9e",
+  "text": "Add the first one below. Each step you finish writes a record, exactly as in an app file.",
+  "src": "59757a6e",
   "where": [
    "assets/app.js"
   ],
@@ -1099,8 +1099,8 @@
   "at": "assets/app.js:521"
  },
  "app.project.noSuchFileHint": {
-  "text": "The three sections list every Hub file, and your own ones are in the rail.",
-  "src": "7a04c1c5",
+  "text": "The three sections list every app file, and your own ones are in the rail.",
+  "src": "a28f41ed",
   "where": [
    "assets/app.js"
   ],
@@ -2219,8 +2219,8 @@
   "at": "atrium-site/shell.html:46"
  },
  "atrium.shell.devNote": {
-  "text": "Development copy. The published docs are at <0>docs.entrosana.app</0>; the Atrium itself, the coming forum of the Hub, is <1>introduced here</1>.",
-  "src": "bbcfba19",
+  "text": "Development copy. The published docs are at <0>docs.entrosana.app</0>; the Atrium itself, the coming forum of the entrosana app, is <1>introduced here</1>.",
+  "src": "d6ccdabe",
   "where": [
    "atrium-site/shell.html"
   ],
@@ -2572,8 +2572,8 @@
   "at": "assets/cards.js:113"
  },
  "cat.contribute.add-your-language.about": {
-  "text": "The Hub speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
-  "src": "19e36323",
+  "text": "The app speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+  "src": "dff2589f",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2642,8 +2642,8 @@
   "how": "content"
  },
  "cat.contribute.add-your-language.lede": {
-  "text": "Bring the Hub into a language you speak: the screens and mails first, then the docs.",
-  "src": "223b73a9",
+  "text": "Bring the entrosana app into a language you speak: the screens and mails first, then the docs.",
+  "src": "2b868c7c",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2732,8 +2732,8 @@
   "how": "content"
  },
  "cat.contribute.prepare-a-request.lede": {
-  "text": "Put your school's need into words the Hub can answer: the situation, the goal, what stands in the way.",
-  "src": "4f6cceb7",
+  "text": "Put your school's need into words the entrosana app can answer: the situation, the goal, what stands in the way.",
+  "src": "b2f9b8ce",
   "where": [
    "assets/catalogue.js"
   ],
@@ -6271,8 +6271,8 @@
   "at": "docs-site/shell.html:46"
  },
  "docs.shell.openHub": {
-  "text": "Open the Hub",
-  "src": "4a500b51",
+  "text": "Open the app",
+  "src": "bcfbf659",
   "where": [
    "docs-site/shell.html",
    "atrium-site/shell.html"
@@ -6297,8 +6297,8 @@
   "at": "docs-site/shell.html:47"
  },
  "docs.shell.theHub": {
-  "text": "The Hub",
-  "src": "5c7eb743",
+  "text": "The app",
+  "src": "05fcdac7",
   "where": [
    "docs-site/shell.html",
    "atrium-site/shell.html"
@@ -6937,8 +6937,8 @@
   "at": "assets/me.js:475"
  },
  "me.apply.placeholder": {
-  "text": "Where you work, what you would bring, and why it belongs in the Hub.",
-  "src": "c22d37bf",
+  "text": "Where you work, what you would bring, and why it belongs in the app.",
+  "src": "5f337423",
   "where": [
    "assets/me.js"
   ],
@@ -7135,8 +7135,8 @@
   "at": "assets/me.js:574"
  },
  "me.data.sub": {
-  "text": "Download everything the Hub holds about you. Erasing is in the danger zone below; it removes your address and name, and published modules stay only where you asked them to.",
-  "src": "e3c3ce9b",
+  "text": "Download everything the app holds about you. Erasing is in the danger zone below; it removes your address and name, and published modules stay only where you asked them to.",
+  "src": "0b2484cf",
   "where": [
    "assets/me.js"
   ],
@@ -7366,8 +7366,8 @@
   "at": "assets/me.js:462"
  },
  "me.docs.sub": {
-  "text": "Files you keep on the Hub, what you sent, and the files on this device.",
-  "src": "354a57a8",
+  "text": "Files you keep in the app, what you sent, and the files on this device.",
+  "src": "3238e3ca",
   "where": [
    "assets/me.js"
   ],
@@ -7399,8 +7399,8 @@
   "at": "assets/me.js:398"
  },
  "me.docs.unreachable": {
-  "text": "The Hub's server is not reachable; the list of proposals waits.",
-  "src": "27041a52",
+  "text": "The app's server is not reachable; the list of proposals waits.",
+  "src": "b8b7cdf6",
   "where": [
    "assets/me.js"
   ],
@@ -7762,8 +7762,8 @@
   "at": "assets/me.js:429"
  },
  "me.files.deleteConfirm": {
-  "text": "Delete «{name}» from the Hub? This cannot be undone.",
-  "src": "1fd733f1",
+  "text": "Delete «{name}» from the app? This cannot be undone.",
+  "src": "f4187ee1",
   "where": [
    "assets/me.js"
   ],
@@ -7773,8 +7773,8 @@
   "at": "assets/me.js:431"
  },
  "me.files.empty": {
-  "text": "No file on the Hub yet.",
-  "src": "bd12b10b",
+  "text": "No file in the app yet.",
+  "src": "11b84d51",
   "where": [
    "assets/me.js"
   ],
@@ -8026,8 +8026,8 @@
   "at": "assets/me.js:206"
  },
  "me.info.files": {
-  "text": "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the Hub's server in Switzerland. A file is private until you set it public; public files appear on your page and can be downloaded by anyone with the link. Deleting a file removes it; erasing the account removes them all.",
-  "src": "fe160e86",
+  "text": "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the app's server in Switzerland. A file is private until you set it public; public files appear on your page and can be downloaded by anyone with the link. Deleting a file removes it; erasing the account removes them all.",
+  "src": "2e88951a",
   "where": [
    "assets/me.js"
   ],
@@ -8081,8 +8081,8 @@
   "at": "assets/me.js:580"
  },
  "me.info.trail": {
-  "text": "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The Hub keeps a chain of its own for decisions, and anyone can verify it.",
-  "src": "3e3e786e",
+  "text": "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The app keeps a chain of its own for decisions, and anyone can verify it.",
+  "src": "ebf60bca",
   "where": [
    "assets/me.js"
   ],
@@ -8389,8 +8389,8 @@
   "at": "assets/me.js:361"
  },
  "me.journal.unreachable": {
-  "text": "The Hub's server is not reachable; entries wait.",
-  "src": "562eb08a",
+  "text": "The app's server is not reachable; entries wait.",
+  "src": "8985e15e",
   "where": [
    "assets/me.js"
   ],
@@ -8631,8 +8631,8 @@
   "at": "assets/me.js:338"
  },
  "me.modules.unreachable": {
-  "text": "The Hub's server is not reachable; the list waits.",
-  "src": "c2fba5a0",
+  "text": "The app's server is not reachable; the list waits.",
+  "src": "2bc8af64",
   "where": [
    "assets/me.js"
   ],
@@ -8752,8 +8752,8 @@
   "at": "assets/me.js:354"
  },
  "me.oversight.servicesSub": {
-  "text": "what you asked the Hub to watch",
-  "src": "5ef74e3e",
+  "text": "what you asked the app to watch",
+  "src": "0e97a9be",
   "where": [
    "assets/me.js"
   ],
@@ -9203,8 +9203,8 @@
   "at": "assets/me.js:140"
  },
  "me.signIn.ageHelp": {
-  "text": "Required. The Hub stores no age; it only asks. By registering you accept ",
-  "src": "90a17ac1",
+  "text": "Required. The app stores no age; it only asks. By registering you accept ",
+  "src": "3eccd1f5",
   "where": [
    "assets/me.js"
   ],
@@ -9258,8 +9258,8 @@
   "at": "assets/me.js:135"
  },
  "me.signIn.files": {
-  "text": "With an account you can keep up to 400 MB of files on the Hub's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.",
-  "src": "8504d031",
+  "text": "With an account you can keep up to 400 MB of files on the app's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.",
+  "src": "7d90c79d",
   "where": [
    "assets/me.js"
   ],
@@ -9291,8 +9291,8 @@
   "at": "assets/me.js:136"
  },
  "me.signIn.privacy": {
-  "text": "How the Hub treats your data",
-  "src": "6a70c417",
+  "text": "How the app treats your data",
+  "src": "7ae8ade7",
   "where": [
    "assets/me.js"
   ],
@@ -9489,8 +9489,8 @@
   "at": "assets/me.js:306"
  },
  "me.unreachable": {
-  "text": "The Hub's server is not reachable right now.",
-  "src": "912007d6",
+  "text": "The app's server is not reachable right now.",
+  "src": "69f43af2",
   "where": [
    "assets/me.js"
   ],
@@ -9500,8 +9500,8 @@
   "at": "assets/me.js:176"
  },
  "me.unreachableDevice": {
-  "text": "The Hub's server is not reachable right now. What is on this device stays on this device.",
-  "src": "86c6d282",
+  "text": "The app's server is not reachable right now. What is on this device stays on this device.",
+  "src": "48ea25c6",
   "where": [
    "assets/me.js"
   ],
@@ -10072,8 +10072,8 @@
   "at": "assets/module.js:24"
  },
  "module.unreachable": {
-  "text": "The Hub's server is not reachable.",
-  "src": "0569e124",
+  "text": "The app's server is not reachable.",
+  "src": "c4a1f678",
   "where": [
    "assets/module.js"
   ],
@@ -10083,8 +10083,8 @@
   "at": "assets/module.js:59"
  },
  "module.unreachableNow": {
-  "text": "The Hub's server is not reachable right now.",
-  "src": "912007d6",
+  "text": "The app's server is not reachable right now.",
+  "src": "69f43af2",
   "where": [
    "assets/module.js"
   ],
@@ -11083,8 +11083,8 @@
   "at": "contribute.html:203"
  },
  "page.contribute.theHubIsOpen": {
-  "text": "The Hub is open to students, parents, teachers and outside contributors under AGPL-3.0. You keep your name on what you send, and the trail of it stays checkable.",
-  "src": "f92c0e56",
+  "text": "The entrosana app is open to students, parents, teachers and outside contributors under AGPL-3.0. You keep your name on what you send, and the trail of it stays checkable.",
+  "src": "583215c5",
   "where": [
    "contribute.html"
   ],
@@ -11191,8 +11191,8 @@
   "at": "contributor.html:27"
  },
  "page.contributor.desc": {
-  "text": "A contributor to the entrosana Hub: who they are, what they brought, and what they wrote.",
-  "src": "3406aa8a",
+  "text": "A contributor to the entrosana app: who they are, what they brought, and what they wrote.",
+  "src": "8e6412d2",
   "where": [
    "contributor.html"
   ],
@@ -11215,8 +11215,8 @@
   "at": "contributor.html:26"
  },
  "page.contributor.entrosanaHub": {
-  "text": "entrosana Hub",
-  "src": "aeff0753",
+  "text": "entrosana app",
+  "src": "3d90f977",
   "where": [
    "contributor.html"
   ],
@@ -11359,8 +11359,8 @@
   "at": "guidelines.html:122"
  },
  "page.guidelines.desc": {
-  "text": "How the entrosana Hub is used: who may register, what you publish and under which licence, how review decides, conduct, schools, and your data.",
-  "src": "62929d18",
+  "text": "How the entrosana app is used: who may register, what you publish and under which licence, how review decides, conduct, schools, and your data.",
+  "src": "d7e6ce04",
   "where": [
    "guidelines.html"
   ],
@@ -11395,8 +11395,8 @@
   "at": "guidelines.html:123"
  },
  "page.guidelines.everythingInTheHub": {
-  "text": "Everything in the Hub is AGPL-3.0; what you send in is published under it, under your name. No commercial or religious intent, no personal data of children, nothing you do not hold the rights to.",
-  "src": "b9090d27",
+  "text": "Everything in the entrosana app is AGPL-3.0; what you send in is published under it, under your name. No commercial or religious intent, no personal data of children, nothing you do not hold the rights to.",
+  "src": "31fb0e74",
   "where": [
    "guidelines.html"
   ],
@@ -11431,8 +11431,8 @@
   "at": "guidelines.html:126"
  },
  "page.guidelines.howTheHubIs": {
-  "text": "How the Hub is used.",
-  "src": "5e95fa6e",
+  "text": "How the entrosana app is used.",
+  "src": "9b86d1b3",
   "where": [
    "guidelines.html"
   ],
@@ -11503,8 +11503,8 @@
   "at": "guidelines.html:131"
  },
  "page.guidelines.theHubHoldsNo": {
-  "text": "The Hub holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
-  "src": "62b7e993",
+  "text": "The entrosana app holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
+  "src": "347a081c",
   "where": [
    "guidelines.html"
   ],
@@ -11587,8 +11587,8 @@
   "at": "me.html:18"
  },
  "page.me.desc": {
-  "text": "Your entrosana Hub account: sign in with a link by mail, your name, your standing as collector or contributor, your data.",
-  "src": "aee4a73b",
+  "text": "Your entrosana app account: sign in with a link by mail, your name, your standing as collector or contributor, your data.",
+  "src": "d66b29f7",
   "where": [
    "me.html"
   ],
@@ -11623,8 +11623,8 @@
   "at": "me.html:6"
  },
  "page.me.whereYourContributionTo": {
-  "text": "Where your contribution to the entrosana Hub stands, and the reason for every decision.",
-  "src": "cad0f96e",
+  "text": "Where your contribution to the entrosana app stands, and the reason for every decision.",
+  "src": "efc29e9a",
   "where": [
    "me.html"
   ],
@@ -11851,8 +11851,8 @@
   "at": "project.html:6"
  },
  "page.projects.desc": {
-  "text": "Every project stored on this device, each with its own record trail. Start from the Hub, or from an empty file with your name on it.",
-  "src": "b09f9888",
+  "text": "Every project stored on this device, each with its own record trail. Start from the entrosana app, or from an empty file with your name on it.",
+  "src": "515f45f9",
   "where": [
    "projects.html"
   ],
@@ -11995,8 +11995,8 @@
   "at": "request.html:6"
  },
  "page.request.whereYourContributionTo": {
-  "text": "Where your contribution to the entrosana Hub stands, and the reason for every decision.",
-  "src": "cad0f96e",
+  "text": "Where your contribution to the entrosana app stands, and the reason for every decision.",
+  "src": "efc29e9a",
   "where": [
    "request.html"
   ],
@@ -12067,8 +12067,8 @@
   "at": "services.html:137"
  },
  "page.services.addressTheHubOpens": {
-  "text": "address · the Hub opens a web address of yours",
-  "src": "fceb3213",
+  "text": "address · the app opens a web address of yours",
+  "src": "606dd1ff",
   "where": [
    "services.html"
   ],
@@ -12103,8 +12103,8 @@
   "at": "services.html:148"
  },
  "page.services.categoryAndPlaceOnly": {
-  "text": "Category and place only sort the list; the rhythm is how often the Hub checks, or how often a heartbeat must arrive.",
-  "src": "1a251767",
+  "text": "Category and place only sort the list; the rhythm is how often the app checks, or how often a heartbeat must arrive.",
+  "src": "641e9113",
   "where": [
    "services.html"
   ],
@@ -12115,8 +12115,8 @@
   "at": "services.html:165"
  },
  "page.services.certificateTheHubReads": {
-  "text": "certificate · the Hub reads the TLS certificate and its expiry",
-  "src": "9127637d",
+  "text": "certificate · the app reads the TLS certificate and its expiry",
+  "src": "9fa1bf5d",
   "where": [
    "services.html"
   ],
@@ -12247,8 +12247,8 @@
   "at": "services.html:138"
  },
  "page.services.mcpTheHubLists": {
-  "text": "MCP · the Hub lists the tools of an MCP server",
-  "src": "ccb98e26",
+  "text": "MCP · the app lists the tools of an MCP server",
+  "src": "fa7940da",
   "where": [
    "services.html"
   ],
@@ -12259,8 +12259,8 @@
   "at": "services.html:131"
  },
  "page.services.myServiceReportsTo": {
-  "text": "My service reports to the Hub",
-  "src": "3752e900",
+  "text": "My service reports to the app",
+  "src": "b2264308",
   "where": [
    "services.html"
   ],
@@ -12307,8 +12307,8 @@
   "at": "services.html:144"
  },
  "page.services.portTheHubChecks": {
-  "text": "port · the Hub checks that host:port answers",
-  "src": "aefde25d",
+  "text": "port · the app checks that host:port answers",
+  "src": "894b0a61",
   "where": [
    "services.html"
   ],
@@ -12343,8 +12343,8 @@
   "at": "services.html:116"
  },
  "page.services.somethingOfYoursWatched": {
-  "text": "Something of yours, watched from the Hub.",
-  "src": "0cf47608",
+  "text": "Something of yours, watched from the entrosana app.",
+  "src": "4296269d",
   "where": [
    "services.html"
   ],
@@ -12355,8 +12355,8 @@
   "at": "services.html:113"
  },
  "page.services.theAddressTheHub": {
-  "text": "The address the Hub should open, https://… It expects an answer below 400. The address stays on the server; only name, category and result are shown, and only to you.",
-  "src": "2ffc9e05",
+  "text": "The address the app should open, https://… It expects an answer below 400. The address stays on the server; only name, category and result are shown, and only to you.",
+  "src": "2821e7f5",
   "where": [
    "services.html"
   ],
@@ -12367,8 +12367,8 @@
   "at": "services.html:139"
  },
  "page.services.theHubChecksMy": {
-  "text": "The Hub checks my service",
-  "src": "1b3de01d",
+  "text": "The app checks my service",
+  "src": "0bf09739",
   "where": [
    "services.html"
   ],
@@ -12439,8 +12439,8 @@
   "at": "services.html:120"
  },
  "page.services.youGiveTheHub": {
-  "text": "You give the Hub an address of yours; the Hub opens it on the interval and tells you whether it answers.",
-  "src": "ec5741c8",
+  "text": "You give the app an address of yours; the app opens it on the interval and tells you whether it answers.",
+  "src": "60c91924",
   "where": [
    "services.html"
   ],
@@ -12571,8 +12571,8 @@
   "at": "start.html:36"
  },
  "page.start.entrosanaHub": {
-  "text": "entrosana Hub",
-  "src": "aeff0753",
+  "text": "entrosana app",
+  "src": "3d90f977",
   "where": [
    "start.html"
   ],
@@ -12715,8 +12715,8 @@
   "at": "start.html:67"
  },
  "page.start.searchTheHub": {
-  "text": "Search the Hub",
-  "src": "5c120af1",
+  "text": "Search the app",
+  "src": "93d19239",
   "where": [
    "start.html"
   ],
@@ -12763,8 +12763,8 @@
   "at": "start.html:52"
  },
  "page.start.title": {
-  "text": "entrosana Hub: lessons and helpers for schools",
-  "src": "9f412788",
+  "text": "The entrosana app: lessons and helpers for schools",
+  "src": "3194e4ed",
   "where": [
    "start.html"
   ],
@@ -12823,8 +12823,8 @@
   "at": "start.html:79"
  },
  "page.status.desc": {
-  "text": "Where your contribution to the entrosana Hub stands, and the reason for every decision.",
-  "src": "cad0f96e",
+  "text": "Where your contribution to the entrosana app stands, and the reason for every decision.",
+  "src": "efc29e9a",
   "where": [
    "status.html"
   ],
@@ -12835,8 +12835,8 @@
   "at": "status.html:7"
  },
  "page.submit.desc": {
-  "text": "Send a module proposal to the entrosana Hub, with the steps and records of your file. You get a mail with a link to confirm.",
-  "src": "8c7c35b2",
+  "text": "Send a module proposal to the entrosana app, with the steps and records of your file. You get a mail with a link to confirm.",
+  "src": "e6341b92",
   "where": [
    "submit.html"
   ],
@@ -12847,8 +12847,8 @@
   "at": "submit.html:7"
  },
  "page.submit.sendAModuleProposal": {
-  "text": "Send a module proposal to the entrosana Hub, with the steps and records of your file.",
-  "src": "0ce70757",
+  "text": "Send a module proposal to the entrosana app, with the steps and records of your file.",
+  "src": "85091177",
   "where": [
    "submit.html"
   ],
@@ -12859,8 +12859,8 @@
   "at": "submit.html:13"
  },
  "page.submit.sendAModuleProposal2": {
-  "text": "Send a module proposal to the entrosana Hub, with the steps and records of your file.",
-  "src": "0ce70757",
+  "text": "Send a module proposal to the entrosana app, with the steps and records of your file.",
+  "src": "85091177",
   "where": [
    "submit.html"
   ],
@@ -13075,8 +13075,8 @@
   "at": "index.html:116"
  },
  "page.workspace.openAProjectOf": {
-  "text": "Open a project of the Hub and tick its steps, or send a proposal of your own.",
-  "src": "66d826d7",
+  "text": "Open one of the app's projects and tick its steps, or send a proposal of your own.",
+  "src": "dd8e597d",
   "where": [
    "index.html"
   ],
@@ -13183,8 +13183,8 @@
   "at": "index.html:157"
  },
  "page.workspace.threeThingsTheHub": {
-  "text": "Three things the Hub needs right now. Open one and tick off the steps as you go.",
-  "src": "9e344d63",
+  "text": "Three things the entrosana app needs right now. Open one and tick off the steps as you go.",
+  "src": "6c18fc54",
   "where": [
    "index.html"
   ],
@@ -13195,8 +13195,8 @@
   "at": "index.html:121"
  },
  "page.workspace.title": {
-  "text": "entrosana Hub: tools, modules, and the record trail",
-  "src": "9aba7ab6",
+  "text": "The entrosana app: tools, modules, and the record trail",
+  "src": "ee0827ed",
   "where": [
    "index.html"
   ],
@@ -13241,8 +13241,8 @@
   "at": "assets/profile.js:97"
  },
  "profile.contact.subject": {
-  "text": "Via the entrosana Hub",
-  "src": "59745bbc",
+  "text": "Via the entrosana app",
+  "src": "d6dd723c",
   "where": [
    "assets/profile.js"
   ],
@@ -13252,8 +13252,8 @@
   "at": "assets/profile.js:98"
  },
  "profile.contact.subjectHub": {
-  "text": "For {name} (entrosana Hub)",
-  "src": "8a2ccb0e",
+  "text": "For {name} (entrosana app)",
+  "src": "ddec94fa",
   "where": [
    "assets/profile.js"
   ],
@@ -13384,8 +13384,8 @@
   "at": "assets/profile.js:108"
  },
  "profile.facts.since": {
-  "text": "on the Hub since",
-  "src": "ecc71b62",
+  "text": "in the app since",
+  "src": "e2839dec",
   "where": [
    "assets/profile.js"
   ],
@@ -13472,8 +13472,8 @@
   "at": "assets/profile.js:151"
  },
  "profile.meta.since": {
-  "text": "on the Hub since {date}",
-  "src": "e42be99a",
+  "text": "in the app since {date}",
+  "src": "a3dce794",
   "where": [
    "assets/profile.js"
   ],
@@ -13692,8 +13692,8 @@
   "at": "assets/profile.js:20"
  },
  "profile.unreachable.sub": {
-  "text": "The Hub's server is not reachable right now.",
-  "src": "912007d6",
+  "text": "The app's server is not reachable right now.",
+  "src": "69f43af2",
   "where": [
    "assets/profile.js"
   ],
@@ -15762,8 +15762,8 @@
   "at": "assets/request.js:53"
  },
  "request.offline": {
-  "text": "The Hub's server is not reachable right now. Write to info@entrosana.com or call {phone}.",
-  "src": "a8da958f",
+  "text": "The app's server is not reachable right now. Write to info@entrosana.com or call {phone}.",
+  "src": "3ce38003",
   "where": [
    "assets/request.js"
   ],
@@ -16983,8 +16983,8 @@
   "at": "assets/review.js:20"
  },
  "review.unreachable": {
-  "text": "The Hub's server is not reachable.",
-  "src": "0569e124",
+  "text": "The app's server is not reachable.",
+  "src": "c4a1f678",
   "where": [
    "assets/review.js"
   ],
@@ -17093,8 +17093,8 @@
   "at": "assets/search.js:32"
  },
  "search.hubFileLine": {
-  "text": "Hub file on this device",
-  "src": "1fefa9f1",
+  "text": "App file on this device",
+  "src": "4f8d0c31",
   "where": [
    "assets/search.js"
   ],
@@ -17104,8 +17104,8 @@
   "at": "assets/search.js:44"
  },
  "search.label": {
-  "text": "Search the Hub",
-  "src": "5c120af1",
+  "text": "Search the app",
+  "src": "93d19239",
   "where": [
    "assets/search.js"
   ],
@@ -17137,8 +17137,8 @@
   "at": "assets/search.js:21"
  },
  "search.page.aboutLine": {
-  "text": "What the Hub is, in plain words",
-  "src": "e378d157",
+  "text": "What the entrosana app is, in plain words",
+  "src": "820cc436",
   "where": [
    "assets/search.js"
   ],
@@ -17567,8 +17567,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.3.n": {
-  "text": "What every visitor sees: menus, buttons, forms, and the mails the Hub sends.",
-  "src": "3b258a55",
+  "text": "What every visitor sees: menus, buttons, forms, and the mails the app sends.",
+  "src": "4b78d851",
   "where": [
    "assets/seeds.js"
   ],
@@ -17687,8 +17687,8 @@
   "how": "content"
  },
  "seed.hub.004.who": {
-  "text": "any language you read and write well: the Hub's screens, its mails, then the docs",
-  "src": "bc6a8bc0",
+  "text": "any language you read and write well: the app's screens, its mails, then the docs",
+  "src": "31fe3bfc",
   "where": [
    "assets/seeds.js"
   ],
@@ -17817,8 +17817,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.4.i": {
-  "text": "Files are linked, not uploaded. Under Keep files your Hub account gives you a public link per file. Nothing personal about children, no faces of pupils.",
-  "src": "54f44579",
+  "text": "Files are linked, not uploaded. Under Keep files your account in the app gives you a public link per file. Nothing personal about children, no faces of pupils.",
+  "src": "bbe43575",
   "where": [
    "assets/seeds.js"
   ],
@@ -19079,8 +19079,8 @@
   "at": "assets/services-ui.js:263"
  },
  "services.add.needTarget": {
-  "text": "This needs the address of your service, the one the Hub should open. If your service should call the Hub instead, choose «My service reports to the Hub» above.",
-  "src": "53f0c05b",
+  "text": "This needs the address of your service, the one the app should open. If your service should call the app instead, choose «My service reports to the app» above.",
+  "src": "a80702df",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19101,8 +19101,8 @@
   "at": "assets/services-ui.js:108"
  },
  "services.dir.hub": {
-  "text": "You give the Hub an address of yours; the Hub opens it on the interval and tells you whether it answers.",
-  "src": "ec5741c8",
+  "text": "You give the app an address of yours; the app opens it on the interval and tells you whether it answers.",
+  "src": "60c91924",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19112,8 +19112,8 @@
   "at": "assets/services-ui.js:212"
  },
  "services.dir.mine": {
-  "text": "The Hub gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.",
-  "src": "dfa1191c",
+  "text": "The app gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.",
+  "src": "7a352f98",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19134,8 +19134,8 @@
   "at": "assets/services-ui.js:119"
  },
  "services.empty.text": {
-  "text": "Add the first service above. The button beside it says what the Hub can watch.",
-  "src": "e4b4eb96",
+  "text": "Add the first service above. The button beside it says what the app can watch.",
+  "src": "61962b86",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19156,8 +19156,8 @@
   "at": "assets/services-ui.js:118"
  },
  "services.foot.own": {
-  "text": "Checked from the Hub's server on the interval you set; Heartbeats count when they arrive. Addresses stay on the server.",
-  "src": "b3749f81",
+  "text": "Checked from the app's server on the interval you set; Heartbeats count when they arrive. Addresses stay on the server.",
+  "src": "13b53d15",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19167,8 +19167,8 @@
   "at": "assets/services-ui.js:151"
  },
  "services.foot.withMachine": {
-  "text": "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the Hub's server on the interval you set. Heartbeats count when they arrive. Addresses stay on the server.",
-  "src": "31c23a97",
+  "text": "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the app's server on the interval you set. Heartbeats count when they arrive. Addresses stay on the server.",
+  "src": "94550f2b",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19178,8 +19178,8 @@
   "at": "assets/services-ui.js:151"
  },
  "services.help.mcp": {
-  "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The Hub sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth».",
-  "src": "c285ac6d",
+  "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The app sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth».",
+  "src": "1e7013f5",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19189,8 +19189,8 @@
   "at": "assets/services-ui.js:202"
  },
  "services.help.tcp": {
-  "text": "host:port, for example mail.example.org:993. The Hub checks that the port answers.",
-  "src": "e5c699aa",
+  "text": "host:port, for example mail.example.org:993. The app checks that the port answers.",
+  "src": "2f671aaa",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19200,8 +19200,8 @@
   "at": "assets/services-ui.js:204"
  },
  "services.help.tls": {
-  "text": "A host name, for example example.org. The Hub reads the certificate and warns two weeks before it expires.",
-  "src": "fb72802a",
+  "text": "A host name, for example example.org. The app reads the certificate and warns two weeks before it expires.",
+  "src": "04efd7e6",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19211,8 +19211,8 @@
   "at": "assets/services-ui.js:205"
  },
  "services.help.url": {
-  "text": "The address the Hub should open, https://… It expects an answer below 400. The address stays on the server; only you see this list.",
-  "src": "1c2e6a02",
+  "text": "The address the app should open, https://… It expects an answer below 400. The address stays on the server; only you see this list.",
+  "src": "35430b32",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19222,8 +19222,8 @@
   "at": "assets/services-ui.js:201"
  },
  "services.help.webhook": {
-  "text": "Nothing to type here. Press «Add and get the address» and the Hub shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one.",
-  "src": "a7e4498d",
+  "text": "Nothing to type here. Press «Add and get the address» and the app shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one.",
+  "src": "bdfc0195",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19332,8 +19332,8 @@
   "at": "assets/services-ui.js:69"
  },
  "services.info.hubChecks": {
-  "text": "The Hub checks my service.",
-  "src": "1567f049",
+  "text": "The app checks my service.",
+  "src": "e2bdd935",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19343,8 +19343,8 @@
   "at": "assets/services-ui.js:33"
  },
  "services.info.hubChecksText": {
-  "text": "You give the Hub an address of yours: a web address, an MCP server, a host and port, or a certificate name. The Hub tries it on a fixed rhythm and records whether it answered.",
-  "src": "9a3176b3",
+  "text": "You give the app an address of yours: a web address, an MCP server, a host and port, or a certificate name. The app tries it on a fixed rhythm and records whether it answered.",
+  "src": "b3523653",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19354,8 +19354,8 @@
   "at": "assets/services-ui.js:33"
  },
  "services.info.intro": {
-  "text": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the Hub has not heard from it yet. The Hub does the checking, so you do not have to go and look.",
-  "src": "511fac89",
+  "text": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the entrosana app has not heard from it yet. The app does the checking, so you do not have to go and look.",
+  "src": "6ab7ec9c",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19365,8 +19365,8 @@
   "at": "assets/services-ui.js:29"
  },
  "services.info.reports": {
-  "text": "My service reports to the Hub.",
-  "src": "4585136a",
+  "text": "My service reports to the app.",
+  "src": "983bb4d2",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19376,8 +19376,8 @@
   "at": "assets/services-ui.js:34"
  },
  "services.info.reportsText": {
-  "text": "For things the Hub cannot reach itself: a machine inside your network, a cron job, a backup script. The Hub gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.",
-  "src": "13d78d6f",
+  "text": "For things the app cannot reach itself: a machine inside your network, a cron job, a backup script. The app gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.",
+  "src": "927f5687",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19442,8 +19442,8 @@
   "at": "assets/services-ui.js:43"
  },
  "services.info.step3Text": {
-  "text": "«The Hub checks my service» or «My service reports to the Hub».",
-  "src": "a72fcbdb",
+  "text": "«The app checks my service» or «My service reports to the app».",
+  "src": "8f4ec08b",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19453,8 +19453,8 @@
   "at": "assets/services-ui.js:43"
  },
  "services.info.step4": {
-  "text": "If the Hub checks it:",
-  "src": "3feeb23e",
+  "text": "If the app checks it:",
+  "src": "cfbc5a42",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19475,8 +19475,8 @@
   "at": "assets/services-ui.js:44"
  },
  "services.info.step5": {
-  "text": "If it reports to the Hub:",
-  "src": "90a64971",
+  "text": "If it reports to the app:",
+  "src": "0d492dd9",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19486,8 +19486,8 @@
   "at": "assets/services-ui.js:45"
  },
  "services.info.step5Text": {
-  "text": "press «Add and get the address». The Hub shows the secret address once, with a ready-made command line. Copy it into the job or the machine, so it calls the address each time it runs. Lost it? «new address» in the row makes a new one.",
-  "src": "d05ea5fd",
+  "text": "press «Add and get the address». The app shows the secret address once, with a ready-made command line. Copy it into the job or the machine, so it calls the address each time it runs. Lost it? «new address» in the row makes a new one.",
+  "src": "f9f11511",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19508,8 +19508,8 @@
   "at": "assets/services-ui.js:46"
  },
  "services.info.step6Text": {
-  "text": "a short description, a category, where it sits, and how often. Category and place only sort the list. «How often» is how often the Hub checks, or how often a report must arrive.",
-  "src": "27b53acb",
+  "text": "a short description, a category, where it sits, and how often. Category and place only sort the list. «How often» is how often the app checks, or how often a report must arrive.",
+  "src": "c84ae647",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19552,8 +19552,8 @@
   "at": "assets/services-ui.js:54"
  },
  "services.info.whoOwner": {
-  "text": "As the owner you also see the services of the Hub's own machine here; they are read on the machine every ten minutes.",
-  "src": "dbd57418",
+  "text": "As the owner you also see the services of the app's own machine here; they are read on the machine every ten minutes.",
+  "src": "49515d38",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19717,8 +19717,8 @@
   "at": "assets/services-ui.js:95"
  },
  "services.legacy.text": {
-  "text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the Hub starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.",
-  "src": "b9d43c83",
+  "text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the app starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.",
+  "src": "7f632443",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19761,8 +19761,8 @@
   "at": "assets/services-ui.js:190"
  },
  "services.machine.note": {
-  "text": "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the Hub on the interval you set.",
-  "src": "5a9e082a",
+  "text": "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the app on the interval you set.",
+  "src": "704d503a",
   "where": [
    "assets/services-ui.js"
   ],
@@ -20058,8 +20058,8 @@
   "at": "assets/services-ui.js:134"
  },
  "services.unreachable": {
-  "text": "The Hub's server is not reachable right now.",
-  "src": "912007d6",
+  "text": "The app's server is not reachable right now.",
+  "src": "69f43af2",
   "where": [
    "assets/services-ui.js"
   ],
@@ -20190,8 +20190,8 @@
   "at": "assets/status.js:64"
  },
  "status.delete.confirm": {
-  "text": "Delete this contribution entirely? Its text and files leave the Hub; one chain line stays, without your name.",
-  "src": "abb26b15",
+  "text": "Delete this contribution entirely? Its text and files leave the app; one chain line stays, without your name.",
+  "src": "307c2265",
   "where": [
    "assets/status.js"
   ],
@@ -20267,8 +20267,8 @@
   "at": "assets/status.js:151"
  },
  "status.erase.intro": {
-  "text": "Erase everything the Hub holds about this address: your contributions, the confirmation records, this device's access. ",
-  "src": "79ef50bb",
+  "text": "Erase everything the app holds about this address: your contributions, the confirmation records, this device's access. ",
+  "src": "b6f6fc0f",
   "where": [
    "assets/status.js"
   ],
@@ -20531,8 +20531,8 @@
   "at": "assets/status.js:88"
  },
  "status.list.sub": {
-  "text": "What you sent to the Hub from this address, and where each one stands.",
-  "src": "884247ad",
+  "text": "What you sent to the app from this address, and where each one stands.",
+  "src": "bc1852e1",
   "where": [
    "assets/status.js"
   ],
@@ -20564,8 +20564,8 @@
   "at": "assets/status.js:181"
  },
  "status.offline": {
-  "text": "The Hub's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com.",
-  "src": "5342ebed",
+  "text": "The app's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com.",
+  "src": "98c87d61",
   "where": [
    "assets/status.js"
   ],
@@ -21071,8 +21071,8 @@
   "at": "assets/submit.js:101"
  },
  "submit.eyebrow": {
-  "text": "Submit to the Hub",
-  "src": "4a7cfd16",
+  "text": "Submit to the app",
+  "src": "b3de285a",
   "where": [
    "assets/submit.js"
   ],
@@ -21258,8 +21258,8 @@
   "at": "assets/submit.js:100"
  },
  "submit.offline": {
-  "text": "The Hub's server is not reachable right now.",
-  "src": "912007d6",
+  "text": "The app's server is not reachable right now.",
+  "src": "69f43af2",
   "where": [
    "assets/submit.js"
   ],
@@ -21269,8 +21269,8 @@
   "at": "assets/submit.js:183"
  },
  "submit.offline.withFile": {
-  "text": "The Hub's server is not reachable right now. Your file is safe on this device.",
-  "src": "4cf9e66b",
+  "text": "The app's server is not reachable right now. Your file is safe on this device.",
+  "src": "34430c4f",
   "where": [
    "assets/submit.js"
   ],
@@ -21423,8 +21423,8 @@
   "at": "assets/submit.js:93"
  },
  "submit.send": {
-  "text": "Send to the Hub",
-  "src": "a07834bc",
+  "text": "Send to the app",
+  "src": "1de14b3c",
   "where": [
    "assets/submit.js"
   ],
@@ -21522,8 +21522,8 @@
   "at": "assets/submit.js:110"
  },
  "submit.toast.sent": {
-  "text": "Sent to the Hub.",
-  "src": "02b6ec86",
+  "text": "Sent to the app.",
+  "src": "eca075a6",
   "where": [
    "assets/submit.js"
   ],
@@ -21582,8 +21582,8 @@
   "at": "contribute.html:85"
  },
  "top.searchLabel": {
-  "text": "Search the Hub",
-  "src": "5c120af1",
+  "text": "Search the app",
+  "src": "93d19239",
   "where": [
    "contribute.html",
    "detail.html",

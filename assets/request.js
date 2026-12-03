@@ -76,7 +76,7 @@
         else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "Too many attempts from here; try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { go.disabled = false; note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
       })
-      .catch(function () { go.disabled = false; note("idle", t("request.offline", "The Hub's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
+      .catch(function () { go.disabled = false; note("idle", t("request.offline", "The app's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
   });
   // Meldung zu einem Modul (2026-09-09): der Verweis steht im Text, die Art ist vorgewählt.
   var mod = q.get("module");

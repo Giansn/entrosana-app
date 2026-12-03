@@ -26,12 +26,12 @@
   function bubble(signedIn, inDialog) {
     var h = el("div", "hint svc__bubble");
     if (!inDialog) h.appendChild(el("p", "hint__t", I.t("services.info.title", "What this page is for")));
-    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the Hub has not heard from it yet. The Hub does the checking, so you do not have to go and look.")));
+    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the entrosana app has not heard from it yet. The app does the checking, so you do not have to go and look.")));
 
     h.appendChild(el("p", "hint__t", I.t("services.info.waysTitle", "Two ways a check can work")));
     var ul = el("ul", "measure");
-    [[I.t("services.info.hubChecks", "The Hub checks my service."), " " + I.t("services.info.hubChecksText", "You give the Hub an address of yours: a web address, an MCP server, a host and port, or a certificate name. The Hub tries it on a fixed rhythm and records whether it answered.")],
-     [I.t("services.info.reports", "My service reports to the Hub."), " " + I.t("services.info.reportsText", "For things the Hub cannot reach itself: a machine inside your network, a cron job, a backup script. The Hub gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.")]].forEach(function (k) {
+    [[I.t("services.info.hubChecks", "The app checks my service."), " " + I.t("services.info.hubChecksText", "You give the app an address of yours: a web address, an MCP server, a host and port, or a certificate name. The app tries it on a fixed rhythm and records whether it answered.")],
+     [I.t("services.info.reports", "My service reports to the app."), " " + I.t("services.info.reportsText", "For things the app cannot reach itself: a machine inside your network, a cron job, a backup script. The app gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.")]].forEach(function (k) {
       var li = el("li"); li.appendChild(el("b", null, k[0])); li.appendChild(document.createTextNode(k[1])); ul.appendChild(li);
     });
     h.appendChild(ul);
@@ -40,10 +40,10 @@
     var ol = el("ol", "measure");
     [[I.t("services.info.step1", "Press «+ Add a service»."), ""],
      [I.t("services.info.step2", "Give it a name."), " " + I.t("services.info.step2Text", "That is the only thing you must fill in.")],
-     [I.t("services.info.step3", "Choose the direction:"), " " + I.t("services.info.step3Text", "«The Hub checks my service» or «My service reports to the Hub».")],
-     [I.t("services.info.step4", "If the Hub checks it:"), " " + I.t("services.info.step4Text", "pick the kind of check (address, MCP, port or certificate) and type the address of your service.")],
-     [I.t("services.info.step5", "If it reports to the Hub:"), " " + I.t("services.info.step5Text", "press «Add and get the address». The Hub shows the secret address once, with a ready-made command line. Copy it into the job or the machine, so it calls the address each time it runs. Lost it? «new address» in the row makes a new one.")],
-     [I.t("services.info.step6", "Optional:"), " " + I.t("services.info.step6Text", "a short description, a category, where it sits, and how often. Category and place only sort the list. «How often» is how often the Hub checks, or how often a report must arrive.")]].forEach(function (k) {
+     [I.t("services.info.step3", "Choose the direction:"), " " + I.t("services.info.step3Text", "«The app checks my service» or «My service reports to the app».")],
+     [I.t("services.info.step4", "If the app checks it:"), " " + I.t("services.info.step4Text", "pick the kind of check (address, MCP, port or certificate) and type the address of your service.")],
+     [I.t("services.info.step5", "If it reports to the app:"), " " + I.t("services.info.step5Text", "press «Add and get the address». The app shows the secret address once, with a ready-made command line. Copy it into the job or the machine, so it calls the address each time it runs. Lost it? «new address» in the row makes a new one.")],
+     [I.t("services.info.step6", "Optional:"), " " + I.t("services.info.step6Text", "a short description, a category, where it sits, and how often. Category and place only sort the list. «How often» is how often the app checks, or how often a report must arrive.")]].forEach(function (k) {
       var li = el("li"); li.appendChild(el("b", null, k[0]));
       if (k[1]) li.appendChild(document.createTextNode(k[1]));
       ol.appendChild(li);
@@ -52,7 +52,7 @@
 
     h.appendChild(el("p", "hint__t", I.t("services.info.whoTitle", "Who sees it")));
     var who = signedIn ? I.t("services.info.whoSignedIn", "Only you. Addresses stay on the server; the list shows name, category and result.") : I.t("services.info.whoAnon", "Only the account that made the list. Sign in or register to keep one.");
-    if (signedIn && snapFor()) who += " " + I.t("services.info.whoOwner", "As the owner you also see the services of the Hub's own machine here; they are read on the machine every ten minutes.");
+    if (signedIn && snapFor()) who += " " + I.t("services.info.whoOwner", "As the owner you also see the services of the app's own machine here; they are read on the machine every ten minutes.");
     h.appendChild(el("p", null, who));
     return h;
   }
@@ -110,13 +110,13 @@
     UI.appendChild(bar);
     try { localStorage.setItem("entrosana-svc-own:v1", String(own.length)); localStorage.setItem("entrosana-svc-machine:v1", String(machine.length)); } catch (e) {}   // Zähler in der Leiste auf den anderen Seiten
     var sc = document.getElementById("svc-count"); if (sc) sc.textContent = items.length || "";
-    if (machine.length) UI.appendChild(el("p", "fine", I.t("services.machine.note", "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the Hub on the interval you set.", { n: I.num(machine.length), host: snap.host, read: snap.read })));
+    if (machine.length) UI.appendChild(el("p", "fine", I.t("services.machine.note", "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the app on the interval you set.", { n: I.num(machine.length), host: snap.host, read: snap.read })));
     var legacy = legacyItems();
     if (legacy.length) UI.appendChild(legacyBox(legacy));
     if (!items.length) {
       var none = el("div", "hint");
       none.appendChild(el("p", "hint__t", I.t("services.empty.title", "Your list is empty.")));
-      none.appendChild(el("p", null, legacy.length ? I.t("services.empty.legacy", "The entries from the earlier version of this page are above; move them to your account or add a new one.") : I.t("services.empty.text", "Add the first service above. The button beside it says what the Hub can watch.")));
+      none.appendChild(el("p", null, legacy.length ? I.t("services.empty.legacy", "The entries from the earlier version of this page are above; move them to your account or add a new one.") : I.t("services.empty.text", "Add the first service above. The button beside it says what the app can watch.")));
       UI.appendChild(none); return;
     }
 
@@ -148,7 +148,7 @@
       });
       tbl.appendChild(tb); body.appendChild(tbl); d.appendChild(body); UI.appendChild(d);
     });
-    UI.appendChild(el("p", "note note--idle", machine.length ? I.t("services.foot.withMachine", "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the Hub's server on the interval you set. Heartbeats count when they arrive. Addresses stay on the server.", { host: snap.host }) : I.t("services.foot.own", "Checked from the Hub's server on the interval you set; Heartbeats count when they arrive. Addresses stay on the server.")));
+    UI.appendChild(el("p", "note note--idle", machine.length ? I.t("services.foot.withMachine", "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the app's server on the interval you set. Heartbeats count when they arrive. Addresses stay on the server.", { host: snap.host }) : I.t("services.foot.own", "Checked from the app's server on the interval you set; Heartbeats count when they arrive. Addresses stay on the server.")));
   }
   // Eine Zeile der Maschine: gleiche Spalten wie die eigenen, Herkunft statt Prüfart, keine Knöpfe.
   function machineRow(r) {
@@ -169,7 +169,7 @@
   function legacyBox(list) {
     var box = el("div", "hint svc__legacy");
     box.appendChild(el("p", "hint__t", I.tn("services.legacy.title", list.length, "{count} entry from the earlier version of this page, still in this browser", "{count} entries from the earlier version of this page, still in this browser")));
-    box.appendChild(el("p", null, I.t("services.legacy.text", "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the Hub starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.")));
+    box.appendChild(el("p", null, I.t("services.legacy.text", "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the app starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.")));
     var ul = el("ul", "measure");
     list.forEach(function (i) { var li = el("li"); li.appendChild(el("b", null, i.name)); li.appendChild(document.createTextNode((i.what ? " · " + i.what : "") + (i.where ? " · " + i.where : "") + " · " + (i.check && /^[a-z]+:/.test(i.check) ? i.check.split(":")[0] : I.t("services.legacy.noCheck", "no check, becomes heartbeat")))); ul.appendChild(li); });
     box.appendChild(ul);
@@ -198,19 +198,19 @@
   // ------------------------------------------------------------ Hinzufügen
   var dlg = document.getElementById("svc-add");
   function help(k) {
-    return { url: I.t("services.help.url", "The address the Hub should open, https://… It expects an answer below 400. The address stays on the server; only you see this list."),
-             mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The Hub sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth»."),
-             webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the Hub shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one."),
-             tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The Hub checks that the port answers."),
-             tls: I.t("services.help.tls", "A host name, for example example.org. The Hub reads the certificate and warns two weeks before it expires.") }[k];
+    return { url: I.t("services.help.url", "The address the app should open, https://… It expects an answer below 400. The address stays on the server; only you see this list."),
+             mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The app sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth»."),
+             webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the app shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one."),
+             tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The app checks that the port answers."),
+             tls: I.t("services.help.tls", "A host name, for example example.org. The app reads the certificate and warns two weeks before it expires.") }[k];
   }
   var PLACEHOLDER = { url: "https://schulserver.example.org/", mcp: "https://tools.example.org/mcp", webhook: "", tcp: "mail.example.org:993", tls: "example.org" };
   function fill(id, values, selected) { var sel = dlg.querySelector(id); sel.textContent = ""; values.forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = v; if (v === selected) o.selected = true; sel.appendChild(o); }); }
   // Wer ruft wen: «hub» = der Hub prüft etwas von dir (Adresse nötig), «mine» = dein Dienst meldet sich (Lebenszeichen, Adresse kommt vom Hub).
   var K_DIR = "entrosana-svc-dir:v1";
   function dirHelp(d) {
-    return { hub: I.t("services.dir.hub", "You give the Hub an address of yours; the Hub opens it on the interval and tells you whether it answers."),
-             mine: I.t("services.dir.mine", "The Hub gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.") }[d];
+    return { hub: I.t("services.dir.hub", "You give the app an address of yours; the app opens it on the interval and tells you whether it answers."),
+             mine: I.t("services.dir.mine", "The app gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.") }[d];
   }
   function dirNow() { var on = dlg.querySelector("#svc-dir .is-on"); return on ? on.getAttribute("data-dir") : "hub"; }
   function kindNow() { return dirNow() === "mine" ? "webhook" : dlg.querySelector("#svc-kind").value; }
@@ -263,7 +263,7 @@
       if (!name) { nf.className = "field is-bad"; say(I.t("services.add.needName", "Give the service a name first; it is the only field that is always required.")); dlg.querySelector("#svc-name").focus(); return; } nf.className = "field";
       var kind = kindNow(), target = dlg.querySelector("#svc-target").value.trim();
       var tfld = dlg.querySelector("#svc-target-field");
-      if (kind !== "webhook" && !target) { tfld.className = "field is-bad"; say(I.t("services.add.needTarget", "This needs the address of your service, the one the Hub should open. If your service should call the Hub instead, choose «My service reports to the Hub» above.")); dlg.querySelector("#svc-target").focus(); return; } tfld.className = "field";
+      if (kind !== "webhook" && !target) { tfld.className = "field is-bad"; say(I.t("services.add.needTarget", "This needs the address of your service, the one the app should open. If your service should call the app instead, choose «My service reports to the app» above.")); dlg.querySelector("#svc-target").focus(); return; } tfld.className = "field";
       var old = dlg.querySelector(".svc__msg"); if (old) old.remove();
       var btn = dlg.querySelector("[data-act='svc-save']"); btn.disabled = true; btn.textContent = I.t("services.add.checking", "Checking…");
       api("/api/me/services", { method: "POST", body: JSON.stringify({ name: name, what: dlg.querySelector("#svc-what").value.trim(), group: dlg.querySelector("#svc-group").value, place: dlg.querySelector("#svc-where").value, check: kind + ":" + target, interval: Number(dlg.querySelector("#svc-interval").value) }) })
@@ -272,7 +272,7 @@
           if (r.s === 200 && r.j.hook_url) { dlg.querySelector(".pick__box").appendChild(hookView(name, r.j.hook_url)); dlg.classList.add("is-hook"); load(); }
           else if (r.s === 200) { dlg.close(); load(); }
           else { var m = el("p", "note note--warn svc__msg", r.j.error || ("HTTP " + r.s)); dlg.querySelector(".actions").before(m); }
-        }).catch(function () { btn.disabled = false; btn.textContent = saveLabel(); say(I.t("services.unreachable", "The Hub's server is not reachable right now.")); });
+        }).catch(function () { btn.disabled = false; btn.textContent = saveLabel(); say(I.t("services.unreachable", "The app's server is not reachable right now.")); });
     });
     dlg.querySelector("[data-act='svc-cancel']").addEventListener("click", function () { dlg.close(); });
   }
@@ -284,7 +284,7 @@
       data = r.s === 200 ? r.j : { items: [] };
       if (dlg && data.groups) { fill("#svc-group", data.groups, dlg.querySelector("#svc-group").value || "Public"); fill("#svc-where", data.places, dlg.querySelector("#svc-where").value || "via tunnel"); }
       paint();
-    }).catch(function () { UI.textContent = ""; UI.appendChild(el("p", "note note--warn", I.t("services.unreachable", "The Hub's server is not reachable right now."))); });
+    }).catch(function () { UI.textContent = ""; UI.appendChild(el("p", "note note--warn", I.t("services.unreachable", "The app's server is not reachable right now."))); });
   }
   I.ready(function () {
     load();

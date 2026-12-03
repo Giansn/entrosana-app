@@ -138,7 +138,7 @@
     // Alter (2026-09-10): Urteilsfähigkeit ab etwa 13; jüngere Lernende bringt eine Lehrperson oder ein Elternteil ein. Nichts davon wird gespeichert.
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.signIn.ageHelp", "Required. The Hub stores no age; it only asks. By registering you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.signIn.ageHelp", "Required. The app stores no age; it only asks. By registering you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
     // Eigene Fehlerzeile statt bad() auf hg: hg trägt den Verweis auf die Richtlinien, der bleiben soll.
     // help und input machen fA zu einem Feld, wie bad() es erwartet (vorher TypeError, keine Meldung).
     var ae = el("span", "help me__age-err"); ae.id = "age-err"; ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
@@ -173,7 +173,7 @@
           else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "Too many attempts from here; try again in an hour."));
           else note(where, "warn", t("me.sent.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
         })
-        .catch(function () { btn.disabled = false; note(where, "idle", t("me.unreachable", "The Hub's server is not reachable right now.")); });
+        .catch(function () { btn.disabled = false; note(where, "idle", t("me.unreachable", "The app's server is not reachable right now.")); });
     }
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -181,9 +181,9 @@
       if (!age.checked) { bad(fA, t("me.signIn.badAge", "Tick the box: 13 or older, or registering on behalf of a younger learner.")); return; }
       send(go, out);
     });
-    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the Hub's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.")));
+    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the app's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.")));
     var p = el("p", "fine");   // nur noch der Datenschutz-Verweis; der Gerätehinweis davor ist weg (Eigentümer 2026-09-11: solche Vorspanne verwirren)
-    var a = el("a", null, t("me.signIn.privacy", "How the Hub treats your data")); a.href = "https://entrosana.com/privacy/"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(".")); sec.appendChild(p);
+    var a = el("a", null, t("me.signIn.privacy", "How the app treats your data")); a.href = "https://entrosana.com/privacy/"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(".")); sec.appendChild(p);
   }
 
   // Angemeldet: das Profil als Portfolio (2026-09-10). Links die Person mit
@@ -263,7 +263,7 @@
       nb.disabled = true; note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
         .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
-        .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); });
+        .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
     var pic = el("div", "actions me__pic"); var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.hidden = true; fileIn.setAttribute("aria-label", I18N.t("me.pic.choose", "Choose a picture"));
@@ -289,7 +289,7 @@
           note(pout, "idle", I18N.t("me.pic.uploading", "Uploading…"));
           api("/api/me/avatar", { method: "POST", body: JSON.stringify({ data: data, type: "image/jpeg" }) })
             .then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
-            .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); });
+            .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); });
         };
         im.onerror = function () { note(pout, "warn", I18N.t("me.pic.formats", "The browser could not read that image. JPEG, PNG or WebP work best.")); };
         im.src = rd.result;
@@ -343,7 +343,7 @@
         if (r.s === 200 && r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As team you may edit every module of the catalogue.")), ml);
         if (!items.length) { var np = el("p", "quiet"); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.before", "No published module under your name yet. "))); var npa = el("a", null, I18N.t("me.modules.empty.link", "Propose a module")); npa.href = "/contribute/submit"; np.appendChild(npa); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.after", " to start one."))); ml.appendChild(np); return; }
         items.forEach(function (m) { ml.appendChild(row(m.url, m.title, [m.area, I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
-      }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The Hub's server is not reachable; the list waits."))); });
+      }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The app's server is not reachable; the list waits."))); });
     }
 
     // Oversight: Zahl und Weg, die Listen selbst stehen in der Leiste.
@@ -351,7 +351,7 @@
     var ol = el("div", "rowlist"); so.appendChild(ol);
     ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: projs.length, open: openSteps }) : String(projs.length)));
     ol.appendChild(row("/records", I18N.t("me.oversight.records", "Record trail"), I18N.t("me.oversight.recordsSub", "append-only, sealed line by line"), String(recs.length)));
-    var svcRow = row("/services", I18N.t("me.oversight.services", "Running services"), I18N.t("me.oversight.servicesSub", "what you asked the Hub to watch"), "—"); ol.appendChild(svcRow);
+    var svcRow = row("/services", I18N.t("me.oversight.services", "Running services"), I18N.t("me.oversight.servicesSub", "what you asked the app to watch"), "—"); ol.appendChild(svcRow);
     api("/api/me/services").then(function (r) { if (r.s === 200) svcRow.querySelector(".row2__m").textContent = String((r.j.items || []).length); }).catch(function () {});
     var oa = el("div", "actions"); var np2 = el("a", "btn btn--ghost", I18N.t("me.oversight.new", "New project")); np2.href = "/project"; oa.appendChild(np2); so.appendChild(oa);
 
@@ -388,14 +388,14 @@
           });
           acts.appendChild(ed); d.appendChild(acts); jl.appendChild(d);
         });
-      }).catch(function () { jl.textContent = ""; jl.appendChild(el("p", "quiet", I18N.t("me.journal.unreachable", "The Hub's server is not reachable; entries wait."))); });
+      }).catch(function () { jl.textContent = ""; jl.appendChild(el("p", "quiet", I18N.t("me.journal.unreachable", "The app's server is not reachable; entries wait."))); });
     }
     jf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = jta.value.trim(); if (!v) { bad(fJ, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } jb.disabled = true; note(jout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { jb.disabled = false; if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); }).catch(function () { jb.disabled = false; note(jout, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); }); });
+      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { jb.disabled = false; if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); }).catch(function () { jb.disabled = false; note(jout, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); }); });
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
-    var sd = psect(I18N.t("me.docs.title", "Documents"), I18N.t("me.docs.trail", "Open record trail"), "/records", I18N.t("me.docs.sub", "Files you keep on the Hub, what you sent, and the files on this device."));
+    var sd = psect(I18N.t("me.docs.title", "Documents"), I18N.t("me.docs.trail", "Open record trail"), "/records", I18N.t("me.docs.sub", "Files you keep in the app, what you sent, and the files on this device."));
     // Dateien auf dem Hub (2026-09-10): 400 MB je Konto, 50 MB je Datei, auf dem
     // eigenen Server neben den Konten. Privat, bis man eine Datei öffentlich stellt.
     function fmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; }
@@ -416,7 +416,7 @@
         var items = r.j.items || [];
         quota.textContent = I18N.t("me.files.quota", "{used} of {quota} used · {where} · up to {max} per file", { used: fmt(r.j.used), quota: fmt(r.j.quota), where: String(r.j.where), max: fmt(r.j.max_file) });
         fl.textContent = "";
-        if (!items.length) { fl.appendChild(el("p", "quiet", I18N.t("me.files.empty", "No file on the Hub yet."))); return; }
+        if (!items.length) { fl.appendChild(el("p", "quiet", I18N.t("me.files.empty", "No file in the app yet."))); return; }
         items.forEach(function (f) {
           var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), f.public ? I18N.t("me.files.onPage", "on your page") : I18N.t("me.files.private", "private"), f.public);
           var m = rr.querySelector(".row2__m"); var ed = el("button", "btn btn--ghost btn--sm", I18N.t("me.action.edit", "Edit")); ed.type = "button"; m.appendChild(ed); fl.appendChild(rr);
@@ -428,7 +428,7 @@
             var vis = toggle(I18N.t("me.files.visible", "Visible on my public page"), f.public); p.appendChild(vis);
             var acts = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.files.delete", "Delete file")); dl.type = "button";
             cn.addEventListener("click", function () { p.remove(); });
-            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the Hub? This cannot be undone.", { name: f.name }))) return; api("/api/me/files/" + f.id, { method: "DELETE" }).then(paintFiles); });
+            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the app? This cannot be undone.", { name: f.name }))) return; api("/api/me/files/" + f.id, { method: "DELETE" }).then(paintFiles); });
             acts.appendChild(sv); acts.appendChild(cn); acts.appendChild(dl); p.appendChild(acts);
             p.addEventListener("submit", function (e2) { e2.preventDefault(); sv.disabled = true; api("/api/me/files/" + f.id, { method: "PATCH", body: JSON.stringify({ label: ti.value.trim(), public: vis.input.checked }) }).then(paintFiles); });
             rr.parentNode.insertBefore(p, rr.nextSibling); ti.focus();
@@ -454,7 +454,7 @@
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
           .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
           .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), visible on your page.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: r.j.error || r.s })); })
-          .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); });
+          .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); });
       };
       ti.focus(); ti.select();
     });
@@ -465,7 +465,7 @@
       var items = r.s === 200 ? (r.j.items || []) : [];
       if (!items.length) dl2.appendChild(el("p", "quiet", I18N.t("me.docs.none", "No proposals sent from this account yet.")));
       items.forEach(function (c) { var rr = row("/contribute/status?id=" + c.id, c.title, (c.files || []).map(function (f) { return f.label || f.url; }).join(" · "), statusWord(c.status)); dl2.appendChild(rr); });
-    }).catch(function () { dl2.appendChild(el("p", "quiet", I18N.t("me.docs.unreachable", "The Hub's server is not reachable; the list of proposals waits."))); });
+    }).catch(function () { dl2.appendChild(el("p", "quiet", I18N.t("me.docs.unreachable", "The app's server is not reachable; the list of proposals waits."))); });
     projs.filter(function (p) { return p.kind === "file" && hub; }).forEach(function (p) { var rr = row(null, p.title, I18N.t("me.docs.deviceFile", "file on this device"), ""); var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.docs.download", "Download .md")); b.type = "button"; b.addEventListener("click", function () { hub.download(String(p.id).replace("/", "-") + ".md", hub.markdown(p.p)); }); rr.querySelector(".row2__m").appendChild(b); dl2.appendChild(rr); });
 
     // Beitragen: Sammler bewerben sich hier; alle anderen sehen ihren Stand in einer Zeile.
@@ -476,7 +476,7 @@
       else {
         if (app && app.outcome === "declined") sc.appendChild(el("p", "note note--warn", I18N.t("me.apply.declined", "Your application from {date} was declined: {reason} You may apply again.", { date: when(app.created), reason: app.reason || I18N.t("me.apply.noReason", "no reason recorded") })));
         sc.appendChild(el("p", "quiet", I18N.t("me.apply.intro", "Collectors keep projects and records and can send proposals. For an admitted proposal to be published under your name, the team approves you as contributor first.")));
-        var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs in the Hub.");
+        var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs in the app.");
         var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on /contribute.")); af.appendChild(fAp);
         var aa = el("div", "actions"), ab = el("button", "btn", I18N.t("me.apply.send", "Send application")); ab.type = "submit"; aa.appendChild(ab); af.appendChild(aa); var aout = live(); af.appendChild(aout); sc.appendChild(af);
         af.addEventListener("submit", function (ev) {
@@ -484,7 +484,7 @@
           if (!me.name) { note(aout, "warn", I18N.t("me.apply.nameFirst", "Set your name first; approvals and publications carry it.")); edit.hidden = false; nameIn.focus(); return; }
           if (v.length < 20) { bad(fAp, I18N.t("me.apply.tooShort", "A few sentences, at least 20 characters.")); return; }
           ab.disabled = true; note(aout, "idle", I18N.t("me.sending", "Sending…"));
-          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { ab.disabled = false; if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: r.j.error || r.s })); }).catch(function () { ab.disabled = false; note(aout, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); });
+          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { ab.disabled = false; if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: r.j.error || r.s })); }).catch(function () { ab.disabled = false; note(aout, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); });
         });
       }
     } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "Propose a module under /contribute/submit.")));
@@ -534,7 +534,7 @@
         iBtn.disabled = false;
         if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); iEmail.value = ""; iMsg.value = ""; paintInvites(); }
         else note(iOut, "warn", r.j.error || ("HTTP " + r.s));
-      }).catch(function () { iBtn.disabled = false; note(iOut, "warn", I18N.t("me.unreachable", "The Hub's server is not reachable right now.")); });
+      }).catch(function () { iBtn.disabled = false; note(iOut, "warn", I18N.t("me.unreachable", "The app's server is not reachable right now.")); });
     });
     paintInvites();
 
@@ -559,7 +559,7 @@
     paintDevices();
 
     // Deine Daten: herunterladen, auf diesem Gerät abmelden.
-    var sec3 = psect(I18N.t("me.data.title", "Your data"), null, null, I18N.t("me.data.sub", "Download everything the Hub holds about you. Erasing is in the danger zone below; it removes your address and name, and published modules stay only where you asked them to."));
+    var sec3 = psect(I18N.t("me.data.title", "Your data"), null, null, I18N.t("me.data.sub", "Download everything the app holds about you. Erasing is in the danger zone below; it removes your address and name, and published modules stay only where you asked them to."));
     var da = el("div", "actions");
     var ex = el("a", "btn btn--ghost", I18N.t("me.data.download", "Download my data")); ex.href = "/api/me/export";
     ex.addEventListener("click", function (ev) {
@@ -578,10 +578,10 @@
 
     // Aufklärung: was der Record Trail ist und wer was sieht; Einzelheiten in der Datenschutzerklärung.
     var secInfo = psect(I18N.t("me.info.title", "Record trail and visibility"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", null);
-    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The Hub keeps a chain of its own for decisions, and anyone can verify it."),
+    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The app keeps a chain of its own for decisions, and anyone can verify it."),
      I18N.t("me.info.public", "Public: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public; modules published under your name; points as a count, never by name."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work."),
-     I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the Hub's server in Switzerland. A file is private until you set it public; public files appear on your page and can be downloaded by anyone with the link. Deleting a file removes it; erasing the account removes them all."),
+     I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the app's server in Switzerland. A file is private until you set it public; public files appear on your page and can be downloaded by anyone with the link. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a server in Switzerland, with one encrypted backup copy at Proton Drive (Proton AG, Switzerland). Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a language model run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means the residency of stored data, not the seat of every provider that processes it.")
     ].forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
 
@@ -602,7 +602,7 @@
     api("/api/me").then(function (r) {
       if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
       else { dropToken(); paintRail(); signedOut(r.s === 401 ? { kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") } : null); }
-    }).catch(function () { host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The Hub's server is not reachable right now. What is on this device stays on this device.")); });
+    }).catch(function () { host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The app's server is not reachable right now. What is on this device stays on this device.")); });
   }
 
   if (q.get("verify")) {

@@ -119,7 +119,7 @@
           api("/api/contributions/" + id, { method: "PATCH", body: JSON.stringify({ status: sel.value, reason: rs }) }).then(function (rr) {
             btn.disabled = false;
             if (rr.s === 200) { location.reload(); } else { msg.textContent = rr.j.error || ("HTTP " + rr.s); msg.className = "note note--warn"; }
-          }).catch(function () { btn.disabled = false; msg.textContent = t("review.unreachable", "The Hub's server is not reachable."); msg.className = "note note--warn"; });
+          }).catch(function () { btn.disabled = false; msg.textContent = t("review.unreachable", "The app's server is not reachable."); msg.className = "note note--warn"; });
         });
         form.appendChild(sel); form.appendChild(reason); form.appendChild(btn); form.appendChild(msg); out.appendChild(form);
       }

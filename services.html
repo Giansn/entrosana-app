@@ -82,7 +82,7 @@
   <main id="main">
     <header class="top">
       <span class="crumb"><b data-i18n="crumb.services">Running Services</b></span>
-      <button class="search" type="button" data-search aria-label="Search the Hub" aria-keyshortcuts="Meta+K Control+K" data-i18n-attr="aria-label:top.searchLabel"><span class="search__g">⌕</span><span class="search__t" data-i18n="top.search">Search</span> <kbd>⌘K</kbd></button>
+      <button class="search" type="button" data-search aria-label="Search the app" aria-keyshortcuts="Meta+K Control+K" data-i18n-attr="aria-label:top.searchLabel"><span class="search__g">⌕</span><span class="search__t" data-i18n="top.search">Search</span> <kbd>⌘K</kbd></button>
             <div class="top__acct">
         <a class="rail__acct" href="/me">
           <span class="rail__avatar">?</span>
@@ -110,7 +110,7 @@
 <dialog class="pick" id="svc-add">
   <div class="pick__box">
     <span class="eyebrow" data-i18n="page.services.addAService">Add a service</span>
-    <p class="h3" data-i18n="page.services.somethingOfYoursWatched">Something of yours, watched from the Hub.</p>
+    <p class="h3" data-i18n="page.services.somethingOfYoursWatched">Something of yours, watched from the entrosana app.</p>
     <div class="field">
       <label for="svc-name" data-i18n="page.services.name">Name <span class="req" aria-hidden="true">*</span></label>
       <input id="svc-name" type="text" placeholder="schulserver.local" aria-required="true" data-i18n-attr="placeholder:page.services.schulserverLocal">
@@ -119,24 +119,24 @@
     <div class="field" id="svc-dir-field">
       <label id="svc-dir-label" data-i18n="page.services.whoCallsWhom">Who calls whom</label>
       <div class="seg svc__dir" id="svc-dir" role="radiogroup" aria-labelledby="svc-dir-label">
-        <button class="bar__b is-on" type="button" role="radio" aria-checked="true" data-dir="hub" data-i18n="page.services.theHubChecksMy">The Hub checks my service</button>
-        <button class="bar__b" type="button" role="radio" aria-checked="false" data-dir="mine" data-i18n="page.services.myServiceReportsTo">My service reports to the Hub</button>
+        <button class="bar__b is-on" type="button" role="radio" aria-checked="true" data-dir="hub" data-i18n="page.services.theHubChecksMy">The app checks my service</button>
+        <button class="bar__b" type="button" role="radio" aria-checked="false" data-dir="mine" data-i18n="page.services.myServiceReportsTo">My service reports to the app</button>
       </div>
-      <span class="help" id="svc-dir-help" data-i18n="page.services.youGiveTheHub">You give the Hub an address of yours; the Hub opens it on the interval and tells you whether it answers.</span>
+      <span class="help" id="svc-dir-help" data-i18n="page.services.youGiveTheHub">You give the app an address of yours; the app opens it on the interval and tells you whether it answers.</span>
     </div>
     <div class="field" id="svc-kind-field">
       <label for="svc-kind" data-i18n="page.services.howItIsChecked">How it is checked</label>
       <select id="svc-kind">
-        <option value="url" data-i18n="page.services.addressTheHubOpens">address · the Hub opens a web address of yours</option>
-        <option value="mcp" data-i18n="page.services.mcpTheHubLists">MCP · the Hub lists the tools of an MCP server</option>
-        <option value="tcp" data-i18n="page.services.portTheHubChecks">port · the Hub checks that host:port answers</option>
-        <option value="tls" data-i18n="page.services.certificateTheHubReads">certificate · the Hub reads the TLS certificate and its expiry</option>
+        <option value="url" data-i18n="page.services.addressTheHubOpens">address · the app opens a web address of yours</option>
+        <option value="mcp" data-i18n="page.services.mcpTheHubLists">MCP · the app lists the tools of an MCP server</option>
+        <option value="tcp" data-i18n="page.services.portTheHubChecks">port · the app checks that host:port answers</option>
+        <option value="tls" data-i18n="page.services.certificateTheHubReads">certificate · the app reads the TLS certificate and its expiry</option>
       </select>
     </div>
     <div class="field" id="svc-target-field">
       <label for="svc-target" data-i18n="page.services.addressOfYourService">Address of your service <span class="req" aria-hidden="true">*</span></label>
       <input id="svc-target" type="text" placeholder="https://schulserver.example.org/" aria-required="true" data-i18n-attr="placeholder:page.services.httpsSchulserverExampleOrg">
-      <span class="help" id="svc-target-help" data-i18n="page.services.theAddressTheHub">The address the Hub should open, https://… It expects an answer below 400. The address stays on the server; only name, category and result are shown, and only to you.</span>
+      <span class="help" id="svc-target-help" data-i18n="page.services.theAddressTheHub">The address the app should open, https://… It expects an answer below 400. The address stays on the server; only name, category and result are shown, and only to you.</span>
     </div>
     <div class="field">
       <label for="svc-what" data-i18n="page.services.whatItServes">What it serves</label>
@@ -162,7 +162,7 @@
         <option value="240" data-i18n="page.services.every4Hours">every 4 hours</option>
         <option value="1440" data-i18n="page.services.onceADay">once a day</option>
       </select>
-      <span class="help" data-i18n="page.services.categoryAndPlaceOnly">Category and place only sort the list; the rhythm is how often the Hub checks, or how often a heartbeat must arrive.</span>
+      <span class="help" data-i18n="page.services.categoryAndPlaceOnly">Category and place only sort the list; the rhythm is how often the app checks, or how often a heartbeat must arrive.</span>
     </div>
     <div class="actions">
       <button class="btn" type="button" data-act="svc-save" data-i18n="page.services.add">Add</button>

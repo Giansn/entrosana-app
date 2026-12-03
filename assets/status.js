@@ -35,7 +35,7 @@
   }
 
   function offline(sec) {
-    var n = el("p", "note note--idle", t("status.offline", "The Hub's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com."));
+    var n = el("p", "note note--idle", t("status.offline", "The app's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com."));
     sec.appendChild(n);
   }
 
@@ -63,7 +63,7 @@
     if (["received", "confirmed", "reviewing", "withdrawn", "rejected"].indexOf(c.status) >= 0 && token()) {
       var del = el("button", "btn btn--quiet", t("status.delete.button", "Delete this contribution")); del.type = "button"; del.style.marginTop = "1rem"; del.style.marginRight = ".6rem";
       del.addEventListener("click", function () {
-        if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and files leave the Hub; one chain line stays, without your name."))) return;
+        if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and files leave the app; one chain line stays, without your name."))) return;
         api("/api/contributions/" + c.id, { method: "DELETE" })
           .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: r.j.error || "" }))); })
           .catch(function () { offline(sec); });
@@ -120,7 +120,7 @@
     var tk0 = null; try { tk0 = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
     if (tk0 && tk0.standing === "owner") { box.appendChild(el("p", "note note--idle", t("status.erase.owner", "The owner account cannot erase itself. Hand ownership over first; every other account erases itself here."))); sec.appendChild(box); return; }
     var pub = items.filter(function (c) { return c.status === "published"; });
-    box.appendChild(el("p", null, t("status.erase.intro", "Erase everything the Hub holds about this address: your contributions, the confirmation records, this device's access. ") +
+    box.appendChild(el("p", null, t("status.erase.intro", "Erase everything the app holds about this address: your contributions, the confirmation records, this device's access. ") +
       (pub.length ? t("status.erase.introPublished", "For published modules you decide now whether each one stays in the catalogue under your name.") : "")));
     var choices = {};
     pub.forEach(function (c) {
@@ -178,7 +178,7 @@
       else s2.appendChild(el("p", "note note--warn", t("status.item.notFound", "Not found.")));
     }).catch(function () { offline(s2); });
   } else {
-    listOwn(block(t("status.list.eyebrow", "Your contributions"), t("status.list.title", "Status"), t("status.list.sub", "What you sent to the Hub from this address, and where each one stands.")));
+    listOwn(block(t("status.list.eyebrow", "Your contributions"), t("status.list.title", "Status"), t("status.list.sub", "What you sent to the app from this address, and where each one stands.")));
     var go = el("a", "btn", t("status.list.submit", "Submit a new proposal")); go.href = "/contribute/submit"; go.style.marginTop = "1rem"; host.lastChild.appendChild(go);
     var acct = el("a", "btn btn--ghost", t("status.list.account", "Your account")); acct.href = "/me"; acct.style.marginTop = "1rem"; acct.style.marginLeft = ".6rem"; host.lastChild.appendChild(acct);
   }

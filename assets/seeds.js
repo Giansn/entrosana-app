@@ -13,7 +13,7 @@ window.__seeds = {
  "hub/004": {
   "section": "hub",
   "title": "Add your own language",
-  "who": "any language you read and write well: the Hub's screens, its mails, then the docs",
+  "who": "any language you read and write well: the app's screens, its mails, then the docs",
   "steps": [
    {
     "t": "Ask whether someone already works on it",
@@ -32,7 +32,7 @@ window.__seeds = {
    },
    {
     "t": "Translate the screens and the mails",
-    "n": "What every visitor sees: menus, buttons, forms, and the mails the Hub sends.",
+    "n": "What every visitor sees: menus, buttons, forms, and the mails the app sends.",
     "i": "Keep placeholders such as {name} and markup such as <b> exactly as they are. A text longer than its limit gets shortened, not squeezed."
    },
    {
@@ -80,7 +80,7 @@ window.__seeds = {
    {
     "t": "Collect the files",
     "n": "Worksheets, slides, photos of the setup, as links.",
-    "i": "Files are linked, not uploaded. Under Keep files your Hub account gives you a public link per file. Nothing personal about children, no faces of pupils."
+    "i": "Files are linked, not uploaded. Under Keep files your account in the app gives you a public link per file. Nothing personal about children, no faces of pupils."
    },
    {
     "t": "Let someone else run it",

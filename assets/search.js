@@ -18,7 +18,7 @@
       [I.t("search.page.tools", "Tools"), "/tools", I.t("search.page.toolsLine", "What actually runs"), "Tools", "What actually runs"],
       [I.t("search.page.contribute", "Contribute"), "/contribute", I.t("search.page.contributeLine", "Ways in, rules, checklists"), "Contribute", "Ways in, rules, checklists"],
       [I.t("search.page.account", "Account"), "/me", I.t("search.page.accountLine", "Login, your page, files, journal"), "Account", "Login, your page, files, journal"],
-      [I.t("search.page.about", "About entrosana"), "/start", I.t("search.page.aboutLine", "What the Hub is, in plain words"), "About entrosana", "What the Hub is, in plain words"],
+      [I.t("search.page.about", "About entrosana"), "/start", I.t("search.page.aboutLine", "What the entrosana app is, in plain words"), "About entrosana", "What the entrosana app is, in plain words"],
       [I.t("search.page.propose", "Propose a module"), "/contribute/submit", I.t("search.page.proposeLine", "The proposal form"), "Propose a module", "The proposal form"],
       [I.t("search.page.request", "Request"), "/request", I.t("search.page.requestLine", "Ask for a module, a tool or a service"), "Request", "Ask for a module, a tool or a service"],
       [I.t("search.page.projects", "Projects"), "/projects", I.t("search.page.projectsLine", "Your projects on this device"), "Projects", "Your projects on this device"],
@@ -41,7 +41,7 @@
       ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), href: "/" + s[0] + "/" + e.slug, tag: e.draft ? I.t("search.tag.draft", "draft") : (e.by ? I.t("search.tag.by", "by {name}", { name: e.by }) : ""), alt: e.__en ? [e.__en.title, e.__en.who, e.__en.lede].filter(Boolean).join(" ") : "" }); });
     });
     try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || I.t("search.untitled", "Untitled"), line: I.tn("search.projectLine", (p.tasks || []).length, "{n} tasks · on this device", "{n} tasks · on this device", { n: I.num((p.tasks || []).length) }), href: "/project" }); }); } catch (e) {}
-    try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: I.t("search.hubFileLine", "Hub file on this device"), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
+    try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: I.t("search.hubFileLine", "App file on this device"), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     return items;
   }
   function score(item, q) { var t = item.title.toLowerCase(), l = (item.line || "").toLowerCase(); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0) return 3; if (item.alt && item.alt.toLowerCase().indexOf(q) >= 0) return 3; return -1; }
@@ -90,9 +90,9 @@
   }
   function build() {
     if (dlg) return;
-    dlg = el("dialog", "pick palette"); dlg.id = "palette"; dlg.setAttribute("aria-label", I.t("search.label", "Search the Hub"));
+    dlg = el("dialog", "pick palette"); dlg.id = "palette"; dlg.setAttribute("aria-label", I.t("search.label", "Search the app"));
     var box = el("div", "pick__box"), head = el("div", "palette__head"); head.appendChild(el("span", "palette__g", "⌕"));
-    input = el("input", "palette__in"); input.type = "search"; input.placeholder = I.t("search.placeholder", "Pages, modules, tools, people, journal…"); input.setAttribute("aria-label", I.t("search.label", "Search the Hub")); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
+    input = el("input", "palette__in"); input.type = "search"; input.placeholder = I.t("search.placeholder", "Pages, modules, tools, people, journal…"); input.setAttribute("aria-label", I.t("search.label", "Search the app")); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
     head.appendChild(input); box.appendChild(head);
     list = el("div", "palette__list"); list.id = "palette-list"; list.setAttribute("role", "listbox"); box.appendChild(list);
     box.appendChild(el("p", "palette__foot", I.t("search.foot", "↑ ↓ move · Enter opens · Esc closes · nothing you type is stored or logged")));

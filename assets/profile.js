@@ -85,7 +85,7 @@
     if (line) mid.appendChild(el("p", "hero__line", line));
     var meta = el("div", "hero__meta");
     meta.appendChild(el("span", "tag", WORDS[p.standing] || p.standing));
-    meta.appendChild(el("span", null, t("profile.meta.since", "on the Hub since {date}", { date: dmy(p.since) })));
+    meta.appendChild(el("span", null, t("profile.meta.since", "in the app since {date}", { date: dmy(p.since) })));
     if (pr.place) meta.appendChild(el("span", null, pr.place));
     if (pr.about && role) meta.appendChild(el("span", null, [role, pr.org].filter(Boolean).join(" · ")));
     if (pr.langs && pr.langs.length) meta.appendChild(el("span", null, pr.langs.map(langName).join(" · ")));
@@ -95,8 +95,8 @@
     // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
     var cb = el("a", "btn", t("profile.contact.button", "Contact contributor"));
-    if (p.contact) { cb.href = "mailto:" + p.contact + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana Hub")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
-    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana Hub)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
+    if (p.contact) { cb.href = "mailto:" + p.contact + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana app")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
+    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana app)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
     if (pr.website) { var w = el("a", "btn btn--ghost", pr.website.replace(/^https:\/\//, "") + " ↗"); w.href = pr.website; w.rel = "noopener"; act.appendChild(w); }
     hero.appendChild(act); sec.appendChild(hero);
 
@@ -105,7 +105,7 @@
     var fmt = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; };
     var facts = el("div", "facts2");
     // Die Sprachen stehen schon im Kopf; ihre Zahl hier nicht nochmals (Eigentümer, 2026-11-07).
-    [[String(p.modules.length), t("profile.facts.published", "published")], [dmy(p.since), t("profile.facts.since", "on the Hub since")],
+    [[String(p.modules.length), t("profile.facts.published", "published")], [dmy(p.since), t("profile.facts.since", "in the app since")],
      p.journal.length ? [String(p.journal.length), tn("profile.facts.entries", p.journal.length, "public entry", "public entries")] : null
     ].forEach(function (f) { if (!f) return; var d = el("div", "fact2"); d.appendChild(el("b", null, f[0])); d.appendChild(el("span", null, f[1])); facts.appendChild(d); });
     // Öffentliche Dateien stehen im Band neben den Sprachen (Wunsch des Eigentümers,
@@ -161,6 +161,6 @@
     }
     sec.appendChild(js);
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
-  }).catch(function () { block(t("profile.eyebrow", "Profile"), t("profile.unreachable.title", "Not reachable"), t("profile.unreachable.sub", "The Hub's server is not reachable right now.")); });
+  }).catch(function () { block(t("profile.eyebrow", "Profile"), t("profile.unreachable.title", "Not reachable"), t("profile.unreachable.sub", "The app's server is not reachable right now.")); });
   });
 })();
