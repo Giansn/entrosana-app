@@ -375,7 +375,7 @@
   // Checkliste contribute/003 in den Board-Speicher, ohne Kettenzeile: das Gerät hat noch nichts getan.
   // Die vorgeschlagenen Projekte (2026-09-10): drei Vorhaben des Hubs, jedem Brett einmal angelegt.
   // Der frühere Startvorschlag «Contribute a module» geht, wenn er unberührt ist.
-  var PROPOSED = ["hub/001", "hub/002", "hub/003"], PROPOSED_FLAG = "entrosana-proposed:v2", OLD_STARTER = "contribute/003";
+  var PROPOSED = ["hub/004", "hub/005", "hub/006"], PROPOSED_FLAG = "entrosana-proposed:v2", OLD_STARTER = "contribute/003";
   function projectFromSeed(id, seed) {
     var now = new Date().toISOString(), stamp = Date.now().toString(36) + id.replace(/\W/g, "");
     return { id: id, name: seed.title, seed: id, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,

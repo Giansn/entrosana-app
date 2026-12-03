@@ -246,46 +246,34 @@ window.__catalogue = {
   ],
   "list": [
     {
-     "slug":"docs-in-plain-language",
-     "seed":"hub/001",
+     "slug":"add-your-language",
+     "seed":"hub/004",
      "track":"start",
-     "title":"Docs in plain language, in several languages",
-     "lede":"Six pages at docs.entrosana.app, first in plain English, then in German, French and Italian.",
+     "title":"Add your own language",
+     "lede":"Bring the Hub into a language you speak: the screens and mails first, then the docs.",
      "meta":"",
-     "about":"The docs explain the Hub to people who have never seen it. Every sentence that needs a second read is a sentence to rewrite, and every language a teacher reads in is a language the docs should speak. The checklist goes from reading as a newcomer to a published language switch.",
-     "facts":[
-      ["Who it is for", "Anyone who reads and writes plainly, in one of the languages"],
-      ["What it leaves", "Rewritten pages in the docs, one language at a time"],
-      ["Where it goes", "docs.entrosana.app, edited in the console; questions to info@entrosana.com"]
-     ]
+     "about":"The Hub speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+     "facts":[["Who it is for", "Anyone who reads and writes a language well and knows schools"], ["What it leaves", "A new language on entrosana.app, checked by a native reader"], ["Where it goes", "A worksheet from the team, sent back by reply; questions to info@entrosana.com"]]
     },
     {
-     "slug":"translate-the-website",
-     "seed":"hub/002",
+     "slug":"work-out-a-module",
+     "seed":"hub/005",
      "track":"start",
-     "title":"Translate the website text",
-     "lede":"Seven pages of entrosana.com, from a clear English source into German, French and Italian.",
+     "title":"Work out a module",
+     "lede":"Turn a lesson that worked into a module others can run, and propose it for the catalogue.",
      "meta":"",
-     "about":"The website is the door to the Hub, and it opens only in English. The checklist fixes the source first, keeps the terms the Hub uses, and sets up language pages a visitor can switch between.",
-     "facts":[
-      ["Who it is for", "Translators who know schools and can keep a term stable"],
-      ["What it leaves", "Language pages on entrosana.com with the same structure as the English ones"],
-      ["Where it goes", "entrosana.com, edited in the site console; questions to info@entrosana.com"]
-     ]
+     "about":"A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with a proposal on entrosana.app/contribute/submit.",
+     "facts":[["Who it is for", "Teachers, social workers and anyone who runs lessons or projects with learners"], ["What it leaves", "A proposal with a summary and linked files, published under your name"], ["Where it goes", "entrosana.app/contribute/submit; questions to info@entrosana.com"]]
     },
     {
-     "slug":"work-out-the-requests",
-     "seed":"hub/003",
+     "slug":"prepare-a-request",
+     "seed":"hub/006",
      "track":"start",
-     "title":"Work out the requests",
-     "lede":"Every request that reached the Hub gets an answer, a decision or a proposal.",
+     "title":"Prepare a request",
+     "lede":"Put your school's need into words the Hub can answer: the situation, the goal, what stands in the way.",
      "meta":"",
-     "about":"Requests arrive through the form on the Hub and wait in the console: for a module, a track, a tool, a service, a report or a contribution. The checklist sorts them, answers the quick ones within a week, turns the good ones into proposals and keeps the list at zero.",
-     "facts":[
-      ["Who it is for", "The team, and anyone who answers mail for the Hub"],
-      ["What it leaves", "Answered requests, marked handled, and proposals where one belonged"],
-      ["Where it goes", "The Hub console; answers from info@entrosana.com"]
-     ]
+     "about":"A clear request gets a clear answer. The checklist helps a school or organisation describe what it needs before it writes: how things run today, what should change, what blocks it, and who decides. It ends with the request on entrosana.app/request.",
+     "facts":[["Who it is for", "Schools, teams and organisations that need a module, a tool or a service"], ["What it leaves", "A request the team can answer without asking back"], ["Where it goes", "entrosana.app/request or info@entrosana.com; by phone 077 529 73 01"]]
     }
   ]
  }

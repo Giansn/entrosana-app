@@ -7,137 +7,132 @@
 
    Abschnitt «hub» (2026-09-10): die drei Vorhaben des Hubs selbst, die jedes Brett
    einmal vorgeschlagen bekommt (app.js ensureStarter); steht zuerst, damit der Dialog
-   «New project» sie zuerst zeigt. Die Karten auf /contribute zeigen seit 2026-09-10 hub/001–003.
+   «New project» sie zuerst zeigt. Die Karten auf /contribute zeigen seit 2026-12-01 hub/004–006 (eigene Sprache, Modul, Anfrage; vorher hub/001–003).
    Ohne diesen Schritt bleibt eine Checkliste eine Übung. */
 window.__seeds = {
- "hub/001": {
+ "hub/004": {
   "section": "hub",
-  "title": "Docs in plain language, in several languages",
-  "who": "docs.entrosana.app: six pages, first plain English, then German, French and Italian",
+  "title": "Add your own language",
+  "who": "any language you read and write well: the Hub's screens, its mails, then the docs",
   "steps": [
    {
-    "t": "Read the six pages as a newcomer",
-    "n": "Getting started, Accounts, Contribute, Services, API, Privacy.",
-    "i": "Open docs.entrosana.app and read each page once, fast. Note every sentence you had to read twice and every word a teacher would not know. One note per page on this card."
+    "t": "Ask whether someone already works on it",
+    "n": "English is the source; German and Spanish are in preparation.",
+    "i": "Send a request on entrosana.app/request, kind «Something else», naming the language. Two people translating the same screens is work done twice."
    },
    {
-    "t": "Rewrite the hard sentences in plain English",
-    "n": "One idea per sentence; a gloss for every term.",
-    "i": "Edit the Markdown in the console under Docs. The change is live at once. Keep the facts; the privacy page must keep matching the statement on entrosana.com."
+    "t": "Get the worksheet",
+    "n": "One table: every text, where it appears, how long it may be.",
+    "i": "The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are."
    },
    {
-    "t": "Decide the languages and the order",
-    "n": "German (Swiss orthography) first, then French and Italian.",
-    "i": "Decide who reviews each language and whether the English page stays the source of truth. Write the decision into the journal on entrosana.app/me."
+    "t": "Settle the key terms first",
+    "n": "Module, contributor, track, record trail: one word each, kept everywhere.",
+    "i": "The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet."
    },
    {
-    "t": "Translate Getting started and Accounts into German",
-    "n": "The two pages every newcomer reads.",
-    "i": "Keep the headings, so the «On this page» line works. Swiss orthography: ss instead of the Eszett, umlauts as they are."
+    "t": "Translate the screens and the mails",
+    "n": "What every visitor sees: menus, buttons, forms, and the mails the Hub sends.",
+    "i": "Keep placeholders such as {name} and markup such as <b> exactly as they are. A text longer than its limit gets shortened, not squeezed."
    },
    {
-    "t": "Translate Contribute, Services, API and Privacy",
-    "n": "Privacy must match entrosana.com/privacy/de where it states a rule.",
-    "i": "The API page keeps its calls and field names in English; only the prose changes."
+    "t": "Translate the docs",
+    "n": "Getting started first, then How-to, then the rest.",
+    "i": "Keep the headings, so the «On this page» line works. API calls and field names stay in English; only the prose changes."
    },
    {
-    "t": "Add the language switch to the docs",
-    "n": "One folder per language, a switch in the rail.",
-    "i": "docs-site/de/… next to the English files; the renderer takes the language from the path; the rail gets a line with the languages. Ask for it on entrosana.app/request as kind «service» if you do not build it yourself."
-   },
-   {
-    "t": "Have a native reader check each language",
-    "n": "A teacher or a learner reads one page aloud.",
+    "t": "Have a native reader check it",
+    "n": "Someone who did not translate reads the screens aloud.",
     "i": "What makes the reader stumble gets changed, not explained."
    },
    {
-    "t": "Publish and tell the Hub",
-    "n": "Link the languages from the rail footer; a journal entry on /me.",
-    "i": "Mark the journal entry public, so contributors see it on your profile."
+    "t": "Send it back and check the test version",
+    "n": "Reply to the same request with the filled worksheet.",
+    "i": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com."
    }
   ]
  },
- "hub/002": {
+ "hub/005": {
   "section": "hub",
-  "title": "Translate the website text",
-  "who": "entrosana.com: Home, Service, Hub, Modules, Contribute, Imprint, Privacy",
+  "title": "Work out a module",
+  "who": "teaching material you use or want to build, made ready for the catalogue",
   "steps": [
    {
-    "t": "List the pages and their word counts",
-    "n": "Seven pages; the site console shows every text.",
-    "i": "Home, Service, Hub, Modules, Contribute, Imprint, Privacy (English; German privacy exists). Note the word count per page on this card; it sets the order of work."
+    "t": "Start from a lesson that worked",
+    "n": "Something you ran with a group, or want to run.",
+    "i": "Write in a few sentences what happened, who took part and what the learners did themselves. A module grows from practice, not from a blank page."
    },
    {
-    "t": "Fix the English source first",
-    "n": "A sentence that is unclear in English is unclear in every language.",
-    "i": "Read each page aloud; shorten what does not survive it. The site's text editor keeps the markup; only text between tags changes."
+    "t": "Look through the catalogue",
+    "n": "A module close to yours may exist already.",
+    "i": "Open Modules on entrosana.app. If one is close, join it instead of starting a second: request kind «Contribute to a module»."
    },
    {
-    "t": "Choose the languages and the order",
-    "n": "German (Swiss) first, then French and Italian.",
-    "i": "Decide whether entrosana.com stays English-first with language pages, or becomes German-first. Write it into the journal."
+    "t": "Choose the area",
+    "n": "Nature, social or technical; «other» if it fits none.",
+    "i": "The area decides the tab the module appears under on the Modules page."
    },
    {
-    "t": "Translate Home and Service",
-    "n": "The two pages every visitor sees.",
-    "i": "Keep the number of text blocks; the editor refuses saves that change the structure. Terms used in the Hub (collector, contributor, module, track) get one German equivalent each and keep it."
+    "t": "Write the title and the summary",
+    "n": "A title of 3 to 160 characters, a summary of up to 4000.",
+    "i": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from the summary."
    },
    {
-    "t": "Translate Hub, Modules and Contribute",
-    "n": "Same terms as on entrosana.app; the Contribute button links to entrosana.app/contribute.",
-    "i": "Where the page names a Hub feature, use the word the Hub shows in its interface until the Hub is translated too."
+    "t": "Collect the files",
+    "n": "Worksheets, slides, photos of the setup, as links.",
+    "i": "Files are linked, not uploaded. Under Keep files your Hub account gives you a public link per file. Nothing personal about children, no faces of pupils."
    },
    {
-    "t": "Privacy and Imprint",
-    "n": "The German privacy page exists at /privacy/de/; align its wording with the Hub docs.",
-    "i": "Legal wording stays as in the statement; a translation promises nothing new."
+    "t": "Let someone else run it",
+    "n": "A colleague follows the material as written.",
+    "i": "What they had to ask you is what the material is missing. Add it to the summary or the files."
    },
    {
-    "t": "Set up the language pages in WordPress",
-    "n": "Child pages per language, hreflang links, a switch in the header.",
-    "i": "Page ids and the publishing route are in the console notes; the text API refuses structural changes, the eval-file route does not."
+    "t": "Send the proposal",
+    "n": "On entrosana.app/contribute/submit.",
+    "i": "Everything you send is published under the AGPL-3.0, under your name; send only what you hold the rights to. The status page shows every decision with its reason."
    },
    {
-    "t": "Review with a native reader and publish",
-    "n": "One page read aloud per language before it goes live.",
-    "i": "Publish language by language; note the date in the privacy statement if its wording changed."
+    "t": "Apply as contributor",
+    "n": "Publishing needs contributor standing.",
+    "i": "Apply on your account page. Once the module is published you edit it yourself and can add further contributors."
    }
   ]
  },
- "hub/003": {
+ "hub/006": {
   "section": "hub",
-  "title": "Work out the requests",
-  "who": "the request inbox: module, track, tool, service, report, contribute, other",
+  "title": "Prepare a request",
+  "who": "for a school or organisation that needs a module, a tool or a service",
   "steps": [
    {
-    "t": "Open the requests in the console",
-    "n": "The console lists every open request with kind, sender and text.",
-    "i": "Requests older than 180 days are purged automatically; what is still there deserves an answer."
+    "t": "Describe the situation",
+    "n": "Who you are, how many people it concerns, how it runs today.",
+    "i": "Write it as you would to a colleague from another school. No names of children."
    },
    {
-    "t": "Sort them",
-    "n": "Answer now · needs a decision · belongs to a module's contributors · spam.",
-    "i": "Write the sort into the card note; the console has a «handled» mark per request."
+    "t": "Say what you want to reach",
+    "n": "The change you would notice after three months.",
+    "i": "One or two sentences. «The class plans the school garden itself» says more than «more participation»."
    },
    {
-    "t": "Answer the quick ones",
-    "n": "From info@entrosana.com within a week; mark handled.",
-    "i": "A request for a tool or a service that exists gets the link; one that does not gets a plain no with the reason, or a date."
+    "t": "Name what stands in the way",
+    "n": "Time, money, rules, skills or tools.",
+    "i": "Be specific: the obstacle often decides whether the answer is a module, a tool or a service."
    },
    {
-    "t": "Turn module and track requests into proposals",
-    "n": "Ask the sender to file it on entrosana.app/contribute/submit, or file it with consent under their name.",
-    "i": "A proposal is published under a name; the sender must agree to that in writing."
+    "t": "Choose what you ask for",
+    "n": "A module, a subject, a tool, a service, or something else.",
+    "i": "The request form lists these kinds. If you are unsure, choose «Something else»; the team sorts it."
    },
    {
-    "t": "Forward reports to the module's contributors",
-    "n": "Reports arrive at sygnif@; the module page names the contributors.",
-    "i": "Decide with the contributors, answer the reporter, note the decision in the record trail through the console."
+    "t": "Agree inside your organisation",
+    "n": "Who decides, and who is the contact.",
+    "i": "Show the draft to the person who has to agree before you send it. The answer goes to the address you give."
    },
    {
-    "t": "Keep the list at zero every Friday",
-    "n": "A recurring check; new requests wait at most a week.",
-    "i": "Set a due date on this card each week, or make it a journal habit."
+    "t": "Send the request",
+    "n": "On entrosana.app/request, or to info@entrosana.com.",
+    "i": "Name, e-mail, organisation, the kind, and your text from the steps above. By phone: 077 529 73 01."
    }
   ]
  },

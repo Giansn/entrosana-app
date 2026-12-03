@@ -2571,9 +2571,9 @@
   "how": "t()",
   "at": "assets/cards.js:113"
  },
- "cat.contribute.docs-in-plain-language.about": {
-  "text": "The docs explain the Hub to people who have never seen it. Every sentence that needs a second read is a sentence to rewrite, and every language a teacher reads in is a language the docs should speak. The checklist goes from reading as a newcomer to a published language switch.",
-  "src": "51e74be5",
+ "cat.contribute.add-your-language.about": {
+  "text": "The Hub speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+  "src": "19e36323",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2581,7 +2581,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.0.0": {
+ "cat.contribute.add-your-language.facts.0.0": {
   "text": "Who it is for",
   "src": "c30a51cf",
   "where": [
@@ -2591,9 +2591,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.0.1": {
-  "text": "Anyone who reads and writes plainly, in one of the languages",
-  "src": "06f904ea",
+ "cat.contribute.add-your-language.facts.0.1": {
+  "text": "Anyone who reads and writes a language well and knows schools",
+  "src": "d724dcc0",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2601,7 +2601,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.1.0": {
+ "cat.contribute.add-your-language.facts.1.0": {
   "text": "What it leaves",
   "src": "d59fc53c",
   "where": [
@@ -2611,9 +2611,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.1.1": {
-  "text": "Rewritten pages in the docs, one language at a time",
-  "src": "d4168d5d",
+ "cat.contribute.add-your-language.facts.1.1": {
+  "text": "A new language on entrosana.app, checked by a native reader",
+  "src": "0afb319c",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2621,7 +2621,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.2.0": {
+ "cat.contribute.add-your-language.facts.2.0": {
   "text": "Where it goes",
   "src": "6e56ac09",
   "where": [
@@ -2631,9 +2631,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.facts.2.1": {
-  "text": "docs.entrosana.app, edited in the console; questions to info@entrosana.com",
-  "src": "7646de8f",
+ "cat.contribute.add-your-language.facts.2.1": {
+  "text": "A worksheet from the team, sent back by reply; questions to info@entrosana.com",
+  "src": "e8a6da99",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2641,9 +2641,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.lede": {
-  "text": "Six pages at docs.entrosana.app, first in plain English, then in German, French and Italian.",
-  "src": "b3709657",
+ "cat.contribute.add-your-language.lede": {
+  "text": "Bring the Hub into a language you speak: the screens and mails first, then the docs.",
+  "src": "223b73a9",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2651,9 +2651,99 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.docs-in-plain-language.title": {
-  "text": "Docs in plain language, in several languages",
-  "src": "fd720819",
+ "cat.contribute.add-your-language.title": {
+  "text": "Add your own language",
+  "src": "22190c93",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.about": {
+  "text": "A clear request gets a clear answer. The checklist helps a school or organisation describe what it needs before it writes: how things run today, what should change, what blocks it, and who decides. It ends with the request on entrosana.app/request.",
+  "src": "04cfd270",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.0.0": {
+  "text": "Who it is for",
+  "src": "c30a51cf",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.0.1": {
+  "text": "Schools, teams and organisations that need a module, a tool or a service",
+  "src": "21e0ab5e",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.1.0": {
+  "text": "What it leaves",
+  "src": "d59fc53c",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.1.1": {
+  "text": "A request the team can answer without asking back",
+  "src": "c63eb6ab",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.2.0": {
+  "text": "Where it goes",
+  "src": "6e56ac09",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.facts.2.1": {
+  "text": "entrosana.app/request or info@entrosana.com; by phone 077 529 73 01",
+  "src": "09373967",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.lede": {
+  "text": "Put your school's need into words the Hub can answer: the situation, the goal, what stands in the way.",
+  "src": "4f6cceb7",
+  "where": [
+   "assets/catalogue.js"
+  ],
+  "part": "content",
+  "bundle": "ui",
+  "how": "content"
+ },
+ "cat.contribute.prepare-a-request.title": {
+  "text": "Prepare a request",
+  "src": "64fa185a",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2691,9 +2781,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.about": {
-  "text": "The website is the door to the Hub, and it opens only in English. The checklist fixes the source first, keeps the terms the Hub uses, and sets up language pages a visitor can switch between.",
-  "src": "90e87113",
+ "cat.contribute.work-out-a-module.about": {
+  "text": "A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with a proposal on entrosana.app/contribute/submit.",
+  "src": "80404b1e",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2701,7 +2791,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.0.0": {
+ "cat.contribute.work-out-a-module.facts.0.0": {
   "text": "Who it is for",
   "src": "c30a51cf",
   "where": [
@@ -2711,9 +2801,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.0.1": {
-  "text": "Translators who know schools and can keep a term stable",
-  "src": "daeb8730",
+ "cat.contribute.work-out-a-module.facts.0.1": {
+  "text": "Teachers, social workers and anyone who runs lessons or projects with learners",
+  "src": "06fd9601",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2721,7 +2811,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.1.0": {
+ "cat.contribute.work-out-a-module.facts.1.0": {
   "text": "What it leaves",
   "src": "d59fc53c",
   "where": [
@@ -2731,9 +2821,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.1.1": {
-  "text": "Language pages on entrosana.com with the same structure as the English ones",
-  "src": "4ffee15a",
+ "cat.contribute.work-out-a-module.facts.1.1": {
+  "text": "A proposal with a summary and linked files, published under your name",
+  "src": "2302db3c",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2741,7 +2831,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.2.0": {
+ "cat.contribute.work-out-a-module.facts.2.0": {
   "text": "Where it goes",
   "src": "6e56ac09",
   "where": [
@@ -2751,9 +2841,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.facts.2.1": {
-  "text": "entrosana.com, edited in the site console; questions to info@entrosana.com",
-  "src": "64ea9137",
+ "cat.contribute.work-out-a-module.facts.2.1": {
+  "text": "entrosana.app/contribute/submit; questions to info@entrosana.com",
+  "src": "f253ebe1",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2761,9 +2851,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.lede": {
-  "text": "Seven pages of entrosana.com, from a clear English source into German, French and Italian.",
-  "src": "9e0cd763",
+ "cat.contribute.work-out-a-module.lede": {
+  "text": "Turn a lesson that worked into a module others can run, and propose it for the catalogue.",
+  "src": "c9202602",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2771,99 +2861,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "cat.contribute.translate-the-website.title": {
-  "text": "Translate the website text",
-  "src": "9cc5e9da",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.about": {
-  "text": "Requests arrive through the form on the Hub and wait in the console: for a module, a track, a tool, a service, a report or a contribution. The checklist sorts them, answers the quick ones within a week, turns the good ones into proposals and keeps the list at zero.",
-  "src": "f58c5945",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.0.0": {
-  "text": "Who it is for",
-  "src": "c30a51cf",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.0.1": {
-  "text": "The team, and anyone who answers mail for the Hub",
-  "src": "16ccc609",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.1.0": {
-  "text": "What it leaves",
-  "src": "d59fc53c",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.1.1": {
-  "text": "Answered requests, marked handled, and proposals where one belonged",
-  "src": "c59ebbcb",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.2.0": {
-  "text": "Where it goes",
-  "src": "6e56ac09",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.facts.2.1": {
-  "text": "The Hub console; answers from info@entrosana.com",
-  "src": "a94690d8",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.lede": {
-  "text": "Every request that reached the Hub gets an answer, a decision or a proposal.",
-  "src": "1d8d917d",
-  "where": [
-   "assets/catalogue.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "cat.contribute.work-out-the-requests.title": {
-  "text": "Work out the requests",
-  "src": "094e657b",
+ "cat.contribute.work-out-a-module.title": {
+  "text": "Work out a module",
+  "src": "ee47f00d",
   "where": [
    "assets/catalogue.js"
   ],
@@ -10576,7 +10576,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:150"
+  "at": "contribute.html:145"
  },
  "page.contribute.aModule": {
   "text": "A module",
@@ -10588,7 +10588,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:168"
+  "at": "contribute.html:163"
  },
  "page.contribute.aModuleAnApi": {
   "text": "A module, an API connector or an MCP tool.",
@@ -10600,7 +10600,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:163"
+  "at": "contribute.html:158"
  },
  "page.contribute.aReviewWithIts": {
   "text": "A review with its reasons written down, that you can argue with",
@@ -10612,7 +10612,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:199"
+  "at": "contribute.html:194"
  },
  "page.contribute.aReviewWithReasons": {
   "text": "A review with reasons, help, and your name on the work.",
@@ -10624,7 +10624,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:197"
+  "at": "contribute.html:192"
  },
  "page.contribute.aToolAnAssistant": {
   "text": "A tool an assistant can call, on one condition: it answers from a source that can be checked, never from memory. The Lehrplan 21 tool is the shape — a local index of be.lehrplan.ch, so a citation can be verified instead of trusted. Bring the repository, the tool description, and what it refuses to answer.",
@@ -10636,7 +10636,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:187"
+  "at": "contribute.html:182"
  },
  "page.contribute.agpl30Your": {
   "text": "AGPL-3.0, your name on it, no data about children.",
@@ -10648,7 +10648,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:205"
+  "at": "contribute.html:200"
  },
  "page.contribute.allOfItIn": {
   "text": "All of it in one page: <0>the guidelines</0>.",
@@ -10660,7 +10660,7 @@
   "bundle": "ui",
   "how": "rich",
   "ctx": "li",
-  "at": "contribute.html:211"
+  "at": "contribute.html:206"
  },
  "page.contribute.anApiConnector": {
   "text": "An API connector",
@@ -10672,7 +10672,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:177"
+  "at": "contribute.html:172"
  },
  "page.contribute.anEveningAnyoneBilingual": {
   "text": "an evening · anyone bilingual",
@@ -10684,7 +10684,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:142"
+  "at": "contribute.html:137"
  },
  "page.contribute.anEveningDevelopers": {
   "text": "an evening · developers",
@@ -10696,19 +10696,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:146"
- },
- "page.contribute.anHourAnyone": {
-  "text": "an hour · anyone",
-  "src": "3a6d12bd",
-  "where": [
-   "contribute.html"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "text",
-  "ctx": "span.ask__w",
-  "at": "contribute.html:137"
+  "at": "contribute.html:141"
  },
  "page.contribute.anMcpTool": {
   "text": "An MCP tool",
@@ -10720,7 +10708,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:186"
+  "at": "contribute.html:181"
  },
  "page.contribute.api": {
   "text": "api",
@@ -10732,7 +10720,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:176"
+  "at": "contribute.html:171"
  },
  "page.contribute.bringAModuleTool": {
   "text": "Bring a module, tool, idea or a careful reading.",
@@ -10756,7 +10744,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:149"
+  "at": "contribute.html:144"
  },
  "page.contribute.bringTheMaterialThe": {
   "text": "Bring the material, the age group, and one sentence on what the learner can do afterwards. Discussion prompts and thinking pauses belong inside the slides, so a teacher can run it without preparation. «Value System» is the shape: 9 slides, a 2-page worksheet, two languages.",
@@ -10768,7 +10756,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:169"
+  "at": "contribute.html:164"
  },
  "page.contribute.buildOrFixSomething": {
   "text": "Build or fix something in the open repository. Small and finished beats large and pending",
@@ -10780,7 +10768,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:145"
+  "at": "contribute.html:140"
  },
  "page.contribute.connectorsAndWorkflowAdapters": {
   "text": "Connectors and workflow adapters against the platforms schools already use, built by API engineers with an educative approach. Say which routine it takes over, what a correct result looks like, and where the record of each call lands. Responsibility stays with the person, not with the connector.",
@@ -10792,7 +10780,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:178"
+  "at": "contribute.html:173"
  },
  "page.contribute.desc": {
   "text": "Make the docs plain in every language, translate the website, work out the requests, or take a place on the runway. How students, parents, teachers, and contributors shape entrosana.",
@@ -10816,7 +10804,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:210"
+  "at": "contribute.html:205"
  },
  "page.contribute.eachProjectIsA": {
   "text": "Each project is a checklist. Open it, read the steps, and tick them off as you go.",
@@ -10840,7 +10828,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:207"
+  "at": "contribute.html:202"
  },
  "page.contribute.examplesOfHowA": {
   "text": "Examples of how a checklist is built.",
@@ -10852,7 +10840,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:215"
+  "at": "contribute.html:210"
  },
  "page.contribute.goodToKnow": {
   "text": "Good to know",
@@ -10864,7 +10852,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.eyebrow",
-  "at": "contribute.html:160"
+  "at": "contribute.html:155"
  },
  "page.contribute.joinAProject": {
   "text": "Join a project",
@@ -10900,7 +10888,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:185"
+  "at": "contribute.html:180"
  },
  "page.contribute.module": {
   "text": "module",
@@ -10912,7 +10900,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:167"
+  "at": "contribute.html:162"
  },
  "page.contribute.moreChecklists": {
   "text": "More checklists",
@@ -10924,7 +10912,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:215"
+  "at": "contribute.html:210"
  },
  "page.contribute.neverSendPersonalData": {
   "text": "Never send personal data of children; name the group, not the child.",
@@ -10936,7 +10924,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:209"
+  "at": "contribute.html:204"
  },
  "page.contribute.noAccountNeededQuestions": {
   "text": "No account needed. Questions or a request: <0>send a request</0>, write <1>info@entrosana.com</1> or call <2/>.",
@@ -10972,7 +10960,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:173"
+  "at": "contribute.html:168"
  },
  "page.contribute.open2": {
   "text": "open ↗",
@@ -10984,7 +10972,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:182"
+  "at": "contribute.html:177"
  },
  "page.contribute.open3": {
   "text": "open ›",
@@ -10996,7 +10984,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:191"
+  "at": "contribute.html:186"
  },
  "page.contribute.openAsks": {
   "text": "Open asks",
@@ -11022,21 +11010,9 @@
   "ctx": "a.btn",
   "at": "contribute.html:104"
  },
- "page.contribute.readThePrivacyPage": {
-  "text": "Read the privacy page on entrosana.com and mark every sentence a parent would not understand",
-  "src": "06edaa09",
-  "where": [
-   "contribute.html"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "text",
-  "ctx": "a.ask__t",
-  "at": "contribute.html:135"
- },
  "page.contribute.runValueSystemWith": {
-  "text": "Run «Value System» with a class and send back the slide you had to change",
-  "src": "705ad552",
+  "text": "Run «Value System» with a class and send back your learners' feedback and review",
+  "src": "1beabee1",
   "where": [
    "contribute.html"
   ],
@@ -11056,7 +11032,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:200"
+  "at": "contribute.html:195"
  },
  "page.contribute.seeTheShape": {
   "text": "see the shape",
@@ -11068,7 +11044,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:173"
+  "at": "contribute.html:168"
  },
  "page.contribute.seeTheShape2": {
   "text": "see the shape",
@@ -11080,7 +11056,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:191"
+  "at": "contribute.html:186"
  },
  "page.contribute.serviceOnEntrosanaCom": {
   "text": "service, on entrosana.com",
@@ -11092,7 +11068,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:182"
+  "at": "contribute.html:177"
  },
  "page.contribute.studentsAreWelcomeBring": {
   "text": "Students are welcome; bring a teacher or a guardian along.",
@@ -11104,7 +11080,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:208"
+  "at": "contribute.html:203"
  },
  "page.contribute.theHubIsOpen": {
   "text": "The Hub is open to students, parents, teachers and outside contributors under AGPL-3.0. You keep your name on what you send, and the trail of it stays checkable.",
@@ -11128,7 +11104,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:205"
+  "at": "contribute.html:200"
  },
  "page.contribute.title": {
   "text": "Contribute: propose, review, take a place | entrosana",
@@ -11152,7 +11128,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:140"
+  "at": "contribute.html:135"
  },
  "page.contribute.whatAContributionLooks": {
   "text": "What a contribution looks like",
@@ -11164,7 +11140,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:163"
+  "at": "contribute.html:158"
  },
  "page.contribute.whatWouldActuallyHelp": {
   "text": "What would actually help, with the hour it takes.",
@@ -11188,7 +11164,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:197"
+  "at": "contribute.html:192"
  },
  "page.contribute.yourWorkCarriedOn": {
   "text": "Your work carried on under your name, under AGPL-3.0",
@@ -11200,7 +11176,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:201"
+  "at": "contribute.html:196"
  },
  "page.contributor.darkOrLight": {
   "text": "Dark or light",
@@ -17490,9 +17466,9 @@
   "how": "t()",
   "at": "assets/search.js:43"
  },
- "seed.hub.001.steps.0.i": {
-  "text": "Open docs.entrosana.app and read each page once, fast. Note every sentence you had to read twice and every word a teacher would not know. One note per page on this card.",
-  "src": "0a2b2c92",
+ "seed.hub.004.steps.0.i": {
+  "text": "Send a request on entrosana.app/request, kind «Something else», naming the language. Two people translating the same screens is work done twice.",
+  "src": "b23afbab",
   "where": [
    "assets/seeds.js"
   ],
@@ -17500,9 +17476,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.0.n": {
-  "text": "Getting started, Accounts, Contribute, Services, API, Privacy.",
-  "src": "a27f68d1",
+ "seed.hub.004.steps.0.n": {
+  "text": "English is the source; German and Spanish are in preparation.",
+  "src": "dac59de9",
   "where": [
    "assets/seeds.js"
   ],
@@ -17510,9 +17486,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.0.t": {
-  "text": "Read the six pages as a newcomer",
-  "src": "bd2b800f",
+ "seed.hub.004.steps.0.t": {
+  "text": "Ask whether someone already works on it",
+  "src": "f9bcb843",
   "where": [
    "assets/seeds.js"
   ],
@@ -17520,9 +17496,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.1.i": {
-  "text": "Edit the Markdown in the console under Docs. The change is live at once. Keep the facts; the privacy page must keep matching the statement on entrosana.com.",
-  "src": "2acefe2e",
+ "seed.hub.004.steps.1.i": {
+  "text": "The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are.",
+  "src": "b2f9662b",
   "where": [
    "assets/seeds.js"
   ],
@@ -17530,9 +17506,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.1.n": {
-  "text": "One idea per sentence; a gloss for every term.",
-  "src": "f0e754aa",
+ "seed.hub.004.steps.1.n": {
+  "text": "One table: every text, where it appears, how long it may be.",
+  "src": "57b64afe",
   "where": [
    "assets/seeds.js"
   ],
@@ -17540,9 +17516,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.1.t": {
-  "text": "Rewrite the hard sentences in plain English",
-  "src": "dfed771e",
+ "seed.hub.004.steps.1.t": {
+  "text": "Get the worksheet",
+  "src": "022ffcd4",
   "where": [
    "assets/seeds.js"
   ],
@@ -17550,9 +17526,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.2.i": {
-  "text": "Decide who reviews each language and whether the English page stays the source of truth. Write the decision into the journal on entrosana.app/me.",
-  "src": "346870c1",
+ "seed.hub.004.steps.2.i": {
+  "text": "The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet.",
+  "src": "d308ec15",
   "where": [
    "assets/seeds.js"
   ],
@@ -17560,9 +17536,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.2.n": {
-  "text": "German (Swiss orthography) first, then French and Italian.",
-  "src": "24a46862",
+ "seed.hub.004.steps.2.n": {
+  "text": "Module, contributor, track, record trail: one word each, kept everywhere.",
+  "src": "c40bf48b",
   "where": [
    "assets/seeds.js"
   ],
@@ -17570,9 +17546,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.2.t": {
-  "text": "Decide the languages and the order",
-  "src": "a669c967",
+ "seed.hub.004.steps.2.t": {
+  "text": "Settle the key terms first",
+  "src": "37a30d67",
   "where": [
    "assets/seeds.js"
   ],
@@ -17580,9 +17556,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.3.i": {
-  "text": "Keep the headings, so the «On this page» line works. Swiss orthography: ss instead of the Eszett, umlauts as they are.",
-  "src": "c67a8995",
+ "seed.hub.004.steps.3.i": {
+  "text": "Keep placeholders such as {name} and markup such as <b> exactly as they are. A text longer than its limit gets shortened, not squeezed.",
+  "src": "c9900acb",
   "where": [
    "assets/seeds.js"
   ],
@@ -17590,9 +17566,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.3.n": {
-  "text": "The two pages every newcomer reads.",
-  "src": "70816614",
+ "seed.hub.004.steps.3.n": {
+  "text": "What every visitor sees: menus, buttons, forms, and the mails the Hub sends.",
+  "src": "3b258a55",
   "where": [
    "assets/seeds.js"
   ],
@@ -17600,9 +17576,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.3.t": {
-  "text": "Translate Getting started and Accounts into German",
-  "src": "256b355f",
+ "seed.hub.004.steps.3.t": {
+  "text": "Translate the screens and the mails",
+  "src": "5c053be9",
   "where": [
    "assets/seeds.js"
   ],
@@ -17610,9 +17586,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.4.i": {
-  "text": "The API page keeps its calls and field names in English; only the prose changes.",
-  "src": "8c394b80",
+ "seed.hub.004.steps.4.i": {
+  "text": "Keep the headings, so the «On this page» line works. API calls and field names stay in English; only the prose changes.",
+  "src": "a475773f",
   "where": [
    "assets/seeds.js"
   ],
@@ -17620,9 +17596,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.4.n": {
-  "text": "Privacy must match entrosana.com/privacy/de where it states a rule.",
-  "src": "044b8d45",
+ "seed.hub.004.steps.4.n": {
+  "text": "Getting started first, then How-to, then the rest.",
+  "src": "e999b71d",
   "where": [
    "assets/seeds.js"
   ],
@@ -17630,9 +17606,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.4.t": {
-  "text": "Translate Contribute, Services, API and Privacy",
-  "src": "5393bf75",
+ "seed.hub.004.steps.4.t": {
+  "text": "Translate the docs",
+  "src": "127827f9",
   "where": [
    "assets/seeds.js"
   ],
@@ -17640,37 +17616,7 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.5.i": {
-  "text": "docs-site/de/… next to the English files; the renderer takes the language from the path; the rail gets a line with the languages. Ask for it on entrosana.app/request as kind «service» if you do not build it yourself.",
-  "src": "85f246ac",
-  "where": [
-   "assets/seeds.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "seed.hub.001.steps.5.n": {
-  "text": "One folder per language, a switch in the rail.",
-  "src": "ff954191",
-  "where": [
-   "assets/seeds.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "seed.hub.001.steps.5.t": {
-  "text": "Add the language switch to the docs",
-  "src": "777e1ca8",
-  "where": [
-   "assets/seeds.js"
-  ],
-  "part": "content",
-  "bundle": "ui",
-  "how": "content"
- },
- "seed.hub.001.steps.6.i": {
+ "seed.hub.004.steps.5.i": {
   "text": "What makes the reader stumble gets changed, not explained.",
   "src": "a7f14136",
   "where": [
@@ -17680,9 +17626,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.6.n": {
-  "text": "A teacher or a learner reads one page aloud.",
-  "src": "63a59baa",
+ "seed.hub.004.steps.5.n": {
+  "text": "Someone who did not translate reads the screens aloud.",
+  "src": "75a5ac9d",
   "where": [
    "assets/seeds.js"
   ],
@@ -17690,9 +17636,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.6.t": {
-  "text": "Have a native reader check each language",
-  "src": "4e52aa6b",
+ "seed.hub.004.steps.5.t": {
+  "text": "Have a native reader check it",
+  "src": "0002ae47",
   "where": [
    "assets/seeds.js"
   ],
@@ -17700,9 +17646,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.7.i": {
-  "text": "Mark the journal entry public, so contributors see it on your profile.",
-  "src": "906a6b52",
+ "seed.hub.004.steps.6.i": {
+  "text": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com.",
+  "src": "57866857",
   "where": [
    "assets/seeds.js"
   ],
@@ -17710,9 +17656,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.7.n": {
-  "text": "Link the languages from the rail footer; a journal entry on /me.",
-  "src": "6b2e4bb8",
+ "seed.hub.004.steps.6.n": {
+  "text": "Reply to the same request with the filled worksheet.",
+  "src": "fb09995b",
   "where": [
    "assets/seeds.js"
   ],
@@ -17720,9 +17666,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.steps.7.t": {
-  "text": "Publish and tell the Hub",
-  "src": "3f16e5d0",
+ "seed.hub.004.steps.6.t": {
+  "text": "Send it back and check the test version",
+  "src": "045ea4b7",
   "where": [
    "assets/seeds.js"
   ],
@@ -17730,9 +17676,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.title": {
-  "text": "Docs in plain language, in several languages",
-  "src": "fd720819",
+ "seed.hub.004.title": {
+  "text": "Add your own language",
+  "src": "22190c93",
   "where": [
    "assets/seeds.js"
   ],
@@ -17740,9 +17686,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.001.who": {
-  "text": "docs.entrosana.app: six pages, first plain English, then German, French and Italian",
-  "src": "622b6430",
+ "seed.hub.004.who": {
+  "text": "any language you read and write well: the Hub's screens, its mails, then the docs",
+  "src": "bc6a8bc0",
   "where": [
    "assets/seeds.js"
   ],
@@ -17750,9 +17696,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.0.i": {
-  "text": "Home, Service, Hub, Modules, Contribute, Imprint, Privacy (English; German privacy exists). Note the word count per page on this card; it sets the order of work.",
-  "src": "984fba7a",
+ "seed.hub.005.steps.0.i": {
+  "text": "Write in a few sentences what happened, who took part and what the learners did themselves. A module grows from practice, not from a blank page.",
+  "src": "c5b7c49f",
   "where": [
    "assets/seeds.js"
   ],
@@ -17760,9 +17706,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.0.n": {
-  "text": "Seven pages; the site console shows every text.",
-  "src": "5e7d13b4",
+ "seed.hub.005.steps.0.n": {
+  "text": "Something you ran with a group, or want to run.",
+  "src": "c837b816",
   "where": [
    "assets/seeds.js"
   ],
@@ -17770,9 +17716,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.0.t": {
-  "text": "List the pages and their word counts",
-  "src": "e17d6dc3",
+ "seed.hub.005.steps.0.t": {
+  "text": "Start from a lesson that worked",
+  "src": "39328291",
   "where": [
    "assets/seeds.js"
   ],
@@ -17780,9 +17726,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.1.i": {
-  "text": "Read each page aloud; shorten what does not survive it. The site's text editor keeps the markup; only text between tags changes.",
-  "src": "4dc9966e",
+ "seed.hub.005.steps.1.i": {
+  "text": "Open Modules on entrosana.app. If one is close, join it instead of starting a second: request kind «Contribute to a module».",
+  "src": "b8e9f001",
   "where": [
    "assets/seeds.js"
   ],
@@ -17790,9 +17736,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.1.n": {
-  "text": "A sentence that is unclear in English is unclear in every language.",
-  "src": "ba9683e5",
+ "seed.hub.005.steps.1.n": {
+  "text": "A module close to yours may exist already.",
+  "src": "f61ef3df",
   "where": [
    "assets/seeds.js"
   ],
@@ -17800,9 +17746,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.1.t": {
-  "text": "Fix the English source first",
-  "src": "4b4855d6",
+ "seed.hub.005.steps.1.t": {
+  "text": "Look through the catalogue",
+  "src": "ed3576e1",
   "where": [
    "assets/seeds.js"
   ],
@@ -17810,9 +17756,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.2.i": {
-  "text": "Decide whether entrosana.com stays English-first with language pages, or becomes German-first. Write it into the journal.",
-  "src": "3b4f319f",
+ "seed.hub.005.steps.2.i": {
+  "text": "The area decides the tab the module appears under on the Modules page.",
+  "src": "90c3f503",
   "where": [
    "assets/seeds.js"
   ],
@@ -17820,9 +17766,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.2.n": {
-  "text": "German (Swiss) first, then French and Italian.",
-  "src": "472752fd",
+ "seed.hub.005.steps.2.n": {
+  "text": "Nature, social or technical; «other» if it fits none.",
+  "src": "30f42ef8",
   "where": [
    "assets/seeds.js"
   ],
@@ -17830,9 +17776,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.2.t": {
-  "text": "Choose the languages and the order",
-  "src": "a968b126",
+ "seed.hub.005.steps.2.t": {
+  "text": "Choose the area",
+  "src": "9d0eed38",
   "where": [
    "assets/seeds.js"
   ],
@@ -17840,9 +17786,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.3.i": {
-  "text": "Keep the number of text blocks; the editor refuses saves that change the structure. Terms used in the Hub (collector, contributor, module, track) get one German equivalent each and keep it.",
-  "src": "b1146a30",
+ "seed.hub.005.steps.3.i": {
+  "text": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from the summary.",
+  "src": "a33acbe3",
   "where": [
    "assets/seeds.js"
   ],
@@ -17850,9 +17796,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.3.n": {
-  "text": "The two pages every visitor sees.",
-  "src": "f20cf1e9",
+ "seed.hub.005.steps.3.n": {
+  "text": "A title of 3 to 160 characters, a summary of up to 4000.",
+  "src": "949ab84a",
   "where": [
    "assets/seeds.js"
   ],
@@ -17860,9 +17806,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.3.t": {
-  "text": "Translate Home and Service",
-  "src": "91cf963a",
+ "seed.hub.005.steps.3.t": {
+  "text": "Write the title and the summary",
+  "src": "df749973",
   "where": [
    "assets/seeds.js"
   ],
@@ -17870,9 +17816,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.4.i": {
-  "text": "Where the page names a Hub feature, use the word the Hub shows in its interface until the Hub is translated too.",
-  "src": "da88ca2e",
+ "seed.hub.005.steps.4.i": {
+  "text": "Files are linked, not uploaded. Under Keep files your Hub account gives you a public link per file. Nothing personal about children, no faces of pupils.",
+  "src": "54f44579",
   "where": [
    "assets/seeds.js"
   ],
@@ -17880,9 +17826,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.4.n": {
-  "text": "Same terms as on entrosana.app; the Contribute button links to entrosana.app/contribute.",
-  "src": "84b61556",
+ "seed.hub.005.steps.4.n": {
+  "text": "Worksheets, slides, photos of the setup, as links.",
+  "src": "1161ca7f",
   "where": [
    "assets/seeds.js"
   ],
@@ -17890,9 +17836,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.4.t": {
-  "text": "Translate Hub, Modules and Contribute",
-  "src": "777a3af9",
+ "seed.hub.005.steps.4.t": {
+  "text": "Collect the files",
+  "src": "c9ae3285",
   "where": [
    "assets/seeds.js"
   ],
@@ -17900,9 +17846,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.5.i": {
-  "text": "Legal wording stays as in the statement; a translation promises nothing new.",
-  "src": "f182763b",
+ "seed.hub.005.steps.5.i": {
+  "text": "What they had to ask you is what the material is missing. Add it to the summary or the files.",
+  "src": "0b10fc20",
   "where": [
    "assets/seeds.js"
   ],
@@ -17910,9 +17856,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.5.n": {
-  "text": "The German privacy page exists at /privacy/de/; align its wording with the Hub docs.",
-  "src": "5b965a31",
+ "seed.hub.005.steps.5.n": {
+  "text": "A colleague follows the material as written.",
+  "src": "73770a14",
   "where": [
    "assets/seeds.js"
   ],
@@ -17920,9 +17866,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.5.t": {
-  "text": "Privacy and Imprint",
-  "src": "ce27b7b3",
+ "seed.hub.005.steps.5.t": {
+  "text": "Let someone else run it",
+  "src": "5361e2e3",
   "where": [
    "assets/seeds.js"
   ],
@@ -17930,9 +17876,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.6.i": {
-  "text": "Page ids and the publishing route are in the console notes; the text API refuses structural changes, the eval-file route does not.",
-  "src": "a91e04e9",
+ "seed.hub.005.steps.6.i": {
+  "text": "Everything you send is published under the AGPL-3.0, under your name; send only what you hold the rights to. The status page shows every decision with its reason.",
+  "src": "3817c7bb",
   "where": [
    "assets/seeds.js"
   ],
@@ -17940,9 +17886,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.6.n": {
-  "text": "Child pages per language, hreflang links, a switch in the header.",
-  "src": "aa6bfa9a",
+ "seed.hub.005.steps.6.n": {
+  "text": "On entrosana.app/contribute/submit.",
+  "src": "7845d2f5",
   "where": [
    "assets/seeds.js"
   ],
@@ -17950,9 +17896,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.6.t": {
-  "text": "Set up the language pages in WordPress",
-  "src": "fa185979",
+ "seed.hub.005.steps.6.t": {
+  "text": "Send the proposal",
+  "src": "be666a8a",
   "where": [
    "assets/seeds.js"
   ],
@@ -17960,9 +17906,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.7.i": {
-  "text": "Publish language by language; note the date in the privacy statement if its wording changed.",
-  "src": "bf7c39f3",
+ "seed.hub.005.steps.7.i": {
+  "text": "Apply on your account page. Once the module is published you edit it yourself and can add further contributors.",
+  "src": "dff2c38a",
   "where": [
    "assets/seeds.js"
   ],
@@ -17970,9 +17916,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.7.n": {
-  "text": "One page read aloud per language before it goes live.",
-  "src": "5b6f9f96",
+ "seed.hub.005.steps.7.n": {
+  "text": "Publishing needs contributor standing.",
+  "src": "526c752e",
   "where": [
    "assets/seeds.js"
   ],
@@ -17980,9 +17926,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.steps.7.t": {
-  "text": "Review with a native reader and publish",
-  "src": "1e1bbf38",
+ "seed.hub.005.steps.7.t": {
+  "text": "Apply as contributor",
+  "src": "1d99c930",
   "where": [
    "assets/seeds.js"
   ],
@@ -17990,9 +17936,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.title": {
-  "text": "Translate the website text",
-  "src": "9cc5e9da",
+ "seed.hub.005.title": {
+  "text": "Work out a module",
+  "src": "ee47f00d",
   "where": [
    "assets/seeds.js"
   ],
@@ -18000,9 +17946,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.002.who": {
-  "text": "entrosana.com: Home, Service, Hub, Modules, Contribute, Imprint, Privacy",
-  "src": "d0c38485",
+ "seed.hub.005.who": {
+  "text": "teaching material you use or want to build, made ready for the catalogue",
+  "src": "a3eb71bc",
   "where": [
    "assets/seeds.js"
   ],
@@ -18010,9 +17956,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.0.i": {
-  "text": "Requests older than 180 days are purged automatically; what is still there deserves an answer.",
-  "src": "028750fd",
+ "seed.hub.006.steps.0.i": {
+  "text": "Write it as you would to a colleague from another school. No names of children.",
+  "src": "2856faec",
   "where": [
    "assets/seeds.js"
   ],
@@ -18020,9 +17966,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.0.n": {
-  "text": "The console lists every open request with kind, sender and text.",
-  "src": "638d8d7d",
+ "seed.hub.006.steps.0.n": {
+  "text": "Who you are, how many people it concerns, how it runs today.",
+  "src": "d589ef2c",
   "where": [
    "assets/seeds.js"
   ],
@@ -18030,9 +17976,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.0.t": {
-  "text": "Open the requests in the console",
-  "src": "019474a9",
+ "seed.hub.006.steps.0.t": {
+  "text": "Describe the situation",
+  "src": "ecfdeb53",
   "where": [
    "assets/seeds.js"
   ],
@@ -18040,9 +17986,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.1.i": {
-  "text": "Write the sort into the card note; the console has a «handled» mark per request.",
-  "src": "3b62d6ad",
+ "seed.hub.006.steps.1.i": {
+  "text": "One or two sentences. «The class plans the school garden itself» says more than «more participation».",
+  "src": "be5c783c",
   "where": [
    "assets/seeds.js"
   ],
@@ -18050,9 +17996,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.1.n": {
-  "text": "Answer now · needs a decision · belongs to a module's contributors · spam.",
-  "src": "4ece4df7",
+ "seed.hub.006.steps.1.n": {
+  "text": "The change you would notice after three months.",
+  "src": "86b45403",
   "where": [
    "assets/seeds.js"
   ],
@@ -18060,9 +18006,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.1.t": {
-  "text": "Sort them",
-  "src": "2379e8b1",
+ "seed.hub.006.steps.1.t": {
+  "text": "Say what you want to reach",
+  "src": "b684aac5",
   "where": [
    "assets/seeds.js"
   ],
@@ -18070,9 +18016,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.2.i": {
-  "text": "A request for a tool or a service that exists gets the link; one that does not gets a plain no with the reason, or a date.",
-  "src": "cb55891b",
+ "seed.hub.006.steps.2.i": {
+  "text": "Be specific: the obstacle often decides whether the answer is a module, a tool or a service.",
+  "src": "e62a8782",
   "where": [
    "assets/seeds.js"
   ],
@@ -18080,9 +18026,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.2.n": {
-  "text": "From info@entrosana.com within a week; mark handled.",
-  "src": "027b618f",
+ "seed.hub.006.steps.2.n": {
+  "text": "Time, money, rules, skills or tools.",
+  "src": "d70790ed",
   "where": [
    "assets/seeds.js"
   ],
@@ -18090,9 +18036,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.2.t": {
-  "text": "Answer the quick ones",
-  "src": "9e0380d0",
+ "seed.hub.006.steps.2.t": {
+  "text": "Name what stands in the way",
+  "src": "6a8fb070",
   "where": [
    "assets/seeds.js"
   ],
@@ -18100,9 +18046,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.3.i": {
-  "text": "A proposal is published under a name; the sender must agree to that in writing.",
-  "src": "b2852df9",
+ "seed.hub.006.steps.3.i": {
+  "text": "The request form lists these kinds. If you are unsure, choose «Something else»; the team sorts it.",
+  "src": "4393019f",
   "where": [
    "assets/seeds.js"
   ],
@@ -18110,9 +18056,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.3.n": {
-  "text": "Ask the sender to file it on entrosana.app/contribute/submit, or file it with consent under their name.",
-  "src": "81325691",
+ "seed.hub.006.steps.3.n": {
+  "text": "A module, a subject, a tool, a service, or something else.",
+  "src": "e38709ac",
   "where": [
    "assets/seeds.js"
   ],
@@ -18120,9 +18066,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.3.t": {
-  "text": "Turn module and track requests into proposals",
-  "src": "c3f80a1f",
+ "seed.hub.006.steps.3.t": {
+  "text": "Choose what you ask for",
+  "src": "49f45fa3",
   "where": [
    "assets/seeds.js"
   ],
@@ -18130,9 +18076,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.4.i": {
-  "text": "Decide with the contributors, answer the reporter, note the decision in the record trail through the console.",
-  "src": "4f146b91",
+ "seed.hub.006.steps.4.i": {
+  "text": "Show the draft to the person who has to agree before you send it. The answer goes to the address you give.",
+  "src": "8a5fcc40",
   "where": [
    "assets/seeds.js"
   ],
@@ -18140,9 +18086,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.4.n": {
-  "text": "Reports arrive at sygnif@; the module page names the contributors.",
-  "src": "5a6fca6c",
+ "seed.hub.006.steps.4.n": {
+  "text": "Who decides, and who is the contact.",
+  "src": "01dc64fc",
   "where": [
    "assets/seeds.js"
   ],
@@ -18150,9 +18096,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.4.t": {
-  "text": "Forward reports to the module's contributors",
-  "src": "9e140a15",
+ "seed.hub.006.steps.4.t": {
+  "text": "Agree inside your organisation",
+  "src": "47c9a33a",
   "where": [
    "assets/seeds.js"
   ],
@@ -18160,9 +18106,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.5.i": {
-  "text": "Set a due date on this card each week, or make it a journal habit.",
-  "src": "41f7bddc",
+ "seed.hub.006.steps.5.i": {
+  "text": "Name, e-mail, organisation, the kind, and your text from the steps above. By phone: 077 529 73 01.",
+  "src": "95bceb82",
   "where": [
    "assets/seeds.js"
   ],
@@ -18170,9 +18116,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.5.n": {
-  "text": "A recurring check; new requests wait at most a week.",
-  "src": "1ce004ec",
+ "seed.hub.006.steps.5.n": {
+  "text": "On entrosana.app/request, or to info@entrosana.com.",
+  "src": "65c68c60",
   "where": [
    "assets/seeds.js"
   ],
@@ -18180,9 +18126,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.steps.5.t": {
-  "text": "Keep the list at zero every Friday",
-  "src": "64b015a2",
+ "seed.hub.006.steps.5.t": {
+  "text": "Send the request",
+  "src": "82796265",
   "where": [
    "assets/seeds.js"
   ],
@@ -18190,9 +18136,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.title": {
-  "text": "Work out the requests",
-  "src": "094e657b",
+ "seed.hub.006.title": {
+  "text": "Prepare a request",
+  "src": "64fa185a",
   "where": [
    "assets/seeds.js"
   ],
@@ -18200,9 +18146,9 @@
   "bundle": "ui",
   "how": "content"
  },
- "seed.hub.003.who": {
-  "text": "the request inbox: module, track, tool, service, report, contribute, other",
-  "src": "50fedcf4",
+ "seed.hub.006.who": {
+  "text": "for a school or organisation that needs a module, a tool or a service",
+  "src": "bbd8cf8b",
   "where": [
    "assets/seeds.js"
   ],
