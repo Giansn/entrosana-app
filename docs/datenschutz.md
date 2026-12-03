@@ -84,7 +84,7 @@ the GDPR. Last changed 10 September 2026.
 
 **The short version.** We collect as little as the service needs. No advertising,
 no analytics, no tracking, no third-party content on our pages. Most of what you
-do in the Hub stays in your browser. What you send us is used to answer you, to
+do in the entrosana app stays in your browser. What you send us is used to answer you, to
 review what you propose, and, if you ask for it, to publish under your name.
 Everything has a deletion date, and you can delete your own data yourself.
 
@@ -106,7 +106,7 @@ a request it considers suspicious. We set no cookies ourselves. Cloudflare's
 security features may inject a small script into pages; it does not track you.
 
 Our origin server keeps a request log: IP address, path, status, duration and, if
-you are signed in to the Hub, your account number. The Hub's log is deleted after
+you are signed in to the app, your account number. The app's log is deleted after
 14 days. The website's log has no fixed deletion period yet; we say so here
 rather than promise one.
 
@@ -114,7 +114,7 @@ Fonts and scripts come from our own domain. Loading a page contacts nothing else
 
 ### 2. What stays in your browser
 
-The Hub keeps your projects, their steps, your record trail, your theme choice and,
+The app keeps your projects, their steps, your record trail, your theme choice and,
 after you sign in, your sign-in token in your browser's local storage. None of it
 is sent to us unless you submit a proposal, a request or an application. Clearing
 your browser's site data removes it.
@@ -190,7 +190,7 @@ What you tell us by phone is noted only as far as needed to answer you.
 
 ### 7. Our own record
 
-The Hub keeps a chain of hashed entries about every step it takes: who (as an
+The app keeps a chain of hashed entries about every step it takes: who (as an
 account number) did what and when. It contains no names, addresses or texts,
 only a truncated hash of an address where a confirmation was requested. It is
 kept permanently because it proves that the history of a module was not
@@ -199,7 +199,7 @@ counted in memory for one hour and not stored.
 
 ### 8. Backups
 
-Encrypted backups of the database, the site and the Hub are written nightly:
+Encrypted backups of the database, the site and the app are written nightly:
 to our server, to a second disk at the same place, to our own Nextcloud on the
 same server, and one encrypted copy to Proton Drive (Proton AG, Switzerland).
 Encryption happens before anything leaves our server; the providers cannot read
@@ -234,7 +234,7 @@ and we ask teachers never to send us the personal data of pupils; a module repor
 needs the group, not the names. If you believe we hold a child's data, write to
 us and we delete it.
 
-Schools: the Hub holds no pupil accounts and no pupil data. Teachers and schools register as adults; a module report names the group, never the child. Our processing register (the section at the end of this statement) is available on request at info@entrosana.com.
+Schools: the app holds no pupil accounts and no pupil data. Teachers and schools register as adults; a module report names the group, never the child. Our processing register (the section at the end of this statement) is available on request at info@entrosana.com.
 
 ### 12. Changes
 
@@ -252,7 +252,7 @@ und, für Personen im EU/EWR-Raum, der DSGVO. Stand 10. September 2026.
 
 **Kurz.** Wir erheben so wenig, wie der Dienst braucht. Keine Werbung, keine
 Analyse, kein Tracking, keine fremden Inhalte auf unseren Seiten. Das meiste,
-was Sie im Hub tun, bleibt in Ihrem Browser. Was Sie uns schicken, dient der
+was Sie in der entrosana-App tun, bleibt in Ihrem Browser. Was Sie uns schicken, dient der
 Antwort, der Prüfung Ihres Vorschlags und, wenn Sie es wollen, der
 Veröffentlichung unter Ihrem Namen. Alles hat eine Löschfrist, und Ihre eigenen
 Daten löschen Sie selbst.
@@ -277,7 +277,7 @@ Cookies. Cloudflares Sicherheitsfunktionen können ein kleines Skript in die
 Seiten einfügen; es verfolgt Sie nicht.
 
 Unser Server führt ein Zugriffsprotokoll: IP-Adresse, Pfad, Status, Dauer und,
-wenn Sie im Hub angemeldet sind, Ihre Kontonummer. Das Protokoll des Hubs wird
+wenn Sie in der App angemeldet sind, Ihre Kontonummer. Das Protokoll der App wird
 nach 14 Tagen gelöscht; das der Website hat noch keine feste Löschfrist, was wir
 hier sagen, statt eine zu versprechen.
 
@@ -286,7 +286,7 @@ kontaktiert sonst nichts.
 
 ### 2. Was im Browser bleibt
 
-Der Hub hält Ihre Projekte, deren Schritte, Ihren Record Trail, die Wahl der
+Die App hält Ihre Projekte, deren Schritte, Ihren Record Trail, die Wahl der
 Erscheinung und nach der Anmeldung die Marke Ihres Geräts im lokalen Speicher
 Ihres Browsers. Nichts davon geht an uns, solange Sie keinen Vorschlag, keine
 Anfrage und keine Bewerbung senden. Das Löschen der Website-Daten im Browser
@@ -364,7 +364,7 @@ Antwort braucht.
 
 ### 7. Unsere eigene Aufzeichnung
 
-Der Hub führt eine Kette gehashter Einträge über jeden seiner Schritte: wer (als
+Die App führt eine Kette gehashter Einträge über jeden ihrer Schritte: wer (als
 Kontonummer) wann was getan hat. Sie enthält weder Namen noch Adressen noch
 Texte, nur einen gekürzten Hash der Adresse, wo eine Bestätigung angefordert
 wurde. Sie bleibt dauerhaft, weil sie belegt, dass die Geschichte eines Moduls
@@ -373,7 +373,7 @@ IP) werden eine Stunde im Speicher gezählt und nicht gespeichert.
 
 ### 8. Sicherungen
 
-Verschlüsselte Sicherungen von Datenbank, Website und Hub entstehen jede Nacht:
+Verschlüsselte Sicherungen von Datenbank, Website und App entstehen jede Nacht:
 auf unserem Server, auf einer zweiten Platte am selben Ort, in unserer eigenen
 Nextcloud auf demselben Server und als eine verschlüsselte Kopie bei Proton
 Drive (Proton AG, Schweiz). Verschlüsselt wird, bevor etwas unseren Server verlässt;
@@ -411,7 +411,7 @@ Schülern zu schicken; ein Modulbericht braucht die Gruppe, nicht die Namen.
 Vermuten Sie, dass wir Daten eines Kindes halten, schreiben Sie uns, und wir
 löschen sie.
 
-Schulen: Der Hub führt keine Schülerkonten und keine Schülerdaten. Lehrpersonen und Schulen registrieren sich als Erwachsene; ein Modulbericht nennt die Gruppe, nie das Kind. Unser Bearbeitungsverzeichnis (Abschnitt am Ende dieser Erklärung) geben wir auf Anfrage an info@entrosana.com heraus.
+Schulen: Die App führt keine Schülerkonten und keine Schülerdaten. Lehrpersonen und Schulen registrieren sich als Erwachsene; ein Modulbericht nennt die Gruppe, nie das Kind. Unser Bearbeitungsverzeichnis (Abschnitt am Ende dieser Erklärung) geben wir auf Anfrage an info@entrosana.com heraus.
 
 ### 12. Änderungen
 
@@ -425,7 +425,7 @@ oben nach.
 | Bearbeitung | Daten | Zweck | Empfänger | Frist | Beleg |
 |---|---|---|---|---|---|
 | Auslieferung | IP, Browserkennung, Anfrage | Betrieb, Sicherheit | Cloudflare (USA) | bei Cloudflare nach deren Regeln | Tunnel, `~/.cloudflared/config.yml` |
-| Protokoll Hub-API | IP, Pfad, Status, Dauer, Kontonummer | Betrieb, Missbrauch | — | 14 Tage | `tools/rotate-logs.sh` |
+| Protokoll App-API | IP, Pfad, Status, Dauer, Kontonummer | Betrieb, Missbrauch | — | 14 Tage | `tools/rotate-logs.sh` |
 | Protokoll Website | IP, Pfad, Status | Betrieb | — | noch ohne feste Frist | Docker json-file |
 | Konto | Adresse, Registrierung, Marken (gehasht), Profil, Bild | Identität, Veröffentlichung, Entscheide, öffentliches Profil | öffentlich: alles ausser Adresse und Marken | bis zur Löschung; unbestätigt 7 d; Marke 30 d; Verweis 1 h | `api/auth.mjs`, `api/maintenance.mjs` |
 | Journal | Text, Zeit, öffentlich/privat | Lernjournal, öffentliches Profil | öffentliche Einträge: alle | bis zur Löschung des Eintrags oder Kontos | `api/journal.mjs` |
