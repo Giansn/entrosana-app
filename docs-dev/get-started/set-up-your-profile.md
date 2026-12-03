@@ -25,6 +25,6 @@ Every account with a name has a public page at `/p/<number>`, also reachable und
 
 ## Journal
 
-Short entries, up to 2000 characters each, public or private as you choose per entry. Public entries appear on your page and in the Hub's search; private ones are yours alone. You can change or delete any entry later.
+Short entries, up to 2000 characters each, public or private as you choose per entry. Public entries appear on your page and in the entrosana app's search; private ones are yours alone. You can change or delete any entry later.
 
 > **Note:** The picture is stored with your account and goes with it. Removing it takes one click under Profile.

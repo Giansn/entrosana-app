@@ -1,6 +1,6 @@
 # Requests and proposals
 
-The two public forms of the Hub, callable without an account, and the status calls that go with them.
+The two public forms of the entrosana app, callable without an account, and the status calls that go with them.
 
 ## A request or a report
 

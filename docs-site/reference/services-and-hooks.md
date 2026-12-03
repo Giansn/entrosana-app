@@ -1,6 +1,6 @@
 # Services and hooks
 
-Your list of services, the checks the Hub runs, and the heartbeat addresses. All calls need a bearer token except the hook itself.
+Your list of services, the checks the entrosana app runs, and the heartbeat addresses. All calls need a bearer token except the hook itself.
 
 ## List
 
@@ -14,7 +14,7 @@ Your list of services, the checks the Hub runs, and the heartbeat addresses. All
  "places": ["via tunnel", "cloudflared", "LAN", "tailnet", "container only", "oneshot", "cloud", "on site"], "intervals": [5, 15, 60, 240, 1440], "max": 30}
 ```
 
-`state` is `ok`, `warn`, `off` or `wait`; `target_hint` is the origin of a checked address, never the full address. For the owner, `machine` carries the snapshot of the Hub's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
+`state` is `ok`, `warn`, `off` or `wait`; `target_hint` is the origin of a checked address, never the full address. For the owner, `machine` carries the snapshot of the app's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
 
 ## Add
 
@@ -75,4 +75,4 @@ An unknown key answers 404; 600 calls an hour per address, 429 beyond. The state
 
 ## How checks run
 
-A timer on the Hub's server runs due checks every minute, at most three at a time; an address check waits up to ten seconds for an answer. Results are kept per service: last state, last status text, time and duration.
+A timer on the app's server runs due checks every minute, at most three at a time; an address check waits up to ten seconds for an answer. Results are kept per service: last state, last status text, time and duration.

@@ -6,7 +6,7 @@ From an idea to a proposal the team can read. No account is needed to send one; 
 
 - A title of 3 to 160 characters and a summary of up to 4000.
 - The area: social, nature-based, technical, or other.
-- The files or pages the module consists of, as links. Files are linked, not uploaded here; if you keep them in your Hub account, [Keep files](/how-to/keep-files) gives you a public link per file.
+- The files or pages the module consists of, as links. Files are linked, not uploaded here; if you keep them in your account in the app, [Keep files](/how-to/keep-files) gives you a public link per file.
 - Nothing personal about children in any of it.
 
 ## Steps

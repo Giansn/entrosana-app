@@ -1,6 +1,6 @@
 {
  "groups": [
-  { "title": "Overview", "items": [ { "key": "index", "label": "Overview", "desc": "What the entrosana Hub is, and where to start." } ] },
+  { "title": "Overview", "items": [ { "key": "index", "label": "Overview", "desc": "What the entrosana app is, and where to start." } ] },
   { "title": "Get started", "items": [
     { "key": "get-started/create-an-account", "label": "Create an account", "desc": "Register with an e-mail address, no password." },
     { "key": "get-started/set-up-your-profile", "label": "Set up your profile", "desc": "Name, picture, public page." },
@@ -16,7 +16,7 @@
     { "key": "how-to/edit-a-module", "label": "Edit a published module", "desc": "Text, state, facts and links." },
     { "key": "how-to/add-contributors", "label": "Add contributors to a module", "desc": "Several people, one module." },
     { "key": "how-to/watch-a-service", "label": "Watch a service", "desc": "Address, MCP, port or certificate." },
-    { "key": "how-to/report-with-a-heartbeat", "label": "Report with a heartbeat", "desc": "For jobs and machines the Hub cannot reach." },
+    { "key": "how-to/report-with-a-heartbeat", "label": "Report with a heartbeat", "desc": "For jobs and machines the app cannot reach." },
     { "key": "how-to/keep-files", "label": "Keep files in your account", "desc": "400 MB per account, public or private." },
     { "key": "how-to/invite-someone", "label": "Invite someone", "desc": "A link that creates a collector account." },
     { "key": "how-to/export-or-erase", "label": "Export or erase your data", "desc": "Everything as JSON, or gone." } ] },
@@ -33,6 +33,6 @@
   { "title": "Privacy", "items": [
     { "key": "privacy/summary", "label": "Privacy summary", "desc": "The short version of the statement." },
     { "key": "privacy/retention", "label": "What is kept, and for how long", "desc": "Retention in one table." } ] },
-  { "title": "Changelog", "items": [ { "key": "changelog", "label": "Changelog", "desc": "What changed in the Hub, by date." } ] }
+  { "title": "Changelog", "items": [ { "key": "changelog", "label": "Changelog", "desc": "What changed in the app, by date." } ] }
  ]
 }

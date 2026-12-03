@@ -2187,8 +2187,8 @@
   "how": "nav"
  },
  "atrium.nav.index.desc": {
-  "text": "The coming forum of the entrosana Hub, and the development copy of the docs.",
-  "src": "8d7dd471",
+  "text": "The coming forum of the entrosana app, and the development copy of the docs.",
+  "src": "7a547ad1",
   "where": [
    "atrium-site/pages.json"
   ],
@@ -4781,8 +4781,8 @@
   "at": "assets/detail.js:115"
  },
  "dev.nav.changelog.desc": {
-  "text": "What changed in the Hub, by date.",
-  "src": "863debb1",
+  "text": "What changed in the app, by date.",
+  "src": "903127cd",
   "where": [
    "docs-dev/pages.json"
   ],
@@ -5151,8 +5151,8 @@
   "how": "nav"
  },
  "dev.nav.how-to.report-with-a-heartbeat.desc": {
-  "text": "For jobs and machines the Hub cannot reach.",
-  "src": "297cf6af",
+  "text": "For jobs and machines the app cannot reach.",
+  "src": "95a00857",
   "where": [
    "docs-dev/pages.json"
   ],
@@ -5191,8 +5191,8 @@
   "how": "nav"
  },
  "dev.nav.index.desc": {
-  "text": "What the entrosana Hub is, and where to start.",
-  "src": "5d3c06db",
+  "text": "What the entrosana app is, and where to start.",
+  "src": "b8ed5033",
   "where": [
    "docs-dev/pages.json"
   ],
@@ -5541,8 +5541,8 @@
   "at": "docs-render.mjs:167"
  },
  "docs.nav.changelog.desc": {
-  "text": "What changed in the Hub, by date.",
-  "src": "863debb1",
+  "text": "What changed in the app, by date.",
+  "src": "903127cd",
   "where": [
    "docs-site/pages.json"
   ],
@@ -5911,8 +5911,8 @@
   "how": "nav"
  },
  "docs.nav.how-to.report-with-a-heartbeat.desc": {
-  "text": "For jobs and machines the Hub cannot reach.",
-  "src": "297cf6af",
+  "text": "For jobs and machines the app cannot reach.",
+  "src": "95a00857",
   "where": [
    "docs-site/pages.json"
   ],
@@ -5951,8 +5951,8 @@
   "how": "nav"
  },
  "docs.nav.index.desc": {
-  "text": "What the entrosana Hub is, and where to start.",
-  "src": "5d3c06db",
+  "text": "What the entrosana app is, and where to start.",
+  "src": "b8ed5033",
   "where": [
    "docs-site/pages.json"
   ],

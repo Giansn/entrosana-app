@@ -1,13 +1,13 @@
 # Changelog
 
-What changed in the Hub, newest first. Dates are the day a change went live on entrosana.app.
+What changed in the entrosana app, newest first. Dates are the day a change went live on entrosana.app.
 
 ## 2026-09-11
 
 - Docs rebuilt as a product documentation: sections, search, an «On this page» column, previous and next, callouts, copy buttons on code, and a full API reference.
 - Publishing and taking modules back are the owner's step alone; reviewers admit, hold or reject.
 - Files: 400 MB per account, 50 MB per file, public or private links, backed up per file.
-- Typefaces Glegoo and Inconsolata shipped with the Hub, preloaded, no swap on load.
+- Typefaces Glegoo and Inconsolata shipped with the app, preloaded, no swap on load.
 - Account page with clear buttons instead of quiet lines; uploads ask for a title.
 - Atrium registered at atrium.entrosana.com: the coming forum, carrying the development copy of the docs.
 

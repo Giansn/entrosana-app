@@ -1,6 +1,6 @@
 # Atrium
 
-The Atrium is the coming forum of the entrosana Hub: the place to talk about modules, ask about a lesson that did not work, and find the people who wrote what you use. It is being built. Until it opens, this host carries the development copy of the docs.
+The Atrium is the coming forum of the entrosana app: the place to talk about modules, ask about a lesson that did not work, and find the people who wrote what you use. It is being built. Until it opens, this host carries the development copy of the docs.
 
 ## What is here now
 
@@ -11,7 +11,7 @@ The Atrium is the coming forum of the entrosana Hub: the place to talk about mod
 
 - Threads per module, so a question about a lesson lands with the people who wrote it.
 - A place for translations and rewrites of the docs to be read aloud and argued over before they go live.
-- The same accounts as the Hub: one sign-in, the same names, the same record trail.
+- The same accounts as the app: one sign-in, the same names, the same record trail.
 
 ## Until then
 

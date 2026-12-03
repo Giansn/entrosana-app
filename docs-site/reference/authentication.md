@@ -37,7 +37,7 @@ A link works once. `confirmed` is the number of pending proposals the confirmati
 Authorization: Bearer <token>
 ```
 
-The token is good for 30 days per device; each use extends nothing, the expiry is fixed at sign-in. The Hub stores only a hash of it.
+The token is good for 30 days per device; each use extends nothing, the expiry is fixed at sign-in. The entrosana app stores only a hash of it.
 
 ## Devices
 
@@ -62,4 +62,4 @@ with status 409. Ask for a new link, open it, and repeat the call with the new t
 
 ## Team access
 
-The owner's console uses a service token sent as `X-Entrosana-Token`. It lives on the Hub's machine and is not something an account can obtain; team endpoints accept it or a bearer token of an account with the reviewer or owner role.
+The owner's console uses a service token sent as `X-Entrosana-Token`. It lives on the app's machine and is not something an account can obtain; team endpoints accept it or a bearer token of an account with the reviewer or owner role.

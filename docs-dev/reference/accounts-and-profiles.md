@@ -28,7 +28,7 @@ Everything about the signed-in account, its public page, journal, applications a
 | `place` | up to 120 |
 | `contact` | an e-mail address for the public page |
 | `website` | an `https://` link |
-| `langs` | an array of language codes from the Hub's list |
+| `langs` | an array of language codes from the entrosana app's list |
 
 ```bash
 curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
@@ -39,7 +39,7 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 
 ## Picture
 
-`POST /api/me/avatar` with the image bytes as the body and its `Content-Type`; the Hub stores a 256 × 256 version. `DELETE /api/me/avatar` removes it. `GET /api/avatars/<id>` is public and answers 404 when there is none.
+`POST /api/me/avatar` with the image bytes as the body and its `Content-Type`; the app stores a 256 × 256 version. `DELETE /api/me/avatar` removes it. `GET /api/avatars/<id>` is public and answers 404 when there is none.
 
 ## Public profiles, public
 
@@ -75,7 +75,7 @@ Only accounts with a name have a public profile; the sign-in address is never in
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with everything the Hub holds about you: account, profile, journal, applications, proposals with files and records, requests under your address, invitations, services, files, and your lines of the record trail.
+- `GET /api/me/export` returns a JSON file with everything the app holds about you: account, profile, journal, applications, proposals with files and records, requests under your address, invitations, services, files, and your lines of the record trail.
 - `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide per published proposal whether the module keeps your name; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

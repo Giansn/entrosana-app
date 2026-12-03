@@ -1,6 +1,6 @@
 # What is kept, and for how long
 
-Everything the Hub stores has a deletion rule. The record chain is the one exception, and the reason is on the [record trail](/concepts/record-trail) page.
+Everything the entrosana app stores has a deletion rule. The record chain is the one exception, and the reason is on the [record trail](/concepts/record-trail) page.
 
 | What | Stored | For how long |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Privacy summary
 
-The binding text is the [privacy statement](https://entrosana.com/privacy/) on entrosana.com, in English and German. This page is the short version for people who use the Hub.
+The binding text is the [privacy statement](https://entrosana.com/privacy/) on entrosana.com, in English and German. This page is the short version for people who use the entrosana app.
 
 ## Where your data rests
 
@@ -16,7 +16,7 @@ The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com, reports
 
 ## What you can do yourself
 
-- Export everything the Hub holds about you as JSON.
+- Export everything the app holds about you as JSON.
 - Change or empty every profile field, remove the picture, change or delete journal entries, delete files.
 - Erase your account; you choose whether published modules keep your name.
 - Withdraw an undecided proposal on its status page.
@@ -25,7 +25,7 @@ For anything else write to info@entrosana.com; the answer comes within 30 days. 
 
 ## Children and schools
 
-The Hub holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
+The app holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
 
 ## Who else receives data
 

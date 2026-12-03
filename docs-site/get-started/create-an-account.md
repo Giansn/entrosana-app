@@ -5,8 +5,8 @@ You register with an e-mail address. There is no password: a link in a mail sign
 ## Steps
 
 1. Press **Login** at the top of any page, or open [entrosana.app/me](https://entrosana.app/me), and enter your address.
-2. Tick the box that says you are 13 or older, or that you register on behalf of a younger learner as a teacher or parent. The Hub stores no age; it only asks.
-3. Press **Send me the link**. The Hub mails you a link. It never says whether the address was known before.
+2. Tick the box that says you are 13 or older, or that you register on behalf of a younger learner as a teacher or parent. The entrosana app stores no age; it only asks.
+3. Press **Send me the link**. The app mails you a link. It never says whether the address was known before.
 4. Open the link on the device you want to use. It is good for 20 minutes and signs that device in for 30 days.
 
 You are now a **collector**: you can keep a workspace, invite others, give points, report modules, keep files and watch services. Publishing under your name needs contributor standing, see [Standings and roles](/concepts/standings-and-roles).

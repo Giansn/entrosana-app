@@ -9,7 +9,7 @@ One account per person. What an account may do is its standing, and the standing
 | collector | everyone who registers | workspace, profile, journal, files, invitations, points, reports, services |
 | contributor | granted after an application | everything above, plus editing the published modules you contribute to and being added to a module |
 | reviewer | the team | reading proposals and applications, admitting, holding or rejecting them |
-| owner | the person running the Hub | publishing and taking modules back, granting roles, everything above, plus the machine's own services in the services list |
+| owner | the person running the entrosana app | publishing and taking modules back, granting roles, everything above, plus the machine's own services in the services list |
 
 ## How standing changes
 

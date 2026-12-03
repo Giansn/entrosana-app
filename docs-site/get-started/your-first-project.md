@@ -1,10 +1,10 @@
 # Your first project
 
-The Workspace is your own board: projects with lanes and cards, kept in your browser. Nothing on it is sent to the Hub.
+The Workspace is your own board: projects with lanes and cards, kept in your browser. Nothing on it is sent to the entrosana app.
 
 ## What you find on a new board
 
-Three projects are proposed to every new board once, the ways into the Hub:
+Three projects are proposed to every new board once, the ways into the app:
 
 - **Add your own language**, 7 steps.
 - **Work out a module**, 8 steps.
@@ -22,6 +22,6 @@ Every tool and module in the catalogue carries a checklist. On its page, **Open 
 
 ## Where the board lives
 
-In your browser's local storage, under the Hub's origin. Clearing site data removes it, and another browser does not see it. Export it under **Export trail** if you want to keep a copy; the export carries the board and the record trail.
+In your browser's local storage, under the app's origin. Clearing site data removes it, and another browser does not see it. Export it under **Export trail** if you want to keep a copy; the export carries the board and the record trail.
 
 > **Tip:** The record trail in the rail, All records and Today, lists what you did on the board, with a hash per entry. **Verify chain** checks that nothing was altered.

@@ -67,4 +67,4 @@ The card texts themselves are in the catalogue file the pages load; this call ca
 {"ok": true, "people": [{"id", "name", "org", "role", "about"}], "journal": [{"id", "text", "created", "actor_id", "name"}], "modules": [{"title", "slug", "name"}]}
 ```
 
-Only public things are searched: named accounts, public journal entries, published modules. 1200 searches an hour per origin. The Hub does not log the query.
+Only public things are searched: named accounts, public journal entries, published modules. 1200 searches an hour per origin. The entrosana app does not log the query.
