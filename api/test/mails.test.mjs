@@ -39,7 +39,7 @@ test("mails: jede englische vorlage kommt in der vorlage von master vor", () => 
   const has = (re) => subjects.some(s => re.test(s));
   const seen = {
     decision: has(/your contribution «.*» was (admitted|rejected|published)$/), verify: has(/sign-in link|confirm your (address|contribution)/),
-    signin: has(/new device signed in/), invite: has(/invites you to the entrosana Hub$/), dormant: has(/quiet for two years/),
+    signin: has(/new device signed in/), invite: has(/invites you to the entrosana app$/), dormant: has(/quiet for two years/),
     application: has(/you can contribute|about your contributor application/), requestReceived: has(/we received your request/),
   };
   assert.deepEqual(Object.keys(MAILS.en).sort(), Object.keys(seen).sort());

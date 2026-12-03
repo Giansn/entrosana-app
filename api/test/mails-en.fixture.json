@@ -4,8 +4,8 @@
   "mails": [
    {
     "to": "old@example.org",
-    "subject": "entrosana Hub: your account has been quiet for two years",
-    "text": "Hello Olga,\n\nyour entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
+    "subject": "entrosana app: your account has been quiet for two years",
+    "text": "Hello Olga,\n\nyour entrosana app account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -15,8 +15,8 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana Hub: your sign-in link",
-    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "subject": "entrosana app: your sign-in link",
+    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana app with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -30,8 +30,8 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana Hub: your sign-in link",
-    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "subject": "entrosana app: your sign-in link",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana app with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -41,8 +41,8 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana Hub: a new device signed in to your account",
-    "text": "Hello Anna,\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
+    "subject": "entrosana app: a new device signed in to your account",
+    "text": "Hello Anna,\n\na device just signed in to your entrosana app account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -52,7 +52,7 @@
   "mails": [
    {
     "to": "addr@example.org",
-    "subject": "entrosana Hub: confirm your address",
+    "subject": "entrosana app: confirm your address",
     "text": "Hello,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
@@ -63,7 +63,7 @@
   "mails": [
    {
     "to": "addr2@example.org",
-    "subject": "entrosana Hub: confirm your address",
+    "subject": "entrosana app: confirm your address",
     "text": "Hello Ada,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
@@ -74,8 +74,8 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana Hub: confirm your contribution",
-    "text": "Hello Bob,\n\nsomeone (probably you) entered a contribution to the entrosana Hub under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "subject": "entrosana app: confirm your contribution",
+    "text": "Hello Bob,\n\nsomeone (probably you) entered a contribution to the entrosana app under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -85,13 +85,13 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana Hub: a new device signed in to your account",
-    "text": "Hello Bob,\n\na device just signed in to your entrosana Hub account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 198.51.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
+    "subject": "entrosana app: a new device signed in to your account",
+    "text": "Hello Bob,\n\na device just signed in to your entrosana app account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 198.51.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
     "reply_to": null
    },
    {
     "to": "inbox@example.org",
-    "subject": "entrosana Hub: contribution #1 «Honest records» waits for review",
+    "subject": "entrosana app: contribution #1 «Honest records» waits for review",
     "text": "Bob <bob@example.org> confirmed contribution #1 «Honest records» (social).\n\nRead and decide in the console (tailnet): http://100.115.236.97:8396/contributions/1\nStatus page of the submitter: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
@@ -102,7 +102,7 @@
   "mails": [
    {
     "to": "inbox@example.org",
-    "subject": "entrosana Hub: contribution #2 «Garden lab» waits for review",
+    "subject": "entrosana app: contribution #2 «Garden lab» waits for review",
     "text": "Anna <anna@example.org> submitted contribution #2 «Garden lab» (nature-based) from a signed-in device.\n\nRead and decide in the console (tailnet): http://100.115.236.97:8396/contributions/2\nStatus page of the submitter: https://entrosana.app/contribute/status?id=2\n\nentrosana",
     "reply_to": null
    }
@@ -117,7 +117,7 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana Hub: your contribution «Honest records» was admitted",
+    "subject": "entrosana app: your contribution «Honest records» was admitted",
     "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was admitted — it waits for publication.\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
@@ -132,7 +132,7 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana Hub: your contribution «Garden lab» was rejected",
+    "subject": "entrosana app: your contribution «Garden lab» was rejected",
     "text": "Hello Anna,\n\nyour contribution #2 «Garden lab» was rejected.\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
     "reply_to": null
    }
@@ -143,7 +143,7 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana Hub: your contribution «Honest records» was published",
+    "subject": "entrosana app: your contribution «Honest records» was published",
     "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was published.\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
@@ -154,8 +154,8 @@
   "mails": [
    {
     "to": "carl@example.org",
-    "subject": "Anna invites you to the entrosana Hub",
-    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "subject": "Anna invites you to the entrosana app",
+    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana app: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -165,8 +165,8 @@
   "mails": [
    {
     "to": "cleo@example.org",
-    "subject": "Anna invites you to the entrosana Hub",
-    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "subject": "Anna invites you to the entrosana app",
+    "text": "Hello,\n\nAnna (anna@example.org) invites you to the entrosana app: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -176,7 +176,7 @@
   "mails": [
    {
     "to": "inbox@example.org",
-    "subject": "entrosana Hub: contributor application #1 from Anna",
+    "subject": "entrosana app: contributor application #1 from Anna",
     "text": "Anna <anna@example.org> applies as contributor:\n\nI teach and want to share modules.\n\nDecide in the console (tailnet): http://100.115.236.97:8396/applications\n\nentrosana",
     "reply_to": null
    }
@@ -187,7 +187,7 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana Hub: you can contribute",
+    "subject": "entrosana app: you can contribute",
     "text": "Hello Anna,\n\nyour application to contribute was approved.\n\nReason given by the team:\nWelcome aboard.\n\nProposals you send can be published under your name once admitted: https://entrosana.app/contribute/submit\n\nentrosana",
     "reply_to": null
    }
@@ -198,8 +198,8 @@
   "mails": [
    {
     "to": "dora@example.org",
-    "subject": "entrosana Hub: your sign-in link",
-    "text": "Hello Dora,\n\nsomeone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "subject": "entrosana app: your sign-in link",
+    "text": "Hello Dora,\n\nsomeone (probably you) asked to sign in to the entrosana app with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -213,7 +213,7 @@
   "mails": [
    {
     "to": "inbox@example.org",
-    "subject": "entrosana Hub: contributor application #2 from Dora",
+    "subject": "entrosana app: contributor application #2 from Dora",
     "text": "Dora <dora@example.org> applies as contributor:\n\nI build tools for schools, mostly.\n\nDecide in the console (tailnet): http://100.115.236.97:8396/applications\n\nentrosana",
     "reply_to": null
    }
@@ -224,7 +224,7 @@
   "mails": [
    {
     "to": "dora@example.org",
-    "subject": "entrosana Hub: about your contributor application",
+    "subject": "entrosana app: about your contributor application",
     "text": "Hello Dora,\n\nyour application to contribute was declined.\n\nReason given by the team:\nNot yet, sorry.\n\nYou keep everything a collector has, and you may apply again later: https://entrosana.app/me\n\nentrosana",
     "reply_to": null
    }

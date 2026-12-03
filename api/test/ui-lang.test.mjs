@@ -54,7 +54,7 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
     assert.equal(r.status, 202);
     for (let i = 0; i < 100 && !existsSync(out); i++) await new Promise(r => setTimeout(r, 25));
     const m = JSON.parse(readFileSync(out, "utf8").trim().split("\n")[0]);
-    assert.equal(m.subject, "entrosana Hub: your sign-in link");
+    assert.equal(m.subject, "entrosana app: your sign-in link");
     r = await patch({ ui_lang: "" }); assert.equal((await r.json()).ui_lang, null);   // leer löscht die Wahl
     await patch({ ui_lang: "es" });
     const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });

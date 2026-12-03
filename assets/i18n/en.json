@@ -6426,8 +6426,8 @@
   "how": "mail"
  },
  "mail.application.subject.approved": {
-  "text": "entrosana Hub: you can contribute",
-  "src": "71d5e095",
+  "text": "entrosana app: you can contribute",
+  "src": "9a79ea11",
   "where": [
    "api/mails.mjs"
   ],
@@ -6436,8 +6436,8 @@
   "how": "mail"
  },
  "mail.application.subject.declined": {
-  "text": "entrosana Hub: about your contributor application",
-  "src": "f770f3fe",
+  "text": "entrosana app: about your contributor application",
+  "src": "366c5e8a",
   "where": [
    "api/mails.mjs"
   ],
@@ -6516,8 +6516,8 @@
   "how": "mail"
  },
  "mail.decision.subject.admitted": {
-  "text": "entrosana Hub: your contribution «{title}» was admitted",
-  "src": "96ebe7e1",
+  "text": "entrosana app: your contribution «{title}» was admitted",
+  "src": "b90bd18d",
   "where": [
    "api/mails.mjs"
   ],
@@ -6526,8 +6526,8 @@
   "how": "mail"
  },
  "mail.decision.subject.other": {
-  "text": "entrosana Hub: your contribution «{title}» was {what}",
-  "src": "203980b5",
+  "text": "entrosana app: your contribution «{title}» was {what}",
+  "src": "01aba1d9",
   "where": [
    "api/mails.mjs"
   ],
@@ -6536,8 +6536,8 @@
   "how": "mail"
  },
  "mail.decision.subject.published": {
-  "text": "entrosana Hub: your contribution «{title}» was published",
-  "src": "459870f3",
+  "text": "entrosana app: your contribution «{title}» was published",
+  "src": "9df372c7",
   "where": [
    "api/mails.mjs"
   ],
@@ -6546,8 +6546,8 @@
   "how": "mail"
  },
  "mail.decision.subject.rejected": {
-  "text": "entrosana Hub: your contribution «{title}» was rejected",
-  "src": "1d48aa59",
+  "text": "entrosana app: your contribution «{title}» was rejected",
+  "src": "b52cf50d",
   "where": [
    "api/mails.mjs"
   ],
@@ -6556,8 +6556,8 @@
   "how": "mail"
  },
  "mail.dormant.body": {
-  "text": "your entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
-  "src": "6e6c7674",
+  "text": "your entrosana app account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
+  "src": "1d7e3978",
   "where": [
    "api/mails.mjs"
   ],
@@ -6576,8 +6576,8 @@
   "how": "mail"
  },
  "mail.dormant.subject": {
-  "text": "entrosana Hub: your account has been quiet for two years",
-  "src": "ede1c8aa",
+  "text": "entrosana app: your account has been quiet for two years",
+  "src": "049da5b6",
   "where": [
    "api/mails.mjs"
   ],
@@ -6606,8 +6606,8 @@
   "how": "mail"
  },
  "mail.invite.body": {
-  "text": "{inviter} ({email}) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.",
-  "src": "d06ba938",
+  "text": "{inviter} ({email}) invites you to the entrosana app: modules, tools and a record trail that schools and families can check by hand.",
+  "src": "18e1dfb8",
   "where": [
    "api/mails.mjs"
   ],
@@ -6636,8 +6636,8 @@
   "how": "mail"
  },
  "mail.invite.subject": {
-  "text": "{inviter} invites you to the entrosana Hub",
-  "src": "202fcb7b",
+  "text": "{inviter} invites you to the entrosana app",
+  "src": "3bf0b9af",
   "where": [
    "api/mails.mjs"
   ],
@@ -6706,8 +6706,8 @@
   "how": "mail"
  },
  "mail.signin.body": {
-  "text": "a device just signed in to your entrosana Hub account with a link sent to this address.",
-  "src": "8f11acd8",
+  "text": "a device just signed in to your entrosana app account with a link sent to this address.",
+  "src": "7d73066c",
   "where": [
    "api/mails.mjs"
   ],
@@ -6716,8 +6716,8 @@
   "how": "mail"
  },
  "mail.signin.subject": {
-  "text": "entrosana Hub: a new device signed in to your account",
-  "src": "692fefb0",
+  "text": "entrosana app: a new device signed in to your account",
+  "src": "31a30b04",
   "where": [
    "api/mails.mjs"
   ],
@@ -6756,8 +6756,8 @@
   "how": "mail"
  },
  "mail.verify.body.contribution": {
-  "text": "someone (probably you) entered a contribution to the entrosana Hub under this address.\nOpen this link within one hour to confirm it:",
-  "src": "cd095411",
+  "text": "someone (probably you) entered a contribution to the entrosana app under this address.\nOpen this link within one hour to confirm it:",
+  "src": "680f83cd",
   "where": [
    "api/mails.mjs"
   ],
@@ -6766,8 +6766,8 @@
   "how": "mail"
  },
  "mail.verify.body.login": {
-  "text": "someone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
-  "src": "864f9a3b",
+  "text": "someone (probably you) asked to sign in to the entrosana app with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
+  "src": "8861e707",
   "where": [
    "api/mails.mjs"
   ],
@@ -6786,8 +6786,8 @@
   "how": "mail"
  },
  "mail.verify.subject.address": {
-  "text": "entrosana Hub: confirm your address",
-  "src": "0c5f4532",
+  "text": "entrosana app: confirm your address",
+  "src": "c050731e",
   "where": [
    "api/mails.mjs"
   ],
@@ -6796,8 +6796,8 @@
   "how": "mail"
  },
  "mail.verify.subject.contribution": {
-  "text": "entrosana Hub: confirm your contribution",
-  "src": "d2fd4a58",
+  "text": "entrosana app: confirm your contribution",
+  "src": "ba420eac",
   "where": [
    "api/mails.mjs"
   ],
@@ -6806,8 +6806,8 @@
   "how": "mail"
  },
  "mail.verify.subject.login": {
-  "text": "entrosana Hub: your sign-in link",
-  "src": "ab1f7e0f",
+  "text": "entrosana app: your sign-in link",
+  "src": "c589d6eb",
   "where": [
    "api/mails.mjs"
   ],

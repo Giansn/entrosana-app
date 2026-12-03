@@ -26,10 +26,10 @@ export const MAIL_EN = {
   "mail.signature": "entrosana",
   "mail.unknown": "unknown",
   // Entscheid über einen Beitrag
-  "mail.decision.subject.admitted": "entrosana Hub: your contribution «{title}» was admitted",
-  "mail.decision.subject.rejected": "entrosana Hub: your contribution «{title}» was rejected",
-  "mail.decision.subject.published": "entrosana Hub: your contribution «{title}» was published",
-  "mail.decision.subject.other": "entrosana Hub: your contribution «{title}» was {what}",
+  "mail.decision.subject.admitted": "entrosana app: your contribution «{title}» was admitted",
+  "mail.decision.subject.rejected": "entrosana app: your contribution «{title}» was rejected",
+  "mail.decision.subject.published": "entrosana app: your contribution «{title}» was published",
+  "mail.decision.subject.other": "entrosana app: your contribution «{title}» was {what}",
   "mail.decision.body.admitted": "your contribution #{id} «{title}» was admitted — it waits for publication.",
   "mail.decision.body.rejected": "your contribution #{id} «{title}» was rejected.",
   "mail.decision.body.published": "your contribution #{id} «{title}» was published.",
@@ -38,31 +38,31 @@ export const MAIL_EN = {
   "mail.decision.listed": "It is listed as a draft under your name at {url}",
   "mail.decision.status": "Its status page: {url}",
   // Bestätigungsverweis
-  "mail.verify.subject.contribution": "entrosana Hub: confirm your contribution",
-  "mail.verify.subject.login": "entrosana Hub: your sign-in link",
-  "mail.verify.subject.address": "entrosana Hub: confirm your address",
-  "mail.verify.body.contribution": "someone (probably you) entered a contribution to the entrosana Hub under this address.\nOpen this link within one hour to confirm it:",
-  "mail.verify.body.login": "someone (probably you) asked to sign in to the entrosana Hub with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
+  "mail.verify.subject.contribution": "entrosana app: confirm your contribution",
+  "mail.verify.subject.login": "entrosana app: your sign-in link",
+  "mail.verify.subject.address": "entrosana app: confirm your address",
+  "mail.verify.body.contribution": "someone (probably you) entered a contribution to the entrosana app under this address.\nOpen this link within one hour to confirm it:",
+  "mail.verify.body.login": "someone (probably you) asked to sign in to the entrosana app with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
   "mail.verify.body.address": "someone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:",
   "mail.verify.ignore": "If that was not you, ignore this mail; nothing happens.",
   // Neues Gerät
-  "mail.signin.subject": "entrosana Hub: a new device signed in to your account",
-  "mail.signin.body": "a device just signed in to your entrosana Hub account with a link sent to this address.",
+  "mail.signin.subject": "entrosana app: a new device signed in to your account",
+  "mail.signin.body": "a device just signed in to your entrosana app account with a link sent to this address.",
   "mail.signin.when": "When: {when} UTC\nFrom: {from}",
   "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under Devices, and request a fresh link.",
   // Einladung
-  "mail.invite.subject": "{inviter} invites you to the entrosana Hub",
-  "mail.invite.body": "{inviter} ({email}) invites you to the entrosana Hub: modules, tools and a record trail that schools and families can check by hand.",
+  "mail.invite.subject": "{inviter} invites you to the entrosana app",
+  "mail.invite.body": "{inviter} ({email}) invites you to the entrosana app: modules, tools and a record trail that schools and families can check by hand.",
   "mail.invite.words": "Their words:\n{message}",
   "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
   "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
   // Ruhendes Konto
-  "mail.dormant.subject": "entrosana Hub: your account has been quiet for two years",
-  "mail.dormant.body": "your entrosana Hub account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
+  "mail.dormant.subject": "entrosana app: your account has been quiet for two years",
+  "mail.dormant.body": "your entrosana app account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
   "mail.dormant.erase": "Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.",
   // Bewerbung als Beitragende
-  "mail.application.subject.approved": "entrosana Hub: you can contribute",
-  "mail.application.subject.declined": "entrosana Hub: about your contributor application",
+  "mail.application.subject.approved": "entrosana app: you can contribute",
+  "mail.application.subject.declined": "entrosana app: about your contributor application",
   "mail.application.body.approved": "your application to contribute was approved.",
   "mail.application.body.declined": "your application to contribute was declined.",
   "mail.application.body.other": "your application to contribute was {outcome}.",
@@ -173,20 +173,20 @@ export const MAILS = { en: bind("en"), de: bind("de"), es: bind("es") };
 export const INBOX_MAILS = {
   // Ein Beitrag wurde über den Verweis bestätigt.
   confirmed: ({ name, email, id, title, area, site }) => ({
-    subject: `entrosana Hub: contribution #${id} «${title}» waits for review`,
+    subject: `entrosana app: contribution #${id} «${title}» waits for review`,
     text: `${name || "(no name yet)"} <${email}> confirmed contribution #${id} «${title}» (${area}).\n\n` +
       `Read and decide in the console (tailnet): ${CONSOLE}/contributions/${id}\n` +
       `Status page of the submitter: ${site}/contribute/status?id=${id}\n\nentrosana`,
   }),
   // Ein Beitrag kam von einem angemeldeten Gerät und gilt sofort als bestätigt.
   submitted: ({ name, email, id, title, area, site }) => ({
-    subject: `entrosana Hub: contribution #${id} «${title}» waits for review`,
+    subject: `entrosana app: contribution #${id} «${title}» waits for review`,
     text: `${name || "(no name yet)"} <${email}> submitted contribution #${id} «${title}» (${area}) from a signed-in device.\n\n` +
       `Read and decide in the console (tailnet): ${CONSOLE}/contributions/${id}\nStatus page of the submitter: ${site}/contribute/status?id=${id}\n\nentrosana`,
   }),
   // Bewerbung als Beitragende.
   application: ({ name, email, id, text }) => ({
-    subject: `entrosana Hub: contributor application #${id} from ${name}`,
+    subject: `entrosana app: contributor application #${id} from ${name}`,
     text: `${name} <${email}> applies as contributor:\n\n${text}\n\nDecide in the console (tailnet): ${CONSOLE}/applications\n\nentrosana`,
   }),
   // Anfrage aus /request oder aus einem Modul (report, contribute).

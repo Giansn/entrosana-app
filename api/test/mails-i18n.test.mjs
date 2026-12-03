@@ -19,12 +19,12 @@ test("mails i18n: übersetzte bausteine, veraltete englisch, verweise mit ?lang=
   try {
     writeFileSync(join(dir, "de.json"), JSON.stringify({
       "mail.hello": tr("Hallo {name}", "mail.hello"),
-      "mail.signin.subject": tr("entrosana Hub: ein neues Gerät hat sich angemeldet", "mail.signin.subject"),
+      "mail.signin.subject": tr("entrosana-App: ein neues Gerät hat sich angemeldet", "mail.signin.subject"),
       "mail.signin.body": { text: "Alte Fassung", src: hashOf("something else") },   // veraltet
       "mail.signature": tr("entrosana", "mail.signature"),
     }));
     const m = compose("signin", "de", { name: "Anna", when: "2026-12-01 10:00", from: "203.0.x.x", site: SITE });
-    assert.equal(m.subject, "entrosana Hub: ein neues Gerät hat sich angemeldet");
+    assert.equal(m.subject, "entrosana-App: ein neues Gerät hat sich angemeldet");
     assert.match(m.text, /^Hallo Anna\n\na device just signed in/);           // veralteter Baustein: Englisch
     assert.match(m.text, new RegExp("When: " + new Intl.DateTimeFormat("de-CH", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date("2026-12-01T10:00:00Z")) + " UTC"));
     assert.match(m.text, /open https:\/\/entrosana\.app\/me\?lang=de,/);
