@@ -13,7 +13,7 @@ You are now a **collector**: you can keep a workspace, invite others, give point
 
 ## Another device
 
-Every device signs in the same way, with its own link. When a device signs in to an account that exists, the address gets a mail with the time and a rough origin. Under **Devices** on your account page you see every session and can end one, or all.
+Every device signs in the same way, with its own link. When a device signs in to an account that exists, the address gets a mail with the time and a rough origin. Under **Devices and sign-out** on the **Account** tab of your account page you see every session and can end one, or all.
 
 > **Tip:** Sign-in requests are limited to five an hour per address. If the mail does not arrive, check the spam folder before you ask for another.
 
@@ -22,3 +22,4 @@ Every device signs in the same way, with its own link. When a device signs in to
 - **No mail.** The address may be mistyped, or the five-an-hour limit reached. Try again after an hour.
 - **Link expired.** Ask for a new one; a link works only once and only for 20 minutes.
 - **Wrong address registered.** Erase the account from the **Danger zone** on the account page and register again.
+- **A new address for an account you keep.** The sign-in address cannot be changed on the account page. Write to info@entrosana.com from the address you sign in with and name the new one.

@@ -1,6 +1,6 @@
 # Export or erase your data
 
-Both start on [your account page](https://entrosana.app/me): export under **Your data**, erasure in the **Danger zone** at the bottom.
+Both start on [your account page](https://entrosana.app/me): export under **Your data**, erasure in the **Danger zone** at the bottom, both on the **Account** tab.
 
 ## Export
 

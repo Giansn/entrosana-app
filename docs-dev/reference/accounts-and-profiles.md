@@ -58,7 +58,7 @@ Only accounts with a name have a public profile; the sign-in address is never in
 | Call | What it does |
 |---|---|
 | `GET /api/me/journal` | your entries, newest first: `{"items": [{"id", "text", "public", "created", "updated"}]}` |
-| `POST /api/me/journal` | `{"text": "…", "public": true}`; text 1 to 2000 characters; `public` defaults to true; 60 entries an hour; answers 201 with `item` |
+| `POST /api/me/journal` | `{"text": "…", "public": true}`; text 1 to 2000 characters; `public` defaults to false, so an entry stays private unless you send `true`; 60 entries an hour; answers 201 with `item` |
 | `PATCH /api/me/journal/<id>` | `text` and/or `public` |
 | `DELETE /api/me/journal/<id>` | removes it |
 
