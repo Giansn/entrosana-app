@@ -92,7 +92,7 @@
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
-  function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); } catch (e) {} }
+  function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); } catch (e) {} if (window.__railFull) window.__railFull(); }
   function dropToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
   function headers(json) { var h = json ? { "Content-Type": "application/json" } : {}; var t = token(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
   function api(path, opts) {
@@ -223,15 +223,17 @@
     if (pr.langs && pr.langs.length) { var chips = el("div", "pf__chips"); pr.langs.forEach(function (c) { chips.appendChild(el("span", "chip", langName(c))); }); side.appendChild(chips); }
     // Klare Knöpfe mit dem Namen der Funktion, untereinander (Wunsch des Eigentümers, 2026-09-11).
     var btns = el("div", "pf__btns"); side.appendChild(btns);
-    var editBtn = el("button", "btn btn--ghost pf__edit", I18N.t("me.id.edit", "Edit profile")); editBtn.type = "button"; editBtn.setAttribute("aria-expanded", "false"); btns.appendChild(editBtn);
+    var editBtn = el("button", "btn btn--ghost pf__edit", I18N.t("me.id.edit", "Edit profile")); editBtn.type = "button"; btns.appendChild(editBtn);
     var q1 = el("a", "btn btn--ghost", I18N.t("me.id.publicPage", "View public page ↗")); q1.href = me.slug ? "/contributors/" + me.slug : "/p/" + me.id; q1.target = "_blank"; q1.rel = "noopener";
-    var q2 = el("a", "btn btn--ghost", I18N.t("me.id.invite", "Invite someone")); q2.href = "#account"; q2.addEventListener("click", function (ev) { ev.preventDefault(); show("account", "invite"); });
+    var q2 = el("a", "btn btn--ghost", I18N.t("me.id.invite", "Invite someone")); q2.href = "#invite"; q2.addEventListener("click", function (ev) { ev.preventDefault(); show("invite"); });
     var q3 = el("a", "btn btn--ghost", I18N.t("me.id.account", "Account and devices")); q3.href = "#account"; q3.addEventListener("click", function (ev) { ev.preventDefault(); show("account"); });
     btns.appendChild(q1); btns.appendChild(q2); btns.appendChild(q3);
 
     // Bearbeiten: Name, Organisation, Rolle, Ort, eine Zeile, Biographie, Website, Sprachen, Bild.
-    var edit = el("div", "pf__edit-form"); edit.hidden = !!me.name; side.appendChild(edit);
-    editBtn.addEventListener("click", function () { edit.hidden = !edit.hidden; editBtn.setAttribute("aria-expanded", String(!edit.hidden)); if (!edit.hidden) nameIn.focus(); });
+    // Seit 2026-12-26 der Reiter «Profile» rechts: vorher klappte das Formular in der schmalen linken Spalte unter den
+    // Knöpfen auf, während rechts etwas anderes stand (Eigentümer: «not clear where what is done»).
+    var edit = el("div", "pf__edit-form");
+    editBtn.addEventListener("click", function () { show("profile"); nameIn.focus(); });
     var nf = el("form"); nf.noValidate = true; edit.appendChild(nf);
     var nameIn = el("input"); nameIn.type = "text"; nameIn.maxLength = 120; nameIn.autocomplete = "name"; nameIn.value = me.name || "";
     var orgIn = el("input"); orgIn.type = "text"; orgIn.maxLength = 200; orgIn.autocomplete = "organization"; orgIn.value = pr.org || "";
@@ -253,7 +255,6 @@
     fL.insertBefore(picker.el, fL.querySelector(".help")); picker.el.insertBefore(picker.input, picker.el.querySelector(".langpick__list"));
     var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
-    var nc = el("button", "btn btn--ghost", I18N.t("me.edit.close", "Close")); nc.type = "button"; nc.addEventListener("click", function () { edit.hidden = true; editBtn.setAttribute("aria-expanded", "false"); }); na.appendChild(nc);
     nf.appendChild(na); var nout = live(); nf.appendChild(nout);
     nf.addEventListener("submit", function (ev) {
       ev.preventDefault(); var v = nameIn.value.trim();
@@ -270,7 +271,7 @@
     var pb = el("button", "btn btn--ghost", me.avatar ? I18N.t("me.pic.change", "Change picture") : I18N.t("me.pic.add", "Add a picture")); pb.type = "button"; pb.addEventListener("click", function () { fileIn.click(); });
     var pout = live(); pic.appendChild(pb);
     if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" }).then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = null; saveToken(tk); } refresh(); } }); }); pic.appendChild(rb); }
-    pic.appendChild(fileIn); edit.appendChild(pic); edit.appendChild(pout);
+    pic.appendChild(fileIn); edit.insertBefore(pout, edit.firstChild); edit.insertBefore(pic, edit.firstChild);   // Bild zuoberst (2026-12-26): der Knopf stand unter «Save profile» am Ende des Formulars
     fileIn.addEventListener("change", function () {
       var f = fileIn.files && fileIn.files[0]; if (!f) return;
       if (!/^image\//.test(f.type)) { note(pout, "warn", I18N.t("me.pic.notImage", "That is not an image.")); return; }
@@ -301,9 +302,10 @@
     var main = el("div", "pf__main"); pf.appendChild(main);
     var projs = deviceProjects(), recs = deviceRecords();
 
-    // Reiter rechts: Work, Account, für das Team Review. Das Konto stand vorher
-    // als Kastenstapel unter dem Profil (Kritik des Eigentümers, 2026-09-10).
-    var TABS = [["work", I18N.t("me.tab.work", "Work")], ["account", I18N.t("me.tab.account", "Account")]].concat(team ? [["team", I18N.t("me.tab.review", "Review")]] : []);
+    // Reiter rechts: My work, Profile, Account, Invite, für das Team Review. Das Konto stand vorher
+    // als Kastenstapel unter dem Profil (Kritik des Eigentümers, 2026-09-10). Seit 2026-12-26 hat jede Aufgabe
+    // genau einen Ort: Profil und Einladen sind eigene Reiter, und die Knöpfe links öffnen den Reiter gleichen Namens.
+    var TABS = [["work", I18N.t("me.tab.work", "My work")], ["profile", I18N.t("me.tab.profile", "Profile")], ["account", I18N.t("me.tab.account", "Account")], ["invite", I18N.t("me.tab.invite", "Invite")]].concat(team ? [["team", I18N.t("me.tab.review", "Review")]] : []);
     var tabs = el("div", "tabs"), panes = {}, tabBtn = {};
     TABS.forEach(function (d) {
       var b = el("button", "tabs__b", d[1]); b.type = "button"; b.setAttribute("role", "tab");
@@ -317,7 +319,9 @@
       try { history.replaceState(null, "", "/me" + (key === "work" ? "" : "#" + key)); } catch (e) {}
       if (anchor) { var a = document.getElementById(anchor); if (a) a.scrollIntoView({ block: "start" }); }
     }
-    var pane = panes.work;
+    var pane = panes.profile;
+    psect(I18N.t("me.profile.title", "Profile"), null, null, I18N.t("me.profile.sub", "What others see on your public page. Your sign-in address stays private.")).appendChild(edit);
+    pane = panes.work;
     function psect(title, rightText, rightHref, sub) {
       var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title));
       // Rechts ein klarer Knopf mit dem Namen der Funktion statt einer leisen Zeile (Wunsch des Eigentümers, 2026-09-11).
@@ -347,7 +351,7 @@
     }
 
     // Oversight: Zahl und Weg, die Listen selbst stehen in der Leiste.
-    var so = psect(I18N.t("me.oversight.title", "Oversight"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "What is yours and where it lives. The lists themselves are in the rail."));
+    var so = psect(I18N.t("me.oversight.title", "Overview"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "What is yours and where it lives. The lists themselves are in the rail."));
     var ol = el("div", "rowlist"); so.appendChild(ol);
     ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: projs.length, open: openSteps }) : String(projs.length)));
     ol.appendChild(row("/records", I18N.t("me.oversight.records", "Record trail"), I18N.t("me.oversight.recordsSub", "append-only, sealed line by line"), String(recs.length)));
@@ -509,7 +513,7 @@
     }
 
     // ---------------------------------------------------------------- Account
-    pane = panes.account;
+    pane = panes.invite;
 
     // Einladen: jedes Konto lädt per Adresse ein; die Mail trägt den Anmeldelink unter dem eigenen Namen.
     var secI = psect(I18N.t("me.invite.title", "Invite"), null, null, I18N.t("me.invite.sub", "Bring a colleague, a parent, another teacher. They get a mail under your name with a link that registers them as a collector, no password. Contributing is approved by the team as always.")); secI.id = "invite";
@@ -538,11 +542,15 @@
     });
     paintInvites();
 
-    // Geräte: jede Anmeldung ist ein Gerät; einzeln oder überall abmelden.
-    var secDev = psect(I18N.t("me.devices.title", "Devices"), null, null, I18N.t("me.devices.sub", "Every sign-in link opens a 30-day session on one device. You get a mail whenever a new device signs in."));
+    // ---------------------------------------------------------------- Account
+    pane = panes.account;
+
+    // Geräte: jede Anmeldung ist ein Gerät; einzeln oder überall abmelden. Alle Abmeldungen stehen hier (2026-12-26):
+    // «Sign out on this device» stand unter «Your data», «Sign out everywhere» in der Gefahrenzone.
+    var secDev = psect(I18N.t("me.devices.title", "Devices and sign-out"), null, null, I18N.t("me.devices.sub", "Every sign-in link opens a 30-day session on one device. You get a mail whenever a new device signs in."));
     var dvl = el("div", "rowlist"); secDev.appendChild(dvl); dvl.appendChild(el("p", "quiet", I18N.t("me.loading", "Loading…")));
-    var dva = el("div", "actions"); var dvAll = el("button", "btn btn--ghost", I18N.t("me.devices.signOutOthers", "Sign out everywhere else")); dvAll.type = "button"; var dvEvery = el("button", "btn btn--danger", I18N.t("me.devices.signOutAll", "Sign out everywhere")); dvEvery.type = "button"; var dvMsg = el("span", "fine", "");
-    dva.appendChild(dvAll); dva.appendChild(dvMsg); secDev.appendChild(dva);
+    var dva = el("div", "actions"); var dvAll = el("button", "btn btn--ghost", I18N.t("me.devices.signOutOthers", "Sign out everywhere else")); dvAll.type = "button"; dvAll.hidden = true; var dvEvery = el("button", "btn btn--danger", I18N.t("me.devices.signOutAll", "Sign out everywhere")); dvEvery.type = "button"; var dvMsg = el("span", "fine", "");
+    dva.appendChild(dvAll); dva.appendChild(dvEvery); dva.appendChild(dvMsg); secDev.appendChild(dva);
     function paintDevices() {
       api("/api/me/devices").then(function (r) {
         dvl.textContent = ""; var items = (r.j.items || []);
@@ -558,8 +566,8 @@
     dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; api("/api/me/devices?all=1", { method: "DELETE" }).then(function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me"; }); });
     paintDevices();
 
-    // Deine Daten: herunterladen, auf diesem Gerät abmelden.
-    var sec3 = psect(I18N.t("me.data.title", "Your data"), null, null, I18N.t("me.data.sub", "Download everything the platform holds about you. Erasing is in the danger zone below; it removes your address and name, and published modules stay only where you asked them to."));
+    // Deine Daten: herunterladen; was gespeichert ist und wer es sieht, steht eingeklappt darunter.
+    var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download everything the platform holds about you. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to."));
     var da = el("div", "actions");
     var ex = el("a", "btn btn--ghost", I18N.t("me.data.download", "Download my data")); ex.href = "/api/me/export";
     ex.addEventListener("click", function (ev) {
@@ -574,10 +582,12 @@
       var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
       api("/api/me/token", { method: "DELETE" }).then(done, done);
     });
-    da.appendChild(ex); da.appendChild(so2); sec3.appendChild(da);
+    da.appendChild(ex); sec3.appendChild(da); dva.insertBefore(so2, dva.firstChild);
 
-    // Aufklärung: was der Record Trail ist und wer was sieht; Einzelheiten in der Datenschutzerklärung.
-    var secInfo = psect(I18N.t("me.info.title", "Record trail and visibility"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", null);
+    // Aufklärung: was der Record Trail ist und wer was sieht; Einzelheiten in der Datenschutzerklärung. Seit 2026-12-26
+    // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.
+    var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
+    fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
     [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and anyone can verify it."),
      I18N.t("me.info.public", "Public: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public; modules published under your name; points as a count, never by name."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work."),
@@ -588,13 +598,14 @@
     // Gefahrenzone: was nicht rückgängig zu machen ist, zuletzt und abgesetzt.
     var dz = el("div", "danger"); dz.appendChild(el("p", "h3", I18N.t("me.danger.title", "Danger zone")));
     function dzrow(lead, rest, node) { var r = el("div", "danger__row"); var p2 = el("p"); p2.appendChild(el("b", null, lead)); p2.appendChild(document.createTextNode(" " + rest)); r.appendChild(p2); if (node) r.appendChild(node); dz.appendChild(r); }
-    dzrow(I18N.t("me.danger.signOutLead", "Sign out everywhere, this device too."), I18N.t("me.danger.signOutRest", "You will need the link by mail again to get back in."), dvEvery);
     if (me.standing === "owner") dzrow(I18N.t("me.danger.ownerLead", "Erasing is not open to the owner."), I18N.t("me.danger.ownerRest", "Hand ownership over first; every other account, reviewers included, erases itself here."), null);
     else { var er = el("a", "btn btn--danger", I18N.t("me.danger.erase", "Erase my data")); er.href = "/contribute/status"; dzrow(I18N.t("me.danger.eraseLead", "Erase my data."), I18N.t("me.danger.eraseRest", "Removes your address and name. Published modules stay only where you asked them to."), er); }
     pane.appendChild(dz);
 
     var want = (location.hash || "").replace("#", "");
-    show(want === "invite" ? "account" : want, want === "invite" ? "invite" : null);
+    show(want || (me.name ? "work" : "profile"));
+    // Ein Verweis auf /me#invite oder /me#account wechselt den Reiter auch dann, wenn die Seite schon offen ist.
+    window.onhashchange = function () { show((location.hash || "").replace("#", "")); };
   }
 
   // ui_lang (i18n, 2026-12-01): die Sprache des Kontos wandert mit in die Marke; i18n.js liest sie im <head>.

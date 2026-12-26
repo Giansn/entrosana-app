@@ -7,6 +7,42 @@ try {
   }
 } catch (e) { /* Speicher gesperrt: dann eben ohne Erinnerung */ }
 
+// Kurzes Menü (2026-12-26): wer nicht angemeldet ist, sieht in der Leiste nur Tools, Modules und Contribute, dazu «More».
+// Ganz bleibt sie auf den Seiten, deren eigener Eintrag sonst fehlte (Arbeitsfläche, Projekte, Spur, Dienste), für
+// Angemeldete und für alle, die «More» gewählt oder schon ein Projekt, die Spur oder die Dienste geöffnet haben.
+// Läuft vor dem ersten Bild, damit nichts umspringt; ohne Skript steht die Leiste ganz da wie bisher.
+try {
+  (function () {
+    var p = location.pathname.replace(/\/+$/, "") || "/";
+    var inner = /^\/(workspace|projects?|records|services)$/.test(p);
+    if (inner && p !== "/workspace") localStorage.setItem("entrosana-rail:more", "1");
+    var t = JSON.parse(localStorage.getItem("entrosana-app:token") || "null");
+    var full = inner || !!(t && t.expires > new Date().toISOString()) || localStorage.getItem("entrosana-rail:more") === "1";
+    if (!full) document.documentElement.setAttribute("data-rail", "short");
+  })();
+} catch (e) { /* Speicher gesperrt: dann die ganze Leiste */ }
+// Wer sich auf dieser Seite gerade anmeldet (me.js, status.js), bekommt die ganze Leiste sofort, nicht erst beim nächsten Laden.
+window.__railFull = function () { document.documentElement.removeAttribute("data-rail"); var m = document.querySelector(".rail__more"); if (m) m.remove(); };
+document.addEventListener("DOMContentLoaded", function () {
+  var h = document.documentElement, last = document.querySelector('.rail > .rail__item[href="/contribute"]');
+  if (h.getAttribute("data-rail") !== "short" || !last) return;
+  var I = window.I18N || { t: function (k, f) { return f; }, ready: function (fn) { fn(); } };
+  I.ready(function () {
+    var NS = "http://www.w3.org/2000/svg", b = document.createElement("button"), g = document.createElement("span"), svg = document.createElementNS(NS, "svg"), pa = document.createElementNS(NS, "path");
+    b.type = "button"; b.className = "rail__item rail__more"; g.className = "rail__glyph";
+    svg.setAttribute("class", "ico"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.4"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+    pa.setAttribute("d", "M6 9.5l6 6 6-6"); svg.appendChild(pa); g.appendChild(svg);
+    b.appendChild(g); b.appendChild(document.createTextNode(" " + I.t("rail.more", "More")));
+    b.addEventListener("click", function () {
+      h.removeAttribute("data-rail");
+      try { localStorage.setItem("entrosana-rail:more", "1"); } catch (e) { /* siehe oben */ }
+      var first = document.querySelector('.rail > .rail__item[href="/workspace"]'); b.remove(); if (first) first.focus();
+    });
+    last.parentNode.insertBefore(b, last.nextSibling);
+  });
+});
+
 // "/" führt seit 2026-10-31 serverseitig auf /start (serve.mjs); die einmalige
 // Weiche für Erstbesucher, die hier stand, ist damit entfallen.
 

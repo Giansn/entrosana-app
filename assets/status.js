@@ -162,7 +162,7 @@
     api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
       sec.querySelector("h1").textContent = r.s === 200 ? t("status.verify.ok", "Address confirmed.") : t("status.verify.bad", "This link does not work.");
       if (r.s === 200) {
-        try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {}
+        try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} if (window.__railFull) window.__railFull();
         sec.appendChild(el("p", "note note--ok", (r.j.confirmed ? t("status.verify.confirmed", "{n} contribution(s) confirmed. ", { n: r.j.confirmed }) : "") + t("status.verify.device", "This device can now read your contributions for 30 days.")));
         history.replaceState(null, "", "/contribute/status");
         listOwn(block(t("status.list.eyebrow", "Your contributions"), null, null));

@@ -2758,3 +2758,22 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 
 /* Projektnamen in der Leiste: zwei Zeilen statt «Add your o…» */
 .nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.25 }
+
+/* Kurzes Menü für Besuchende (2026-12-26, theme.js setzt data-rail="short"): nur Tools, Modules, Contribute und «More».
+   Vorher standen elf Einträge da, acht davon für Leute, die schon mitarbeiten (Projekte, Dienste, Spur). */
+html[data-rail="short"] .rail > .rail__item[href="/workspace"],
+html[data-rail="short"] .rail > .rail__row,
+html[data-rail="short"] .rail > .rail__proj,
+html[data-rail="short"] .rail > .rail__item[href="/services"],
+html[data-rail="short"] .rail > .rail__group,
+html[data-rail="short"] .rail > .rail__group ~ .rail__group ~ .rail__item{ display:none }
+.rail__more{ font:inherit; width:100%; text-align:left; background:none; border:0; cursor:pointer; color:var(--muted) }
+
+/* Konto (2026-12-26): das Profilformular steht im Reiter «Profile» statt in der schmalen linken Spalte */
+.me__pane .pf__edit-form{ margin-top:0; max-width:36rem }
+.me__pane .me__pic{ margin-bottom:1.1rem }
+.me__pane .fold__body p{ margin:0 0 .8rem }
+/* «Sign out everywhere else» blieb am Handy auch mit nur einem Gerät stehen: eine Regel für .btn überschrieb das hidden */
+.btn[hidden]{ display:none }
+/* vier bis fünf kurze Reiter passen am Handy in eine Zeile; die allgemeine Regel (8rem je Reiter) bräche sie in zwei */
+@media (max-width:559.98px){ .pf__main > .tabs .tabs__b{ flex:1 1 0; min-width:0; padding-inline:.3rem; font-size:.9rem } }
