@@ -116,10 +116,14 @@ export function sitePage(root, key, shell, opts = {}) {
     const man = manifest(root, dir);
     const page = man.flat.find((p) => p.key === key) || man.flat[0];
     const { file, lang: got } = pageFile(root, dir, page.key, lang);
-    // Verweise in der Seite: Pfade der Docs bekommen das Sprachstück, Verweise auf den Hub ?lang=.
+    // Verweise in der Seite: Die Texte schreiben Docs-Pfade ohne Präfix (docs-dev und docs-site sind gleich). Hier kommen
+    // das Präfix (Atrium: /docs) und das Sprachstück davor; Verweise auf den Hub bekommen ?lang=.
     const hub = opts.hub || "https://entrosana.app";
     const pre = lang === "en" ? "" : "/" + lang;
-    const link = lang === "en" ? null : (u) => {
+    const docsKeys = new Set(manifest(root, opts.navDir || dir).flat.map((p) => p.key));
+    const link = lang === "en" && !base ? null : (u) => {
+      if (base && u[0] === "/" && docsKeys.has(u.slice(1).split(/[?#]/)[0])) u = base + u;
+      if (lang === "en") return u;
       if (/^\/(?!\/|assets\/)/.test(u) && (!base || u === base || u.startsWith(base + "/"))) return base + pre + (u.slice(base.length) === "/" ? "" : u.slice(base.length));
       if (u.startsWith(hub + "/") || u === hub) { const [p, h] = u.split("#"); return p + (p.includes("?") ? "&" : "?") + "lang=" + lang + (h ? "#" + h : ""); }
       return u;

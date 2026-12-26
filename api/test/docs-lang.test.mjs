@@ -54,3 +54,21 @@ test("docs: jede echte seite ohne übersetzung zeigt mit lang=de denselben text 
     assert.match(de, /<article class="doc" lang="en">/);
   }
 });
+
+// Die Texte sind auf docs.entrosana.app (Docs an der Wurzel) und auf dem Atrium (Docs unter /docs) dieselben und
+// schreiben Verweise ohne Präfix; der Renderer setzt es davor (2026-12-27, vorher führten sie auf dem Atrium ins Leere).
+test("docs: jeder verweis einer seite führt auf eine seite, auch auf dem atrium unter /docs", () => {
+  for (const s of [{ dir: "docs-site", shell: "docs-site", base: "" }, { dir: "docs-dev", shell: "atrium-site", base: "/docs" }, { dir: "atrium-site", navDir: "docs-dev", shell: "atrium-site", base: "/docs" }]) {
+    const shell = readFileSync(join(ROOT, s.shell, "shell.html"), "utf8");
+    const known = new Set(["/", ...manifest(ROOT, s.navDir || s.dir).flat.map((p) => p.key === "index" ? s.base || "/" : s.base + "/" + p.key)]);
+    for (const lang of ["en", "de"]) {
+      const dead = new Set(); let seen = 0;
+      for (const { key } of manifest(ROOT, s.dir).flat) {
+        const html = sitePage(ROOT, key, shell, { dir: s.dir, navDir: s.navDir, base: s.base, lang });
+        for (const [, u] of html.matchAll(/<a [^>]*href="(\/(?!\/|assets\/)[^"#?]*)/g)) { seen++; if (!known.has(lang === "en" ? u : u.replace(s.base + "/de", s.base) || "/")) dead.add(u); }
+      }
+      assert.ok(seen > 20, s.dir + " " + lang + ": " + seen + " links seen");
+      assert.deepEqual([...dead], [], s.dir + " " + lang);
+    }
+  }
+});
