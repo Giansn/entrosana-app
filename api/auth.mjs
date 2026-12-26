@@ -38,8 +38,10 @@ export function ensureServiceActor(db, audit) {
   return a;
 }
 
+// bio, place und contact_email fehlten hier bis 2026-12-26: GET und PATCH /api/me lieferten sie deshalb immer leer, das
+// Profilformular zeigte Biographie, Ort und öffentliche Adresse nach dem Speichern leer, und das nächste Speichern löschte sie.
 export function withRoles(db, row) {
-  return row ? { id: row.id, kind: row.kind, email: row.email, name: row.name, org_id: row.org_id, created: row.created, org: row.org, role: row.role, about: row.about, website: row.website, langs: row.langs ? String(row.langs).split(',').filter(Boolean) : [], ui_lang: row.ui_lang || null, avatar: !!row.avatar, avatar_updated: row.avatar_updated || null, roles: rolesOf(db, row.id) } : null;
+  return row ? { id: row.id, kind: row.kind, email: row.email, name: row.name, org_id: row.org_id, created: row.created, org: row.org, role: row.role, about: row.about, bio: row.bio, place: row.place, contact_email: row.contact_email, website: row.website, langs: row.langs ? String(row.langs).split(',').filter(Boolean) : [], ui_lang: row.ui_lang || null, avatar: !!row.avatar, avatar_updated: row.avatar_updated || null, roles: rolesOf(db, row.id) } : null;
 }
 
 export function issueToken(db, actorId, days = 30) {
