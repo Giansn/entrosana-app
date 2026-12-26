@@ -466,7 +466,7 @@ p{ margin:0 0 var(--pad-para) }
 .req{ color:var(--seal) }
 
 .toggle{ display:inline-flex; align-items:center; gap:.5rem; cursor:pointer; user-select:none }
-.toggle input{ position:absolute; opacity:0; pointer-events:none }
+.toggle input{ position:absolute; margin:0; opacity:0; pointer-events:none }
 .toggle__track{ width:34px; height:18px; border-radius:999px; background:var(--line); border:1px solid var(--line); position:relative }
 .toggle__dot{ position:absolute; top:1px; left:1px; width:14px; height:14px; border-radius:50%; background:var(--ink) }
 .toggle input:checked+.toggle__track{ background:color-mix(in srgb,var(--seal) 30%,var(--line)) }
@@ -2188,7 +2188,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .bio{ max-width:62ch; margin:0 0 2.6rem; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap }
 .bio--none{ color:var(--muted); font-style:italic }
 .psect{ margin:0 0 2.8rem }
-.psect__h{ display:flex; align-items:baseline; gap:.7rem; margin:0 0 .25rem }
+.psect__h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.7rem; margin:0 0 .25rem }
 .psect__h h2{ font-size:var(--step-2); font-weight:600; letter-spacing:-.02em; margin:0 }
 .psect__h > span, .psect__h > a:not(.btn){ margin-left:auto; font-family:var(--font-mono); font-size:.78rem; color:var(--muted); text-decoration:none }
 .psect__h > a:not(.btn){ color:var(--seal) } .psect__h > a.btn{ margin-left:auto }
@@ -2370,9 +2370,13 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
     grid-area:btn; width:100%; display:inline-flex; justify-content:center; margin-top:.35rem;
   }
   .top__acct .rail__acct{ flex:none }
+  /* Ein Pfad mit drei Zeilen lief oben und unten aus der Pille (Docs, lange Modulnamen); sie wächst jetzt mit, zwei
+     Zeilen passen wie bisher (2026-12-26). */
+  .top{ height:auto; min-height:62px; padding-block:.2rem; border-radius:31px }
 }
 @media (max-width:359.98px){
   .top{ flex-wrap:wrap; height:auto; min-height:62px; padding-block:.5rem; row-gap:.35rem }
+  .solo__top{ gap:.35rem } .hero__act{ flex-wrap:wrap }
 }
 
 /* ---------- Telefon: die Leiter neu geboden (2026-09-11) ----------
@@ -2593,6 +2597,20 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
   .solo__top .solo__me .rail__avatar{ width:2.1rem; height:2.1rem }
 }
 .solo__top .solo__me + .iconbtn{ margin-left:0 }
+/* Kopfpille von 760 bis 1200 px (2026-12-26): die Suche bestand auf 17rem, das Konto durfte auf null schrumpfen. Bis etwa 900 px
+   lagen «Login», «Sign out» und «Your account» deshalb auf dem Themenschalter, angemeldet rollte die Seite seitlich.
+   Wird es eng, gibt jetzt zuerst die Suche nach, dann der Pfad (höchstens zwei Zeilen); die Knöpfe bleiben ganz. */
+@media (min-width:760px) and (max-width:1199.98px){
+  .top .search{ flex:0 99 17rem; min-width:9.5rem }
+  .top .docsearch{ flex-shrink:99; min-width:7rem }
+  .top .crumb{ flex-shrink:9; min-width:min-content; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+    padding:.25rem; margin:-.25rem }   /* Raum für den Fokusrahmen eines Verweises im Pfad */
+}
+@media (min-width:760px) and (max-width:900px){
+  .top{ column-gap:.6rem }
+  .top__acct{ flex:none } .app--docs .top__acct .btn{ padding-inline:.8rem }
+  .top .search{ min-width:7rem } .top .search kbd{ display:none } .top .docsearch{ min-width:5.5rem }
+}
 
 /* Login: Mail gesendet (Eigentümer 2026-10-31, «bemerkbarer»). Ersetzt das Formular in der Karte. */
 .me__sent{ display:flex; gap:1rem; align-items:flex-start; padding:.4rem 0; outline:none }
@@ -2668,6 +2686,11 @@ html.i18n-wait [data-i18n], html.i18n-wait [data-i18n-rich]{ visibility:hidden }
 /* Andere Sprachen als Englisch (i18n, Pseudo-Lauf 2026-12-01): die Bildunterschrift der Folien auf /start ist dort
    länger und lief über die Folien; sie steht dann unter dem Bild. Englisch (lang="en") bleibt Pixel für Pixel. */
 html:not([lang="en"]) .lp-stack__cap{ position:static; display:block; padding-top:76.25% }
+/* Englisch ebenso, wo sie drei Zeilen braucht (2026-12-26): am Telefon und knapp über 900 px, sobald der erste
+   Bildschirm zweispaltig wird. Dazwischen und darüber bleibt es, wie es war. */
+@media (max-width:559.98px), (min-width:900.02px) and (max-width:1099.98px){
+  .lp-stack__cap{ position:static; display:block; padding-top:76.25% }
+}
 /* Docs-Hosts: der Umschalter steht als Verweise in .rail__end (Schreibtisch) und unter 760 px am Ende des Textes
    neben «Last updated» (die Kopfzeile ist dort mit Brotkrume, Suche und Themenknopf schon voll). */
 .doccol > .rail__lang{ display:none; padding:0; margin-top:.5rem }

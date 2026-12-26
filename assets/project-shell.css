@@ -277,6 +277,9 @@ body{
    es rechts über. Breite ergibt sich aus den Abständen, nicht aus 100 %. */
 .main, .view, .board{ max-width:none }
 .board{ width:auto }
+/* .view hat keine Aussenabstände, dort gilt die Grenze weiter: ohne sie war es so breit wie die vier Bahnen, und von
+   760 bis 1231 px rollte das Fenster statt des Bretts (2026-12-26). */
+.view{ max-width:100% }
 
 /* Die Eingabeleiste steht unter dem Brett, nicht darüber. Sie klebte am
    unteren Rand und legte sich dabei über die Spalten. */
