@@ -873,7 +873,7 @@ routes.set("POST /api/me/journal", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   const body = await readJson(ctx.req);
   if (limited("journal:" + ctx.actor.id, 60)) throw new HttpError(429, "too many entries this hour");
-  send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public !== false && body.public !== 0)) });
+  send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public)) });
 });
 patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
   PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },

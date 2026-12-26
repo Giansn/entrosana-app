@@ -365,7 +365,7 @@
     var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your profile page; private ones stay with your account."));
     var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000;
     var fJ = field(I18N.t("me.journal.new", "New entry"), jta, null); jf.appendChild(fJ);
-    var pubWrap = el("label", "toggle"); var pubCb = el("input"); pubCb.type = "checkbox"; pubCb.checked = true; var ptr = el("span", "toggle__track"); ptr.appendChild(el("span", "toggle__dot")); pubWrap.appendChild(pubCb); pubWrap.appendChild(ptr); pubWrap.appendChild(el("span", "toggle__label", I18N.t("me.journal.visible", "Visible on my public profile"))); jf.appendChild(pubWrap);
+    var pubWrap = el("label", "toggle"); var pubCb = el("input"); pubCb.type = "checkbox"; pubCb.checked = false;   /* privat, bis jemand es anders will (2026-12-27) */ var ptr = el("span", "toggle__track"); ptr.appendChild(el("span", "toggle__dot")); pubWrap.appendChild(pubCb); pubWrap.appendChild(ptr); pubWrap.appendChild(el("span", "toggle__label", I18N.t("me.journal.visible", "Visible on my public profile"))); jf.appendChild(pubWrap);
     var ja = el("div", "actions"); var jb = el("button", "btn", I18N.t("me.journal.add", "Add entry")); jb.type = "submit"; ja.appendChild(jb); jf.appendChild(ja); var jout = live(); jf.appendChild(jout); sj.appendChild(jf);
     var jl = el("div", "tl"); sj.appendChild(jl);
     function paintJournal() {

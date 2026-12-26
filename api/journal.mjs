@@ -9,7 +9,12 @@ function err(status, message) { const e = new Error(message); e.status = status;
 export function listJournal(db, actorId, publicOnly = false) {
   return db.prepare(`SELECT id, text, public, created, updated FROM journal WHERE actor_id = ? ${publicOnly ? "AND public = 1" : ""} ORDER BY created DESC, id DESC`).all(actorId);
 }
+// Privat, solange der Eintrag nicht ausdrücklich öffentlich gesetzt wird (2026-12-27, Datenschutz als Voreinstellung):
+// vorher machte die Schnittstelle alles öffentlich, was nicht ausdrücklich privat war, und das Formular kam angekreuzt.
+// Bestehende Einträge behalten ihren Stand; die Spalte selbst hat aus 011-journal.sql noch DEFAULT 1, geschrieben wird
+// aber nur hier, immer mit Wert.
 export function addEntry(db, actor, text, pub) {
+  pub = pub === true || pub === 1;
   text = String(text || "").trim();
   if (!actor || !actor.id) throw err(401, "no actor");
   if (text.length < 1 || text.length > MAX_TEXT) throw err(400, `text must be 1 to ${MAX_TEXT} characters`);

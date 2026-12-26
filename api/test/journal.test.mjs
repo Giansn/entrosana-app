@@ -25,3 +25,20 @@ test("journal: eigene einträge, öffentliches profil zeigt nur öffentliche, su
   assert.equal(db.prepare("SELECT COUNT(*) n FROM audit WHERE kind LIKE 'journal.%'").get().n, 4);
   db.close();
 });
+test("journal: ein eintrag ist privat, solange er nicht ausdrücklich öffentlich gesetzt wird; bestehende behalten ihren stand", () => {
+  const { db } = open(":memory:"); const now = new Date().toISOString();
+  const a = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','p@x.ch','Pia Test',?)").run(now).lastInsertRowid;
+  const actor = { id: a, kind: "email" };
+  for (const v of [undefined, null, false, 0, "", "1", "true", "yes", {}, []]) assert.equal(addEntry(db, actor, "ohne ausdrückliches ja", v).public, 0, "wert: " + JSON.stringify(v));
+  assert.equal(addEntry(db, actor, "nur der text").public, 0);
+  assert.equal(publicProfile(db, a).journal.length, 0); assert.equal(searchPublic(db, "ausdrückliches").journal.length, 0);
+  const pub = addEntry(db, actor, "öffentlich gewollt", true); assert.equal(pub.public, 1); assert.equal(addEntry(db, actor, "auch", 1).public, 1);
+  assert.equal(publicProfile(db, a).journal.length, 2);
+  // Wer nur den Text ändert, ändert die Sichtbarkeit nicht: öffentlich bleibt öffentlich, privat bleibt privat.
+  assert.equal(updateEntry(db, actor, pub.id, { text: "öffentlich gewollt, verbessert" }).public, 1);
+  const priv = listJournal(db, a).find(e => !e.public); assert.equal(updateEntry(db, actor, priv.id, { text: "weiter privat" }).public, 0);
+  // Ein Eintrag von früher, als öffentlich die Voreinstellung war, bleibt, wie er gespeichert ist.
+  db.prepare("INSERT INTO journal(actor_id, text, created) VALUES (?,?,?)").run(a, "von früher", now);
+  assert.equal(listJournal(db, a, true).some(e => e.text === "von früher"), true);
+  db.close();
+});
