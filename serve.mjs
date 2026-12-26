@@ -334,6 +334,12 @@ function localized(entry, lang, path, cacheKey) {
   langCache.set(key, { base: entry, tag: d ? d.tag : "", entry: out });
   return out;
 }
+// Unbekannte Adresse: die Arbeitsfläche kommt mit 404 und sagt es seit 2026-12-26 auch. Der Hinweis steht in
+// index.html (data-missing, hidden), damit sein Text wie jeder andere übersetzt wird; hier fällt nur das hidden weg.
+function missing(entry) {
+  const body = Buffer.from(entry.body.toString("utf8").replace(/(<[^>]*\sdata-missing)\s+hidden(?=[\s>])/, "$1"), "utf8");
+  return { body, etag: entry.etag, type: entry.type };
+}
 // /p/<id> und /contributors/<name>: das öffentliche Profil, alleinstehend ohne
 // Leiste und Kopfleiste (2026-09-10).
 const PROFILE = { file: "contributor.html", type: HTML };
@@ -499,6 +505,7 @@ createServer((req, res) => {
   let entry = meta ? withMeta(path, route, base, meta, path + "|" + lang) : base;
   if (isHtml) entry = localized(entry, lang, route ? path : "/workspace", route ? path : "404");
   if (isHtml) entry = suggested(entry, suggestFor(req, lang, loopback));
+  if (isHtml && !route) entry = missing(entry);
   const status = route ? 200 : 404;
   // Mit der Länder-Erkennung hängt das HTML auch an Accept-Language und dem Land (data-i18n-suggest).
   const vary = isHtml && SUGGEST && LANGS_ON.length > 1 ? { "Vary": "Accept-Language, CF-IPCountry" } : {};

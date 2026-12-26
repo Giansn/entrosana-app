@@ -519,6 +519,7 @@
     tools.appendChild(seg);
 
     var sel = el("select");
+    sel.setAttribute("aria-label", t("project.sort.label", "Sort order"));
     [["manual", t("project.sort.manual", "Manual order")], ["priority", t("project.sort.priority", "Priority")], ["due", t("project.sort.due", "Due date")]].forEach(function (o) {
       var op = el("option", null, o[1]); op.value = o[0];
       if (p.sort === o[0]) op.selected = true;

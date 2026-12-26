@@ -2714,3 +2714,47 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 .langhint__close{ margin-left:auto; font:inherit; font-size:1.2em; line-height:1; padding:0 .3rem; border:0; background:none; color:var(--muted); cursor:pointer }
 .langhint__go:focus-visible, .langhint__close:focus-visible{ outline:2px solid var(--seal); outline-offset:2px }
 .langhint__close:hover{ color:var(--ink) }
+
+/* ---------- Durchsicht der Oberfläche (2026-12-26) ---------- */
+/* Lupe und Thema-Knopf sind gezeichnet statt Schriftzeichen: ⌕ und ◐ kamen je nach Gerät aus einer anderen Schrift,
+   auf Linux rund 6 px gross in einem 36-px-Knopf. Das Zeichen bleibt im Markup (ohne CSS steht es da wie bisher);
+   den Namen für Vorleseprogramme trägt weiter das aria-label des Knopfs. */
+.search__g, .palette__g, [data-theme-toggle]{ font-size:0; line-height:0 }
+[data-theme-toggle]{ display:inline-flex; align-items:center; justify-content:center }   /* im Raster von .iconbtn bekäme das leere Zeichen eine eigene Zeile, die Zeichnung sässe zu hoch */
+.search__g::before, .palette__g::before, [data-theme-toggle]::before{
+  content:""; display:block; width:1.05rem; height:1.05rem; background:currentColor;
+  -webkit-mask:var(--glyph) center / contain no-repeat; mask:var(--glyph) center / contain no-repeat;
+}
+.search__g, .palette__g{ --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") }
+[data-theme-toggle]{ --glyph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='black' stroke-width='2'/%3E%3Cpath d='M12 3.5a8.5 8.5 0 0 1 0 17z'/%3E%3C/svg%3E") }
+@media (forced-colors:active){ .search__g::before, .palette__g::before, [data-theme-toggle]::before{ background:CanvasText } }
+
+/* Unbekannte Adresse: serve.mjs liefert die Arbeitsfläche mit 404 und nimmt diesem Hinweis das hidden weg.
+   Vorher kam die Arbeitsfläche ohne ein Wort dazu, als wäre die Adresse richtig gewesen. */
+.missing{ margin:1.2rem 0 0; padding:.75rem .95rem; max-width:62ch; border:1px solid var(--line-ui); border-left:3px solid var(--warn);
+  border-radius:var(--radius); background:var(--field-bg); color:var(--ink) }
+
+/* Anmelden auf /me: «.submit .field{ margin-bottom:0 }» nahm diesem Formular die Abstände (die Karte trägt .submit),
+   Hinweis und nächste Beschriftung klebten aneinander. Die Zeilen unter der Karte liefen über die ganze Breite (rund 170 Zeichen je Zeile). */
+.signin .field + .field, .signin .field + .actions{ margin-top:1.05rem }
+.card.submit + .fine{ margin-top:1.1rem }
+/* Der Schalter schrumpfte am Handy neben langem Text zu einem Punkt: die Spur behält ihre Breite (wie schon auf /contribute/submit) */
+.toggle__track{ flex:none }
+.me__age .toggle{ align-items:flex-start }
+.me__age .toggle__track{ margin-top:.15rem }
+#me .block > .fine{ max-width:72ch }
+#me .block > .fine a{ display:inline-block; padding-block:.2rem }
+
+/* Verweise in grauem Hinweistext waren nur an der Farbe zu erkennen (WCAG 1.4.1) */
+.help a, .submit__rule a, .fine a{ text-decoration:underline; text-underline-offset:.16em }
+
+/* Kleine Ziele: mindestens 24 px hoch (WCAG 2.2, 2.5.8). Fusszeile der Leiste und der Landeseite, «‹ All modules». */
+.rail__end a, .solo__foot a{ display:inline-block; padding-block:.32rem }
+.solo__foot{ align-items:baseline }
+.mod__back{ display:inline-block; padding-block:.2rem }
+
+/* Kontrast: das Siegel auf dunklem Grund lag mit opacity .85 bei 4.3:1 */
+.receipt__status{ opacity:1 }
+
+/* Projektnamen in der Leiste: zwei Zeilen statt «Add your o…» */
+.nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.25 }

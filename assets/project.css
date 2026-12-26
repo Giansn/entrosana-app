@@ -523,7 +523,7 @@ button{ cursor:pointer }
   overflow:visible; max-width:100%; cursor:pointer;
 }
 .task__desc:hover{ color:var(--ink); }
-.pill--detail{ cursor:pointer }
+.pill--detail{ cursor:pointer; min-height:24px }   /* 22 px: unter dem Mindestmass für Ziele (WCAG 2.2, 2.5.8) */
 .pill--detail.has-text{ border-color:color-mix(in srgb, var(--accent) 40%, var(--line)); color:var(--ink-2) }
 .pill--detail:hover{ border-color:var(--accent); color:var(--accent) }
 
@@ -674,7 +674,7 @@ body{
 }
 .prio--1{ color:var(--p1) !important }
 .prio--2{ color:var(--p2) !important }
-.prio--3{ color:var(--p3) !important }
+.prio--3{ color:var(--muted) !important }   /* --p3 (#8A8D84) ist eine Linienfarbe: als Schrift 3.4:1 auf Weiss */
 .prio--4{ color:var(--p4) !important }
 
 /* ---- Kleinteile in Mono, wie überall dort, wo eine Tatsache steht ---- */

@@ -129,7 +129,7 @@
     host.textContent = ""; target = host;
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
     if (msg) sec.appendChild(el("p", "note note--" + msg.kind, msg.text));
-    var card = el("div", "card submit"), form = el("form"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
+    var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var email = el("input"); email.type = "email"; email.autocomplete = "email"; email.inputMode = "email"; email.maxLength = 254; email.required = true;
     var name = el("input"); name.type = "text"; name.autocomplete = "name"; name.maxLength = 120;
     var fE = field(t("me.signIn.email", "Your e-mail"), email, t("me.signIn.emailHelp", "We send the link there. Open it on the device you want to use; it works for 20 minutes."));

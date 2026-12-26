@@ -81,6 +81,25 @@
       I.t("detail.draftNote", "Draft page — the wording below is a placeholder until it is replaced.")));
   }
 
+  // Zum Mitnehmen. Steht seit 2026-12-26 gleich unter dem Kopf, weil es der Grund ist, warum
+  // jemand die Seite offen hat: vorher lagen Folien und Arbeitsblatt anderthalb Bildschirme tiefer.
+  if (e.downloads && e.downloads.length) {
+    var bd = block();
+    bd.appendChild(el("span", "eyebrow", I.t("detail.downloads.eyebrow", "Take it with you")));
+    bd.appendChild(el("p", "work__sub measure",
+      I.t("detail.downloads.where", "The files sit on entrosana.com.")));
+    e.downloads.forEach(function (g) {
+      bd.appendChild(el("p", "dl__lang", g.lang));
+      var row = el("div", "actions");
+      g.files.forEach(function (f, i) {
+        var a = el("a", i ? "btn btn--ghost" : "btn", f[0]);
+        a.href = f[1];
+        row.appendChild(a);
+      });
+      bd.appendChild(row);
+    });
+  }
+
   // Was es ist. Nur, wenn es Text gibt: die drei Checklisten unter /tools tragen keinen,
   // und eine Zwischenüberschrift über nichts ist ein Fehler (2026-10-31).
   if ((e.about && e.about.trim()) || e.note) {
@@ -122,25 +141,6 @@
       ol.appendChild(li);
     });
     fold.appendChild(ol); folds.appendChild(fold); b4.appendChild(folds);
-  }
-
-  // Zum Mitnehmen. Steht vor «was bleibt», weil es der Grund ist, warum
-  // jemand die Seite offen hat.
-  if (e.downloads && e.downloads.length) {
-    var bd = block();
-    bd.appendChild(el("span", "eyebrow", I.t("detail.downloads.eyebrow", "Take it with you")));
-    bd.appendChild(el("p", "work__sub measure",
-      I.t("detail.downloads.where", "The files sit on entrosana.com.")));
-    e.downloads.forEach(function (g) {
-      bd.appendChild(el("p", "dl__lang", g.lang));
-      var row = el("div", "actions");
-      g.files.forEach(function (f, i) {
-        var a = el("a", i ? "btn btn--ghost" : "btn", f[0]);
-        a.href = f[1];
-        row.appendChild(a);
-      });
-      bd.appendChild(row);
-    });
   }
 
   // Was bleibt
