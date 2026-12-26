@@ -97,7 +97,6 @@
     var cb = el("a", "btn", t("profile.contact.button", "Contact contributor"));
     if (p.contact) { cb.href = "mailto:" + p.contact + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
     else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
-    if (pr.website) { var w = el("a", "btn btn--ghost", pr.website.replace(/^https:\/\//, "") + " ↗"); w.href = pr.website; w.rel = "noopener"; act.appendChild(w); }
     hero.appendChild(act); sec.appendChild(hero);
 
     // Zahlenband: nur, was öffentlich belegbar ist. Aufzeichnungen liegen auf
@@ -105,34 +104,49 @@
     var fmt = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; };
     var facts = el("div", "facts2");
     // Die Sprachen stehen schon im Kopf; ihre Zahl hier nicht nochmals (Eigentümer, 2026-11-07).
-    [[String(p.modules.length), t("profile.facts.published", "published")], [dmy(p.since), t("profile.facts.since", "on the platform since")],
+    // Seit 2026-12-27 stehen hier nur noch Zahlen, die etwas sagen: «0 published» fällt weg, und die Dateien haben
+    // unten einen eigenen Abschnitt (vorher standen sie als fette Titel zwischen den Zahlen).
+    [p.modules.length ? [String(p.modules.length), t("profile.facts.published", "published")] : null, [dmy(p.since), t("profile.facts.since", "on the platform since")],
      p.journal.length ? [String(p.journal.length), tn("profile.facts.entries", p.journal.length, "public entry", "public entries")] : null
     ].forEach(function (f) { if (!f) return; var d = el("div", "fact2"); d.appendChild(el("b", null, f[0])); d.appendChild(el("span", null, f[1])); facts.appendChild(d); });
-    // Öffentliche Dateien stehen im Band neben den Sprachen (Wunsch des Eigentümers,
-    // 2026-09-10): oben die Beschriftung, die die Person gesetzt hat, sonst der Name
-    // ohne Endung; unten Art und Grösse. Ohne Dateien steht hier nichts.
-    (p.files || []).forEach(function (f) {
-      var url = "/api/files/" + p.id + "/" + f.id + "/" + encodeURIComponent(f.name);
-      var ext = f.name.indexOf(".") > 0 ? f.name.split(".").pop() : t("profile.file.noExt", "file"), pdf = f.type === "application/pdf";
-      var a = el("a", "fact2 fact2--file"); a.href = url; a.title = f.name + " · " + fmt(f.size) + " · " + (pdf ? t("profile.file.preview", "preview") : t("profile.file.download", "download"));
-      a.appendChild(el("b", null, f.label || f.name.replace(/\.[a-z0-9]{1,8}$/i, "").replace(/[_-]+/g, " ")));
-      a.appendChild(el("span", null, ext + " · " + fmt(f.size) + (pdf ? " · " + t("profile.file.preview", "preview") : "")));
-      // PDF (Eigentümer, 2026-11-07): ein Klick öffnet die Vorschau im Rahmen. Der
-      // Verweis bleibt der Download, für Mittel- und Strg-Klick und ohne Skript.
-      if (pdf) a.addEventListener("click", function (ev) { if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); openPdf(url, f.label || f.name); });
-      facts.appendChild(a);
-    });
     sec.appendChild(facts);
 
+    // Portfolio (Eigentümer 2026-12-27: «clear field for links, pdfs, works papers and informations»): jeder Teil hat
+    // eine Überschrift und steht nur da, wenn er etwas enthält. Reihenfolge: About, Documents, Links, Contributions, Journal.
+    function part(title, right) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); if (right) h.appendChild(el("span", null, right)); s.appendChild(h); sec.appendChild(s); return s; }
+
     // Biographie als Prosa, mit Zeilenumbrüchen.
-    if (pr.bio) sec.appendChild(el("p", "bio", pr.bio));
+    if (pr.bio) part(t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
+
+    // Dokumente: die öffentlichen Dateien als Liste. Oben die Beschriftung, die die Person gesetzt hat, sonst der Name
+    // ohne Endung; darunter Art und Grösse. PDF (Eigentümer, 2026-11-07): ein Klick öffnet die Vorschau im Rahmen; der
+    // Verweis bleibt der Download, für Mittel- und Strg-Klick und ohne Skript.
+    if (p.files && p.files.length) {
+      var dl = el("div", "rowlist"); part(t("profile.docs.title", "Documents"), tn("profile.docs.count", p.files.length, "{count} file", "{count} files", { count: p.files.length })).appendChild(dl);
+      p.files.forEach(function (f) {
+        var url = "/api/files/" + p.id + "/" + f.id + "/" + encodeURIComponent(f.name);
+        var ext = f.name.indexOf(".") > 0 ? f.name.split(".").pop() : t("profile.file.noExt", "file"), pdf = f.type === "application/pdf";
+        var a = el("a", "row2"); a.href = url;
+        a.appendChild(el("span", "row2__t", f.label || f.name.replace(/\.[a-z0-9]{1,8}$/i, "").replace(/[_-]+/g, " ")));
+        a.appendChild(el("span", "row2__s", ext.toUpperCase() + " · " + fmt(f.size)));
+        a.appendChild(el("span", "row2__m", pdf ? t("profile.file.preview", "preview") : t("profile.file.download", "download")));
+        if (pdf) a.addEventListener("click", function (ev) { if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); openPdf(url, f.label || f.name); });
+        dl.appendChild(a);
+      });
+    }
+
+    // Verweise: heute die Website aus dem Profil; der Abschnitt ist der Ort für weitere.
+    if (pr.website) {
+      var ll = el("div", "rowlist"); part(t("profile.links.title", "Links")).appendChild(ll);
+      var w = el("a", "row2"); w.href = pr.website; w.rel = "noopener";
+      w.appendChild(el("span", "row2__t", t("profile.links.website", "Website"))); w.appendChild(el("span", "row2__s", pr.website.replace(/^https:\/\//, ""))); w.appendChild(el("span", "row2__m", "↗"));
+      ll.appendChild(w);
+    }
 
     // Schaufenster.
-    var ps = el("div", "psect"), ph = el("div", "psect__h");
-    ph.appendChild(el("h2", null, t("profile.contrib.title", "Contributions"))); ph.appendChild(el("span", null, t("profile.contrib.count", "{n} published", { n: p.modules.length }))); ps.appendChild(ph);
-    ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules under this name. Each one opens as a lesson you can run.")));
-    if (!p.modules.length) ps.appendChild(el("p", "quiet", t("profile.contrib.empty", "No module published under this name yet.")));
-    else {
+    if (p.modules.length) {
+      var ps = part(t("profile.contrib.title", "Contributions"), t("profile.contrib.count", "{n} published", { n: p.modules.length }));
+      ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules under this name. Each one opens as a lesson you can run.")));
       // Dieselbe Karte wie auf /modules: cards.js zeichnet sie, der Katalog liefert
       // den Eintrag per Slug. Fehlt er dort, bleibt eine karge Karte aus dem, was
       // die API weiss (Titel, Slug, Datum).
@@ -144,13 +158,10 @@
       });
       ps.appendChild(show);
     }
-    sec.appendChild(ps);
 
     // Journal als Zeitleiste.
-    var js = el("div", "psect"), jh = el("div", "psect__h");
-    jh.appendChild(el("h2", null, t("profile.journal.title", "Journal"))); jh.appendChild(el("span", null, t("profile.journal.sub", "public entries"))); js.appendChild(jh);
-    if (!p.journal.length) js.appendChild(el("p", "quiet", t("profile.journal.empty", "Nothing public in the journal yet.")));
-    else {
+    if (p.journal.length) {
+      var js = part(t("profile.journal.title", "Journal"), t("profile.journal.sub", "public entries"));
       var tl = el("div", "tl");
       p.journal.forEach(function (e) {
         var d = el("div", "tl__d"); d.id = "j" + e.id;
@@ -159,7 +170,6 @@
       });
       js.appendChild(tl);
     }
-    sec.appendChild(js);
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }).catch(function () { block(t("profile.eyebrow", "Profile"), t("profile.unreachable.title", "Not reachable"), t("profile.unreachable.sub", "The platform's server is not reachable right now.")); });
   });

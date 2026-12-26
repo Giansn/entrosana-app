@@ -2777,3 +2777,8 @@ html[data-rail="short"] .rail > .rail__group ~ .rail__group ~ .rail__item{ displ
 .btn[hidden]{ display:none }
 /* vier bis fünf kurze Reiter passen am Handy in eine Zeile; die allgemeine Regel (8rem je Reiter) bräche sie in zwei */
 @media (max-width:559.98px){ .pf__main > .tabs .tabs__b{ flex:1 1 0; min-width:0; padding-inline:.3rem; font-size:.9rem } }
+
+/* Öffentliches Profil (2026-12-27): am Handy schob die Knopfreihe im Kopf die Seite um 153 px in die Breite */
+@media (max-width:760px){ .hero__act{ flex-direction:row; flex-wrap:wrap; align-items:center; min-width:0 } .hero__act .hero__contact{ overflow-wrap:anywhere; min-width:0 } }
+.psect > .bio{ margin-bottom:0 }
+

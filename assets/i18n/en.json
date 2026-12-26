@@ -13241,6 +13241,17 @@
   "ctx": "h1.work__h",
   "at": "index.html:111"
  },
+ "profile.about.title": {
+  "text": "About",
+  "src": "58e096de",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/profile.js:119"
+ },
  "profile.card.published": {
   "text": "published {date}",
   "src": "da87c9fb",
@@ -13250,7 +13261,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:141"
+  "at": "assets/profile.js:155"
  },
  "profile.contact.button": {
   "text": "Contact contributor",
@@ -13305,18 +13316,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:132"
- },
- "profile.contrib.empty": {
-  "text": "No module published under this name yet.",
-  "src": "7c91e36b",
-  "where": [
-   "assets/profile.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/profile.js:134"
+  "at": "assets/profile.js:148"
  },
  "profile.contrib.sub": {
   "text": "Modules under this name. Each one opens as a lesson you can run.",
@@ -13327,7 +13327,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:133"
+  "at": "assets/profile.js:149"
  },
  "profile.contrib.title": {
   "text": "Contributions",
@@ -13338,7 +13338,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:132"
+  "at": "assets/profile.js:148"
  },
  "profile.day.today": {
   "text": "Today",
@@ -13362,6 +13362,39 @@
   "how": "t()",
   "at": "assets/profile.js:29"
  },
+ "profile.docs.count.one": {
+  "text": "{count} file",
+  "src": "1c3b363a",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "tn() one",
+  "at": "assets/profile.js:125"
+ },
+ "profile.docs.count.other": {
+  "text": "{count} files",
+  "src": "ba3674eb",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "tn() other",
+  "at": "assets/profile.js:125"
+ },
+ "profile.docs.title": {
+  "text": "Documents",
+  "src": "5a036285",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/profile.js:125"
+ },
  "profile.eyebrow": {
   "text": "Profile",
   "src": "cd17328e",
@@ -13382,7 +13415,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:109"
+  "at": "assets/profile.js:110"
  },
  "profile.facts.entries.other": {
   "text": "public entries",
@@ -13393,7 +13426,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:109"
+  "at": "assets/profile.js:110"
  },
  "profile.facts.published": {
   "text": "published",
@@ -13404,7 +13437,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:108"
+  "at": "assets/profile.js:109"
  },
  "profile.facts.since": {
   "text": "on the platform since",
@@ -13415,7 +13448,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:108"
+  "at": "assets/profile.js:109"
  },
  "profile.file.download": {
   "text": "download",
@@ -13426,7 +13459,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:117"
+  "at": "assets/profile.js:132"
  },
  "profile.file.noExt": {
   "text": "file",
@@ -13437,7 +13470,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:116"
+  "at": "assets/profile.js:128"
  },
  "profile.file.preview": {
   "text": "preview",
@@ -13448,7 +13481,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:117"
+  "at": "assets/profile.js:132"
  },
  "profile.journal.edited": {
   "text": "edited",
@@ -13459,18 +13492,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:157"
- },
- "profile.journal.empty": {
-  "text": "Nothing public in the journal yet.",
-  "src": "dd7d21f6",
-  "where": [
-   "assets/profile.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/profile.js:152"
+  "at": "assets/profile.js:168"
  },
  "profile.journal.sub": {
   "text": "public entries",
@@ -13481,7 +13503,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:151"
+  "at": "assets/profile.js:164"
  },
  "profile.journal.title": {
   "text": "Journal",
@@ -13492,7 +13514,29 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:151"
+  "at": "assets/profile.js:164"
+ },
+ "profile.links.title": {
+  "text": "Links",
+  "src": "9202088e",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/profile.js:140"
+ },
+ "profile.links.website": {
+  "text": "Website",
+  "src": "3013116a",
+  "where": [
+   "assets/profile.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/profile.js:142"
  },
  "profile.meta.since": {
   "text": "on the platform since {date}",
@@ -13723,7 +13767,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:164"
+  "at": "assets/profile.js:174"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -13734,7 +13778,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:164"
+  "at": "assets/profile.js:174"
  },
  "project.addbar.addIn": {
   "text": "Add in {lane}",
