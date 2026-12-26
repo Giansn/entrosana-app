@@ -1,6 +1,6 @@
 # API overview
 
-The entrosana app's API sits under `https://entrosana.app/api/`. Everything the pages do, they do through it, so everything you see in the app you can also do from a script.
+The entrosana platform's API sits under `https://entrosana.app/api/`. Everything the pages do, they do through it, so everything you see on the platform you can also do from a script.
 
 ## Conventions
 
@@ -9,7 +9,7 @@ The entrosana app's API sits under `https://entrosana.app/api/`. Everything the 
 - **Public reads need no token.** Account calls send `Authorization: Bearer <token>`, see [Authentication](/reference/authentication).
 - **Times** are ISO 8601 in UTC, for example `2026-09-11T14:02:10.421Z`.
 - **Identifiers** are integers for accounts, proposals, services, files and journal entries; modules are addressed by their slug, for example `values-and-community`.
-- **No versioning yet.** The API changes with the app; the [changelog](/changelog) lists what changed and when.
+- **No versioning yet.** The API changes with the platform; the [changelog](/changelog) lists what changed and when.
 
 ## A first call
 

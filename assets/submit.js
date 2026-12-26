@@ -59,10 +59,10 @@
   function remember(id) { try { var l = JSON.parse(localStorage.getItem(SUBS_KEY) || "[]"); if (l.indexOf(id) < 0) l.push(id); localStorage.setItem(SUBS_KEY, JSON.stringify(l)); } catch (e) {} }
   function markDone() {
     if (!p || !hub) return;
-    var s = p.steps.filter(function (x) { return /^(Submit to the (Hub|app)|Send your proposal)/i.test(stepText(x)); })[0];
+    var s = p.steps.filter(function (x) { return /^(Submit to the (Hub|app|platform)|Send your proposal)/i.test(stepText(x)); })[0];
     if (!s || s.checked || s.done) return;
     s.checked = true; s.done = true; s.completed_at = s.at = new Date().toISOString(); if (s.section_id !== undefined) s.section_id = "done";
-    hub.save(); hub.record("done", "Step done — Submit to the app", seed);
+    hub.save(); hub.record("done", "Step done — Submit to the platform", seed);
   }
   // Dateien: eine Zeile je Datei, «Name https://…» oder nur der Verweis. Höchstens zehn, nur https.
   function parseFiles(text) {
@@ -81,7 +81,7 @@
 
   I.ready(function () {
   var sec = el("section", "block hair");
-  sec.appendChild(el("span", "eyebrow", t("submit.eyebrow", "Submit to the app")));
+  sec.appendChild(el("span", "eyebrow", t("submit.eyebrow", "Submit to the platform")));
   sec.appendChild(el("h1", "work__h", seedDef ? seedDef.title : t("submit.title", "Propose a module")));
   // Ohne Datei kein Vorspann (Eigentümer 2026-09-11: «remove this text, its confusing»).
   // Der Absatz entfällt ganz statt leer zu bleiben, sonst stünde sein 1.6rem-Abstand als Loch unter dem Titel.
@@ -127,7 +127,7 @@
 
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
   var actions = el("div", "actions");
-  var go = el("button", "btn", t("submit.send", "Send to the app")); go.type = "submit"; actions.appendChild(go);
+  var go = el("button", "btn", t("submit.send", "Send to the platform")); go.type = "submit"; actions.appendChild(go);
   if (p && hub) { var dl = el("button", "btn btn--ghost", t("submit.download", "Download the file instead")); dl.type = "button"; actions.appendChild(dl);
     dl.addEventListener("click", function () { hub.download(seed.replace("/", "-") + ".md", hub.markdown(p)); }); }
   form.appendChild(actions);
@@ -173,14 +173,14 @@
                   : t("submit.result.received", "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.", { id: r.j.id, email: email.value.trim() });
           say(unsent ? "warn" : "ok", msg); link(unsent ? "/me" : "/contribute/status?id=" + r.j.id, unsent ? t("submit.result.signIn", "Sign in to confirm") : t("submit.result.follow", "Follow its status"));
           go.disabled = true; go.textContent = t("submit.sent", "Sent");
-          if (hub) hub.say(t("submit.toast.sent", "Sent to the app."), "ok"); markDone();
+          if (hub) hub.say(t("submit.toast.sent", "Sent to the platform."), "ok"); markDone();
         } else if (r.s === 429) say("warn", t("submit.result.tooMany", "Too many attempts from here; try again in an hour."));
         else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: r.j.error }) : t("submit.result.invalidInput", "Not sent: invalid input."));
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })
       .catch(function () {
         go.disabled = false;
-        say("idle", p ? t("submit.offline.withFile", "The app's server is not reachable right now. Your file is safe on this device.") : t("submit.offline", "The app's server is not reachable right now."));
+        say("idle", p ? t("submit.offline.withFile", "The platform's server is not reachable right now. Your file is safe on this device.") : t("submit.offline", "The platform's server is not reachable right now."));
         link("mailto:info@entrosana.com?subject=" + encodeURIComponent(t("submit.mail.subject", "Proposal: {title}", { title: title.value.trim() })), t("submit.mail.instead", "Mail it instead"));
       });
   });
