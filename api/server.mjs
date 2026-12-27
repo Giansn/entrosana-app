@@ -201,7 +201,9 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (hasLink(name)) throw new HttpError(400, "the name must not contain a link");
   if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
+  // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
+  // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
+  if (limited("ip:" + ctx.ip) || limited("signin:" + mailbox(email))) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });

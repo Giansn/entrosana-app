@@ -23,7 +23,7 @@ Counted in memory per hour, not stored.
 
 | What | Limit |
 |---|---|
-| sign-in and confirmation links | 5 an hour per address, 5 per origin; `you+tag@…` counts as `you@…` |
+| sign-in links | 5 an hour per address, counted apart from the other forms under that address; 5 per origin; `you+tag@…` counts as `you@…` |
 | proposals | 5 an hour per address, 5 per origin |
 | sign-in links in total | 60 an hour, counted on their own, so the other forms cannot use them up |
 | all other mails in total | 60 an hour; beyond it, confirmations and notifications wait. The notice about a new device is not counted |

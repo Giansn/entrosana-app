@@ -150,3 +150,18 @@ test("briefe an personen grüssen ohne namen; eine einladung nennt weiter, wer e
     assert.doesNotMatch(JSON.stringify(s.mails().filter(m => m.to === "anna@example.org")), /account is locked|getippter Name/);
   } finally { await s.down(); s.clean(); }
 });
+
+// B7: Anmeldung, Vorschlag, Anfrage, Kontakt und Einladung zählten je Postfach in denselben Topf (fünf in der Stunde).
+// Fünf anonyme Formulare unter einer fremden Adresse sperrten darum der Person selbst die Anmeldung für eine Stunde.
+test("anmeldung: fünf fremde formulare unter einer adresse sperren der person die anmeldung nicht", async () => {
+  const s = await up();
+  try {
+    for (let i = 0; i < 5; i++) assert.equal((await s.call("POST", "/api/requests", { email: "opfer@example.org", name: "Irgendwer", kind: "other", text: "Eine Anfrage unter fremder Adresse, Nummer " + i })).s, 202, "Anfrage " + i);
+    assert.equal((await s.call("POST", "/api/requests", { email: "opfer@example.org", name: "Irgendwer", kind: "other", text: "Die sechste Anfrage in dieser Stunde." })).s, 429);
+    // Die Person selbst kommt trotzdem an ihren Anmeldeverweis …
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 202);
+    // … und die Anmeldung hat ihre eigene Grenze: fünf Verweise in der Stunde je Postfach, auch mit «+etikett».
+    for (let i = 0; i < 4; i++) assert.equal((await s.call("POST", "/api/verify/request", { email: `opfer+${i}@example.org`, purpose: "login", age_ok: true })).s, 202, "Verweis " + (i + 2));
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 429);
+  } finally { await s.down(); s.clean(); }
+});
