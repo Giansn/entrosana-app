@@ -166,6 +166,43 @@ test("mcp-prüfung: von einer antwort bleiben nur der name des servers und die z
   } finally { srv.closeAllConnections(); srv.close(); }
 });
 
+// Dritte Runde (S3): ein Ereignisstrom (text/event-stream) aus 1 MB Zeilen «data:» waren rund 170 000 gescheiterte
+// JSON.parse in einem Zug: 2,8 Sekunden Rechenzeit je Prüfung, knapp eine davon am Stück, und sechs zugleich hielten
+// den Dienst neun Sekunden lang fest. Jetzt werden höchstens 64 Datenzeilen ausgewertet.
+const TOOLS = '{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"a"},{"name":"b"}]}}';
+// Ein Strom: erst lines (Zeilen ohne Antwort), dann die Antwort als Datenzeile.
+const stream = (lines) => createServer((req, res) => {
+  let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => {
+    const method = (/"method":"([^"]+)"/.exec(b) || [])[1] || "";
+    if (method.startsWith("notifications/")) { res.writeHead(202); return res.end(); }
+    res.writeHead(200, { "Content-Type": "text/event-stream" }); res.end(lines + "data: " + (method === "initialize" ? INIT : TOOLS) + "\n\n");
+  });
+});
+
+test("mcp-prüfung: aus einem ereignisstrom werden höchstens 64 datenzeilen ausgewertet", async () => {
+  // Knapp 1 MB Datenzeilen ohne Inhalt, und mit einem halben; die Antwort steht dahinter, noch unter der Obergrenze für das Gelesene.
+  const empty = "data:\n".repeat(Math.floor((MB - 256) / 6)), brace = "data:{\n".repeat(Math.floor((MB - 256) / 7));
+  const some = "event: message\n: Kommentar\ndata: {\"jsonrpc\":\"2.0\",\"method\":\"notifications/message\"}\n\n".repeat(21);   // 21 Meldungen vor der Antwort
+  const servers = [stream(empty), stream(brace), stream(some), stream("data:\n".repeat(63)), stream("data:\n".repeat(64)), stream("\n".repeat(MB - 4096))];
+  const [pEmpty, pBrace, pSome, p63, p64, pBlank] = await Promise.all(servers.map(listen));
+  const one = (port) => apart({ checks: [{ kind: "mcp", target: `http://127.0.0.1:${port}/mcp` }] });
+  try {
+    for (const [what, port] of [["leere Datenzeilen", pEmpty], ["halbe Datenzeilen", pBrace]]) {
+      const out = await one(port);
+      assert.ok(out.cpu_ms < 400, `1 MB ${what}: die Prüfung kostete ${out.cpu_ms} ms Rechenzeit`);
+      assert.deepEqual(out.results, ["off · not an MCP endpoint (200)"], what);
+    }
+    // Ein ehrlicher Strom mit Meldungen vor der Antwort wird gelesen wie bisher, auch mit 63 Datenzeilen davor; mit 64 nicht mehr.
+    assert.deepEqual((await one(pSome)).results, ["ok · demo · 2 tools · N ms"]);
+    assert.deepEqual((await one(p63)).results, ["ok · demo · 2 tools · N ms"]);
+    assert.deepEqual((await one(p64)).results, ["off · not an MCP endpoint (200)"]);
+    // Zeilen, die keine Datenzeilen sind, zählen nicht mit, und kosten auch zu einer Million nichts (die Antwort steht
+    // hier am Ende, knapp unter der Obergrenze von 1 MB für das Gelesene).
+    const blank = await one(pBlank);
+    assert.deepEqual(blank.results, ["ok · demo · 2 tools · N ms"]); assert.ok(blank.cpu_ms < 400, `1 MB leere Zeilen: ${blank.cpu_ms} ms Rechenzeit`);
+  } finally { for (const s of servers) { s.closeAllConnections(); s.close(); } }
+});
+
 // Die Uhrzeit steht, bevor die Prüfung läuft: stirbt der Dienst mittendrin, ist der Eintrag nicht gleich wieder fällig.
 test("dienst anlegen: last_checked ist geschrieben, während die erste prüfung noch läuft", async () => {
   let arrived, release; const reached = new Promise(r => { arrived = r; }), hold = new Promise(r => { release = r; });

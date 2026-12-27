@@ -38,6 +38,11 @@ const MAX_INTERIM = 8;
 // holte. Sechs solche Prüfungen zugleich brachten den Prozess auf 400 bis 500 MB. Eine ehrliche Antwort auf
 // initialize oder tools/list hat einige hundert bis einige tausend Objekte.
 const MAX_NODES = 50000;
+// Aus einem Ereignisstrom (text/event-stream) werden höchstens so viele Datenzeilen ausgewertet (dritte Runde, S3).
+// 1 MB Zeilen «data:» waren rund 170 000 gescheiterte JSON.parse in einem Zug: 2,8 Sekunden Rechenzeit je Prüfung,
+// knapp eine Sekunde davon am Stück, in der der Dienst nichts anderes tat. Ein ehrlicher Server schickt die Antwort
+// als erste Datenzeile oder nach wenigen Meldungen.
+const MAX_EVENTS = 64;
 
 export function parseCheck(check) {
   const s = String(check || "").trim();
@@ -281,7 +286,12 @@ async function rpc(target, body, session, signal, vet) {
   // Obergrenze wie das Gelesene; was darüber hinausginge (eine Bombe) oder nicht zu Ende gepackt ist, gilt als leer.
   if (/^(x-)?gzip$/i.test(String(r.headers["content-encoding"] || "").trim())) { try { text = gunzipSync(r.body, { maxOutputLength: MAX_BODY }).toString("utf8"); } catch { text = ""; } }
   if (ct.includes("text/event-stream")) {
-    for (const line of text.split("\n")) if (line.startsWith("data:")) { const j = parseBounded(line.slice(5).trim()); if (j && typeof j === "object" && (j.id === body.id || j.result || j.error)) { msg = brief(j); break; } }
+    // Zeile für Zeile aus dem Text, ohne ihn erst in eine Million Zeilen zu zerlegen; nach MAX_EVENTS Datenzeilen ist Schluss.
+    for (let at = 0, tried = 0; at < text.length && tried < MAX_EVENTS; ) {
+      let end = text.indexOf("\n", at); if (end < 0) end = text.length;
+      if (text.startsWith("data:", at)) { tried++; const j = parseBounded(text.slice(at + 5, end).trim()); if (j && typeof j === "object" && (j.id === body.id || j.result || j.error)) { msg = brief(j); break; } }
+      at = end + 1;
+    }
   } else { const j = parseBounded(text); if (j && typeof j === "object") msg = brief(j); }
   return { status: r.status, sid, msg };
 }
