@@ -2,7 +2,7 @@
 //
 // Ohne Fremdabhängigkeiten: node:http und node:sqlite. Lauscht nur auf
 // 127.0.0.1:4324; von aussen führt der Weg über den Tunnel mit der Pfadregel
-// ^/api/.+ (docs/meilenstein-konten.md, Entscheid vom 2026-09-08).
+// ^/api/.+ (Entscheid vom 2026-09-08).
 //
 // Routen stehen in einer expliziten Tabelle, wie in serve.mjs. Aus einer
 // Anfrage wird nie ein Pfad oder eine SQL-Anweisung gebaut. Wer was darf,

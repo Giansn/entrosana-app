@@ -1,5 +1,8 @@
 # entrosana.app — Übergabe Gestaltung
 
+> **Stand 2026-12-27.** Was hier über Tunnel, WordPress und Maschinen steht, beschreibt den Aufbau vor dem Umzug auf den Server;
+> der heutige steht in `README.md`. Gültig bleiben die Entscheide zur Gestaltung.
+
 Stand 2026-08-01, 23:10 Uhr. Alle Zahlen sind am laufenden System gemessen, nicht
 aus Dokumentation übernommen. Wo etwas ungeprüft oder offen ist, steht es dabei.
 Belege in Klammern nennen Datei und Zeile oder das Messmittel.
@@ -396,7 +399,7 @@ entrosana.app und www.entrosana.app dorthin, mit zwei Regeln vor der
 .app-Auffangregel in `~/.cloudflared/config.yml` (geprüft mit
 `cloudflared tunnel ingress validate` und `ingress rule`). Alles Übrige der
 Regel ist unverändert. `form-action 'none'` bleibt, bis Phase 3 ein Formular
-braucht. Entscheid und Weg: `docs/meilenstein-konten.md`, `docs/contributions.md`.
+braucht. Entscheid und Weg: `docs/contributions.md`.
 
 ---
 
@@ -794,3 +797,8 @@ fügt an der Kante `challenge-platform/scripts/jsd/main.js` und ein Inline-Skrip
 Detections); das Inline-Skript verletzt die CSP und steht als Fehler in der Browserkonsole, bis der
 Eigentümer die Funktion im Dashboard abschaltet; die Tunnel-Zertifikate dürfen die Zoneneinstellung nicht
 ändern (403).
+
+**Nachtrag 2026-12-27, die Leiste an einer Stelle.** Die Leiste wird in `modules.html` geändert; `node tools/menu.mjs`
+bringt sie auf die übrigen Seiten, `--check` nennt nur die abweichenden. Jede Seite behält ihren aktiven Eintrag und ihr
+«+» neben «Projects». `api/test/menu.test.mjs` schlägt an, wenn eine Seite abweicht. `tools/build.py` ist weg: es schrieb
+sechs Seiten und `assets/seeds.js` aus Vorlagen vom August neu und hätte alles überschrieben, was seither von Hand kam.

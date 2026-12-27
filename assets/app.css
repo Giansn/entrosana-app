@@ -1893,7 +1893,10 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .mods{ display:grid; gap:1rem }
 .mods .rev__form{ max-width:none }
 .ptbar{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center }
-@media (max-width:760px){ .rev{ grid-template-columns:minmax(0,1fr); gap:.3rem; padding:.9rem 1rem } .rev .btn--quiet{ justify-self:start } }
+/* Bis 1100 px stehen die Teile eines Kastens untereinander (2026-12-27). Vorher galt das bis 760 px: gleich darüber kommt die Leiste
+   dazu, die festen Spalten brauchten allein 30rem, und für Name und Titel blieb bis etwa 900 px keine Breite; ein Wort brach nach jedem
+   Buchstaben um. Ab 1101 px bleiben dieser Spalte mindestens 13rem. */
+@media (max-width:1100px){ .rev{ grid-template-columns:minmax(0,1fr); gap:.3rem; padding:.9rem 1rem } .rev .btn--quiet{ justify-self:start } }
 
 /* Modulseite in Gebieten (2026-09-09): Karte + Kontaktzeile als ein Element der Kartenwand. */
 .mitem{ display:flex; flex-direction:column; gap:.45rem; min-width:0 }
