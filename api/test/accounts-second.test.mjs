@@ -221,7 +221,7 @@ test("admin.mjs token: wer auf der maschine eine marke bekommt, gilt als bestät
   ({ db } = open(join(dir, "hub.sqlite")));
   const row = db.prepare("SELECT confirmed FROM actors WHERE id = ?").get(id);
   assert.ok(row.confirmed, "nach «admin.mjs token» ist das Konto nicht bestätigt");
-  db.close(); rmSync(dir, { recursive: true, force: true });
+  db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test("löschen: mit dem konto geht der schalter der öffentlichen seite aus", async () => {

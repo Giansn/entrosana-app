@@ -98,5 +98,5 @@ print(json.dumps([a, b, c]))
     assert.match(de, /<span class="fs-lg">Ein Modul vorschlagen<\/span>/);
     // Mit showStale (SHOW_STALE in serve.mjs) erscheint auch die alte Übersetzung.
     assert.match(apply(after, lookupOf(dict, { showStale: true })), /Bring ein Modul …/);
-  } finally { rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

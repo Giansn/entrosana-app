@@ -202,7 +202,7 @@ test("i18n-extract und -check: sammlung, widersprüche, missing, stale, invalid,
     writeFileSync(join(dir, "b.html"), `<a data-i18n="rail.tools">Werkzeuge</a>`);   // Konsole schrieb nur eine Seite um
     r = await collect(dir);
     assert.equal(r.errors.length, 1); assert.match(r.errors[0], /rail\.tools.*differs/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 // Nur die Form der Schlüssel an den echten Seiten; ob jeder Text einen hat, prüft node tools/i18n-lint.mjs

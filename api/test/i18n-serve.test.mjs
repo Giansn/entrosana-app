@@ -75,5 +75,5 @@ test("serve: testbau mit de — umschalter an, ?lang=de übersetzt im HTML, href
     assert.ok((await r.json()).every((x) => x.path.startsWith("/de")));
     r = await get(base, "/es/how-to/propose-a-module", "docs.test");   // es nicht an
     assert.equal(r.status, 302);
-  } finally { p.kill(); rmSync(dir, { recursive: true, force: true }); }
+  } finally { p.kill(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

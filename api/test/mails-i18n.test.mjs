@@ -35,7 +35,7 @@ test("mails i18n: übersetzte bausteine, veraltete englisch, verweise mit ?lang=
     const es = compose("signin", "es", { name: "Ana", when: "2026-12-01 10:00", from: "", site: SITE });
     assert.equal(es.text, compose("signin", "en", { name: "Ana", when: "2026-12-01 10:00", from: "", site: SITE }).text);
     assert.match(es.text, /When: 2026-12-01 10:00 UTC\nFrom: unknown/);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("mails i18n: jeder baustein ist ein gültiger schlüssel und wird gesammelt", async () => {

@@ -136,7 +136,7 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     await step("contact", 1, () => call("POST", "/api/contact", { name: "Ivo", email: "ivo@example.org", org: "", interest: "Hub · co-created learning", msg: "Hello there." }));
   } finally {
     child.kill();
-    if (!keep) rmSync(dir, { recursive: true, force: true });
+    if (!keep) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
   return steps;
 }

@@ -52,7 +52,7 @@ test("arbeitsblatt: export in teilen, merge mit prüfung, src und gleichem engli
     const again = parseCsv(readFileSync((await exportSheets("de", out, dir)).files[0][0], "utf8"));
     const row = again.find((x) => x[0] === "rail.tools");
     assert.equal(row[2], "stale"); assert.equal(row[4], "Werkzeuge");
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("docs-seiten: export als vorlage mit kürzel, merge nur übersetztes, docs-dev mit, status und stamp", () => {
@@ -77,5 +77,5 @@ test("docs-seiten: export als vorlage mit kürzel, merge nur übersetztes, docs-
     stamp("de", "docs-site/how-to/a", dir);
     assert.equal(status("de", dir)[0].status, "ok");
     assert.ok(existsSync(join(dir, "docs-dev", "de", "how-to", "a.md")));
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

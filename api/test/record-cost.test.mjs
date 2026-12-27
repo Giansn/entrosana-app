@@ -74,7 +74,7 @@ test("verify(): die kette wird zeile um zeile gelesen, nie als ganzes geholt", (
     db.prepare("UPDATE audit SET text = 'anders' WHERE seq = 6").run();
     assert.deepEqual(verify(db), { ok: false, at: 6, why: "hash mismatch" });
     db.close();
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("verify(): 150 000 zeilen kosten keinen speicher, der mit der länge der kette wächst", () => {
@@ -90,7 +90,7 @@ test("verify(): 150 000 zeilen kosten keinen speicher, der mit der länge der ke
     const out = JSON.parse(r.stdout.trim().split("\n").pop());
     assert.deepEqual(out.v, { ok: true, n: 150000 });
     assert.ok(out.mb < 64, `das Nachrechnen von 150 000 Zeilen liess den Höchststand an Speicher um ${out.mb} MB steigen`);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 // Die Aussage von d7d4786, als Massstab: confirmFromChain() muss für jede Zeile dasselbe ergeben.

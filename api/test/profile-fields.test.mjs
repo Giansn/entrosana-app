@@ -43,5 +43,5 @@ test("profil: GET und PATCH /api/me liefern biographie, ort und öffentliche adr
     r = await fetch(base, { method: "PATCH", headers: h, body: JSON.stringify({ name: "Me", org: "Schule", role: got.role, place: got.place, about: got.about, bio: got.bio, contact: got.contact, website: got.website, langs: got.langs }) });
     assert.equal(r.status, 200);
     assert.deepEqual(pick((await (await fetch(base, { headers: h })).json()).profile), { bio: "neu", place: "Bern", contact: "k@x.ch" });
-  } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true }); }
+  } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

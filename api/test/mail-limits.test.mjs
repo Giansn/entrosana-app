@@ -85,7 +85,7 @@ test("mail-send.py: dieselbe regel für empfänger und antwort-an, ohne verbindu
     // «$» passte in Python auch vor einem Zeilenende am Schluss: der Empfänger wird nicht gekürzt, also zählt es hier.
     assert.equal(send({ to: "anna@example.org\n", subject: "s", text: "t" }).stderr, "BadInput\n");
     for (const a of GOOD) assert.match(send({ to: a, subject: "s", text: "t", reply_to: a }).stderr, /^(ConnectionRefusedError|TimeoutError|OSError)\n$/, a);
-  } finally { rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 // Zweite Runde (C3): «=?utf-8?q?victim?=@example.org» bestand beide Regeln; Python las den Empfänger aus dem Kopf
@@ -131,7 +131,7 @@ runpy.run_path(os.environ["REAL"], run_name="__main__")
     // Zweite Runde (C10): ein Steuerzeichen im Betreff hielt den Brief auf («Header values may not contain linefeed»).
     // Python liest auch U+2028 und U+2029 als Zeilenende (str.splitlines), nicht nur die Steuerzeichen.
     for (const subject of ["Request from Mal\u001clory", "Title with\ra return", "NEL\u0085here", "NUL\u0000here", "LS\u2028here", "PS\u2029here", "VT\u000bhere"]) { const r = send("team@example.org", subject); assert.equal(r.stdout.trim(), "sent", JSON.stringify(subject) + " → " + r.stderr.trim()); }
-  } finally { rmSync(home, { recursive: true, force: true }); }
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("grenzen: die formulare ohne konto brauchen die anmeldelinks nicht auf", async () => {

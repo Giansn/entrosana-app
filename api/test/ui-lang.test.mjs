@@ -63,5 +63,5 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
   ({ db } = open(join(dir, "hub.sqlite")));
   assert.equal(db.prepare("SELECT ui_lang FROM actors WHERE id = ?").get(me).ui_lang, null);   // geht mit der Löschung
   db.close();
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });

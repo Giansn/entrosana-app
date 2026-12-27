@@ -62,7 +62,7 @@ test("kette: admin cli (grant, token, revoke) schreibt die kontonummer, nicht di
     assert.ok(rows.every(r => !/neu|example/.test(r.text)), "adressbestandteil in der kette");
     assert.equal(verify(db).ok, true);
     db.close();
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 // Zweite Runde (D2): die Kette nimmt nie eine Adresse auf. Sie ist dauerhaft und lässt sich nicht kürzen, und die
@@ -99,5 +99,5 @@ test("kette: was wie eine adresse aussieht, wird beim schreiben zu «<address>»
     for (const long of ["p".repeat(200000), "a@" + ".".repeat(200000), "@".repeat(100000), ("x".repeat(60) + " ").repeat(3000) + "anna@example.org"]) assert.doesNotMatch(append(db, { kind: "probe", text: long }).text, /anna@/);
     const ms = Number(process.hrtime.bigint() - t0) / 1e6; assert.ok(ms < 1500, "das Schreiben langer Zeilen dauerte " + Math.round(ms) + " ms");
     db.close();
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

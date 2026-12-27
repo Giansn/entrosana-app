@@ -82,7 +82,7 @@ test("mail-send.py: bei einem fehler eine zeile mit klasse und zahl, nichts vom 
     assert.equal(send("keine adresse", real).stderr, "BadInput\n");
     rmSync(join(dir, ".config", "entrosana-smtp.env"));
     const u = send("anna.meier@example.org", real); assert.equal(u.status, 2); assert.equal(u.stderr, "Unconfigured\n");
-  } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("kette und protokoll: ein gescheiterter brief hinterlässt seine art, nichts von der adresse", { skip }, async () => {

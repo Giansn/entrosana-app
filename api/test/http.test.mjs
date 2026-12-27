@@ -63,7 +63,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
   const a = db.prepare("SELECT email, name, bio, place, contact_email, avatar FROM actors WHERE id = ?").get(me);
   assert.deepEqual({ ...a }, { email: null, name: "(erased)", bio: null, place: null, contact_email: null, avatar: null });
   db.close();
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test("ein vorschlag speichert keine spur, auch wenn eine alte seite sie mitschickt (2026-11-01)", async () => {
@@ -81,7 +81,7 @@ test("ein vorschlag speichert keine spur, auch wenn eine alte seite sie mitschic
   const { db } = open(join(dir, "hub.sqlite"));
   const c = db.prepare("SELECT trail_md, trail_json, trail_ok FROM contributions").get();
   assert.equal(c.trail_md, ""); assert.equal(c.trail_json, "[]"); assert.equal(c.trail_ok, null);
-  db.close(); rmSync(dir, { recursive: true, force: true });
+  db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 // Das Formular von entrosana.com (2026-11-16): ein Platzhalter-Skript fängt, was sonst per SMTP hinausginge.
@@ -129,7 +129,7 @@ test("kontaktformular: brief an info@ mit antwort-an, nichts gespeichert, honigf
   assert.equal(db.prepare("SELECT COUNT(*) n FROM requests").get().n, 0);           // nichts gespeichert
   const lines = db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").all();
   assert.equal(lines.length, 5); assert.ok(lines.every(l => l.text === "website form relayed to the info inbox"));   // ohne Namen, Adresse, Text
-  db.close(); rmSync(dir, { recursive: true, force: true });
+  db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test("kontaktformular: eigene stundengrenze über alle absender, damit es die briefe der anmeldung nicht aufbraucht", async () => {
@@ -149,7 +149,7 @@ test("kontaktformular: eigene stundengrenze über alle absender, damit es die br
     assert.equal(r.status, 429); assert.deepEqual(await r.json(), { error: "mail cap reached; try again later" });
   } finally { child.kill(); }
   assert.equal(readFileSync(out, "utf8").split("\n").filter(Boolean).length, 2);
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test("kontaktformular: scheitert der versand, sagt die antwort es und die kette hält es fest", async () => {
@@ -166,5 +166,5 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
   } finally { child.kill(); }
   const { db } = open(join(dir, "hub.sqlite"));
   assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: SMTPDataError 554");
-  db.close(); rmSync(dir, { recursive: true, force: true });
+  db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });

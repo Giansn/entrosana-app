@@ -39,7 +39,7 @@ test("docs: übersetzte seite aus <dir>/<lang>/, sonst je seite das englische", 
     assert.equal(idx.find((p) => p.path === "/de/how-to/propose").title, "Ein Modul vorschlagen");
     assert.equal(idx.find((p) => p.path === "/de/how-to/erase").title, "Erase");
     assert.notEqual(siteStamp(root, "docs-site", "de"), siteStamp(root, "docs-site"));    // übersetzte Dateien zählen im Stempel
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("docs: jede echte seite ohne übersetzung zeigt mit lang=de denselben text wie englisch, nur mit /de/-verweisen und hinweis", () => {
