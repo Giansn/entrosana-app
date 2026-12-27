@@ -36,6 +36,11 @@
   var META = null, metaWaiters = [];
   fetch("/api/modules/meta").then(function (r) { return r.json(); }).then(function (j) { META = j.items || {}; metaWaiters.forEach(function (f) { f(META); }); }).catch(function () { META = {}; metaWaiters.forEach(function (f) { f(META); }); });
   function withMeta(f) { if (META) f(META); else metaWaiters.push(f); }
+  // Der Name an einem Modul (028, 2026-12-27): stellt die öffentliche Seite dazu eine Organisation vor, steht das Wort
+  // dabei, wie auf der Seite selbst. byNames liefert die Namen für «by …», aber nur, wenn eine Organisation darunter ist;
+  // sonst null, und die Zeile bleibt, wie sie im Katalog steht.
+  function byName(p) { return p.kind === "organisation" ? I.t("name.organisation", "{name} (organisation)", { name: p.name }) : p.name; }
+  function byNames(meta, slug) { var l = ((meta || {})[slug] || {}).contributors || []; return l.some(function (p) { return p.kind === "organisation"; }) ? l.map(byName).filter(Boolean).join(", ") : null; }
   // Eigene Module (2026-09-10): wer eingetragen ist oder zum Team gehört, sieht «edit ›» an der Karte.
   var MINE = null, mineWaiters = [];
   (function () {
@@ -66,7 +71,7 @@
         m.contributors.forEach(function (p, i) {
           if (i) c.appendChild(document.createTextNode(", "));
           // Ein Verweis nur, wo es die Seite gibt (page aus /api/modules/meta, 2026-12-27): sie ist die Wahl der Person.
-          var a = document.createElement(p.page ? "a" : "span"); if (p.page) a.href = "/p/" + p.id; a.textContent = p.name || I.t("cards.contact.someone", "a contributor"); c.appendChild(a);   // ohne Seite kommt keine Nummer mehr mit (zweite Runde, B8)
+          var a = document.createElement(p.page ? "a" : "span"); if (p.page) a.href = "/p/" + p.id; a.textContent = byName(p) || I.t("cards.contact.someone", "a contributor"); c.appendChild(a);   // ohne Seite kommt keine Nummer mehr mit (zweite Runde, B8)
         });
       } else {
         c.appendChild(document.createTextNode(e.by || "entrosana"));
@@ -139,6 +144,7 @@
       var by = document.createElement("p");
       by.className = "mcard__by";
       by.textContent = I.t("cards.card.by", "by {name}", { name: e.by });
+      if (section === "modules") withMeta(function (meta) { var names = byNames(meta, e.slug); if (names) by.textContent = I.t("cards.card.by", "by {name}", { name: names }); });
       a.appendChild(by);
     }
 

@@ -52,6 +52,7 @@ class El {
   dispatchEvent(ev) { this.fire(ev.type); return true; }
   focus() { El.active = this; } blur() { if (El.active === this) { El.active = null; this.fire("blur"); } } select() {} scrollIntoView() {}
   get isConnected() { let x = this; while (x.parentNode) x = x.parentNode; return x.tag === "html"; }
+  showModal() { this.open = true; } close() { this.open = false; this.fire("close"); }   // <dialog>, für assets/search.js
   contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
   matches(sel) { return sel.split(",").some(s => compound(this, s.trim())); }
   closest(sel) { for (let x = this; x; x = x.parentNode) if (x.nodeType === 1 && x.matches(sel)) return x; return null; }
@@ -102,20 +103,21 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
 // hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
+// path (seit 028): der Pfad der Adresse, für Skripte, die ihn lesen (assets/profile.js liest die Nummer aus «/p/3»).
 export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
-  const body = new El("body"), html = new El("html"); html.appendChild(body);
+  const body = new El("body"), head = new El("head"), html = new El("html"); html.appendChild(head); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
   const calls = [], unanswered = [], errors = [], storage = { ...store };
   const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { storage[k] = String(v); }, removeItem: (k) => { delete storage[k]; } };
   El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
-    body, documentElement: html, readyState: "complete", get activeElement() { return El.active || body; },
+    body, head, documentElement: html, title: "", readyState: "complete", get activeElement() { return El.active || body; },
     createElement: (t) => new El(t), createTextNode: textNode,
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  const location = { search, hash, pathname: path, href: "https://entrosana.app/" + search + hash, reload() {} };
+  const location = { search, pathname: path, hash, href: "https://entrosana.app" + path + search + hash, reload() {} };
   const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];

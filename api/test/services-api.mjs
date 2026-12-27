@@ -25,13 +25,14 @@ export const freePort = () => new Promise((ok, bad) => { const s = createServer(
 // Zurück: was prepare lieferte, dazu call(konto, methode, pfad, rumpf) → { s, j } (konto null: ohne Zeichen),
 // rows(sql, …) liest die Datenbank, log() das Anfrageprotokoll des Dienstes, said() was er auf stderr schrieb (ohne
 // Nodes eigene Warnzeilen, etwa zu node:sqlite), started (wann er gestartet wurde, ms) und stop().
-export async function api({ env = {}, prepare }) {
+// database(db, angelegt): weitere Zeilen, bevor der Dienst startet (portfolio.test.mjs legt Beitragende eines Moduls an).
+export async function api({ env = {}, prepare, database = null }) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-svcapi-"));
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
   const account = (email, role) => { const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, "N", now, now).lastInsertRowid); if (role) db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?,?,?)").run(id, role, now); return { id, token: issueToken(db, id).token }; };
   const service = (a, kind, target, more = {}) => Number(db.prepare("INSERT INTO services(actor_id,name,kind,target,interval_min,created,updated,last_checked,last_state,last_status) VALUES (?,?,?,?,?,?,?,?,?,?)")
     .run(a.id, more.name || "svc", kind, target, more.interval || 1440, now, now, more.checked === undefined ? now : more.checked, more.state || null, more.status || null).lastInsertRowid);
-  const extra = prepare({ account, service }); db.close();
+  const extra = prepare({ account, service }); if (database) database(db, extra); db.close();
   // Ein freier Port vom System, kein gewürfelter: auf einem gewürfelten kann schon etwas lauschen, und dann antwortet
   // dem Test ein fremder Dienst. Startet der eigene nicht, endet das hier mit einem Fehler und räumt auf.
   const port = await freePort(), base = `http://127.0.0.1:${port}`, errFile = join(dir, "stderr.txt"), fd = openSync(errFile, "w");

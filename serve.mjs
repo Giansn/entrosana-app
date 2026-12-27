@@ -119,6 +119,8 @@ const ROUTES = new Map([
   ["/assets/request.js",  { file: "assets/request.js",  type: JS }],
   ["/assets/languages.js", { file: "assets/languages.js", type: JS }],
   ["/assets/profile.js",  { file: "assets/profile.js",  type: JS }],
+  ["/assets/portfolio.js", { file: "assets/portfolio.js", type: JS }],   // Portfolio im Reiter «Profile» von /me (028, 2026-12-27)
+  ["/assets/portfolio.css", { file: "assets/portfolio.css", type: CSS }],   // seine Gestaltung, auch für /p/<id>
   ["/assets/search.js",   { file: "assets/search.js",   type: JS }],
   ["/assets/submit.js",   { file: "assets/submit.js",   type: JS }],
   ["/assets/mark.svg",    { file: "assets/mark.svg",    type: "image/svg+xml" }],

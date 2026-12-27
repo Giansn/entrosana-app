@@ -1,0 +1,79 @@
+/* portfolio.css — das Portfolio (028, 2026-12-27): das Formular im Reiter «Profile» von /me (assets/portfolio.js) und
+   der Abschnitt «Works and papers» der öffentlichen Seite (assets/profile.js). Eigene Datei, geladen nur von me.html
+   und contributor.html, nach app.css: Farben, Schriften und Abstände kommen von dort (var(--…)). */
+
+/* ---------- /me, Reiter «Profile» ---------- */
+/* Für eine Organisation fallen «School or organisation» und «Role» weg. .field ist ein Raster, darum reicht das
+   Attribut hidden allein nicht. */
+.pf__edit-form .field[hidden]{ display:none }
+
+/* Wen die Seite vorstellt: zwei Auswahlknöpfe unter dem Schalter der öffentlichen Seite. */
+.pfk{ max-width:560px; margin:0 0 1.4rem }
+.pfk__set{ border:0; padding:0; margin:0; min-width:0 }
+.pfk__set legend{ padding:0; margin:0 0 .35rem; font-size:var(--step--1); color:var(--ink-2) }
+.pfk__opt{ display:flex; align-items:baseline; gap:.55rem; padding:.3rem 0; cursor:pointer; color:var(--ink) }
+.pfk__opt input{ flex:none; width:1rem; height:1rem; margin:0; accent-color:var(--seal); position:relative; top:.15rem }
+.pfk__set .help{ display:block; margin:.35rem 0 0; font-size:var(--step--1); line-height:1.4; color:var(--muted) }
+.pfk .submit__out{ margin-top:.4rem }
+
+/* Listen: Links, Werke. Eine Zeile ist eine Gruppe aus Feldern und drei Knöpfen (hinauf, hinunter, entfernen). */
+.pfo{ max-width:46rem }
+.pfo__form{ margin:0; min-width:0 }
+.pfo__head .field{ max-width:none; margin-bottom:1.3rem }
+.pfo__sub{ margin:0 0 .5rem; font-size:1.05rem; font-weight:600 }
+.pfo__list{ display:grid }
+/* align-items:start: sonst streckt das Raster das kürzere Feld auf die Höhe des längeren, und sein Eingabefeld wird höher. */
+.pfo__row{ display:grid; align-items:start; gap:0 var(--gap-grid, 1.5rem); padding:1rem 0 .9rem; border-bottom:1px solid var(--line); min-width:0 }
+.pfo__row:first-child{ padding-top:.2rem }
+.pfo__row .field{ max-width:none; min-width:0; margin-bottom:.7rem }
+.pfo__row--link{ grid-template-columns:minmax(0, 2fr) minmax(0, 3fr) }
+.pfo__row--work{ grid-template-columns:minmax(0, 3fr) minmax(0, 2fr) }
+.pfo__row--work .field:first-child, .pfo__row--work .field:nth-child(4), .pfo__row--work .field:nth-child(5){ grid-column:1 / -1 }
+.pfo__row--work textarea{ min-height:4.6em }
+.pfo__row .pfo__acts{ grid-column:1 / -1 }
+@media (max-width:639.98px){ .pfo__row--link, .pfo__row--work{ grid-template-columns:minmax(0, 1fr) } .pfo__row--work .field{ grid-column:1 / -1 } }
+.pfo__acts{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center }
+/* Kleine Ziele: mindestens 24 px in beiden Richtungen (WCAG 2.2, 2.5.8) */
+.pfo__acts .btn--sm{ min-width:2rem; min-height:1.75rem; justify-content:center }
+.pfo__acts .btn[disabled]{ opacity:.4; cursor:default }
+.pfo__none{ padding:.2rem 0 .9rem }
+.pfo__foot{ margin-top:1rem }
+.pfo__count{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted) }
+.pfo .submit__out{ margin-top:.6rem }
+
+/* Abschnitte der Seite: sechs Zeilen, jede ein Schalter mit dem Namen des Abschnitts und zwei Knöpfe. */
+.pfs{ list-style:none; margin:0; padding:0; max-width:30rem }
+.pfs__row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--line) }
+.pfs__row:last-child{ border-bottom:0 }
+.pfs__row .toggle{ min-height:1.75rem }
+.pfs__row .toggle__label{ font-size:1rem; color:var(--ink) }
+.pfs__help{ display:block; max-width:30rem; margin:.7rem 0 0; font-size:var(--step--1); line-height:1.4; color:var(--muted) }
+
+/* ---------- /p/<id>: der Satz unter dem Namen einer Organisation ---------- */
+/* Gewöhnlicher Text, gut lesbar, ohne Farbe und ohne Zeichen: nichts daran soll nach einer Prüfung aussehen. */
+.pfn{ margin:.55rem 0 .1rem; max-width:52ch; font-size:.92rem; line-height:1.4; color:var(--ink-2) }
+
+/* ---------- /p/<id>: der Knopf zum Portfolio anderswo ---------- */
+/* Der grösste Knopf der Seite; Farbe und Fokusrahmen kommen von .btn. Der Rechnername bricht um, statt abgeschnitten zu
+   werden: man soll sehen, wohin der Knopf führt. Er steht im Raster des Kopfs vor «Contact»: am Telefon ist er der erste
+   Knopf, auf breiten Seiten eine eigene Zeile, und «Contact» bleibt rechts oben (Grenze wie bei .hero in app.css). */
+.pfb{ display:flex; align-items:center; justify-content:space-between; gap:1.4rem; box-sizing:border-box; width:100%; max-width:36rem; margin:0; padding:1rem 1.8rem 1.05rem; text-align:left; text-decoration:none; white-space:normal; font-size:inherit }
+.hero .pfb{ grid-column:1 / -1 }
+@media (min-width:900.02px){ .hero .pfb{ grid-row:2 } .hero .pfb ~ .hero__act{ grid-row:1; grid-column:3 } }
+.pfb__w{ display:grid; gap:.15rem; min-width:0 }
+.pfb__t{ font-size:var(--step-2); line-height:1.15; letter-spacing:-.01em }
+.pfb__a{ font-family:var(--font-mono); font-weight:500; font-size:.88rem; line-height:1.35; overflow-wrap:anywhere }
+.pfb__i{ flex:none; font-size:var(--step-2); line-height:1 }
+.pfb:hover .pfb__t{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.16em }
+
+/* ---------- /p/<id>: Works and papers ---------- */
+.pwl{ display:grid }
+.pw{ padding:1rem 0; border-bottom:1px solid var(--line); min-width:0 }
+.pw:last-child{ border-bottom:0 }
+.pw__t{ font-size:1.05rem; font-weight:500; color:inherit; overflow-wrap:anywhere }
+a.pw__t{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--seal) 55%, transparent); text-underline-offset:.18em }
+a.pw__t:hover, a.pw__t:focus-visible{ color:var(--seal) }
+.pw__m{ margin:.2rem 0 0; color:var(--muted); font-size:.9rem; overflow-wrap:anywhere }
+.pw__s{ margin:.45rem 0 0; max-width:62ch; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
+/* Lange Adressen und Beschriftungen in der Liste der Links brechen um, statt die Seite breiter zu machen. */
+.rowlist .row2__t, .rowlist .row2__s{ overflow-wrap:anywhere; min-width:0 }

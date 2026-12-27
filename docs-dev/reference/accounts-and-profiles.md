@@ -44,17 +44,52 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 
 `GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key.
 
+## Portfolio: button, links, works, sections, kind of page
+
+`GET /api/me/portfolio` returns what the account holds for its public page beyond the profile fields:
+
+```json
+{"ok": true, "kind": "person",
+ "sections": [{"key": "about", "on": true}, {"key": "documents", "on": true}, {"key": "links", "on": true},
+              {"key": "works", "on": true}, {"key": "contributions", "on": true}, {"key": "journal", "on": true}],
+ "portfolio_url": "https://example.org/portfolio",
+ "links": [{"label": "School website", "url": "https://example.org/"}],
+ "works": [{"name": "…", "publisher": "", "releaseDate": "2025-03", "url": "", "summary": ""}],
+ "limits": {"links": 12, "works": 30, "label": 60, "url": 300, "name": 160, "publisher": 120, "summary": 600}}
+```
+
+`PUT /api/me/portfolio` takes any of the five parts. A part that is absent stays as it is, and a list replaces the stored one whole, in the order sent. Everything is checked before anything is written: if one part is refused, none changes.
+
+| Part | Rule |
+|---|---|
+| `kind` | `person` or `organisation`: what the public page presents. The account states it; nobody checks it, and an organisation's page says so below the name. It leaves out `org` and `role` |
+| `portfolio_url` | the address of a portfolio elsewhere, by the rule for a link's `url`; an empty string removes it. While it is set, the public page shows a large button that leads there |
+| `links` | at most 12 objects `{"label", "url"}`. `label`: 1 to 60 characters on one line, refused when it contains a link, a web address or an e-mail address, by the rule for `name` above. `url`: an `https://` address whose host name has a dot, without user name or password, without spaces, at most 300 characters; it is stored the way a browser reads it |
+| `works` | at most 30 objects with the field names of JSON Resume's `publications`: `name` (1 to 160 characters, required), `publisher` (up to 120), `releaseDate` (`2025`, `2025-03` or `2025-03-17`), `url` (as for a link), `summary` (up to 600, line breaks kept). `name`, `publisher` and `summary` follow the same rule as a label |
+| `sections` | the sections of the page in the wanted order, each `{"key", "on"}` or only the key. Keys: `about`, `documents`, `links`, `works`, `contributions`, `journal`; a key that is missing is appended, switched on |
+
+```bash
+curl -X PUT https://entrosana.app/api/me/portfolio -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
+  -d '{"links": [{"label": "School website", "url": "https://example.org/"}], "sections": ["works", {"key": "journal", "on": false}]}'
+```
+
+The answer is the stored state, as `GET` returns it. A refusal answers 400 and names the entry, like `link 2: the address must begin with https://`. Each change is a line in the record trail with the names of the parts and the number of entries, never their content, and counts toward the [changes of an account](/reference/errors-and-limits); a refused one does not count.
+
 ## Public profiles, public
 
 `GET /api/profiles/<id>` and `GET /api/profiles/slug/<name>` return:
 
 ```json
-{"ok": true, "profile": {"id": 4, "name": "…", "slug": "…", "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "",
+{"ok": true, "profile": {"id": 4, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
+  "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "", "files": [],
   "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []},
+  "portfolio_url": "", "links": [{"label": "…", "url": "https://…"}], "works": [{"name": "…", "publisher": "", "releaseDate": "", "url": "", "summary": ""}],
   "modules": [{"title": "…", "slug": "…", "published": "…"}], "journal": [{"id": 1, "text": "…", "created": "…", "updated": null}]}}
 ```
 
 A profile is public only while the account has switched its page on (`public_page`) and has a name; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
+
+`sections` lists the sections the account shows, in its order. A section that is switched off is not sent: `bio` comes empty without `about`, `files` without `documents`, `website` and `links` without `links`, `works` without `works`, `modules` without `contributions`, `journal` without `journal`. `portfolio_url` belongs to no section. For `kind` `organisation`, `org` and `role` come empty.
 
 `slug` is the name in plain letters, and `/contributors/<slug>` is the page's second address. Among accounts whose page is on, the earliest of a name keeps the plain form and a later one gets `_<number>` appended; accounts whose page is off do not count. The address by name can therefore change when an earlier account of the same name switches its page on or off. The address by number, `/p/<id>`, never changes: use it where a link has to last.
 
@@ -80,7 +115,7 @@ A profile is public only while the account has switched its page on (`public_pag
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, and the lines of the record chain about your account and your proposals.
+- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, and the lines of the record chain about your account and your proposals.
 - `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide per published proposal whether the module keeps your name; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

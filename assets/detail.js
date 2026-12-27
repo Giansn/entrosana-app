@@ -74,7 +74,17 @@
   b1.appendChild(head);
   b1.appendChild(el("h1", "work__h" + fsClass("title"), e.title));
   if (e.who) b1.appendChild(el("p", "mod__who" + fsClass("who"), e.who));
-  if (e.by) b1.appendChild(el("p", "mod__by", I.t("detail.by", "Contributed by {name}", { name: e.by }) + (e.updated ? " · " + I.t("detail.lastUpdate", "last update {date}", { date: I.date(e.updated, "day", e.updated) }) : "")));
+  if (e.by) {
+    var byText = function (name) { return I.t("detail.by", "Contributed by {name}", { name: name }) + (e.updated ? " · " + I.t("detail.lastUpdate", "last update {date}", { date: I.date(e.updated, "day", e.updated) }) : ""); };
+    var byLine = el("p", "mod__by", byText(e.by)); b1.appendChild(byLine);
+    // Stellt die öffentliche Seite einer der Beitragenden eine Organisation vor, steht das Wort beim Namen, wie auf der
+    // Seite selbst und auf der Karte (028, 2026-12-27; siehe byNames in cards.js). Sonst bleibt die Zeile, wie sie ist.
+    if (section === "modules") fetch("/api/modules/meta").then(function (r) { return r.json(); }).then(function (j) {
+      var l = (((j || {}).items || {})[e.slug] || {}).contributors || [];
+      if (!l.some(function (p) { return p.kind === "organisation"; })) return;
+      byLine.textContent = byText(l.map(function (p) { return p.kind === "organisation" ? I.t("name.organisation", "{name} (organisation)", { name: p.name }) : p.name; }).filter(Boolean).join(", "));
+    }).catch(function () { /* ohne Antwort bleibt der Name aus dem Katalog */ });
+  }
   b1.appendChild(el("p", "mod__lede" + fsClass("lede"), e.lede));
   if (e.draft) {
     b1.appendChild(el("p", "draftnote",

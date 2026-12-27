@@ -28,7 +28,7 @@
   var GROUPS = ["Pages", "Your projects", "Modules", "Tools", "Contribute", "People", "Journal"];   // Kennungen, gezeigt über groupLabel
   function groupLabel(g) {
     return g === "Pages" ? I.t("search.group.pages", "Pages") : g === "Your projects" ? I.t("search.group.projects", "Your projects") : g === "Modules" ? I.t("search.group.modules", "Modules")
-         : g === "Tools" ? I.t("search.group.tools", "Tools") : g === "Contribute" ? I.t("search.group.contribute", "Contribute") : g === "People" ? I.t("search.group.people", "People")
+         : g === "Tools" ? I.t("search.group.tools", "Tools") : g === "Contribute" ? I.t("search.group.contribute", "Contribute") : g === "People" ? I.t("search.group.people", "People and organisations")
          : g === "Journal" ? I.t("search.group.journal", "Journal") : g;
   }
   var dlg = null, input = null, list = null, none = null, hi = -1, rows = [], server = { q: "", people: [], journal: [], modules: [] }, timer = null;
@@ -44,6 +44,8 @@
     return items;
   }
   function score(item, q) { var t = item.title.toLowerCase(), l = (item.line || "").toLowerCase(); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0) return 3; if (item.alt && item.alt.toLowerCase().indexOf(q) >= 0) return 3; return -1; }
+  // Seit 028 kann eine öffentliche Seite eine Organisation vorstellen: der Treffer trägt dieselbe Marke wie die Seite.
+  function orgTag(x) { return x.kind === "organisation" ? I.t("search.organisation", "organisation") : ""; }
   function results(q) {
     q = q.trim().toLowerCase();
     var out = [];
@@ -52,9 +54,9 @@
     out.sort(function (a, b) { return a.s - b.s || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group); });
     var seen = {}; out.forEach(function (it) { seen[it.href] = true; });
     if (server.q === q) {
-      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, line: p.line || I.t("search.profile", "profile"), href: p.href, s: 2 }); });
-      server.journal.forEach(function (j) { if (!seen[j.href]) out.push({ group: "Journal", title: j.name, line: j.text, href: j.href, s: 3 }); });
-      server.modules.forEach(function (m) { if (!seen[m.href]) out.push({ group: "Modules", title: m.title, line: I.t("search.tag.by", "by {name}", { name: m.name }), href: m.href, s: 2 }); });
+      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, tag: orgTag(p), line: p.line || I.t("search.profile", "profile"), href: p.href, s: 2 }); });
+      server.journal.forEach(function (j) { if (!seen[j.href]) out.push({ group: "Journal", title: j.name, tag: orgTag(j), line: j.text, href: j.href, s: 3 }); });
+      server.modules.forEach(function (m) { if (!seen[m.href]) out.push({ group: "Modules", title: m.title, line: I.t("search.tag.by", "by {name}", { name: m.kind === "organisation" ? I.t("name.organisation", "{name} (organisation)", { name: m.name }) : m.name }), href: m.href, s: 2 }); });
     }
     return out.slice(0, 40);
   }

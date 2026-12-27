@@ -86,7 +86,7 @@ test("neues konto: keine seite und kein treffer, bis es sie einschaltet; ausscha
     // Das Konto von früher ist da wie zuvor, und die Karte eines Moduls verweist nur, wo es eine Seite gibt.
     assert.equal((await call("GET", "/api/profiles/" + old)).j.profile.name, "Frieda Früher");
     assert.deepEqual((await call("GET", "/api/search?q=Anfang")).j.people.map(p => p.name), ["Frieda Früher"]);
-    assert.deepEqual((await call("GET", "/api/modules/meta")).j.items["ein-modul"].contributors, [{ id: old, name: "Frieda Früher", page: true }, { name: "Leo Leise", page: false }]);
+    assert.deepEqual((await call("GET", "/api/modules/meta")).j.items["ein-modul"].contributors, [{ id: old, name: "Frieda Früher", page: true, kind: "person" }, { name: "Leo Leise", page: false }]);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
@@ -207,7 +207,9 @@ test("kontoseite: was öffentlich ist, steht überall unter der bedingung «if y
   assert.match(p.text(), /Public, if your public page is on: your profile page with name/);
   // Dritte Runde: die Liste ist vollständig (Stand, Datum, veröffentlichte Module und öffentliche Dateien fehlten), und
   // eine öffentliche Datei ist über ihren Verweis offen, ob die Seite an ist oder aus.
-  assert.match(p.text(), /your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, languages, the date you joined, your published modules, and the journal entries and files you mark public\./);
+  assert.match(p.text(), /your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public\./);
+  // 028: die Liste nennt auch Links und Werke, und sie sagt, was eine Organisationsseite und ein ausgeschalteter Abschnitt ändern.
+  assert.match(p.text(), /A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out\./);
   assert.match(p.text(), /Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name\./);
   assert.doesNotMatch(p.text(), /nobody else can open your profile|Public: your profile page|Public entries appear on your profile page/);
 });

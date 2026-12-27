@@ -199,7 +199,7 @@ test("module: einen beitragenden hinzufügen geht, und die öffentliche liste ne
     assert.equal((await add("sam@example.org")).s, 409);                          // kein Beitragender
     assert.equal((await add("niemand@example.org")).s, 404);
     const meta = (await s.call("GET", "/api/modules/meta")).j.items["probe-modul"];
-    assert.deepEqual(meta.contributors, [{ name: "Beate Beitrag", page: false }, { id: s.karl.id, name: "Karl Karte", page: true }]);
+    assert.deepEqual(meta.contributors, [{ name: "Beate Beitrag", page: false }, { id: s.karl.id, name: "Karl Karte", page: true, kind: "person" }]);   // kind (028): was die Seite vorstellt, nur mit der Seite
   } finally { await s.down(); s.clean(); }
 });
 

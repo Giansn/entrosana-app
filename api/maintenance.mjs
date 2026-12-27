@@ -12,6 +12,7 @@
 //   Entschiedene Bewerbungen: 24 Monate nach dem Entscheid: weg.
 // Die Kette bleibt; sie trägt keine Adressen.
 import { append } from "./audit.mjs";
+import { readPortfolio } from "./portfolio.mjs";
 
 export const DAYS = 7;
 export const PURGE_STEP = 200;   // so viele Platzhalter löscht das Aufräumen in einer Transaktion (siehe unten)
@@ -184,6 +185,8 @@ export function* exportPieces(db, actor, { now = new Date(), page = EXPORT_PAGE,
     AND ((resource = ? AND t >= ?) OR (substr(resource, 1, 13) = 'contribution:' AND EXISTS (SELECT 1 FROM contributions c
       WHERE c.id = CAST(substr(x.resource, 14) AS INTEGER) AND c.actor_id = ? AND x.resource = 'contribution:' || c.id AND x.t >= c.created)))
     ORDER BY seq`, top("audit", "seq"), "actor:" + actor.id, row.created, actor.id));
+  // Links, Werke, Abschnitte und Art der öffentlichen Seite (028): höchstens 12 Links und 30 Werke, darum ein Stück.
+  yield `,"portfolio":${JSON.stringify(readPortfolio(db, actor.id))}`;
   yield* list("tokens", all("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?", actor.id));
   yield "}";
 }

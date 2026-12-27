@@ -54,17 +54,17 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 `GET /api/modules/meta` returns, per slug, the contributors and the point count:
 
 ```json
-{"items": {"values-and-community": {"contributors": [{"id": 4, "name": "…", "page": true}], "points": 3}}}
+{"items": {"values-and-community": {"contributors": [{"id": 4, "name": "…", "page": true, "kind": "person"}], "points": 3}}}
 ```
 
-`page` says whether the contributor has switched a public page on; the cards link the name only then, and only then the entry carries `id`, the account number: `{"name": "…", "page": false}` otherwise. The card texts themselves are in the catalogue file the pages load; this call carries only what changes without a publication.
+`page` says whether the contributor has switched a public page on; the cards link the name only then, and only then the entry carries `id`, the account number, and `kind`, what that page presents (`person` or `organisation`): `{"name": "…", "page": false}` otherwise. Beside the name of an organisation the platform prints the word. The card texts themselves are in the catalogue file the pages load; this call carries only what changes without a publication.
 
 ## Search, public
 
 `GET /api/search?q=<text>` with at least two characters:
 
 ```json
-{"ok": true, "people": [{"id", "name", "org", "role", "about"}], "journal": [{"id", "text", "created", "actor_id", "name"}], "modules": [{"title", "slug", "name"}]}
+{"ok": true, "people": [{"id", "name", "kind", "line", "href"}], "journal": [{"id", "text", "name", "kind", "created", "href"}], "modules": [{"title", "name", "kind", "href"}]}
 ```
 
-Only public things are searched: named accounts, public journal entries, published modules. 1200 searches an hour per origin. The entrosana platform does not log the query.
+Only public things are searched: accounts whose public page is on, their public journal entries, and published modules. `kind` is what the account's public page presents, `person` or `organisation`; a module carries it only while its author's page is on. `line` is role and organisation or school for a person, the place for an organisation. 1200 searches an hour per origin. The entrosana platform does not log the query.

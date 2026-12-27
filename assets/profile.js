@@ -27,6 +27,9 @@
   function dmy(iso) { var d = day(iso); return d ? I.date(d, "day", d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4)) : ""; }
   // Tage wie auf /me: heute, gestern, dann das Datum.
   function dayLabel(iso) { var d = day(iso), today = new Date().toISOString().slice(0, 10), yest = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === today ? t("profile.day.today", "Today") : d === yest ? t("profile.day.yesterday", "Yesterday") : dmy(d); }
+  // Fremde Adressen (Portfolio, Links, Werke): ein Link nur für https, gezeigt ohne «https://» am Anfang.
+  var HTTPS = /^https:\/\//i;
+  function shortUrl(u) { return String(u).replace(HTTPS, "").replace(/\/$/, ""); }
   // Vorschau eines PDF im Rahmen: die API liefert mit ?inline=1 statt als Anhang,
   // die CSP erlaubt frame-src 'self'. Ein Dialog für die ganze Seite, Inhalt je Klick.
   var pdfDlg = null;
@@ -80,10 +83,16 @@
     else av.textContent = p.name.trim().charAt(0).toUpperCase();
     hero.appendChild(av);
     var mid = el("div"); mid.appendChild(el("h1", "hero__name", p.name));
+    // Eine Organisation (028): die Angabe macht das Konto selbst, und niemand prüft sie. Darum steht das gleich unter dem
+    // Namen, vor allem anderen, was das Konto geschrieben hat: dort sieht es, wer die Seite öffnet, ohne zu rollen
+    // (Entscheid 2026-12-27; eine Seite unter dem Namen einer Schule sähe sonst aus wie eine Seite dieser Schule).
+    var org = p.kind === "organisation";
+    if (org) mid.appendChild(el("p", "pfn", t("profile.kind.notChecked", "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.")));
     var role = ROLES[pr.role] || pr.role || "";
     var line = pr.about || [role, pr.org].filter(Boolean).join(" · ");
     if (line) mid.appendChild(el("p", "hero__line", line));
     var meta = el("div", "hero__meta");
+    if (org) meta.appendChild(el("span", "tag", t("profile.kind.organisation", "organisation")));
     meta.appendChild(el("span", "tag", WORDS[p.standing] || p.standing));
     meta.appendChild(el("span", null, t("profile.meta.since", "on the platform since {date}", { date: dmy(p.since) })));
     if (pr.place) meta.appendChild(el("span", null, pr.place));
@@ -94,10 +103,23 @@
     // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
     // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
-    var cb = el("a", "btn", t("profile.contact.button", "Contact contributor"));
+    // An einer Organisationsseite heisst er nach dem, den er erreicht: das Konto, nicht die Organisation.
+    var cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
     if (p.contact) { cb.href = "mailto:" + p.contact + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
     else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
     hero.appendChild(act); sec.appendChild(hero);
+
+    // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
+    // link»): ein grosser Knopf im Kopf, nach dem Namen und vor «Contact», und nur, wenn das Konto eine Adresse
+    // eingetragen hat. Er nennt, wohin er führt: die Adresse, und ist sie lang, wenigstens den ganzen Rechnernamen.
+    // «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
+    if (HTTPS.test(p.portfolio_url || "")) {
+      var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb"), pw = el("span", "pfb__w"), ar = el("span", "pfb__i", "↗");
+      pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; ar.setAttribute("aria-hidden", "true");
+      pw.appendChild(el("span", "pfb__t", t("profile.portfolio.button", "Portfolio"))); pw.appendChild(document.createTextNode(" ")); pw.appendChild(el("span", "pfb__a", to.length > 48 ? to.split(/[/?#]/)[0] : to));
+      pb.appendChild(pw); pb.appendChild(ar); hero.insertBefore(pb, act);
+      cb.className = "btn btn--ghost";
+    }
 
     // Zahlenband: nur, was öffentlich belegbar ist. Aufzeichnungen liegen auf
     // dem Gerät der Person und stehen deshalb nicht hier.
@@ -115,61 +137,93 @@
     // eine Überschrift und steht nur da, wenn er etwas enthält. Reihenfolge: About, Documents, Links, Contributions, Journal.
     function part(title, right) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); if (right) h.appendChild(el("span", null, right)); s.appendChild(h); sec.appendChild(s); return s; }
 
+    // Die Abschnitte (028, 2026-12-27): jeder ist eine Funktion, gezeichnet in der Reihenfolge, die die Person gewählt
+    // hat (p.sections: nur die eingeschalteten). Ein ausgeschalteter Abschnitt kommt vom Dienst schon leer; einer ohne
+    // Inhalt zeichnet nichts. Fehlt p.sections (eine ältere Antwort), gilt die übliche Reihenfolge.
+    var R = {};
+    // Ein Jahr, ein Monat oder ein Tag, wie gespeichert (2025, 2025-03, 2025-03-17): Jahr, MM.JJJJ oder das Datum wie überall.
+    function released(d) { d = String(d || ""); return d.length === 10 ? dmy(d) : d.length === 7 ? d.slice(5, 7) + "." + d.slice(0, 4) : d; }
     // Biographie als Prosa, mit Zeilenumbrüchen.
-    if (pr.bio) part(t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
-
+    R.about = function () {
+      if (pr.bio) part(t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
+    };
     // Dokumente: die öffentlichen Dateien als Liste. Oben die Beschriftung, die die Person gesetzt hat, sonst der Name
     // ohne Endung; darunter Art und Grösse. PDF (Eigentümer, 2026-11-07): ein Klick öffnet die Vorschau im Rahmen; der
     // Verweis bleibt der Download, für Mittel- und Strg-Klick und ohne Skript.
-    if (p.files && p.files.length) {
-      var dl = el("div", "rowlist"); part(t("profile.docs.title", "Documents"), tn("profile.docs.count", p.files.length, "{count} file", "{count} files", { count: p.files.length })).appendChild(dl);
-      p.files.forEach(function (f) {
-        var url = "/api/files/" + p.id + "/" + f.id + "/" + encodeURIComponent(f.name);
-        var ext = f.name.indexOf(".") > 0 ? f.name.split(".").pop() : t("profile.file.noExt", "file"), pdf = f.type === "application/pdf";
-        var a = el("a", "row2"); a.href = url;
-        a.appendChild(el("span", "row2__t", f.label || f.name.replace(/\.[a-z0-9]{1,8}$/i, "").replace(/[_-]+/g, " ")));
-        a.appendChild(el("span", "row2__s", ext.toUpperCase() + " · " + fmt(f.size)));
-        a.appendChild(el("span", "row2__m", pdf ? t("profile.file.preview", "preview") : t("profile.file.download", "download")));
-        if (pdf) a.addEventListener("click", function (ev) { if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); openPdf(url, f.label || f.name); });
-        dl.appendChild(a);
-      });
-    }
-
-    // Verweise: heute die Website aus dem Profil; der Abschnitt ist der Ort für weitere.
-    if (pr.website) {
+    R.documents = function () {
+      if (p.files && p.files.length) {
+        var dl = el("div", "rowlist"); part(t("profile.docs.title", "Documents"), tn("profile.docs.count", p.files.length, "{count} file", "{count} files", { count: p.files.length })).appendChild(dl);
+        p.files.forEach(function (f) {
+          var url = "/api/files/" + p.id + "/" + f.id + "/" + encodeURIComponent(f.name);
+          var ext = f.name.indexOf(".") > 0 ? f.name.split(".").pop() : t("profile.file.noExt", "file"), pdf = f.type === "application/pdf";
+          var a = el("a", "row2"); a.href = url;
+          a.appendChild(el("span", "row2__t", f.label || f.name.replace(/\.[a-z0-9]{1,8}$/i, "").replace(/[_-]+/g, " ")));
+          a.appendChild(el("span", "row2__s", ext.toUpperCase() + " · " + fmt(f.size)));
+          a.appendChild(el("span", "row2__m", pdf ? t("profile.file.preview", "preview") : t("profile.file.download", "download")));
+          if (pdf) a.addEventListener("click", function (ev) { if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return; ev.preventDefault(); openPdf(url, f.label || f.name); });
+          dl.appendChild(a);
+        });
+      }
+    };
+    // Links: die Website aus dem Profil zuerst, dann die beschrifteten Links (028). Es sind fremde Adressen, darum
+    // «nofollow ugc»: eine öffentliche Seite soll niemandem als Empfehlung der Plattform dienen. Gezeigt wird die
+    // Adresse, wie sie gespeichert ist (der Dienst speichert sie so, wie ein Browser sie liest).
+    R.links = function () {
+      var all = (pr.website ? [{ label: t("profile.links.website", "Website"), url: pr.website }] : []).concat(p.links || []).filter(function (l) { return HTTPS.test(l.url || ""); });
+      if (!all.length) return;
       var ll = el("div", "rowlist"); part(t("profile.links.title", "Links")).appendChild(ll);
-      var w = el("a", "row2"); w.href = pr.website; w.rel = "noopener";
-      w.appendChild(el("span", "row2__t", t("profile.links.website", "Website"))); w.appendChild(el("span", "row2__s", pr.website.replace(/^https:\/\//, ""))); w.appendChild(el("span", "row2__m", "↗"));
-      ll.appendChild(w);
-    }
-
+      all.forEach(function (l) {
+        var w = el("a", "row2"); w.href = l.url; w.rel = "noopener nofollow ugc";
+        w.appendChild(el("span", "row2__t", l.label)); w.appendChild(el("span", "row2__s", shortUrl(l.url))); w.appendChild(el("span", "row2__m", "↗"));
+        ll.appendChild(w);
+      });
+    };
+    // Werke und Arbeiten (028): der Titel (ein Link, wenn es einen gibt), darunter wo und wann, dann die Zusammenfassung
+    // mit ihren Zeilenumbrüchen.
+    R.works = function () {
+      if (!(p.works && p.works.length)) return;
+      var wl = el("div", "pwl"); part(t("profile.works.title", "Works and papers"), tn("profile.works.count", p.works.length, "{count} entry", "{count} entries", { count: p.works.length })).appendChild(wl);
+      p.works.forEach(function (w) {
+        var d = el("div", "pw"), linked = HTTPS.test(w.url || ""), h = el(linked ? "a" : "span", "pw__t", w.name);
+        if (linked) { h.href = w.url; h.rel = "noopener nofollow ugc"; }
+        d.appendChild(h);
+        var meta = [w.publisher, released(w.releaseDate)].filter(Boolean).join(" · ");
+        if (meta) d.appendChild(el("p", "pw__m", meta));
+        if (w.summary) d.appendChild(el("p", "pw__s", w.summary));
+        wl.appendChild(d);
+      });
+    };
     // Schaufenster.
-    if (p.modules.length) {
-      var ps = part(t("profile.contrib.title", "Contributions"), t("profile.contrib.count", "{n} published", { n: p.modules.length }));
-      ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules under this name. Each one opens as a lesson you can run.")));
-      // Dieselbe Karte wie auf /modules: cards.js zeichnet sie, der Katalog liefert
-      // den Eintrag per Slug. Fehlt er dort, bleibt eine karge Karte aus dem, was
-      // die API weiss (Titel, Slug, Datum).
-      var show = el("div", "cards");
-      p.modules.forEach(function (m) {
-        var c = catalogue(m.slug) || { slug: m.slug, title: m.title, lede: "", track: "", meta: t("profile.card.published", "published {date}", { date: I.date(m.published, "day", day(m.published)) }) };
-        if (window.__moduleCard) show.appendChild(window.__moduleCard("modules", c));
-        else { var a = el("a", "mcard"); a.href = "/modules/" + m.slug; a.appendChild(el("p", "mcard__t", m.title)); show.appendChild(a); }
-      });
-      ps.appendChild(show);
-    }
-
+    R.contributions = function () {
+      if (p.modules.length) {
+        var ps = part(t("profile.contrib.title", "Contributions"), t("profile.contrib.count", "{n} published", { n: p.modules.length }));
+        ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules under this name. Each one opens as a lesson you can run.")));
+        // Dieselbe Karte wie auf /modules: cards.js zeichnet sie, der Katalog liefert
+        // den Eintrag per Slug. Fehlt er dort, bleibt eine karge Karte aus dem, was
+        // die API weiss (Titel, Slug, Datum).
+        var show = el("div", "cards");
+        p.modules.forEach(function (m) {
+          var c = catalogue(m.slug) || { slug: m.slug, title: m.title, lede: "", track: "", meta: t("profile.card.published", "published {date}", { date: I.date(m.published, "day", day(m.published)) }) };
+          if (window.__moduleCard) show.appendChild(window.__moduleCard("modules", c));
+          else { var a = el("a", "mcard"); a.href = "/modules/" + m.slug; a.appendChild(el("p", "mcard__t", m.title)); show.appendChild(a); }
+        });
+        ps.appendChild(show);
+      }
+    };
     // Journal als Zeitleiste.
-    if (p.journal.length) {
-      var js = part(t("profile.journal.title", "Journal"), t("profile.journal.sub", "public entries"));
-      var tl = el("div", "tl");
-      p.journal.forEach(function (e) {
-        var d = el("div", "tl__d"); d.id = "j" + e.id;
-        d.appendChild(el("span", "tl__k", dayLabel(e.created) + (e.updated ? " · " + t("profile.journal.edited", "edited") : "")));
-        d.appendChild(el("p", "tl__t", e.text)); tl.appendChild(d);
-      });
-      js.appendChild(tl);
-    }
+    R.journal = function () {
+      if (p.journal.length) {
+        var js = part(t("profile.journal.title", "Journal"), t("profile.journal.sub", "public entries"));
+        var tl = el("div", "tl");
+        p.journal.forEach(function (e) {
+          var d = el("div", "tl__d"); d.id = "j" + e.id;
+          d.appendChild(el("span", "tl__k", dayLabel(e.created) + (e.updated ? " · " + t("profile.journal.edited", "edited") : "")));
+          d.appendChild(el("p", "tl__t", e.text)); tl.appendChild(d);
+        });
+        js.appendChild(tl);
+      }
+    };
+    (p.sections && p.sections.length !== undefined ? p.sections : ["about", "documents", "links", "works", "contributions", "journal"]).forEach(function (k) { if (R[k]) R[k](); });
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }).catch(function () { block(t("profile.eyebrow", "Profile"), t("profile.unreachable.title", "Not reachable"), t("profile.unreachable.sub", "The platform's server is not reachable right now.")); });
   });

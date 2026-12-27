@@ -4,6 +4,7 @@ import { publicFiles } from "./files.mjs";
 import { append } from "./audit.mjs";
 import { rolesOf } from "./policy.mjs";
 import { standingOf } from "./applications.mjs";
+import { publicPortfolio, sectionOff, PAGE_KIND } from "./portfolio.mjs";
 export const MAX_TEXT = 2000;
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
 export function listJournal(db, actorId, publicOnly = false) {
@@ -78,22 +79,32 @@ export function publicProfile(db, id) {
   if (!a || !a.name) return null;
   const roles = rolesOf(db, a.id);
   const modules = db.prepare("SELECT title, slug, published FROM contributions WHERE actor_id = ? AND status = 'published' AND slug IS NOT NULL ORDER BY published DESC").all(a.id);
-  return { id: a.id, name: a.name, slug: slugOf(db, a), standing: standingOf(roles), since: String(a.created).slice(0, 10), avatar: a.avatar ? (a.avatar_updated || "1") : null,
+  // Das Portfolio (028, 2026-12-27): wen die Seite vorstellt, welche Abschnitte sie in welcher Reihenfolge zeigt, dazu
+  // Links und Werke. Ein ausgeschalteter Abschnitt wird nicht geliefert, nicht bloss nicht gezeichnet; die Website
+  // gehört zum Abschnitt «links», die Biographie zu «about». Für eine Organisation fallen Rolle und «Schule oder
+  // Organisation» weg: beides beschreibt eine Person und bleibt gespeichert, falls die Seite wieder eine wird.
+  const pf = publicPortfolio(db, a.id), on = (k) => pf.sections.includes(k), org = pf.kind === "organisation";
+  return { id: a.id, name: a.name, slug: slugOf(db, a), kind: pf.kind, sections: pf.sections, standing: standingOf(roles), since: String(a.created).slice(0, 10), avatar: a.avatar ? (a.avatar_updated || "1") : null,
     contact: a.contact_email || "",
-    files: publicFiles(db, a.id),
-    profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", website: a.website || "", langs: a.langs ? String(a.langs).split(",").filter(Boolean) : [] },
-    modules, journal: listJournal(db, a.id, true).map(e => ({ id: e.id, text: e.text, created: e.created, updated: e.updated })) };
+    files: on("documents") ? publicFiles(db, a.id) : [],
+    profile: { org: org ? "" : a.org || "", role: org ? "" : a.role || "", about: a.about || "", bio: on("about") ? a.bio || "" : "", place: a.place || "", website: on("links") ? a.website || "" : "", langs: a.langs ? String(a.langs).split(",").filter(Boolean) : [] },
+    portfolio_url: pf.portfolio_url, links: pf.links, works: pf.works,
+    modules: on("contributions") ? modules : [], journal: on("journal") ? listJournal(db, a.id, true).map(e => ({ id: e.id, text: e.text, created: e.created, updated: e.updated })) : [] };
 }
 // Suche über Öffentliches: Profile, öffentliche Journaleinträge, veröffentlichte Module. Kein Protokoll der Frage.
 export function searchPublic(db, q, limit = 8) {
   q = String(q || "").trim().slice(0, 80);
   if (q.length < 2) return { people: [], journal: [], modules: [] };
   const like = "%" + q.replace(/[%_]/g, " ") + "%";
-  const people = db.prepare("SELECT id, name, org, role, about FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1 AND name IS NOT NULL AND (name LIKE ? OR org LIKE ? OR about LIKE ?) ORDER BY name LIMIT ?").all(like, like, like, limit)
-    .map(a => ({ id: a.id, name: a.name, line: [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
-  const journal = db.prepare("SELECT j.id, j.text, j.created, j.actor_id, a.name FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?").all(like, limit)
-    .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
-  const modules = db.prepare("SELECT c.title, c.slug, a.name FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (c.title LIKE ? OR c.summary LIKE ?) ORDER BY c.published DESC LIMIT ?").all(like, like, limit)
-    .map(c => ({ title: c.title, name: c.name, href: "/modules/" + c.slug }));
+  // Seit 028 kann eine Seite eine Organisation vorstellen: jeder Treffer sagt es (kind), auch ein Journaleintrag und, bei
+  // eingeschalteter Seite, der Name an einem Modul. Rolle und «Schule oder Organisation» der Person dahinter zählen für
+  // eine Organisation weder als Zeile noch beim Suchen. Ein Journaleintrag ist nur ein Treffer, solange die Seite ihren
+  // Abschnitt «journal» zeigt: der Treffer führt dorthin.
+  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE a.kind = 'email' AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL AND (a.name LIKE ? OR (a.org LIKE ? AND ${PAGE_KIND} = 'person') OR a.about LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
+    .map(a => ({ id: a.id, name: a.name, kind: a.page_kind, line: a.page_kind === "organisation" ? a.place || "" : [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
+  const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL AND NOT ${sectionOff("journal")} AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
+    .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, kind: j.page_kind, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
+  const modules = db.prepare(`SELECT c.title, c.slug, a.name, ${PAGE_KIND} AS page_kind FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (c.title LIKE ? OR c.summary LIKE ?) ORDER BY c.published DESC LIMIT ?`).all(like, like, limit)
+    .map(c => ({ title: c.title, name: c.name, ...(c.page_kind ? { kind: c.page_kind } : {}), href: "/modules/" + c.slug }));
   return { people, journal, modules };
 }

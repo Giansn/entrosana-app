@@ -22,6 +22,7 @@ import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs"
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
+import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
@@ -703,10 +704,11 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors\/(\d{1,12})
 routes.set("GET /api/modules/meta", (ctx) => {
   const items = {};
   // page: ob es zu dieser Person eine öffentliche Seite gibt (027); die Karte verweist nur dann auf /p/<nummer>.
-  for (const r of db.prepare("SELECT m.slug, a.id, a.name, a.email, a.confirmed, a.public_page FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added").all()) {
+  // kind (028): was diese Seite vorstellt; an einer Organisation steht das Wort dann auch beim Namen am Modul.
+  for (const r of db.prepare(`SELECT m.slug, a.id, a.name, a.email, a.confirmed, a.public_page, ${PAGE_KIND} AS page_kind FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added`).all()) {
     const page = !!(r.public_page && r.confirmed && r.email && r.name);
     // Die Nummer des Kontos nur, wo es eine öffentliche Seite gibt (zweite Runde, B8): sie ist ihre Adresse, sonst nichts.
-    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push(page ? { id: r.id, name: r.name, page } : { name: r.name || "", page });
+    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push(page ? { id: r.id, name: r.name, page, kind: r.page_kind || "person" } : { name: r.name || "", page });
   }
   for (const r of db.prepare("SELECT slug, COUNT(*) n FROM points GROUP BY slug").all()) (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).points = r.n;
   send(ctx.res, 200, { items });
@@ -1205,6 +1207,20 @@ patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
     if (e && e.public && body.public === false && (body.text === undefined || String(body.text).trim() === e.text)) spendUndo(ctx); else spend(ctx); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
   DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); if (db.prepare("SELECT 1 FROM journal WHERE id = ? AND actor_id = ?").get(Number(id), ctx.actor.id)) spendUndo(ctx); else spend(ctx); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
 }]);
+// Portfolio der öffentlichen Seite (028, 2026-12-27): beschriftete Links, Werke und Arbeiten, die Abschnitte der Seite und
+// ob sie eine Person oder eine Organisation vorstellt. Alles in portfolio.mjs, hier nur die Anbindung. PUT ersetzt die
+// Teile, die mitkommen; eine Zeile in der Kette je Speichern, darum aus dem Topf des Kontos (spend). Er steht nach den
+// Prüfungen und vor dem ersten Schreiben (before in savePortfolio): eine abgewiesene Eingabe zählt nicht. Was nur etwas
+// wegnimmt (ein Abschnitt aus, ein Link oder ein Werk fort, der Knopf fort), wird auch bei leerem Topf nie abgewiesen.
+routes.set("GET /api/me/portfolio", (ctx) => {
+  if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, ctx.actor ? "not for service actors" : "no actor");
+  send(ctx.res, 200, { ok: true, ...readPortfolio(db, ctx.actor.id), limits: PORTFOLIO_LIMITS, known_sections: PORTFOLIO_SECTIONS });
+});
+routes.set("PUT /api/me/portfolio", async (ctx) => {
+  if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, ctx.actor ? "not for service actors" : "no actor");
+  const body = await readJson(ctx.req);
+  send(ctx.res, 200, { ok: true, ...lift(() => savePortfolio(db, ctx.actor, body, (onlyLess) => (onlyLess ? spendUndo(ctx) : spend(ctx)))) });
+});
 patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
   GET: (ctx, [id]) => { const p = publicProfile(db, id); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
 }]);
@@ -1390,6 +1406,7 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     db.prepare("DELETE FROM roles WHERE actor_id = ?").run(actor.id);
     db.prepare("DELETE FROM applications WHERE actor_id = ?").run(actor.id);          // Bewerbungstexte gehen mit
     db.prepare("DELETE FROM journal WHERE actor_id = ?").run(actor.id);                // Journal geht mit
+    erasePortfolio(db, actor.id);                                                      // Links, Werke und die Wahl der Abschnitte gehen mit (028)
     if (actor.email) db.prepare("DELETE FROM requests WHERE email = ?").run(actor.email);   // Anfragen unter derselben Adresse
     db.prepare("DELETE FROM invites WHERE inviter_id = ?").run(actor.id);              // eigene Einladungen gehen mit
     db.prepare("DELETE FROM services WHERE actor_id = ?").run(actor.id);              // eigene Dienste gehen mit

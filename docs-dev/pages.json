@@ -3,7 +3,7 @@
   { "title": "Overview", "items": [ { "key": "index", "label": "Overview", "desc": "What the entrosana platform is, and where to start." } ] },
   { "title": "Get started", "items": [
     { "key": "get-started/create-an-account", "label": "Create an account", "desc": "Register with an e-mail address, no password." },
-    { "key": "get-started/set-up-your-profile", "label": "Set up your profile", "desc": "Name, picture, public page." },
+    { "key": "get-started/set-up-your-profile", "label": "Set up your profile", "desc": "Name, picture, public page, portfolio, links, works." },
     { "key": "get-started/your-first-project", "label": "Your first project", "desc": "The board, its cards and the three proposed projects." } ] },
   { "title": "Concepts", "items": [
     { "key": "concepts/standings-and-roles", "label": "Standings and roles", "desc": "Collector, contributor, reviewer, owner." },
@@ -23,7 +23,7 @@
   { "title": "API reference", "items": [
     { "key": "reference/api-overview", "label": "API overview", "desc": "Base URL, JSON, conventions." },
     { "key": "reference/authentication", "label": "Authentication", "desc": "Sign-in links, tokens, devices, fresh tokens." },
-    { "key": "reference/accounts-and-profiles", "label": "Accounts and profiles", "desc": "/api/me, profiles, journal, applications, invitations." },
+    { "key": "reference/accounts-and-profiles", "label": "Accounts and profiles", "desc": "/api/me, profiles, portfolio, journal, applications, invitations." },
     { "key": "reference/modules-and-points", "label": "Modules and points", "desc": "Module editing, contributors, points, search." },
     { "key": "reference/services-and-hooks", "label": "Services and hooks", "desc": "Checks, heartbeats, rotation." },
     { "key": "reference/files", "label": "Files", "desc": "Upload, list, share, delete." },
