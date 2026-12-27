@@ -17,7 +17,7 @@ import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
-import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
+import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
@@ -95,6 +95,36 @@ function send(res, status, body, extra = {}) {
     ...extra,
   });
   res.end(data);
+}
+// Eine Antwort Stück um Stück (2026-12-27, vierte Runde, N2): für den Export, der beliebig lang werden kann. pieces
+// liefert den Text in Stücken, jedes aus höchstens einer kurzen Abfrage (maintenance.mjs, exportPieces); zwischen zwei
+// Stücken ist keine Abfrage offen. Nach jedem Stück kommen andere Anfragen an die Reihe, und geschrieben wird nur so
+// schnell, wie die Gegenseite liest: im Speicher steht nie mehr als ein Stück. Liest sie STALL_MS lang gar nicht, oder
+// ist sie gegangen, endet die Antwort. Ohne Content-Length (die Länge steht erst am Ende fest); wer die Antwort ganz
+// liest, liest dasselbe JSON wie zuvor. Wirft ein Stück, nachdem die Antwort begonnen hat, wird die Verbindung
+// geschlossen (der Abnehmer unten): eine abgebrochene Übertragung, kein halber Export, der wie ein ganzer aussieht.
+const STALL_MS = 60e3;
+async function sendPieces(ctx, pieces, extra = {}) {
+  const res = ctx.res;
+  res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin", "X-Robots-Tag": NOINDEX, ...extra });
+  if (ctx.req.method === "HEAD") return res.end();
+  let gone = false; res.once("close", () => { gone = true; });
+  for (const piece of pieces) {
+    if (gone) return;
+    if (piece && !res.write(piece)) {
+      const stalled = await new Promise((done) => {
+        const end = (late) => { clearTimeout(timer); res.off("drain", flowing); res.off("close", flowing); done(late); };
+        const flowing = () => end(false), timer = setTimeout(end, STALL_MS, true);
+        res.once("drain", flowing); res.once("close", flowing);
+      });
+      if (stalled) { res.destroy(); return; }
+    }
+    // Immer einen Umlauf abgeben, auch nach «drain»: liest die Gegenseite schnell, kommt «drain» ohne Umweg über die
+    // Ereignisschleife zurück, und der Dienst schriebe den ganzen Export, ohne eine einzige andere Anfrage anzusehen.
+    await new Promise(setImmediate);
+  }
+  res.end();
 }
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 // Ein Textfeld aus dem Rumpf: ohne Rand, höchstens max Zeichen; fehlt es, leer.
@@ -1280,11 +1310,12 @@ patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
 }]);
 
 // Alles über mich, als Datei. Nur mit Marke, nur Eigenes.
-routes.set("GET /api/me/export", (ctx) => {
+routes.set("GET /api/me/export", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
   spend(ctx);
   auditAppend(db, { kind: "export", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "self-service export" });
-  send(ctx.res, 200, exportActor(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
+  // Stück um Stück, mit begrenztem Speicher (vierte Runde, N2): dasselbe JSON wie zuvor für den, der es ganz liest.
+  await sendPieces(ctx, exportPieces(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
 });
 
 // Löschen der eigenen Daten. Veröffentlichte Module bleiben nur, wenn die Person
