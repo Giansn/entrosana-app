@@ -4,6 +4,11 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-27
 
+- Quiet grey text, coloured labels and the example texts in empty fields are easier to read in all three colour settings, and a link inside a text is underlined.
+- With the keyboard you stay where you were after «Cancel», after «Archive» and after a save that was refused, instead of starting again at the top of the page. «Archive», «Restore» and «Delete» on the projects page are also announced to a screen reader. Escape closes the menu on a phone, and a card title on the board shows when it has the focus.
+- When your sign-in on a device has ended, the page with the status of your proposals says so and offers to sign in again. When the server does not answer as expected, the list of your services says that it is not reachable, not that your list is empty.
+- The project board: a card that is open in two tabs keeps what you changed in each. A task you have half typed stays when you tick another one. In the list view a card can be put down with the finger. When the browser's storage is full, what you changed is saved as soon as there is room, as long as the page stays open. The address of a project that is not in this browser says so.
+- The privacy page says that the copy of the account files on our own laptop is an older one.
 - Your public page can hold more: a large button to your portfolio elsewhere, labelled links, and a list of works and papers. You choose which sections it shows and in which order, all under Profile. Under the title of a work stands the site it leads to, after an arrow.
 - A public page can present an organisation. It carries the tag «organisation» and a line saying that entrosana has not checked that it speaks for the organisation it names.
 - Every public page says at its foot that whoever holds the account writes it, that entrosana does not check it, and where to report it, in a mailbox that a large language model (LLM) can read. The team can take what an account shows out of public view. The account holder gets the reason by mail, can object, and can still read, change, download and erase what is in the account; until the team lifts the hold, no invitation goes out in the account's name, and its holder cannot change the text of a published module.
