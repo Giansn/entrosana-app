@@ -86,12 +86,14 @@ function above(node, parts, root) {
 const textNode = (s) => { const t = new El("#text"); t._text = String(s); return t; };
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m));
 
-// Eine Seite: script (ein Pfad ab der Wurzel des Repos oder mehrere, in dieser Reihenfolge), search (der Teil der
+// Eine Seite: script (ein Pfad ab der Wurzel des Repos oder mehrere, in dieser Reihenfolge; statt eines Pfads auch
+// { name, text }: ein Stück eines Skripts, wenn das ganze hier nicht läuft), ready (ruft danach, was sich für
+// «DOMContentLoaded» angemeldet hat; ohne ready geschieht das nie), search (der Teil der
 // Adresse ab «?»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
 // store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
 // api ("GET /api/…" → (anfrage) => [status, antwort]).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
-export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {} }) {
+export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false }) {
   const body = new El("body"), html = new El("html"); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
@@ -101,7 +103,7 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     body, documentElement: html, readyState: "complete",
     createElement: (t) => new El(t), createTextNode: textNode,
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
-    addEventListener() {}, removeEventListener() {},
+    listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
   const location = { search, hash: "", href: "https://entrosana.app/" + search, reload() {} };
   const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
@@ -121,7 +123,8 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
   const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener() {}, removeEventListener() {}, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, setTimeout, clearTimeout });
-  for (const one of [].concat(script)) { try { vm.runInContext(readFileSync(join(ROOT, one), "utf8"), context, { filename: one }); } catch (e) { errors.push(e.message); } }
+  for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
+  if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
   const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
   await settle();

@@ -84,3 +84,28 @@ test("seite /me: das eigene bild wird mit dem schlüssel aus /api/me geladen", a
   assert.deepEqual(p.all(n => n.tag === "img").map(n => n.src), ["/api/avatars/3?v=0123456789abcdef0123456789abcdef"]);
   assert.equal(JSON.parse(p.storage["entrosana-app:token"]).avatar, "0123456789abcdef0123456789abcdef");   // die Leiste der anderen Seiten liest ihn von hier
 });
+
+// Zweite Runde (C11): ein Gerät, das noch den alten Wert des Bildes hält (bis 27.12. eine Zeit, seither der Schlüssel),
+// bekommt für ein Konto ohne öffentliche Seite 404, und im Kopf stand das Zeichen für ein kaputtes Bild. Lädt das Bild
+// nicht, steht jetzt der Anfangsbuchstabe da, in beiden Skripten, die den Kopf zeichnen.
+test("kopf: lädt das bild des kontos nicht, steht der anfangsbuchstabe da (leiste und landeseite)", async () => {
+  const store = { "entrosana-app:token": JSON.stringify({ token: "t", expires: "2999-01-01T00:00:00.000Z", id: 3, email: "anna@example.org", name: "anna Meier", standing: "collector", avatar: "2026-12-01T10:00:00.000Z" }) };
+  const check = (p, what) => {
+    assert.deepEqual(p.errors, [], what);
+    const av = p.all(n => n.className.split(" ").includes("rail__avatar"))[0], img = av.querySelector("img");
+    assert.ok(img, what + ": kein Bild gezeichnet"); assert.equal(img.src, "/api/avatars/3?v=2026-12-01T10%3A00%3A00.000Z");
+    img.fire("error");
+    assert.equal(av.querySelector("img"), null, what + ": das Bild, das nicht lädt, steht noch da"); assert.equal(av.textContent, "A", what);
+  };
+  // Die Leiste: der letzte Block von assets/app.js (das ganze Skript läuft im Ersatz nicht).
+  const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "app.js"), "utf8"), at = app.indexOf("/* Konto in der Leiste");
+  assert.ok(at > 0, "der Block «Konto in der Leiste» in assets/app.js ist nicht zu finden");
+  check(await page({ script: { name: "assets/app.js (Konto in der Leiste)", text: app.slice(at) }, store,
+    prepare: (body, make) => { const foot = body.appendChild(make("div")), a = foot.appendChild(make("a", { class: "rail__acct" }));
+      for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); } }), "Leiste");
+  // Die Landeseite: der Anmeldeknopf im Kopf, assets/theme.js.
+  const theme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "theme.js"), "utf8"), from = theme.indexOf("// Anmeldeknopf im Kopf der Landeseite");
+  assert.ok(from > 0, "der Block «Anmeldeknopf im Kopf der Landeseite» in assets/theme.js ist nicht zu finden");
+  check(await page({ script: { name: "assets/theme.js (Anmeldeknopf)", text: theme.slice(from) }, store, ready: true,
+    prepare: (body, make) => { body.appendChild(make("a", { "data-acct": "", href: "/me" })); } }), "Landeseite");
+});

@@ -1904,8 +1904,12 @@
         var label = tk.name || tk.email || t("account.signedIn", "Signed in");
         name.textContent = label; sub.textContent = standing(tk.standing) + (tk.name && tk.email ? " · " + tk.email : "");
         av.textContent = "";
-        if (tk.avatar && tk.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + tk.id + "?v=" + encodeURIComponent(tk.avatar); im.alt = ""; im.className = "rail__avatarimg"; av.appendChild(im); }
-        else av.textContent = label.trim().charAt(0).toUpperCase();
+        var initial = label.trim().charAt(0).toUpperCase();
+        // Lädt das Bild nicht, steht der Anfangsbuchstabe da (2026-12-27, zweite Runde, C11): ein Gerät, das noch den
+        // alten Wert des Bildes hält, bekommt ohne öffentliche Seite 404 und zeigte das Zeichen für ein kaputtes Bild.
+        if (tk.avatar && tk.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + tk.id + "?v=" + encodeURIComponent(tk.avatar); im.alt = ""; im.className = "rail__avatarimg";
+          im.addEventListener("error", function () { av.textContent = initial; }); av.appendChild(im); }
+        else av.textContent = initial;
         a.classList.add("is-in"); a.setAttribute("aria-label", t("account.yourAccount", "Your account: {name}", { name: label }));
         if (location.pathname === "/me") a.setAttribute("aria-current", "page");
       } else {

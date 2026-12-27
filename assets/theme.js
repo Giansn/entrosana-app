@@ -60,8 +60,11 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!(t && t.expires > new Date().toISOString())) return;
     var label = t.name || t.email || I.t("theme.acct.fallback", "Account");
     var av = document.createElement("span"); av.className = "rail__avatar";
-    if (t.avatar && t.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + t.id + "?v=" + encodeURIComponent(t.avatar); im.alt = ""; im.className = "rail__avatarimg"; av.appendChild(im); }
-    else av.textContent = label.trim().charAt(0).toUpperCase();
+    var initial = label.trim().charAt(0).toUpperCase();
+    // Lädt das Bild nicht, steht der Anfangsbuchstabe da (2026-12-27, zweite Runde, C11; wie in app.js).
+    if (t.avatar && t.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + t.id + "?v=" + encodeURIComponent(t.avatar); im.alt = ""; im.className = "rail__avatarimg";
+      im.addEventListener("error", function () { av.textContent = initial; }); av.appendChild(im); }
+    else av.textContent = initial;
     var nm = document.createElement("span"); nm.className = "rail__acctname"; nm.textContent = label;
     a.textContent = ""; a.appendChild(av); a.appendChild(nm);
     a.className = "rail__acct is-in solo__me"; a.setAttribute("aria-label", I.t("theme.acct.aria", "Your account: {name}", { name: label }));
