@@ -114,11 +114,14 @@ function ownAddresses() {
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) { try { own.addAddress(a.address, a.family === "IPv6" || a.family === 6 ? "ipv6" : "ipv4"); } catch { /* unlesbare Adresse: übergehen */ } }
   return own;
 }
-function privateIp(ip) {
+// own: die eigenen Adressen, für alle Adressen eines Namens einmal gelesen (dritte Runde, Zusatz zu S10). Vorher las
+// jede einzelne Adresse die Schnittstellen der Maschine neu: ein Name mit 8000 Adressen (so viele passen in eine
+// Antwort eines Nameservers) kostete den Zielschutz 0,4 Sekunden Rechenzeit am Stück, bei jedem Schritt einer Prüfung.
+function privateIp(ip, own = ownAddresses()) {
   const a = String(ip || ""), fam = isIP(a);
   if (!fam) return true;   // keine Adresse: im Zweifel privat
   const type = fam === 6 ? "ipv6" : "ipv4";
-  try { return PRIVATE_NETS.check(a, type) || ownAddresses().check(a, type); } catch { return true; }
+  try { return PRIVATE_NETS.check(a, type) || own.check(a, type); } catch { return true; }
 }
 // Namen fremder Konten löst nicht der Systemresolver auf, sondern dieser (2026-12-27, zweite Runde, zu A3).
 // getaddrinfo (lookup) läuft in den vier Threads, die sich der ganze Prozess teilt (auch für Dateien), lässt sich
@@ -190,7 +193,7 @@ export async function vetTarget(host, ownerMayUsePrivate, resolve = defaultResol
   let rs;
   try { rs = await resolve(h, { all: true, signal }); } catch { return { error: "name does not resolve" }; }
   if (!rs || !rs.length) return { error: "name does not resolve" };
-  if (!ownerMayUsePrivate && rs.some(r => privateIp(r.address))) return { error: "the name points into a private network" };
+  if (!ownerMayUsePrivate) { const own = ownAddresses(); if (rs.some(r => privateIp(r.address, own))) return { error: "the name points into a private network" }; }
   return { addresses: rs.map(r => ({ address: r.address, family: r.family })) };
 }
 // Beim Anlegen: null oder der Grund der Abweisung. Dem Eigentümer wird hier nichts aufgelöst, wie bisher.

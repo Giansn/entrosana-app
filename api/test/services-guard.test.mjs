@@ -184,3 +184,24 @@ test("zielschutz: die eigenen adressen der maschine sind für fremde konten gesp
     assert.equal(await guardTarget("203.0.114.7", true), null);                                                   // der Eigentümer darf
   } finally { os.networkInterfaces = real; }
 });
+
+// Dritte Runde, Zusatz zu S10: an die Verbindung gehen höchstens acht Adressen, geprüft werden aber alle, und jede
+// einzelne las die Schnittstellen der Maschine neu. Ein Name mit 8000 Adressen (so viele passen in eine Antwort eines
+// Nameservers) kostete den Zielschutz so 0,4 Sekunden Rechenzeit am Stück, und eine Prüfung fragt ihn bei jedem
+// Schritt, bis zu achtzehnmal. Jetzt werden die eigenen Adressen je Name einmal gelesen.
+test("zielschutz: für einen namen mit tausenden adressen werden die eigenen adressen einmal gelesen, und alle sind geprüft", async () => {
+  const many = Array.from({ length: 8000 }, (_, i) => i % 2 ? { address: `45.${(i >> 16) & 255}.${(i >> 8) & 255}.${i & 255}`, family: 4 } : { address: `2a0e:1::${(i >> 8).toString(16)}:${(i & 255).toString(16)}`, family: 6 });
+  const real = os.networkInterfaces; let read = 0;
+  os.networkInterfaces = () => { read++; return { eth0: [{ address: "203.0.114.7", family: "IPv4" }] }; };
+  try {
+    const v = await vetTarget("viele.test", false, async () => many);
+    assert.equal(v.addresses.length, 8000);
+    assert.equal(read, 1, `für 8000 Adressen eines Namens wurden die Schnittstellen der Maschine ${read}-mal gelesen`);
+    // Geprüft sind wirklich alle: eine private als letzte, und der Name gilt nicht; ebenso eine eigene Adresse der Maschine.
+    assert.deepEqual(await vetTarget("viele.test", false, async () => [...many, { address: "10.0.0.5", family: 4 }]), { error: "the name points into a private network" });
+    assert.deepEqual(await vetTarget("viele.test", false, async () => [...many, { address: "203.0.114.7", family: 4 }]), { error: "the name points into a private network" });
+    // Und bei jeder Namensprüfung frisch: eine Adresse, die dazukommt, gilt beim nächsten Mal.
+    os.networkInterfaces = () => ({ eth0: [{ address: "45.0.0.1", family: "IPv4" }] });
+    assert.deepEqual(await vetTarget("viele.test", false, async () => many), { error: "the name points into a private network" });
+  } finally { os.networkInterfaces = real; }
+});
