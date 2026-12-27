@@ -59,7 +59,7 @@ test("die regel: ein grund muss sein, höchstens 600 zeichen; ein zweites mal er
   assert.deepEqual(db.prepare("SELECT kind, actor_id, resource, text FROM audit ORDER BY seq").all().map((l) => ({ ...l })), [
     { kind: "account.hold", actor_id: null, resource: "actor:" + a, text: "taken out of public view (owner on the machine)" },
     { kind: "account.hold", actor_id: null, resource: "actor:" + a, text: "hold kept, reason replaced (owner on the machine)" },
-    { kind: "account.lift", actor_id: null, resource: "actor:" + a, text: "back in public view as before (owner on the machine)" }]);
+    { kind: "account.lift", actor_id: null, resource: "actor:" + a, text: "hold lifted (owner on the machine)" }]);
   db.close();
 });
 
@@ -83,7 +83,9 @@ const hold = async () => {
   } });
   try { s.held = await filled(s, s.held, "Schule Halteprobe", "organisation"); s.other = await filled(s, s.other, "Nachbar Halteprobe", "person"); } catch (e) { await s.down(); s.clean(); throw e; }
   // Der Befehl, wie das Team ihn auf der Maschine ausführt.
-  s.admin = (args, env = {}) => { const r = spawnSync(process.execPath, ["--no-warnings", ADMIN, ...args.map(String)], { encoding: "utf8", env: { ...process.env, HOME: s.dir, DB_PATH: join(s.dir, "hub.sqlite"), MAIL_SEND: join(s.dir, "mail-stub.py"), MAIL_OUT: join(s.dir, "mails.jsonl"), INFO_INBOX: "info@example.org", PUBLIC_ORIGIN: "https://entrosana.example", ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+  // Der Grund geht über die Standardeingabe hinein, wie dort eingetippt.
+  s.admin = (args, env = {}, input = "") => { const r = spawnSync(process.execPath, ["--no-warnings", ADMIN, ...args.map(String)], { encoding: "utf8", input, env: { ...process.env, HOME: s.dir, DB_PATH: join(s.dir, "hub.sqlite"), MAIL_SEND: join(s.dir, "mail-stub.py"), MAIL_OUT: join(s.dir, "mails.jsonl"), INFO_INBOX: "info@example.org", PUBLIC_ORIGIN: "https://entrosana.example", ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; };
+  s.hold = (which, reason, env = {}) => s.admin(["hold", which], env, reason);
   let ip = 0;
   s.get = async (path, token, method = "GET") => {
     const r = await fetch(s.base + path, { method, headers: { "CF-Connecting-IP": `198.51.${Math.floor(++ip / 250)}.${ip % 250 + 1}`, ...(token ? { Authorization: "Bearer " + token } : {}) } });
@@ -109,7 +111,7 @@ test("zurückgehalten: jeder öffentliche weg antwortet wie bei einem konto, das
     for (const word of ["bio", "portfolio", "link", "werk", "zusammenfassung", "offen", "titel"]) assert.ok(before[`besuch GET /api/profiles/${s.held.id}`].body.includes(word), word);
     assert.ok(before["besuch GET /api/search?q=geheimwort"].body.includes("geheimwort offen"));
 
-    const r = s.admin(["hold", s.held.id, REASON]);
+    const r = s.hold(s.held.id, REASON);
     assert.equal(r.code, 0, r.err); assert.match(r.out, new RegExp(`^hold: Konto ${s.held.id} \\(schule@example\\.org, «Schule Halteprobe»\\) ist aus der Öffentlichkeit genommen`));
 
     const during = await snap([...ways(s.held), ...ways(NOBODY), ...ways(s.other), ...SHARED]);
@@ -148,7 +150,7 @@ test("zurückgehalten: kein lesender aufruf des dienstes gibt etwas davon heraus
     // Der Nachbar trägt dieselben Wörter: für diese Probe ist seine Seite aus, und seine Dateien sind privat.
     s.read((db) => { db.prepare("UPDATE actors SET public_page = 0 WHERE id = ?").run(s.other.id); db.prepare("UPDATE files SET public = 0 WHERE actor_id = ?").run(s.other.id); });
     assert.ok((await leaks(null)).length >= 6, "vorher muss die Probe etwas finden");
-    assert.equal(s.admin(["hold", s.held.id, REASON]).code, 0);
+    assert.equal(s.hold(s.held.id, REASON).code, 0);
     for (const [who, t] of [["Besuch", null], ["anderes Konto", s.visitor.token]]) assert.deepEqual(await leaks(t), [], who);
     // Dem Team zeigt nur seine Liste der Konten, was eingetragen ist, wie bei jedem Konto.
     assert.deepEqual(await leaks(s.team.token), ["/api/actors"]);
@@ -162,7 +164,7 @@ test("zurückgehalten: niemand setzt oder löst es über das netz; das konto sel
   const s = await hold();
   try {
     assert.doesNotMatch(readFileSync(SERVER, "utf8"), /setHold|liftHold/, "der Dienst darf den Schalter nicht kennen");
-    assert.equal(s.admin(["hold", `https://entrosana.app/p/${s.held.id}`, REASON]).code, 0);
+    assert.equal(s.hold(`https://entrosana.example/p/${s.held.id}`, REASON).code, 0);
     const row = () => s.read((db) => ({ ...db.prepare("SELECT * FROM holds").all().map((x) => ({ ...x })) })), was = row();
     for (const [who, t] of [["Konto", s.held.token], ["anderes Konto", s.visitor.token], ["Team", s.team.token], ["Eigentümer", s.owner.token], ["Besuch", null]])
       for (const path of [`/api/actors/${s.held.id}`, `/api/actors/${s.held.id}/hold`, `/api/holds/${s.held.id}`, "/api/holds", "/api/me/hold", "/api/actors"]) for (const m of ["POST", "PUT", "PATCH", "DELETE"]) {
@@ -194,10 +196,10 @@ test("der brief: grund und weg für einen widerspruch; geht er nicht hinaus, ble
   const s = await hold();
   try {
     const mine = () => s.mails().filter((m) => m.to === s.held.email && /on hold/.test(m.subject)), row = () => s.read((db) => ({ ...db.prepare("SELECT * FROM holds").get() }));
-    const bad = s.admin(["hold", s.held.id, REASON], { MAIL_FAIL_ON: "Grundwort" });
-    assert.equal(bad.code, 1); assert.match(bad.err, /Der Brief ging NICHT hinaus \(SMTPDataError 554\)\. Das Konto bleibt zurückgehalten/); assert.deepEqual(mine(), []);
+    const bad = s.hold(s.held.id, REASON, { MAIL_FAIL_ON: "Grundwort" });
+    assert.equal(bad.code, 1); assert.match(bad.err, new RegExp(`Der Brief ging NICHT hinaus \\(SMTPDataError 554\\)\\. Das Konto bleibt zurückgehalten\\. Noch einmal schicken: node api/admin\\.mjs hold ${s.held.id}, mit demselben Grund\\.`)); assert.deepEqual(mine(), []);
     assert.equal(row().mailed, null); assert.equal((await s.get(`/api/profiles/${s.held.id}`)).status, 404); assert.match(s.admin(["list"]).out, /KEIN Brief hinausgegangen: Die Seite spricht/);
-    const since = row().since, ok = s.admin(["hold", s.held.id, "Zweite", "Fassung."]);   // ohne Anführungszeichen: der Grund ist der Rest der Zeile
+    const since = row().since, ok = s.hold(s.held.id, "Zweite Fassung.\n");
     assert.equal(ok.code, 0, ok.err); assert.equal(row().since, since); assert.equal(row().reason, "Zweite Fassung."); assert.ok(row().mailed);
     assert.deepEqual(mine(), [{ to: "schule@example.org", reply_to: "info@example.org", subject: "entrosana platform: your public page is on hold", text: [
       "Hello,", "the entrosana team has taken what your account shows to others out of public view.", "Reason given by the team:\nZweite Fassung.",
@@ -206,15 +208,64 @@ test("der brief: grund und weg für einen widerspruch; geht er nicht hinaus, ble
       "If you object, write to info@example.org and say why. A person on our team reads it. A reply to this mail goes there too.", "entrosana"].join("\n\n") }]);
     // Was der Befehl nicht annimmt, ändert nichts und schreibt niemandem.
     const count = s.mails().length, lines = s.lines().length, was = row(), never = s.read((db) => db.prepare("SELECT id FROM actors WHERE email = 'offen@example.org'").get().id);
-    for (const [args, re] of [[["hold", s.other.id], /der Grund fehlt/], [["hold", s.other.id, "   "], /der Grund fehlt/], [["hold", s.other.id, "x".repeat(601)], /at most 600/], [["hold", 999999, "Grund"], /kein Konto mit der Nummer 999999/],
-      [["hold", "niemand@example.org", "Grund"], /unbekannter Akteur/], [["hold", "", "Grund"], /ungültige E-Mail-Adresse/], [["hold", never, "Grund"], /nicht bestätigt/], [["lift", s.other.id], /nicht zurückgehalten/]]) {
-      const r = s.admin(args); assert.equal(r.code, 1, args.join(" ")); assert.match(r.err, re, args.join(" ")); }
+    for (const [args, reason, re] of [[["hold", s.other.id], "", /der Grund fehlt/], [["hold", s.other.id], "   \n", /der Grund fehlt/], [["hold", s.other.id], "x".repeat(601), /at most 600/], [["hold", 999999], "Grund", /kein Konto mit der Nummer 999999/],
+      [["hold", "niemand@example.org"], "Grund", /unbekannter Akteur/], [["hold", ""], "Grund", /ungültige E-Mail-Adresse/], [["hold", never], "Grund", /nicht bestätigt/], [["lift", s.other.id], "", /nicht zurückgehalten/],
+      // Der Grund auf der Zeile: abgewiesen, auch wenn über die Standardeingabe einer kommt.
+      [["hold", s.other.id, "Grund"], "", /gehört nicht auf die Zeile/], [["hold", s.other.id, "Zwei", "Wörter"], "Grund", /gehört nicht auf die Zeile/]]) {
+      const r = s.admin(args, {}, reason); assert.equal(r.code, 1, args.join(" ")); assert.match(r.err, re, args.join(" ")); }
     assert.deepEqual([s.mails().length, s.lines().length, row()], [count, lines, was]);
-    // Was der Browser an einer Seite zeigt, geht auch, solange sie dort steht; zurückgehalten steht dort keine mehr.
-    assert.match(s.admin(["lift", `https://entrosana.app/contributors/${s.held.slug}`]).err, /steht keine öffentliche Seite/);
-    const by = s.admin(["hold", `https://entrosana.app/contributors/${s.other.slug}`, "Grund"]); assert.equal(by.code, 0, by.err); assert.match(by.out, new RegExp(`^hold: Konto ${s.other.id} `)); assert.equal(s.admin(["lift", `/p/${s.other.id}`]).code, 0);
-    // Die Adresse einer Datei aus einer Meldung nennt das Konto ebenso.
-    assert.equal(s.admin(["lift", `https://entrosana.app/api/files/${s.held.id}/${s.held.open.id}/x.pdf`]).code, 0); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
+    // Was jemand in den Grund einfügt, kommt an, wie es ist: nichts davon liest eine Shell.
+    const odd = "Kopiert: $(touch /tmp/x) `id` \"zitiert\" 'einfach' \\n\nZweite Zeile"; assert.equal(s.hold(s.held.id, odd).code, 0); assert.equal(row().reason, odd);
+    // Die Adresse einer Seite oder einer Datei aus einer Meldung nennt das Konto ebenso, mit dem Rechner davor oder ohne.
+    assert.equal(s.admin(["lift", `https://entrosana.example/api/files/${s.held.id}/${s.held.open.id}/x.pdf`]).code, 0); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
+    assert.equal(s.hold(`/p/${s.held.id}?x=1#y`, "Grund").code, 0); assert.equal(s.admin(["lift", `https://ENTROSANA.example/p/${s.held.id}/`]).code, 0);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Prüfung vom 2026-12-27, F1. Zwei Konten heissen gleich; gemeldet ist das erste, und wer meldet, kopiert die Adresse, die der
+// Browser zeigt: die mit dem Namen. Ist das erste zurückgehalten, führt sie zum zweiten.
+test("ein name in der adresse trifft nie jemanden: der befehl nennt alle, die so heissen, und ändert nichts", async () => {
+  const s = await hold();
+  try {
+    const add = (email, name, page) => s.read((db) => Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page) VALUES ('email',?,?,?,?,?)").run(email, name, NOW, NOW, page).lastInsertRowid));
+    const twin = add("zweite@example.org", "Schule Halteprobe", 1), off = add("dritte@example.org", "Schule  Halteprobe", 0);
+    const state = () => JSON.stringify([s.read((db) => db.prepare("SELECT * FROM holds").all()), s.lines().length, s.mails().length]), who = async () => parsed(await s.get(`/api/profiles/slug/${s.held.slug}`)).profile.id;
+    const address = `https://entrosana.example/contributors/${s.held.slug}`; assert.equal(await who(), s.held.id);
+    for (const which of [address, address + "/", `/contributors/${s.held.slug}`, address.replace(/_/g, "-"), `${address}_${twin}`]) {
+      const was = state(), r = s.hold(which, REASON); assert.equal(r.code, 1, which); assert.equal(state(), was, which);
+      for (const [id, page] of [[s.held.id, "an"], [twin, "an"], [off, "aus"]]) assert.match(r.err, new RegExp(`\\n  ${id}  «Schule  ?Halteprobe», Seite ${page}  https://entrosana\\.example/p/${id}(\\n|$)`), which);
+      assert.doesNotMatch(r.err, /Nachbar/);
+    }
+    // Der Brief scheitert, und der Rat nennt die Nummer: dieselbe Zeile trifft wieder das gemeldete Konto. Mit dem Namen träfe
+    // sie jetzt das zweite.
+    const failed = s.hold(s.held.id, REASON, { MAIL_FAIL_ON: "Grundwort" }); assert.equal(failed.code, 1); assert.equal(await who(), twin);
+    const advice = /node api\/admin\.mjs hold (\S+), mit/.exec(failed.err)[1]; assert.equal(advice, String(s.held.id));
+    const was = state(), again = s.hold(address, REASON); assert.equal(again.code, 1); assert.equal(state(), was); assert.match(again.err, new RegExp(`\\n  ${s.held.id}  «Schule Halteprobe», Seite an, zurückgehalten  `));
+    assert.equal(s.hold(advice, REASON).code, 0); assert.deepEqual(s.read((db) => db.prepare("SELECT actor_id FROM holds").all().map((x) => x.actor_id)), [s.held.id]);
+    assert.deepEqual(s.mails().map((m) => m.to), ["schule@example.org"]); assert.equal((await s.get(`/api/profiles/${twin}`)).status, 200);
+    assert.match(s.admin(["lift", address]).err, /mit der Nummer wiederholen/);
+    // Eine Adresse anderswo nennt hier niemanden, auch wenn sie eine Nummer trägt.
+    const then = state();
+    for (const [which, re] of [[`https://evil.example/p/${s.other.id}`, /ist keine Adresse auf https:\/\/entrosana\.example/], [`//evil.example/p/${s.other.id}`, /ist keine Adresse auf/], [`http://entrosana.example/p/${s.other.id}`, /ist keine Adresse auf/], [`https://entrosana.example.evil.example/p/${s.other.id}`, /ist keine Adresse auf/],
+      [`https://entrosana.example@evil.example/p/${s.other.id}`, /ist keine Adresse auf/], [`https://entrosana.example/modules/p/${s.other.id}`, /nennt kein Konto/], ["https://entrosana.example/contributors/niemand_hier", /gibt es kein Konto/]]) {
+      const r = s.hold(which, REASON); assert.equal(r.code, 1, which); assert.match(r.err, re, which); assert.equal(state(), then, which); }
+    // Ohne PUBLIC_ORIGIN, also so, wie das Team den Befehl auf dem Server aufruft, gilt entrosana.app.
+    assert.match(s.hold(`https://entrosana.example/p/${s.other.id}`, REASON, { PUBLIC_ORIGIN: "" }).err, /ist keine Adresse auf https:\/\/entrosana\.app\n$/);
+    assert.equal(s.hold(`https://entrosana.app/p/${s.other.id}`, REASON, { PUBLIC_ORIGIN: "" }).code, 0);
+  } finally { await s.down(); s.clean(); }
+});
+
+test("freigeben: ein satz an das konto; geht der brief nicht hinaus, ist es trotzdem frei, und der befehl zeigt ihn", async () => {
+  const s = await hold();
+  try {
+    const mine = () => s.mails().filter((m) => m.to === s.held.email), text = "Hello,\n\nthe entrosana team has lifted the hold on your account; others see again what you have set to public.\n\nentrosana";
+    assert.equal(s.hold(s.held.id, REASON).code, 0); const l = s.admin(["lift", s.held.id]); assert.equal(l.code, 0, l.err); assert.match(l.out, /Brief an das Konto verschickt:/);
+    assert.deepEqual(mine().slice(1), [{ to: "schule@example.org", reply_to: "info@example.org", subject: "entrosana platform: the hold on your account is lifted", text }]);
+    assert.equal(s.hold(s.held.id, REASON).code, 0); const n = mine().length, bad = s.admin(["lift", s.held.id], { MAIL_FAIL_ON: "lifted the hold" });
+    assert.equal(bad.code, 1); assert.match(bad.err, /Der Brief ging NICHT hinaus \(SMTPDataError 554\)\. Freigegeben ist das Konto trotzdem\. Von Hand schicken:/); assert.ok(bad.err.includes("the hold on your account is lifted\n\n" + text));
+    assert.equal(mine().length, n); assert.equal((await s.get(`/api/profiles/${s.held.id}`)).status, 200); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
+    // Die Kette sagt, was geschah, und nicht, dass jetzt etwas öffentlich ist: die Seite kann ausgeschaltet sein.
+    assert.deepEqual(s.lines().filter((x) => x.kind === "account.lift").map((x) => x.text), ["hold lifted (owner on the machine)", "hold lifted (owner on the machine)"]);
   } finally { await s.down(); s.clean(); }
 });
 
@@ -222,11 +273,11 @@ test("löschen geht auch zurückgehalten, und der grund ist danach nirgends mehr
   const s = await hold();
   try {
     const dump = () => s.read((db) => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => JSON.stringify(db.prepare(`SELECT * FROM "${t.name}"`).all())).join("\n"));
-    assert.equal(s.admin(["hold", s.held.id, REASON]).code, 0); assert.match(dump(), /Grundwort/);
+    assert.equal(s.hold(s.held.id, REASON).code, 0); assert.match(dump(), /Grundwort/);
     assert.equal((await s.call("DELETE", "/api/me", {}, s.held.token)).s, 200);
     assert.doesNotMatch(dump(), /Grundwort/); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
-    assert.match(s.admin(["hold", s.held.id, "Grund"]).err, /ist gelöscht oder gehört einem Dienst/);
+    assert.match(s.hold(s.held.id, "Grund").err, /ist gelöscht oder gehört einem Dienst/);
     // Ebenso nach dem Freigeben: gespeichert ist der Grund nur, solange er gilt.
-    assert.equal(s.admin(["hold", s.other.id, REASON]).code, 0); assert.equal(s.admin(["lift", s.other.id]).code, 0); assert.doesNotMatch(dump(), /Grundwort/);
+    assert.equal(s.hold(s.other.id, REASON).code, 0); assert.equal(s.admin(["lift", s.other.id]).code, 0); assert.doesNotMatch(dump(), /Grundwort/);
   } finally { await s.down(); s.clean(); }
 });

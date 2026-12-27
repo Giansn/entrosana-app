@@ -45,15 +45,19 @@ Each is a line in the record trail.
 
 ## Holds
 
-The team can take what an account shows to others out of public view and give it back. There is no API call for it; the owner does it on the machine, with the account's e-mail address, its number, or the address from a report: `https://entrosana.app/p/<number>`, `https://entrosana.app/contributors/<name>` or `https://entrosana.app/api/files/<number>/…`:
+The team can take what an account shows to others out of public view and give it back. There is no API call for it; the owner does it on the machine, with the account's number:
 
 ```bash
-node api/admin.mjs hold https://entrosana.app/p/42 "The page is written in the name of a school that did not agree to it."
+node api/admin.mjs hold 42
 node api/admin.mjs lift 42
 ```
 
+`hold` reads the reason from standard input: type it and end with Ctrl-D on an empty line, or pass a file with `< reason.txt`. It refuses a reason on the command line, because that would stay in the shell's history.
+
+The number stands in the subject of a report and in the address of a page or a file: `https://entrosana.app/p/<number>`, `https://entrosana.app/api/files/<number>/…`. These addresses work in place of the number, and so does the account's e-mail address. An address with a name, `https://entrosana.app/contributors/<name>`, does not: by the time you act, it can lead to another account of the same name. The command then changes nothing and lists the accounts of that name with their numbers.
+
 Look at the page before you hold it: while a hold stands, it answers 404 to the team as well. Run the command as the user the platform's service runs as; the letter goes out with that user's mail settings.
 
-`hold` acts first and then mails the reason to the account, word for word, so it names no third person. The reason has at most 600 characters. If the letter does not go out, the hold stands and the command says so; the same line again replaces the reason and sends the letter again. `list` shows every hold. What a hold covers is described under [Report a page or a file](/get-started/set-up-your-profile#report-a-page-or-a-file).
+`hold` acts first and then mails the reason to the account, word for word, so it names no third person. The reason has at most 600 characters. If the letter does not go out, the hold stands and the command says so; run it again with the number and the reason, and it replaces the reason and sends the letter again. `lift` acts first too, and then mails the account one sentence; if that letter does not go out, the command shows its text for you to send. `list` shows every hold. What a hold covers is described under [Report a page or a file](/get-started/set-up-your-profile#report-a-page-or-a-file).
 
-A hold and its end are one line each in the record trail, with the account's number and without the reason.
+Each of these steps is one line in the record trail, with the account's number and without the reason.

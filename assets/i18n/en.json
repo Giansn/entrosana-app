@@ -6583,6 +6583,26 @@
   "bundle": "mail",
   "how": "mail"
  },
+ "mail.lift.body": {
+  "text": "the entrosana team has lifted the hold on your account; others see again what you have set to public.",
+  "src": "7b3c2487",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
+ "mail.lift.subject": {
+  "text": "entrosana platform: the hold on your account is lifted",
+  "src": "66cb56ee",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
  "mail.requestReceived.body": {
   "text": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
   "src": "af8b0d35",

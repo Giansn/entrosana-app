@@ -55,8 +55,8 @@ test("mails: jede englische vorlage kommt in der vorlage von master vor", () => 
     signin: has(/new device signed in/), invite: has(/invites you to the entrosana platform$/), dormant: has(/quiet for two years/),
     application: has(/you can contribute|about your contributor application/), requestReceived: has(/we received your request/),
   };
-  // hold (029) verschickt der Befehl auf der Maschine, nicht der Dienst; seinen Wortlaut prüft hold.test.mjs.
-  assert.deepEqual(Object.keys(MAILS.en).sort(), [...Object.keys(seen), "hold"].sort());
+  // hold und lift (029) verschickt der Befehl auf der Maschine, nicht der Dienst; ihren Wortlaut prüft hold.test.mjs.
+  assert.deepEqual(Object.keys(MAILS.en).sort(), [...Object.keys(seen), "hold", "lift"].sort());
   for (const [k, v] of Object.entries(seen)) assert.ok(v, k);
   const inboxSeen = { confirmed: has(/waits for review/), submitted: has(/waits for review/), application: has(/contributor application #/),
     request: has(/^entrosana: .* #\d+ from /), contact: has(/^Access request: /) };

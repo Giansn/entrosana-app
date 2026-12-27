@@ -2,11 +2,12 @@
 // admin.mjs — Verwaltung auf der Maschine, als Eigentümer. Kein Netz.
 //   node api/admin.mjs grant <email> <role> [--by <email>]
 //   node api/admin.mjs revoke <email> <role>
-//   node api/admin.mjs hold <email|nummer> <grund>     nimmt aus der Öffentlichkeit, was das Konto zeigt (029), und schreibt ihm
-//   node api/admin.mjs lift <email|nummer>             gibt es wieder frei, so wie das Konto es eingestellt hat
+//   node api/admin.mjs hold <nummer>                   nimmt aus der Öffentlichkeit, was das Konto zeigt (029), und schreibt ihm;
+//                                                      der Grund kommt über die Standardeingabe
+//   node api/admin.mjs lift <nummer>                   gibt es wieder frei, so wie das Konto es eingestellt hat, und schreibt ihm
 //   node api/admin.mjs list
 //   node api/admin.mjs verify-chain
-// «Kein Netz» mit einer Ausnahme: hold verschickt einen Brief, über dasselbe Skript wie der Dienst (tools/mail-send.py).
+// «Kein Netz» mit einer Ausnahme: hold und lift verschicken je einen Brief, über dasselbe Skript wie der Dienst (tools/mail-send.py).
 import { open } from "./db.mjs";
 import { append, verify } from "./audit.mjs";
 import { issueToken } from "./auth.mjs";
@@ -14,7 +15,7 @@ import { appendEntry, removeEntry, entryFor } from "./publish.mjs";
 import { publishChecks } from "./contributions.mjs";
 import { purge } from "./maintenance.mjs";
 import { setHold, liftHold, holdMailed } from "./hold.mjs";
-import { publicProfileBySlug } from "./journal.mjs";
+import { slugify } from "./journal.mjs";
 import { compose } from "./mails.mjs";
 import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
@@ -40,17 +41,45 @@ function actorByEmail(email, create) {
   return row;
 }
 
-// Ein Konto nach seiner Nummer oder seiner Mailadresse. Statt der Nummer geht auch, was in einer Meldung steht: die Adresse
-// der Seite (…/p/<nummer>) oder einer Datei (…/api/files/<nummer>/…), damit niemand eine Nummer abschreiben muss; und
-// …/contributors/<name>, was der Browser an der Seite zeigt, solange sie unter diesem Namen öffentlich ist.
+// Ein Konto nach seiner Nummer oder seiner Mailadresse. Statt der Nummer geht auch, was in einer Meldung steht und sie
+// enthält: die Adresse der Seite (…/p/<nummer>) oder einer Datei (…/api/files/<nummer>/…), damit niemand eine Nummer
+// abschreiben muss, auf dieser Plattform und auf keiner anderen.
+// Eine Adresse mit einem Namen (…/contributors/<name>) benennt kein Konto (Prüfung vom 2026-12-27, F1): sie gehört, wer
+// gerade als Erster dieses Namens öffentlich ist. Ist die gemeldete Seite zurückgehalten, ausgeschaltet oder umbenannt,
+// steht dort ein Unbeteiligter gleichen Namens, und der Befehl träfe ihn. Darum nennt er dafür nur alle, die so heissen.
 function account(which) {
-  const s = String(which || "").trim(), at = (re) => (new RegExp("^(?:https://[^/?#]+)?/" + re + "(?:[/?#]|$)").exec(s) || [])[1], slug = at("contributors/([a-z0-9_-]{1,80})");
-  const page = slug && publicProfileBySlug(db, slug); if (slug && !page) throw new Error(`unter /contributors/${slug} steht keine öffentliche Seite; die Nummer des Kontos zeigt «list»`);
-  const n = page ? page.id : (/^(\d{1,12})$/.exec(s) || [])[1] || at("(?:p|api/files)/(\\d{1,12})");
+  const s = String(which || "").trim(), own = new URL(SITE).origin;
+  let n = (/^\d{1,12}$/.exec(s) || [])[0];
+  if (s.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(s)) {
+    let u = null; try { u = new URL(s, own); } catch { /* keine Adresse */ }
+    if (!u || u.origin !== own) throw new Error(`«${s}» ist keine Adresse auf ${own}`);
+    const name = /^\/contributors\/([a-z0-9_-]{1,96})\/?$/i.exec(u.pathname);
+    if (name) throw new Error(`eine Adresse mit einem Namen kann das Konto wechseln. Bitte die Seite ansehen und den Befehl mit der Nummer wiederholen. ${namesakes(name[1])}`);
+    n = (/^\/(?:p|api\/files)\/(\d{1,12})(?:\/|$)/.exec(u.pathname) || [])[1];
+    if (!n) throw new Error(`«${s}» nennt kein Konto; es braucht ${own}/p/<nummer>, ${own}/api/files/<nummer>/… oder die Nummer allein`);
+  }
   const row = n ? db.prepare("SELECT * FROM actors WHERE id = ?").get(Number(n)) : actorByEmail(s, false);
   if (!row) throw new Error("kein Konto mit der Nummer " + n);
   if (row.kind !== "email" || !row.email) throw new Error(`Konto ${row.id} ist gelöscht oder gehört einem Dienst`);
   return row;
+}
+// Alle Konten, die unter diesem Namen in der Adresse stehen könnten, auch mit Nummer dahinter («anna_meier_4»), auch die mit
+// ausgeschalteter Seite und die zurückgehaltenen: gerade die fehlen dort, wo die Adresse jetzt hinführt.
+function namesakes(slug) {
+  const s = slug.toLowerCase().replace(/-/g, "_"), base = s.replace(/_\d+$/, "");
+  const all = db.prepare("SELECT a.id, a.name, a.public_page, h.since FROM actors a LEFT JOIN holds h ON h.actor_id = a.id WHERE a.kind = 'email' AND a.email IS NOT NULL AND a.name IS NOT NULL ORDER BY a.id").all()
+    .filter((x) => [s, base].includes(slugify(x.name)));
+  return all.length ? "Unter diesem Namen:" + all.map((x) => `\n  ${x.id}  «${x.name}», Seite ${x.public_page ? "an" : "aus"}${x.since ? ", zurückgehalten" : ""}  ${SITE}/p/${x.id}`).join("") : "Unter diesem Namen gibt es kein Konto.";
+}
+// Der Grund kommt über die Standardeingabe und nie auf der Zeile (Prüfung vom 2026-12-27, F8): dort liefe ein «$(…)» aus
+// einem eingefügten Text als Befehl, und der Grund bliebe in der Geschichte der Shell und im Protokoll von sudo stehen,
+// auch wenn er hier mit dem Freigeben längst gelöscht ist.
+async function reasonFor(target) {
+  if (process.argv.length > 4) throw new Error("der Grund gehört nicht auf die Zeile, er bliebe in der Geschichte der Shell stehen: nur «hold <nummer>», dann den Grund eintippen oder mit «< grund.txt» mitgeben");
+  if (process.stdin.isTTY) console.error(`Konto ${target.id} (${target.email}, «${target.name || "ohne Namen"}»), ${SITE}/p/${target.id}\nDer Grund geht wörtlich an das Konto: keine Namen von Dritten. Fertig mit Strg-D auf einer leeren Zeile, abbrechen mit Strg-C:`);
+  let text = ""; process.stdin.setEncoding("utf8"); for await (const part of process.stdin) text += part;
+  if (!text.trim()) throw new Error("der Grund fehlt: er kommt über die Standardeingabe und geht wörtlich an das Konto");
+  return text.trim();
 }
 // Ein Brief über das Skript des Dienstes. Antworten gehen an info@: dort liest eine Person.
 const INFO = process.env.INFO_INBOX || "info@entrosana.com", SITE = process.env.PUBLIC_ORIGIN || "https://entrosana.app";
@@ -83,20 +112,26 @@ try {
     console.log(t.token);
   } else if (cmd === "hold") {
     // Erst zurückhalten, dann schreiben: geht der Brief nicht hinaus, bleibt das Konto trotzdem zurückgehalten, der Befehl
-    // sagt es und endet mit 1. Dieselbe Zeile noch einmal ersetzt den Grund und schickt den Brief wieder.
-    const target = account(a), reason = process.argv.slice(4).join(" ").trim();
-    if (!reason) throw new Error("hold <email|nummer> <grund>: der Grund fehlt. Er geht wörtlich an das Konto: keine Namen von Dritten");
+    // sagt es und endet mit 1. Noch einmal mit der Nummer ersetzt den Grund und schickt den Brief wieder.
+    const first = account(a);
     // Ohne Bestätigung hat nie jemand einen Link an diese Adresse geöffnet: es ist nichts öffentlich, und der Brief ginge an Fremde.
-    if (!target.confirmed) throw new Error(`Konto ${target.id} ist nicht bestätigt: es zeigt nichts öffentlich`);
+    if (!first.confirmed) throw new Error(`Konto ${first.id} ist nicht bestätigt: es zeigt nichts öffentlich`);
+    // Nach dem Eintippen noch einmal gelesen: die Person kann ihr Konto inzwischen gelöscht haben.
+    const reason = await reasonFor(first), target = account(String(first.id));
     const h = setHold(db, target.id, reason), m = compose("hold", target.ui_lang, { name: target.name, reason: h.reason, mailbox: INFO, site: SITE });
     console.log(`hold: Konto ${target.id} (${target.email}, «${target.name || "ohne Namen"}») ist aus der Öffentlichkeit genommen, seit ${h.since}${h.again ? "; der Grund ist ersetzt" : ""}. Kopien in Zwischenspeichern verfallen nach fünf Minuten.`);
     const why = letter(target.email, m);
     if (why === null) { holdMailed(db, target.id); console.log(`Brief an das Konto verschickt:\n\n${m.subject}\n\n${m.text}`); }
-    else { console.error(`Der Brief ging NICHT hinaus (${why}). Das Konto bleibt zurückgehalten. Noch einmal schicken: dieselbe Zeile wieder ausführen.`); process.exitCode = 1; }
+    else { console.error(`Der Brief ging NICHT hinaus (${why}). Das Konto bleibt zurückgehalten. Noch einmal schicken: node api/admin.mjs hold ${target.id}, mit demselben Grund.`); process.exitCode = 1; }
   } else if (cmd === "lift") {
     const target = account(a);
     if (!liftHold(db, target.id)) throw new Error(`Konto ${target.id} ist nicht zurückgehalten`);
     console.log(`lift: Konto ${target.id} (${target.email}) zeigt wieder, was es selbst öffentlich gestellt hat`);
+    // Auch hier zuerst die Sache, dann der Brief. Geht er nicht hinaus, gibt es nichts zu wiederholen (die Zeile ist weg):
+    // der Befehl zeigt den Text, damit ihn jemand von Hand schickt, und endet mit 1.
+    const m = compose("lift", target.ui_lang, { name: target.name }), why = letter(target.email, m), text = `\n\n${m.subject}\n\n${m.text}`;
+    if (why === null) console.log("Brief an das Konto verschickt:" + text);
+    else { console.error(`Der Brief ging NICHT hinaus (${why}). Freigegeben ist das Konto trotzdem. Von Hand schicken:${text}`); process.exitCode = 1; }
   } else if (cmd === "publish" || cmd === "unpublish") {
     const c = db.prepare("SELECT * FROM contributions WHERE id = ?").get(Number(a));
     if (!c) throw new Error("kein Beitrag #" + a);
@@ -129,7 +164,7 @@ try {
   } else if (cmd === "verify-chain") {
     const v = verify(db); console.log(JSON.stringify(v)); process.exitCode = v.ok ? 0 : 1;
   } else {
-    console.log("Befehle: grant <email> <role> [--by <email>] | revoke <email> <role> | token <email> [tage] | publish <id> | unpublish <id> | hold <email|nummer> <grund> | lift <email|nummer> | purge | list | verify-chain"); process.exitCode = 2;
+    console.log("Befehle: grant <email> <role> [--by <email>] | revoke <email> <role> | token <email> [tage] | publish <id> | unpublish <id> | hold <nummer> (Grund über die Standardeingabe) | lift <nummer> | purge | list | verify-chain"); process.exitCode = 2;
   }
 } catch (e) { console.error("Fehler:", e.message); process.exitCode = 1; }
 finally { db.close(); }

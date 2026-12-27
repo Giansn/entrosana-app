@@ -41,10 +41,11 @@ export function setHold(db, actorId, reason) {
   append(db, { kind: "account.hold", actor_id: null, resource: "actor:" + Number(actorId), text: before ? "hold kept, reason replaced (owner on the machine)" : "taken out of public view (owner on the machine)" });
   return { ...holdOf(db, actorId), again: !!before };
 }
-// Freigeben. Der Grund ist danach nirgends mehr gespeichert.
+// Freigeben. Der Grund ist danach nirgends mehr gespeichert. Die Zeile sagt nur, was geschah: ob danach etwas öffentlich ist,
+// hängt daran, was das Konto eingestellt hat.
 export function liftHold(db, actorId) {
   if (!db.prepare("DELETE FROM holds WHERE actor_id = ?").run(Number(actorId)).changes) return false;
-  append(db, { kind: "account.lift", actor_id: null, resource: "actor:" + Number(actorId), text: "back in public view as before (owner on the machine)" });
+  append(db, { kind: "account.lift", actor_id: null, resource: "actor:" + Number(actorId), text: "hold lifted (owner on the machine)" });
   return true;
 }
 export const holdMailed = (db, actorId) => { db.prepare("UPDATE holds SET mailed = ? WHERE actor_id = ?").run(new Date().toISOString(), Number(actorId)); };
