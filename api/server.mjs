@@ -61,6 +61,19 @@ function log(obj) {
   try { appendFileSync(LOG, JSON.stringify({ t: new Date().toISOString(), ...obj }) + "\n"); } catch {}
 }
 log({ ev: "start", host: HOST, port: PORT, db: DB_PATH, migrations });
+// Was nach der Antwort noch läuft, beendet den Dienst nicht (2026-12-27, vierte Runde, N3). Ein Brief geht hinaus, wenn
+// die Anfrage schon beantwortet ist, und sobald er zurück ist, schreibt ein Aufruf seine Zeile in die Kette. Wirft der
+// (während des nächtlichen Aufräumens war es «database is locked»), hängt daran keine Anfrage mehr, die den Wurf fängt:
+// als unbehandelte Ablehnung beendete er den ganzen Dienst, und mit ihm jede Stundengrenze, die nur im Speicher steht.
+// Dasselbe gilt für jeden Zeitgeber. Darum läuft alles, was nicht an einer Anfrage hängt, durch eine dieser zwei:
+//   later(where, versprechen, fn)   fn mit dem Ergebnis, wenn es da ist
+//   aside(where, fn)                der Rumpf eines Zeitgebers oder eines Signals
+// Beide fangen jeden Wurf und schreiben ihn ins Protokoll (ev «error», where sagt, wo). Die letzte Zeile ist das Netz
+// für alles, was später einmal ohne sie dazukommt.
+const report = (where) => (e) => log({ ev: "error", where, err: String((e && e.message) || e).slice(0, 300) });
+const later = (where, promise, fn = () => {}) => { Promise.resolve(promise).then(fn).catch(report(where)); };
+const aside = (where, fn) => () => { try { const r = fn(); if (r && typeof r.then === "function") r.then(null, report(where)); } catch (e) { report(where)(e); } };
+process.on("unhandledRejection", report("unhandled"));
 
 // ---- Hilfen ------------------------------------------------------------------
 // Nichts unter /api/ gehört in einen Suchindex (2026-12-27, Audit Fund 10): weder die Antworten als JSON noch
@@ -109,32 +122,39 @@ function limited(key, limit = RATE.limit) {
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
-setInterval(() => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }, 600e3).unref();
+setInterval(aside("limiter", () => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }), 600e3).unref();
 
 // Die Form dessen, was vom Mailskript über einen Fehler in Kette und Protokoll darf: ein Klassenname, dahinter höchstens
 // die Zahl des Mailservers. Ein grosser Anfangsbuchstabe: Adressen kommen hier nur klein geschrieben an.
 const MAIL_FAILURE = /^[A-Z][A-Za-z0-9_]{0,60}(?: [1-5][0-9]{2})?$/;
 // replyTo (2026-11-16): nur das Kontaktformular setzt es, damit «Antworten» im Postfach zur anfragenden Person führt.
+// Das Versprechen wird nie abgelehnt (vierte Runde, N3). Lässt sich der Mailbefehl gar nicht starten, dann wirft
+// spawn() selbst (kein Speicher), oder es gibt die drei Ströme nicht (keine freie Dateinummer): das ist ein
+// gescheiterter Brief wie jeder andere, mit seiner Zeile im Protokoll, und kein Wurf an einer Stelle, an der niemand
+// ihn fängt. Der Aufschub um einen Umlauf lässt dem «error» des Prozesses den Vortritt: er nennt den Grund.
 function mail(to, subject, text, replyTo) {
   return new Promise((resolve) => {
-    const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
-    let err = "";
-    p.stderr.on("data", d => { if (err.length < 4000) err += d; });
+    let err = "", settled = false;
     // Ein gescheiterter Brief hinterlässt nur seine Art (2026-12-27, dritte Runde, E4). Das Mailskript nennt bei einem
     // Fehler eine Zeile: die Klasse des Fehlers und, wo der Mailserver eine Zahl nannte, diese («SMTPRecipientsRefused
     // 550»). Nur genau diese Form kommt in die Kette («… mail failed: …») und ins Protokoll; alles andere wird «send
     // failure». Vorher stand hier der Wortlaut des Mailservers, um Adressen bereinigt (zweite Runde, D2): ein Empfänger
     // mit Buchstaben ausserhalb von ASCII kommt von Python aber als «\x..» zurück, und Stücke davon blieben stehen.
     const done = (code, said) => {
+      if (settled) return; settled = true;
       const line = String(said == null ? "" : said).replace(/\r?\n$/, "");
       const err = line === "" ? "" : MAIL_FAILURE.test(line) ? line : "send failure";
       if (code !== 0) log({ ev: "mail.failed", code, err: err || String(code) });
       resolve({ ok: code === 0, code, err });
     };
-    p.on("error", e => done(-1, e && e.code));
-    p.on("close", code => done(code, err));
-    p.stdin.on("error", () => {});
-    p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
+    try {
+      const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
+      p.on("error", e => done(-1, e && e.code));
+      p.on("close", code => done(code, err));
+      p.stderr.on("data", d => { if (err.length < 4000) err += d; });
+      p.stdin.on("error", () => {});
+      p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
+    } catch (e) { setImmediate(() => done(-1, e && e.code)); }
   });
 }
 
@@ -150,7 +170,7 @@ const deliver = (to, m, replyTo) => mail(to, m.subject, m.text, replyTo);
 function notify(submitter, c, what, reason, url) {
   if (!submitter || !submitter.email) return;
   const m = compose("decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
-  mail(submitter.email, m.subject, m.text).then(r => {
+  later("decision.mail", mail(submitter.email, m.subject, m.text), r => {
       auditAppend(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? `${what}: decision mail sent` : "decision mail failed: " + (r.err || r.code) });
     });
 }
@@ -289,8 +309,8 @@ routes.set("GET /api/verify", (ctx) => {
     auditAppend(db, { kind: "contribution.confirmed", actor_id: actor.id, resource: "contribution:" + c.id, text: "confirmed by email link" });
     // Das Team erfährt es im Postfach: ein bestätigter Beitrag wartet auf Prüfung.
     const im = inbox("confirmed", { name: actor.name, email: actor.email, id: c.id, title: c.title, area: c.area, site: PUBLIC });
-    if (!limited("mail:global", MAIL_CAP)) mail(INBOX, im.subject, im.text)
-      .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
+    if (!limited("mail:global", MAIL_CAP)) later("review.mail", mail(INBOX, im.subject, im.text),
+      r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   }
   const t = session ? issueToken(db, actor.id) : null;
   // Hinweis (2026-09-10): ein bestehendes Konto erfährt jede neue Anmeldung per Mail, mit dem Weg zum Abmelden.
@@ -299,8 +319,8 @@ routes.set("GET /api/verify", (ctx) => {
   if (session && existed && actor.email) {
     // Die Herkunft grob, bei IPv4 und bei IPv6 (dritte Runde, E11; coarseOrigin in mails.mjs).
     const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: coarseOrigin(ctx.ip), site: PUBLIC });
-    mail(actor.email, m.subject, m.text)
-      .then(r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
+    later("signin.mail", mail(actor.email, m.subject, m.text),
+      r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }
   const roles = rolesOf(db, actor.id);
   // Ohne Sitzung steht in der Antwort nur, was der Verweis getan hat: welchen Vorschlag er bestätigt hat, nichts über das Konto.
@@ -374,8 +394,8 @@ routes.set("POST /api/contributions", async (ctx) => {
   // Kette pseudonym (2026-10-31): kein Titel, keine Begründung in audit.text; beides steht auf der Beitragszeile.
   auditAppend(db, { kind: known ? "contribution.confirmed" : "contribution.received", actor_id: actor.id, resource: "contribution:" + id, text: `module contribution (${area})` });
   // Mit Marke eingereicht heisst sofort bestätigt: das Postfach erfährt es hier, nicht erst über den Verweis.
-  if (known && !limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC }))
-    .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
+  if (known && !limited("mail:global", MAIL_CAP)) later("review.mail", deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC })),
+    r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   let mailed = null;
   if (!known) mailed = (await startVerification(email, name, "contribution", parseUiLang(body.ui_lang) || null, id)).ok;
   send(ctx.res, 202, { ok: true, id, status: known ? "confirmed" : "received", mail: mailed, trail_ok: trailOk });
@@ -821,10 +841,10 @@ async function svcTick() {
     const due = db.prepare(SVC_DUE).all()
       .filter(r => !r.last_checked || now - Date.parse(r.last_checked) >= r.interval_min * 60e3).slice(0, 30);
     for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(r => svcCheckAndStore(r, true).catch(() => {})));
-  } catch (e) { console.error("service check failed:", e.message); }
+  } catch (e) { console.error("service check failed:", e && e.message); }
   finally { svcTicking = false; }
 }
-setTimeout(() => { svcTick(); setInterval(svcTick, 60e3); }, 20e3);
+setTimeout(aside("services", () => { setInterval(aside("services", svcTick), 60e3); return svcTick(); }), 20e3);
 // Ruhende Konten (2026-09-10): alle 6 Stunden nachsehen; Hinweis per Mail, Löschung wie die Selbstlöschung.
 function dormantTick() {
   // Ist die Stundengrenze der Briefe erreicht, geht der Hinweis nicht hinaus: dormantSweep vermerkt das Konto dann
@@ -832,9 +852,9 @@ function dormantTick() {
   dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : deliver(a.email, compose("dormant", a.ui_lang, { name: a.name, site: PUBLIC })),
       (a) => eraseActor(a, new Set(), new Set(), "dormant account erased after 27 months without a sign-in"))
     .then((r) => { if (r.noticed || r.erased || r.unsent) console.log("dormant sweep:", JSON.stringify(r)); })
-    .catch((e) => console.error("dormant sweep failed:", e.message));
+    .catch((e) => { report("dormant")(e); console.error("dormant sweep failed:", e && e.message); });
 }
-setTimeout(() => { dormantTick(); setInterval(dormantTick, 6 * 3600e3); }, 90e3);
+setTimeout(aside("dormant", () => { setInterval(aside("dormant", dormantTick), 6 * 3600e3); dormantTick(); }), 90e3);
 
 function lift(fn) { try { return fn(); } catch (e) { if (e && e.status) throw new HttpError(e.status, e.message); throw e; } }
 
@@ -922,8 +942,8 @@ routes.set("POST /api/me/apply", async (ctx) => {
   if (!can(ctx.actor, "apply")) throw new HttpError(403, "not allowed");
   const body = await readJson(ctx.req);
   const a = lift(() => openApplication(db, ctx.actor, body.text));
-  if (!limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text }))
-    .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
+  if (!limited("mail:global", MAIL_CAP)) later("application.mail", deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text })),
+    r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
   send(ctx.res, 202, { ok: true, application: { id: a.id, created: a.created } });
 });
 
@@ -939,8 +959,8 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
     const { application, applicant } = lift(() => decideApplication(db, id, ctx.actor, String(body.outcome || ""), body.reason));
     if (applicant && applicant.email) {   // wie notify(): der Brief zu einem Entscheid steht unter keiner Stundengrenze (C8)
       const m = compose("application", applicant.ui_lang, { name: applicant.name, outcome: application.outcome, reason: application.reason, site: PUBLIC });
-      mail(applicant.email, m.subject, m.text)
-        .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
+      later("application.mail", mail(applicant.email, m.subject, m.text),
+        r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
     }
     send(ctx.res, 200, { ok: true, application });
   },
@@ -965,13 +985,13 @@ routes.set("POST /api/requests", async (ctx) => {
   if (!limited("mail:global", MAIL_CAP)) {
     const im = inbox("request", { kind, id, name, email, org, module: moduleSlug, text, site: PUBLIC });
     const box = (kind === "report" || kind === "contribute") ? INBOX : INFO;   // die Bestätigung unten nennt dasselbe Postfach (dritte Runde, E12)
-    mail(box, im.subject, im.text)
-      .then(r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
+    later("request.mail", mail(box, im.subject, im.text),
+      r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
         auditAppend(db, { kind: "request.mail", actor_id: null, resource: "request:" + id, text: r.ok ? "info inbox notified" : "info mail failed: " + (r.err || r.code) }); });
     // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst die der Seite (ui_lang im Rumpf); sonst Englisch.
     const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
     const m = compose("requestReceived", (known && known.ui_lang) || parseUiLang(body.ui_lang) || null, { id, phone: PHONE, mailbox: box });
-    mail(email, m.subject, m.text);
+    later("request.confirmation", mail(email, m.subject, m.text));
   }
   send(ctx.res, 202, { ok: true, id });
 });
@@ -1287,12 +1307,15 @@ createServer(async (req, res) => {
     actorId = actor ? actor.id : null;
     await handler({ req, res, ip, actor, query: url.searchParams }, params);
   } catch (e) {
+    // Hat die Antwort schon begonnen, lässt sich kein Status mehr schicken (vierte Runde, N3): send() würfe dann hier,
+    // ausserhalb jedes try, und beendete den Dienst. Die Verbindung wird geschlossen; wer liest, sieht den Abbruch.
+    if (res.headersSent) { if (!(e instanceof HttpError)) log({ ev: "error", p: logPath(path), err: String(e && e.message || e).slice(0, 300) }); try { res.destroy(); } catch {} return; }
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
     log({ ev: "error", p: logPath(path), err: String(e && e.message || e).slice(0, 300) });
-    if (!res.headersSent) send(res, 500, { error: "internal" });
+    send(res, 500, { error: "internal" });
   }
 }).listen(PORT, HOST, () => {
   console.log(`entrosana-api on http://${HOST}:${PORT}, migrations ${migrations.applied}/${migrations.total} applied`);
 });
 
-process.on("SIGTERM", () => { log({ ev: "stop" }); db.close(); process.exit(0); });
+process.on("SIGTERM", () => { log({ ev: "stop" }); try { db.close(); } catch {} process.exit(0); });

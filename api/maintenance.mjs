@@ -14,6 +14,7 @@
 import { append } from "./audit.mjs";
 
 export const DAYS = 7;
+export const PURGE_STEP = 200;   // so viele Platzhalter löscht das Aufräumen in einer Transaktion (siehe unten)
 
 // Jede Regel läuft in ihrer eigenen Transaktion (2026-12-27, Audit Fund 8). Vorher liefen alle in einer, und als
 // verwaist galt jedes Konto ohne Beitrag, Rolle und gültige Marke: also jede Person, die sich 30 Tage nicht
@@ -26,9 +27,10 @@ export function purge(db, now = new Date()) {
   const cutoff = new Date(now.getTime() - DAYS * 86400e3).toISOString();
   const out = { contributions: 0, actors: 0, verifications: 0, tokens: 0, requests: 0, applications: 0, invites: 0 };
   const failed = [];
+  // Eine Regel kann in mehreren Transaktionen laufen (die Platzhalter unten): was eine davon geräumt hat, zählt dazu.
   const rule = (name, fn) => {
     db.exec("BEGIN IMMEDIATE");
-    try { out[name] = fn(); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); out[name] = 0; failed.push(`${name}: ${e.message}`); }
+    try { const n = fn(); db.exec("COMMIT"); out[name] += n; } catch (e) { db.exec("ROLLBACK"); failed.push(`${name}: ${e.message}`); }
   };
   rule("contributions", () => db.prepare("DELETE FROM contributions WHERE status = 'received' AND created < ?").run(cutoff).changes);
   rule("verifications", () => db.prepare("DELETE FROM verifications WHERE (used IS NOT NULL AND used < ?) OR (used IS NULL AND expires < ?)").run(cutoff, cutoff).changes);
@@ -42,22 +44,52 @@ export function purge(db, now = new Date()) {
   // Code (ein Schritt zurück nach 025), dann hat er Konten bestätigt, ohne confirmed zu setzen; die Kette weiss es
   // trotzdem (verify.ok, token.cli: dieselben Quellen wie in 025-confirmed.sql), und ein solches Konto geht hier nicht.
   // Wie dort zählen nur Zeilen, die nicht älter sind als das Konto (zweite Runde, B1): Nummern werden wiederverwendet.
+  // In einem Durchgang über die Kette, und der ausserhalb der Schreibsperre (2026-12-27, vierte Runde, N3; Vorschlag
+  // der dritten unabhängigen Prüfung, hier um zwei Dinge erweitert). Die eine Anweisung, die hier stand, fragte die
+  // Kette für jeden Kandidaten einzeln (NOT EXISTS … FROM audit, kein Index passt), und das in ihrer Schreibtransaktion:
+  // 1000 fällige Platzhalter bei 400 000 Zeilen hielten die Datenbank 29,9 Sekunden. Jeder Schreibzugriff des Dienstes
+  // wartete in dieser Zeit fünf Sekunden und scheiterte dann, und ein Brief, der währenddessen zurückkam, beendete ihn.
+  // Jetzt: erst die Kandidaten ohne die Kette; dann ein Durchgang über die Zeilen der zwei Arten, wie in
+  // confirmFromChain(); beides nur lesend. Gesperrt wird erst zum Löschen, in Stücken von PURGE_STEP Zeilen, je in einer
+  // eigenen Transaktion: zwischen zwei Stücken kommt jeder andere Schreibzugriff an die Reihe, wie viele Platzhalter es
+  // auch sind (das Löschen einer Zeile durchsucht jede Tabelle, die auf Konten zeigt und dafür keinen Index hat).
+  // Zwischen Lesen und Löschen kann sich etwas ändern: darum prüft das Löschen selbst noch einmal, was sich ohne die
+  // Kette prüfen lässt (dieselbe Zeile, noch nicht bestätigt, kein Vorschlag, keine Rolle, keine Marke). Eine
+  // Bestätigung, die in dieser Zeit geschieht, setzt confirmed (GET /api/verify, admin.mjs token).
+  // Dieselbe Entscheidung wie vorher: die Ressource wird als ganzes Wort verglichen («actor:12», nicht «actor:012»),
+  // die Zeit als Zeichenkette.
   const stuck = [];
-  rule("actors", () => {
-    const orphans = db.prepare(`SELECT id FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
+  let due = [];
+  try {
+    const candidates = db.prepare(`SELECT id, created FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
       AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = a.id)
       AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM audit x WHERE x.t >= a.created AND ((x.kind = 'verify.ok' AND x.actor_id = a.id) OR (x.kind = 'token.cli' AND x.resource = 'actor:' || a.id)))`).all(cutoff);
-    let n = 0;
-    for (const a of orphans) { try { db.prepare("DELETE FROM actors WHERE id = ?").run(a.id); n++; } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
-    return n;
-  });
+      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)`).all(cutoff);
+    if (candidates.length) {   // ohne Kandidaten wird die Kette gar nicht gelesen
+      const since = new Map(candidates.map((a) => [a.id, a.created])), byResource = new Map(candidates.map((a) => ["actor:" + a.id, a.id])), confirmed = new Set();
+      for (const x of db.prepare("SELECT kind, actor_id, resource, t FROM audit WHERE kind IN ('verify.ok', 'token.cli')").iterate()) {
+        const id = x.kind === "verify.ok" ? x.actor_id : byResource.get(x.resource), created = since.get(id);
+        if (created !== undefined && x.t >= created) confirmed.add(id);
+      }
+      due = candidates.filter((a) => !confirmed.has(a.id));
+    }
+  } catch (e) { failed.push(`actors: ${e.message}`); }
+  for (let i = 0; i < due.length; i += PURGE_STEP) {
+    rule("actors", () => {
+      const gone = db.prepare(`DELETE FROM actors WHERE id = ? AND created = ? AND kind = 'email' AND confirmed IS NULL
+        AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = actors.id)
+        AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = actors.id)
+        AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = actors.id)`);
+      let n = 0;
+      for (const a of due.slice(i, i + PURGE_STEP)) { try { n += Number(gone.run(a.id, a.created).changes); } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
+      return n;
+    });
+  }
   if (stuck.length) failed.push("actors: " + stuck.join(", "));
   if (Object.values(out).some(n => n > 0) || failed.length) {
     append(db, { kind: "purge", actor_id: null, resource: null,
       text: `retention ${DAYS}d: ${out.invites} unanswered invitation(s), ${out.contributions} unconfirmed contribution(s), ${out.actors} orphan actor(s), ${out.verifications} verification(s), ${out.tokens} token(s), ${out.requests} request(s), ${out.applications} decided application(s) removed`
-        + (failed.length ? ` · failed: ${failed.map(f => f.split(":")[0]).join(", ")}` : "") });
+        + (failed.length ? ` · failed: ${[...new Set(failed.map(f => f.split(":")[0]))].join(", ")}` : "") });
   }
   if (failed.length) throw Object.assign(new Error("purge: " + failed.join("; ")), { out, failed });
   return out;
