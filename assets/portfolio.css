@@ -6,6 +6,9 @@
 /* Für eine Organisation fallen «School or organisation» und «Role» weg. .field ist ein Raster, darum reicht das
    Attribut hidden allein nicht. */
 .pf__edit-form .field[hidden]{ display:none }
+/* Das Profilformular trug im Reiter den Rahmen, den der Browser um jedes fieldset zeichnet: in der Karte, in der es früher
+   stand, nahm ihn «.submit fieldset» weg. */
+.pf__edit-form fieldset{ border:0; padding:0; margin:0; min-width:0 }
 
 /* Wen die Seite vorstellt: zwei Auswahlknöpfe unter dem Schalter der öffentlichen Seite. */
 .pfk{ max-width:560px; margin:0 0 1.4rem }
