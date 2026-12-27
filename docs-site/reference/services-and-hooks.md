@@ -48,7 +48,7 @@ curl -X POST https://entrosana.app/api/me/services -H "Authorization: Bearer $T"
 {"ok": true, "item": {…}, "hook_url": "https://entrosana.app/api/hooks/EcJEZwnZgpxwi4XNIjmkIzRV6yeVgml2ENb2Qa1AK2Q"}
 ```
 
-`hook_url` appears only in this answer and only for a heartbeat. For a check, the first check runs before the answer comes back, so `item` already carries a result; if six checks are running at that moment, `item` says «not checked yet» and the timer runs the first check within a minute. Creating answers 429 after 30 attempts in an hour. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. Up to 30 services per account, 409 beyond.
+`hook_url` appears only in this answer and only for a heartbeat. For a check, the first check runs before the answer comes back, so `item` already carries a result; if six checks are running at that moment, `item` says «not checked yet» and the timer runs the first check within a minute. Creating answers 429 after 30 attempts in an hour. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. The server's own addresses count as private, the public ones included. Up to 30 services per account, 409 beyond.
 
 ## Change, check, rotate, remove
 

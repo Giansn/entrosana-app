@@ -12,6 +12,7 @@ import { connect as tlsConnect } from "node:tls";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, Resolver } from "node:dns/promises";
+import os from "node:os";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
 export const GROUPS = ["Public", "LAN and tailnet", "Data", "Jobs"];
@@ -60,13 +61,25 @@ for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], 
   ["203.0.113.0", 24], ["224.0.0.0", 3]]) PRIVATE_NETS.addSubnet(net, bits, "ipv4");
 // ::/96 fasst «::», «::1» und das alte ::a.b.c.d; 64:ff9b::/96 und 2002::/16 tragen ein IPv4 in sich (NAT64, 6to4),
 // 2001::/23 sind Sonderzwecke (Teredo), fc00::/7 und fe80::/10 lokal, fec0::/10 das abgeschaffte site-local, ff00::/8 Multicast.
-for (const [net, bits] of [["::", 96], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001::", 23], ["2001:db8::", 32],
+// ::ffff:0:0:0/96 ist ein nach RFC 2765 übersetztes IPv4 (::ffff:0:a.b.c.d): nicht das eingepackte (::ffff:a.b.c.d),
+// das die Liste von selbst gegen die IPv4-Netze prüft, und bis zur zweiten Runde (A6) nicht in der Liste.
+for (const [net, bits] of [["::", 96], ["::ffff:0:0:0", 96], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001::", 23], ["2001:db8::", 32],
   ["2002::", 16], ["3fff::", 20], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8]]) PRIVATE_NETS.addSubnet(net, bits, "ipv6");
 const PRIVATE_MSG = "private address: only the owner may watch it from here";
+// Die eigenen Adressen der Maschine, auch die öffentlichen (2026-12-27, zweite Runde, A5). Über sie erreicht eine
+// Prüfung alles, was auf allen Schnittstellen lauscht, auch das, was von aussen keine Firewall durchlässt: für ein
+// Konto ohne Eigentümerrecht sind sie darum gesperrt wie private Adressen. Jedes Mal frisch gelesen, denn
+// Schnittstellen kommen und gehen (ein VPN); os.networkInterfaces über das Modul, damit ein Test es stellen kann.
+function ownAddresses() {
+  const own = new BlockList();
+  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) { try { own.addAddress(a.address, a.family === "IPv6" || a.family === 6 ? "ipv6" : "ipv4"); } catch { /* unlesbare Adresse: übergehen */ } }
+  return own;
+}
 function privateIp(ip) {
   const a = String(ip || ""), fam = isIP(a);
   if (!fam) return true;   // keine Adresse: im Zweifel privat
-  try { return PRIVATE_NETS.check(a, fam === 6 ? "ipv6" : "ipv4"); } catch { return true; }
+  const type = fam === 6 ? "ipv6" : "ipv4";
+  try { return PRIVATE_NETS.check(a, type) || ownAddresses().check(a, type); } catch { return true; }
 }
 // Namen fremder Konten löst nicht der Systemresolver auf, sondern dieser (2026-12-27, zweite Runde, zu A3).
 // getaddrinfo (lookup) läuft in den vier Threads, die sich der ganze Prozess teilt (auch für Dateien), lässt sich

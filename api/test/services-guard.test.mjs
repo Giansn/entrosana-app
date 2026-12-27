@@ -6,6 +6,7 @@
 // Gestellte Gegenstellen auf 127.0.0.1 und 127.0.0.2, kein Netz. Wo ein «öffentlicher» erster Schritt gebraucht
 // wird, bekommt runCheck() einen gestellten Zielschutz (vet), wie dormantSweep() seine Mail- und Löschfunktion.
 import { test } from "node:test";
+import os from "node:os";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
@@ -27,7 +28,9 @@ const onlyFirst = async (host) => host === "127.0.0.1" ? { addresses: [{ address
 test("zielschutz: die adresse zählt, nicht ihre schreibweise", async () => {
   for (const a of ["::ffff:7f00:1", "[::ffff:7f00:1]", "::ffff:127.0.0.1", "::ffff:a00:1", "0:0:0:0:0:0:0:1", "::1", "::", "::127.0.0.1",
                    "fe80::1", "febf::1", "fec0::1", "fd00::1", "fc00::1", "ff02::1", "64:ff9b::7f00:1", "2002:7f00:1::1", "2001:db8::1",
-                   "0.0.0.0", "100.64.0.1", "169.254.169.254", "172.31.255.255", "192.0.2.1", "198.18.0.1", "224.0.0.1", "255.255.255.255"]) {
+                   "0.0.0.0", "100.64.0.1", "169.254.169.254", "172.31.255.255", "192.0.2.1", "198.18.0.1", "224.0.0.1", "255.255.255.255",
+                   // zweite Runde (A6): Teredo (2001::/23 ohne das Dokumentationsnetz) und ein nach RFC 2765 übersetztes IPv4
+                   "2001:0:4136:e378:8000:63bf:3fff:fdd2", "::ffff:0:7f00:1", "::ffff:0:127.0.0.1"]) {
     assert.equal(await guardTarget(a, false), PRIVATE, a);
   }
   for (const a of ["8.8.8.8", "172.32.0.1", "100.128.0.1", "2606:4700:4700::1111", "::ffff:8.8.8.8"]) assert.equal(await guardTarget(a, false), null, a);
@@ -108,6 +111,11 @@ test("prüfung: verbunden wird zur geprüften adresse, der name wird kein zweite
     assert.equal(asked, 1);
     assert.equal((await runCheck({ kind: "tcp", target: `umzug.test:${port}` }, { vet })).state, "ok");
     assert.equal(asked, 2);
+    // Auch die Zertifikatsprüfung verbindet zur geprüften Adresse (zweite Runde, A6): die Gegenstelle spricht kein TLS,
+    // aber die Verbindung kommt bei ihr an. Löste Node den Namen selbst auf, käme sie nirgends an (ENOTFOUND).
+    let arrived = 0; srv.on("connection", () => { arrived++; });
+    const tls = await runCheck({ kind: "tls", target: `umzug.test:${port}` }, { vet });
+    assert.equal(arrived, 1, "die tls-Prüfung kam nicht bei der geprüften Adresse an: " + tls.status); assert.doesNotMatch(tls.status, /ENOTFOUND|EAI_AGAIN/);
   } finally { stop(srv); }
 });
 
@@ -142,4 +150,18 @@ test("dienst: «check now» fragt den zielschutz auch für einen eintrag, der sc
     const r = await fetch(base + "/api/me/services", { method: "POST", headers: { Authorization: "Bearer " + tUser, "Content-Type": "application/json" }, body: JSON.stringify({ name: "neu", check: `url:http://[::ffff:127.0.0.1]:${target}/` }) });
     assert.equal(r.status, 400); assert.deepEqual(await r.json(), { error: PRIVATE });
   } finally { child.kill(); stop(srv); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+// Zweite Runde (A5): die eigenen öffentlichen Adressen der Maschine galten als öffentlich wie jede andere. Über sie
+// erreicht eine Prüfung aber alles, was auf allen Schnittstellen lauscht, auch das, was die Firewall von aussen nicht
+// durchlässt. Für Konten ohne Eigentümerrecht sind sie darum gesperrt wie private Adressen.
+test("zielschutz: die eigenen adressen der maschine sind für fremde konten gesperrt, auch die öffentlichen", async () => {
+  const real = os.networkInterfaces;
+  os.networkInterfaces = () => ({ lo: [{ address: "127.0.0.1", family: "IPv4" }], eth0: [{ address: "203.0.114.7", family: "IPv4" }, { address: "2a01:4f8:0:0:0:0:0:7", family: "IPv6" }] });
+  try {
+    for (const a of ["203.0.114.7", "2a01:4f8::7", "[2A01:4F8:0::7]", "::ffff:203.0.114.7"]) assert.equal(await guardTarget(a, false), PRIVATE, a);
+    assert.deepEqual(await vetTarget("eigen.test", false, async () => [{ address: "203.0.114.7", family: 4 }]), { error: "the name points into a private network" });
+    for (const a of ["203.0.114.8", "2a01:4f8::8"]) assert.equal(await guardTarget(a, false), null, a);          // die Nachbarn nicht
+    assert.equal(await guardTarget("203.0.114.7", true), null);                                                   // der Eigentümer darf
+  } finally { os.networkInterfaces = real; }
 });
