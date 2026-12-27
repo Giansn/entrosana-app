@@ -2373,17 +2373,6 @@
   "how": "tn() other",
   "at": "assets/cards.js:154"
  },
- "cards.contact.account": {
-  "text": "account {id}",
-  "src": "d85b574f",
-  "where": [
-   "assets/cards.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/cards.js:69"
- },
  "cards.contact.contribute": {
   "text": "Contribute to it:",
   "src": "039dd732",
@@ -2493,6 +2482,17 @@
   "bundle": "ui",
   "how": "tn() other",
   "at": "assets/cards.js:74"
+ },
+ "cards.contact.someone": {
+  "text": "a contributor",
+  "src": "51edcdb5",
+  "where": [
+   "assets/cards.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/cards.js:69"
  },
  "cards.edit": {
   "text": "Edit",

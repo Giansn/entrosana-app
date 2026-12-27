@@ -85,7 +85,7 @@ test("neues konto: keine seite und kein treffer, bis es sie einschaltet; ausscha
     // Das Konto von früher ist da wie zuvor, und die Karte eines Moduls verweist nur, wo es eine Seite gibt.
     assert.equal((await call("GET", "/api/profiles/" + old)).j.profile.name, "Frieda Früher");
     assert.deepEqual((await call("GET", "/api/search?q=Anfang")).j.people.map(p => p.name), ["Frieda Früher"]);
-    assert.deepEqual((await call("GET", "/api/modules/meta")).j.items["ein-modul"].contributors, [{ id: old, name: "Frieda Früher", page: true }, { id: quiet, name: "Leo Leise", page: false }]);
+    assert.deepEqual((await call("GET", "/api/modules/meta")).j.items["ein-modul"].contributors, [{ id: old, name: "Frieda Früher", page: true }, { name: "Leo Leise", page: false }]);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 

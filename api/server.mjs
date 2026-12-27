@@ -522,7 +522,8 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors$/, {
     const a = email ? db.prepare("SELECT id, name FROM actors WHERE email = ?").get(email) : null;
     if (!a) throw new HttpError(404, "no account with this address");
     const roles = rolesOf(db, a.id);
-    if (!roles.some(r => ["contributor", "reviewer", "owner"].includes(r))) throw new HttpError(409, "this account is not approved as contributor yet");
+    // roles ist ein Set (zweite Runde, B8): «roles.some» warf, und der Aufruf antwortete für jede Adresse mit einer Zeile 500.
+    if (!["contributor", "reviewer", "owner"].some(r => roles.has(r))) throw new HttpError(409, "this account is not approved as contributor yet");
     if (!a.name) throw new HttpError(409, "this account has no name yet");
     db.prepare("INSERT OR IGNORE INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(slug, a.id, new Date().toISOString(), ctx.actor.id);
     lift(() => refreshBy(slug));
@@ -545,7 +546,9 @@ routes.set("GET /api/modules/meta", (ctx) => {
   const items = {};
   // page: ob es zu dieser Person eine öffentliche Seite gibt (027); die Karte verweist nur dann auf /p/<nummer>.
   for (const r of db.prepare("SELECT m.slug, a.id, a.name, a.email, a.confirmed, a.public_page FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added").all()) {
-    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push({ id: r.id, name: r.name || "", page: !!(r.public_page && r.confirmed && r.email && r.name) });
+    const page = !!(r.public_page && r.confirmed && r.email && r.name);
+    // Die Nummer des Kontos nur, wo es eine öffentliche Seite gibt (zweite Runde, B8): sie ist ihre Adresse, sonst nichts.
+    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push(page ? { id: r.id, name: r.name, page } : { name: r.name || "", page });
   }
   for (const r of db.prepare("SELECT slug, COUNT(*) n FROM points GROUP BY slug").all()) (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).points = r.n;
   send(ctx.res, 200, { items });

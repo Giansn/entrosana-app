@@ -57,7 +57,7 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 {"items": {"values-and-community": {"contributors": [{"id": 4, "name": "…", "page": true}], "points": 3}}}
 ```
 
-`page` says whether the contributor has switched a public page on; the cards link the name only then. The card texts themselves are in the catalogue file the pages load; this call carries only what changes without a publication.
+`page` says whether the contributor has switched a public page on; the cards link the name only then, and only then the entry carries `id`, the account number: `{"name": "…", "page": false}` otherwise. The card texts themselves are in the catalogue file the pages load; this call carries only what changes without a publication.
 
 ## Search, public
 

@@ -28,7 +28,7 @@ async function up(prepare = () => ({}), env = {}) {
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
   const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", ...env } });
+  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", ...(typeof env === "function" ? env(dir) : env) } });
   for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
   let ip = 0;
   // from: die Adresse, von der die Anfrage kommt (jede Anfrage von einer anderen, wenn nichts angegeben ist)
@@ -164,4 +164,33 @@ test("anmeldung: fünf fremde formulare unter einer adresse sperren der person d
     for (let i = 0; i < 4; i++) assert.equal((await s.call("POST", "/api/verify/request", { email: `opfer+${i}@example.org`, purpose: "login", age_ok: true })).s, 202, "Verweis " + (i + 2));
     assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 429);
   } finally { await s.down(); s.clean(); }
+});
+
+// B8: «roles.some» auf einem Set: einen Beitragenden hinzuzufügen antwortete für jede Adresse, die eine Zeile hat, mit
+// 500. Und /api/modules/meta nannte zu jedem Beitragenden die Nummer des Kontos, auch ohne öffentliche Seite.
+const CATALOGUE = `window.__catalogue = {\n "modules": {\n  "title": "Modules",\n  "list": [\n   {\n    "slug":"probe-modul",\n    "track":"contributed",\n    "title":"Probe",\n    "lede":"Ein Satz."\n   }\n  ]\n }\n};\n`;
+test("module: einen beitragenden hinzufügen geht, und die öffentliche liste nennt die nummer nur von konten mit seite", async () => {
+  const s = await up((db, { account }) => ({ owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }), beate: account("beate@example.org", "Beate Beitrag", { role: "contributor" }),
+    karl: account("karl@example.org", "Karl Karte", { role: "contributor", page: 1 }), sam: account("sam@example.org", "Sam Sammler") }),
+    (dir) => { writeFileSync(join(dir, "catalogue.js"), CATALOGUE); return { CATALOGUE: join(dir, "catalogue.js"), CATALOGUE_BACKUPS: join(dir, "backups") }; });
+  try {
+    const add = (email) => s.call("POST", "/api/me/modules/probe-modul/contributors", { email }, s.owner.token);
+    assert.equal((await add("beate@example.org")).s, 200);
+    assert.equal((await add("karl@example.org")).s, 200);
+    assert.equal((await add("sam@example.org")).s, 409);                          // kein Beitragender
+    assert.equal((await add("niemand@example.org")).s, 404);
+    const meta = (await s.call("GET", "/api/modules/meta")).j.items["probe-modul"];
+    assert.deepEqual(meta.contributors, [{ name: "Beate Beitrag", page: false }, { id: s.karl.id, name: "Karl Karte", page: true }]);
+  } finally { await s.down(); s.clean(); }
+});
+
+test("karte eines moduls: ein name ohne öffentliche seite steht da, ohne verweis und ohne nummer", async () => {
+  const catalogue = { modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "self-implementation" }],
+    list: [{ slug: "ein-modul", by: "x", track: "available", area: "social", updated: "2026-09-09", state: "development", title: "Ein Modul", who: "social", lede: "Worum es geht.", meta: "m" }] } };
+  const p = await page({ script: "assets/cards.js", globals: { __catalogue: catalogue },
+    prepare: (body, make) => { body.appendChild(make("div", { "data-area-tabs": "" })); body.appendChild(make("div", { "data-area-panel": "" })); },
+    api: { "GET /api/modules/meta": () => [200, { items: { "ein-modul": { contributors: [{ name: "Beate Beitrag", page: false }, { name: "", page: false }, { id: 4, name: "Karl Karte", page: true }], points: 0 } } }] } });
+  assert.deepEqual(p.errors, []);
+  assert.match(p.all(n => n.className === "mcard__contact")[0].textContent, /^Contributors: Beate Beitrag, a contributor, Karl Karte/);
+  assert.doesNotMatch(p.text(), /undefined|account \d/);
 });
