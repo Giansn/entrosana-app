@@ -77,7 +77,7 @@ export const MAIL_EN = {
   "mail.hold.body": "the entrosana team has taken what your account shows to others out of public view.",
   "mail.hold.effect": "As long as this hold stands, nobody else can open your public page, your public files or your picture. Your public journal entries and your portfolio are not shown, the search does not find you, and your name on a module leads to no page. A published module stays in the catalogue under your name.",
   "mail.hold.yours": "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase what is in it as before: {url}\nWhen the team lifts the hold, others see again what you have set to public. Until then no invitation goes out in your name, and you cannot change the text of a published module. Switching your public page on does not lift the hold.",
-  "mail.hold.object": "If you object, write to {mailbox} and say why. A person on our team reads it. A reply to this mail goes there too.",
+  "mail.hold.object": "If you object, write to {mailbox} and say why. A reply to this mail goes there too. A person on our team decides about it. A large language model (LLM) can read the mail too.",
   "mail.lift.subject": "entrosana platform: the hold on your account is lifted",
   "mail.lift.body": "the entrosana team has lifted the hold on your account; others see again what you have set to public.",
   // Eingang einer Anfrage

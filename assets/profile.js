@@ -229,8 +229,8 @@
     (p.sections && p.sections.length !== undefined ? p.sections : ["about", "documents", "links", "works", "contributions", "journal"]).forEach(function (k) { if (R[k]) R[k](); });
     // Am Fuss jeder Seite: dass niemand sie prüft, und wie man sie oder eine ihrer Dateien meldet (Entscheide 2026-12-27). Der
     // Satz oben bei einer Organisation steht nur auf einer ehrlichen Seite: wer «eine Person» stehen lässt und die Seite nach
-    // einer Schule nennt, bekäme ihn nicht (Prüfung vom selben Tag, F4). Die Meldung geht an info@: dort liest
-    // sie zuerst eine Person. Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
+    // einer Schule nennt, bekäme ihn nicht (Prüfung vom selben Tag, F4). Die Meldung geht an info@: darüber
+    // entscheidet eine Person. Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
     // wechseln, und mit der Nummer nimmt das Team eine Seite aus der Öffentlichkeit (api/admin.mjs hold).
     var say = t("profile.report", "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
     ra.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Report: https://entrosana.app/p/" + p.id);

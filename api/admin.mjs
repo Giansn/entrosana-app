@@ -81,7 +81,7 @@ async function reasonFor(target) {
   if (!text.trim()) throw new Error("der Grund fehlt: er kommt über die Standardeingabe und geht wörtlich an das Konto");
   return text.trim();
 }
-// Ein Brief über das Skript des Dienstes. Antworten gehen an info@: dort liest eine Person.
+// Ein Brief über das Skript des Dienstes. Antworten gehen an info@: darüber entscheidet eine Person.
 const INFO = process.env.INFO_INBOX || "info@entrosana.com", SITE = process.env.PUBLIC_ORIGIN || "https://entrosana.app";
 function letter(to, { subject, text }) {
   const r = spawnSync("python3", [process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py")], { input: JSON.stringify({ to, subject, text, reply_to: INFO }), encoding: "utf8", timeout: 60e3 });

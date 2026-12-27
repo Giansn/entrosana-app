@@ -5152,8 +5152,8 @@
   "how": "mail"
  },
  "mail.hold.object": {
-  "text": "If you object, write to {mailbox} and say why. A person on our team reads it. A reply to this mail goes there too.",
-  "src": "0ec34c17",
+  "text": "If you object, write to {mailbox} and say why. A reply to this mail goes there too. A person on our team decides about it. A large language model (LLM) can read the mail too.",
+  "src": "8f4a1d23",
   "where": [
    "api/mails.mjs"
   ],
@@ -6800,8 +6800,8 @@
   "at": "assets/me.js:343"
  },
  "me.hold.object": {
-  "text": "If you object, write to {mail}. A person on our team reads it.",
-  "src": "7ac55af7",
+  "text": "If you object, write to {mail} and say why. A person on our team decides about it. A large language model (LLM) can read the mail too.",
+  "src": "88d20401",
   "where": [
    "assets/me.js"
   ],
@@ -10764,8 +10764,8 @@
   "at": "guidelines.html:125"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.",
-  "src": "0c0cbbfe",
+  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
+  "src": "1c91edd8",
   "where": [
    "guidelines.html"
   ],
@@ -15105,8 +15105,8 @@
   "at": "assets/request.js:19"
  },
  "request.kind.toInfo": {
-  "text": "This goes to info@entrosana.com.",
-  "src": "a2432590",
+  "text": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "bd4758cb",
   "where": [
    "assets/request.js"
   ],
@@ -15204,8 +15204,8 @@
   "at": "assets/request.js:93"
  },
  "request.result.received": {
-  "text": "Received as request #{id}. info@entrosana.com answers within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
-  "src": "80f06c4b",
+  "text": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+  "src": "1fa1fb05",
   "where": [
    "assets/request.js"
   ],

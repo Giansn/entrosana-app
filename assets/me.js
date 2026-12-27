@@ -332,7 +332,7 @@
       var head = el("p", "pfh__t", I18N.t("me.hold.title", "Your public page is on hold: the team has taken it out of public view.")); head.id = "me-hold"; n.appendChild(head);
       n.appendChild(el("p", "pfh__r", I18N.t("me.hold.reason", "Reason given by the team, {date}: {reason}", { date: when(held.since), reason: held.reason })));
       var effect = el("p", null, I18N.t("me.hold.effect", "Nobody else can open your page, your public files or your picture, and the search does not find you. Until the team lifts the hold, no invitation goes out in your name, and you cannot change the text of a published module. Nothing was changed or deleted: you can still read, change, download and erase what is in your account. This switch saves at once, but switching the page on does not lift the hold.")); effect.id = "me-hold-effect"; n.appendChild(effect);
-      var where = I18N.t("me.hold.object", "If you object, write to {mail}. A person on our team reads it.", { mail: "\u0000" }).split("\u0000"), p = el("p"), a = el("a", null, "info@entrosana.com");
+      var where = I18N.t("me.hold.object", "If you object, write to {mail} and say why. A person on our team decides about it. A large language model (LLM) can read the mail too.", { mail: "\u0000" }).split("\u0000"), p = el("p"), a = el("a", null, "info@entrosana.com");
       a.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Hold: https://entrosana.app/p/" + me.id);
       p.appendChild(document.createTextNode(where[0])); p.appendChild(a); p.appendChild(document.createTextNode(where[1] || "")); n.appendChild(p);
       return n;

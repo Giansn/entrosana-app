@@ -33,7 +33,7 @@ test("kontoseite: sie sagt, dass die seite aus der öffentlichkeit genommen ist,
     "Your public page is on hold: the team has taken it out of public view.",
     "Reason given by the team, 2026-12-27: " + HOLD.reason,
     "Nobody else can open your page, your public files or your picture, and the search does not find you. Until the team lifts the hold, no invitation goes out in your name, and you cannot change the text of a published module. Nothing was changed or deleted: you can still read, change, download and erase what is in your account. This switch saves at once, but switching the page on does not lift the hold.",
-    "If you object, write to info@entrosana.com. A person on our team reads it."]);
+    "If you object, write to info@entrosana.com and say why. A person on our team decides about it. A large language model (LLM) can read the mail too."]);
   assert.deepEqual(note().querySelectorAll("a").map((a) => a.href), ["mailto:info@entrosana.com?subject=Hold%3A%20https%3A%2F%2Fentrosana.app%2Fp%2F3"]);
   // Er beschreibt den Schalter, anstelle des Satzes «a page anyone can open», und nichts verweist auf die eigene Seite.
   assert.deepEqual(described(p)[0].getAttribute("aria-describedby").split(" ").map((id) => p.all((n) => n.id === id).map((n) => note().children.indexOf(n))), [[0], [2]]); assert.equal(p.all((n) => n.id === "me-page-help").length, 0);
@@ -89,7 +89,7 @@ test("öffentliche seite: am fuss steht, dass entrosana sie nicht prüft und wie
 });
 
 test("die regel steht in den richtlinien und in beiden dokumentationen, wörtlich", () => {
-  const rule = "To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.";
+  const rule = "To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.";
   const read = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8");
   for (const f of ["guidelines.html", "docs-site/get-started/set-up-your-profile.md", "docs-dev/get-started/set-up-your-profile.md"]) for (const r of [rule, "A public page presents you, or an organisation you may speak for."]) assert.equal(read(f).split(r).length, 2, f + ": " + r);
   // Was die Skripte an eigenen Klassen setzen, hat eine Regel.

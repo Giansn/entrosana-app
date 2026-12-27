@@ -39,12 +39,13 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
     "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
     "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-    "request.kind.toInfo": "This goes to info@entrosana.com.",
+    "request.kind.toInfo": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+    "request.result.received": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
     "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
     "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.",
+    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
     "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
@@ -60,7 +61,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   // Was auf keiner Seite mehr steht.
   const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
     /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
-    /the team answers\./, /The request goes to info@entrosana\.com/, /kept in Switzerland and the EU/, /Erase everything the platform holds/];
+    /the team answers\./, /The request goes to info@entrosana\.com/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/];
   for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
   // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
   for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }
