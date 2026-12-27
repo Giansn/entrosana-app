@@ -10958,6 +10958,18 @@
   "ctx": "span",
   "at": "guidelines.html:118"
  },
+ "page.guidelines.aPersonOnOurTeam": {
+  "text": "A person on our team decides on every proposal; we publish nothing that violates human rights.",
+  "src": "5ac9fe2b",
+  "where": [
+   "guidelines.html"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "text",
+  "ctx": "p.fold__body",
+  "at": "guidelines.html:119"
+ },
  "page.guidelines.accountsAndData": {
   "text": "Accounts and data",
   "src": "50193ad8",
@@ -10968,7 +10980,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "guidelines.html:130"
+  "at": "guidelines.html:131"
  },
  "page.guidelines.agpl30Under": {
   "text": "AGPL-3.0, under your name, nothing about children.",
@@ -11016,7 +11028,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "guidelines.html:122"
+  "at": "guidelines.html:123"
  },
  "page.guidelines.desc": {
   "text": "How the entrosana platform is used: who may register, what you publish and under which licence, how review decides, conduct, schools, and your data.",
@@ -11040,7 +11052,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "guidelines.html:122"
+  "at": "guidelines.html:123"
  },
  "page.guidelines.disagreeWithTheWork2": {
   "text": "Disagree with the work, not with the person. Reports about a module go to the team through the report form on the module page; the team answers.",
@@ -11052,7 +11064,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.fold__body",
-  "at": "guidelines.html:123"
+  "at": "guidelines.html:124"
  },
  "page.guidelines.everythingInTheHub": {
   "text": "Everything on the platform is AGPL-3.0; what you send in is published under it, under your name. No commercial or religious intent, no personal data of children, nothing you do not hold the rights to.",
@@ -11076,7 +11088,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "guidelines.html:130"
+  "at": "guidelines.html:131"
  },
  "page.guidelines.forSchools": {
   "text": "For schools",
@@ -11088,7 +11100,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "guidelines.html:126"
+  "at": "guidelines.html:127"
  },
  "page.guidelines.howTheHubIs": {
   "text": "How the platform is used.",
@@ -11124,7 +11136,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "guidelines.html:126"
+  "at": "guidelines.html:127"
  },
  "page.guidelines.oneLinePerTopic": {
   "text": "One line per topic; open it for the detail. The <0>privacy statement</0> carries the rest.",
@@ -11148,7 +11160,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.fold__body",
-  "at": "guidelines.html:119"
+  "at": "guidelines.html:120"
  },
  "page.guidelines.signInLinksLast": {
   "text": "Sign-in links last 20 minutes, a device stays signed in for 30 days, and you get a mail when a new device signs in. Unconfirmed addresses are deleted after 7 days, requests and unanswered invitations after 180 days. An account with no sign-in for two years gets a notice and is erased three months later. Export or erase your data any time on your account page; a module stays under your name only if you say so.",
@@ -11160,7 +11172,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.fold__body",
-  "at": "guidelines.html:131"
+  "at": "guidelines.html:132"
  },
  "page.guidelines.theHubHoldsNo": {
   "text": "The platform holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
@@ -11172,7 +11184,7 @@
   "bundle": "ui",
   "how": "rich",
   "ctx": "p.fold__body",
-  "at": "guidelines.html:127"
+  "at": "guidelines.html:128"
  },
  "page.guidelines.title": {
   "text": "Guidelines | entrosana",
@@ -11220,7 +11232,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.btn",
-  "at": "guidelines.html:135"
+  "at": "guidelines.html:136"
  },
  "page.guidelines.yourWorkCarriesYour": {
   "text": "Your work carries your name; your e-mail stays private.",
