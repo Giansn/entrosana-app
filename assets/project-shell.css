@@ -363,7 +363,8 @@ body{
   .top .crumb{ flex:1 1 0 }   /* Grundmass 0: ein langer Name wird gekürzt und schiebt nichts in eine zweite Reihe */
   .view__head{ margin:.8rem .6rem .6rem }
   .view__title{ flex:1 1 0 }
-  .view__tools{ flex:1 1 100%; gap:.4rem }
+  /* wrap und flex:none: mit längeren Wörtern («Erledigte ausblenden») wurde sonst «Tafel» angeschnitten (2026-12-27) */
+  .view__tools{ flex:1 1 100%; gap:.4rem; flex-wrap:wrap } .view__tools .seg{ flex:none }
   .view__tools select{ flex:1 1 6rem; min-width:0 }
   .view__tools .seg button, .view__tools select, .view__tools .ghost{ min-height:2.75rem }
   .lanebar__b{ min-height:2.6rem }
@@ -414,7 +415,8 @@ body{
 .unsaved{ margin:1rem 1.5rem 0 1rem; color:var(--warn) }
 
 /* Fälligkeit (2026-09-09): Datumsfeld im Modal, Pillen nach Zustand. */
-.modal__row{ display:flex; gap:.5rem; align-items:center }
+.modal__row{ display:flex; gap:.5rem; align-items:center; flex-wrap:wrap }
+.modal__foot{ flex-wrap:wrap }   /* sonst schiebt «Aufgabe löschen» bei 320 px links aus dem Fenster (2026-12-27) */
 .modal__input--date{ flex:1; font-family:var(--font-mono) }
 .pill--today{ color:var(--seal); border-color:var(--seal) }
 /* Noch kein Projekt: an derselben Kante wie das Brett. */

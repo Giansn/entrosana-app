@@ -153,7 +153,8 @@
             if (rr.s === 200) { location.reload(); } else { msg.textContent = why(rr); msg.className = "note note--warn"; }
           }).catch(function () { btn.disabled = false; msg.textContent = unreachable(); msg.className = "note note--warn"; });
         });
-        form.appendChild(btn); form.appendChild(msg); out.appendChild(form);
+        if (plain) { var bar = el("div", "actions"); bar.appendChild(btn); form.appendChild(bar); } else form.appendChild(btn);   // allein so breit wie sein Wort
+        form.appendChild(msg); out.appendChild(form);
       }
     });
   }

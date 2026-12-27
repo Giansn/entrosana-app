@@ -1343,9 +1343,11 @@ html{ scrollbar-gutter:stable }
  * weiter vorn: der Text laeuft darunter durch. */
 
 /* ------------------------------------------------------------- Kartenwand */
-.cards{ display:grid; gap:var(--gap-grid); grid-template-columns:repeat(3,1fr) }
-@media (max-width:1000px){ .cards{ grid-template-columns:repeat(2,1fr) } }
-@media (max-width:759.98px){ .cards{ grid-template-columns:1fr } }
+/* minmax(0,1fr) statt 1fr: sonst wächst eine Karte mit einer Zeile, die nicht umbricht, über ihren Anteil hinaus, und die Seite wird
+   breiter als das Fenster (2026-12-27: auf Deutsch /tools und /contribute bei 768 px, bis 66 px). */
+.cards{ display:grid; gap:var(--gap-grid); grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media (max-width:1000px){ .cards{ grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media (max-width:759.98px){ .cards{ grid-template-columns:minmax(0,1fr) } }
 
 /* Die ganze Karte ist der Link. Kein Knopf in der Ecke, den man treffen muss —
    auf dem Telefon ist die Trefferfläche sonst der einzige Fehler. */
@@ -1477,22 +1479,22 @@ html{ scrollbar-gutter:stable }
 
 /* Feste Spalten, sonst misst jede Gruppe ihre Tabelle selbst und die Spalten
    springen von Block zu Block. */
-/* Sieben Spalten brauchen Platz: unter 54rem scrollt die Gruppe in sich, statt dass Zellen in hohe Zeilen umbrechen (2026-09-10). */
+/* Sieben Spalten brauchen Platz: unter 56.5rem scrollt die Gruppe in sich, statt dass Zellen in hohe Zeilen umbrechen (2026-09-10).
+   Die letzte Spalte trägt «new address» (97 px) und seine Ränder (26 px); mit 6rem ragte der Knopf bei jeder Fensterbreite aus
+   der Gruppe und war angeschnitten (2026-12-27, Textprüfung T17). */
 .grp__body{ overflow-x:auto; overscroll-behavior-x:contain }
-.grp .tbl{ table-layout:fixed; min-width:54rem }
+.grp .tbl{ table-layout:fixed; min-width:56.5rem }
 .grp .tbl td{ vertical-align:top }
 .grp .tbl th:nth-child(1){ width:2.4rem }
 .grp .tbl th:nth-child(2){ width:11.5rem }
 .grp .tbl th:nth-child(4){ width:7.5rem }
-.grp .tbl th:nth-child(5){ width:7.5rem }
-.grp .tbl th:nth-child(6){ width:8.5rem }
-.grp .tbl th:nth-child(7){ width:9.5rem }
-.grp .tbl .svc__p, .grp .tbl .svc__s{ overflow-wrap:anywhere }
-.grp .tbl td.num .rowact{ display:inline-block }
-.field > [hidden]{ display:none !important }
 .grp .tbl th:nth-child(5){ width:7rem }
 .grp .tbl th:nth-child(6){ width:10.5rem }
-.grp .tbl th:nth-child(7){ width:6rem }
+.grp .tbl th:nth-child(7){ width:8.5rem }
+.grp .tbl .svc__p, .grp .tbl .svc__s{ overflow-wrap:anywhere }
+.grp .tbl td.num .rowact{ display:inline-block }
+@media (min-width:760px){ .grp .tbl td.num .rowact{ white-space:normal } }   /* ein längeres Wort bricht um, statt hinauszuragen */
+.field > [hidden]{ display:none !important }
 .grp .tbl td{ overflow-wrap:anywhere }
 
 /* Auf dem Telefon ist eine siebenspaltige Tabelle keine Tabelle mehr, sondern
@@ -1518,8 +1520,8 @@ html{ scrollbar-gutter:stable }
 
 .mcard__head{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap }
 .mcard__head .note{ font-size:.7rem }
-.cards--2{ grid-template-columns:repeat(2,1fr) }
-@media (max-width:759.98px){ .cards--2{ grid-template-columns:1fr } }
+.cards--2{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media (max-width:759.98px){ .cards--2{ grid-template-columns:minmax(0,1fr) } }
 .crumb__up{ color:inherit }
 .draftnote{
   font-family:var(--font-mono); font-size:var(--step--1); color:var(--warn);
@@ -2821,10 +2823,21 @@ html[data-rail="short"] .rail > .rail__fold{ display:none }
 .me__pane .fold__body p{ margin:0 0 .8rem }
 /* «Sign out everywhere else» blieb am Handy auch mit nur einem Gerät stehen: eine Regel für .btn überschrieb das hidden */
 .btn[hidden]{ display:none }
-/* vier bis fünf kurze Reiter passen am Handy in eine Zeile; die allgemeine Regel (8rem je Reiter) bräche sie in zwei */
-@media (max-width:559.98px){ .pf__main > .tabs .tabs__b{ flex:1 1 0; min-width:0; padding-inline:.3rem; font-size:.9rem } }
+/* Vier kurze Reiter passen am Handy in eine Zeile; die allgemeine Regel (8rem je Reiter) bräche sie in zwei. Jeder ist so breit wie
+   sein Wort (2026-12-27): mit gleichen Anteilen ragte «Review 3», der fünfte Reiter des Teams, bis 390 px über seinen Rand; wo die
+   fünf nicht in eine Zeile passen, bricht sie um. */
+@media (max-width:559.98px){ .pf__main > .tabs .tabs__b{ flex:1 1 auto; min-width:0; padding-inline:.3rem; font-size:.9rem } }
+
+/* Startseite in einer anderen Sprache als Englisch (2026-12-27): «Anmelden» ist länger als «Sign in», und der Knopf für hell und dunkel
+   lag bei 320 px 19 px ausserhalb. Englisch bleibt, wie es ist. */
+@media (max-width:399.98px){
+  html:not(:lang(en)) .solo__top{ gap:.3rem }
+  html:not(:lang(en)) .solo__top .solo__acct{ padding:0 .7rem }
+  html:not(:lang(en)) .solo__top .brand{ gap:.35rem }
+  html:not(:lang(en)) .solo__top .brand__word{ font-size:13px }
+}
 
 /* Öffentliches Profil (2026-12-27): am Handy schob die Knopfreihe im Kopf die Seite um 153 px in die Breite */
-@media (max-width:760px){ .hero__act{ flex-direction:row; flex-wrap:wrap; align-items:center; min-width:0 } .hero__act .hero__contact{ overflow-wrap:anywhere; min-width:0 } }
+@media (max-width:760px){ .hero__act{ flex-direction:row; flex-wrap:wrap; align-items:center; min-width:0 } .hero__act .hero__contact{ overflow-wrap:anywhere; min-width:0 } .hero__act .btn{ white-space:normal } }
 .psect > .bio{ margin-bottom:0 }
 
