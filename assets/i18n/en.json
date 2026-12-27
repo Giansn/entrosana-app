@@ -16962,7 +16962,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:131"
+  "at": "assets/search.js:132"
  },
  "search.foot": {
   "text": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
@@ -20213,7 +20213,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:161"
+  "at": "assets/status.js:162"
  },
  "status.erase.button": {
   "text": "Erase my data",
@@ -20224,7 +20224,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:164"
+  "at": "assets/status.js:165"
  },
  "status.erase.confirm": {
   "text": "Erase your data now? This cannot be undone. The chain keeps its lines without your name or address.",
@@ -20235,7 +20235,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:166"
+  "at": "assets/status.js:167"
  },
  "status.erase.download": {
   "text": "Download my data",
@@ -20246,7 +20246,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:148"
+  "at": "assets/status.js:149"
  },
  "status.erase.failed": {
   "text": "Not erased ({code}): {error}",
@@ -20257,7 +20257,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:175"
+  "at": "assets/status.js:176"
  },
  "status.erase.freshWhy": {
   "text": "Erasing needs a fresh sign-in.",
@@ -20268,7 +20268,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:174"
+  "at": "assets/status.js:175"
  },
  "status.erase.intro": {
   "text": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",
@@ -20279,7 +20279,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:138"
+  "at": "assets/status.js:139"
  },
  "status.erase.introPublished": {
   "text": "For published modules you decide now whether each one stays in the catalogue under your name.",
@@ -20290,7 +20290,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:139"
+  "at": "assets/status.js:140"
  },
  "status.erase.keep": {
   "text": "keep «{title}» published under my name",
@@ -20301,7 +20301,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:145"
+  "at": "assets/status.js:146"
  },
  "status.erase.notDownloaded": {
   "text": "Nothing was downloaded: {error}.",
@@ -20312,7 +20312,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:149"
+  "at": "assets/status.js:150"
  },
  "status.erase.owner": {
   "text": "The owner account cannot erase itself. Hand ownership over first; every other account erases itself here.",
@@ -20323,7 +20323,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:136"
+  "at": "assets/status.js:137"
  },
  "status.erase.signedOut": {
   "text": "your sign-in on this device has ended; open your account page and sign in again",
@@ -20334,7 +20334,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:155"
+  "at": "assets/status.js:156"
  },
  "status.erase.tag": {
   "text": "your data",
@@ -20345,7 +20345,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:134"
+  "at": "assets/status.js:135"
  },
  "status.erased.counts": {
   "text": "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.",
@@ -20356,7 +20356,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:173"
+  "at": "assets/status.js:174"
  },
  "status.erased.eyebrow": {
   "text": "Erased",
@@ -20367,7 +20367,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:172"
+  "at": "assets/status.js:173"
  },
  "status.erased.title": {
   "text": "Your data is gone.",
@@ -20378,7 +20378,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:172"
+  "at": "assets/status.js:173"
  },
  "status.fresh.button": {
   "text": "Send me a fresh link",
@@ -20389,7 +20389,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:121"
+  "at": "assets/status.js:122"
  },
  "status.fresh.hint": {
   "text": "{why} We mail you a new link; open it on this device, then come back and try again.",
@@ -20400,7 +20400,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:120"
+  "at": "assets/status.js:121"
  },
  "status.fresh.notSent": {
   "text": "Not sent ({code})",
@@ -20411,7 +20411,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:127"
+  "at": "assets/status.js:128"
  },
  "status.fresh.sent": {
   "text": "Sent to {mail}",
@@ -20422,7 +20422,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:127"
+  "at": "assets/status.js:128"
  },
  "status.fresh.signInFirst": {
   "text": "Sign in first",
@@ -20433,7 +20433,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:125"
+  "at": "assets/status.js:126"
  },
  "status.fresh.unreachable": {
   "text": "Not reachable",
@@ -20444,7 +20444,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:128"
+  "at": "assets/status.js:129"
  },
  "status.item.eyebrow": {
   "text": "Contribution #{id}",
@@ -20455,7 +20455,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:205"
+  "at": "assets/status.js:206"
  },
  "status.item.notFound": {
   "text": "Not found.",
@@ -20466,7 +20466,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:215"
+  "at": "assets/status.js:216"
  },
  "status.item.other": {
   "text": "This proposal was sent from another address. Only that account and the platform's team can read it.",
@@ -20477,7 +20477,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:214"
+  "at": "assets/status.js:215"
  },
  "status.item.private": {
   "text": "Only the person who sent this proposal and the platform's team can read it. Sign in on this device first.",
@@ -20488,7 +20488,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:211"
+  "at": "assets/status.js:212"
  },
  "status.item.title": {
   "text": "Status",
@@ -20499,7 +20499,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:205"
+  "at": "assets/status.js:206"
  },
  "status.list.account": {
   "text": "Your account",
@@ -20510,7 +20510,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:221"
+  "at": "assets/status.js:222"
  },
  "status.list.empty": {
   "text": "Nothing submitted from this address yet.",
@@ -20521,7 +20521,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:104"
+  "at": "assets/status.js:105"
  },
  "status.list.eyebrow": {
   "text": "Your contributions",
@@ -20532,7 +20532,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:194"
+  "at": "assets/status.js:195"
  },
  "status.list.item": {
   "text": "#{id} · {title} — {state}",
@@ -20543,7 +20543,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:107"
+  "at": "assets/status.js:108"
  },
  "status.list.noToken": {
   "text": "This device is not signed in. Sign in on your account page, and your contributions appear here.",
@@ -20576,7 +20576,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:219"
+  "at": "assets/status.js:220"
  },
  "status.list.submit": {
   "text": "Submit a new proposal",
@@ -20587,7 +20587,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:220"
+  "at": "assets/status.js:221"
  },
  "status.list.title": {
   "text": "Status",
@@ -20598,7 +20598,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:219"
+  "at": "assets/status.js:220"
  },
  "status.offline": {
   "text": "The platform's server is not reachable right now. Try again in a moment; the projects on this device are not affected.",
@@ -20841,7 +20841,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:187"
+  "at": "assets/status.js:188"
  },
  "status.verify.badHint": {
   "text": "It was already used, or it is older than an hour. Submit again to get a new one.",
@@ -20852,7 +20852,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:201"
+  "at": "assets/status.js:202"
  },
  "status.verify.confirmed": {
   "text": "{n} contribution(s) confirmed. ",
@@ -20863,7 +20863,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:193"
+  "at": "assets/status.js:194"
  },
  "status.verify.device": {
   "text": "This device can now read your contributions for 30 days.",
@@ -20874,7 +20874,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:193"
+  "at": "assets/status.js:194"
  },
  "status.verify.eyebrow": {
   "text": "Confirmation",
@@ -20885,7 +20885,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:184"
+  "at": "assets/status.js:185"
  },
  "status.verify.noSession": {
   "text": "This link does not sign a device in. To follow your proposals here, sign in on your account page; that takes one more link by mail.",
@@ -20896,7 +20896,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:197"
+  "at": "assets/status.js:198"
  },
  "status.verify.ok": {
   "text": "Address confirmed.",
@@ -20907,7 +20907,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:187"
+  "at": "assets/status.js:188"
  },
  "status.verify.proposal": {
   "text": "Your proposal #{id} «{title}» is confirmed and waits for review. Every decision comes to you by mail, with its reason.",
@@ -20918,7 +20918,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:196"
+  "at": "assets/status.js:197"
  },
  "status.verify.signIn": {
   "text": "Sign in",
@@ -20940,7 +20940,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:184"
+  "at": "assets/status.js:185"
  },
  "status.withdraw.button": {
   "text": "Withdraw",

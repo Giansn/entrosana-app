@@ -255,7 +255,7 @@
     if (me.avatar) { var img = el("img"); img.src = "/api/avatars/" + me.id + "?v=" + encodeURIComponent(me.avatar); img.alt = ""; av.appendChild(img); }
     else av.textContent = (me.name || me.email || "?").trim().charAt(0).toUpperCase();
     side.appendChild(av);
-    side.appendChild(el("p", "pf__name", me.name || I18N.t("me.id.noName", "No name yet")));
+    side.appendChild(el("h1", "pf__name", me.name || I18N.t("me.id.noName", "No name yet")));
     side.appendChild(el("p", "pf__handle", I18N.t("me.id.since", "{standing} · since {date}", { standing: (WORDS[me.standing] || me.standing).toLowerCase(), date: when(me.created) })));
     if (pr.about) side.appendChild(el("p", "pf__bio", pr.about));
     if (pr.bio) side.appendChild(el("p", "pf__bio", pr.bio));

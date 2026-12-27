@@ -153,7 +153,7 @@ body{
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --e-muted:#BBC1CB; --muted:#BBC1CB; --ink-2:#CDD1D8; --warn:#E9B4AD;   /* wie in app.css (2026-12-27) */
+    --e-muted:#BFC5CF; --muted:#BFC5CF; --ink-2:#CDD1D8; --warn:#E9B4AD;   /* wie in app.css (2026-12-27) */
   }
 }
 

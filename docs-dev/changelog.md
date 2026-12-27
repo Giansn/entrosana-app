@@ -4,6 +4,8 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-27
 
+- If you never sent a proposal, you can now erase your account yourself as well. Until now the page showed no button for it.
+- With the keyboard, the first Tab on a page now shows the link «Skip to content», and what has the focus no longer lies behind the bar at the top. Escape closes the search window at the first press, also with text in the field. On the account page a screen reader finds your name as the main heading. In a wide window the list of contents beside a docs page stays in view below that bar, and on a card the last line is no longer cut off.
 - Quiet grey text, coloured labels and the example texts in empty fields are easier to read in the light and in the dark setting, and a link inside a text is underlined.
 - With the keyboard you stay where you were after «Cancel», after «Archive» on the projects page and after a save that was refused, instead of starting again at the top of the page. «Archive», «Restore» and «Delete» on the projects page are also announced to a screen reader. Escape closes the menu on a phone, and a card title on the board shows when it has the focus.
 - When your sign-in on a device has ended, the page with the status of your proposals says so and offers to sign in again. When the server does not answer as expected, the lists of your services, modules, journal entries and proposals say that it is not reachable, not that they are empty, and the page of a single proposal no longer says «Not found.».

@@ -92,3 +92,11 @@ test("konto: die adressen bleiben: ein klick schreibt sie wie bisher, und #profi
   k.key(k.by("My work"), "End"); assert.equal(k.state(), "My work Profile Account Invite [Review]"); assert.equal(k.p.history.replaced.at(-1), "/me#team"); assert.equal(k.p.focused().textContent, "Review");
   k.key(k.by("Review"), "ArrowRight"); assert.equal(k.state(), "[My work] Profile Account Invite Review");
 });
+
+// Angemeldet hatte die Seite keine Hauptüberschrift: der Name stand gross da, war aber ein gewöhnlicher Absatz (2026-12-27, abends, K5).
+test("konto: angemeldet ist der name die eine hauptüberschrift der seite", async () => {
+  for (const [name, says] of [["Anna Meier", "Anna Meier"], ["", "No name yet"]]) {
+    const { p } = await account({ name }), heads = p.all((n) => n.tag === "h1");
+    assert.deepEqual(heads.map((h) => h.textContent), [says], `mit dem Namen «${name}»`); assert.ok(heads[0].className.split(" ").includes("pf__name"), "die Überschrift trägt nicht mehr die Gestaltung des Namens");
+  }
+});

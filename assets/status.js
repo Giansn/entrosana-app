@@ -101,7 +101,8 @@
     api("/api/contributions?mine=1").then(function (r) {   // nur Eigenes, auch beim Team: die Schlange steht auf /review
       if (r.s === 401) { signedOut(sec); return; }
       if (r.s !== 200) { sec.appendChild(el("p", "note note--warn", t("status.list.readFailed", "Could not read your contributions ({code}).", { code: r.s }))); return; }
-      if (!r.j.items.length) { sec.appendChild(el("p", "note note--idle", t("status.list.empty", "Nothing submitted from this address yet."))); return; }
+      // Hierher führt «Erase my data» der Kontoseite, und nur hier steht der Knopf: auch wer nie etwas vorgeschlagen hat, löscht sein Konto hier (2026-12-27).
+      if (!r.j.items.length) { sec.appendChild(el("p", "note note--idle", t("status.list.empty", "Nothing submitted from this address yet."))); erase(sec, []); return; }
       var card = el("div", "card");
       r.j.items.forEach(function (c) {
         var a = el("a", null, t("status.list.item", "#{id} · {title} — {state}", { id: c.id, title: c.title, state: word(c.status) })); a.href = "/contribute/status?id=" + c.id;

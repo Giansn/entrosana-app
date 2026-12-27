@@ -101,6 +101,13 @@ test("farben: jede schriftfarbe hat 4.5:1 auf karte, feld, grundton und dort, wo
   }
 });
 
+// Die Startseite hat keine feste Kopfleiste, ihre Wortmarke steht darum zuoberst im Fenster, wo der Schimmer noch heller ist als gleich unter der
+// Leiste. Gemessen an gezeichneten Seiten bei 320 und 359 px (Chromium, 12 x 12 Punkte gemittelt). Eine Stufe heller hatte sie 4.25:1 (K7).
+test("farben: die wortmarke der startseite hat 4.5:1, auch auf dem schmalsten telefon", () => {
+  const t = tokens("assets/app.css"), ground = { dark: "#304F58", lighter: "#3A5861", light: "#C1DCE0" };
+  for (const variant of ["dark", "lighter", "light"]) { const r = ratio(rgb(t[variant]["--seal"]), rgb(ground[variant])); assert.ok(r >= 4.5, `${NAMES[variant]}: --seal ${t[variant]["--seal"]} auf ${ground[variant]} hat ${r.toFixed(2)}:1`); }
+});
+
 test("farben: /project trägt dieselben schriftfarben wie der rest", () => {
   const app = tokens("assets/app.css"), shell = tokens("assets/project-shell.css"), board = tokens("assets/project.css");
   for (const variant of ["dark", "lighter"]) for (const [mine, theirs] of [["--e-muted", "--muted"], ["--warn", "--warn"]]) assert.equal(shell[variant][mine], app[variant][theirs], `${NAMES[variant]}: ${mine} in project-shell.css`);

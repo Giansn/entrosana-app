@@ -114,6 +114,10 @@ p{ margin:0 0 var(--pad-para) }
 .mono{ font-family:var(--font-mono) }
 .muted{ color:var(--muted) }
 .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+/* Der Sprunglink zeigt sich, sobald er den Fokus hat (2026-12-27, WCAG 2.4.7). */
+a.vh:focus{ position:fixed; top:.6rem; left:.6rem; z-index:210; width:auto; height:auto; overflow:visible; clip-path:none; padding:.7rem 1.1rem; background:var(--paper); color:var(--ink); border-radius:var(--radius) }
+/* Was den Fokus bekommt oder angesprungen wird, liegt nicht hinter der festen Kopfleiste (2026-12-27, WCAG 2.4.11). */
+html{ scroll-padding-block:6rem 2rem }
 
 /* ---------- §4 Der filigrane Trennstrich ----------
    Eine Rezeptur, vier Stärken. Waagerecht 26 %, senkrecht 34 % und 42 %,
@@ -1141,12 +1145,14 @@ p{ margin:0 0 var(--pad-para) }
    2026-12-27 (vierte Runde, dritte Prüfung N5): die Warnfarbe geht mit. Sie ist auch Schrift («Danger zone»,
    «Erase my data», der Knopf «p1», jede Fehlerzeile), und auf der helleren Karte #333842 stand der Wert von oben nur
    noch mit 3.95:1, verlangt sind 4.5:1. Der Farbton bleibt, wie bei --muted und --ink-2. Die Werte stammen aus der
-   Durchsicht darüber: 4.5:1 auch dort, wo der Schimmer am hellsten ist. */
+   Durchsicht darüber: 4.5:1 auch dort, wo der Schimmer am hellsten ist.
+   2026-12-27 (abends, K7): bei 320 px stand die Wortmarke der Startseite hier mit 4.25:1 und die kleine Überschrift
+   eines Abschnitts mit 4.49:1. Darum geht auch der Akzent --seal eine Spur mit, und --muted noch einmal. */
 @media (prefers-color-scheme: light){
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --muted:#BBC1CB; --ink-2:#CDD1D8; --warn:#E9B4AD; --verify-text:#76D0BF; --done-text:#84D1A5; --dev-text:#E2C262;
+    --seal:#33DBEE; --muted:#BFC5CF; --ink-2:#CDD1D8; --warn:#E9B4AD; --verify-text:#76D0BF; --done-text:#84D1A5; --dev-text:#E2C262;
   }
 }
 
@@ -1372,9 +1378,7 @@ html{ scrollbar-gutter:stable }
   font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted);
   display:flex; align-items:center; gap:.5rem;
 }
-.mcard__m > span:first-child{
-  min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-}
+.mcard__m > span:first-child{ min-width:0; overflow-wrap:anywhere }
 .mcard__go{ margin-left:auto; flex:none; color:var(--seal) }
 
 .chip{
@@ -1944,7 +1948,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
   .ov__more, .top__more{ width:2.75rem; height:2.75rem }
   input[type=checkbox]{ width:1.5rem; height:1.5rem }
   .mcard__m{ flex-wrap:wrap }
-  .mcard__m > span:first-child{ white-space:normal; overflow:visible }
 }
 
 /* Helles Thema (2026-09-10): Bernstein und aktive Chips mit ausreichendem Kontrast. */
@@ -2526,7 +2529,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .doctoc{ min-width:0 }
 @media (min-width:1200px){
   .docgrid{ grid-template-columns:minmax(0, 72ch) 14rem }
-  .doctoc{ position:sticky; top:1.2rem }
+  .doctoc{ position:sticky; top:6rem; max-height:calc(100vh - 7rem); overflow-y:auto }   /* unter der festen Kopfleiste, nicht dahinter (2026-12-27) */
   .doctoc .doc__toc{ flex-direction:column; align-items:flex-start; gap:.4rem; margin:0; border-left:1px solid var(--line); padding-left:1rem; font-size:.88rem }
   .doctoc .doc__toc a{ border:0 }
 }
@@ -2665,7 +2668,6 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 
 /* Einstieg ohne Verwirrung (2026-10-31): Vorschläge auf der Arbeitsfläche stehen untereinander. */
 #resume .resume + .resume{ margin-top:.75rem }
-#join{ scroll-margin-top:96px }
 
 /* Ablauf vor dem Vorschlagsformular (2026-10-31, propose.js). */
 .propose{ width:min(34rem, calc(100vw - 1.5rem)); max-width:none }

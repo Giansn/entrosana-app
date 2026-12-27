@@ -32,6 +32,18 @@ test("suche: ohne treffer ist die liste weg, der satz steht in einem bereich, de
   await type("tools"); assert.equal(says.textContent, ""); assert.equal(list.hidden, false); assert.equal(input.getAttribute("aria-expanded"), "true"); assert.equal(input.getAttribute("aria-activedescendant"), rows()[0].id);
 });
 
+// Im Fenster steht «Esc closes». Mit Text im Feld leerte das erste Esc in Chromium und Firefox nur das Feld (so ist es bei type=search), und das
+// Fenster blieb offen (2026-12-27, abends, K4).
+const escape = (input, extra = {}) => { let taken = false; input.fire("keydown", { key: "Escape", preventDefault() { taken = true; }, ...extra }); return taken; };
+test("suche: Esc schliesst beim ersten mal, mit text im feld und ohne", async () => {
+  for (const text of ["", "tools"]) {
+    const { p, input, type } = await open(), dlg = p.document.querySelector("dialog");
+    assert.equal(dlg.open, true); assert.match(dlg.textContent, /Esc closes/); if (text) await type(text);
+    const taken = escape(input);
+    assert.equal(dlg.open, false, `mit «${text}» im Feld bleibt das Fenster offen`); assert.equal(taken, true, "der Browser leert sonst das Feld, statt zu schliessen");
+  }
+});
+
 test("suche: jede gruppe von treffern sagt, was sie ist", async () => {
   const { list } = await open(); const groups = list.querySelectorAll(".palette__group");
   assert.ok(groups.length > 0); for (const g of groups) { assert.equal(g.getAttribute("role"), "group"); assert.equal(g.getAttribute("aria-label"), g.querySelector(".eyebrow").textContent); }
