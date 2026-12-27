@@ -44,6 +44,14 @@
     sec.appendChild(n);
   }
 
+  // Die Anmeldung auf diesem Gerät ist zu Ende (2026-12-27): hier stand «Could not read your contributions (401).», bei einem einzelnen
+  // Beitrag, dass nur die Person ihn lesen könne. Jetzt wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
+  function signedOut(sec) {
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
+    sec.appendChild(el("p", "note note--idle", t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")));
+    var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; again.style.marginTop = "1rem"; sec.appendChild(again);
+  }
+
   function showItem(sec, c) {
     var card = el("div", "card");
     row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), areaWord(c.area)); row(card, t("status.row.status", "status"), word(c.status));
@@ -90,12 +98,8 @@
 
   function listOwn(sec) {
     if (!token()) { sec.appendChild(el("p", "note note--idle", t("status.list.noToken", "This device is not signed in. Sign in on your account page, and your contributions appear here."))); return; }
-    api("/api/contributions").then(function (r) {
-      if (r.s === 401) {   // 2026-12-27: hier stand «Could not read your contributions (401).» Jetzt wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
-        sec.appendChild(el("p", "note note--idle", t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")));
-        var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; sec.appendChild(again); return;
-      }
+    api("/api/contributions?mine=1").then(function (r) {   // nur Eigenes, auch beim Team: die Schlange steht auf /review
+      if (r.s === 401) { signedOut(sec); return; }
       if (r.s !== 200) { sec.appendChild(el("p", "note note--warn", t("status.list.readFailed", "Could not read your contributions ({code}).", { code: r.s }))); return; }
       if (!r.j.items.length) { sec.appendChild(el("p", "note note--idle", t("status.list.empty", "Nothing submitted from this address yet."))); return; }
       var card = el("div", "card");
@@ -200,7 +204,10 @@
   } else if (q.get("id")) {
     var s2 = block(t("status.item.eyebrow", "Contribution #{id}", { id: q.get("id") }), t("status.item.title", "Status"), null);
     api("/api/contributions/" + encodeURIComponent(q.get("id"))).then(function (r) {
-      if (r.s === 200) showItem(s2, r.j.item);
+      // Ein fremder Vorschlag gehört dem Team auf der Prüfseite: hier stünden Knöpfe, die der Person gelten (Zurückziehen, Löschen).
+      if (r.s === 200 && r.j.item.own === false) location.replace("/review?c=" + r.j.item.id);
+      else if (r.s === 200) showItem(s2, r.j.item);
+      else if (r.s === 401 && token()) signedOut(s2);
       else if (r.s === 401 || r.s === 403) { s2.appendChild(el("p", "note note--idle", t("status.item.private", "Only the person who submitted this can read it. Sign in on this device first.")));
         if (!token()) { var s3 = el("a", "btn", t("status.verify.signIn", "Sign in")); s3.href = "/me"; s3.style.marginTop = "1rem"; s2.appendChild(s3); } }
       else s2.appendChild(el("p", "note note--warn", t("status.item.notFound", "Not found.")));

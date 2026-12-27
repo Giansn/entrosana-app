@@ -253,6 +253,64 @@ test("brett: mit vollem speicher gehen änderungen in zwei projekten mit, sobald
   p.other((o) => { o.projects.x.name = "Trip"; }); p.at("prio", "y1").click(); assert.equal(p.stored().projects.x.name, "Trip");
 });
 
+// Zweite Durchsicht (2026-12-27). Bei vollem Speicher hält ein Reiter seinen Stand für sich; sobald wieder Platz war, schrieb er
+// seine Projekte ganz, und was der andere Reiter inzwischen darin gespeichert hatte, war weg. Jetzt geht nur mit, was hier geändert wurde.
+const full = (p) => { let store = p.storage[KEY]; const shut = () => Object.defineProperty(p.storage, KEY, { configurable: true, enumerable: true, get: () => store, set() { throw new Error("full"); } }); shut();
+  return { other: (change) => { const s = JSON.parse(store); change(s); store = JSON.stringify(s); }, room: () => Object.defineProperty(p.storage, KEY, { configurable: true, enumerable: true, writable: true, value: store }), shut }; };
+const byId = (list) => Object.fromEntries(list.map((t) => [t.id, t]));
+const measured = (p) => { Object.getPrototypeOf(p.body).getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 60, right: 200 }); return p; };   // der Ersatz kennt keine Masse; läuft die Uhr, misst das Brett
+test("brett: nach vollem speicher bleibt, was ein zweiter reiter im selben projekt geändert, gelöscht und angelegt hat", async () => {
+  const s = two(); s.projects.x.tasks.push(card("x3", "Pack lunch", "pending", 2), card("x4", "Collect money", "pending", 3), card("x5", "Count heads", "pending", 4)); const p = await board(s), store = full(p);
+  // Hier: x1 eine andere Stufe, x3 gelöscht, eine neue Karte, der Name des Projekts.
+  p.at("prio", "x1").click(); type(p.at("addbar__input"), "Buy tickets"); p.at("addbar__input").fire("keydown", { key: "Enter" });
+  p.at("pill--detail", "x3").click(); p.withText(/^Delete/, "button").pop().click(); const inp = p.body.querySelector(".view__title").querySelector("input"); type(inp, "Trip to the lake"); inp.blur();
+  assert.ok(p.body.querySelector("#unsaved")); assert.equal(byId(JSON.parse(p.storage[KEY]).projects.x.tasks).x1.priority, 1);
+  // Dort: derselben Karte x1 ein anderer Titel, x2 geändert, x4 gelöscht, eine neue Karte, eine andere Ansicht.
+  store.other((o) => { const x = o.projects.x, t = byId(x.tasks); t.x1.content = "Book two buses"; t.x2.section_id = "done"; t.x2.checked = true; x.tasks = x.tasks.filter((c) => c.id !== "x4"); x.tasks.push(card("x6", "From the other tab", "audit", 0)); x.sort = "priority"; });
+  store.room(); p.at("prio", "x5").click(); assert.ok(!p.body.querySelector("#unsaved")); assert.deepEqual(p.errors, []);
+  const x = p.stored().projects.x, t = byId(x.tasks), added = x.tasks.find((c) => c.content === "Buy tickets"); assert.ok(added, "die neue Karte von hier fehlt");
+  assert.deepEqual([x.name, x.sort], ["Trip to the lake", "priority"]); assert.deepEqual([t.x1.content, t.x1.priority !== 1], ["Book two buses", true], "eine Karte, an zwei Stellen geändert: beides gilt");
+  assert.deepEqual([t.x2.section_id, t.x3, t.x4, t.x6?.content, t.x5.priority !== 1], ["done", undefined, undefined, "From the other tab", true]); assert.equal(x.tasks.length, 5);
+  assert.equal(p.at("task__content", "x1").value, "Book two buses", "die Seite zeigt noch den alten Stand"); assert.ok(p.at("task__content", "x6"));
+});
+
+test("brett: was ein zweiter reiter löscht, kommt nach vollem speicher nicht zurück, auch das offene projekt nicht", async () => {
+  let p = await board(two()), store = full(p); const open = (id) => p.all((n) => n.dataset.k === "project:" + id)[0].click();
+  open("y"); p.at("prio", "y1").click(); open("x"); store.other((o) => { delete o.projects.y; }); store.room(); p.at("prio", "x1").click();
+  assert.deepEqual(Object.keys(p.stored().projects), ["x"], "das gelöschte Projekt ist wieder da"); assert.notEqual(p.stored().projects.x.tasks[0].priority, 1);
+  p = measured(await board(two())); store = full(p); p.at("prio", "x1").click(); store.other((o) => { delete o.projects.x; o.active = "y"; }); store.room(); p.at("prio", "x1").click(); await p.advance(0);
+  assert.deepEqual([Object.keys(p.stored().projects), p.stored().active, p.body.querySelector("#main").dataset.project], [["y"], "y", "y"]); assert.equal(p.body.querySelector("#toast").textContent, "This project was removed in another tab");
+  assert.deepEqual([p.errors, !!p.body.querySelector("#unsaved")], [[], false]);
+});
+
+test("brett: was der andere reiter zweimal ändert, während hier kein platz ist, gilt in der letzten fassung; eine karte unter einer gelöschten bleibt zu sehen", async () => {
+  const s = two(); const p = measured(await board(s)), store = full(p); p.at("prio", "x1").click();
+  store.other((o) => { o.projects.y.name = "Books, first list"; }); p.at("prio", "x1").click(); assert.ok(p.withText(/^Books, first list$/).length, "das Neue von dort steht da, auch wenn hier nichts gespeichert ist"); assert.ok(p.body.querySelector("#unsaved"));
+  store.other((o) => { o.projects.y.name = "Books, second list"; }); store.room(); p.at("prio", "x1").click(); assert.equal(p.stored().projects.y.name, "Books, second list");
+  store.shut(); const again = full(p); p.at("pill--detail", "x1").click(); p.withText(/^Delete/, "button").pop().click();
+  again.other((o) => { o.projects.x.tasks.push({ ...card("x7", "Ask for a second driver", "pending", 5), parent_id: "x1" }); }); again.room(); p.at("prio", "x2").click();
+  const t = byId(p.stored().projects.x.tasks); assert.deepEqual([t.x1, t.x7.parent_id], [undefined, null]); assert.ok(p.at("task__content", "x7"), "die Karte ist gespeichert, aber nirgends zu sehen"); assert.deepEqual(p.errors, []);
+});
+
+// Die Seite «What's new» sagt es: ist wieder Platz, wird gespeichert, solange die Seite offen ist. Bis dahin geschah es erst mit der nächsten Änderung.
+test("brett: ist wieder platz, wird von selbst gespeichert: nach einem ereignis des anderen reiters, beim zurückkommen und sonst nach ein paar sekunden", async () => {
+  for (const [name, wake] of [["ein anderer Schlüssel", (p) => p.fireWindow("storage", { key: "entrosana-files" })], ["zurück auf der Seite", (p) => { for (const fn of p.document.listeners.visibilitychange) fn.call(p.document, {}); }], ["nach einer Weile", (p) => p.advance(5000)]]) {
+    const p = measured(await board(two())), store = full(p); p.at("prio", "x1").click(); assert.ok(p.body.querySelector("#unsaved"));
+    await wake(p); assert.ok(p.body.querySelector("#unsaved"), name + ": noch voll"); store.other((o) => { o.projects.y.name = "Books"; }); store.room(); await wake(p); assert.deepEqual(p.errors, []);
+    assert.ok(!p.body.querySelector("#unsaved"), name); const s = p.stored().projects; assert.deepEqual([s.x.tasks[0].priority !== 1, s.y.name], [true, "Books"], name); assert.ok(p.withText(/^Books$/).length, name + ": die Leiste zeigt den alten Namen");
+    let stopped = 0; p.fireWindow("beforeunload", { preventDefault() { stopped++; } }); assert.equal(stopped, 0, name);
+  }
+});
+
+test("brett: unlesbares und kein platz für die kopie: überschrieben wird nichts, und ist wieder platz, sind kopie und änderung da", async () => {
+  const cut = '{"active":"x","projects":{"x":{"name":"Cut o', data = { [KEY]: cut }; let room = false;
+  const p = await page({ script: "assets/project.js", hosts: ["projects", "main"], clock: true, path: "/project", search: "?new=1", globals: { Event: class { constructor(type) { this.type = type; } }, confirm: () => true, scrollY: 0, scrollTo() {}, getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }),
+    localStorage: { getItem: (k) => (k in data ? data[k] : null), setItem: (k, v) => { if (!room) throw new Error("full"); data[k] = String(v); }, removeItem: (k) => { delete data[k]; } } } });
+  const w = measured(p).body.querySelector("#ask-modal"); w.querySelector("input").value = "School garden"; w.querySelector(".btn-primary").click(); await p.advance(12000);
+  assert.deepEqual([p.errors, data, !!p.body.querySelector("#unsaved")], [[], { [KEY]: cut }, true]);
+  room = true; await p.advance(5000); assert.equal(data[KEY + ":unreadable"], cut); assert.deepEqual([Object.values(JSON.parse(data[KEY]).projects).map((x) => x.name), !!p.body.querySelector("#unsaved")], [["School garden"], false]);
+});
+
 test("brett: in der listenansicht lässt sich eine karte mit dem finger auch ablegen", async () => {
   for (const [view, cls] of [["list", "sec__body"], ["board", "col"]]) {
     const s = two(); s.projects.x.view = view; const p = await board(s);

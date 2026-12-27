@@ -145,7 +145,7 @@ try {
     const person = (c) => db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id), first = read();
     const reason = await reasonFor(person(first), `Beitrag ${first.id} «${line(first.title, 160)}», ${SITE}/modules/${first.slug}\n`);
     const c = read(), target = person(c), back = takeBack(db, c, reason);   // nach dem Eintippen noch einmal gelesen
-    console.log(`unpublish: modules/${c.slug} ist aus dem Katalog genommen${back.removed ? "" : " (stand schon nicht mehr in der Datei)"}, mit Beitragenden und Punkten. Der Beitrag ${c.id} steht wieder auf «admitted».`);
+    console.log(`unpublish: modules/${c.slug} ist aus dem Katalog genommen${back.removed ? "" : " (stand schon nicht mehr in der Datei)"}, mit Beitragenden und Punkten. Der Beitrag ${c.id} ${back.erased ? "ist gelöscht, sein Konto gibt es nicht mehr" : "steht wieder auf «admitted»"}.`);
     if (!target.email) console.log(`Kein Brief: das Konto ${target.id} ist gelöscht.`);
     else {
       const m = compose("takenBack", target.ui_lang, { id: c.id, title: c.title, reason: back.reason, site: SITE }), why = letter(target.email, m, null), text = `\n\n${m.subject}\n\n${m.text}`;

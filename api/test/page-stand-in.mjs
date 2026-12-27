@@ -98,7 +98,7 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // Adresse ab «?»), hash (der Teil ab «#»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
 // store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
 // api ("GET /api/…" → (anfrage) => [status, antwort]; statt des Paars auch ein Promise darauf: eine Antwort, die erst
-// kommt, wenn der Test es will; lehnt es ab, ist das für die Seite ein Netzfehler),
+// kommt, wenn der Test es will; lehnt es ab, ist das für die Seite ein Netzfehler; [200, undefined]: ein Rumpf, der kein JSON ist),
 // clock (true: setTimeout der Seite läuft nicht von selbst; advance(ms) stellt die Uhr vor und ruft, was fällig ist).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
@@ -128,7 +128,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     if (!prepared) unanswered.push(method + " " + path);
     return Promise.resolve(prepared ? prepared(req) : [599, { error: "page-stand-in: keine Antwort vorbereitet" }]).then(([status, answer]) => {
       const copy = () => JSON.parse(JSON.stringify(answer));
-      return { status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)), blob: () => Promise.resolve({ parts: [typeof answer === "string" ? answer : JSON.stringify(answer)] }) };
+      return { status, ok: status >= 200 && status < 300, json: () => Promise.resolve().then(copy), text: () => Promise.resolve(JSON.stringify(answer)), blob: () => Promise.resolve({ parts: [typeof answer === "string" ? answer : JSON.stringify(answer)] }) };
     });
   };
   // Die gestellte Uhr: Zeitgeber der Seite stehen in einer Liste, bis advance() sie ruft.

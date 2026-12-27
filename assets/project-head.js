@@ -43,13 +43,24 @@
   function lies() {
     try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
   }
+  // Gibt zurück, ob es gespeichert ist (2026-12-27): nahm der Browser nichts an, wechselte die Seite trotzdem, und nichts war geschehen.
   function schreibe(fn) {
     try {
       var s = lies();
-      if (!s) return;
+      if (!s) return nichts();
       fn(s);
       localStorage.setItem(KEY, JSON.stringify(s));
-    } catch (e) { /* Speicher gesperrt */ }
+      return true;
+    } catch (e) { return nichts(); }
+  }
+  // Derselbe Satz wie auf der Übersicht, über dem Brett. Neu eingesetzt wird er auch beim zweiten Mal angesagt.
+  function nichts() {
+    var main = document.getElementById("main"), n = document.getElementById("notstored");
+    if (n) n.remove();
+    n = document.createElement("p"); n.id = "notstored"; n.className = "note note--warn unsaved"; n.setAttribute("role", "alert");
+    n.textContent = t("overview.notStored", "Nothing was changed: this browser's storage is full or switched off.");
+    main.parentNode.insertBefore(n, main);
+    return false;
   }
   function bahn(t) {
     var id = t.section_id || t.status || "pending";
@@ -87,26 +98,24 @@
     var punkte = [];
     if (p.is_archived) {
       punkte.push({ text: t("projectHead.menu.restore", "Restore from archive"), tun: function () {
-        schreibe(function (st) {
+        if (schreibe(function (st) {
           var pr = st.projects[pid];
           if (!pr) return;
           pr.is_archived = false;
           delete pr.archived_at;
-        });
-        location.reload();
+        })) location.reload();
       } });
     } else {
       // Ist alles erledigt, sagt der Eintrag es auch — das ist der Vorschlag.
       punkte.push({ text: fertig ? t("projectHead.menu.archiveDone", "Archive · everything done") : t("projectHead.menu.archive", "Archive project"),
                     tun: function () {
-        schreibe(function (st) {
+        if (schreibe(function (st) {
           var pr = st.projects[pid];
           if (!pr) return;
           pr.is_archived = true;
           pr.archived_at = new Date().toISOString();
           if (st.active === pid) st.active = nachId(st);
-        });
-        location.href = "/projects";
+        })) location.href = "/projects";
       } });
     }
     punkte.push({ text: t("projectHead.menu.delete", "Delete project"), gefahr: true, tun: function () {
@@ -116,11 +125,10 @@
         text: t("projectHead.delete.text", "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead."),
         knopf: t("projectHead.delete.button", "Delete"), gefahr: true,
         weiter: function () {
-          schreibe(function (st) {
+          if (schreibe(function (st) {
             delete st.projects[pid];
             if (st.active === pid) st.active = nachId(st);
-          });
-          location.replace("/projects");                  // «Zurück» führt nicht mehr hierher: ein Projekt aus einer Checkliste legte sich sonst neu und leer an
+          })) location.replace("/projects");              // «Zurück» führt nicht mehr hierher: ein Projekt aus einer Checkliste legte sich sonst neu und leer an
         }
       });
     } });

@@ -67,7 +67,7 @@ Signed in with the same address, the proposal is `confirmed` at once and the tea
 
 | Call | Who | What it does |
 |---|---|---|
-| `GET /api/contributions/<id>` | the submitter or the team | the proposal with its state, its times and the latest reason |
+| `GET /api/contributions/<id>` | the submitter or the team | the proposal with its state, its times and the latest reason; `own` says whether it is yours |
 | `DELETE /api/contributions/<id>` | the submitter or the owner | deletes a proposal that is neither admitted nor published; 409 otherwise |
 | `PATCH /api/contributions/<id>` with `{"status": "withdrawn", "reason": "…"}` | the submitter | withdraws it while open |
 | `PATCH /api/contributions/<id>` with `{"attribution": "keep"}` | the submitter, fresh token | sets the attribution |

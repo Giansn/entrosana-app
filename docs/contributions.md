@@ -82,7 +82,7 @@ Alles, was nicht aufgeführt ist, ist verweigert.
 |---|---|---|---|---|
 | Beitrag einreichen | ja | ja | ja | ja |
 | Beitrag lesen | nein | ja | ja | ja |
-| zurückziehen | nein | ja, nur offen | nein | ja |
+| zurückziehen | nein | ja, nur offen | nein | nein, einen fremden lehnt er ab, mit Grund und Brief (seit 2026-12-27) |
 | entscheiden, mit Begründung | nein | nein | ja | ja |
 | durch das Tor veröffentlichen, zurücknehmen | nein | nein | nein | ja (seit 2026-09-10 allein der Eigentümer; die Konsole :8396 handelt mit seinem Dienstkonto) |
 | Namensnennung wählen | nein | ja, eigene | nein | ja |
@@ -196,7 +196,8 @@ Zugangsmarke aus. Wer schon eine gültige Marke für dieselbe Adresse mitschickt
 reicht direkt als `confirmed` ein.
 
 Lesen: `GET /api/contributions` zeigt der prüfenden Rolle und dem Eigentümer die
-Schlange (`?status=` filtert), allen anderen nur Eigenes; `GET /api/contributions/:id`
+Schlange (`?status=` filtert, `?mine=1` gibt auch dem Team nur Eigenes: so fragen
+Statusseite und Konto), allen anderen nur Eigenes; `GET /api/contributions/:id`
 folgt `can(actor, 'read')`. Entscheiden: `PATCH /api/contributions/:id` mit
 `status` und `reason`; erlaubt sind `confirmed → reviewing` (prüfende Rolle;
 seit 2026-12-27 ein Schritt ohne Begründung, eine mitgeschickte wird nicht
@@ -299,7 +300,11 @@ und lässt Entwürfe aus. Ein neuer Eintrag braucht damit weder einen Eingriff i
 `.mcard__by`). Zurücknehmen (`published → admitted`, nur der Eigentümer) nimmt den Eintrag
 wieder heraus, mit Beitragenden und Punkten: `takeBack` in `api/gate.mjs`, ein
 Weg für Prüfseite, Konsole und Maschine (`node api/admin.mjs unpublish <id>`,
-der Grund über die Standardeingabe). Veröffentlicht wird nur auf der Prüfseite
+der Grund über die Standardeingabe). Hat die Person ihr Konto gelöscht und das
+Modul unter ihrem Namen stehen lassen, geht dabei auch der Beitrag, und mit dem
+letzten ihr Name (seit 2026-12-27; vorher blieb beides für immer). Beide Wege, das
+Veröffentlichen und das Zurücknehmen, sperren erst die Datenbank und ändern dann
+die Datei: ist sie belegt, geschieht nichts. Veröffentlicht wird nur auf der Prüfseite
 und in der Konsole. Jede Entscheidung, auch das Zurücknehmen, geht per Mail an
 die einreichende Person, mit Begründung und, bei Veröffentlichung, dem Verweis
 auf die Seite; die globale Obergrenze von 60 Briefen je Stunde gilt

@@ -11,7 +11,7 @@
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function api(path, opts) {
     opts = opts || {}; var tk = token(); var h = { Accept: "application/json" }; if (tk) h.Authorization = "Bearer " + tk.token; if (opts.body) h["Content-Type"] = "application/json";
-    return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); });
+    return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); });
   }
   function block(eyebrow, h, sub) { var s = el("section", "block hair"); if (eyebrow) s.appendChild(el("span", "eyebrow", eyebrow)); if (h) s.appendChild(el("h1", "work__h", h)); if (sub) s.appendChild(el("p", "work__sub work__sub--wide", sub)); host.appendChild(s); return s; }
   function when(iso) { return iso ? I.date(iso, "minute", String(iso).replace("T", " ").slice(0, 16)) : "—"; }
@@ -53,6 +53,12 @@
   function why(r) {
     var w = r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : r.j.error || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment");
     w = String(w); return w.charAt(0).toUpperCase() + w.slice(1) + (/[.!?]$/.test(w) ? "" : ".");
+  }
+  // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
+  // seither nichts anderes hat; sonst stand, wer mit der Tastatur arbeitet, wieder oben auf der Seite.
+  function lock(btn) {
+    var had = document.activeElement === btn; btn.disabled = true;
+    return function () { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); };
   }
   function unreachable() { return t("review.unreachable", "The platform's server is not reachable."); }
   function status(node) { node.setAttribute("role", "status"); return node; }
@@ -138,7 +144,10 @@
         var plain = steps[0][0] === "reviewing", form = el("div", "rev__form"), sel, reason;
         out.appendChild(el("span", "eyebrow", plain ? t("review.decide.next", "Next step") : t("review.decide.eyebrow", "Decide")));
         if (!plain) {
-          sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+          sel = el("select");
+          // Bei mehreren Wegen ist zuerst keiner gewählt (2026-12-27): sonst veröffentlicht «Decide» mit dem Text einer Ablehnung.
+          if (steps.length > 1) { var none = el("option", null, t("review.decide.choose", "Choose a decision")); none.value = ""; sel.appendChild(none); }
+          steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
           sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
           reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.rows = 4; reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail.");
           form.appendChild(sel); form.appendChild(reason);
@@ -146,12 +155,15 @@
         var btn = el("button", "btn", plain ? steps[0][1] : t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
         btn.addEventListener("click", function () {
           var body = { status: plain ? "reviewing" : sel.value };
-          if (!plain) { body.reason = reason.value.trim(); if (body.reason.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; } }
-          msg.textContent = "…"; msg.className = "fine"; btn.disabled = true;
+          if (!plain) {
+            body.reason = reason.value.trim();
+            var missing = !body.status ? sel : body.reason.length < 3 ? reason : null;
+            if (missing) { msg.textContent = missing === sel ? t("review.decide.chooseFirst", "Choose a decision first.") : t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; missing.focus(); return; }
+          }
+          msg.textContent = "…"; msg.className = "fine"; var unlock = lock(btn);
           api("/api/contributions/" + id, { method: "PATCH", body: JSON.stringify(body) }).then(function (rr) {
-            btn.disabled = false;
-            if (rr.s === 200) { location.reload(); } else { msg.textContent = why(rr); msg.className = "note note--warn"; }
-          }).catch(function () { btn.disabled = false; msg.textContent = unreachable(); msg.className = "note note--warn"; });
+            if (rr.s === 200) { if (rr.j.item === null) location.href = "/review"; else location.reload(); } else { unlock(); msg.textContent = why(rr); msg.className = "note note--warn"; }
+          }).catch(function () { unlock(); msg.textContent = unreachable(); msg.className = "note note--warn"; });
         });
         if (plain) { var bar = el("div", "actions"); bar.appendChild(btn); form.appendChild(bar); } else form.appendChild(btn);   // allein so breit wie sein Wort
         form.appendChild(msg); out.appendChild(form);
@@ -175,8 +187,8 @@
         [["approved", t("review.apps.approve", "approve"), "btn"], ["declined", t("review.apps.decline", "decline"), "btn btn--ghost"]].forEach(function (o) {
           var b = el("button", o[2], o[1]); b.type = "button";
           b.addEventListener("click", function () {
-            var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); return; } msg.textContent = "…";
-            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) location.reload(); else msg.textContent = why(rr); }, function () { msg.textContent = unreachable(); });
+            var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); reason.focus(); return; } msg.textContent = "…"; var unlock = lock(b);
+            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) location.reload(); else { unlock(); msg.textContent = why(rr); } }, function () { unlock(); msg.textContent = unreachable(); });
           });
           bar.appendChild(b);
         });

@@ -2216,13 +2216,14 @@ def contrib_detail(cid):
             if any("not approved as contributor" in x for x in fails):
                 form += "<p class='note'>Die Person ist Sammler. Freigabe als Beitragende unter <a href='/applications'>Bewerbungen</a>, sofern sie sich beworben hat.</p>"
         else:
-            form += f"<h2>Vor der Veröffentlichung</h2><p class='ok'>Alle Prüfungen bestanden: Name, Annahme, {'Trail, ' if c.get('trail_ok') == 1 else ''}Bereich, Titel, Vorschlag, Dateiverweise.</p>"
+            form += f"<h2>Vor der Veröffentlichung</h2><p class='ok'>Alle Prüfungen bestanden: Name, Freigabe, {'Annahme, ' if c['status'] == 'admitted' else ''}{'Trail, ' if c.get('trail_ok') == 1 else ''}Bereich, Titel, Vorschlag, Dateiverweise.</p>"
         if c.get("decided_by") == 1:
             form += "<p class='note'>Zweite Lesung: der Dienstakteur hat angenommen. Veröffentlicht dieselbe Rolle, steht das so in der Kette.</p>"
     if c["status"] == "published" and c.get("published_by") == c.get("decided_by"):
         form += "<p class='note'>Ohne zweite Lesung veröffentlicht: dieselbe Person hat angenommen und veröffentlicht. Die Kette hält es fest.</p>"
     if c["status"] in NEXT:
-        opts = "".join(f"<option value='{s}'>{l}</option>" for s, l in NEXT[c["status"]])
+        # Bei mehreren Wegen ist zuerst keiner gewählt (2026-12-27): sonst veröffentlicht «Entscheiden» mit dem Text einer Ablehnung.
+        opts = ("<option value=''>Entscheid wählen</option>" if len(NEXT[c["status"]]) > 1 else "") + "".join(f"<option value='{s}'>{l}</option>" for s, l in NEXT[c["status"]])
         if c["status"] == "confirmed":   # ein Schritt, kein Entscheid (2026-12-27): keine Begründung, und es geht keine Mail hinaus
             form += (f"<h2>Nächster Schritt</h2><input type='hidden' id='next' value='{NEXT['confirmed'][0][0]}'>"
                      f"<div class='bar'><button class='btn' id='decide'>{NEXT['confirmed'][0][1]}</button> <span id='msg' class='mono'></span></div>")
@@ -2234,12 +2235,13 @@ def contrib_detail(cid):
                 "<div class='bar'><button class='btn' id='decide'>Entscheiden</button> <span id='msg' class='mono'></span></div>")
         form += ("<script>"
                 "document.getElementById('decide').addEventListener('click',function(){"
-                "var f=document.getElementById('reason'),r=f?f.value.trim():'',m=document.getElementById('msg');"
-                "if(f&&r.length<3){m.textContent='Begründung fehlt.';m.className='err';return;}"
+                "var f=document.getElementById('reason'),r=f?f.value.trim():'',n=document.getElementById('next'),m=document.getElementById('msg');"
+                "if(!n.value){m.textContent='Zuerst einen Entscheid wählen.';m.className='err';n.focus();return;}"
+                "if(f&&r.length<3){m.textContent='Begründung fehlt.';m.className='err';f.focus();return;}"
                 "m.textContent='…';m.className='mono';"
                 f"fetch('/api/contributions/{cid}/decide',{{method:'POST',headers:{{'Content-Type':'application/json'}},"
-                "body:JSON.stringify({status:document.getElementById('next').value,reason:r})}).then(function(x){return x.json()})"
-                ".then(function(j){if(j.ok){location.reload();}else{m.textContent=j.error||'Fehler';m.className='err';}})"
+                "body:JSON.stringify({status:n.value,reason:r})}).then(function(x){return x.json()})"
+                ".then(function(j){if(j.ok){if(j.item){location.reload();}else{location.href='/contributions';}}else{m.textContent=j.error||'Fehler';m.className='err';}})"
                 ".catch(function(){m.textContent='Dienst nicht erreichbar';m.className='err';});});"
                 "</script>")
     kcode, kj = api_call("GET", "/api/audit/verify")

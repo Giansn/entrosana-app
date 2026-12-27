@@ -106,7 +106,7 @@
   function api(path, opts) {
     opts = opts || {};
     return fetch(path, Object.assign({ headers: headers(!!opts.body) }, opts))
-      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); });
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); });
   }
   // Seit 2026-09-10 hat /me Reiter: block() hängt in das gerade gewählte Fach.
   // Abgemeldet bleibt target === host, dort ändert sich nichts.
@@ -696,7 +696,7 @@
         var unlock = lock(go); note(fout, "idle", I18N.t("me.files.uploading", "Uploading {name} ({size})…", { name: f.name, size: fmt(f.size) }));
         var h = headers(false); h["Content-Type"] = "application/octet-stream"; h["X-File-Name"] = encodeURIComponent(f.name); h["X-File-Label"] = encodeURIComponent(t); if (vis.input.checked) h["X-Public"] = "1";
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
-          .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
+          .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); })
           .then(function (r) { unlock(); if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public && held ? I18N.t("me.hold.stored", "Stored as «{name}» ({size}) and set to public. While the team's hold stands, only you can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
           .catch(function () { unlock(); note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
       };
@@ -705,7 +705,7 @@
     paintFiles();
     sd.appendChild(el("p", "quiet", I18N.t("me.docs.sent", "Proposals you sent, and files on this device:")));
     var dl2 = el("div", "rowlist"); sd.appendChild(dl2);
-    api("/api/contributions").then(function (r) {
+    api("/api/contributions?mine=1").then(function (r) {   // «Proposals you sent»: auch beim Team nur eigene
       var items = r.s === 200 ? (r.j.items || []) : [];
       if (!items.length) dl2.appendChild(el("p", "quiet", I18N.t("me.docs.none", "No proposals sent from this account yet.")));
       items.forEach(function (c) { var rr = row("/contribute/status?id=" + c.id, c.title, (c.files || []).map(function (f) { return f.label || f.url; }).join(" · "), statusWord(c.status)); dl2.appendChild(rr); });

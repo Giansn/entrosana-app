@@ -109,6 +109,33 @@ test("stand der beiträge: ist die anmeldung zu ende, bietet die seite die anmel
   assert.deepEqual([p.storage[TOKEN], painted], [undefined, 1]);
 });
 
+// Dasselbe für einen einzelnen Vorschlag (zweite Durchsicht): hier stand «Only the person who submitted this can read it.» ohne Weg zur Anmeldung.
+test("stand eines beitrags: ist die anmeldung zu ende, steht dasselbe da wie bei der liste; ein fremder vorschlag führt das team zur prüfseite", async () => {
+  let painted = 0; const open = (api, store) => page({ script: "assets/status.js", hosts: ["status"], path: "/contribute/status", search: "?id=7", store, globals: { __account: { paint: () => painted++ } }, api: { "GET /api/contributions/7": api } });
+  let p = await open(ANSWERS.ended, signed({ standing: "contributor" })); assert.deepEqual(p.errors, []);
+  assert.match(p.text(), /Your sign-in on this device has expired\. Ask for a new link\./); assert.doesNotMatch(p.text(), /Only the person|401|no actor/);
+  assert.equal(p.withText(/^Sign in$/, "a")[0].href, "/me"); assert.deepEqual([p.storage[TOKEN], painted], [undefined, 1]);
+  // Wer nicht angemeldet ist, liest weiter, warum; wer angemeldet ist und nicht darf, wird nicht abgemeldet.
+  p = await open(ANSWERS.ended, {}); assert.match(p.text(), /Only the person who submitted this can read it\./); assert.equal(p.withText(/^Sign in$/, "a").length, 1);
+  p = await open(() => [403, { error: "not yours" }], signed({ standing: "contributor" })); assert.match(p.text(), /Only the person/); assert.ok(p.storage[TOKEN]);
+  for (const own of [false, true]) {
+    let answer; const went = []; p = await open(() => new Promise((ok) => { answer = ok; }), signed({ standing: "owner" })); p.window.location.replace = (to) => went.push(to);
+    answer([200, { ok: true, item: { id: 7, title: "Garten", area: "social", status: "confirmed", created: "2026-12-01T10:00:00.000Z", own } }]); await p.settle(); assert.deepEqual(p.errors, []);
+    assert.deepEqual([went, p.withText(/^Withdraw$/, "button").length], own ? [[], 1] : [["/review?c=7"], 0]);
+  }
+});
+
+// Eine Antwort 200, die sich nicht lesen lässt (ein Rechner dazwischen antwortet mit einer Seite), galt als leere Liste (zweite Durchsicht).
+test("teamseite, dienste, module: eine antwort, die sich nicht lesen lässt, ist keine leere liste und kein gelungenes speichern", async () => {
+  for (const [script, host, path, call] of [["assets/review.js", "review", "/review", "/api/contributions"], ["assets/services-ui.js", "svc-ui", "/services", "/api/me/services"], ["assets/module.js", "mymods", "/me/modules", "/api/me/modules"]]) {
+    const p = await page({ script, hosts: [host], path, store: signed({ standing: "owner" }), api: { ["GET " + call]: () => [200, undefined] } });
+    assert.deepEqual([p.errors, p.unanswered], [[], []], script); assert.doesNotMatch(p.text(), /Nothing here|Your list is empty|No published module/, script);
+    assert.match(p.text(), /did not answer as expected|not reachable right now|could not be loaded/, script);
+  }
+  // Alle vier Dateien mit diesem api() lesen es gleich.
+  for (const file of ["me.js", "module.js", "review.js", "services-ui.js"]) assert.match(read("assets", file), /function \(\) \{ return \{ s: r\.ok \? 0 : r\.status, j: \{\} \}; \}/, file);
+});
+
 test("dienste: ein fehler des servers ist keine leere liste, und ein nicht entfernter dienst sagt es", async () => {
   for (const answer of [ANSWERS.broken, ANSWERS.silent, () => [500, { error: "internal error" }]]) {
     const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], path: "/services", store: signed(), api: { "GET /api/me/services": answer } });
@@ -158,7 +185,7 @@ test("konto: zwei private dateien zugleich: die ankunft der zweiten löscht die 
 
 test("formulare: nach einer absage steht der fokus wieder auf dem knopf, der für die dauer der anfrage gesperrt war", async () => {
   // Im Browser verliert ein gesperrter Knopf den Fokus von selbst, hier tut es blur().
-  for (const file of ["me.js", "submit.js", "request.js"]) {
+  for (const file of ["me.js", "submit.js", "request.js", "review.js", "module.js"]) {
     const src = read("assets", file), a = src.indexOf("  function lock(btn) {"), body = src.slice(a, src.indexOf("\n  }\n", a) + 5); assert.ok(a > 0, file + ": lock() fehlt");
     const run = async (first, elsewhere) => {
       const p = await page({ script: { name: "lock", text: `var btn = document.createElement("button"), other = document.createElement("input"); document.body.appendChild(btn); document.body.appendChild(other);
@@ -169,6 +196,29 @@ test("formulare: nach einer absage steht der fokus wieder auf dem knopf, der fü
     // Kein Knopf wird an lock() vorbei gesperrt; «Sent» bleibt gesperrt, weil es nichts mehr zu senden gibt.
     assert.deepEqual((src.replace(body, "").match(/\w+\.disabled = (?:true|false).{0,14}/g) || []).filter((x) => !/^go\.disabled = true; go\.textConte/.test(x)), [], file);
   }
+});
+
+// «Zurück zur Liste» nach einer Absage hiess auf der Projektseite: die Seite wechselte, und nichts war geschehen (zweite Durchsicht).
+test("projektseite: nimmt der browser nichts an, sagen es ablegen, zurückholen und löschen, und die seite bleibt", async () => {
+  for (const [archived, item, then] of [[false, /^Archive project$/, null], [true, /^Restore from archive$/, null], [false, /^Delete project$/, ".dlg__ok"]]) {
+    const s = three(); s.projects.c.is_archived = archived; const went = [];
+    const p = await page({ script: ["assets/dialog.js", "assets/project-head.js"], path: "/project", clock: true, store: { [BOARD]: JSON.stringify(s) }, globals: { MutationObserver: class { observe() {} } },
+      prepare: (body, make) => { body.appendChild(make("header", { class: "top" })); const main = make("div", { id: "main" }); main.dataset.project = "c"; body.appendChild(main);
+        const head = make("div", { class: "view__head" }), title = make("div", { class: "view__title" }), input = make("input"); input.value = "School garden"; title.appendChild(input); head.appendChild(title); main.appendChild(head); } });
+    assert.deepEqual(p.errors, []); const before = p.storage[BOARD], real = p.window.localStorage.setItem, loc = p.window.location;
+    loc.reload = () => went.push("reload"); loc.replace = (to) => went.push(to); Object.defineProperty(loc, "href", { set: (to) => went.push(to), get: () => "" });
+    const run = () => { p.body.querySelector(".top__more").click(); p.withText(item, "button")[0].click(); if (then) p.body.querySelector(then).click(); };
+    p.window.localStorage.setItem = () => { throw new Error("QuotaExceededError"); }; run(); run();
+    const lines = p.all((n) => n.getAttribute("role") === "alert"); assert.deepEqual([went, lines.map((n) => n.textContent), p.storage[BOARD]], [[], ["Nothing was changed: this browser's storage is full or switched off."], before], String(item));
+    assert.match(lines[0].className, /note--warn/); assert.equal(p.focused().className.split(" ")[0], "top__more");
+    p.window.localStorage.setItem = real; run(); assert.equal(went.length, 1, String(item)); assert.notEqual(p.storage[BOARD], before);
+  }
+});
+
+// Eine ganze Karte in einer Falte (/contribute) stand unterstrichen da, mit Titel, Satz und Fuss (zweite Durchsicht).
+test("falten: unterstrichen ist der verweis im text, nicht die karte", () => {
+  const css = read("assets", "app.css"); assert.match(css, /\.fold__body a:not\(\.mcard\), /); assert.doesNotMatch(css, /\.fold__body a,/);
+  assert.match(read("contribute.html"), /class="fold__body"[^]*?<a [^>]*class="mcard"/);
 });
 
 // ---------------------------------------------------------------- Menü, Schalter, Seitenköpfe

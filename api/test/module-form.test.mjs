@@ -43,6 +43,18 @@ test("module: jedes feld des formulars hat einen namen, die auswahl auch; die be
   assert.equal(all[9].type, "email"); assert.equal(all[9].placeholder, "e-mail of an approved contributor"); assert.equal(all[9].getAttribute("aria-label"), "e-mail of an approved contributor");
 });
 
+// Ohne Netz blieb beim Hinzufügen «…» stehen, für immer, und beim Entfernen geschah nichts (zweite Durchsicht, 2026-12-27).
+test("module: ohne netz sagt es die zeile neben dem knopf, beim speichern, hinzufügen und entfernen, und sie wird angesagt", async () => {
+  const two = [{ id: 3, name: "Anna Meier" }, { id: 4, name: "Bruno" }], off = () => Promise.reject(new Error("offline")), at = "/api/me/modules/water";
+  const p = await page({ script: "assets/module.js", hosts: ["mymods"], store, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod("water", "Water", two)] }], ["PATCH " + at]: off, ["POST " + at + "/contributors"]: off, ["DELETE " + at + "/contributors/3"]: off } });
+  const lines = p.all((n) => n.getAttribute("role") === "status"), says = () => lines.map((n) => n.textContent), NO = "The platform's server is not reachable."; assert.deepEqual(says(), ["", ""]);
+  p.withText(/^Save$/, "button")[0].click(); await p.settle(); assert.deepEqual(says(), [NO, ""]);
+  p.withText(/^remove$/, "button")[0].click(); await p.settle(); assert.deepEqual(says(), [NO, NO]);
+  p.withText(/^Add contributor$/, "button")[0].click(); assert.deepEqual(says(), [NO, "Address missing."]);
+  p.all((n) => n.type === "email")[0].value = "cleo@example.org"; p.withText(/^Add contributor$/, "button")[0].click(); assert.equal(says()[1], "…"); await p.settle(); assert.deepEqual(says(), [NO, NO]);
+  assert.deepEqual([p.errors, p.unanswered], [[], []]);
+});
+
 test("module: zwei module auf der seite und eine neu gezeichnete karte: keine id kommt zweimal vor", async () => {
   const { p, posts, controls, nameOf } = await form([mod("water", "Water", [{ id: 3, name: "Anna Meier" }]), mod("forest", "Forest", [{ id: 3, name: "Anna Meier" }])]);
   let all = controls(); assert.equal(all.length, 20);

@@ -117,13 +117,12 @@
 
   /* Der Speicher des Browsers (2026-12-27). seen: der Text, den dieser Reiter zuletzt gelesen oder geschrieben hat.
      Steht dort inzwischen ein anderer, hat ein zweiter Reiter gespeichert.
-     - Gespeichert wird nur das Projekt, das hier offen ist, in den Stand, der gerade gilt. Vorher schrieb jeder Reiter
-       seinen ganzen Stand, und was im anderen dazugekommen war, war weg.
+     - Dann gilt, was dort steht, mit dem, was hier seither geändert wurde (merge, unten). Vorher schrieb jeder Reiter seinen
+       ganzen Stand, später seine ganzen Projekte, und was im anderen dazugekommen war, war weg.
      - Nimmt der Browser nichts an (voll oder gesperrt), steht das über dem Brett. Vorher sah die Karte gespeichert aus.
-     - owed: die Projekte, die der Browser nicht annahm. Beim nächsten Speichern gehen sie alle mit, nicht nur das offene:
-       wer mit vollem Speicher zwei Projekte änderte, verlor sonst das eine, sobald ein zweiter Reiter gespeichert hatte.
+       Ist wieder Platz, wird es nachgeholt, solange die Seite offen ist (again).
      - Was sich nicht lesen lässt, wird beiseitegelegt und nicht überschrieben. */
-  var seen = null, unsaved = false, locked = false, owed = {};
+  var seen = null, unsaved = false, locked = false, waiting = null;
   function load() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return none(); }
@@ -140,24 +139,64 @@
     } catch (e) {}
     return none();
   }
+  /* Drei Stände eines Projekts (2026-12-27, zweite Durchsicht): base ist der, den dieser Reiter zuletzt las, mine der hiesige,
+     theirs der, der jetzt im Speicher steht. Je Feld gilt, was hier geändert wurde, sonst, was dort steht; bei den Karten auch.
+     Hier gelöscht und dort gelöscht bleibt gelöscht, hier neu und dort neu bleibt. mine bleibt dasselbe Objekt, und seine Karten
+     auch: ein offenes Fenster und die Zeilen des Bretts halten sie fest. */
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function byId(tasks) { var m = Object.create(null); tasks.forEach(function (x) { m[x.id] = x; }); return m; }
+  function take(base, mine, theirs, but) {
+    Object.keys(Object.assign({}, base, theirs)).forEach(function (k) {
+      if (k === but || !same(base[k], mine[k])) return;   // hier geändert
+      if (has(theirs, k)) mine[k] = theirs[k]; else delete mine[k];
+    });
+  }
+  function merge(base, mine, theirs) {
+    var b = byId(base.tasks), m = byId(mine.tasks), th = byId(theirs.tasks);
+    take(base, mine, theirs, "tasks");
+    var tasks = theirs.tasks.filter(function (x) { return m[x.id] || !b[x.id]; }).map(function (x) {
+      if (!m[x.id]) return x;
+      take(b[x.id] || {}, m[x.id], x); return m[x.id];
+    }).concat(mine.tasks.filter(function (x) { return !th[x.id] && !b[x.id]; }));
+    var left = byId(tasks);
+    tasks.forEach(function (x) { if (x.parent_id && !left[x.parent_id]) x.parent_id = null; });   // die Karte darüber ist weg: sonst sähe sie niemand
+    mine.tasks = tasks;
+  }
   var changes = -1;                                     // das erste Speichern beim Laden zählt nicht als Änderung
   function save() {
     var p = project(); changes++;
     if (p) p.updated_at = new Date().toISOString();       // der Arbeitsplatz bietet das zuletzt gebrauchte Projekt an
+    store();
+  }
+  // Schreibt, was hier steht. Gibt zurück, ob dabei etwas aus einem anderen Reiter dazukam: dann ist neu zu zeichnen.
+  function store() {
+    var came = false;
     try {
-      if (locked) throw new Error("locked");
       var raw = localStorage.getItem(KEY), now = null;
-      if (raw && raw !== seen) { try { now = migrate(JSON.parse(raw)); } catch (e) {} }
+      if (raw && (raw !== seen || locked)) { try { now = migrate(JSON.parse(raw)); } catch (e) {} }
+      if (locked) { if (raw && !now) localStorage.setItem(KEY + ":unreadable", raw); locked = false; }   // ohne Platz wirft es: dann bleibt alles, wie es ist
       if (now) {
-        Object.keys(owed).forEach(function (id) { if (has(state.projects, id)) now.projects[id] = state.projects[id]; });
-        if (p) now.projects[state.active] = p;
-        now.active = state.active; state = now;
+        var base = none(); try { base = migrate(JSON.parse(seen)); } catch (e) {}
+        Object.keys(state.projects).forEach(function (id) {
+          var old = has(base.projects, id);
+          if (old && !has(now.projects, id)) return;      // dort gelöscht
+          if (old) merge(base.projects[id], state.projects[id], now.projects[id]);
+          now.projects[id] = state.projects[id];
+        });
+        if (has(now.projects, state.active)) now.active = state.active;
+        else if (state.active) setTimeout(removed, 0);     // nach der Meldung dessen, der gerade speichert
+        state = now; seen = raw; came = true;              // seen auch dann, wenn das Schreiben scheitert: was dort stand, ist jetzt hier
       }
       var text = JSON.stringify(state);
-      localStorage.setItem(KEY, text); seen = text; unsaved = false; owed = {};
-    } catch (e) { unsaved = true; if (p) owed[state.active] = true; }
+      localStorage.setItem(KEY, text); seen = text; unsaved = false;
+    } catch (e) { unsaved = true; }
+    // Nicht nur auf ein Zeichen von aussen warten: Platz kann es auch geben, ohne dass ein anderer Reiter etwas ändert.
+    clearTimeout(waiting); waiting = unsaved ? setTimeout(again, 5000) : null;
     tellUnsaved();
+    return came;
   }
+  function again() { if (unsaved && store()) paint(); }
+  function removed() { toast(t("project.toast.removedElsewhere", "This project was removed in another tab")); }
   function tellUnsaved() {
     var n = document.getElementById("unsaved"), main = document.getElementById("main");
     if (!unsaved) { if (n) n.remove(); return; }
@@ -170,14 +209,15 @@
   function refresh() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return; }
-    if (raw === seen || unsaved) return;
+    if (unsaved) { again(); return; }
+    if (raw === seen) return;
     var mine = state.active;
     state = load();
     if (state.projects[mine]) state.active = mine;
-    else toast(t("project.toast.removedElsewhere", "This project was removed in another tab"));
+    else removed();
     paint();
   }
-  window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) refresh(); });
+  window.addEventListener("storage", function (ev) { if (unsaved || ev.key === KEY || ev.key === null) refresh(); });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   window.addEventListener("beforeunload", function (ev) { if ((unsaved && changes > 0) || (typedIn && typedIn())) ev.preventDefault(); });
@@ -712,7 +752,7 @@
     return key(b, "add:" + laneId);
   }
   function addTask(p, o) {
-    if (!has(state.projects, p.id)) { toast(t("project.toast.removedElsewhere", "This project was removed in another tab")); return false; }
+    if (!has(state.projects, p.id)) { removed(); return false; }
     var q = live(p); o.id = uid("t"); o.order = q.tasks.length; q.tasks.push(taskObj(o)); save(); paint(); return true;
   }
 

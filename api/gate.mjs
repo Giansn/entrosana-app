@@ -20,23 +20,30 @@ export function takeBack(db, c, reason, actorId = null) {
   // Ein Original des Katalogs (Spur nicht «contributed») wird nie über diesen Weg entfernt.
   const entry = ((readCatalogue().modules || {}).list || []).find((x) => x.slug === c.slug);
   if (entry && entry.track !== "contributed") throw err(409, "original catalogue entry: it is edited in the catalogue, not taken back here");
-  // Erst die Datei. Lässt sie sich nicht ändern, steht das Modul noch im Katalog: dann bleibt alles, wie es war, und niemand
-  // bekommt einen Brief. Vorher galt es trotzdem als zurückgenommen.
+  // Hat die Person ihr Konto gelöscht und das Modul unter ihrem Namen stehen lassen, geht jetzt auch der Vorschlag, und mit dem
+  // letzten ihr Name: sie blieben sonst für immer, und niemand dürfte sie löschen (docs, privacy/retention).
+  const who = db.prepare("SELECT id, kind, email FROM actors WHERE id = ?").get(c.actor_id), erased = !!who && who.kind === "email" && who.email === null;
+  // Erst die Sperre der Datenbank, dann die Datei, dann die Zeilen. Ist die Datenbank belegt, geschieht nichts. Lässt sich die Datei
+  // nicht ändern, steht das Modul noch im Katalog: dann bleibt alles, wie es war, und niemand bekommt einen Brief.
   let gone = { removed: false };
+  db.exec("BEGIN IMMEDIATE");
   try {
     if (entry) gone = removeEntry("modules", c.slug);
     if (entry && !gone.removed) throw new Error("entry not found in the file");
   } catch (e) {
+    db.exec("ROLLBACK");
     append(db, { kind: "unpublish.failed", actor_id: actorId, resource: "contribution:" + c.id, text: String(e.message).slice(0, 200) + via });
     throw err(500, "the catalogue file could not be changed; the module is still published");
   }
-  db.exec("BEGIN IMMEDIATE");
   try {
     db.prepare("DELETE FROM module_contributors WHERE slug = ?").run(c.slug);
     db.prepare("DELETE FROM points WHERE slug = ?").run(c.slug);
-    db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL, reason = ? WHERE id = ?").run(text, c.id);
+    if (erased) {
+      db.prepare("DELETE FROM contributions WHERE id = ?").run(c.id);
+      db.prepare("UPDATE actors SET name = '(erased)' WHERE id = ? AND NOT EXISTS (SELECT 1 FROM contributions WHERE actor_id = ?)").run(who.id, who.id);
+    } else db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL, reason = ? WHERE id = ?").run(text, c.id);
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
-  append(db, { kind: "unpublish", actor_id: actorId, resource: "contribution:" + c.id, text: `taken back from the catalogue${via} (reason on the contribution)` });
-  return { removed: gone.removed, reason: text };
+  append(db, { kind: "unpublish", actor_id: actorId, resource: "contribution:" + c.id, text: `taken back from the catalogue${via}` + (erased ? "; proposal deleted, its account was erased before" : " (reason on the contribution)") });
+  return { removed: gone.removed, reason: text, erased };
 }

@@ -2792,7 +2792,7 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 .help a, .submit__rule a, .fine a{ text-decoration:underline; text-underline-offset:.16em }
 /* Dieselbe Regel für die übrigen Stellen, an denen ein Verweis mitten im Text steht oder aussieht wie Text (2026-12-27): Falten,
    Vorspann einer Seite, Schluss der Startseite, die Zeile von Atrium, Namen und Titel in der Schlange, «‹ Back to the queue». */
-.fold__body a, .work__sub a, .lp-end__t a:not(.btn), .note--idle a, .rev__t a, a.fine{ text-decoration:underline; text-underline-offset:.16em }
+.fold__body a:not(.mcard), .work__sub a, .lp-end__t a:not(.btn), .note--idle a, .rev__t a, a.fine{ text-decoration:underline; text-underline-offset:.16em }
 /* Ebenso im Fliesstext der Docs und in der Zeile der Beitragenden unter einer Modulkarte (2026-12-27, vierte Runde,
    dritte Prüfung N5): das Cyan des Verweises hebt sich vom Text daneben nur 1.17:1 bis 1.27:1 ab, verlangt sind 3:1
    oder ein Zeichen, das nicht Farbe ist. Überschriften, das Inhaltsverzeichnis und «Previous/Next» sind kein

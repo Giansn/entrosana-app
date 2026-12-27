@@ -9,7 +9,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { up, ADMIN } from "./api-stand-in.mjs";
 
@@ -114,6 +116,72 @@ test("zurücknehmen auf der maschine: ein brief, der nicht hinausgeht, und ein k
     // Cleo hat ihr Konto gelöscht und das Modul unter ihrem Namen behalten: es gibt niemanden, dem man schreiben könnte.
     s.write(catalogue(entry("teich", "contributed", "Teich"), entry("wald", "contributed", "Wald")));
     const c = s.admin(["unpublish", s.c.cleo], REASON); assert.equal(c.code, 0, c.err); assert.match(c.out, /Kein Brief: das Konto \d+ ist gelöscht\./); assert.equal(s.mails().length, 0);
+    assert.match(c.out, new RegExp(`Der Beitrag ${s.c.cleo} ist gelöscht, sein Konto gibt es nicht mehr\\.`)); assert.ok(!s.state().contributions.some((x) => x.id === s.c.cleo));
+  } finally { await end(s); }
+});
+
+// Wer sein Konto löscht, darf ein veröffentlichtes Modul unter seinem Namen stehen lassen. Kommt es später doch aus dem Katalog,
+// blieben Name, Titel und Text für immer: niemand durfte den Vorschlag mehr löschen (zweite Durchsicht, 2026-12-27).
+test("zurücknehmen: hat die person ihr konto gelöscht, gehen ihr vorschlag und zuletzt ihr name mit", async () => {
+  const s = await lab();
+  try {
+    const cleo = () => s.read((db) => ({ ...db.prepare("SELECT id, name, email FROM actors WHERE id = (SELECT MAX(id) FROM actors WHERE kind = 'email' AND email IS NULL)").get() })), id = cleo().id;
+    const second = s.read((db) => Number(db.prepare("INSERT INTO contributions(actor_id, kind, title, area, summary, status, created, slug, published) SELECT actor_id, kind, 'Bach', area, summary, status, created, 'bach', published FROM contributions WHERE id = ?").run(s.c.cleo).lastInsertRowid));
+    s.write(catalogue(entry("teich", "contributed", "Teich"), entry("bach", "contributed", "Bach"), entry("wald", "contributed", "Wald")));
+    let r = await s.net(s.c.cleo, REASON); assert.deepEqual([r.s, r.j], [200, { ok: true, item: null, deleted: s.c.cleo }]);
+    assert.deepEqual(cleo(), { id, name: "Cleo Kern", email: null }, "ein zweites Modul steht noch unter dem Namen"); assert.ok(!s.catalogue().includes('"teich"') && s.catalogue().includes('"bach"'));
+    r = await s.net(second, REASON); assert.equal(r.s, 200); assert.deepEqual(cleo(), { id, name: "(erased)", email: null }); assert.ok(!s.state().contributions.some((x) => x.id === s.c.cleo || x.id === second));
+    assert.deepEqual(s.chain().map((l) => l[3]), Array(2).fill("taken back from the catalogue; proposal deleted, its account was erased before")); assert.equal(s.mails().length, 0);
+    assert.equal((await s.call("GET", "/api/contributions/" + second, undefined, s.olga.token)).s, 404);
+    // Bei allen anderen bleibt der Vorschlag, wie bisher.
+    r = await s.net(s.c.wald, REASON); assert.deepEqual([r.s, r.j.item.status], [200, "admitted"]);
+  } finally { await end(s); }
+});
+
+// Zwei Entscheide zugleich (zweite Durchsicht): die Zeile wurde gelesen, bevor der Rumpf da war. Entschied inzwischen jemand anders,
+// galten beide: der Vorschlag hiess «rejected», das Modul stand im Katalog, und zwei Briefe gingen hinaus.
+test("entscheiden: kommt der rumpf einer anfrage erst nach einem anderen entscheid, gilt der erste, und der zweite hört 409", async () => {
+  const s = await lab();
+  try {
+    let go; const begun = new Promise((ok) => { go = ok; });
+    const late = new Promise((ok, bad) => { const r = request(s.base + "/api/contributions/" + s.c.open, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + s.olga.token, Expect: "100-continue", "CF-Connecting-IP": "203.0.113.7" } },
+      (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, j: JSON.parse(t) })); }); r.on("error", bad); r.on("continue", () => go(r)); r.flushHeaders(); });
+    const held = await begun;                                  // der Dienst hat den Kopf und wartet auf den Rumpf
+    const first = await s.call("PATCH", "/api/contributions/" + s.c.open, { status: "published", reason: "Passt gut." }, s.olga.token); assert.equal(first.s, 200, JSON.stringify(first.j));
+    held.end(JSON.stringify({ status: "rejected", reason: "Der Ablauf fehlt." })); const second = await late;
+    assert.deepEqual([second.s, second.j.error], [409, "no transition published → rejected"]); assert.equal(s.state().contributions.find((c) => c.id === s.c.open).status, "published");
+    await s.quiet(); assert.deepEqual(s.mails().map((m) => /published|rejected/.exec(m.text)[0]), ["published"]);
+  } finally { await end(s); }
+});
+
+// Erst die Sperre der Datenbank, dann die Datei (zweite Durchsicht): war die Datenbank belegt, stand das Modul schon nicht mehr im
+// Katalog (oder schon darin), und die Zeile sagte noch das Alte. Ein zweiter Versuch schrieb dann einen zweiten Eintrag.
+test("tor: ist die datenbank belegt, ändert weder das veröffentlichen noch das zurücknehmen den katalog", async () => {
+  const s = await lab();
+  try {
+    const token = readFileSync(join(s.dir, ".config", "entrosana-api.token"), "utf8").trim();   // die Konsole: sie schreibt beim Anmelden nichts in die Datenbank
+    s.read((db) => db.prepare("INSERT OR IGNORE INTO roles(actor_id, role, granted) SELECT id, 'owner', created FROM actors WHERE kind = 'service'").run());
+    const patch = (id, body) => fetch(s.base + "/api/contributions/" + id, { method: "PATCH", headers: { "X-Entrosana-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.status);
+    const before = JSON.stringify(s.state()), other = new DatabaseSync(join(s.dir, "hub.sqlite")); other.exec("BEGIN IMMEDIATE");
+    let codes; try { codes = await Promise.all([patch(s.c.open, { status: "published", reason: "Passt gut." }), patch(s.c.garten, { status: "admitted", reason: REASON })]); assert.equal(s.catalogue(), FULL, "die Datei ist schon geändert"); }
+    finally { other.exec("ROLLBACK"); other.close(); }
+    assert.deepEqual(codes, [500, 500]); await s.quiet(); assert.equal(JSON.stringify(s.state()), before);
+    // Danach geht beides, je einmal.
+    assert.deepEqual([await patch(s.c.open, { status: "published", reason: "Passt gut." }), await patch(s.c.garten, { status: "admitted", reason: REASON })], [200, 200]);
+    assert.equal(s.catalogue().split('"title":"Offen"').length, 2); assert.ok(!s.catalogue().includes('"garten"'));
+  } finally { await end(s); }
+});
+
+// Die Statusseite und das Konto zeigen, was jemand selbst geschickt hat. Für das Team stand dort die ganze Schlange unter «What you
+// sent», mit Knöpfen zum Zurückziehen und Löschen fremder Vorschläge, ohne Grund und ohne Brief (zweite Durchsicht).
+test("liste der vorschläge: «mine» gibt nur eigene, auch dem team; ein einzelner sagt, ob er der eigene ist", async () => {
+  const s = await lab();
+  try {
+    const ids = async (who, q = "") => (await s.call("GET", "/api/contributions" + q, undefined, who.token)).j.items.map((c) => c.id).sort((a, b) => a - b), all = Object.values(s.c).sort((a, b) => a - b);
+    assert.deepEqual(await ids(s.olga), all); assert.deepEqual(await ids(s.olga, "?mine=1"), [s.c.own]); assert.deepEqual(await ids(s.rita, "?mine=1"), []);
+    assert.deepEqual(await ids(s.anna, "?mine=1"), await ids(s.anna)); assert.deepEqual(await ids(s.anna, "?mine=1&status=reviewing"), [s.c.open]);
+    const own = async (who, id) => (await s.call("GET", "/api/contributions/" + id, undefined, who.token)).j.item.own;
+    assert.deepEqual([await own(s.olga, s.c.open), await own(s.olga, s.c.own), await own(s.anna, s.c.open), await own(s.rita, s.c.open)], [false, true, true, false]);
   } finally { await end(s); }
 });
 

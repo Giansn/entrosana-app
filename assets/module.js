@@ -12,7 +12,13 @@
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function api(path, opts) {
     opts = opts || {}; var tk = token(); var h = { Accept: "application/json" }; if (tk) h.Authorization = "Bearer " + tk.token; if (opts.body) h["Content-Type"] = "application/json";
-    return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); });
+    return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); });
+  }
+  // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
+  // seither nichts anderes hat; sonst stand, wer mit der Tastatur arbeitet, wieder oben auf der Seite.
+  function lock(btn) {
+    var had = document.activeElement === btn; btn.disabled = true;
+    return function () { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); };
   }
   function block(eyebrow, h, sub) { var s = el("section", "block hair"); if (eyebrow) s.appendChild(el("span", "eyebrow", eyebrow)); if (h) s.appendChild(el("h1", "work__h", h)); if (sub) s.appendChild(el("p", "work__sub work__sub--wide", sub)); host.appendChild(s); return s; }
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
@@ -61,14 +67,14 @@
     form.appendChild(field(t("module.field.meta", "Footer line"), meta, t("module.field.metaHelp", "The small line at the bottom of the card, for example «still in development · open to build on it».")));
     form.appendChild(field(t("module.field.facts", "Facts"), facts, t("module.field.factsHelp", "One per line as «Label: value», up to twelve; shown as the facts table on the module page.")));
     form.appendChild(field(t("module.field.gets", "What you get"), gets, t("module.field.getsHelp", "One line each, up to eight.")));
-    var bar = el("div", "actions"); var save = el("button", "btn", t("module.save", "Save")); save.type = "button"; var msg = el("span", "fine", ""); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
+    var bar = el("div", "actions"); var save = el("button", "btn", t("module.save", "Save")); save.type = "button"; var msg = el("span", "fine", ""); msg.setAttribute("role", "status"); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
     save.addEventListener("click", function () {
-      msg.textContent = "…"; save.disabled = true;
+      msg.textContent = "…"; var unlock = lock(save);
       var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
-        .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = why(r); } })
-        .catch(function () { save.disabled = false; msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
+        .then(function (r) { unlock(); if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = why(r); } })
+        .catch(function () { unlock(); msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
     });
     c.appendChild(form);
     // Beitragende
@@ -77,17 +83,19 @@
     (m.contributors || []).forEach(function (p) {
       var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
       if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
-        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); });
+        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); }).catch(offline);
       }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
       cl.appendChild(li);
     });
     c.appendChild(cl);
     var addf = el("div", "actions"); var em = el("input"); em.type = "email"; em.placeholder = t("module.add.placeholder", "e-mail of an approved contributor"); em.className = "field__in";
     em.setAttribute("aria-label", t("module.add.placeholder", "e-mail of an approved contributor"));   // der Platzhalter verschwindet beim Tippen, der Name bleibt
-    var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", "");
+    var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", ""); cmsg.setAttribute("role", "status");
+    // Ohne Netz blieb «…» stehen, und beim Entfernen geschah gar nichts (2026-12-27).
+    function offline() { cmsg.textContent = t("module.unreachable", "The platform's server is not reachable."); }
     addb.addEventListener("click", function () {
       var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";
-      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); });
+      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); }).catch(offline);
     });
     addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf);
     c.appendChild(el("p", "fine", t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: m.by || "" }) + " " + tn("module.card.points", m.points, "{count} point given so far.", "{count} points given so far.")));

@@ -517,7 +517,7 @@ routes.set("GET /api/contributions", (ctx) => {
   const where = [], args = [];
   const status = ctx.query.get("status");
   if (status) { where.push("status = ?"); args.push(status); }
-  if (!can(ctx.actor, "decide")) { where.push("actor_id = ?"); args.push(ctx.actor.id); }
+  if (!can(ctx.actor, "decide") || ctx.query.get("mine") === "1") { where.push("actor_id = ?"); args.push(ctx.actor.id); }   // mine=1: auch das Team nur das Eigene (Statusseite, Konto)
   const rows = db.prepare(`SELECT * FROM contributions ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY created DESC LIMIT 200`).all(...args);
   send(ctx.res, 200, { ok: true, items: rows.map(c => publicRow(c, false)) });
 });
@@ -528,7 +528,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     const c = getContribution(id);
     if (!c) throw new HttpError(404, "not found");
     if (!can(ctx.actor, "read", asResource(c))) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-    send(ctx.res, 200, { ok: true, item: publicRow(c, true) });
+    send(ctx.res, 200, { ok: true, item: { ...publicRow(c, true), own: ctx.actor.id === c.actor_id } });
   },
   DELETE: (ctx, [id]) => {
     const c = getContribution(id);
@@ -542,9 +542,10 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     send(ctx.res, 200, { ok: true, deleted: c.id });
   },
   PATCH: async (ctx, [id]) => {
+    // Erst der Rumpf, dann die Zeile: entscheidet dazwischen jemand anders, galten sonst beide Entscheide (2026-12-27).
+    const body = await readJson(ctx.req);
     const c = getContribution(id);
     if (!c) throw new HttpError(404, "not found");
-    const body = await readJson(ctx.req);
     const submitter = db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id); if (submitter) submitter.roles = rolesOf(db, submitter.id);
 
     // Ohne Zielzustand: die einreichende Person ändert ihre Wahl zur Namensnennung.
@@ -576,11 +577,17 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       const sameReviewer = oneStep || c.decided_by === ctx.actor.id;
       if (sameReviewer && FOUR_EYES) throw new HttpError(409, "second reading required: the same actor admitted this contribution");
       spend(ctx);
-      const r = appendEntry("modules", entryFor(c, submitter));
-      db.prepare(`UPDATE contributions SET status = 'published', published = ?, published_by = ?, slug = ?, reason = ?,
-                  decided = COALESCE(decided, ?), decided_by = COALESCE(decided_by, ?) WHERE id = ?`)
-        .run(now, ctx.actor.id, r.slug, reason, now, ctx.actor.id, c.id);
-      db.prepare("INSERT OR IGNORE INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(r.slug, c.actor_id, now, ctx.actor.id);
+      // Erst die Sperre der Datenbank, dann die Datei (2026-12-27): war sie belegt, stand das Modul schon im Katalog, der Vorschlag
+      // galt weiter als offen, und der zweite Versuch schrieb einen zweiten Eintrag.
+      let r = null; db.exec("BEGIN IMMEDIATE");
+      try {
+        r = appendEntry("modules", entryFor(c, submitter));
+        db.prepare(`UPDATE contributions SET status = 'published', published = ?, published_by = ?, slug = ?, reason = ?,
+                    decided = COALESCE(decided, ?), decided_by = COALESCE(decided_by, ?) WHERE id = ?`)
+          .run(now, ctx.actor.id, r.slug, reason, now, ctx.actor.id, c.id);
+        db.prepare("INSERT OR IGNORE INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(r.slug, c.actor_id, now, ctx.actor.id);
+        db.exec("COMMIT");
+      } catch (e) { db.exec("ROLLBACK"); if (r) { try { removeEntry("modules", r.slug); } catch { /* der Fehler unten sagt es */ } } throw e; }
       if (oneStep) auditAppend(db, { kind: "contribution.admitted", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: "admitted and published in one step (reason on the contribution)" });
       auditAppend(db, { kind: "publish", actor_id: ctx.actor.id, resource: "contribution:" + c.id,
         text: `published as modules/${r.slug}` + (sameReviewer ? " (no second reading: same actor admitted and published)" : "") + " (reason on the contribution)" });
@@ -590,6 +597,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     if (c.status === "published" && target === "admitted") {
       const back = lift(() => takeBack(db, c, reason, ctx.actor.id));   // derselbe Weg wie auf der Maschine (gate.mjs)
       spendUndo(ctx);
+      if (back.erased) return send(ctx.res, 200, { ok: true, item: null, deleted: c.id });   // das Konto gibt es nicht mehr: niemand bekommt einen Brief
       notify(submitter, c, "taken back", back.reason, null);
       return send(ctx.res, 200, { ok: true, item: publicRow(getContribution(c.id), true) });
     }

@@ -117,11 +117,21 @@ test("prüfseite: «take into review» fragt nach keinem grund; jeder entscheid 
   const a = await open("confirmed"); assert.deepEqual([a.step, a.field, a.button.textContent], [null, null, "take into review"]);
   a.button.click(); await a.p.settle(); assert.deepEqual(sent.splice(0), [{ status: "reviewing" }]);
   for (const [status, steps] of [["reviewing", ["published", "admitted", "rejected"]], ["admitted", ["published"]], ["published", ["admitted"]]]) {
-    const v = await open(status); assert.deepEqual(v.step.querySelectorAll("option").map((o) => o.value), steps); assert.equal(v.button.textContent, "Decide");
+    const v = await open(status); assert.deepEqual(v.step.querySelectorAll("option").map((o) => o.value), steps.length > 1 ? ["", ...steps] : steps); assert.equal(v.button.textContent, "Decide");
     assert.equal(v.field.placeholder, "Reason, at least three characters; it goes to the person by mail.");
     for (const step of steps) { v.step.value = step; v.field.value = " ab "; v.button.click(); await v.p.settle(); assert.deepEqual([sent.length, v.says()], [0, "Reason missing."], step);
       v.field.value = " Passt gut. "; v.button.click(); await v.p.settle(); assert.deepEqual(sent.splice(0), [{ status: step, reason: "Passt gut." }]); }
   }
+});
+
+// Zweite Durchsicht (2026-12-27): «admit and publish» stand zuoberst in der Liste und war damit schon gewählt. Seit es in einem
+// Schritt geht, hätte «Decide» mit dem Text einer Ablehnung das Modul veröffentlicht. Bei mehreren Wegen ist zuerst keiner gewählt.
+test("prüfseite: ohne gewählten entscheid geht nichts hinaus, auch nicht mit einem grund", async () => {
+  const sent = [], p = await review("?c=7", { "GET /api/contributions/7": () => [200, { ok: true, item: { ...PROPOSAL, status: "reviewing" } }], "PATCH /api/contributions/7": (r) => { sent.push(r.body); return [200, { ok: true, item: {} }]; } });
+  const form = p.body.querySelector(".rev__form"), first = form.querySelector("option"); assert.deepEqual([first.value, first.textContent], ["", "Choose a decision"]);
+  form.querySelector("textarea").value = "Der Ablauf fehlt."; form.querySelector("button").click(); await p.settle();
+  assert.deepEqual([sent, form.querySelector("p").textContent, p.focused().tag], [[], "Choose a decision first.", "select"]);
+  form.querySelector("select").value = "rejected"; form.querySelector("button").click(); await p.settle(); assert.deepEqual(sent, [{ status: "rejected", reason: "Der Ablauf fehlt." }]);
 });
 
 // Textprüfung T16: mit einem Vorschlag geht seit dem 1. November 2026 keine Aufzeichnung mehr mit; trotzdem stand bei jedem «Trail: —»
