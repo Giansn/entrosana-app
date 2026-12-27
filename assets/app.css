@@ -1305,6 +1305,7 @@ html{ scrollbar-gutter:stable }
   background:none; border:0; color:var(--muted); border-radius:var(--radius);
 }
 .rail__chev::before{ content:"▸"; display:block; transition:transform .22s ease }
+.rail__chev::before{ content:"▸" / "" }
 .rail__chev:hover{ color:var(--seal) }
 .rail__chev[aria-expanded="true"]::before{ transform:rotate(90deg) }
 .rail__proj{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .22s ease }
@@ -1435,6 +1436,7 @@ html{ scrollbar-gutter:stable }
 .grp > summary::-webkit-details-marker{ display:none }
 .grp > summary::before{
   content:"›"; font-size:1.1rem; line-height:1; color:var(--muted);
+  content:"›" / "";   /* nicht vorlesen; die Zeile darüber gilt, wo ein Browser das nicht kennt */
   transition:transform .16s ease; transform-origin:50% 55%;
 }
 .grp[open] > summary::before{ transform:rotate(90deg) }
@@ -2473,6 +2475,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .rail__sec > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding-right:.4rem }
 .rail__sec > summary::-webkit-details-marker{ display:none }
 .rail__sum::after{ content:"›"; color:var(--muted); transform:rotate(90deg); transition:transform .15s; font-size:1rem; line-height:1 }
+.rail__sum::after{ content:"›" / "" }
 .rail__sec:not([open]) > .rail__sum::after{ transform:none }
 .rail__item--plain{ padding-left:1.1rem; font-size:.92rem }
 .docsearch{ position:relative; flex:1 1 12rem; max-width:22rem; margin-left:.4rem }
