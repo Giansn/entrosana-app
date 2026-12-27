@@ -71,7 +71,7 @@ Only accounts with a name have a public profile; the sign-in address is never in
 | Call | What it does |
 |---|---|
 | `GET /api/me/invites` | the ones you sent, with `accepted` and the resulting account number |
-| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); needs your name set; refuses your own address and addresses with an account; the link lasts seven days |
+| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); needs your name set; refuses your own address and addresses with an account; ten attempts an hour per account, refused ones included; the link lasts seven days |
 
 ## Export and erase
 

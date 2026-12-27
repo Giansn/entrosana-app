@@ -549,10 +549,15 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (and needs a space after each full stop)");
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");
+  // Die Grenze je Konto zählt jeden Versuch, auch den, der mit «already has an account» endet (2026-12-27, Audit
+  // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche
+  // Adressen ein Konto haben. Die Grenze je Adresse bleibt hinten, sie gilt den Briefen, und ein Versuch schickt keinen
+  // (sonst sperrte, wer eine Adresse fünfmal abfragt, deren Anmeldung für eine Stunde).
+  if (limited("invite:" + ctx.actor.id, 10)) throw new HttpError(429, "too many invitations; try again later");
   if (db.prepare("SELECT 1 FROM actors WHERE email = ?").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
-  if (limited("invite:" + ctx.actor.id, 10) || limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
+  if (limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
   if (limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires) VALUES (?,?,?,?)")

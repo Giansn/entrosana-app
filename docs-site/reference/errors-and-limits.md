@@ -27,6 +27,7 @@ Counted in memory per hour, not stored.
 | proposals | 5 an hour per address, 5 per origin |
 | sign-in links in total | 60 an hour, counted on their own, so the other forms cannot use them up |
 | all other mails in total | 60 an hour; beyond it, confirmations and notifications wait. The notice about a new device is not counted |
+| invitations | 10 attempts an hour per account, refused ones included |
 | searches | 1200 an hour per origin |
 | journal entries | 60 an hour per account |
 | points | 120 changes an hour per account |
