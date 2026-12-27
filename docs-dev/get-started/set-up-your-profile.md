@@ -33,7 +33,7 @@ Below the profile form, still under **Profile**, you add to your public page:
 - **Other links:** up to 12 addresses besides your website, each with a label, like «School website» or «Blog».
 - **Works and papers:** up to 30 entries for what you have written, made or presented. Only the title is needed; where it appeared, a year or date (`2025`, `2025-03` or `2025-03-17`), a link and a short summary are optional.
 
-A label, a title, a place of publication or a summary that contains a link, a web address or an e-mail address is refused, by the same rule as a name: an address belongs in the field made for it, which shows where it leads.
+A label, a title, a place of publication or a summary that contains a link, a web address or an e-mail address is refused, by the same rule as a name: an address belongs in the field made for it, which shows where it leads. Under the title of a work with an address, your page names the site the title leads to.
 
 Only `https://` addresses are accepted. The portfolio and the links are saved with one button, the works and papers with another; links and works can be put in any order. They appear on your public page under «Links» and «Works and papers» while the page and that section are switched on. The record trail gets one line per save, with the names of the parts and the number of entries, never their content.
 

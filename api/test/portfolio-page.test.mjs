@@ -258,7 +258,7 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   // Werke: der Titel ist ein Link, wenn es eine https-Adresse gibt, sonst Text; darunter wo und wann.
   const titles = p.all((n) => n.className === "pw__t");
   assert.deepEqual(titles.map((t) => [t.tag, t.textContent, t.href || null, t.rel || null]), [["a", "Leitbild", "https://schule.example.org/leitbild.pdf", "noopener nofollow ugc"], ["span", "Jahresbericht", null, null], ["span", "Waldtag", null, null]]);
-  assert.deepEqual(p.all((n) => n.className === "pw__m").map((m) => m.textContent), ["Schulrat · 03.2025", "2024", "05.11.2026"]);
+  assert.deepEqual(p.all((n) => n.className === "pw__m").map((m) => m.textContent), ["Schulrat · 03.2025 · schule.example.org", "2024", "05.11.2026"]);
   assert.deepEqual(p.all((n) => n.className === "pw__s").map((m) => m.textContent), ["Wie wir arbeiten.\nUnd warum."]);
   assert.equal(p.withText(/^3 entries$/).length, 1);
   // Links: die Website zuerst, dann die beschrifteten; was keine https-Adresse ist, wird nie ein Link.
@@ -266,6 +266,14 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   assert.deepEqual(rows.map((r) => [r.href, r.rel, r.children.map((c) => c.textContent).join("|")]), [["https://schule.example.org/", "noopener nofollow ugc", "Website|schule.example.org|↗"], ["https://schule.example.org/briefe/", "noopener nofollow ugc", "Elternbriefe|schule.example.org/briefe|↗"]]);
   assert.equal(p.all((n) => /^(javascript|data):/i.test(String(n.href || ""))).length, 0);
   assert.doesNotMatch(p.text(), /Böse/);
+});
+
+// Prüfung vom 2026-12-27, F5: «Brief an die Eltern, bitte lesen» führte zu einem fremden Rechner, und nichts sagte es.
+test("öffentliche seite: unter dem titel eines werks steht, zu welchem rechner er führt; ohne lesbaren rechner ist er kein link", async () => {
+  const work = (url, more) => ({ name: "Brief an die Eltern, bitte lesen", publisher: "", releaseDate: "", url, summary: "", ...more });
+  const p = await shown({ ...PROFILE, sections: ["works"], works: [work("https://primarschule.example.sign-in.evil.example/a?b=1#c"), work("https://xn--entrsana-qbh.app/x", { publisher: "entrosana.app" }), work("https://example.org:8443/", { releaseDate: "2024" }), work("https://"), work("https://%zz/")] });
+  assert.deepEqual(p.errors, []);
+  assert.deepEqual(p.all((n) => n.className === "pw").map((d) => [d.children[0].tag, d.children[1] ? d.children[1].textContent : null]), [["a", "primarschule.example.sign-in.evil.example"], ["a", "entrosana.app · xn--entrsana-qbh.app"], ["a", "2024 · example.org:8443"], ["span", null], ["span", null]]);
 });
 
 test("öffentliche seite: eine person wie bisher, auch mit einer antwort ohne die neuen felder", async () => {

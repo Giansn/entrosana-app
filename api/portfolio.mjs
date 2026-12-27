@@ -23,6 +23,7 @@
 import { append } from "./audit.mjs";
 import { line, lines, plainLinkIn, looksLike } from "./contributions.mjs";
 import { PAGE_OPEN } from "./hold.mjs";
+import { domainToUnicode } from "node:url";
 
 export const KINDS = ["person", "organisation"];
 // Die Abschnitte der öffentlichen Seite in der üblichen Reihenfolge. «works» kam mit 028 dazu, zwischen den Links
@@ -37,19 +38,34 @@ const text = (v) => (typeof v === "string" ? v : v == null ? "" : typeof v === "
 // Ein Link: «https://…», ein Rechnername mit einem Punkt, keine Zugangsdaten. Leer bleibt leer. Abgewiesen wird, was
 // Leerraum oder Steuerzeichen enthält: der Parser nähme Zeilenumbrüche und Tabulatoren stillschweigend heraus, und
 // gespeichert wäre dann nicht, was jemand geschickt hat.
+// Die Länge zählt, wie man die Adresse liest: gespeichert steht ein «ж» als «%D0%B6» und «müller.example» als
+// «xn--mller-kva.example», und so kommt sie beim nächsten Speichern zurück. Gezählt nach den gespeicherten Zeichen wäre sie
+// beim zweiten Mal zu lang, und mit ihr ginge nichts mehr zu speichern (2026-12-27).
+const readable = (u) => u.origin.replace(u.hostname, () => domainToUnicode(u.hostname)) + u.href.slice(u.origin.length).replace(/(?:%[0-9a-f]{2})+/gi, (run) => { try { return decodeURI(run); } catch { return run; } });
+// Ein Verweis aus einem Brief der Plattform meldet an, wer ihn öffnet: hinter dem grossen Knopf einer öffentlichen Seite
+// führte er Fremde in das Konto dessen, der ihn eingetragen hat (Prüfung vom 2026-12-27, F7). Wer über eine andere Adresse
+// dorthin umleitet, kommt so noch durch; dafür muss die Anmeldeseite selbst fragen, bevor sie das Konto wechselt.
+// Es zählen entrosana.app und, bei einer Kopie, deren eigener Rechner.
+const OWN_HOSTS = ["entrosana.app", String(process.env.PUBLIC_ORIGIN || "").replace(/^https?:\/\//i, "").replace(/[:/?#].*$/, "").toLowerCase()].filter(Boolean);
+const signsIn = (u) => u.searchParams.has("verify") && OWN_HOSTS.some((h) => ("." + u.hostname.replace(/\.$/, "")).endsWith("." + h));
 export function httpsLink(v, what = "a link") {
   const raw = text(v); if (raw === null) throw err(400, `${what} must be text`);
   const s = raw.trim(); if (!s) return "";
-  if (s.length > LIMITS.url) throw err(400, `${what} has at most ${LIMITS.url} characters`);
+  if (s.length > 4 * LIMITS.url) throw err(400, `${what} has at most ${LIMITS.url} characters`);
   if (/[\s\u0000-\u001f\u007f-\u009f]/u.test(s)) throw err(400, `${what} must not contain spaces or line breaks`);
   if (!/^https:\/\//i.test(s)) throw err(400, `${what} must begin with https://`);
   let u; try { u = new URL(s); } catch { throw err(400, `${what} must be a full address, like https://example.org/page`); }
   if (u.protocol !== "https:") throw err(400, `${what} must begin with https://`);
   if (u.username || u.password) throw err(400, `${what} must not carry a user name or a password`);
   if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+\.?$/.test(u.hostname)) throw err(400, `${what} needs a host name with a dot, like example.org`);
+  if (signsIn(u)) throw err(400, `${what} must not be a sign-in or invitation link`);
+  if (readable(u).length > LIMITS.url) throw err(400, `${what} has at most ${LIMITS.url} characters`);
   if (u.href.length > 4 * LIMITS.url) throw err(400, `${what} is too long once it is encoded`);
   return u.href;
 }
+// Eine Adresse, die vor dieser Regel gespeichert wurde (die Website im Profil), so wie die Regel sie heute speichern würde;
+// leer, wenn sie sie abwiese.
+export function shownLink(v) { try { return httpsLink(v); } catch { return ""; } }
 
 // Ein Datum wie in JSON Resume: ein Jahr, Jahr und Monat, oder ein Tag. Geprüft wird, dass es den Tag gibt.
 export function releaseDate(v, what = "the date") {

@@ -23,7 +23,7 @@ import { standingOf, currentApplication, openApplication, listApplications, deci
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
 import { PAGE_OPEN, holdOf, holdView, eraseHold } from "./hold.mjs";
-import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS } from "./portfolio.mjs";
+import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS, httpsLink } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
@@ -1019,7 +1019,9 @@ routes.set("PATCH /api/me", async (ctx) => {
   // Öffentliche Kontaktadresse: frei wählbar, darf leer sein, muss aber eine Adresse sein. Die Anmeldeadresse bleibt davon unberührt.
   // Eine bei entrosana trägt nur das Team: der Knopf «Contact contributor» auf der Seite eines Fremden führte sonst zu uns.
   if (body.contact !== undefined) { const c = str(body.contact, 254), no = c && borrowedMailbox(c, isTeam(ctx.actor)); if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new HttpError(400, "contact must be an e-mail address"); if (no) throw new HttpError(400, no); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
-  if (body.website !== undefined) { const w = str(body.website, 200); if (w && !/^https:\/\/[^\s]+$/.test(w)) throw new HttpError(400, "website must be an https link"); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }
+  // Dieselbe Regel wie für die Links (Prüfung vom 2026-12-27, F5): «https://www.schule.example@anderswo.example» zeigte
+  // einen Namen und führte zu einem anderen.
+  if (body.website !== undefined) { const w = lift(() => httpsLink(body.website, "the website")); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }
   // Die öffentliche Seite (027, 2026-12-27, Audit Fund 10): true schaltet sie ein, false aus. Sie ist die Wahl der Person;
   // ein Name allein macht niemanden mehr öffentlich. Nur true oder false, damit kein Versehen sie einschaltet.
   if (body.public_page !== undefined) { if (typeof body.public_page !== "boolean") throw new HttpError(400, "public_page must be true or false"); sets.push("public_page = ?"); vals.push(body.public_page ? 1 : 0); changed.push(body.public_page ? "public page on" : "public page off"); }

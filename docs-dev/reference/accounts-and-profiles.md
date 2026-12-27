@@ -29,7 +29,7 @@ Everything about the signed-in account, its public page, journal, applications a
 | `bio` | up to 4000 |
 | `place` | up to 120 |
 | `contact` | an e-mail address for the public page; one at entrosana is for the team, and a word that mixes two alphabets is refused as in a name |
-| `website` | an `https://` link |
+| `website` | an `https://` address, by the rule for a link's `url` in [Portfolio: button, links, works, sections, kind of page](#portfolio-button-links-works-sections-kind-of-page) |
 | `langs` | an array of language codes from the entrosana platform's list |
 | `public_page` | `true` or `false`: whether your public page exists. Off for a new account until you send `true`; anything but a boolean answers 400 |
 
@@ -66,7 +66,7 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 |---|---|
 | `kind` | `person` or `organisation`: what the public page presents. The account states it; nobody checks it, and an organisation's page says so below the name. It leaves out `org` and `role` |
 | `portfolio_url` | the address of a portfolio elsewhere, by the rule for a link's `url`; an empty string removes it. While it is set, the public page shows a large button that leads there |
-| `links` | at most 12 objects `{"label", "url"}`. `label`: 1 to 60 characters on one line, refused when it contains a link, a web address or an e-mail address, by the rule for `name` above. `url`: an `https://` address whose host name has a dot, without user name or password, without spaces, at most 300 characters; it is stored the way a browser reads it |
+| `links` | at most 12 objects `{"label", "url"}`. `label`: 1 to 60 characters on one line, refused when it contains a link, a web address or an e-mail address, by the rule for `name` above. `url`: an `https://` address whose host name has a dot, without user name or password, without spaces, at most 300 characters as you read them and 1200 as a browser encodes them; it is stored the way a browser reads it. A sign-in or invitation link of the platform is refused: it would sign a visitor in to the account it was made for |
 | `works` | at most 30 objects with the field names of JSON Resume's `publications`: `name` (1 to 160 characters, required), `publisher` (up to 120), `releaseDate` (`2025`, `2025-03` or `2025-03-17`), `url` (as for a link), `summary` (up to 600, line breaks kept). `name`, `publisher` and `summary` follow the same rule as a label |
 | `sections` | the sections of the page in the wanted order, each `{"key", "on"}` or only the key. Keys: `about`, `documents`, `links`, `works`, `contributions`, `journal`; a key that is missing is appended, switched on |
 

@@ -4,7 +4,7 @@ import { publicFiles } from "./files.mjs";
 import { append } from "./audit.mjs";
 import { rolesOf } from "./policy.mjs";
 import { standingOf } from "./applications.mjs";
-import { publicPortfolio, sectionOff, PAGE_KIND } from "./portfolio.mjs";
+import { publicPortfolio, sectionOff, PAGE_KIND, shownLink } from "./portfolio.mjs";
 import { PAGE_OPEN } from "./hold.mjs";
 export const MAX_TEXT = 2000;
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
@@ -89,7 +89,7 @@ export function publicProfile(db, id) {
   return { id: a.id, name: a.name, slug: slugOf(db, a), kind: pf.kind, sections: pf.sections, standing: standingOf(roles), since: String(a.created).slice(0, 10), avatar: a.avatar ? (a.avatar_updated || "1") : null,
     contact: a.contact_email || "",
     files: on("documents") ? publicFiles(db, a.id) : [],
-    profile: { org: org ? "" : a.org || "", role: org ? "" : a.role || "", about: a.about || "", bio: on("about") ? a.bio || "" : "", place: a.place || "", website: on("links") ? a.website || "" : "", langs: a.langs ? String(a.langs).split(",").filter(Boolean) : [] },
+    profile: { org: org ? "" : a.org || "", role: org ? "" : a.role || "", about: a.about || "", bio: on("about") ? a.bio || "" : "", place: a.place || "", website: on("links") ? shownLink(a.website) : "", langs: a.langs ? String(a.langs).split(",").filter(Boolean) : [] },
     portfolio_url: pf.portfolio_url, links: pf.links, works: pf.works,
     modules: on("contributions") ? modules : [], journal: on("journal") ? listJournal(db, a.id, true).map(e => ({ id: e.id, text: e.text, created: e.created, updated: e.updated })) : [] };
 }

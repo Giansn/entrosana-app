@@ -13914,7 +13914,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:148"
+  "at": "assets/profile.js:150"
  },
  "profile.card.published": {
   "text": "published {date}",
@@ -13925,7 +13925,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:206"
+  "at": "assets/profile.js:209"
  },
  "profile.contact.button": {
   "text": "Contact contributor",
@@ -13936,7 +13936,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:107"
+  "at": "assets/profile.js:109"
  },
  "profile.contact.buttonHolder": {
   "text": "Contact the account holder",
@@ -13947,7 +13947,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:107"
+  "at": "assets/profile.js:109"
  },
  "profile.contact.subject": {
   "text": "Via the entrosana platform",
@@ -13958,7 +13958,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:108"
+  "at": "assets/profile.js:110"
  },
  "profile.contact.subjectHub": {
   "text": "For {name} (entrosana platform)",
@@ -13969,7 +13969,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:109"
+  "at": "assets/profile.js:111"
  },
  "profile.contact.via": {
   "text": "via info@entrosana.com",
@@ -13980,7 +13980,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:109"
+  "at": "assets/profile.js:111"
  },
  "profile.contrib.count": {
   "text": "{n} published",
@@ -13991,7 +13991,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:199"
+  "at": "assets/profile.js:202"
  },
  "profile.contrib.sub": {
   "text": "Modules under this name. Each one opens as a lesson you can run.",
@@ -14002,7 +14002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:200"
+  "at": "assets/profile.js:203"
  },
  "profile.contrib.title": {
   "text": "Contributions",
@@ -14013,7 +14013,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:199"
+  "at": "assets/profile.js:202"
  },
  "profile.day.today": {
   "text": "Today",
@@ -14046,7 +14046,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:155"
+  "at": "assets/profile.js:157"
  },
  "profile.docs.count.other": {
   "text": "{count} files",
@@ -14057,7 +14057,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:155"
+  "at": "assets/profile.js:157"
  },
  "profile.docs.title": {
   "text": "Documents",
@@ -14068,7 +14068,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:155"
+  "at": "assets/profile.js:157"
  },
  "profile.eyebrow": {
   "text": "Profile",
@@ -14079,7 +14079,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:64"
+  "at": "assets/profile.js:66"
  },
  "profile.facts.entries.one": {
   "text": "public entry",
@@ -14090,7 +14090,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:132"
+  "at": "assets/profile.js:134"
  },
  "profile.facts.entries.other": {
   "text": "public entries",
@@ -14101,7 +14101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:132"
+  "at": "assets/profile.js:134"
  },
  "profile.facts.published": {
   "text": "published",
@@ -14112,7 +14112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:131"
+  "at": "assets/profile.js:133"
  },
  "profile.facts.since": {
   "text": "on the platform since",
@@ -14123,7 +14123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:131"
+  "at": "assets/profile.js:133"
  },
  "profile.file.download": {
   "text": "download",
@@ -14134,7 +14134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:162"
+  "at": "assets/profile.js:164"
  },
  "profile.file.noExt": {
   "text": "file",
@@ -14145,7 +14145,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:158"
+  "at": "assets/profile.js:160"
  },
  "profile.file.preview": {
   "text": "preview",
@@ -14156,7 +14156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:162"
+  "at": "assets/profile.js:164"
  },
  "profile.journal.edited": {
   "text": "edited",
@@ -14167,7 +14167,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:220"
+  "at": "assets/profile.js:223"
  },
  "profile.journal.sub": {
   "text": "public entries",
@@ -14178,7 +14178,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:216"
+  "at": "assets/profile.js:219"
  },
  "profile.journal.title": {
   "text": "Journal",
@@ -14189,7 +14189,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:216"
+  "at": "assets/profile.js:219"
  },
  "profile.kind.notChecked": {
   "text": "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.",
@@ -14200,7 +14200,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:90"
+  "at": "assets/profile.js:92"
  },
  "profile.kind.organisation": {
   "text": "organisation",
@@ -14211,7 +14211,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:95"
+  "at": "assets/profile.js:97"
  },
  "profile.links.title": {
   "text": "Links",
@@ -14222,7 +14222,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:174"
+  "at": "assets/profile.js:176"
  },
  "profile.links.website": {
   "text": "Website",
@@ -14233,7 +14233,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:172"
+  "at": "assets/profile.js:174"
  },
  "profile.meta.since": {
   "text": "on the platform since {date}",
@@ -14244,7 +14244,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:97"
+  "at": "assets/profile.js:99"
  },
  "profile.none.sub": {
   "text": "The address needs a number, like /p/2, or a name, like /contributors/anna_meier.",
@@ -14255,7 +14255,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:64"
+  "at": "assets/profile.js:66"
  },
  "profile.none.title": {
   "text": "No such profile",
@@ -14266,7 +14266,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:64"
+  "at": "assets/profile.js:66"
  },
  "profile.notPublic.sub": {
   "text": "Either the address is wrong, or this page is not public.",
@@ -14277,7 +14277,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:66"
+  "at": "assets/profile.js:68"
  },
  "profile.notPublic.title": {
   "text": "No public profile here",
@@ -14288,7 +14288,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:66"
+  "at": "assets/profile.js:68"
  },
  "profile.pdf.close": {
   "text": "Close",
@@ -14299,7 +14299,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:45"
+  "at": "assets/profile.js:47"
  },
  "profile.pdf.download": {
   "text": "Download",
@@ -14310,7 +14310,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:44"
+  "at": "assets/profile.js:46"
  },
  "profile.pdf.frame": {
   "text": "PDF preview",
@@ -14321,7 +14321,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:41"
+  "at": "assets/profile.js:43"
  },
  "profile.pdf.open": {
   "text": "Open in a new tab ↗",
@@ -14332,7 +14332,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:43"
+  "at": "assets/profile.js:45"
  },
  "profile.portfolio.button": {
   "text": "Portfolio",
@@ -14343,7 +14343,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:119"
+  "at": "assets/profile.js:121"
  },
  "profile.report": {
   "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.",
@@ -14354,7 +14354,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:232"
+  "at": "assets/profile.js:235"
  },
  "profile.role.developer": {
   "text": "Developer",
@@ -14486,7 +14486,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:236"
+  "at": "assets/profile.js:239"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -14497,7 +14497,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:236"
+  "at": "assets/profile.js:239"
  },
  "profile.works.count.one": {
   "text": "{count} entry",
@@ -14508,7 +14508,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:185"
+  "at": "assets/profile.js:188"
  },
  "profile.works.count.other": {
   "text": "{count} entries",
@@ -14519,7 +14519,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:185"
+  "at": "assets/profile.js:188"
  },
  "profile.works.title": {
   "text": "Works and papers",
@@ -14530,7 +14530,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:185"
+  "at": "assets/profile.js:188"
  },
  "project.addbar.hint": {
   "text": "The circle marks a task as done, p1 to p4 is its priority. Drag a card to move it.",

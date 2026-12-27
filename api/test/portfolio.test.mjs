@@ -91,6 +91,13 @@ test("abgewiesen: was kein https-link, kein datum, kein bekannter abschnitt ist;
   refused(link("https://example.org/a\nb"), /must not contain spaces or line breaks/);
   refused(link("https://example.org/" + "a".repeat(LIMITS.url)), /has at most 300 characters/);
   refused(link("https://"), /must be a full address/);
+  // Ein Verweis aus einem Brief der Plattform (Prüfung vom 2026-12-27, F7): er meldete an, wer ihn öffnet. In jeder
+  // Schreibweise, die ein Browser gleich liest, und an jeder der drei Stellen, an denen eine Adresse stehen kann.
+  const no = /must not be a sign-in or invitation link/;
+  for (const url of ["https://entrosana.app/me?verify=abc", "https://www.entrosana.app/me?verify=abc", "https://ENTROSANA.app./contribute/status?a=1&verify=x", "https://entrosana.app/me?%76erify=x", "https://entrosana.app:443/me?verify"]) {
+    refused(link(url), no); refused(() => savePortfolio(db, actor, { portfolio_url: url }), no); refused(() => savePortfolio(db, actor, { works: [{ name: "Ein Werk", url }] }), no); }
+  // Eine Seite der Plattform ist ein Link wie jeder andere, und dasselbe Wort anderswo auch.
+  for (const url of ["https://entrosana.app/p/3", "https://entrosana.app/modules/wald?lang=de", "https://example.org/?verify=1", "https://notentrosana.app/?verify=1"]) assert.equal(httpsLink(url), url);
   refused(link(""), /link 1 needs an address/);
   refused(link("https://example.org/", "   "), /link 1 needs a label/);
   refused(link("https://example.org/", { a: 1 }), /link 1: the label must be text/);
@@ -161,6 +168,23 @@ test("gespeichert ist, was geprüft wurde: nichts unsichtbares, und ein link so,
   const all = JSON.stringify([db.prepare("SELECT * FROM portfolio_links").all(), db.prepare("SELECT * FROM portfolio_works").all(), db.prepare("SELECT * FROM portfolio").all()]);
   assert.doesNotMatch(all, /[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u);
   for (const l of saved.links) assert.match(l.url, /^[\x21-\x7e]+$/);
+  db.close();
+});
+
+// Gefunden am 2026-12-27: gespeichert steht jeder fremde Buchstabe als «%D0%B6». Zählte die Regel diese Zeichen, wäre
+// dieselbe Adresse beim nächsten Speichern zu lang, und mit ihr die ganze Liste nicht mehr zu speichern.
+test("was gespeichert ist, lässt sich unverändert wieder speichern, in jeder schrift", () => {
+  const { db } = open(":memory:"); const a = person(db, "anna@example.org", "Anna Meier"), actor = { id: a };
+  const long = ["https://ru.example.org/wiki/" + "ж".repeat(190), "https://ar.example.org/wiki/" + "ب".repeat(150), "https://müller.example/" + "a".repeat(LIMITS.url - 23), "https://example.org/100%/" + "ü".repeat(100), "https://example.org/?q=" + "語".repeat(120)];
+  for (const url of long) { const once = httpsLink(url); assert.equal(httpsLink(once), once, url.slice(0, 40)); }
+  let was = savePortfolio(db, actor, { portfolio_url: long[0], links: long.map((url, i) => ({ label: "L" + i, url })), works: long.map((url, i) => ({ name: "W" + i, url })) });
+  for (let i = 0; i < 2; i++) { const again = savePortfolio(db, actor, { portfolio_url: was.portfolio_url, links: was.links, works: was.works }); assert.deepEqual([again.portfolio_url, again.links, again.works], [was.portfolio_url, was.links, was.works]); was = again; }
+  // Die Grenze gilt weiter, und zwar für das, was man liest: genau 300 gehen, 301 nicht. Und was ein Browser daraus macht,
+  // hat seine eigene.
+  const read = (n) => "https://ru.example.org/" + "ж".repeat(150) + "a".repeat(n - 173); assert.equal(read(LIMITS.url).length, LIMITS.url);
+  assert.ok(httpsLink(httpsLink(read(LIMITS.url)))); refused(() => savePortfolio(db, actor, { portfolio_url: read(LIMITS.url + 1) }), /has at most 300 characters/);
+  refused(() => httpsLink("https://ru.example.org/" + "ж".repeat(LIMITS.url - 23)), /is too long once it is encoded/);
+  refused(() => httpsLink("https://example.org/" + "a".repeat(5 * LIMITS.url)), /has at most 300 characters/);
   db.close();
 });
 

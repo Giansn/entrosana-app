@@ -30,6 +30,8 @@
   // Fremde Adressen (Portfolio, Links, Werke): ein Link nur für https, gezeigt ohne «https://» am Anfang.
   var HTTPS = /^https:\/\//i;
   function shortUrl(u) { return String(u).replace(HTTPS, "").replace(/\/$/, ""); }
+  // Der Rechner, zu dem eine Adresse führt, wie ein Browser ihn liest (nachgemachte Buchstaben stehen als «xn--…»). Leer heisst: kein Link.
+  function siteOf(u) { if (!HTTPS.test(u || "")) return ""; try { return new URL(u).host; } catch (e) { return ""; } }
   // Vorschau eines PDF im Rahmen: die API liefert mit ?inline=1 statt als Anhang,
   // die CSP erlaubt frame-src 'self'. Ein Dialog für die ganze Seite, Inhalt je Klick.
   var pdfDlg = null;
@@ -178,16 +180,17 @@
         ll.appendChild(w);
       });
     };
-    // Werke und Arbeiten (028): der Titel (ein Link, wenn es einen gibt), darunter wo und wann, dann die Zusammenfassung
-    // mit ihren Zeilenumbrüchen.
+    // Werke und Arbeiten (028): der Titel (ein Link, wenn es einen gibt), darunter wo und wann und zuletzt der Rechner, zu
+    // dem der Titel führt (Prüfung vom 2026-12-27, F5: ein Titel sagt es nicht), dann die Zusammenfassung mit ihren
+    // Zeilenumbrüchen.
     R.works = function () {
       if (!(p.works && p.works.length)) return;
       var wl = el("div", "pwl"); part(t("profile.works.title", "Works and papers"), tn("profile.works.count", p.works.length, "{count} entry", "{count} entries", { count: p.works.length })).appendChild(wl);
       p.works.forEach(function (w) {
-        var d = el("div", "pw"), linked = HTTPS.test(w.url || ""), h = el(linked ? "a" : "span", "pw__t", w.name);
-        if (linked) { h.href = w.url; h.rel = "noopener nofollow ugc"; }
+        var d = el("div", "pw"), site = siteOf(w.url), h = el(site ? "a" : "span", "pw__t", w.name);
+        if (site) { h.href = w.url; h.rel = "noopener nofollow ugc"; }
         d.appendChild(h);
-        var meta = [w.publisher, released(w.releaseDate)].filter(Boolean).join(" · ");
+        var meta = [w.publisher, released(w.releaseDate), site].filter(Boolean).join(" · ");
         if (meta) d.appendChild(el("p", "pw__m", meta));
         if (w.summary) d.appendChild(el("p", "pw__s", w.summary));
         wl.appendChild(d);
