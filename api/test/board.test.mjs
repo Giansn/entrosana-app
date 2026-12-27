@@ -80,6 +80,32 @@ test("brett: escape holt den alten titel zurück, ein leerer titel bleibt nicht"
   assert.equal(p.stored().projects.x.name, "Trip to the lake");
 });
 
+test("brett: nach «zurück» bekommt keine karte den titel einer anderen", async () => {
+  // Der Browser füllt beim Zurückgehen die alten Inhalte der Reihe nach in die Felder der neu gezeichneten Seite, ausser
+  // wo autocomplete «off» ist. Das Verlassen eines so gefüllten Feldes speicherte den Titel aus einem anderen Projekt.
+  const p = await board(two()), fields = p.all((n) => ["input", "textarea", "select"].includes(n.tag) && n.closest("#main"));
+  assert.ok(fields.length >= 7, "Felder gefunden: " + fields.length);
+  assert.deepEqual(fields.filter((n) => n.autocomplete !== "off").map((n) => n.className || n.tag), []);
+});
+
+test("brett: der klick, der das umbenennen beendet, kommt an", async () => {
+  // blur kommt vor dem Klick. Zeichnete das Verlassen neu, träfe der Klick ein Element, das es nicht mehr gibt.
+  const p = await board(two()), circle = p.at("check", "x1"), name = p.body.querySelector(".view__title").querySelector("input");
+  type(name, "Trip to the lake"); name.blur();
+  assert.ok(circle.isConnected, "das Brett wurde neu gezeichnet, der Klick geht ins Leere");
+  assert.equal(p.stored().projects.x.name, "Trip to the lake");
+  assert.deepEqual(p.all((n) => n.className === "navitem__t").map((n) => n.textContent), ["Trip to the lake", "Reading week"]);
+  circle.click(); assert.equal(p.stored().projects.x.tasks[0].section_id, "done");
+});
+
+test("brett: nach einer wahl in einer liste bleibt der fokus bei der liste", async () => {
+  // In Chrome liegt der Fokus während der Wahl auf dem Eintrag in der Liste, nicht auf der Liste.
+  const p = await board(two()), move = p.at("move-sel", "x1"), choice = move.children[1];
+  choice.focus(); move.value = "in_progress"; move.fire("change");
+  assert.equal(p.stored().projects.x.tasks[0].section_id, "in_progress");
+  assert.equal(p.focused(), p.at("move-sel", "x1"), "der Fokus ging verloren");
+});
+
 test("brett: nimmt der browser nichts an, steht es da, und es verschwindet, wenn es wieder geht", async () => {
   const p = await board(two());
   assert.equal(p.body.querySelector("#unsaved"), null);
