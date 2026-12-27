@@ -31,6 +31,11 @@
     var input = el("input"); input.type = "text"; input.autocomplete = "off"; input.placeholder = t("me.langs.placeholder", "Type a letter or a name…");
     input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "false"); input.setAttribute("aria-autocomplete", "list");
     var list = el("div", "langpick__list"); list.setAttribute("role", "listbox"); list.hidden = true;
+    // Die Liste der Treffer (vierte Runde, dritte Prüfung N5): sie hatte keinen Namen, das Feld nannte sie nicht, und
+    // welchen Treffer die Pfeiltasten markieren, war nur zu sehen. Jetzt trägt sie die Worte, die über dem Feld stehen,
+    // das Feld nennt sie (aria-controls) und den markierten Treffer (aria-activedescendant), und jeder Treffer sagt,
+    // ob er markiert ist (aria-selected).
+    list.id = "langpick-list-" + (++uid); list.setAttribute("aria-label", t("me.edit.langs", "Languages")); input.setAttribute("aria-controls", list.id);
     function starts(l, q) { return l[1].toLowerCase().indexOf(q) === 0 || (l[2] || "").toLowerCase().indexOf(q) === 0 || l[0] === q; }
     function contains(l, q) { return l[1].toLowerCase().indexOf(q) >= 0 || (l[2] || "").toLowerCase().indexOf(q) >= 0; }
     function render() {
@@ -40,18 +45,22 @@
       input.disabled = sel.length >= max; input.placeholder = input.disabled ? t("me.langs.max", "Up to {max} languages.", { max: max }) : t("me.langs.placeholder", "Type a letter or a name…");
     }
     function filter() {
-      var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1;
+      var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1; input.removeAttribute("aria-activedescendant");
       if (!q) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
       var free = LANGS.filter(function (l) { return sel.indexOf(l[0]) < 0; });
       // Ein einzelner Buchstabe: nur englische Namen mit diesem Anfang, damit unter S nicht «Albanian · Shqip» steht.
       var m = q.length === 1 ? free.filter(function (l) { return l[1].toLowerCase().indexOf(q) === 0; }) : free.filter(function (l) { return starts(l, q); });
       if (!m.length) m = free.filter(function (l) { return contains(l, q); });
-      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : "")); b.type = "button"; b.setAttribute("role", "option"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
-      if (!m.length) list.appendChild(el("span", "langpick__none", t("me.langs.noMatch", "No language matches «{q}».", { q: input.value })));
+      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : "")); b.type = "button"; b.setAttribute("role", "option"); b.id = list.id + "-" + l[0]; b.setAttribute("aria-selected", "false"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
+      // Eine listbox enthält nur Einträge: auch der Satz «kein Treffer» ist einer, einer, den man nicht wählen kann.
+      if (!m.length) { var none = el("span", "langpick__none", t("me.langs.noMatch", "No language matches «{q}».", { q: input.value })); none.setAttribute("role", "option"); none.setAttribute("aria-disabled", "true"); none.setAttribute("aria-selected", "false"); list.appendChild(none); }
       list.hidden = false; input.setAttribute("aria-expanded", "true");
     }
     function add(code) { if (sel.indexOf(code) < 0 && sel.length < max) sel.push(code); input.value = ""; render(); filter(); if (!input.disabled) input.focus(); }
-    function mark(opts) { for (var i = 0; i < opts.length; i++) opts[i].classList.toggle("is-hi", i === hi); if (opts[hi]) opts[hi].scrollIntoView({ block: "nearest" }); }
+    function mark(opts) {
+      for (var i = 0; i < opts.length; i++) { opts[i].classList.toggle("is-hi", i === hi); opts[i].setAttribute("aria-selected", String(i === hi)); }
+      if (opts[hi]) { input.setAttribute("aria-activedescendant", opts[hi].id); opts[hi].scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant");
+    }
     input.addEventListener("input", filter);
     input.addEventListener("keydown", function (e) {
       var opts = list.querySelectorAll(".langpick__opt");
