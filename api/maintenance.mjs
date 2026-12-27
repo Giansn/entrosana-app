@@ -120,15 +120,35 @@ export function exportActor(db, actor) {
            contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens };
 }
 
-// Ruhende Konten (2026-09-10): letzte Regung = jüngste Marke (last_used oder created) oder das Konto selbst.
+// Ruhende Konten (2026-09-10): letzte Regung = jüngste Marke (last_used oder created), die jüngste Anmeldung laut Kette
+// (seit der dritten Runde, siehe lastActivity) oder das Konto selbst.
 // Nach NOTICE_MS ohne Regung geht ein Hinweis, nach weiteren GRACE_MS ohne Regung wird gelöscht.
 // Team-Konten (owner, reviewer) und Dienstkonten sind ausgenommen. mailFn(actor) und eraseFn(actor)
 // kommen vom Dienst; hier wird nur entschieden und gebucht.
 export const DORMANT_NOTICE_MS = 730 * 86400e3, DORMANT_GRACE_MS = 92 * 86400e3;
-export function lastActivity(db, actorId) {
+// Seit der dritten Runde (2026-12-27, E5) zählt auch die jüngste Anmeldung aus der Kette: die «verify.ok»-Zeile des
+// Kontos, die nicht älter ist als das Konto (eine ältere gehört einem früheren Konto mit derselben Nummer). Vorher
+// vergass das Konto seine letzte Anmeldung, sobald das Aufräumen ihre Sitzung wegnahm (sieben Tage nach deren Ablauf):
+// ein Konto, das älter ist als zwei Jahre, bekam den Hinweis dann immer wieder und wurde etwa vier Monate nach seiner
+// letzten Anmeldung gelöscht.
+// signIns: die Anmeldungen aller Konten aus einem Durchgang über die Kette (lastSignIns). Kein Index der Kette passt
+// zu dieser Frage; je Konto einzeln gefragt, läse ein Durchgang die ganze Kette einmal je Konto.
+export function lastSignIns(db) {
+  const created = new Map(db.prepare("SELECT id, created FROM actors WHERE kind = 'email'").all().map((a) => [a.id, a.created]));
+  const last = new Map();
+  for (const x of db.prepare("SELECT actor_id, t FROM audit WHERE kind = 'verify.ok' AND actor_id IS NOT NULL").iterate()) {
+    const since = created.get(x.actor_id);
+    if (since === undefined || !(x.t >= since)) continue;
+    if (!last.has(x.actor_id) || x.t > last.get(x.actor_id)) last.set(x.actor_id, x.t);
+  }
+  return last;
+}
+export function lastActivity(db, actorId, signIns = null) {
   const r = db.prepare("SELECT MAX(COALESCE(last_used, created)) t FROM actor_tokens WHERE actor_id = ?").get(actorId);
   const a = db.prepare("SELECT created FROM actors WHERE id = ?").get(actorId);
-  return Math.max(r && r.t ? Date.parse(r.t) : 0, a && a.created ? Date.parse(a.created) : 0);
+  const ok = signIns ? signIns.get(actorId)
+    : a && a.created ? db.prepare("SELECT MAX(t) t FROM audit WHERE kind = 'verify.ok' AND actor_id = ? AND t >= ?").get(actorId, a.created).t : null;
+  return Math.max(r && r.t ? Date.parse(r.t) : 0, a && a.created ? Date.parse(a.created) : 0, ok ? Date.parse(ok) : 0);
 }
 // Erst der Brief, dann der Vermerk (2026-12-27, zweite Runde, Nachtrag zu C8). Vorher wurde das Konto vermerkt und
 // «notice sent» in die Kette geschrieben, bevor der Brief hinausging, und sein Ausgang nicht angesehen. War die
@@ -142,9 +162,9 @@ export async function dormantSweep(db, now = new Date(), mailFn = () => Promise.
   const out = { noticed: 0, erased: 0, cleared: 0 };
   const rows = db.prepare(`SELECT a.* FROM actors a WHERE a.kind = 'email' AND a.email IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id AND r.role IN ('owner', 'reviewer'))`).all();
-  const due = [];
+  const due = [], signIns = lastSignIns(db);
   for (const a of rows) {
-    const idle = now.getTime() - lastActivity(db, a.id);
+    const idle = now.getTime() - lastActivity(db, a.id, signIns);
     if (a.dormant_notice && idle < DORMANT_NOTICE_MS) {   // hat sich nach dem Hinweis gemeldet
       db.prepare("UPDATE actors SET dormant_notice = NULL WHERE id = ?").run(a.id); out.cleared++; continue;
     }
@@ -157,7 +177,8 @@ export async function dormantSweep(db, now = new Date(), mailFn = () => Promise.
     let r = null; try { r = await mailFn(a); } catch { r = null; }
     if (!r || !r.ok) { out.unsent = (out.unsent || 0) + 1; continue; }
     const still = db.prepare("SELECT dormant_notice FROM actors WHERE id = ? AND email IS NOT NULL").get(a.id);
-    if (!still || still.dormant_notice || now.getTime() - lastActivity(db, a.id) < DORMANT_NOTICE_MS) continue;
+    // Eine Anmeldung, während der Brief unterwegs war, hinterlässt eine Sitzung: die sieht lastActivity() auch mit der Liste von vorhin.
+    if (!still || still.dormant_notice || now.getTime() - lastActivity(db, a.id, signIns) < DORMANT_NOTICE_MS) continue;
     db.prepare("UPDATE actors SET dormant_notice = ? WHERE id = ?").run(now.toISOString(), a.id);
     append(db, { kind: "dormant.notice", actor_id: a.id, resource: "actor:" + a.id, text: "no sign-in for 24 months; notice sent, 3 months to sign in" });
     out.noticed++;

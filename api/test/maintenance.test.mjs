@@ -136,3 +136,55 @@ test("export: nur zeilen aus der eigenen zeit; die eines früheren kontos mit de
   assert.deepEqual(ex.audit.map(l => l.t + " " + l.kind), ["2026-12-01T10:05:00.000Z verify.ok", "2026-12-02T10:00:00.000Z contribution.confirmed"]);
   db.close();
 });
+
+// Dritte Runde (E5, R2-5): die letzte Regung war die jüngste Sitzung oder das Entstehen des Kontos. Das Aufräumen nimmt
+// eine Sitzung sieben Tage nach ihrem Ablauf weg; 37 Tage nach einer Anmeldung zählte darum wieder das Entstehen. Ein
+// Konto, das älter ist als zwei Jahre, bekam den Hinweis immer wieder und wurde etwa vier Monate nach seiner letzten
+// Anmeldung gelöscht. Jetzt zählt auch die jüngste «verify.ok»-Zeile des Kontos, die nicht älter ist als das Konto.
+test("ruhende konten: die letzte anmeldung steht in der kette und zählt, auch wenn ihre sitzung schon aufgeräumt ist", async () => {
+  const { dormantSweep, lastActivity } = await import("../maintenance.mjs");
+  const { db } = open(":memory:");
+  const DAY = 86400e3, T0 = Date.parse("2026-12-27T08:00:00.000Z"), iso = (d) => new Date(T0 + d * DAY).toISOString();
+  let n = 0;
+  const signIn = (id, day, usedUntil = day) => {      // was eine Anmeldung hinterlässt: die Zeile in der Kette und eine Sitzung für 30 Tage
+    db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('',?,?,?,?,?,?)").run("h" + (++n), iso(day), "verify.ok", id, "actor:" + id, "email confirmed");
+    db.prepare("INSERT INTO actor_tokens(actor_id, token_hash, created, expires, last_used) VALUES (?,?,?,?,?)").run(id, "t" + n, iso(day), iso(day + 30), iso(usedUntil));
+  };
+  const sent = [], erased = [];
+  const sweep = (day) => dormantSweep(db, new Date(T0 + day * DAY), a => { sent.push(a.email); return Promise.resolve({ ok: true }); }, a => { erased.push(a.email); db.prepare("UPDATE actors SET email = NULL WHERE id = ?").run(a.id); });
+  const NOTHING = { noticed: 0, erased: 0, cleared: 0 };
+  // Ein Konto, 25 Monate alt, angemeldet vor 45 Tagen; die Sitzung ist abgelaufen und aufgeräumt.
+  const active = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','aktiv@x.ch','A',?,?)").run(iso(-760), iso(-760)).lastInsertRowid);
+  signIn(active, -45);
+  assert.equal(purge(db, new Date(T0)).tokens, 1); assert.equal(db.prepare("SELECT COUNT(*) n FROM actor_tokens").get().n, 0);
+  assert.equal(lastActivity(db, active), T0 - 45 * DAY, "die letzte Regung ist nicht die Anmeldung vor 45 Tagen");
+  assert.deepEqual(await sweep(0), NOTHING); assert.deepEqual(sent, []);
+  // Sie meldet sich an Tag 10 an, benutzt die Plattform bis Tag 40 und macht dann Pause; an Tag 48 ist die Sitzung aufgeräumt.
+  signIn(active, 10, 40); purge(db, new Date(T0 + 48 * DAY));
+  for (const day of [48, 141, 400, 739]) assert.deepEqual(await sweep(day), NOTHING, "Tag " + day);
+  assert.deepEqual([sent, erased], [[], []]);
+  // Der Hinweis kommt 24 Monate nach der letzten Anmeldung, die Löschung 92 Tage danach: nicht früher.
+  assert.deepEqual(await sweep(741), { noticed: 1, erased: 0, cleared: 0 }); assert.deepEqual(sent, ["aktiv@x.ch"]);
+  assert.deepEqual(await sweep(832), NOTHING); assert.deepEqual(erased, []);
+  assert.deepEqual(await sweep(833.1), { noticed: 0, erased: 1, cleared: 0 }); assert.deepEqual(erased, ["aktiv@x.ch"]);
+  // Eine Zeile, die älter ist als das Konto, gehört einem früheren Konto mit derselben Nummer und zählt nicht.
+  const heir = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','erbe@x.ch','E',?,?)").run(iso(900), iso(900)).lastInsertRowid);
+  db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('','alt',?,?,?,?,?)").run(iso(100), "verify.ok", heir, "actor:" + heir, "email confirmed");
+  assert.equal(lastActivity(db, heir), T0 + 900 * DAY);
+  db.close();
+});
+
+test("ruhende konten: die kette wird je durchgang einmal gelesen, nicht einmal je konto", async () => {
+  const { dormantSweep } = await import("../maintenance.mjs");
+  const { db } = open(":memory:");
+  db.exec("BEGIN");
+  const line = db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('',?,?,'spam.honeypot',NULL,NULL,'x')");
+  for (let i = 0; i < 120000; i++) line.run("h" + i, "2026-10-01T00:00:00.000Z");
+  const ins = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)");
+  for (let i = 0; i < 1500; i++) ins.run(`k${i}@x.ch`, "K", "2026-11-01T00:00:00.000Z", "2026-11-01T00:00:00.000Z");
+  db.exec("COMMIT");
+  const t0 = process.hrtime.bigint(); const out = await dormantSweep(db, new Date("2026-12-27T08:00:00.000Z")); const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  assert.deepEqual(out, { noticed: 0, erased: 0, cleared: 0 });
+  assert.ok(ms < 1500, `ein Durchgang über 1500 Konten bei 120 000 Kettenzeilen dauerte ${Math.round(ms)} ms`);
+  db.close();
+});
