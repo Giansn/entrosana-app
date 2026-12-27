@@ -785,7 +785,11 @@
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines";
+    // In einem neuen Fenster (vierte Runde, dritte Prüfung N1): die Seite hält den Verweis aus dem Brief nur noch im
+    // Speicher. Wer den Richtlinien im selben Fenster folgte, fand bei «zurück» das Anmeldeformular und kein Wort mehr
+    // von der Einladung. noopener: das neue Fenster bekommt keinen Griff auf diese Seite.
+    hga.target = "_blank"; hga.rel = "noopener"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
     // Die Fehlerzeile (dritte Runde, P11): «Please confirm this first.» erschien nur sichtbar, niemand hörte es, und der
     // Fokus blieb auf dem Knopf. Jetzt ist die Zeile von Anfang an da und leer (role=alert: was hineinkommt, wird
     // angesagt), das Feld verweist auf sie, gilt als ungültig und bekommt den Fokus.
