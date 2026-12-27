@@ -452,15 +452,28 @@
     // genau einen Ort: Profil und Einladen sind eigene Reiter, und die Knöpfe links öffnen den Reiter gleichen Namens.
     var TABS = [["work", I18N.t("me.tab.work", "My work")], ["profile", I18N.t("me.tab.profile", "Profile")], ["account", I18N.t("me.tab.account", "Account")], ["invite", I18N.t("me.tab.invite", "Invite")]].concat(team ? [["team", I18N.t("me.tab.review", "Review")]] : []);
     var tabs = el("div", "tabs"), panes = {}, tabBtn = {};
-    TABS.forEach(function (d) {
-      var b = el("button", "tabs__b", d[1]); b.type = "button"; b.setAttribute("role", "tab");
-      b.addEventListener("click", function () { show(d[0]); }); tabs.appendChild(b); tabBtn[d[0]] = b;
-      var pn = el("div", "me__pane"); pn.hidden = true; panes[d[0]] = pn;
+    // Reiter, wie Hilfsmittel sie erwarten (vierte Runde, dritte Prüfung N5; dasselbe Muster wie die Gebiete auf /modules,
+    // assets/cards.js). Die Knöpfe trugen role=tab, standen aber in keiner tablist, und nichts sagte, welches Fach zu
+    // welchem Reiter gehört. Jetzt: die Zeile ist eine tablist mit Namen, jeder Reiter nennt sein Fach (aria-controls),
+    // jedes Fach ist ein tabpanel mit dem Namen seines Reiters. In der Tab-Reihenfolge steht nur der gewählte Reiter;
+    // Pfeil links und rechts, Pos1 und Ende wechseln ihn und nehmen den Fokus mit. Die Adressen (#profile, #account,
+    // #invite) bleiben, wie sie waren: show() schreibt sie wie bisher.
+    tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", I18N.t("me.eyebrow", "Your account"));
+    TABS.forEach(function (d, i) {
+      var b = el("button", "tabs__b", d[1]); b.type = "button"; b.setAttribute("role", "tab"); b.id = "me-tab-" + d[0]; b.setAttribute("aria-controls", "me-pane-" + d[0]);
+      b.addEventListener("click", function () { show(d[0]); });
+      b.addEventListener("keydown", function (ev) {
+        var to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? TABS.length - 1 : null;
+        if (to === null || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault(); to = TABS[(to + TABS.length) % TABS.length][0]; show(to); tabBtn[to].focus();
+      });
+      tabs.appendChild(b); tabBtn[d[0]] = b;
+      var pn = el("div", "me__pane"); pn.hidden = true; pn.id = "me-pane-" + d[0]; pn.setAttribute("role", "tabpanel"); pn.setAttribute("aria-labelledby", b.id); panes[d[0]] = pn;
     });
     main.appendChild(tabs); TABS.forEach(function (d) { main.appendChild(panes[d[0]]); });
     function show(key, anchor) {
       if (!panes[key]) key = "work";
-      TABS.forEach(function (d) { var on = d[0] === key; panes[d[0]].hidden = !on; tabBtn[d[0]].classList.toggle("is-on", on); tabBtn[d[0]].setAttribute("aria-selected", String(on)); });
+      TABS.forEach(function (d) { var on = d[0] === key; panes[d[0]].hidden = !on; tabBtn[d[0]].classList.toggle("is-on", on); tabBtn[d[0]].setAttribute("aria-selected", String(on)); tabBtn[d[0]].tabIndex = on ? 0 : -1; });
       try { history.replaceState(null, "", "/me" + (key === "work" ? "" : "#" + key)); } catch (e) {}
       if (anchor) { var a = document.getElementById(anchor); if (a) a.scrollIntoView({ block: "start" }); }
     }
