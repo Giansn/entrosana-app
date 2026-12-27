@@ -522,7 +522,6 @@ p{ margin:0 0 var(--pad-para) }
   .rail__item, .nav__projects .navitem{ min-height:2.75rem }
   .rail__chev{ width:2.2rem; min-height:2.75rem }
   .rail__row .rail__plus{ width:2rem; height:2rem }
-  .rail__fold > summary{ min-height:2.75rem }
   .rail__burger::before{ content:"☰" }
   .rail.is-open .rail__burger::before{ content:"✕" }
   /* aufgeklappt: die volle senkrechte Leiste, der Knopf wandert in die Ecke */
@@ -1302,6 +1301,9 @@ html{ scrollbar-gutter:stable }
 .rail__fold[open] > summary::after{ transform:rotate(90deg) }
 .rail__fold > summary:hover{ color:var(--seal) }
 @media (prefers-reduced-motion:reduce){ .rail__fold > summary::after{ transition:none } }
+/* Fingerziel wie die übrigen Einträge der Leiste. Steht hier und nicht oben beim Block der schmalen Leiste: dort hob
+   die Regel .rail__fold > summary darüber (gleiches Gewicht, später geladen) sie wieder auf, der Titel blieb bei 43,9 px. */
+@media (max-width:759.98px){ .rail__fold > summary{ min-height:2.75rem } }
 
 /* Das Auswahlfenster für neue Projekte kommt weich, nicht sprunghaft. */
 .pick[open]{ animation:pick-rise .18s cubic-bezier(.2,.7,.3,1) }

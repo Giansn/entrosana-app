@@ -104,6 +104,11 @@ test("stilregeln: die gruppe ist verborgen, wo die leiste kurz oder zu ist; der 
   assert.ok(css.includes(".rail:not(.is-open) .rail__fold,"), "in der zugeklappten Leiste am Telefon bliebe die Gruppe stehen");
   assert.ok(!css.includes(".rail > .rail__group ~ .rail__group ~ .rail__item"), "die alte Regel für die Einträge hinter dem zweiten Gruppentitel steht noch da");
   assert.ok(/\.rail__fold > summary::-webkit-details-marker\{ display:none \}/.test(css) && /\.rail__fold\[open\] > summary::after\{ transform:rotate\(90deg\) \}/.test(css));
+  // Am Telefon ist der Titel ein Fingerziel von 44 px: die Regel muss hinter der Grundregel stehen, sonst gilt deren
+  // kleinere Mindesthöhe (die unabhängige Prüfung mass 43,9 px).
+  const base = css.indexOf("min-height:1.5rem; border-radius:var(--radius); opacity:1;"), phone = css.lastIndexOf("@media (max-width:759.98px){ .rail__fold > summary{ min-height:2.75rem } }");
+  assert.ok(base > 0 && phone > base, "die Mindesthöhe am Telefon steht nicht hinter der Grundregel des Titels");
+  assert.equal(css.split(".rail__fold > summary{ min-height").length - 1, 1, "die Mindesthöhe des Titels steht ein zweites Mal da");
   // project.css wird nach app.css geladen und setzt für .iconbtn Schriftgrösse und Raster: die Regel für den Schalter
   // muss schwerer wiegen als eine Klasse allein, sonst steht das Zeichen als Schrift unter der Zeichnung.
   assert.match(read("assets", "project.css"), /\.iconbtn\{[^}]*display:grid[^}]*font-size:1\.1rem/, "project.css setzt die Regel nicht mehr, gegen die hier geprüft wird");
