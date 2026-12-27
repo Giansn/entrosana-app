@@ -72,4 +72,4 @@ Signed in with the same address, the proposal is `confirmed` at once and the tea
 | `PATCH /api/contributions/<id>` with `{"status": "withdrawn", "reason": "…"}` | the submitter | withdraws it while open |
 | `PATCH /api/contributions/<id>` with `{"attribution": "keep"}` | the submitter, fresh token | sets the attribution |
 
-The status page under `/contribute/status?id=<id>` shows the same without a token, through the link from the mail.
+The status page under `/contribute/status?id=<id>` shows the same to the signed-in submitter. The confirmation link from the mail confirms the proposal and names it, but does not sign a device in.

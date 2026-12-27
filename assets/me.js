@@ -620,7 +620,9 @@
     var sec = block(t("me.verify.eyebrow", "Signing in"), t("me.verify.title", "One moment…"), null);
     api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
       history.replaceState(null, "", "/me");
-      if (r.s === 200) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
+      if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
+      // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
+      else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
       else signedOut({ kind: "warn", text: t("me.verify.bad", "This link does not work: it was already used, or it is older than an hour. Ask for a new one.") });
     }).catch(function () { sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable"); });
   } else if (token()) refresh();

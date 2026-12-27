@@ -12,5 +12,6 @@ An invitation is a link that creates a collector account for the address you inv
 ## Rules
 
 - You cannot invite your own address or an address that already has an account.
+- If the person registers on their own before opening your mail, the link in it stops working; they sign in the ordinary way.
 - Unanswered invitations are removed after 180 days.
 - The invited person can erase their account like anyone else; your invitation then shows the address as erased.

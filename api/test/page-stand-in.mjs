@@ -1,0 +1,133 @@
+// page-stand-in.mjs — ein Skript einer Seite ohne Browser laufen lassen (2026-12-27, zu den Audit-Funden 9 und 10).
+// Die Seiten haben keinen Bauschritt und keine Abhängigkeiten, die Tests auch nicht: darum hier ein kleiner Ersatz für
+// das, was die Skripte vom Browser brauchen (ein Baum aus Elementen, localStorage, fetch mit vorbereiteten Antworten,
+// I18N in Englisch). Es ist kein Browser: kein Layout, kein CSS, keine echten Ereignisse. Es beantwortet eine Frage:
+// läuft der geänderte Weg durch, ohne zu werfen, und zeichnet und sendet er, was er soll. Bis dahin wurden Seiten nur
+// am Quelltext geprüft (journal-default.test.mjs); ein Tippfehler in einem Funktionsnamen fiel so nicht auf.
+import vm from "node:vm";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+class El {
+  constructor(tag) {
+    this.tag = String(tag).toLowerCase(); this.tagName = this.tag.toUpperCase(); this.nodeType = this.tag === "#text" ? 3 : 1;
+    this.children = []; this.parentNode = null; this._text = ""; this.attrs = {}; this.style = {}; this.dataset = {}; this.listeners = {};
+    this.className = ""; this.id = ""; this.value = ""; this.hidden = false; this.disabled = false; this.checked = false;
+  }
+  get classList() {
+    const self = this, list = () => self.className.split(/\s+/).filter(Boolean);
+    return {
+      add: (...c) => { self.className = [...new Set([...list(), ...c])].join(" "); },
+      remove: (...c) => { self.className = list().filter(x => !c.includes(x)).join(" "); },
+      toggle: (c, on) => { const has = list().includes(c), want = on === undefined ? !has : !!on; if (want !== has) self.className = (want ? [...list(), c] : list().filter(x => x !== c)).join(" "); return want; },
+      contains: (c) => list().includes(c),
+    };
+  }
+  appendChild(n) { if (n.parentNode) n.parentNode.removeChild(n); n.parentNode = this; this.children.push(n); return n; }
+  insertBefore(n, ref) { if (n.parentNode) n.parentNode.removeChild(n); n.parentNode = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(n); else this.children.splice(i, 0, n); return n; }
+  removeChild(n) { const i = this.children.indexOf(n); if (i >= 0) this.children.splice(i, 1); n.parentNode = null; return n; }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
+  get firstChild() { return this.children[0] || null; }
+  get lastChild() { return this.children[this.children.length - 1] || null; }
+  get childNodes() { return this.children; }
+  get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
+  get textContent() { return this._text + this.children.map(c => c.textContent).join(""); }
+  set textContent(v) { for (const c of this.children) c.parentNode = null; this.children = []; this._text = v == null ? "" : String(v); }
+  get innerHTML() { return this._html || ""; }
+  set innerHTML(v) { this.textContent = ""; this._html = String(v); }
+  setAttribute(k, v) { this.attrs[k] = String(v); if (k === "class") this.className = String(v); if (k === "id") this.id = String(v); }
+  getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
+  hasAttribute(k) { return k in this.attrs; }
+  removeAttribute(k) { delete this.attrs[k]; }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(f => f !== fn); }
+  // fire("submit") ruft, was die Seite mit addEventListener angehängt hat; mehr «Ereignis» gibt es hier nicht.
+  fire(type, extra = {}) { const ev = { type, target: this, currentTarget: this, preventDefault() {}, stopPropagation() {}, ...extra }; for (const fn of this.listeners[type] || []) fn.call(this, ev); return ev; }
+  click() { this.fire("click"); }
+  focus() {} blur() {} select() {} scrollIntoView() {}
+  contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
+  matches(sel) { return sel.split(",").some(s => compound(this, s.trim())); }
+  closest(sel) { for (let x = this; x; x = x.parentNode) if (x.nodeType === 1 && x.matches(sel)) return x; return null; }
+  querySelectorAll(sel) {
+    const out = [];
+    for (const one of sel.split(",")) {
+      const parts = one.trim().split(/\s*>\s*|\s+/).filter(Boolean), last = parts.pop();
+      const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && compound(c, last) && above(c, parts, this) && !out.includes(c)) out.push(c); walk(c); } };
+      walk(this);
+    }
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+// Selektoren: tag, .klasse, #id, [attribut] und [attribut=wert], aneinandergehängt; Nachfahren mit Leerzeichen.
+// Alles andere wirft, damit ein Test nicht still an einem nicht verstandenen Selektor vorbeiläuft.
+function compound(n, sel) {
+  const m = /^([a-z0-9*]+)?((?:[.#][\w-]+|\[[^\]]+\])*)$/i.exec(sel);
+  if (!m) throw new Error("page-stand-in: Selektor nicht unterstützt: " + sel);
+  if (m[1] && m[1] !== "*" && m[1].toLowerCase() !== n.tag) return false;
+  for (const p of m[2].match(/[.#][\w-]+|\[[^\]]+\]/g) || []) {
+    if (p[0] === ".") { if (!n.className.split(/\s+/).includes(p.slice(1))) return false; continue; }
+    if (p[0] === "#") { if (n.id !== p.slice(1)) return false; continue; }
+    const a = /^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(p);
+    if (!a) throw new Error("page-stand-in: Selektor nicht unterstützt: " + p);
+    const v = n.getAttribute(a[1]);
+    if (v == null || (a[2] !== undefined && v !== a[2])) return false;
+  }
+  return true;
+}
+function above(node, parts, root) {
+  let i = parts.length - 1;
+  for (let x = node.parentNode; x && i >= 0; x = x.parentNode) { if (compound(x, parts[i])) i--; if (x === root) break; }
+  return i < 0;
+}
+const textNode = (s) => { const t = new El("#text"); t._text = String(s); return t; };
+const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != null ? String(v[k]) : m));
+
+// Eine Seite: script (ein Pfad ab der Wurzel des Repos oder mehrere, in dieser Reihenfolge), search (der Teil der
+// Adresse ab «?»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
+// store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
+// api ("GET /api/…" → (anfrage) => [status, antwort]).
+// Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
+export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {} }) {
+  const body = new El("body"), html = new El("html"); html.appendChild(body);
+  for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
+  if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
+  const calls = [], unanswered = [], errors = [], storage = { ...store };
+  const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { storage[k] = String(v); }, removeItem: (k) => { delete storage[k]; } };
+  const document = {
+    body, documentElement: html, readyState: "complete",
+    createElement: (t) => new El(t), createTextNode: textNode,
+    getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
+    addEventListener() {}, removeEventListener() {},
+  };
+  const location = { search, hash: "", href: "https://entrosana.app/" + search, reload() {} };
+  const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
+  const fetch = (url, opts = {}) => {
+    const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
+    let sent = opts.body; try { sent = JSON.parse(opts.body); } catch { /* kein JSON: bleibt, wie es kam */ }
+    const req = { method, path, url: String(url), headers: opts.headers || {}, body: sent };
+    calls.push(req);
+    const prepared = api[method + " " + path];
+    if (!prepared) unanswered.push(method + " " + path);
+    const [status, answer] = prepared ? prepared(req) : [599, { error: "page-stand-in: keine Antwort vorbereitet" }];
+    const copy = () => JSON.parse(JSON.stringify(answer));
+    return Promise.resolve({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)) });
+  };
+  // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
+  const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
+    date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
+  const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener() {}, removeEventListener() {}, ...globals };
+  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, setTimeout, clearTimeout });
+  for (const one of [].concat(script)) { try { vm.runInContext(readFileSync(join(ROOT, one), "utf8"), context, { filename: one }); } catch (e) { errors.push(e.message); } }
+  // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
+  const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
+  await settle();
+  const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
+  return { body, storage, calls, unanswered, errors, history, settle, all,
+    text: () => body.textContent,
+    // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
+    withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };
+}

@@ -83,7 +83,7 @@
   }
 
   function listOwn(sec) {
-    if (!token()) { sec.appendChild(el("p", "note note--idle", t("status.list.noToken", "No confirmed address on this device yet. Open the link from your mail here, and your contributions appear."))); return; }
+    if (!token()) { sec.appendChild(el("p", "note note--idle", t("status.list.noToken", "This device is not signed in. Sign in on your account page, and your contributions appear here."))); return; }
     api("/api/contributions").then(function (r) {
       if (r.s !== 200) { sec.appendChild(el("p", "note note--warn", t("status.list.readFailed", "Could not read your contributions ({code}).", { code: r.s }))); return; }
       if (!r.j.items.length) { sec.appendChild(el("p", "note note--idle", t("status.list.empty", "Nothing submitted from this address yet."))); return; }
@@ -162,10 +162,17 @@
     api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
       sec.querySelector("h1").textContent = r.s === 200 ? t("status.verify.ok", "Address confirmed.") : t("status.verify.bad", "This link does not work.");
       if (r.s === 200) {
-        try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} if (window.__railFull) window.__railFull();
-        sec.appendChild(el("p", "note note--ok", (r.j.confirmed ? t("status.verify.confirmed", "{n} contribution(s) confirmed. ", { n: r.j.confirmed }) : "") + t("status.verify.device", "This device can now read your contributions for 30 days.")));
         history.replaceState(null, "", "/contribute/status");
-        listOwn(block(t("status.list.eyebrow", "Your contributions"), null, null));
+        // Seit 2026-12-27 (Audit Fund 9) meldet ein Bestätigungsverweis kein Gerät mehr an: er bestätigt die Adresse und
+        // den einen Vorschlag, zu dem er verschickt wurde. Eine Marke kommt nur noch von einem Anmelde- oder Einladungsverweis.
+        if (r.j.token) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} if (window.__railFull) window.__railFull();
+          sec.appendChild(el("p", "note note--ok", (r.j.confirmed ? t("status.verify.confirmed", "{n} contribution(s) confirmed. ", { n: r.j.confirmed }) : "") + t("status.verify.device", "This device can now read your contributions for 30 days.")));
+          listOwn(block(t("status.list.eyebrow", "Your contributions"), null, null));
+        } else {
+          if (r.j.proposal) sec.appendChild(el("p", "note note--ok", t("status.verify.proposal", "Your proposal #{id} «{title}» is confirmed and waits for review. Every decision comes to you by mail, with its reason.", { id: r.j.proposal.id, title: r.j.proposal.title })));
+          sec.appendChild(el("p", "note note--idle", t("status.verify.noSession", "This link does not sign a device in. To follow your proposals here, sign in on your account page; that takes one more link by mail.")));
+          var si = el("a", "btn", t("status.verify.signIn", "Sign in")); si.href = "/me"; si.style.marginTop = "1rem"; sec.appendChild(si);
+        }
       } else {
         sec.appendChild(el("p", "note note--warn", t("status.verify.badHint", "It was already used, or it is older than an hour. Submit again to get a new one.")));
       }
@@ -174,7 +181,8 @@
     var s2 = block(t("status.item.eyebrow", "Contribution #{id}", { id: q.get("id") }), t("status.item.title", "Status"), null);
     api("/api/contributions/" + encodeURIComponent(q.get("id"))).then(function (r) {
       if (r.s === 200) showItem(s2, r.j.item);
-      else if (r.s === 401 || r.s === 403) s2.appendChild(el("p", "note note--idle", t("status.item.private", "Only the person who submitted this can read it. Open the link from your confirmation mail on this device first.")));
+      else if (r.s === 401 || r.s === 403) { s2.appendChild(el("p", "note note--idle", t("status.item.private", "Only the person who submitted this can read it. Sign in on this device first.")));
+        if (!token()) { var s3 = el("a", "btn", t("status.verify.signIn", "Sign in")); s3.href = "/me"; s3.style.marginTop = "1rem"; s2.appendChild(s3); } }
       else s2.appendChild(el("p", "note note--warn", t("status.item.notFound", "Not found.")));
     }).catch(function () { offline(s2); });
   } else {

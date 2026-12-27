@@ -88,21 +88,30 @@ test("vorschlag ohne konto: keine seite, kein name, kein treffer in der suche, b
     // Zwei Vorschläge derselben Adresse: jeder Verweis bestätigt nur seinen eigenen.
     r = await s.call("POST", "/api/contributions", proposal("bob@example.org", "Bob Erst", "First"));
     r = await s.call("POST", "/api/contributions", proposal("bob@example.org", "Bob Zweit", "Second"));
-    const second = r.j.id;
-    r = await s.call("GET", "/api/verify?token=" + s.link("bob@example.org", -1));            // der Verweis zum zweiten
-    assert.equal(r.s, 200); assert.equal(r.j.confirmed, 1); assert.equal(r.j.actor.name, "Bob Zweit");   // der Name aus diesem Formular, bei der ersten Bestätigung
-    const bob = r.j.token, mine = (await s.call("GET", "/api/contributions", undefined, bob)).j.items;
-    assert.deepEqual(mine.map(c => [c.title, c.status]).sort(), [["First", "received"], ["Second", "confirmed"]]);
-    assert.equal(second, mine.find(c => c.title === "Second").id);
+    const second = r.j.id, toFirst = s.link("bob@example.org", -2), toSecond = s.link("bob@example.org", -1);
+    r = await s.call("GET", "/api/verify?token=" + toSecond);
+    assert.equal(r.s, 200); assert.equal(r.j.confirmed, 1); assert.deepEqual(r.j.proposal, { id: second, title: "Second" });
     await s.settle();
-    assert.equal(s.mails().filter(m => m.to === "bob@example.org" && /new device signed in/.test(m.subject)).length, 0, "die erste Bestätigung ist kein neues Gerät");
     assert.equal(s.mails().filter(m => m.to === "inbox@example.org").length, 1);
-    assert.equal((await s.call("GET", "/api/profiles/" + r.j.actor.id)).j.profile.name, "Bob Zweit");   // bestätigt und benannt: jetzt gibt es die Seite
-    // Der Verweis zum ersten, später geöffnet: bestätigt den ersten, ändert den Namen nicht mehr, und meldet das neue Gerät.
-    r = await s.call("GET", "/api/verify?token=" + s.link("bob@example.org", -2));
-    assert.equal(r.j.confirmed, 1); assert.equal(r.j.actor.name, "Bob Zweit");
+    // Nachsehen geht nur angemeldet (seit 026 meldet ein Bestätigungsverweis kein Gerät an): der Name aus dem Formular des
+    // bestätigten Vorschlags ist der Name des Kontos geworden, und nur dieser Vorschlag ist bestätigt.
+    const signIn = async () => { await s.call("POST", "/api/verify/request", { email: "bob@example.org", purpose: "login", age_ok: true }); return (await s.call("GET", "/api/verify?token=" + s.link("bob@example.org"))).j; };
+    let me = await signIn();
+    assert.equal(me.actor.name, "Bob Zweit");
+    const mine = async () => (await s.call("GET", "/api/contributions", undefined, me.token)).j.items.map(c => [c.title, c.status]).sort();
+    assert.deepEqual(await mine(), [["First", "received"], ["Second", "confirmed"]]);
+    assert.equal((await s.call("GET", "/api/profiles/" + me.actor.id)).j.profile.name, "Bob Zweit");   // bestätigt und benannt: jetzt gibt es die Seite
+    // Der Verweis zum ersten, später geöffnet: bestätigt den ersten und ändert den Namen nicht mehr.
+    r = await s.call("GET", "/api/verify?token=" + toFirst);
+    assert.equal(r.j.confirmed, 1); assert.equal(r.j.proposal.title, "First");
+    assert.deepEqual(await mine(), [["First", "confirmed"], ["Second", "confirmed"]]);
+    assert.equal((await s.call("GET", "/api/me", undefined, me.token)).j.name, "Bob Zweit");
+    // «Neues Gerät» meldet nur eine Anmeldung an einem Konto, das es schon gab: die erste oben nicht, eine zweite schon.
     await s.settle();
-    assert.equal(s.mails().filter(m => m.to === "bob@example.org" && /new device signed in/.test(m.subject)).length, 1);
+    const notices = () => s.mails().filter(m => m.to === "bob@example.org" && /new device signed in/.test(m.subject)).length;
+    assert.equal(notices(), 1, "die erste Anmeldung nach der Bestätigung meldet sich als neues Gerät");
+    me = await signIn(); await s.settle();
+    assert.equal(notices(), 2);
   } finally { await s.down(); }
   const db = s.reopen();
   const row = db.prepare("SELECT name, confirmed FROM actors WHERE email = 'opfer@schule.example'").get();

@@ -9024,7 +9024,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:624"
+  "at": "assets/me.js:626"
+ },
+ "me.verify.confirmedOnly": {
+  "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
+  "src": "6e5c6e16",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:625"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -20012,7 +20023,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:174"
+  "at": "assets/status.js:181"
  },
  "status.item.notFound": {
   "text": "Not found.",
@@ -20023,18 +20034,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:178"
+  "at": "assets/status.js:186"
  },
  "status.item.private": {
-  "text": "Only the person who submitted this can read it. Open the link from your confirmation mail on this device first.",
-  "src": "210a8efc",
+  "text": "Only the person who submitted this can read it. Sign in on this device first.",
+  "src": "dc34fd72",
   "where": [
    "assets/status.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:177"
+  "at": "assets/status.js:184"
  },
  "status.item.title": {
   "text": "Status",
@@ -20045,7 +20056,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:174"
+  "at": "assets/status.js:181"
  },
  "status.list.account": {
   "text": "Your account",
@@ -20056,7 +20067,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:183"
+  "at": "assets/status.js:191"
  },
  "status.list.empty": {
   "text": "Nothing submitted from this address yet.",
@@ -20078,7 +20089,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:168"
+  "at": "assets/status.js:170"
  },
  "status.list.item": {
   "text": "#{id} · {title} — {state}",
@@ -20092,8 +20103,8 @@
   "at": "assets/status.js:92"
  },
  "status.list.noToken": {
-  "text": "No confirmed address on this device yet. Open the link from your mail here, and your contributions appear.",
-  "src": "14906add",
+  "text": "This device is not signed in. Sign in on your account page, and your contributions appear here.",
+  "src": "48ef96df",
   "where": [
    "assets/status.js"
   ],
@@ -20122,7 +20133,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:181"
+  "at": "assets/status.js:189"
  },
  "status.list.submit": {
   "text": "Submit a new proposal",
@@ -20133,7 +20144,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:182"
+  "at": "assets/status.js:190"
  },
  "status.list.title": {
   "text": "Status",
@@ -20144,7 +20155,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:181"
+  "at": "assets/status.js:189"
  },
  "status.offline": {
   "text": "The platform's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com.",
@@ -20398,7 +20409,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:170"
+  "at": "assets/status.js:177"
  },
  "status.verify.confirmed": {
   "text": "{n} contribution(s) confirmed. ",
@@ -20409,7 +20420,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:166"
+  "at": "assets/status.js:169"
  },
  "status.verify.device": {
   "text": "This device can now read your contributions for 30 days.",
@@ -20420,7 +20431,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/status.js:166"
+  "at": "assets/status.js:169"
  },
  "status.verify.eyebrow": {
   "text": "Confirmation",
@@ -20433,6 +20444,17 @@
   "how": "t()",
   "at": "assets/status.js:161"
  },
+ "status.verify.noSession": {
+  "text": "This link does not sign a device in. To follow your proposals here, sign in on your account page; that takes one more link by mail.",
+  "src": "6064b079",
+  "where": [
+   "assets/status.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/status.js:173"
+ },
  "status.verify.ok": {
   "text": "Address confirmed.",
   "src": "3f6f090c",
@@ -20443,6 +20465,28 @@
   "bundle": "ui",
   "how": "t()",
   "at": "assets/status.js:163"
+ },
+ "status.verify.proposal": {
+  "text": "Your proposal #{id} «{title}» is confirmed and waits for review. Every decision comes to you by mail, with its reason.",
+  "src": "f28d8715",
+  "where": [
+   "assets/status.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/status.js:172"
+ },
+ "status.verify.signIn": {
+  "text": "Sign in",
+  "src": "744be623",
+  "where": [
+   "assets/status.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/status.js:174"
  },
  "status.verify.title": {
   "text": "Confirming your address…",

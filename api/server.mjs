@@ -166,9 +166,11 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
   }
   const token = newToken(), now = new Date();
   // 2026-09-10 (OWASP): Anmeldelinks 20 Minuten; Bestätigungen zu Vorschlägen bleiben eine Stunde, die Person liest sie später.
-  // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen.
-  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name, contribution_id) VALUES (?,?,?,?,?,?)")
-    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null, contributionId);
+  // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen. purpose (026): login, address
+  // oder contribution; was der Verweis beim Öffnen darf, hängt daran (GET /api/verify).
+  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name, contribution_id, purpose) VALUES (?,?,?,?,?,?,?)")
+    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null, contributionId,
+         login ? "login" : purpose === "contribution" ? "contribution" : "address");
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
   // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
   // (ui_lang im Rumpf, i18n 2026-12-01); sonst Englisch.
@@ -201,14 +203,24 @@ routes.set("POST /api/verify/request", async (ctx) => {
   send(ctx.res, 202, { ok: true, sent: true });
 });
 
-// Schritt 2: der Verweis wird geöffnet; die Adresse gilt, der Akteur entsteht,
-// eine Zugangsmarke wird ausgegeben. Der Verweis ist danach verbraucht.
+// Schritt 2: der Verweis wird geöffnet; die Adresse gilt, der Akteur entsteht. Der Verweis ist danach verbraucht.
+// Was er darüber hinaus tut, hängt an seinem Zweck (026, 2026-12-27, Audit Fund 9): eine Zugangsmarke geben nur die
+// Anmeldung und die Einladung. «Adresse bestätigen» und die Bestätigung eines Vorschlags bestätigen; vorher gaben
+// auch sie eine Sitzung für 30 Tage, mit einer Stunde Laufzeit statt 20 Minuten und ohne die Altersfrage.
 routes.set("GET /api/verify", (ctx) => {
   const token = String(ctx.query.get("token") || "");
   if (!token) throw new HttpError(400, "token missing");
   const row = db.prepare("SELECT * FROM verifications WHERE token_hash = ?").get(sha(token));
   const nowIso = new Date().toISOString();
   if (!row || row.used || row.expires <= nowIso) throw new HttpError(410, "link invalid or expired");
+  const purpose = row.purpose || "address";   // eine Zeile ohne Zweck bestätigt nur
+  const session = purpose === "login" || purpose === "invite";
+  // Eine Einladung ist nichtig, sobald die Adresse ein Konto hat: sie gilt sieben Tage, und wer sich inzwischen selbst
+  // registriert hat, soll in seinem Postfach keinen zweiten, lange gültigen Schlüssel zum Konto liegen haben.
+  if (purpose === "invite" && db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(row.email)) {
+    db.prepare("UPDATE verifications SET used = ? WHERE id = ?").run(nowIso, row.id);
+    throw new HttpError(410, "this invitation is void: the address has an account now; ask for a sign-in link instead");
+  }
   db.exec("BEGIN IMMEDIATE");
   let actor, existed = false;
   try {
@@ -247,18 +259,21 @@ routes.set("GET /api/verify", (ctx) => {
     if (!limited("mail:global", MAIL_CAP)) mail(INBOX, im.subject, im.text)
       .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   }
-  const t = issueToken(db, actor.id);
+  const t = session ? issueToken(db, actor.id) : null;
   // Hinweis (2026-09-10): ein bestehendes Konto erfährt jede neue Anmeldung per Mail, mit dem Weg zum Abmelden.
   // An keiner Stundengrenze mehr (2026-12-27, Audit Fund 5): wer die gemeinsame Grenze aufbrauchte, schaltete damit auch
   // diesen Hinweis ab. Er antwortet auf genau einen Verweis, und jeder Verweis ist schon gezählt worden.
-  if (existed && actor.email) {
+  if (session && existed && actor.email) {
     const origin = String(ctx.ip || "").replace(/^(\d+\.\d+)\.\d+\.\d+$/, "$1.x.x");
     const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: origin, site: PUBLIC });
     mail(actor.email, m.subject, m.text)
       .then(r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }
   const roles = rolesOf(db, actor.id);
-  send(ctx.res, 200, { ok: true, token: t.token, expires: t.expires, confirmed: pending.length, actor: { id: actor.id, email: actor.email, name: actor.name, created: actor.created, roles: [...roles], standing: standingOf(roles) } });
+  // Ohne Sitzung steht in der Antwort nur, was der Verweis getan hat: welchen Vorschlag er bestätigt hat, nichts über das Konto.
+  send(ctx.res, 200, { ok: true, token: t ? t.token : null, expires: t ? t.expires : null, confirmed: pending.length,
+    proposal: pending.length ? { id: pending[0].id, title: pending[0].title } : null,
+    actor: t ? { id: actor.id, email: actor.email, name: actor.name, created: actor.created, roles: [...roles], standing: standingOf(roles) } : null });
 });
 
 // Nur prüfende Rolle und Eigentümer: die Kette nachrechnen.
@@ -569,7 +584,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
   if (limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
   const token = newToken(), now = new Date();
-  db.prepare("INSERT INTO verifications(email, token_hash, created, expires) VALUES (?,?,?,?)")
+  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES (?,?,?,?,'invite')")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
   // Die eingeladene Adresse hat kein Konto, also keine Sprache: die der einladenden Person.
   const m = compose("invite", ctx.actor.ui_lang, { inviter: ctx.actor.name, inviterEmail: ctx.actor.email, message, link: `${PUBLIC}/me?verify=${token}` });
