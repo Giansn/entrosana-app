@@ -24,4 +24,4 @@ Every tool and module in the catalogue carries a checklist. On its page, **Open 
 
 In your browser's local storage, under the platform's origin. Clearing site data removes it, and another browser does not see it. Whoever uses the same browser does see it, also after you have signed out: on a shared computer, delete the project when you are done. When the browser stores nothing, because its storage is full or switched off, the board says so. **Export trail**, under **Record trail** in the rail, downloads the record trail as a Markdown file; the board itself stays in the browser.
 
-> **Tip:** Open **Record trail** in the rail: **All records** and **Today** list your steps and the pages you opened, with a hash per entry. **Verify chain** checks that nothing was altered.
+> **Tip:** Open **Record trail** in the rail: **All records** and **Today** list your steps and the pages you opened, with a hash per entry. **Verify chain** checks that nothing was altered. Without an account the list starts again on every page you open: use **Verify chain** and **Export trail** on the board itself.

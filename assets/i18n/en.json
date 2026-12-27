@@ -13438,7 +13438,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1038"
+  "at": "assets/project.js:1049"
  },
  "project.addbar.placeholder": {
   "text": "Add a task and press Enter",
@@ -13449,7 +13449,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1027"
+  "at": "assets/project.js:1038"
  },
  "project.ask.create": {
   "text": "Create",
@@ -13471,7 +13471,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1044"
+  "at": "assets/project.js:1055"
  },
  "project.ask.projectName": {
   "text": "Project name",
@@ -13482,7 +13482,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1044"
+  "at": "assets/project.js:1055"
  },
  "project.ask.taskIn": {
   "text": "Task in {lane}",
@@ -13493,7 +13493,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:685"
+  "at": "assets/project.js:696"
  },
  "project.column.add": {
   "text": "+ Add",
@@ -13504,7 +13504,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:737"
+  "at": "assets/project.js:748"
  },
  "project.column.empty": {
   "text": "Drop here",
@@ -13515,7 +13515,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:736"
+  "at": "assets/project.js:747"
  },
  "project.details.aria": {
   "text": "Task details",
@@ -13702,7 +13702,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:817"
+  "at": "assets/project.js:828"
  },
  "project.due.today": {
   "text": "due today",
@@ -13812,7 +13812,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:592"
+  "at": "assets/project.js:603"
  },
  "project.section.addTask": {
   "text": "+ Add task",
@@ -13823,7 +13823,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:672"
+  "at": "assets/project.js:683"
  },
  "project.section.collapse": {
   "text": "Collapse section",
@@ -13834,7 +13834,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:646"
+  "at": "assets/project.js:657"
  },
  "project.section.empty": {
   "text": "Drop tasks here · or add below",
@@ -13845,7 +13845,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:662"
+  "at": "assets/project.js:673"
  },
  "project.sort.due": {
   "text": "Due date",
@@ -13856,7 +13856,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:610"
+  "at": "assets/project.js:621"
  },
  "project.sort.label": {
   "text": "Sort order",
@@ -13867,7 +13867,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:609"
+  "at": "assets/project.js:620"
  },
  "project.sort.manual": {
   "text": "Manual order",
@@ -13878,7 +13878,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:610"
+  "at": "assets/project.js:621"
  },
  "project.sort.priority": {
   "text": "Priority",
@@ -13889,7 +13889,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:610"
+  "at": "assets/project.js:621"
  },
  "project.task.checkDone": {
   "text": "Mark done (moves to Done column)",
@@ -13900,7 +13900,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:781"
+  "at": "assets/project.js:792"
  },
  "project.task.checkReopen": {
   "text": "Done — click to reopen",
@@ -13911,7 +13911,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:781"
+  "at": "assets/project.js:792"
  },
  "project.task.delete": {
   "text": "Delete task",
@@ -13944,7 +13944,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:803"
+  "at": "assets/project.js:814"
  },
  "project.task.details": {
   "text": "Details",
@@ -13955,7 +13955,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:859"
+  "at": "assets/project.js:870"
  },
  "project.task.detailsTitle": {
   "text": "Description, instructions, due date, position, delete",
@@ -13966,7 +13966,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:861"
+  "at": "assets/project.js:872"
  },
  "project.task.markDone": {
   "text": "Mark done",
@@ -13977,7 +13977,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:782"
+  "at": "assets/project.js:793"
  },
  "project.task.markNotDone": {
   "text": "Mark not done",
@@ -13988,7 +13988,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:782"
+  "at": "assets/project.js:793"
  },
  "project.task.moveTo": {
   "text": "Move to column",
@@ -13999,7 +13999,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:840"
+  "at": "assets/project.js:851"
  },
  "project.task.prioAria": {
   "text": "Priority p{n}, click to change",
@@ -14010,7 +14010,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:831"
+  "at": "assets/project.js:842"
  },
  "project.task.prioTitle": {
   "text": "Priority — click for p1 red → p2 orange → p3 blue → p4 grey",
@@ -14021,7 +14021,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:830"
+  "at": "assets/project.js:841"
  },
  "project.task.titleAria": {
   "text": "Task title",
@@ -14054,7 +14054,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1033"
+  "at": "assets/project.js:1044"
  },
  "project.toast.detailsSaved": {
   "text": "Details saved",
@@ -14098,7 +14098,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:752"
+  "at": "assets/project.js:763"
  },
  "project.toast.taskGone": {
   "text": "This task was deleted in another tab",
@@ -14131,7 +14131,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:515"
+  "at": "assets/project.js:518"
  },
  "project.unsaved": {
   "text": "This browser is not storing your changes: its storage is full or switched off. What you change here will be gone when you leave or reload this page.",
@@ -14153,7 +14153,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:599"
+  "at": "assets/project.js:610"
  },
  "project.view.hideDone": {
   "text": "Hide done",
@@ -14164,7 +14164,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:618"
+  "at": "assets/project.js:629"
  },
  "project.view.list": {
   "text": "List",
@@ -14175,7 +14175,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:599"
+  "at": "assets/project.js:610"
  },
  "project.view.showDone": {
   "text": "Show done",
@@ -14186,7 +14186,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:618"
+  "at": "assets/project.js:629"
  },
  "projectHead.delete.button": {
   "text": "Delete",

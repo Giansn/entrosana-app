@@ -4,7 +4,7 @@ The entrosana platform keeps two chains of records. One is yours, in your browse
 
 ## Your trail, in the browser
 
-Each step on a board is an entry: a card ticked, reopened or moved to another lane. So is each page you open, and a project you open from a checklist. Without an account the list is gone when you reload; signed in, it stays in this browser. Open **Record trail** in the rail (the group is folded until you open it): **All records** and **Today** list the entries; **Verify chain** recomputes the hashes and tells you whether the chain holds; **Export trail** downloads the list as a Markdown file. Nothing of it reaches the platform, not even with a proposal.
+Each step on a board is an entry: a card ticked, reopened or moved to another lane. So is each page you open, and a project you open from a checklist. Without an account the list lasts only while you stay on the page; signed in, it stays in this browser. Open **Record trail** in the rail (the group is folded until you open it): **All records** and **Today** list the entries; **Verify chain** recomputes the hashes and tells you whether the chain holds; **Export trail** downloads the list as a Markdown file. Nothing of it reaches the platform, not even with a proposal.
 
 ## The platform's chain, on the server
 
