@@ -134,7 +134,7 @@ test("farben: was fläche ist, wird nicht schrift; gewähltes trägt die tinte; 
 test("dienste: «amber» ist bernstein, und zu sehen, in allen drei fassungen", () => {
   const t = tokens("assets/app.css"), hue = ([r, g, b]) => { const max = Math.max(r, g, b), d = max - Math.min(r, g, b); return max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); };
   const dot = /(?<=^|\})\s*#svc-ui \.led--warn\s*\{\s*background:(#[0-9A-Fa-f]{6})/.exec(t.css), light = /:root\[data-theme="light"\] #svc-ui \.led--warn\s*\{\s*background:(#[0-9A-Fa-f]{6})/.exec(t.css); assert.ok(dot && light, "der Punkt hat keine eigene Farbe");
-  assert.match(t.css, /#svc-ui span\.note--warn, #svc-ui \.svc__s\.warn\s*\{\s*color:var\(--dev-text\)/, "Zahl und Wort haben eine andere Farbe als der Punkt");
+  assert.match(t.css, /#svc-ui span\.note--warn, #svc-ui \.svc__s\.warn, #svc-ui \.grp__s\.warn\s*\{\s*color:var\(--dev-text\)/, "Zahl und Wort haben eine andere Farbe als der Punkt");
   for (const variant of ["dark", "lighter", "light"]) for (const surface of ["--card-bg", "--paper"]) {
     const v = t[variant], ground = rgb(v[surface]), point = rgb((variant === "light" ? light : dot)[1]), word = rgb(v["--dev-text"]);
     for (const [c, least, what] of [[point, 3, "Punkt"], [word, 4.5, "Wort"]]) { const h = hue(c); assert.ok(h >= 36 && h <= 50, `${what}, ${NAMES[variant]}: Farbton ${h.toFixed(0)}°`); const r = ratio(c, ground); assert.ok(r >= least, `${what}, ${NAMES[variant]}, ${surface}: ${r.toFixed(2)}:1`); }

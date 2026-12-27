@@ -1950,10 +1950,10 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 :root[data-theme="light"] .chip--on{ color:#fff }
 
 /* Der Punkt eines Dienstes, der nicht antwortet, heisst in allen Texten «amber» und trug das Rot der Fehlermeldungen (2026-12-27,
-   zweite Durchsicht). Zahl und Wort daneben sind dasselbe Bernstein als Schrift; Fehlermeldungen (p.note--warn) bleiben rot. */
+   zweite Durchsicht). Die Zahlen über der Liste und an der Gruppe und das Wort in der Zeile sind dasselbe Bernstein als Schrift; Fehlermeldungen (p.note--warn) bleiben rot. */
 #svc-ui .led--warn{ background:#C9A227 }
 :root[data-theme="light"] #svc-ui .led--warn{ background:#7E5A00 }
-#svc-ui span.note--warn, #svc-ui .svc__s.warn{ color:var(--dev-text) }
+#svc-ui span.note--warn, #svc-ui .svc__s.warn, #svc-ui .grp__s.warn{ color:var(--dev-text) }
 
 /* Eigene Dienste (2026-09-10): Erklärung als Blase, geheime Adresse, Schnappschuss des Teams. */
 .svc__bubble{ margin:1rem 0 1.2rem; border-left:3px solid var(--seal) }
