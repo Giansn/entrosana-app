@@ -48,8 +48,15 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
     "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
     // Textprüfung vom 2026-12-27 (T3 bis T8). Die Gruppen auf /services stehen alle offen, bis jemand sie zuklappt (assets/services-ui.js).
-    "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold. The ⓘ explains how a check works.",
-    "page.services.desc": "Your own list of things that must be up: a website, a server, a nightly backup. The platform checks them or they report in, and you see what answers.",
+    "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold. The button with the i explains how a check works.",
+    // Ein gewöhnliches Konto hat nur das Lebenszeichen; geprüft wird für das Team (services.info.teamOnly). Und es geht keine Meldung hinaus.
+    "page.services.desc": "Your own list of things that must be up: a server, a script, a nightly backup. Each one reports in to the platform, and the list shows which has gone quiet.",
+    "services.info.intro": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking. It sends no message when something is down, so look in here from time to time.",
+    // Die Liste liegt im Browser der Person und lässt sich ändern; das Nachrechnen zeigt es (T13).
+    "page.records.nothingHereCanBe": "A later change shows: each line is tied to the one before it.",
+    // Das Werkzeug liest seine eigene Kopie und nennt Quelle und Verweis; es prüft nicht auf be.lehrplan.ch (T14).
+    "page.tools.gettingAnOverviewOf": "Getting an overview of 2,000+ competencies can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
+    "page.tools.weAimToProvide": "We aim to provide solutions for your specific use case of automations and API calls. Public and local large language models (LLM) are planned.",
     // Ein Rückweg schickt einen Brief mit dem Grund (api/gate.mjs); die Kette nennt nie einen Grund, bei einer Rolle gibt es keinen.
     "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
     "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
@@ -81,24 +88,41 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
     /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
     /the team answers\./, /The request goes to info@entrosana\.com/, /\(LLM\) reads/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/,
-    /the reason in the chain|and into the chain/, /not yet, with the reason/, /read from the machine by a snapshot script|snapshot\.sh/, /quiet ones stay folded/, /\be14\b/, /steps and records/, /then grey|Grey:/, /admit, hold or reject/, /answers within a few days/];
+    /the reason in the chain|and into the chain/, /not yet, with the reason/, /read from the machine by a snapshot script|snapshot\.sh/, /quiet ones stay folded/, /\be14\b/, /steps and records/, /then grey|Grey:/, /admit, hold or reject/, /answers within a few days/,
+    /do not have to go and look/, /can be changed afterwards/, /verified on be\.lehrplan/, /models will be available/, /ⓘ/, /nothing sent$/];
   for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
   // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
   for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }
 });
 
-// «take into review» verlangt einen Grund, schickt aber keinen Brief (nur admitted, rejected, published und das Zurücknehmen tun es);
-// das Feld versprach ihn trotzdem. Jetzt sagt es je Schritt, was mit dem Grund geschieht.
-test("prüfseite: das feld für den grund sagt je schritt, ob ein brief hinausgeht", async () => {
-  const MAIL = "Reason, at least three characters; it goes to the person by mail.", PAGE = "Reason, at least three characters; the person reads it on the status page.";
-  const signed = { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 30 * 86400e3).toISOString(), id: 1, standing: "owner" }) };
-  const open = async (status) => { const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search: "?c=7", store: signed, api: { "GET /api/contributions/7": () => [200, { ok: true, item: { id: 7, title: "Garten", status, area: "social", created: "2026-12-01T10:00:00.000Z", actor_id: 2, files: [], records: [], checks: [] } }] } });
-    assert.deepEqual(p.errors, []); const form = p.body.querySelector(".rev__form"); return { step: form.querySelector("select"), field: form.querySelector("textarea") }; };
-  const a = await open("confirmed"); a.step.value = "reviewing"; a.step.fire("change"); assert.equal(a.field.placeholder, PAGE);
-  for (const [status, steps] of [["reviewing", ["published", "admitted", "rejected"]], ["admitted", ["published"]], ["published", ["admitted"]]]) { const v = await open(status);
-    for (const step of steps) { v.step.value = step; v.step.fire("change"); assert.equal(v.field.placeholder, MAIL, status + " → " + step); } }
-  // Dieselben Schritte im Dienst: ein Brief geht bei admitted, rejected, published und beim Zurücknehmen hinaus, bei reviewing nicht.
-  assert.match(read("api", "server.mjs"), /if \(target === "admitted" \|\| target === "rejected"\) notify\(submitter, c, target, reason, null\);/);
+// Textprüfung T11: «take into review» ist ein Schritt, kein Entscheid. Vorher fragte die Seite auch dafür nach einem Grund und
+// sagte, er gehe per Brief an die Person; es ging keiner hinaus. Die Entscheide verlangen ihn weiter.
+const OWNER = { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 30 * 86400e3).toISOString(), id: 1, standing: "owner" }) };
+const PROPOSAL = { id: 7, title: "Garten", status: "confirmed", area: "social", created: "2026-12-01T10:00:00.000Z", actor_id: 2, files: [], records: [], checks: [], trail_ok: null };
+const review = async (search, api) => { const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search, store: OWNER, api }); assert.deepEqual(p.errors, []); return p; };
+test("prüfseite: «take into review» fragt nach keinem grund; jeder entscheid verlangt ihn und sagt, dass er per brief geht", async () => {
+  const sent = [], open = async (status) => { const p = await review("?c=7", { "GET /api/contributions/7": () => [200, { ok: true, item: { ...PROPOSAL, status } }], "PATCH /api/contributions/7": (r) => { sent.push(r.body); return [200, { ok: true }]; } });
+    const form = p.body.querySelector(".rev__form"); return { p, step: form.querySelector("select"), field: form.querySelector("textarea"), button: form.querySelector("button"), says: () => form.querySelector("p").textContent }; };
+  const a = await open("confirmed"); assert.deepEqual([a.step, a.field, a.button.textContent], [null, null, "take into review"]);
+  a.button.click(); await a.p.settle(); assert.deepEqual(sent.splice(0), [{ status: "reviewing" }]);
+  for (const [status, steps] of [["reviewing", ["published", "admitted", "rejected"]], ["admitted", ["published"]], ["published", ["admitted"]]]) {
+    const v = await open(status); assert.deepEqual(v.step.querySelectorAll("option").map((o) => o.value), steps); assert.equal(v.button.textContent, "Decide");
+    assert.equal(v.field.placeholder, "Reason, at least three characters; it goes to the person by mail.");
+    for (const step of steps) { v.step.value = step; v.field.value = " ab "; v.button.click(); await v.p.settle(); assert.deepEqual([sent.length, v.says()], [0, "Reason missing."], step);
+      v.field.value = " Passt gut. "; v.button.click(); await v.p.settle(); assert.deepEqual(sent.splice(0), [{ status: step, reason: "Passt gut." }]); }
+  }
+});
+
+// Textprüfung T16: mit einem Vorschlag geht seit dem 1. November 2026 keine Aufzeichnung mehr mit; trotzdem stand bei jedem «Trail: —»
+// und «Trail: nothing sent». Die Zeile steht nur noch, wo eine gespeichert ist.
+test("prüfseite: die zeile zur aufzeichnung steht nur bei einem vorschlag, der eine hat", async () => {
+  const items = [null, 1, 0].map((trail_ok, i) => ({ ...PROPOSAL, id: i + 1, trail_ok }));
+  const queue = await review("", { "GET /api/contributions": () => [200, { ok: true, items }] });
+  assert.deepEqual(queue.body.querySelectorAll(".rev").map((r) => [r.querySelector(".rev__id span").textContent, r.children[3].textContent]), [["#3", "Trail: wrong"], ["#2", "Trail: verified"], ["#1", ""]]);
+  for (const [item, line] of [[items[0], null], [items[1], "verified on the server"], [items[2], "does not verify"]]) {
+    const p = await review("?c=" + item.id, { ["GET /api/contributions/" + item.id]: () => [200, { ok: true, item }] }), dl = p.body.querySelector("dl"), terms = dl.querySelectorAll("dt").map((n) => n.textContent);
+    assert.equal(terms.includes("Trail"), !!line); assert.ok(terms.includes("Submitter")); if (line) assert.equal(dl.querySelectorAll("dd")[terms.indexOf("Trail")].textContent, line);
+  }
 });
 
 // Die Anfrageseite nannte für jede Art info@entrosana.com. «Report a module or tool» und «Contribute to a module» gehen
@@ -152,10 +176,13 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   // Prüfen und Veröffentlichen (Textprüfung vom 2026-12-27, T5 und T6): die Zeile der Kette trägt keinen Grund, das Zurücknehmen
   // schickt einen, und die Prüfungen vor dem Veröffentlichen zeigt die Prüfseite, nicht die Statusseite der Person.
   for (const [name, t] of both("concepts/review-and-publishing.md")) {
+    assert.ok(t.includes("- **Take into review:** a reviewer or the owner. It is a step, not a decision: it needs no reason, and no mail goes out.\n- **Admit, reject:** a reviewer or the owner, always with a reason of at least three characters."), name);
     assert.ok(t.includes("- **Take back:** the owner alone, with a reason that goes to the submitter by mail."), name); assert.ok(t.includes("The reason stays with the proposal, not in the trail."), name);
     assert.doesNotMatch(t, /account number and the reason|status page of the proposal shows the same|[Aa]dmit, hold/, name);
   }
   assert.doesNotMatch(read("assets", "status.js"), /\.checks\b/, "zeigt die Statusseite die Prüfungen doch, darf es auch in den Docs stehen");
+  // Fällt etwas aus, geht keine Nachricht hinaus (T12): das steht, wo eine Person sich darauf verlassen würde.
+  for (const [name, t] of [...both("concepts/services-and-heartbeats.md"), ...both("how-to/watch-a-service.md")]) { assert.match(t, /sends no message when something is down/, name); assert.doesNotMatch(t, /tell you whether/, name); }
   // Die Kette rechnet nur das Team nach (GET /api/audit/verify verlangt das Recht «decide»: reviewer und owner): so steht
   // es auf der Kontoseite, und so in den Docs (vorher «anyone can verify», «Anyone may call it», und der Aufruf stand
   // unter «Public, no token»).

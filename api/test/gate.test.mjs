@@ -127,3 +127,23 @@ test("zurückziehen: nur, wer eingereicht hat; der eigentümer lehnt einen fremd
     assert.match((await s.letter("anna@example.org")).text, /was rejected[^]*Reason given by the reviewer:\nEs fehlt der Ablauf\./);
   } finally { await end(s); }
 });
+
+// Textprüfung T11: «in Prüfung nehmen» verlangte einen Grund, und die Seite versprach, jeder Grund gehe per Brief hinaus. Zu
+// diesem Schritt ging nie einer; der Grund stand nur auf der Statusseite. Es ist ein Schritt, kein Entscheid.
+test("in prüfung nehmen: ohne grund und ohne brief; ein mitgeschickter grund bleibt nirgends, und jeder entscheid verlangt ihn weiter", async () => {
+  const s = await lab();
+  try {
+    s.read((db) => db.prepare("UPDATE contributions SET status = 'confirmed', reason = NULL, decided = NULL, decided_by = NULL WHERE id IN (?, ?)").run(s.c.open, s.c.own));
+    const patch = (id, body, who = s.rita) => s.call("PATCH", "/api/contributions/" + id, body, who.token), row = (id) => { const r = s.state().contributions.find((c) => c.id === id); return [r.status, r.reason, r.decided_by]; };
+    for (const [id, body] of [[s.c.open, { status: "reviewing" }], [s.c.own, { status: "reviewing", reason: "Das Kennwort Sichtung." }]]) {
+      const r = await patch(id, body); assert.equal(r.s, 200, JSON.stringify(r.j)); assert.deepEqual([r.j.item.status, r.j.item.reason || null], ["reviewing", null]); assert.deepEqual(row(id), ["reviewing", null, null]);
+    }
+    const chain = s.lines().filter((l) => l.kind === "contribution.reviewing"); assert.deepEqual(chain.map((l) => [l.actor_id, l.text]), [[s.rita.id, "reviewing"], [s.rita.id, "reviewing"]]);
+    assert.ok(!s.lines().some((l) => /Kennwort/.test(l.text)));
+    // Die Entscheide: ohne Grund geschieht nichts, mit Grund geht er per Brief an die Person.
+    for (const [status, who] of [["admitted", s.rita], ["rejected", s.rita], ["published", s.olga]]) for (const reason of [undefined, "", " ab "]) { const r = await patch(s.c.open, { status, reason }, who); assert.deepEqual([r.s, r.j.error], [400, "reason required"], status); }
+    assert.deepEqual(row(s.c.open), ["reviewing", null, null]);
+    assert.equal((await patch(s.c.open, { status: "rejected", reason: "Es fehlt der Ablauf." })).s, 200); await s.letter("anna@example.org"); await s.line("decision.mail");
+    assert.deepEqual(s.mails().map((m) => [m.to, m.subject]), [["anna@example.org", `entrosana platform: your contribution #${s.c.open} was rejected`]], "zu «in Prüfung nehmen» ging ein Brief hinaus");
+  } finally { await end(s); }
+});

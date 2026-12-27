@@ -1,6 +1,6 @@
 # Watch a service
 
-Let the entrosana platform open something of yours on a rhythm and tell you whether it answered.
+Let the entrosana platform open something of yours on a rhythm and show you in a list whether it answered.
 
 > **Note:** At present, checks that connect from the platform's server are for the platform's team. A heartbeat works for every account, see [Report with a heartbeat](/how-to/report-with-a-heartbeat). If your account is not on the team, the form offers the heartbeat only, and a check you added earlier rests: the list says «Not checked at present» for it.
 
@@ -19,6 +19,8 @@ Let the entrosana platform open something of yours on a rhythm and tell you whet
 - **Green** answered; the state column says what came back, for an MCP server the number of tools.
 - **Amber** something is wrong, for example no answer, a status of 400 or above, or a certificate that expires within two weeks.
 - **An empty ring** not checked yet.
+
+The platform sends no message when something is down. Open the page from time to time.
 
 **check now** runs the check at once, up to 60 times an hour. **remove** deletes the entry.
 

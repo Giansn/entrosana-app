@@ -16,7 +16,8 @@ Nothing enters the catalogue without the owner's step. This page describes the w
 
 ## Who decides what
 
-- **Take into review, admit, reject:** a reviewer or the owner, always with a reason of at least three characters. When a proposal is admitted or rejected, the reason goes to the submitter by mail. The reason for taking it into review stands on its status page only.
+- **Take into review:** a reviewer or the owner. It is a step, not a decision: it needs no reason, and no mail goes out.
+- **Admit, reject:** a reviewer or the owner, always with a reason of at least three characters. It goes to the submitter by mail.
 - **Publish:** the owner alone. Admit and publish is one step for the owner, so a published module appears at once.
 - **Take back:** the owner alone, with a reason that goes to the submitter by mail. The module leaves the catalogue, and its points and contributor list go with it; the proposal returns to *admitted*.
 - **Withdraw:** the submitter, as long as the proposal is open.

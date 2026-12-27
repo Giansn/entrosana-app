@@ -562,8 +562,10 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     const action = actionFor(c.status, target);
     if (!action) throw new HttpError(409, `no transition ${c.status} → ${target || "?"}`);
     if (!can(ctx.actor, action, asResource(c))) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-    const reason = String(body.reason || "").trim().slice(0, 2000);
-    if ((action === "decide" || action === "publish") && reason.length < 3) throw new HttpError(400, "reason required");
+    // «reviewing» ist ein Schritt, kein Entscheid (2026-12-27, Textprüfung T11): es geht kein Brief hinaus, also braucht es
+    // keinen Grund, und ein mitgeschickter wird nicht aufbewahrt. Vorher stand er auf der Statusseite der Person.
+    const step = target === "reviewing", reason = step ? "" : String(body.reason || "").trim().slice(0, 2000);
+    if (!step && (action === "decide" || action === "publish") && reason.length < 3) throw new HttpError(400, "reason required");
     const now = new Date().toISOString();
 
     if (target === "published") {

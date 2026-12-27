@@ -89,7 +89,8 @@
         var st = el("div");
         if (done) { var dm = el("span", "note note--ok rev__done"); dm.appendChild(el("span", "led")); dm.appendChild(document.createTextNode(I.t("review.done", "done"))); st.appendChild(dm); st.appendChild(document.createTextNode(" · ")); }
         st.appendChild(document.createTextNode(WORDS[c.status] || c.status)); row.appendChild(st);
-        row.appendChild(el("div", "fine", I.t("review.list.trail", "Trail: {trail}", { trail: c.trail_ok === 1 ? I.t("review.list.trailOk", "verified") : c.trail_ok === 0 ? I.t("review.list.trailWrong", "wrong") : "—" })));
+        // Eine Aufzeichnung trägt nur ein Vorschlag von vor dem 1. November 2026; seither geht keine mehr mit (POST /api/contributions).
+        row.appendChild(el("div", "fine", c.trail_ok === 1 || c.trail_ok === 0 ? I.t("review.list.trail", "Trail: {trail}", { trail: c.trail_ok === 1 ? I.t("review.list.trailOk", "verified") : I.t("review.list.trailWrong", "wrong") }) : ""));
         var o = el("a", "btn btn--quiet", I.t("review.list.open", "Open")); o.href = "/review?c=" + c.id; row.appendChild(o);
         out.appendChild(row);
       });
@@ -107,7 +108,8 @@
       [[t("review.detail.area", "Area"), c.area], [t("review.detail.status", "Status"), WORDS[c.status] || c.status], [t("review.detail.received", "Received"), when(c.created)], [t("review.detail.confirmed", "Confirmed"), when(c.confirmed)],
        [t("review.detail.decided", "Decided"), when(c.decided) + (c.decided_by ? " · " + t("review.detail.actor", "actor {id}", { id: c.decided_by }) : "")], [t("review.detail.reason", "Reason"), c.reason || "—"],
        [t("review.detail.published", "Published"), when(c.published) + (c.slug ? " · " : ""), "published"], [t("review.detail.attribution", "Attribution"), c.attribution === "keep" ? t("review.detail.attrKeep", "stays when the data is erased") : t("review.detail.attrRemove", "goes with the data")],
-       [t("review.detail.submitter", "Submitter"), t("review.detail.actor", "actor {id}", { id: String(c.actor_id) })], [t("review.detail.trail", "Trail"), c.trail_ok === 1 ? t("review.detail.trailOk", "verified on the server") : c.trail_ok === 0 ? t("review.detail.trailBad", "does not verify") : t("review.detail.trailNone", "nothing sent")]].forEach(function (p) {
+       [t("review.detail.submitter", "Submitter"), t("review.detail.actor", "actor {id}", { id: String(c.actor_id) })]]
+        .concat(c.trail_ok === 1 || c.trail_ok === 0 ? [[t("review.detail.trail", "Trail"), c.trail_ok === 1 ? t("review.detail.trailOk", "verified on the server") : t("review.detail.trailBad", "does not verify")]] : []).forEach(function (p) {
         var dt = el("dt", null, p[0]), dd = el("dd", null, p[1]); if (p[2] === "published" && c.slug) { var la = el("a", null, "modules/" + c.slug); la.href = "/modules/" + c.slug; dd.appendChild(la); } dl.appendChild(dt); dl.appendChild(dd);
       });
       out.appendChild(dl);
@@ -132,23 +134,26 @@
       var steps = (NEXT[c.status] || []).filter(function (o) { return isOwner || (o[0] !== "published" && c.status !== "published"); });
       if (!isOwner && NEXT[c.status] && steps.length < NEXT[c.status].length) out.appendChild(el("p", "fine", t("review.decide.ownerOnly", "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.")));
       if (steps.length) {
-        out.appendChild(el("span", "eyebrow", t("review.decide.eyebrow", "Decide")));
-        var form = el("div", "rev__form"), sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
-        sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
-        var reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.rows = 4;
-        // «take into review» verlangt auch einen Grund, schickt aber keinen Brief (PATCH /api/contributions/<id>): die Person liest ihn auf ihrer Statusseite.
-        var hint = function () { reason.placeholder = sel.value === "reviewing" ? t("review.decide.placeholderReview", "Reason, at least three characters; the person reads it on the status page.") : t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); };
-        sel.addEventListener("change", hint); hint();
-        var btn = el("button", "btn", t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
+        // «take into review» ist ein Schritt, kein Entscheid (2026-12-27): kein Grund, kein Brief. Er steht nie neben anderen zur Wahl (NEXT).
+        var plain = steps[0][0] === "reviewing", form = el("div", "rev__form"), sel, reason;
+        out.appendChild(el("span", "eyebrow", plain ? t("review.decide.next", "Next step") : t("review.decide.eyebrow", "Decide")));
+        if (!plain) {
+          sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+          sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
+          reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.rows = 4; reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail.");
+          form.appendChild(sel); form.appendChild(reason);
+        }
+        var btn = el("button", "btn", plain ? steps[0][1] : t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
         btn.addEventListener("click", function () {
-          var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; }
+          var body = { status: plain ? "reviewing" : sel.value };
+          if (!plain) { body.reason = reason.value.trim(); if (body.reason.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; } }
           msg.textContent = "…"; msg.className = "fine"; btn.disabled = true;
-          api("/api/contributions/" + id, { method: "PATCH", body: JSON.stringify({ status: sel.value, reason: rs }) }).then(function (rr) {
+          api("/api/contributions/" + id, { method: "PATCH", body: JSON.stringify(body) }).then(function (rr) {
             btn.disabled = false;
             if (rr.s === 200) { location.reload(); } else { msg.textContent = why(rr); msg.className = "note note--warn"; }
           }).catch(function () { btn.disabled = false; msg.textContent = unreachable(); msg.className = "note note--warn"; });
         });
-        form.appendChild(sel); form.appendChild(reason); form.appendChild(btn); form.appendChild(msg); out.appendChild(form);
+        form.appendChild(btn); form.appendChild(msg); out.appendChild(form);
       }
     });
   }

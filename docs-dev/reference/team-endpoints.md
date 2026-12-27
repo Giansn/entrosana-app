@@ -7,7 +7,7 @@ Calls for reviewers and the owner. They accept a bearer token of an account with
 | Call | Role | What it does |
 |---|---|---|
 | `GET /api/contributions` | team | every proposal with state, submitter and the gate checks |
-| `PATCH /api/contributions/<id>` with `{"status": "reviewing"}` | team | opens a confirmed proposal |
+| `PATCH /api/contributions/<id>` with `{"status": "reviewing"}` | team | opens a confirmed proposal; needs no reason, keeps none and mails nobody |
 | `PATCH /api/contributions/<id>` with `{"status": "admitted"}` or `"rejected"` and `reason` | team | decides; reason at least three characters, mailed to the submitter |
 | `PATCH /api/contributions/<id>` with `{"status": "published"}` and `reason` | owner | publishes an admitted or reviewing proposal in one step; refused with 409 and the list of failed checks while the gate is closed |
 | `PATCH /api/contributions/<id>` with `{"status": "admitted"}` from `published` | owner | takes a module back from the catalogue |

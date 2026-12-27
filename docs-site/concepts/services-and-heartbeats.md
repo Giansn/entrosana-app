@@ -1,6 +1,6 @@
 # Services and heartbeats
 
-You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. The Running services page keeps your list of them and shows a dot for each: green when it answered, amber when something is wrong, an empty ring while the entrosana platform has not heard from it yet. The platform does the checking.
+You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. The Running services page keeps your list of them and shows a dot for each: green when it answered, amber when something is wrong, an empty ring while the entrosana platform has not heard from it yet. The platform does the checking. It sends no message when something is down, so look at the page from time to time.
 
 ## Two directions
 

@@ -199,8 +199,10 @@ export function entryFor(c, actor) {
     title: String(c.title), who: `${c.area} · contributed`, lede,
     meta: "contributed · text by the contributor",
     about: summary,
-    facts: [["Area", c.area], ["Contributed by", by], ["Status", "published; text as submitted by the contributor"],
-            ["Record trail", c.trail_ok === 1 ? "verified on the server" : "not verified"]],
+    // «Record trail» nur, wo eine Aufzeichnung mitging: seit dem 1. November 2026 kann keine mehr mitgehen, und jedes neue
+    // Modul hätte öffentlich «not verified» getragen (2026-12-27, Textprüfung T16).
+    facts: [["Area", c.area], ["Contributed by", by], ["Status", "published; text as submitted by the contributor"]]
+      .concat(c.trail_ok === 1 ? [["Record trail", "verified on the server"]] : []),
   };
   if (files.length) entry.downloads = [{ lang: "Files", files: files.map(f => [f.label, f.url]) }];
   return entry;

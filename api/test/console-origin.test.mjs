@@ -87,6 +87,46 @@ test("konsole: schreiben nur mit JSON und von der eigenen seite; der katalog nim
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
+// Textprüfung T11 und T16 (2026-12-27): «in Prüfung nehmen» ist auch in der Konsole ein Schritt ohne Begründung, die Entscheide
+// verlangen sie weiter; und die Zeilen zur Aufzeichnung stehen nur bei einem Beitrag, der eine hat. Die Konsole als Modul
+// geladen, der Dienst dahinter gestellt: so braucht es keinen festen Port.
+test("konsole: «in Prüfung nehmen» ohne begründung, jeder entscheid mit; die aufzeichnung nur, wo es eine gibt", { skip: py.status !== 0 && "python3 fehlt" }, () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-console-"));
+  try {
+    const r = spawnSync("python3", ["-c", `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("aa", sys.argv[1]); aa = importlib.util.module_from_spec(spec); spec.loader.exec_module(aa)
+base = {"id": 7, "title": "Garten", "area": "social", "status": "confirmed", "summary": "Ein Ablauf.", "created": "2026-12-01T10:00:00Z", "actor_id": 2, "files": [], "records": [], "checks": [], "trail_ok": None, "trail": None}
+now, sent, pages = {}, [], {}
+def api(method, path, body=None):
+    if method == "PATCH": sent.append([path, body]); return 200, {"ok": True}
+    return 200, ({"ok": True, "n": 3} if "verify" in path else {"ok": True, "item": dict(now), "items": [dict(now)]})
+aa.api_call = api
+for name, more in {"new": {}, "open": {"status": "reviewing"}, "old": {"status": "reviewing", "trail_ok": 1, "trail": "# Datei", "records": [{"i": 1, "t": "2026-10-01T10:00:00Z", "kind": "step", "text": "Erledigt", "h": "abc"}]}, "bad": {"trail_ok": 0}}.items():
+    now.clear(); now.update(base); now.update(more); pages[name] = [str(aa.contrib_detail(7)), str(aa.contrib_list())]
+for d in ({"status": "reviewing"}, {"status": "reviewing", "reason": "egal"}, {"status": "admitted", "reason": " Passt gut. "}): aa.contrib_decide(7, d)
+no = []
+for status in ("admitted", "rejected", "published"):
+    try: aa.contrib_decide(7, {"status": status, "reason": " ab "}); no.append("ging durch")
+    except ValueError as e: no.append(str(e))
+print(json.dumps({"pages": pages, "sent": sent, "no": no}))
+`, join(ROOT, "admin-app.py")], { env: { ...process.env, HOME: home, PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr); const { pages, sent, no } = JSON.parse(r.stdout), at = "/api/contributions/7";
+    assert.deepEqual(sent, [[at, { status: "reviewing" }], [at, { status: "reviewing" }], [at, { status: "admitted", reason: "Passt gut." }]]); assert.deepEqual(no, ["Begründung fehlt", "Begründung fehlt", "Begründung fehlt"]);
+    assert.match(pages.new[0], /<h2>Nächster Schritt<\/h2><input type='hidden' id='next' value='reviewing'>[^]*id='decide'>in Prüfung nehmen<\/button>/); assert.doesNotMatch(pages.new[0], /<textarea|<select|Ohne Begründung geht nichts hinaus/);
+    assert.match(pages.open[0], /<h2>Entscheiden<\/h2>[^]*<select id='next'[^]*<textarea id='reason'[^]*id='decide'>Entscheiden<\/button>/);
+    // Das Skript der Seite läuft mit und ohne das Feld (die Klammern stimmen, und ohne Feld fragt es nicht danach).
+    for (const [name, field] of [["new", null], ["open", { value: "ab" }]]) {
+      const posts = [], nodes = { next: { value: "reviewing" }, reason: field, msg: {}, decide: { addEventListener: (_, fn) => { nodes.go = fn; } } };
+      vm.runInNewContext(/<script>(document\.getElementById\('decide'\)[^]*?)<\/script>/.exec(pages[name][0])[1], { document: { getElementById: (id) => nodes[id] }, location: { reload() {} }, JSON, fetch: (u, o) => { posts.push(JSON.parse(o.body)); return Promise.resolve({ json: () => ({ ok: true }) }); } });
+      nodes.go(); assert.deepEqual([posts.length, nodes.msg.textContent], field ? [0, "Begründung fehlt."] : [1, "…"], name);
+    }
+    for (const n of ["new", "open"]) { assert.doesNotMatch(pages[n].join(""), /Trail|Aufzeichnungen der einreichenden Person|Datei als Text|nichts mitgeschickt/, n); }
+    assert.match(pages.old[0], /Trail<\/td><td><span class='ok'>serverseitig geprüft/); assert.match(pages.old[0], /Alle Prüfungen bestanden: Name, Annahme, Trail, Bereich/); assert.match(pages.open[0], /Alle Prüfungen bestanden: Name, Annahme, Bereich/); assert.match(pages.old[0], /Aufzeichnungen der einreichenden Person[^]*Erledigt[^]*Datei als Text[^]*# Datei/);
+    assert.match(pages.old[1], /Trail: geprüft/); assert.match(pages.bad[1], /Trail: stimmt nicht/); assert.match(pages.bad[0], /Trail<\/td><td><span class='err'>stimmt nicht/);
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
 // Was serve.mjs ausliefert, ist öffentlich: darin steht keine Adresse aus einem privaten Netz (10/8, 172.16/12,
 // 192.168/16, 100.64/10). Vorher nannte assets/review.js die Tailnet-Adresse der Konsole.
 test("ausgelieferte dateien nennen keine adresse aus einem privaten netz", () => {

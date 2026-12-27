@@ -2174,10 +2174,10 @@ def contrib_list(status_filter=""):
         (f"<b>{s}</b>" if s == status_filter else f"<a href='/contributions?status={s}'>{s}</a>") for s in ALLE_STATI)
     zeilen = ""
     for c in j.get("items", []):
-        tr = {1: "geprüft", 0: "stimmt nicht", None: "—"}.get(c.get("trail_ok"), "—")
+        tr = {1: "Trail: geprüft", 0: "Trail: stimmt nicht"}.get(c.get("trail_ok"), "")   # nur, wo eine Aufzeichnung mitging (vor dem 1. November 2026)
         zeilen += (f"<tr><td class='mono'>#{c['id']}<br>{_wann(c.get('created'))}</td>"
                    f"<td><b>{html.escape(c['title'])}</b><br><span class='mono'>{html.escape(c['area'])}</span></td>"
-                   f"<td>{html.escape(STATUS_DE.get(c['status'], c['status']))}</td><td class='mono'>Trail: {tr}</td>"
+                   f"<td>{html.escape(STATUS_DE.get(c['status'], c['status']))}</td><td class='mono'>{tr}</td>"
                    f"<td><a href='/contributions/{c['id']}'>öffnen</a></td></tr>")
     if not zeilen:
         zeilen = "<tr><td colspan='5' class='mono'>keine Beiträge in dieser Auswahl</td></tr>"
@@ -2201,8 +2201,8 @@ def contrib_detail(cid):
         ("veröffentlicht", _wann(c.get("published")) + (f" · Akteur {c['published_by']}" if c.get("published_by") else "")
                           + (f" · <a href='https://entrosana.app/modules/{html.escape(c['slug'])}' target='_blank'>modules/{html.escape(c['slug'])}</a>" if c.get("slug") else "")),
         ("Namensnennung", "bleibt beim Löschen der Daten stehen" if c.get("attribution") == "keep" else "geht beim Löschen der Daten mit"),
-        ("Akteur", f"<span class='mono'>{c['actor_id']}</span>"),
-        ("Trail", {1: "<span class='ok'>serverseitig geprüft</span>", 0: "<span class='err'>stimmt nicht</span>"}.get(c.get("trail_ok"), "nichts mitgeschickt"))])
+        ("Akteur", f"<span class='mono'>{c['actor_id']}</span>")]
+        + ([("Trail", "<span class='ok'>serverseitig geprüft</span>" if c["trail_ok"] else "<span class='err'>stimmt nicht</span>")] if c.get("trail_ok") in (0, 1) else []))
     dateien = "".join(f"<li><a href='{html.escape(f['url'])}' rel='noopener' target='_blank'>{html.escape(f['label'])}</a> <span class='mono'>{html.escape(f['url'])}</span></li>"
                       for f in c.get("files", [])) or "<li class='mono'>keine</li>"
     recs = "".join(f"<tr><td class='mono'>{r.get('i')}</td><td class='mono'>{_wann(r.get('t'))}</td><td class='mono'>{html.escape(r.get('kind',''))}</td>"
@@ -2216,22 +2216,26 @@ def contrib_detail(cid):
             if any("not approved as contributor" in x for x in fails):
                 form += "<p class='note'>Die Person ist Sammler. Freigabe als Beitragende unter <a href='/applications'>Bewerbungen</a>, sofern sie sich beworben hat.</p>"
         else:
-            form += "<h2>Vor der Veröffentlichung</h2><p class='ok'>Alle Prüfungen bestanden: Name, Annahme, Trail, Bereich, Titel, Vorschlag, Dateiverweise.</p>"
+            form += f"<h2>Vor der Veröffentlichung</h2><p class='ok'>Alle Prüfungen bestanden: Name, Annahme, {'Trail, ' if c.get('trail_ok') == 1 else ''}Bereich, Titel, Vorschlag, Dateiverweise.</p>"
         if c.get("decided_by") == 1:
             form += "<p class='note'>Zweite Lesung: der Dienstakteur hat angenommen. Veröffentlicht dieselbe Rolle, steht das so in der Kette.</p>"
     if c["status"] == "published" and c.get("published_by") == c.get("decided_by"):
         form += "<p class='note'>Ohne zweite Lesung veröffentlicht: dieselbe Person hat angenommen und veröffentlicht. Die Kette hält es fest.</p>"
     if c["status"] in NEXT:
         opts = "".join(f"<option value='{s}'>{l}</option>" for s, l in NEXT[c["status"]])
-        form += ("<h2>Entscheiden</h2>"
+        if c["status"] == "confirmed":   # ein Schritt, kein Entscheid (2026-12-27): keine Begründung, und es geht keine Mail hinaus
+            form += (f"<h2>Nächster Schritt</h2><input type='hidden' id='next' value='{NEXT['confirmed'][0][0]}'>"
+                     f"<div class='bar'><button class='btn' id='decide'>{NEXT['confirmed'][0][1]}</button> <span id='msg' class='mono'></span></div>")
+        else:
+            form += ("<h2>Entscheiden</h2>"
                 "<p class='note'>Ohne Begründung geht nichts hinaus: die Verwaltung schickt es nicht ab, und der Dienst würde es abweisen.</p>"
                 f"<div class='decide'><select id='next' aria-label='Nächster Schritt'>{opts}</select>"
                 "<textarea id='reason' rows='4' aria-label='Begründung' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
-                "<div class='bar'><button class='btn' id='decide'>Entscheiden</button> <span id='msg' class='mono'></span></div>"
-                "<script>"
+                "<div class='bar'><button class='btn' id='decide'>Entscheiden</button> <span id='msg' class='mono'></span></div>")
+        form += ("<script>"
                 "document.getElementById('decide').addEventListener('click',function(){"
-                "var r=document.getElementById('reason').value.trim(),m=document.getElementById('msg');"
-                "if(r.length<3){m.textContent='Begründung fehlt.';m.className='err';return;}"
+                "var f=document.getElementById('reason'),r=f?f.value.trim():'',m=document.getElementById('msg');"
+                "if(f&&r.length<3){m.textContent='Begründung fehlt.';m.className='err';return;}"
                 "m.textContent='…';m.className='mono';"
                 f"fetch('/api/contributions/{cid}/decide',{{method:'POST',headers:{{'Content-Type':'application/json'}},"
                 "body:JSON.stringify({status:document.getElementById('next').value,reason:r})}).then(function(x){return x.json()})"
@@ -2244,8 +2248,8 @@ def contrib_detail(cid):
     return page(f"Beitrag #{cid}", kopf + f"<table>{fakten}</table>"
         f"<h2>Vorschlag</h2><pre style='white-space:pre-wrap'>{html.escape(c.get('summary',''))}</pre>"
         f"<h2>Dateien</h2><ul>{dateien}</ul>"
-        f"<h2>Aufzeichnungen der einreichenden Person</h2><table>{recs}</table>"
-        f"<h2>Datei als Text</h2><pre style='white-space:pre-wrap'>{html.escape(c.get('trail') or '—')}</pre>"
+        + (f"<h2>Aufzeichnungen der einreichenden Person</h2><table>{recs}</table>"
+           f"<h2>Datei als Text</h2><pre style='white-space:pre-wrap'>{html.escape(c.get('trail') or '—')}</pre>" if c.get("records") or c.get("trail") else "")
         + form + f"<p class='mono' style='margin-top:1.5rem'>Kette des Dienstes: {kette}</p>")
 
 def applications_list():
@@ -2304,9 +2308,10 @@ def contrib_decide(cid, data):
     reason = str(data.get("reason", "")).strip()
     if status not in ("reviewing", "admitted", "rejected", "published"):
         raise ValueError("unbekannter Zielzustand")
-    if len(reason) < 3:
+    schritt = status == "reviewing"   # kein Entscheid: der Dienst verlangt keine Begründung und bewahrt keine auf
+    if not schritt and len(reason) < 3:
         raise ValueError("Begründung fehlt")
-    code, j = api_call("PATCH", f"/api/contributions/{cid}", {"status": status, "reason": reason[:2000]})
+    code, j = api_call("PATCH", f"/api/contributions/{cid}", {"status": status} if schritt else {"status": status, "reason": reason[:2000]})
     if code != 200:
         raise ValueError(j.get("error", f"API {code}"))
     return j

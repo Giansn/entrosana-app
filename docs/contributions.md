@@ -198,12 +198,14 @@ reicht direkt als `confirmed` ein.
 Lesen: `GET /api/contributions` zeigt der prüfenden Rolle und dem Eigentümer die
 Schlange (`?status=` filtert), allen anderen nur Eigenes; `GET /api/contributions/:id`
 folgt `can(actor, 'read')`. Entscheiden: `PATCH /api/contributions/:id` mit
-`status` und `reason`; erlaubt sind `confirmed → reviewing`,
-`reviewing → admitted | rejected` (prüfende Rolle, Begründung ab 3 Zeichen
-Pflicht) und `received | confirmed | reviewing → withdrawn` (nur die
+`status` und `reason`; erlaubt sind `confirmed → reviewing` (prüfende Rolle;
+seit 2026-12-27 ein Schritt ohne Begründung, eine mitgeschickte wird nicht
+aufbewahrt), `reviewing → admitted | rejected` (prüfende Rolle, Begründung ab
+3 Zeichen Pflicht) und `received | confirmed | reviewing → withdrawn` (nur die
 einreichende Person; seit 2026-12-27 zieht auch der Eigentümer nichts Fremdes
 zurück, er lehnt ab). Jeder Übergang ist eine Kettenzeile
-`contribution.<zustand>` mit Akteur und Begründung. Alles andere ist `409`.
+`contribution.<zustand>` mit Akteur; die Begründung steht am Beitrag, nicht in
+der Kette. Alles andere ist `409`.
 
 ## Einreichen (Phase 4, gebaut am 2026-09-08)
 
@@ -265,11 +267,11 @@ auf `127.0.0.1:4324` als Dienstakteur auf (`X-Entrosana-Token` aus
 `~/.config/entrosana-api.token`, Rolle `reviewer`).
 
 Das Formular kennt nur die erlaubten Übergänge (`confirmed → reviewing`,
-`reviewing → admitted | rejected`) und schickt ohne Begründung nichts ab; die
-Verwaltung prüft das vor dem Aufruf (`contrib_decide`, «Begründung fehlt»), und
+`reviewing → admitted | rejected`) und schickt einen Entscheid ohne Begründung
+nicht ab («in Prüfung nehmen» ist keiner und verlangt keine); die Verwaltung prüft das vor dem Aufruf (`contrib_decide`, «Begründung fehlt»), und
 der Dienst würde es ohnehin abweisen (`PATCH`, `reason required`). Jede
-Entscheidung erscheint in der Kette mit Akteur 1 (`service admin`) und
-Begründung.
+Entscheidung erscheint in der Kette mit Akteur 1 (`service admin`), die
+Begründung am Beitrag.
 
 ## Veröffentlichung (Phase 6, gebaut am 2026-09-08)
 

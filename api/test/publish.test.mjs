@@ -48,6 +48,13 @@ test("entfernen stellt die Datei wieder her, bis auf das Gleis", () => {
   assert.equal(readCatalogue(copy).modules.list.length, readCatalogue(SRC).modules.list.length);
 });
 
+// Textprüfung T16: jedes neue Modul hätte öffentlich «Record trail: not verified» getragen, obwohl keines eine Aufzeichnung mitschicken kann.
+test("die zeile «Record trail» steht nur, wo eine aufzeichnung mitging und stimmt", () => {
+  const facts = (trail_ok) => entryFor({ id: 1, title: "T", area: "technical", summary: "S.", files_json: "[]", trail_ok }, { name: "N" }).facts;
+  const plain = [["Area", "technical"], ["Contributed by", "N"], ["Status", "published; text as submitted by the contributor"]];
+  assert.deepEqual(facts(null), plain); assert.deepEqual(facts(undefined), plain); assert.deepEqual(facts(1), [...plain, ["Record trail", "verified on the server"]]);
+});
+
 test("slugify", () => {
   assert.equal(slugify("Über Wälder & Wiesen!"), "uber-walder-wiesen");
   assert.equal(slugify("   "), "contribution");
