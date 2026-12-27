@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """UX-friendly full-page editor for entrosana.app — parallel to admin-app.py (:8396).
 
-  http://100.115.236.97:8397/
+  http://<HOST>:8397/   (HOST and PORT from the environment; without HOST only 127.0.0.1)
 
 Same mechanics: cookie eaa, page_write, cat_write, backups, preview spans.
 UX: every text span is editable; Header and Sidebar are separate first-class
@@ -28,7 +28,8 @@ aa = importlib.util.module_from_spec(_spec)
 assert _spec.loader is not None
 _spec.loader.exec_module(aa)
 
-HOST = os.environ.get("HOST", "100.115.236.97")
+# Ohne HOST in der Umgebung nur auf dieser Maschine (2026-12-27, zweite Runde, D5); die Einheit setzt HOST und PORT.
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8397"))
 LIVE = "https://entrosana.app"
 PAGES = list(aa.PAGES)  # (file, label, path)
@@ -1235,8 +1236,22 @@ LOGIN_HTML = f"""<!DOCTYPE html><html lang=en><head><meta charset=utf-8>
 </body></html>"""
 
 
+# Unter welchen Adressen diese Konsole antwortet (2026-12-27, zweite Runde, D5): dieselben Regeln und Funktionen wie in
+# admin-app.py (dort beschrieben), mit dem eigenen HOST und PORT und dem ADMIN_HOSTS dieser Einheit. Bis dahin prüfte
+# sie weder Host noch Origin noch Content-Type: ein Formular auf einer fremden Seite konnte mit dem Cookie des
+# Eigentümers schreiben, und ein fremder Name, der auf sie zeigt, las mit.
+OWN_HOSTS = aa.own_hosts(HOST, PORT, os.environ.get("ADMIN_HOSTS", ""))
+
+
 class H(BaseHTTPRequestHandler):
     server_version = "entrosana-ux-admin"
+
+    def _own_host(self):
+        return aa.host_allowed(self.headers.get("Host"), OWN_HOSTS, PORT, self.connection.getsockname())
+
+    def _own_origin(self):
+        m = re.match(r"^https?://([^/]+)$", (self.headers.get("Origin") or "").strip().lower())
+        return bool(m) and aa.host_allowed(m.group(1), OWN_HOSTS, PORT, self.connection.getsockname())
 
     def log_message(self, *a):
         pass
@@ -1274,6 +1289,9 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self._src_ok():
             self._send(403, "forbidden", "text/plain")
+            return
+        if not self._own_host():
+            self._send(403, aa.host_refused(self, "Host", self.headers.get("Host")), "text/plain; charset=utf-8")
             return
         u = urlparse(self.path)
         if u.path == "/healthz":
@@ -1319,6 +1337,16 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._src_ok() or not self._authed():
             self._json({"ok": False, "error": "forbidden"}, 403)
+            return
+        # Nur von der eigenen Seite und nur als JSON, wie die erste Konsole seit Audit Fund 4.
+        if not self._own_host():
+            self._json({"ok": False, "error": aa.host_refused(self, "Host", self.headers.get("Host"))}, 403)
+            return
+        if not self._own_origin():
+            self._json({"ok": False, "error": "foreign origin: writing only from the console's own page. " + aa.host_refused(self, "Origin", self.headers.get("Origin"))}, 403)
+            return
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            self._json({"ok": False, "error": "application/json only"}, 415)
             return
         u = urlparse(self.path)
         try:

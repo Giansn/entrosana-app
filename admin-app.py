@@ -20,7 +20,7 @@ Gebunden wird auf die Tailscale-Adresse, nicht auf 0.0.0.0 — im WLAN ist
 davon nichts zu sehen. Zusätzlich lässt der Quellcheck nur Loopback und
 das Tailnet durch.
 """
-import hmac, html, ipaddress, json, os, re, secrets, shutil, subprocess, time
+import hmac, html, ipaddress, json, os, re, secrets, shutil, subprocess, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote
@@ -34,7 +34,9 @@ TOKEN_FILE = HOME / ".config" / "entrosana-app-admin.token"
 # 8393 gehoert der Admin von entrosana.com, 8394 und 8395 sind belegt
 # (ad-hoc http.server bzw. ein anderer Dienst) — deshalb 8396.
 PORT = int(os.environ.get("PORT", 8396))
-HOST = os.environ.get("HOST", "100.115.236.97")
+# Ohne HOST in der Umgebung nur auf dieser Maschine (2026-12-27, zweite Runde, D5): vorher stand hier als Vorgabe eine
+# Adresse aus dem privaten Netz des Eigentümers. Die Einheit des Dienstes setzt HOST und PORT selbst.
+HOST = os.environ.get("HOST", "127.0.0.1")
 
 # Reihenfolge und Beschriftung der Seiten. Die Liste ist bewusst von Hand
 # gepflegt: sie bestimmt, was die Startseite anbietet, und hält
@@ -63,8 +65,90 @@ TAILNET_LOGINS = {x.strip() for x in os.environ.get("ADMIN_TAILNET_LOGINS", "Gia
 # ADMIN_HOSTS steht (mit Komma getrennt, etwa ein MagicDNS-Name mit Port). Host-Kopf und Origin jeder Anfrage müssen
 # eine davon nennen, siehe _own_host() und _own_origin(). Im Tailnet ist die Herkunftsadresse der Ausweis
 # (TAILNET_OPEN): ohne diese Prüfung handelte jede fremde Seite, die der Eigentümer öffnet, mit seinem Ausweis.
-OWN_HOSTS = ({(f"[{HOST}]:{PORT}" if ":" in HOST else f"{HOST}:{PORT}").lower()}
-             | {x.strip().lower() for x in os.environ.get("ADMIN_HOSTS", "").split(",") if x.strip()})
+#
+# Zweite Runde (C2): die Prüfung verlangte den Host-Kopf Zeichen für Zeichen. Kurzer Name, voller Name, localhost, ein
+# Punkt am Ende, Grossbuchstaben oder ein Eintrag mit «https://» davor: 403, und auf 0.0.0.0 gestartet bestand keine
+# Adresse, die ein Browser schickt. So sperrte die Konsole den Eigentümer aus. Jetzt:
+#   - HOST:PORT des Starts und jeder Eintrag aus ADMIN_HOSTS; ein Eintrag ohne Port gilt ohne Port und mit dem eigenen;
+#   - die Adresse, auf der die Verbindung ankam (getsockname), mit ihrem Port, und auf Loopback auch «localhost».
+#     Das ist eine Adresse, kein Name: ein umgebogener Name (DNS-Rebinding) trägt im Host-Kopf den Namen und bleibt draussen;
+#   - Gross- und Kleinschreibung und ein Punkt am Ende zählen nicht; Adressen werden als Adressen verglichen.
+# Die zweite Konsole (admin-modules-ux.py) benutzt dieselben Funktionen mit ihrem eigenen HOST und PORT.
+def _hostport(value):
+    """«name», «name:port», «[v6]:port» → (name, port oder None): klein, ohne Punkt am Ende, Adressen in einer Schreibweise."""
+    h = (value or "").strip().lower().rstrip(".")
+    port = None
+    if h.startswith("["):
+        end = h.find("]")
+        if end < 0:
+            return None, None
+        name, rest = h[1:end], h[end + 1:]
+        if rest[:1] == ":" and rest[1:].isdigit():
+            port = int(rest[1:])
+        elif rest:
+            return None, None
+    else:
+        name, sep, p = h.rpartition(":")
+        if sep and p.isdigit() and ":" not in name:
+            port = int(p)
+        else:
+            name = h
+    name = name.rstrip(".")
+    try:
+        ip = ipaddress.ip_address(name)
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        name = ip.compressed
+    except ValueError:
+        pass
+    return (name or None), port
+
+
+def own_hosts(host, port, extra):
+    """Unter welchen Namen eine Konsole antwortet: HOST:PORT ihres Starts und die Einträge aus ADMIN_HOSTS (mit Komma
+    getrennt; ein «http://» davor und ein «/» dahinter stören nicht)."""
+    out = [(_hostport(f"[{host}]" if ":" in host else host)[0], port)]
+    for x in (extra or "").split(","):
+        name, p = _hostport(re.sub(r"^https?://", "", x.strip().lower()).split("/")[0])
+        if name:
+            out.append((name, p))
+    return out
+
+
+def host_allowed(value, own, port, sockname):
+    """Ist value («name» oder «name:port» aus dem Host-Kopf oder dem Origin) eine Adresse dieser Konsole?"""
+    name, p = _hostport(value)
+    if not name:
+        return False
+    for own_name, own_port in own:
+        if name != own_name:
+            continue
+        if own_port is None:
+            if p is None or p == port:
+                return True
+        elif p == own_port or (p is None and own_port in (80, 443)):
+            return True
+    try:
+        ip = ipaddress.ip_address(sockname[0])
+        if ip.version == 6 and ip.ipv4_mapped:
+            ip = ip.ipv4_mapped
+        here = p == sockname[1] or (p is None and sockname[1] == 80)
+    except (ValueError, TypeError, IndexError):
+        return False
+    return here and (name == ip.compressed or (name == "localhost" and ip.is_loopback))
+
+
+def host_refused(handler, what, value):
+    """Der Satz für ein 403, und eine Zeile im Protokoll: welcher Name abgewiesen wurde und wie er zu erlauben ist."""
+    shown = re.sub(r"[^\x21-\x7e]", "?", str(value or ""))[:120] or "(leer)"
+    sys.stderr.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} 403 {what} abgewiesen: {shown} von {handler.client_address[0]}\n")
+    sys.stderr.flush()
+    return (f"forbidden: diese Konsole antwortet nicht unter «{shown}» ({what}). Öffnen Sie sie unter der Adresse, auf der "
+            f"sie lauscht, oder tragen Sie den Namen in ADMIN_HOSTS in ihrer Einheit ein (mit Komma getrennt, name:port) "
+            f"und starten Sie sie neu. / This console does not answer under this {what}; add the name to ADMIN_HOSTS.")
+
+
+OWN_HOSTS = own_hosts(HOST, PORT, os.environ.get("ADMIN_HOSTS", ""))
 _WHOIS = {}   # ip -> (zeit, erlaubt)
 
 
@@ -2482,12 +2566,12 @@ class H(BaseHTTPRequestHandler):
 
     def _own_host(self):
         """Die Konsole antwortet nur unter ihrer eigenen Adresse: ein fremder Name, der auf sie zeigt (DNS-Rebinding), bekommt 403."""
-        return (self.headers.get("Host") or "").strip().lower() in OWN_HOSTS
+        return host_allowed(self.headers.get("Host"), OWN_HOSTS, PORT, self.connection.getsockname())
 
     def _own_origin(self):
         """Schreiben nur von der eigenen Seite: der Browser schickt bei POST den Origin mit, und der muss die Konsole selbst sein."""
-        o = (self.headers.get("Origin") or "").strip().lower()
-        return any(o == scheme + h for h in OWN_HOSTS for scheme in ("http://", "https://"))
+        m = re.match(r"^https?://([^/]+)$", (self.headers.get("Origin") or "").strip().lower())
+        return bool(m) and host_allowed(m.group(1), OWN_HOSTS, PORT, self.connection.getsockname())
 
     def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
         data = body if isinstance(body, bytes) else body.encode("utf-8")
@@ -2513,8 +2597,11 @@ class H(BaseHTTPRequestHandler):
         return bool(m and TOKEN and hmac.compare_digest(m.group(1), TOKEN))
 
     def do_GET(self):
-        if not self._src_ok() or not self._own_host():
+        if not self._src_ok():
             self._send(403, "forbidden", "text/plain")
+            return
+        if not self._own_host():
+            self._send(403, host_refused(self, "Host", self.headers.get("Host")), "text/plain; charset=utf-8")
             return
         u = urlparse(self.path)
         if u.path == "/login":
@@ -2608,8 +2695,11 @@ class H(BaseHTTPRequestHandler):
         # 2026-12-27 (Audit Fund 4): nur von der eigenen Seite und nur als JSON. Ein Formular einer fremden Seite kann
         # weder den Origin der Konsole tragen noch application/json schicken; vorher wurde beides nicht angesehen und
         # jeder Rumpf als JSON gelesen (auch text/plain, wie ein Formular es schickt).
-        if not self._own_host() or not self._own_origin():
-            self._json({"ok": False, "error": "fremde Herkunft: Schreiben nur von der Seite der Konsole selbst"}, 403)
+        if not self._own_host():
+            self._json({"ok": False, "error": host_refused(self, "Host", self.headers.get("Host"))}, 403)
+            return
+        if not self._own_origin():
+            self._json({"ok": False, "error": "fremde Herkunft: Schreiben nur von der Seite der Konsole selbst. " + host_refused(self, "Origin", self.headers.get("Origin"))}, 403)
             return
         if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
             self._json({"ok": False, "error": "nur application/json"}, 415)

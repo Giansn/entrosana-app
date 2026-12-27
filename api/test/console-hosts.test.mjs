@@ -1,0 +1,102 @@
+// console-hosts.test.mjs — unter welchen Adressen die beiden Konsolen antworten (zweite Runde nach der unabhängigen
+// Prüfung vom 2026-12-27, Punkte C2 und D5).
+// C2: seit Fund 4 antwortete die Konsole :8396 nur unter genau «HOST:PORT» ihres Starts oder einem wörtlichen
+// Eintrag aus ADMIN_HOSTS. Kurzer Name, voller Name, localhost, ein Punkt am Ende, Grossbuchstaben: 403 mit dem
+// blossen Wort «forbidden» und ohne Zeile im Protokoll; auf 0.0.0.0 gestartet bestand keine Adresse, die ein Browser
+// schickt. So sperrte sie den Eigentümer aus. Jetzt gilt auch die Adresse, auf der die Verbindung ankam (eine
+// Adresse, kein Name: ein umgebogener Name bleibt draussen), Schreibweise und Punkt am Ende zählen nicht, und das
+// 403 sagt, welcher Name abgewiesen wurde und wie er zu erlauben ist.
+// D5: die zweite Konsole (admin-modules-ux.py, :8397) prüfte nichts davon.
+// Echte Konsolen (python3) in einem eigenen HOME auf 127.0.0.1; rohe Anfragen über node:http, um Host und Origin zu setzen.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:net";
+import { request } from "node:http";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const py = spawnSync("python3", ["--version"]);
+const skip = py.status !== 0 && "python3 fehlt";
+const freePort = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
+
+// Eine Konsole starten: script im Wurzelordner, env dazu. ready: woran ihr Start zu erkennen ist.
+async function console_(script, env, ready) {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-hosts-")), cat = join(home, "entrosana-app", "assets", "catalogue.js");
+  mkdirSync(dirname(cat), { recursive: true }); writeFileSync(cat, 'window.__catalogue = {\n "modules": {\n  "title": "Modules",\n  "list": []\n }\n};\n');
+  const port = await freePort(); let log = "";
+  const child = spawn("python3", [join(ROOT, script)], { env: { ...process.env, HOME: home, PORT: String(port), PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1", ADMIN_HOSTS: "", ...env(port) }, stdio: ["ignore", "pipe", "pipe"] });
+  child.stderr.on("data", (d) => { log += d; });
+  await new Promise((ok, bad) => {
+    let out = ""; const late = setTimeout(() => bad(new Error(script + " did not start: " + out + log)), 30000);
+    child.stdout.on("data", (d) => { out += d; if (ready.test(out)) { clearTimeout(late); ok(); } });
+    child.on("exit", (c) => { clearTimeout(late); bad(new Error(script + " exited " + c + " " + log)); });
+  });
+  const call = (method, path, { host, origin, type, body, cookie } = {}) => new Promise((ok, bad) => {
+    const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
+    const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
+    const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t })); });
+    r.on("error", bad); r.end(data);
+  });
+  return { port, home, call, log: () => log, stop: async () => { child.kill(); await new Promise((r) => setTimeout(r, 100)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
+}
+const status = async (c, hosts, path = "/login") => { const out = {}; for (const h of hosts) out[h] = (await c.call("GET", path, { host: h })).s; return out; };
+const all = (hosts, code) => Object.fromEntries(hosts.map((h) => [h, code]));
+
+test("konsole :8396: sie antwortet unter ihrer adresse, ihren namen und der adresse der verbindung, und sagt, was sie abweist", { skip }, async () => {
+  let c = await console_("admin-app.py", (p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `Entrosana-Admin:${p}, https://admin.example.ts.net/ , kurz` }), /admin auf/);
+  try {
+    const P = c.port;
+    const yes = [`127.0.0.1:${P}`, `localhost:${P}`, `LOCALHOST:${P}`, `entrosana-admin:${P}`, `ENTROSANA-ADMIN:${P}`, `entrosana-admin.:${P}`, "admin.example.ts.net", `admin.example.ts.net:${P}`, "Admin.Example.TS.net.", `kurz:${P}`, "kurz"];
+    const no = [`evil.example:${P}`, `entrosana-admin:${P + 1}`, `127.0.0.2:${P}`, `entrosana-admin.evil.example:${P}`, `localhost.evil.example:${P}`];
+    assert.deepEqual(await status(c, yes), all(yes, 200));
+    assert.deepEqual(await status(c, no), all(no, 403));
+    // Das 403 nennt den abgewiesenen Namen und den Weg, ihn zu erlauben; im Protokoll steht eine Zeile dazu.
+    const r = await c.call("GET", "/login", { host: `evil.example:${P}` });
+    assert.match(r.t, new RegExp(`evil\\.example:${P}`)); assert.match(r.t, /ADMIN_HOSTS/);
+    assert.match(c.log(), new RegExp(`403 .*evil\\.example:${P}`));
+    // Schreiben: der Origin folgt denselben Regeln. Eigene Herkunft kommt bis zum Inhalt (400: kein Text), fremde nicht.
+    const write = (origin, host) => c.call("POST", "/api/catalogue", { host, origin, type: "application/json", body: { slug: "x", values: { title: 7 } } });
+    for (const [host, origin] of [[`localhost:${P}`, `http://localhost:${P}`], [`entrosana-admin:${P}`, `http://Entrosana-Admin:${P}`], ["admin.example.ts.net", "https://admin.example.ts.net"]]) assert.equal((await write(origin, host)).s, 400, origin);
+    const foreign = await write(`http://evil.example:${P}`, `127.0.0.1:${P}`);
+    assert.equal(foreign.s, 403); assert.match(foreign.t, /evil\.example/); assert.match(foreign.t, /ADMIN_HOSTS/);
+    assert.equal((await write(undefined, `127.0.0.1:${P}`)).s, 403, "ohne Origin");
+  } finally { await c.stop(); }
+  // Auf allen Schnittstellen gestartet und ohne ADMIN_HOSTS: die Adresse, auf der die Verbindung ankam, genügt.
+  c = await console_("admin-app.py", () => ({ HOST: "0.0.0.0" }), /admin auf/);
+  try {
+    const P = c.port;
+    assert.deepEqual(await status(c, [`127.0.0.1:${P}`, `localhost:${P}`, `evil.example:${P}`, `192.0.2.7:${P}`]), { [`127.0.0.1:${P}`]: 200, [`localhost:${P}`]: 200, [`evil.example:${P}`]: 403, [`192.0.2.7:${P}`]: 403 });
+  } finally { await c.stop(); }
+});
+
+test("konsole :8397: dieselben prüfungen von Host, Origin und Content-Type wie die erste", { skip }, async () => {
+  const c = await console_("admin-modules-ux.py", (p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `entrosana-admin:${p}` }), /UX page editor/);
+  try {
+    const P = c.port, own = `127.0.0.1:${P}`;
+    assert.deepEqual(await status(c, [own, `localhost:${P}`, `entrosana-admin:${P}`, `Entrosana-Admin.:${P}`, `evil.example:${P}`], "/healthz"),
+      { [own]: 200, [`localhost:${P}`]: 200, [`entrosana-admin:${P}`]: 200, [`Entrosana-Admin.:${P}`]: 200, [`evil.example:${P}`]: 403 });
+    const refused = await c.call("GET", "/healthz", { host: `evil.example:${P}` });
+    assert.match(refused.t, /evil\.example/); assert.match(refused.t, /ADMIN_HOSTS/); assert.match(c.log(), /403 .*evil\.example/);
+    // Schreiben, mit dem Schlüssel der Konsole als Cookie (im Tailnet verlangt diese Konsole ihn immer).
+    const cookie = "eaa=" + readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
+    const post = (o) => c.call("POST", "/api/gibt-es-nicht", { cookie, body: {}, ...o });
+    assert.equal((await post({ origin: `http://${own}`, type: "application/json" })).s, 404, "eigene Seite und JSON: bis zum Pfad");
+    assert.equal((await post({ origin: `http://entrosana-admin:${P}`, host: `entrosana-admin:${P}`, type: "application/json" })).s, 404);
+    assert.equal((await post({ origin: "http://evil.example", type: "application/json" })).s, 403, "fremder Origin");
+    assert.equal((await post({ type: "application/json" })).s, 403, "ohne Origin");
+    assert.equal((await post({ origin: `http://${own}`, type: "text/plain" })).s, 415, "ohne application/json");
+    assert.equal((await post({ origin: `http://evil.example:${P}`, host: `evil.example:${P}`, type: "application/json" })).s, 403, "fremder Host");
+  } finally { await c.stop(); }
+});
+
+test("beide konsolen: ohne HOST in der umgebung lauschen sie auf 127.0.0.1, nicht auf einer privaten adresse", () => {
+  for (const f of ["admin-app.py", "admin-modules-ux.py"]) {
+    const src = readFileSync(join(ROOT, f), "utf8");
+    assert.match(src, /^HOST = os\.environ\.get\("HOST", "127\.0\.0\.1"\)$/m, f);
+    assert.doesNotMatch(src.replaceAll("100.64.0.0/10", ""), /\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/, f + " nennt eine Adresse aus dem privaten Netz 100.64.0.0/10");
+  }
+});
