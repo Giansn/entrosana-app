@@ -770,7 +770,7 @@
         listed = true; dvl.textContent = ""; var items = (r.j.items || []);
         items.forEach(function (d) {
           var rr = row(null, I18N.t("me.devices.signedIn", "Signed in {when}", { when: when2(d.created) }) + (d.current ? " · " + I18N.t("me.devices.thisDevice", "this device") : ""), (d.last_used ? I18N.t("me.devices.lastUsed", "last used {when}", { when: when2(d.last_used) }) + " · " : "") + I18N.t("me.devices.until", "until {date}", { date: I18N.date(d.expires, "day", String(d.expires).slice(0, 10)) }), d.current ? I18N.t("me.devices.current", "current") : "", d.current);
-          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? "" : r.s === 401 ? whySentence(r) : notOut(); if (r.s === 200) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
+          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { var out = r.s === 200 || r.s === 404 /* schon abgemeldet */; dvMsg.textContent = out ? "" : r.s === 401 ? whySentence(r) : notOut(); if (out) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
           dvl.appendChild(rr);
         });
         dvAll.hidden = items.length < 2;

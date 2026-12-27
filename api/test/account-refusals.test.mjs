@@ -78,10 +78,13 @@ test("konto: antwortet der dienst nicht, heisst es nicht, der verweis aus der ma
 
 // Siebte Durchsicht.
 test("konto: die liste der geräte bleibt stehen, wenn der dienst nicht antwortet", async () => {
-  let list = [200, { ok: true, items: DEVICES }]; const a = await account({ "GET /api/me/devices": () => list, "DELETE /api/me/devices": () => DOWN });
+  let list = [200, { ok: true, items: DEVICES }]; const a = await account({ "GET /api/me/devices": () => list, "DELETE /api/me/devices": () => DOWN, "DELETE /api/me/devices/2": () => [404, { error: "not found" }] });
   const others = a.button("Sign out everywhere else"), lines = () => a.p.withText(/^Signed in /).length;
   const before = lines(); assert.ok(before >= 2); assert.equal(others.hidden, false);
   list = DOWN; await a.press(others); assert.equal(lines(), before); assert.equal(others.hidden, false);
+  // Ein Gerät, das schon abgemeldet ist (Doppelklick, oder es hat sich selbst abgemeldet): der Dienst sagt 404, die Zeile geht, kein falscher Satz.
+  list = [200, { ok: true, items: DEVICES.filter((d) => d.current) }];
+  await a.press(a.button("Sign out")); assert.equal(lines(), 1); assert.equal(a.p.withText(/did not confirm this/).length, 0);
   const b = await account({ "GET /api/me/devices": () => DOWN });   // beim Öffnen: ein Satz statt einer leeren Stelle oder «Loading…»
   assert.ok(b.p.withText(/not reachable right now/).length > 0); assert.equal(b.button("Sign out everywhere else").hidden, true);
 });
