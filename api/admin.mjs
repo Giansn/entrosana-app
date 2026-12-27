@@ -75,7 +75,10 @@ try {
       console.log("unpublish: modules/" + c.slug + (r.removed ? "" : " (war nicht in der Datei)"));
     }
   } else if (cmd === "purge") {
-    console.log(JSON.stringify({ purged: purge(db) }));
+    // Scheitert eine Regel, sind die anderen trotzdem gelaufen (maintenance.mjs): sagen, was geräumt ist und was
+    // nicht, und mit 1 enden, damit der Timer (entrosana-hub-purge.service) als gescheitert dasteht.
+    try { console.log(JSON.stringify({ purged: purge(db) })); }
+    catch (e) { if (!e.out) throw e; console.log(JSON.stringify({ purged: e.out, failed: e.failed })); process.exitCode = 1; }
   } else if (cmd === "list") {
     for (const r of db.prepare(`SELECT a.id, a.kind, a.email, a.name, GROUP_CONCAT(r.role) AS roles
                                 FROM actors a LEFT JOIN roles r ON r.actor_id = a.id GROUP BY a.id ORDER BY a.id`).all())

@@ -3,7 +3,9 @@
 //
 // Regeln (docs/contributions.md, Personendaten):
 //   received älter als 7 Tage: nie bestätigt, weg — samt Trail und Vorschlag.
-//   Akteure der Art email ohne Beitrag, Rolle und Marke, älter als 7 Tage: weg.
+//   Akteure der Art email, die ihre Adresse nie bestätigt haben (actors.confirmed leer, und keine Bestätigung in
+//   der Kette), ohne Beitrag, Rolle und Marke, älter als 7 Tage: weg. Ein bestätigtes Konto geht hier nie; dafür
+//   gibt es die ruhenden Konten unten.
 //   Bestätigungsverweise: verbraucht oder abgelaufen seit 7 Tagen: weg.
 //   Zugangsmarken: abgelaufen seit 7 Tagen: weg.
 //   Anfragen (requests): älter als 180 Tage: weg.
@@ -13,32 +15,50 @@ import { append } from "./audit.mjs";
 
 export const DAYS = 7;
 
+// Jede Regel läuft in ihrer eigenen Transaktion (2026-12-27, Audit Fund 8). Vorher liefen alle in einer, und als
+// verwaist galt jedes Konto ohne Beitrag, Rolle und gültige Marke: also jede Person, die sich 30 Tage nicht
+// angemeldet hatte. Hing an ihr noch eine Zeile (eine eben abgelaufene Marke, ein Journaleintrag), scheiterte das
+// Löschen am Fremdschlüssel und nahm alle anderen Regeln mit zurück: die Fristen von 7 und 180 Tagen galten dann
+// nicht mehr. Hing nichts an ihr, wurde ihr Konto still gelöscht, lange vor den zugesagten 24 + 3 Monaten.
+// Scheitert jetzt eine Regel, laufen die anderen; am Ende wirft purge() mit dem, was geräumt ist (e.out), und den
+// Gründen (e.failed), damit der Aufrufer (admin.mjs purge, der Timer) den Fehler sieht.
 export function purge(db, now = new Date()) {
   const cutoff = new Date(now.getTime() - DAYS * 86400e3).toISOString();
-  const nowIso = now.toISOString();
   const out = { contributions: 0, actors: 0, verifications: 0, tokens: 0, requests: 0, applications: 0, invites: 0 };
-  db.exec("BEGIN IMMEDIATE");
-  try {
-    const stale = db.prepare("SELECT id FROM contributions WHERE status = 'received' AND created < ?").all(cutoff);
-    for (const c of stale) db.prepare("DELETE FROM contributions WHERE id = ?").run(c.id);
-    out.contributions = stale.length;
-    out.verifications = db.prepare("DELETE FROM verifications WHERE (used IS NOT NULL AND used < ?) OR (used IS NULL AND expires < ?)").run(cutoff, cutoff).changes;
-    out.tokens = db.prepare("DELETE FROM actor_tokens WHERE expires < ?").run(cutoff).changes;
-    out.applications = db.prepare("DELETE FROM applications WHERE decided IS NOT NULL AND decided < ?").run(new Date(now.getTime() - 730 * 86400e3).toISOString()).changes;   // entschiedene Bewerbungen: 24 Monate
-    out.requests = db.prepare("DELETE FROM requests WHERE created < ?").run(new Date(now.getTime() - 180 * 86400e3).toISOString()).changes;   // Anfragen: 180 Tage
-    out.invites = db.prepare("DELETE FROM invites WHERE accepted IS NULL AND created < ?").run(new Date(now.getTime() - 180 * 86400e3).toISOString()).changes;   // Einladungen ohne Antwort: 180 Tage
-    const orphans = db.prepare(`SELECT id FROM actors a WHERE a.kind = 'email' AND a.created < ?
+  const failed = [];
+  const rule = (name, fn) => {
+    db.exec("BEGIN IMMEDIATE");
+    try { out[name] = fn(); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); out[name] = 0; failed.push(`${name}: ${e.message}`); }
+  };
+  rule("contributions", () => db.prepare("DELETE FROM contributions WHERE status = 'received' AND created < ?").run(cutoff).changes);
+  rule("verifications", () => db.prepare("DELETE FROM verifications WHERE (used IS NOT NULL AND used < ?) OR (used IS NULL AND expires < ?)").run(cutoff, cutoff).changes);
+  rule("tokens", () => db.prepare("DELETE FROM actor_tokens WHERE expires < ?").run(cutoff).changes);
+  rule("applications", () => db.prepare("DELETE FROM applications WHERE decided IS NOT NULL AND decided < ?").run(new Date(now.getTime() - 730 * 86400e3).toISOString()).changes);   // entschiedene Bewerbungen: 24 Monate
+  rule("requests", () => db.prepare("DELETE FROM requests WHERE created < ?").run(new Date(now.getTime() - 180 * 86400e3).toISOString()).changes);   // Anfragen: 180 Tage
+  rule("invites", () => db.prepare("DELETE FROM invites WHERE accepted IS NULL AND created < ?").run(new Date(now.getTime() - 180 * 86400e3).toISOString()).changes);   // Einladungen ohne Antwort: 180 Tage
+  // Zuletzt die Platzhalter: nie bestätigt, und (nach der ersten Regel) ohne Vorschlag. Je Zeile einzeln, damit eine,
+  // an der wider Erwarten noch etwas hängt, die anderen nicht aufhält; sie bleibt stehen und wird gemeldet.
+  // «Nie bestätigt» heisst: confirmed ist leer UND die Kette kennt keine Bestätigung. Lief zwischendurch der ältere
+  // Code (ein Schritt zurück nach 025), dann hat er Konten bestätigt, ohne confirmed zu setzen; die Kette weiss es
+  // trotzdem (verify.ok, token.cli: dieselben Quellen wie in 025-confirmed.sql), und ein solches Konto geht hier nicht.
+  const stuck = [];
+  rule("actors", () => {
+    const orphans = db.prepare(`SELECT id FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
       AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = a.id)
       AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id AND t.expires > ?)`).all(cutoff, nowIso);
-    for (const a of orphans) db.prepare("DELETE FROM actors WHERE id = ?").run(a.id);
-    out.actors = orphans.length;
-    db.exec("COMMIT");
-  } catch (e) { db.exec("ROLLBACK"); throw e; }
-  if (Object.values(out).some(n => n > 0)) {
+      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)
+      AND NOT EXISTS (SELECT 1 FROM audit x WHERE (x.kind = 'verify.ok' AND x.actor_id = a.id) OR (x.kind = 'token.cli' AND x.resource = 'actor:' || a.id))`).all(cutoff);
+    let n = 0;
+    for (const a of orphans) { try { db.prepare("DELETE FROM actors WHERE id = ?").run(a.id); n++; } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
+    return n;
+  });
+  if (stuck.length) failed.push("actors: " + stuck.join(", "));
+  if (Object.values(out).some(n => n > 0) || failed.length) {
     append(db, { kind: "purge", actor_id: null, resource: null,
-      text: `retention ${DAYS}d: ${out.invites} unanswered invitation(s), ${out.contributions} unconfirmed contribution(s), ${out.actors} orphan actor(s), ${out.verifications} verification(s), ${out.tokens} token(s), ${out.requests} request(s), ${out.applications} decided application(s) removed` });
+      text: `retention ${DAYS}d: ${out.invites} unanswered invitation(s), ${out.contributions} unconfirmed contribution(s), ${out.actors} orphan actor(s), ${out.verifications} verification(s), ${out.tokens} token(s), ${out.requests} request(s), ${out.applications} decided application(s) removed`
+        + (failed.length ? ` · failed: ${failed.map(f => f.split(":")[0]).join(", ")}` : "") });
   }
+  if (failed.length) throw Object.assign(new Error("purge: " + failed.join("; ")), { out, failed });
   return out;
 }
 
