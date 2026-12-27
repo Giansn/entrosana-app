@@ -8,7 +8,7 @@ Everything you do on the board is an entry: a card moved, a step done, a project
 
 ## The platform's chain, on the server
 
-Every step the platform takes is a line: a sign-in link requested, an address confirmed, a proposal received, a decision, a publication, a role granted, a service added, a file uploaded. Each line holds the time, the kind, the account number of who did it, the resource, and a short text. It holds no names, no addresses and no content, only what happened. Should something that looks like an e-mail address reach a line all the same, for example inside an error message of a mail server, it is replaced by `<address>` before the line is written.
+Every step the platform takes is a line: a sign-in link requested, an address confirmed, a proposal received, a decision, a publication, a role granted, a service added, a file uploaded. Each line holds the time, the kind, the account number of who did it, the resource, and a short text. It holds no names, addresses or texts of the people who use the platform: only account numbers, and a truncated hash of an address where a link or an invitation was sent. Lines from the platform's setup in September 2026 name the operator's own address. Should something that looks like an e-mail address reach a line all the same, for example inside an error message of a mail server, it is replaced by `<address>` before the line is written.
 
 `GET /api/audit/verify` recomputes the whole chain and answers whether it holds and how long it is. Anyone may call it.
 

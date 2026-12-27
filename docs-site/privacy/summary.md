@@ -4,7 +4,11 @@ The binding text is the [privacy statement](https://entrosana.com/privacy/) on e
 
 ## Where your data rests
 
-On a server in Switzerland, with one encrypted backup copy at Proton Drive (Proton AG, Switzerland). Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a language model run by Anthropic (USA). Where the pages say «Swiss/EU», they mean where stored data rests, not the seat of every provider that processes it.
+On a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland). Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA). Where the pages say «Swiss/EU», they mean where stored data rests, not the seat of every provider that processes it.
+
+## Visiting the pages
+
+The web server writes a visit log: time, host, IP address, method, address, status, size, referring page, browser identification, country code and duration. A report counts visits from this log; it uses no script and no cookie. The log is rotated daily and kept for 52 days. The platform also keeps a request log with IP address, path, status, duration and, if you are signed in, your account number; it is deleted after 14 days. The pages set no cookies of their own; Cloudflare can set a security cookie when it challenges a request it considers suspicious.
 
 ## What is public
 
@@ -12,7 +16,7 @@ Your profile is not public until you switch your public page on, under Profile o
 
 ## Mail
 
-The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com, reports included, is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. Mail to info@entrosana.com is read by people.
+The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text). Mail to info@entrosana.com is read by people.
 
 ## What you can do yourself
 
@@ -29,4 +33,4 @@ The platform holds no pupil accounts and no pupil data. Teachers and schools reg
 
 ## Who else receives data
 
-Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail, one encrypted backup copy); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names); Anthropic, PBC, USA (the language model that reads the sygnif@ mailbox). Nothing is sold and nothing is shared for advertising. No analytics, no tracking, no cookies of our own.
+Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on); Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail, one encrypted backup copy); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names); Anthropic, PBC, USA (the large language model that reads the sygnif@ mailbox). Nothing is sold and nothing is shared for advertising. No advertising, no tracking across sites, no third-party content on the pages and no cookies of our own; visits are counted from the web server's log, as described above.
