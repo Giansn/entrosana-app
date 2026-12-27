@@ -13,7 +13,16 @@ export const OPEN = ["received", "confirmed", "reviewing"];
 // bestand die Regel, Python entschlüsselte es und stellte an victim@example.org zu) und keine Steuer- oder
 // unsichtbaren Zeichen (Nullbreite, Richtungswechsel, BOM): alles Schreibweisen, unter denen ein Postfach an der
 // Stundengrenze je Adresse vorbei mehrfach zählt.
-export const EMAIL = /^(?!.*=\?)[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]{1,64}@[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]{1,189}\.[A-Za-z]{2,}$/;
+// Dritte Runde (2026-12-27, E7): kein unsichtbares Zeichen und kein Richtungszeichen, nirgends in der Adresse, und nach
+// dem «@» nur Buchstaben, Ziffern, Bindestriche und Punkte. Die Regel liess noch 74 unsichtbare Zeichen durch (weiches
+// Trennzeichen, Variantenwähler, Richtungs-Isolate …) und im Teil nach dem «@» auch «/ ? # %».
+// INVISIBLE: die Zeichen, die kein Programm anzeigt (Unicode «Default_Ignorable_Code_Point», dazu die Anmerkungszeichen
+// U+FFF9 bis U+FFFB und das leere Braille-Zeichen), ausgeschrieben statt über eine Eigenschaft: tools/mail-send.py
+// führt dieselbe Liste (Python kennt die Eigenschaft nicht), und beide Regeln müssen dasselbe sagen.
+export const INVISIBLE = "\\u00ad\\u034f\\u061c\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0\\ufff0-\\ufffb\\u{1bca0}-\\u{1bca3}\\u{1d173}-\\u{1d17a}\\u{e0000}-\\u{e0fff}";
+// Die Liste gilt für die ganze Adresse (der Vorausblick am Anfang): einige der unsichtbaren Zeichen sind dem Unicode
+// nach Buchstaben (die Hangul-Füllzeichen) und kämen sonst nach dem «@» durch.
+export const EMAIL = new RegExp(`^(?!.*=\\?)(?![^]*[${INVISIBLE}])[^@\\s,;:<>"()\\[\\]\\\\\\u0000-\\u001f\\u007f-\\u009f]{1,64}@[\\p{L}\\p{N}.-]{1,189}\\.[A-Za-z]{2,}$`, "u");
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);

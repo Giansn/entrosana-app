@@ -27,10 +27,31 @@ if not user or not pw:
     print("Unconfigured", file=sys.stderr); sys.exit(2)   # SMTP_USER oder SMTP_PASS fehlt
 
 # Dieselbe Regel wie EMAIL in api/contributions.mjs (2026-12-27, Audit Fund 5): ein Postfach, also kein Leerraum und
-# keines der Zeichen , ; : < > " ( ) [ ] \ , aus denen smtplib mehrere Empfänger oder einen anderen läse. fullmatch,
-# weil «$» in Python auch vor einem abschliessenden Zeilenende passt.
+# keines der Zeichen , ; : < > " ( ) [ ] \ , aus denen smtplib mehrere Empfänger oder einen anderen läse.
 # Zweite Runde (C3): auch kein «=?» (ein kodiertes Wort nach RFC 2047, das Python beim Lesen des Kopfes entschlüsselt)
-# und keine Steuer- oder unsichtbaren Zeichen. Und der Umschlag trägt unten genau diese eine geprüfte Adresse.
+# und keine Steuerzeichen. Und der Umschlag trägt unten genau diese eine geprüfte Adresse.
+# Dritte Runde (E7): kein unsichtbares Zeichen und kein Richtungszeichen, nirgends (die Liste ist dieselbe wie INVISIBLE
+# in api/contributions.mjs), und nach dem «@» nur Buchstaben, Ziffern, Bindestriche und Punkte.
+# address rule: begin (api/test/address-rule.test.mjs wendet den Abschnitt bis zur Endmarke auf Listen von Adressen an)
+import unicodedata
+_INVISIBLE = "\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e0fff"
+_HIDDEN = re.compile("[" + _INVISIBLE + "]")   # gilt für die ganze Adresse: einige davon sind dem Unicode nach Buchstaben
+_LOCAL = re.compile(r"[^@\s,;:<>\"()\[\]\\\x00-\x1f\x7f-\x9f]{1,64}")
+_HOST = re.compile(r"(.{1,189})\.[A-Za-z]{2,}", re.S)
+
+
+def is_address(a):
+    """Ein Postfach, wie EMAIL in api/contributions.mjs es verlangt. fullmatch, weil «$» in Python auch vor einem
+    abschliessenden Zeilenende passt."""
+    if "=?" in a or _HIDDEN.search(a):
+        return False
+    local, at, host = a.partition("@")
+    if not at or "@" in host or not _LOCAL.fullmatch(local) or not _HOST.fullmatch(host):
+        return False
+    return all(c in ".-" or unicodedata.category(c)[0] in "LN" for c in host)
+# address rule: end
+
+
 def failure(e):
     """Die eine Zeile zu einem Fehler: der Name seiner Klasse und, wo der Mailserver eine Zahl nannte, diese."""
     code = None
@@ -43,8 +64,6 @@ def failure(e):
     return name + (" %d" % code if isinstance(code, int) and 100 <= code <= 599 else "")
 
 
-_NO = r"@\s,;:<>\"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff"
-ADDR = re.compile(r"(?!.*=\?)[^" + _NO + r"]{1,64}@[^" + _NO + r"]{1,189}\.[A-Za-z]{2,}")
 try:
     data = json.loads(sys.stdin.read(32768))
     to = str(data.get("to", ""))[:254]
@@ -53,7 +72,7 @@ try:
     subject = re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", str(data.get("subject", "")))[:200].strip()
     text = str(data.get("text", ""))[:8000]
     reply_to = str(data.get("reply_to") or "").strip()[:254]
-    if not ADDR.fullmatch(to) or not subject or not text or (reply_to and not ADDR.fullmatch(reply_to)):
+    if not is_address(to) or not subject or not text or (reply_to and not is_address(reply_to)):
         print("BadInput", file=sys.stderr); sys.exit(1)
     m = EmailMessage()
     m["From"] = user
