@@ -19,6 +19,7 @@ import { issueToken } from "../auth.mjs";
 import { runCheck } from "../services.mjs";
 import { apart } from "./own-process.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const MB = 1024 * 1024;
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
@@ -215,7 +216,7 @@ test("dienst anlegen: last_checked ist geschrieben, während die erste prüfung 
   db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?, 'owner', ?)").run(owner, now);   // nur der Eigentümer darf 127.0.0.1 eintragen
   const { token } = issueToken(db, owner);
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
     DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
   const base = `http://127.0.0.1:${port}`;

@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 
 async function up(dir, port) {
@@ -29,7 +30,7 @@ test("profil: GET und PATCH /api/me liefern biographie, ort und öffentliche adr
     .run(new Date().toISOString()).lastInsertRowid;
   const { token } = issueToken(db, me);
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port);
   try {
     const base = `http://127.0.0.1:${port}/api/me`, h = { Authorization: "Bearer " + token, "Content-Type": "application/json" };

@@ -11,6 +11,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { UI_LANGS, uiLang, parseUiLang } from "../i18n.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVER = join(ROOT, "api", "server.mjs");
 
@@ -29,7 +30,7 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
   db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read() + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
     DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, CATALOGUE: join(dir, "catalogue.js"), CATALOGUE_BACKUPS: join(dir, "bak") } });
   const base = `http://127.0.0.1:${port}`;

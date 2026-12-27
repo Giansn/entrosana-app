@@ -41,7 +41,7 @@ test("dienst: jede antwort unter /api/ trägt noindex, auch öffentliche dateien
   const me = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','me@example.org','Mia Test',?)").run(new Date().toISOString()).lastInsertRowid;
   const { token } = issueToken(db, me);
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [join(ROOT, "api", "server.mjs")], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
   const auth = { Authorization: "Bearer " + token };
   const robots = async (path, init) => { const r = await fetch(base + path, init); await r.arrayBuffer(); return [r.status, r.headers.get("x-robots-tag")]; };

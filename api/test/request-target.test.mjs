@@ -12,6 +12,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readTarget } from "../target.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 
 async function up(dir, port) {
@@ -35,7 +36,7 @@ function raw(port, target) {
 
 test("anfrageziel: «//[» und verwandte bekommen 400, und der dienst läuft weiter", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-target-"));
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port);
   try {
     // Unlesbar («//[», «//», Port ausser Bereich) oder als fremder Rechner lesbar («//x/api/healthz» wäre der Pfad /api/healthz).

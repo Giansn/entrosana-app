@@ -23,7 +23,7 @@ test("dateien: eine private datei liest nur ihr konto, auch das team nicht; hoch
   const add = (email, role) => { const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, "N", now, now).lastInsertRowid); if (role) db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?,?,?)").run(id, role, now); return { id, token: issueToken(db, id).token }; };
   const me = add("ich@example.org"), other = add("andere@example.org"), reviewer = add("pruefend@example.org", "reviewer"), owner = add("eigentum@example.org", "owner");
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
   const bearer = (a) => ({ Authorization: "Bearer " + a.token });
   let fileId = null;
@@ -65,7 +65,7 @@ test("dateien: die adresse einer öffentlichen datei braucht ihren namen; durch 
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
   const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','ich@example.org','N',?,?)").run(now, now).lastInsertRowid);
   const token = issueToken(db, id).token; db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
   try {
     for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw new Error("server did not start"); await new Promise(r => setTimeout(r, 50)); } }
