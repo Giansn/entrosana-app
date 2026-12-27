@@ -13226,8 +13226,8 @@
   "at": "start.html:39"
  },
  "page.start.desc": {
-  "text": "Lessons for schools on nature, technology and getting along, plus small digital helpers for teachers. Look around freely; a profile lets you take part.",
-  "src": "2106c405",
+  "text": "Lessons for schools and families on nature, technology and getting along, plus small digital helpers for teachers. Look around freely; a profile lets you take part.",
+  "src": "59ce6b92",
   "where": [
    "start.html"
   ],
@@ -13250,8 +13250,8 @@
   "at": "start.html:93"
  },
  "page.start.entrosanaBringsLessonsInto": {
-  "text": "A first lesson is ready to use today, with slides and a worksheet. More are worked out with schools on request, on nature, technology and getting along.",
-  "src": "7e42cbc4",
+  "text": "A first lesson is ready to use today, with slides and a worksheet. More are worked out with schools and families on request, on nature, technology and getting along.",
+  "src": "db7af1d1",
   "where": [
    "start.html"
   ],
@@ -13454,8 +13454,8 @@
   "at": "start.html:90"
  },
  "page.start.title": {
-  "text": "The entrosana platform: lessons and helpers for schools",
-  "src": "848cd14b",
+  "text": "The entrosana platform: lessons for schools and families",
+  "src": "f4158546",
   "where": [
    "start.html"
   ],
