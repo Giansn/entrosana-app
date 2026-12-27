@@ -198,3 +198,41 @@ test("prüfung: stücke und zwischenantworten sind gezählt; was darüber hinaus
     for (const kind of ["url", "mcp"]) { const out = await run(kind, pEndless); assert.deepEqual([out.state, out.status], ["off", "unreachable: too many interim answers"], kind); }
   } finally { for (const s of [few, many, three, endless]) s.close(); }
 });
+
+// Dritte Runde (S4): die Zähler oben sehen den Rumpf und seine Stücke. Was davor und dazwischen auf der Leitung
+// steht, liest Nodes HTTP-Leser, ohne dass ein Byte davon bei ihnen ankommt: Zeilenenden vor der Statuszeile (ein
+// Prozessorkern die ganze Frist lang voll beschäftigt) und Erweiterungen an jedem Stück (256 MB für eine Antwort).
+// Jetzt wird je Anfrage gezählt, was auf der Leitung ankommt.
+// Zeilenenden ohne Ende, so schnell die Prüfung liest; sent zählt, was die Gegenstelle loswurde.
+const endlessLineEnds = (sent) => createServer((c) => { c.on("error", () => {}); const piece = Buffer.from("\r\n".repeat(32768));
+  c.once("data", () => { const pump = () => { while (!c.destroyed) { sent.n += piece.length; if (!c.write(piece)) return c.once("drain", pump); } }; pump(); }); });
+// n Stücke zu je einem Byte, jedes mit einer Erweiterung von ext Bytes, dann die Antwort in einem Stück.
+const withExtensions = (n, ext, sent) => createServer((c) => { c.on("error", () => {}); let got = "";
+  const head = (d) => { got += d.toString("latin1"); if (!got.includes("\r\n\r\n")) return; c.off("data", head);
+    c.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n");
+    const one = Buffer.from("1;" + "a".repeat(ext) + "\r\n \r\n"); let k = 0;
+    const pump = () => { while (!c.destroyed && k < n) { k++; sent.n += one.length; if (!c.write(one)) return c.once("drain", pump); } if (!c.destroyed) c.end(mcpAnswer.length.toString(16) + "\r\n" + mcpAnswer + "\r\n0\r\n\r\n"); };
+    pump(); };
+  c.on("data", head); });
+
+test("prüfung: gezählt wird, was auf der leitung ankommt, nicht nur der rumpf", async () => {
+  const MB = 1024 * 1024, lines = { n: 0 }, heavy = { n: 0 }, light = { n: 0 };
+  // 4000 Stücke mit je 8 KB Erweiterung: 32 MB auf der Leitung für eine Antwort von 75 Bytes, und eine mcp-Prüfung
+  // stellt drei Anfragen. 2000 Stücke mit je 100 Bytes: ein Vielfaches des Rumpfs, aber im Rahmen dessen, was neben
+  // einer ehrlichen Antwort Platz hat.
+  const pre = endlessLineEnds(lines), ext = withExtensions(4000, 8000, heavy), fine = withExtensions(2000, 100, light);
+  const [pPre, pExt, pFine] = [await listen(pre), await listen(ext), await listen(fine)];
+  const run = (kind, port) => within(4000, runCheck({ kind, target: `http://127.0.0.1:${port}/` }, { owner: true, timeout: 1500 }));
+  const said = (out) => out === "pending" ? out : out.state + " · " + String(out.status).replace(/\d+ ms/, "N ms");
+  try {
+    // Beide Formen in einem Vergleich, damit ein Lauf ohne die Zählung zeigt, was jede von ihnen kostet.
+    const seen = {};
+    for (const kind of ["url", "mcp"]) seen[kind + ": Zeilenenden vor der Statuszeile"] = said(await run(kind, pPre));
+    seen["mcp: Erweiterungen an jedem Stück"] = said(await run("mcp", pExt));
+    seen["mcp: kleine Erweiterungen"] = said(await run("mcp", pFine));
+    seen["Erweiterungen: die Gegenstelle wurde los"] = heavy.n < 8 * MB ? "weniger als 8 MB" : Math.round(heavy.n / MB) + " MB";
+    assert.deepEqual(seen, { "url: Zeilenenden vor der Statuszeile": "off · unreachable: answer too large", "mcp: Zeilenenden vor der Statuszeile": "off · unreachable: answer too large",
+      "mcp: Erweiterungen an jedem Stück": "off · unreachable: answer too large", "mcp: kleine Erweiterungen": "ok · demo · 0 tools · N ms", "Erweiterungen: die Gegenstelle wurde los": "weniger als 8 MB" });
+    assert.ok(lines.n < 32 * MB, `Zeilenenden: die Gegenstelle wurde in zwei Prüfungen ${Math.round(lines.n / MB)} MB los`);
+  } finally { for (const s of [pre, ext, fine]) s.close(); }
+});

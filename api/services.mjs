@@ -32,6 +32,13 @@ const MAX_BODY = 1024 * 1024;
 // Eine ehrliche Antwort kommt in einigen hundert Stücken und mit höchstens ein, zwei Zwischenantworten.
 const MAX_PIECES = 16384;
 const MAX_INTERIM = 8;
+// Gezählt wird auch, was auf der Leitung wirklich ankommt, je Anfrage (2026-12-27, dritte Runde, S4). Die Zähler oben
+// sehen nur den Rumpf und seine Stücke. Zeilenenden vor der Statuszeile und Erweiterungen an jedem Stück (chunk
+// extensions) liest Nodes HTTP-Leser, ohne dass je ein Byte davon bei ihnen ankommt: ein endloser Strom von
+// Zeilenenden hielt einen Prozessorkern die ganze Frist lang voll beschäftigt, 16 000 Ein-Byte-Stücke mit je 16 KB
+// Erweiterung waren 256 MB für eine einzige Antwort. Erlaubt ist das Doppelte des Rumpfs (Rahmen der Stücke) und
+// dazu dieser Betrag für Kopf und Zwischenantworten.
+const WIRE_SLACK = 128 * 1024;
 // Und was gelesen ist, wird nur dann ausgewertet (JSON.parse), wenn es höchstens so viele Objekte und Arrays enthält
 // (2026-12-27, dritte Runde, S2). Die Obergrenze oben zählt Bytes auf der Leitung; ausgewertet wächst eine Antwort:
 // 1 MB «{},{},…» wurde zu 22 MB, 1 MB «[[[[…» zu 29 MB, und die Prüfung hielt das eine fest, während sie das nächste
@@ -212,6 +219,8 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
       res.on("end", done); res.on("error", reject);
     });
     req.on("error", reject);
+    let wire = 0;
+    req.on("socket", (s) => s.on("data", (d) => { wire += d.length; if (wire > 2 * max + WIRE_SLACK) req.destroy(new Error("answer too large")); }));
     let interim = 0;
     req.on("information", () => { if (++interim > MAX_INTERIM) req.destroy(new Error("too many interim answers")); });
     // Auf «101 Switching Protocols» gibt Node weder eine Antwort noch einen Fehler heraus, es schliesst nur die
