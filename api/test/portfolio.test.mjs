@@ -9,6 +9,7 @@ import { open, migrate } from "../db.mjs";
 import { readPortfolio, savePortfolio, publicPortfolio, erasePortfolio, httpsLink, releaseDate, LIMITS, SECTIONS } from "../portfolio.mjs";
 import { publicProfile, searchPublic, addEntry, updateEntry } from "../journal.mjs";
 import { exportActor } from "../maintenance.mjs";
+import { LIMITS as BUDGET } from "../limiter.mjs";
 import { oldShape } from "./old-shape.mjs";
 import { api } from "./services-api.mjs";
 
@@ -280,10 +281,19 @@ test("über den dienst: nur angemeldet und nur das eigene; kette ohne inhalt; ex
     assert.deepEqual(chain, ["portfolio set: kind organisation, sections, portfolio link, links (1), works (1)"]);
     r = await call(anna, "GET", "/api/me/export");
     assert.equal(r.s, 200); assert.equal(r.j.portfolio.kind, "organisation"); assert.equal(r.j.portfolio.links[0].url, "https://schule.example.org/"); assert.equal(r.j.portfolio.works[0].summary, "Wie wir arbeiten.");
-    // Höchstens 60 Änderungen in der Stunde je Konto; was abgewiesen wird, zählt nicht.
-    for (let i = 0; i < 5; i++) assert.equal((await call(viel, "PUT", "/api/me/portfolio", { portfolio_url: "http://example.org/" })).s, 400);
-    let last = 0; for (let i = 0; i < 61; i++) last = (await call(viel, "PUT", "/api/me/portfolio", { kind: i % 2 ? "person" : "organisation" })).s;
-    assert.equal(last, 429); assert.equal(rows("SELECT COUNT(*) n FROM audit WHERE kind = 'portfolio.update' AND actor_id = ?", viel.id)[0].n, 60);
+    // Jedes Speichern kommt aus dem Topf des Kontos; was abgewiesen wird, zählt nicht.
+    const put = async (body) => (await call(viel, "PUT", "/api/me/portfolio", body)).s, L = (n) => ({ label: "Link " + n, url: `https://example.org/${n}` }), W = (n) => ({ name: "Werk " + n });
+    const without = (...off) => ALL.map(s => ({ ...s, on: !off.includes(s.key) }));
+    assert.equal(await put({ portfolio_url: "https://mappe.example.org/", links: [L(1), L(2), L(3)], works: [W(1), W(2)] }), 200);
+    for (let i = 0; i < 5; i++) assert.equal(await put({ portfolio_url: "http://example.org/" }), 400);
+    for (let i = 1; i < BUDGET.account; i++) assert.equal(await put({ kind: i % 2 ? "organisation" : "person" }), 200, "Speichern " + i);
+    assert.equal(await put({ kind: "person" }), 429, "der Topf ist leer");
+    // Leer, und trotzdem lässt sich alles zurücknehmen: ein Abschnitt aus, ein Link oder Werk fort, der Knopf fort. Was
+    // etwas hinzufügt, ändert, umstellt, einschaltet oder gar nichts ändert, wartet auf die nächste Stunde.
+    for (const less of [{ links: [L(1), L(3)] }, { works: [W(2)] }, { portfolio_url: "" }, { sections: without("journal") }, { sections: without("journal", "works"), links: [L(3)] }, { links: [], works: [] }]) assert.equal(await put(less), 200, JSON.stringify(less).slice(0, 80));
+    for (const more of [{ links: [L(1)] }, { works: [W(1)] }, { portfolio_url: "https://mappe.example.org/" }, { sections: without("journal") }, { sections: without("journal", "works") }, { sections: [...without("journal", "works", "about")].reverse() }, { kind: "person", sections: without("journal", "works", "about") }, { links: [] }]) assert.equal(await put(more), 429, JSON.stringify(more).slice(0, 80));
+    assert.deepEqual((await call(viel, "GET", "/api/me/portfolio")).j.sections.filter(s => !s.on).map(s => s.key), ["works", "journal"]);
+    assert.equal(rows("SELECT COUNT(*) n FROM audit WHERE kind = 'portfolio.update' AND actor_id = ?", viel.id)[0].n, BUDGET.account + 6);
     // Die Löschung des Kontos nimmt alles mit; das öffentliche Profil ist weg.
     assert.equal((await call(anna, "DELETE", "/api/me", { keep: [] })).s, 200);
     for (const t of ["portfolio", "portfolio_links", "portfolio_works"]) assert.equal(rows(`SELECT COUNT(*) n FROM ${t} WHERE actor_id = ?`, anna.id)[0].n, 0, t);

@@ -47,7 +47,7 @@ test("ein konto mit 400 000 zeilen bekommt seinen ganzen export; der speicher bl
     assert.equal(res.headers.get("content-type"), "application/json; charset=utf-8"); assert.equal(res.headers.get("cache-control"), "no-store");
     // Ganz und gültig: jede der 400 000 Zeilen, dazu die Zeile dieses Exports, in der Folge der Kette; nichts aus der Zeit davor, nichts von anderen.
     const out = JSON.parse(text);
-    assert.deepEqual(Object.keys(out), ["exported", "actor", "contributions", "applications", "requests", "journal", "invites", "services", "files", "points", "modules", "audit", "tokens"]);
+    assert.deepEqual(Object.keys(out), ["exported", "actor", "contributions", "applications", "requests", "journal", "invites", "services", "files", "points", "modules", "audit", "tokens", "portfolio"]);
     assert.equal(out.audit.length, N + 1);
     assert.deepEqual([out.audit.at(-1).kind, out.audit.at(-1).text], ["export", "self-service export"]);
     let last = 0; for (const l of out.audit) { assert.ok(l.seq > last && l.resource === "actor:" + s.wera.id && l.t >= out.actor.created, JSON.stringify(l)); last = l.seq; }

@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { open } from "../db.mjs";
 import { exportPieces, exportActor } from "../maintenance.mjs";
+import { readPortfolio } from "../portfolio.mjs";
 
 // Der Export, wie er bis zur vierten Runde dastand (maintenance.mjs, exportActor), als Massstab: Wort für Wort.
 function reference(db, actor) {
@@ -34,7 +35,8 @@ function reference(db, actor) {
   const points = db.prepare("SELECT slug, created FROM points WHERE actor_id = ? ORDER BY created").all(actor.id);
   const modules = db.prepare("SELECT slug, added FROM module_contributors WHERE actor_id = ? ORDER BY added").all(actor.id);
   return { exported: new Date().toISOString(), actor: { id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar },
-           contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens };
+           contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens,
+           portfolio: readPortfolio(db, actor.id) };   // seit 028, am Ende
 }
 
 const T0 = Date.parse("2026-12-01T10:00:00.000Z"), at = (min) => new Date(T0 + min * 60e3).toISOString();
@@ -63,6 +65,7 @@ function fill(db) {
     for (let i = 0; i < 3; i++) ins("INSERT INTO files(actor_id, name, ext, type, size, sha256, public, created, label) VALUES (?,?,'pdf','application/pdf',?,?,?,?,?)", id, `Blatt ${i} «ä».pdf`, 100 + i, "ab" + i, i % 2, at(110 + i), i ? "Titel" : "");
     for (const slug of ["m-b", "m-a"]) { db.prepare("INSERT INTO points(slug, actor_id, created) VALUES (?,?,?)").run(slug, id, at(slug === "m-a" ? 120 : 121)); db.prepare("INSERT INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(slug, id, at(slug === "m-a" ? 131 : 130), id); }
     for (let i = 0; i < 2; i++) db.prepare("INSERT INTO actor_tokens(actor_id, token_hash, created, expires, last_used) VALUES (?,?,?,?,?)").run(id, "tok" + id + i, at(140 + i), at(50000), i ? at(150) : null);
+    db.prepare("INSERT INTO portfolio_links(actor_id, pos, label, url) VALUES (?,0,?,?)").run(id, "Blog «" + id + "»", "https://blog.example.org/" + id); db.prepare("INSERT INTO portfolio_works(actor_id, pos, name) VALUES (?,0,?)").run(id, "Werk \"" + id + "\"");
     for (let i = 0; i < 23; i++) { line(at(200 + i), i % 4 ? "profile.update" : "export", id, "actor:" + id, "Zeile " + i); if (i % 5 === 0) line(at(200 + i), "noise", null, null); }
     return { id, kind: "email", email, name, created, roles: new Set(id % 2 ? ["contributor"] : []), c };
   };

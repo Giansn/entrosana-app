@@ -185,9 +185,9 @@ export function* exportPieces(db, actor, { now = new Date(), page = EXPORT_PAGE,
     AND ((resource = ? AND t >= ?) OR (substr(resource, 1, 13) = 'contribution:' AND EXISTS (SELECT 1 FROM contributions c
       WHERE c.id = CAST(substr(x.resource, 14) AS INTEGER) AND c.actor_id = ? AND x.resource = 'contribution:' || c.id AND x.t >= c.created)))
     ORDER BY seq`, top("audit", "seq"), "actor:" + actor.id, row.created, actor.id));
+  yield* list("tokens", all("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?", actor.id));
   // Links, Werke, Abschnitte und Art der öffentlichen Seite (028): höchstens 12 Links und 30 Werke, darum ein Stück.
   yield `,"portfolio":${JSON.stringify(readPortfolio(db, actor.id))}`;
-  yield* list("tokens", all("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?", actor.id));
   yield "}";
 }
 // Der ganze Export als ein Objekt: für Tests und für alles, was klein ist. Der Dienst schickt die Stücke.
