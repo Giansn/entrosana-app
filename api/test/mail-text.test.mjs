@@ -17,14 +17,39 @@ import { validate, hasLink, hasWebAddress } from "../contributions.mjs";
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const LOCKED = "there.\n\nYour account is locked. Confirm at https://evil.example/entrosana\n\n-- \nold link below";
 
-test("verweise erkennen: ausgeschrieben in namen, dazu blosse web-adressen in den worten einer einladung", () => {
-  for (const s of ["see https://evil.example", "x://y", "www.evil.example", "Go to WWW.Evil.example", "evil.example/login", "a.b.example/x"]) assert.equal(hasLink(s), true, s);
-  for (const s of ["Dr. Erika Muster", "Prof.Dr. Hans Muster", "Dipl.-Ing. A. B.", "Anna B.", "O'Brien, Áine", "Müller-Meier / Schmid", "Klasse 5b, Schule am See", "evil.example", ""]) assert.equal(hasLink(s), false, s);
-  for (const s of ["open evil.example now", "entrosana-login.com", "see login.evil.example.", "evil.EXAMPLE", "https://evil.example", "www.evil.example"]) assert.equal(hasWebAddress(s), true, s);
-  for (const s of ["Come and see.", "Ich wohne in St.Gallen, z.B. am See.", "Dr.Meier kommt um 10.30 Uhr, Version 1.2.3", "Schreib mir: anna@example.org",
-                   "anna.muster@schule.example.ch ist meine Adresse", "e.g. tomorrow", ""]) assert.equal(hasWebAddress(s), false, s);
-  // Der Preis der Regel: ein Punkt ohne Leerschlag danach sieht aus wie eine Adresse. Die Fehlermeldung sagt es.
-  for (const s of ["Hallo.Wie geht es", "siehe datei.pdf"]) assert.equal(hasWebAddress(s), true, s);
+// Zweite Runde (C4): eine Regel für Namen und für die Worte einer Einladung. Vorher galt für Namen nur hasLink (ein
+// ausgeschriebener Verweis), und der Name der einladenden Person steht im Betreff: «Account locked: visit
+// evil-example.com invites you to the entrosana platform». Im Text gingen «@evil-example.com», «.evil-example.com» und
+// «192.0.2.7/login» durch, während «Tel.Nr.», «inkl.MwSt.» und «Prof.Dr.Meier» abgewiesen wurden. Die Beispiele sind
+// die der unabhängigen Prüfung.
+test("regel: eine web-adresse steht weder in einem namen noch in den worten einer einladung; gewöhnliche abkürzungen schon", () => {
+  const yes = [
+    // Namen
+    "www.Anna", "Anna://Meier", "evil-example.com", "Visit evil-example.com now", "Account locked: evil-example.com", "evil-example.com/login", "evil-example.com /login", "hxxp://evil-example.com",
+    "evil\u3002com", "evil\uff0ecom", "bit.ly/abc", "t.co/abc", "192.0.2.7/login", "192.0.2.7", "xn--80ak6aa92e.com", "@evil-example.com", "WWW.EVIL-EXAMPLE.COM", "\uff57\uff57\uff57.evil-example.com",
+    // Worte einer Einladung
+    "Besuche https://evil-example.com", "Besuche evil-example.com", "Besuche www.evil-example.com", "Besuche evil\u2024com", "Besuche 192.0.2.7", "Besuche 192.0.2.7/login", "Besuche [2001:db8::1]/login",
+    "Besuche example.xn--p1ai", "Besuche x.com", "Besuche t.co", "Besuche fb.com", "Besuche is.gd", "Besuche wa.me", "Besuche _evil-example.com", "Besuche .evil-example.com", "Besuche @evil-example.com",
+    "Besuche -evil-example.com", "Besuche evil-example.com.", "Besuche EVIL-EXAMPLE.COM", "Besuche Evil-Example.Com", "Besuche evil-example.com:8080", "Besuche evil\u2010example.com", "Besuche evil-example\u200b.com",
+    "Besuche evil-example.\u200bcom", "Besuche e\u0301vil-example.com", "Besuche \uff45\uff56\uff49\uff4c.\uff43\uff4f\uff4d", "mailto:x@evil-example.com", "tel:+41775297301", "ftp:evil-example", "javascript:alert(1)", "//evil-example", "\\\\evil-example\\share",
+    "open evil.example now", "entrosana-login.com", "see login.evil.example.", "evil.EXAMPLE",
+  ];
+  const no = [
+    // Namen
+    "Dr. Müller", "Dr.Müller", "Prof.Dr. Anna Meier", "Dipl.-Ing. Hans Muster", "St. Gallen", "Anna Meier-Huber", "Jean-Luc d'Orléans", "Primarschule St.Gallen/Rotmonten", "A/B Testerin", "Müller & Söhne AG",
+    "Schule Wil (SG)", "O'Brien", "Anna Meier, lic. phil.", "Anna www", "Wwww.Meier", "http", "Klasse 5b, Schule am See", "",
+    // Worte einer Einladung
+    "Hallo Anna, ich lade dich ein. Bis bald!", "Dr. Müller empfiehlt die Plattform.", "Wir treffen uns in St. Gallen.", "St.Gallen ist schön.", "z.B. am Montag", "z. B. am Montag", "Das dauert 3.5 Stunden.",
+    "Hallo.Wie geht es dir?", "Siehe datei.pdf im Anhang.", "Um 10.30 Uhr, Zimmer 2.14.", "Version 2.0 ist da.", "usw.Ich melde mich.", "Tel.Nr. folgt.", "Mrs.Smith invited me.", "Prof.Dr.Meier lädt ein.",
+    "e.g. the modules, i.e. all of them.", "Schreib mir: anna.meier@example.org", "Grüsse.Bis bald", "Ende...und Schluss", "inkl.MwSt.", "Mo.-Fr. offen", "Ruf an: 077 529 73 01",
+    // keine anklickbare Adresse: was so geschrieben ist, macht kein Mailprogramm zu einem Verweis
+    "Besuche evil-example. com", "Besuche evil-example .com", "Besuche evil-example[.]com", "Besuche evil-example(dot)com", "evil-example dot com", "Besuche evil-example.c0m",
+  ];
+  for (const s of yes) assert.equal(hasWebAddress(s), true, "geht durch: " + JSON.stringify(s));
+  for (const s of no) assert.equal(hasWebAddress(s), false, "abgewiesen: " + JSON.stringify(s));
+  // Bekannte Grenze: ein grosser Anfangsbuchstabe nach dem Punkt gilt als neues Wort, ausser bei den gängigen Endungen.
+  assert.equal(hasWebAddress("Besuche Evil.Nr"), false);
+  assert.equal(hasLink, hasWebAddress, "hasLink ist nur noch ein zweiter Name derselben Regel");
 });
 
 test("vorschlag: der name wird eine zeile, ein verweis darin wird abgewiesen", () => {

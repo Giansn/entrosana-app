@@ -46,7 +46,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line, without a link; the work is published under it |
+| `name` | 2 to 120 characters on one line, without a link or web address; the work is published under it |
 | `email` | an address |
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |

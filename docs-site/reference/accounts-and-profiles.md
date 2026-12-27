@@ -20,7 +20,7 @@ Everything about the signed-in account, its public page, journal, applications a
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line, without a link |
+| `name` | 2 to 120 characters on one line, without a link or web address (`Prof.Dr. Anna Meier` and `Primarschule St.Gallen/Rotmonten` are fine, `evil-example.com` is not) |
 | `org` | up to 200 |
 | `role` | one of `teacher`, `student`, `parent`, `social-worker`, `developer`, `researcher`, `other` |
 | `about` | up to 280 |

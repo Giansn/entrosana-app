@@ -583,12 +583,12 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (!ctx.actor.name) throw new HttpError(409, "set your name first; the invitation carries it");
   // Name und Worte stehen im Brief an eine fremde Adresse (2026-12-27, Audit Fund 6): der Name ohne Verweis (ein
   // Name von früher kann noch einen tragen), die Worte ohne Web-Adresse.
-  if (hasLink(ctx.actor.name)) throw new HttpError(409, "your name contains a link; change it first, the invitation carries it");
+  if (hasWebAddress(ctx.actor.name)) throw new HttpError(409, "your name contains a link or web address; change it first, the invitation carries it");
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
   const message = String(body.message || "").trim().slice(0, 500);
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
-  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (and needs a space after each full stop)");
+  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address");
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");
   // Die Grenze je Konto zählt jeden Versuch, auch den, der mit «already has an account» endet (2026-12-27, Audit
   // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche

@@ -17,15 +17,38 @@ export const EMAIL = /^(?!.*=\?)[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u2
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);
-// Verweise in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6): beides steht in Briefen der
-// Plattform an Adressen, die den Text nicht bestellt haben.
-// hasLink: ein ausgeschriebener Verweis («https://…», «www.…», «rechner.tld/pfad»). Für Namen: «Prof.Dr.» und
-// «Dipl.-Ing.» bleiben erlaubt.
-export const hasLink = (s) => /:\/\/|(^|[^a-z0-9])www\.|[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(String(s || ""));
-// hasWebAddress: dazu jede blosse Web-Adresse («rechner.tld»), die ein Mailprogramm von selbst anklickbar macht.
-// Der Teil vor der Endung hat mindestens drei Zeichen, damit «St.Gallen», «z.B.» und «Dr.Meier» durchgehen; eine
-// E-Mail-Adresse zählt nicht. Ein fehlender Leerschlag nach dem Punkt («Hallo.Wie») wird mit abgewiesen.
-export const hasWebAddress = (s) => hasLink(s) || /(^|[^a-z0-9@._-])([a-z0-9-]+\.)*[a-z0-9-]{3,}\.[a-z]{2,}(?![a-z0-9@])/i.test(String(s || ""));
+// Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4): beides steht
+// in Briefen der Plattform an Adressen, die den Text nicht bestellt haben, der Name der einladenden Person sogar im
+// Betreff. Abgewiesen wird, was ein Mailprogramm von selbst anklickbar macht: ein Schema («https://», «mailto:»),
+// «www.», «rechner.endung» mit oder ohne Pfad, eine IP-Adresse. Seit der zweiten Runde eine Regel für beides (vorher
+// für Namen nur ausgeschriebene Verweise) und so, dass gewöhnliche Abkürzungen durchgehen:
+//   - gelesen wird der Text, wie ein Mailprogramm ihn läse: Zeichen in einer Form (NFKC: «ｗｗｗ», «．»), ohne
+//     unsichtbare Zeichen, der ideographische Punkt als Punkt;
+//   - E-Mail-Adressen werden vorher herausgenommen: sie sind erlaubt;
+//   - vor der Adresse darf jedes Zeichen stehen, das nicht selbst zu einem Namen gehört («@evil.example», «.evil.example»);
+//   - ein grosser Anfangsbuchstabe nach dem Punkt ist ein neues Wort («Tel.Nr.», «Hallo.Wie», «Prof.Dr.Meier»), ausser
+//     die Endung ist eine der gängigen («Evil-Example.Com»); Dateiendungen («datei.pdf») zählen nicht.
+// Bekannte Grenze: «Evil.Nr» (grosser Anfangsbuchstabe, seltene Endung) geht durch.
+const asRead = (s) => String(s || "").normalize("NFKC").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, "").replace(/[\u3002\uff61]/g, ".");
+const MAILBOX = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
+const COMMON_ENDINGS = new Set("com net org info biz io co app dev xyz top online site shop store club link click live page blog cloud tech ch li de fr eu uk ca au nl pt dk fi pl cz ru ua cn jp br tv cc ly gd ai gg sh zip mov".split(" "));
+const FILE_ENDINGS = new Set("pdf doc docx xls xlsx ppt pptx txt jpg jpeg png gif odt ods odp csv svg".split(" "));
+export function hasWebAddress(s) {
+  const t = asRead(s).replace(MAILBOX, " ");
+  if (/:\/\/|(^|[^a-z0-9])www\./i.test(t)) return true;                                    // ein Schema mit //, oder www.
+  if (/(^|[^a-z0-9])(mailto|tel|sms|ftp|file|data|javascript):/i.test(t)) return true;      // ein Schema ohne //
+  if (/(^|\s)(\/\/|\\\\)[a-z0-9]/i.test(t)) return true;                                   // //rechner, \\rechner
+  if (/(^|[^0-9.])\d{1,3}(\.\d{1,3}){3}(?![0-9]|\.\d)/.test(t)) return true;                // eine IPv4-Adresse
+  if (/\[[0-9a-f:.]*:[0-9a-f:.]*\]/i.test(t)) return true;                                  // eine IPv6-Adresse in Klammern
+  for (const m of t.matchAll(/(^|[^a-z0-9-])((?:[a-z0-9-]+\.)+)(xn--[a-z0-9-]{2,}|[a-z]{2,})(?![a-z0-9@-])/gi)) {
+    const ending = m[3].toLowerCase();
+    if (FILE_ENDINGS.has(ending)) continue;
+    if (/^[A-Z][a-z]/.test(m[3]) && !COMMON_ENDINGS.has(ending)) continue;                    // ein neues Wort nach dem Punkt
+    return true;
+  }
+  return false;
+}
+export const hasLink = hasWebAddress;   // der frühere, engere Name für Namen: seit der zweiten Runde dieselbe Regel
 
 // Gibt {ok:true, value} oder {ok:false, error} zurück; bei gefüllter Honigfalle
 // {ok:false, spam:true} — der Aufrufer antwortet dann, als wäre alles gut.

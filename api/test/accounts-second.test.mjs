@@ -221,3 +221,21 @@ test("löschen: mit dem konto geht der schalter der öffentlichen seite aus", as
   assert.deepEqual({ ...db.prepare("SELECT email, public_page FROM actors WHERE id = ?").get(s.me.id) }, { email: null, public_page: 0 });
   db.close(); s.clean();
 });
+
+// C4: der Name der einladenden Person steht im Betreff der Einladung und wurde nur auf ausgeschriebene Verweise
+// geprüft: «Account locked: visit evil-example.com invites you to the entrosana platform».
+test("einladung: eine web-adresse kommt weder über den namen in den betreff noch über die worte in den brief; abkürzungen schon", async () => {
+  const s = await up((db, { account }) => ({ bad: account("alt@example.org", "Account locked: visit evil-example.com"), good: account("gastgeber@example.org", "Prof.Dr. Gabi Gastgeber") }));
+  try {
+    // Ein solcher Name lässt sich nicht mehr setzen, und wer ihn von früher trägt, lädt damit niemanden ein.
+    assert.equal((await s.call("PATCH", "/api/me", { name: "Account locked: visit evil-example.com" }, s.good.token)).s, 400);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "Visit @evil-example.com" }, s.good.token)).s, 400);
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org" }, s.bad.token)).s, 409);
+    // Worte: echte Adressen nein, gewöhnliche Abkürzungen ja.
+    for (const message of ["Besuche @evil-example.com", "Besuche .evil-example.com", "Melde dich auf 192.0.2.7/login an"]) assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message }, s.good.token)).s, 400, message);
+    assert.equal(s.mails().length, 0);
+    const r = await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "Tel.Nr. folgt, inkl.MwSt. Prof.Dr.Meier ist auch dabei." }, s.good.token);
+    assert.equal(r.s, 200, JSON.stringify(r.j));
+    const m = s.mails().at(-1); assert.match(m.subject, /Prof\.Dr\. Gabi Gastgeber/); assert.match(m.text, /Tel\.Nr\. folgt, inkl\.MwSt\./);
+  } finally { await s.down(); s.clean(); }
+});
