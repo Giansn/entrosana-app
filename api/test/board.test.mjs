@@ -196,6 +196,7 @@ test("brett: ein fenster mit getipptem text geht nicht ohne nachfrage zu", async
   let w = open(); escape(); assert.equal(there(), false, "ohne Änderung fragt es nicht"); assert.deepEqual(p.asked, []);
   p.asked.answer = false;
   w = open(); assert.equal(leave(), 0); w.querySelector("#task-instructions").value = "Two offers, then ask the head"; assert.equal(leave(), 1, "die Seite lässt sich ohne Nachfrage verlassen");
+  p.window.__cleared = true; assert.equal(leave(), 0, "ein geleerter Browser (T24, theme.js) lädt nicht neu, weil hier Text steht"); delete p.window.__cleared;
   escape(); assert.ok(there()); w.querySelector(".modal__x").click(); assert.ok(there());
   w.fire("pointerdown"); w.fire("click"); assert.ok(there()); assert.equal(p.asked.length, 3);
   w.fire("pointerdown", { target: w.querySelector("textarea") }); w.fire("click"); assert.equal(p.asked.length, 3, "wer Text markiert und hinausfährt, wird gefragt");

@@ -67,7 +67,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:630"
+  "at": "assets/app.js:635"
  },
  "account.notSignedIn": {
   "text": "Not signed in",
@@ -106,7 +106,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:614"
+  "at": "assets/app.js:619"
  },
  "account.signOut": {
   "text": "Sign out",
@@ -117,7 +117,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:621"
+  "at": "assets/app.js:626"
  },
  "account.signedIn": {
   "text": "Signed in",
@@ -128,7 +128,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:601"
+  "at": "assets/app.js:606"
  },
  "account.signedInLower": {
   "text": "signed in",
@@ -139,7 +139,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:585"
+  "at": "assets/app.js:590"
  },
  "account.standing.collector": {
   "text": "collector",
@@ -150,7 +150,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:584"
+  "at": "assets/app.js:589"
  },
  "account.standing.contributor": {
   "text": "contributor",
@@ -161,7 +161,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:584"
+  "at": "assets/app.js:589"
  },
  "account.standing.owner": {
   "text": "owner",
@@ -172,7 +172,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:585"
+  "at": "assets/app.js:590"
  },
  "account.standing.reviewer": {
   "text": "team",
@@ -183,7 +183,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:585"
+  "at": "assets/app.js:590"
  },
  "account.yourAccount": {
   "text": "Your account: {name}",
@@ -194,7 +194,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:610"
+  "at": "assets/app.js:615"
  },
  "app.back.workspace": {
   "text": "Back to the workspace",
@@ -205,7 +205,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:449"
+  "at": "assets/app.js:454"
  },
  "app.export.nothingYet": {
   "text": "Nothing to export yet.",
@@ -216,7 +216,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:534"
+  "at": "assets/app.js:539"
  },
  "app.export.refused": {
   "text": "The browser refused the download.",
@@ -227,7 +227,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:536"
+  "at": "assets/app.js:541"
  },
  "app.export.trailDone": {
   "text": "Trail exported.",
@@ -238,7 +238,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:535"
+  "at": "assets/app.js:540"
  },
  "app.project.untitled": {
   "text": "Untitled",
@@ -249,7 +249,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:203"
+  "at": "assets/app.js:204"
  },
  "app.seal.impossible": {
   "text": "No seal possible here (needs HTTPS) — this action left no record.",
@@ -271,7 +271,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:493"
+  "at": "assets/app.js:498"
  },
  "app.seed.meta.other": {
   "text": "{n} steps · {id}",
@@ -282,7 +282,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:493"
+  "at": "assets/app.js:498"
  },
  "app.seed.metaOpen.one": {
   "text": "{n} steps · {id} · already open",
@@ -293,7 +293,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:492"
+  "at": "assets/app.js:497"
  },
  "app.seed.metaOpen.other": {
   "text": "{n} steps · {id} · already open",
@@ -304,7 +304,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:492"
+  "at": "assets/app.js:497"
  },
  "app.trail.broken": {
   "text": "chain broken · a line does not match its predecessor",
@@ -315,7 +315,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:476"
+  "at": "assets/app.js:481"
  },
  "app.trail.cannotVerify": {
   "text": "cannot verify here — seals need HTTPS",
@@ -326,7 +326,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:473"
+  "at": "assets/app.js:478"
  },
  "app.trail.colKind": {
   "text": "kind",
@@ -337,7 +337,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:455"
+  "at": "assets/app.js:460"
  },
  "app.trail.colSeal": {
   "text": "seal",
@@ -348,7 +348,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:455"
+  "at": "assets/app.js:460"
  },
  "app.trail.colTime": {
   "text": "time",
@@ -359,7 +359,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:454"
+  "at": "assets/app.js:459"
  },
  "app.trail.colWhat": {
   "text": "what happened",
@@ -370,7 +370,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:454"
+  "at": "assets/app.js:459"
  },
  "app.trail.empty": {
   "text": "Empty",
@@ -381,7 +381,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:447"
+  "at": "assets/app.js:452"
  },
  "app.trail.emptyHint": {
   "text": "Each page you open and each step you take leaves a record.",
@@ -392,7 +392,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:448"
+  "at": "assets/app.js:453"
  },
  "app.trail.emptyTitle": {
   "text": "Nothing recorded yet.",
@@ -403,7 +403,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:448"
+  "at": "assets/app.js:453"
  },
  "app.trail.verified.one": {
   "text": "chain verified · {n} records",
@@ -414,7 +414,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:475"
+  "at": "assets/app.js:480"
  },
  "app.trail.verified.other": {
   "text": "chain verified · {n} records",
@@ -425,7 +425,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:475"
+  "at": "assets/app.js:480"
  },
  "app.verify.broken": {
   "text": "Chain broken: a line does not match its predecessor.",
@@ -436,7 +436,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:529"
+  "at": "assets/app.js:534"
  },
  "app.verify.cannot": {
   "text": "Cannot verify here — seals need HTTPS.",
@@ -447,7 +447,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:527"
+  "at": "assets/app.js:532"
  },
  "app.verify.nothing": {
   "text": "Nothing to verify yet.",
@@ -458,7 +458,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:525"
+  "at": "assets/app.js:530"
  },
  "app.verify.ok.one": {
   "text": "Chain verified, {n} records match.",
@@ -469,7 +469,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:528"
+  "at": "assets/app.js:533"
  },
  "app.verify.ok.other": {
   "text": "Chain verified, {n} records match.",
@@ -480,7 +480,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:528"
+  "at": "assets/app.js:533"
  },
  "app.workspace.manyOpen": {
   "text": "{n} projects open.",
@@ -491,7 +491,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:355"
+  "at": "assets/app.js:353"
  },
  "app.workspace.oneOpen": {
   "text": "One project open.",
@@ -502,7 +502,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:353"
+  "at": "assets/app.js:351"
  },
  "app.workspace.open": {
   "text": "Open",
@@ -513,7 +513,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:338"
+  "at": "assets/app.js:336"
  },
  "app.workspace.openProject": {
   "text": "Open project",
@@ -524,7 +524,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:366"
+  "at": "assets/app.js:364"
  },
  "app.workspace.resumeFinished": {
   "text": "{done}/{total} done · finished",
@@ -535,7 +535,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:371"
+  "at": "assets/app.js:369"
  },
  "app.workspace.resumeNext": {
   "text": "{done}/{total} done · next: {next}",
@@ -546,7 +546,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:370"
+  "at": "assets/app.js:368"
  },
  "app.workspace.suggestMeta.one": {
   "text": "{n} steps",
@@ -557,7 +557,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:342"
+  "at": "assets/app.js:340"
  },
  "app.workspace.suggestMeta.other": {
   "text": "{n} steps",
@@ -568,7 +568,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:342"
+  "at": "assets/app.js:340"
  },
  "app.workspace.suggestMetaFirst.one": {
   "text": "{n} steps · first: {first}",
@@ -579,7 +579,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:341"
+  "at": "assets/app.js:339"
  },
  "app.workspace.suggestMetaFirst.other": {
   "text": "{n} steps · first: {first}",
@@ -590,7 +590,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:341"
+  "at": "assets/app.js:339"
  },
  "app.workspace.suggestTitle": {
   "text": "Projects you can join",
@@ -601,7 +601,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:333"
+  "at": "assets/app.js:331"
  },
  "atrium.nav.group.atrium": {
   "text": "Atrium",
@@ -5570,7 +5570,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:905"
+  "at": "assets/me.js:909"
  },
  "me.danger.eraseLead": {
   "text": "Erase my data.",
@@ -5581,7 +5581,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:905"
+  "at": "assets/me.js:909"
  },
  "me.danger.eraseRest": {
   "text": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. On the next page you decide for each published module whether it stays in the catalogue under your name. Nothing is erased before you confirm there.",
@@ -5592,7 +5592,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:905"
+  "at": "assets/me.js:909"
  },
  "me.danger.ownerLead": {
   "text": "Erasing is not open to the owner.",
@@ -5603,7 +5603,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:904"
+  "at": "assets/me.js:908"
  },
  "me.danger.ownerRest": {
   "text": "Hand ownership over first; every other account, reviewers included, erases itself here.",
@@ -5614,7 +5614,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:904"
+  "at": "assets/me.js:908"
  },
  "me.danger.title": {
   "text": "Danger zone",
@@ -5625,7 +5625,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:902"
+  "at": "assets/me.js:906"
  },
  "me.data.brokeOff": {
   "text": "the platform's answer did not arrive in full; try again",
@@ -5691,7 +5691,29 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:875"
+  "at": "assets/me.js:878"
+ },
+ "me.data.signOutClearOld.one": {
+  "text": "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.",
+  "src": "2bb14019",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "tn() one",
+  "at": "assets/me.js:879"
+ },
+ "me.data.signOutClearOld.other": {
+  "text": "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.",
+  "src": "433ae1dd",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "tn() other",
+  "at": "assets/me.js:879"
  },
  "me.data.signedOut": {
   "text": "Signed out on this device. Other devices stay signed in.",
@@ -5713,7 +5735,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:880"
+  "at": "assets/me.js:884"
  },
  "me.data.signedOutClearNoServer": {
   "text": "Everything entrosana.app kept in this browser is deleted. The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.",
@@ -5724,7 +5746,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:881"
+  "at": "assets/me.js:885"
  },
  "me.data.sub": {
   "text": "Download what is stored with your account. Erasing is at the end of this page: your account goes with everything in it, and a published module stays only where you asked for that.",
@@ -6430,7 +6452,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:920"
+  "at": "assets/me.js:924"
  },
  "me.explain.collector": {
   "text": "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants.",
@@ -6937,7 +6959,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:895"
+  "at": "assets/me.js:899"
  },
  "me.info.privacy": {
   "text": "Privacy statement ↗",
@@ -6959,7 +6981,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:894"
+  "at": "assets/me.js:898"
  },
  "me.info.public": {
   "text": "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public. A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name. If the team takes this out of public view, you get the reason by mail.",
@@ -6970,7 +6992,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:893"
+  "at": "assets/me.js:897"
  },
  "me.info.title": {
   "text": "What is stored and who sees it",
@@ -6981,7 +7003,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:891"
+  "at": "assets/me.js:895"
  },
  "me.info.trail": {
   "text": "Record trail: a list of the pages and projects you opened in this browser and of the steps you ticked, moved or reopened, with their wording. It is stored only here: we do not see it, and it leaves the device only when you export it. Without an account it is gone as soon as you reload or open another page. Signed in, it stays in this browser even after you sign out, and so do your projects; on a shared computer the next person can see both. «Sign out and clear this browser» deletes them. Separately, the platform keeps a record of its own: who did what and when, under an account number. The privacy statement says what it holds.",
@@ -6992,7 +7014,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:892"
+  "at": "assets/me.js:896"
  },
  "me.info.unused": {
   "text": "Unused accounts: if nobody signs in for 24 months, we write to you. If nobody signs in during the three months after that either, the account is erased in the same way as if you had erased it.",
@@ -7003,7 +7025,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:898"
+  "at": "assets/me.js:902"
  },
  "me.info.where": {
   "text": "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it. Copies also lie on our own computers in Switzerland, not all of them encrypted. Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. Notices from our mailboxes can run through Telegram, a provider outside the EEA.",
@@ -7014,7 +7036,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:896"
+  "at": "assets/me.js:900"
  },
  "me.invite.accepted": {
   "text": "accepted",
@@ -7190,7 +7212,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:956"
+  "at": "assets/me.js:960"
  },
  "me.invited.confirmFirst": {
   "text": "Please confirm this first.",
@@ -7202,7 +7224,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:972"
+  "at": "assets/me.js:976"
  },
  "me.invited.create": {
   "text": "Create my account",
@@ -7213,7 +7235,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:967"
+  "at": "assets/me.js:971"
  },
  "me.invited.keep": {
   "text": "The link from your mail has not been used yet. If you reload or leave this page before you confirm, open the link in the mail again.",
@@ -7224,7 +7246,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:969"
+  "at": "assets/me.js:973"
  },
  "me.invited.sub": {
   "text": "One question before your account is created. The platform stores no age; it only asks.",
@@ -7235,7 +7257,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:952"
+  "at": "assets/me.js:956"
  },
  "me.invited.title": {
   "text": "You were invited",
@@ -7246,7 +7268,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:952"
+  "at": "assets/me.js:956"
  },
  "me.journal.add": {
   "text": "Add entry",
@@ -7654,7 +7676,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:922"
+  "at": "assets/me.js:926"
  },
  "me.notSaved": {
   "text": "Not saved: {error}.",
@@ -9288,7 +9310,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:922"
+  "at": "assets/me.js:926"
  },
  "me.verify.bad": {
   "text": "This link does not work. Ask for a new one below.",
@@ -9299,7 +9321,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:946"
+  "at": "assets/me.js:950"
  },
  "me.verify.confirmedOnly": {
   "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
@@ -9310,7 +9332,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:940"
+  "at": "assets/me.js:944"
  },
  "me.verify.expired": {
   "text": "This link has expired. Ask for a new one below.",
@@ -9321,7 +9343,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:945"
+  "at": "assets/me.js:949"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -9332,7 +9354,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:928"
+  "at": "assets/me.js:932"
  },
  "me.verify.later": {
   "text": "The platform's server did not answer. Open the link from the mail again in a moment.",
@@ -9344,7 +9366,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:937"
+  "at": "assets/me.js:941"
  },
  "me.verify.title": {
   "text": "One moment…",
@@ -9355,7 +9377,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:928"
+  "at": "assets/me.js:932"
  },
  "me.verify.used": {
   "text": "This link was already used; a link works once. Ask for a new one below.",
@@ -9366,7 +9388,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:944"
+  "at": "assets/me.js:948"
  },
  "me.verify.void": {
   "text": "This invitation no longer works: this address has an account already. Ask for a sign-in link below.",
@@ -9377,7 +9399,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:943"
+  "at": "assets/me.js:947"
  },
  "me.why.noAnswer": {
   "text": "the platform did not answer as expected; try again in a moment",
@@ -10732,8 +10754,8 @@
   "at": "contribute.html:115"
  },
  "page.contribute.everythingIsAgpl3": {
-  "text": "What you propose is published under AGPL-3.0 and under your name.",
-  "src": "f42fcbb9",
+  "text": "What you propose appears under AGPL-3.0 and under your name once it is published.",
+  "src": "e1e48f33",
   "where": [
    "contribute.html"
   ],
@@ -10985,8 +11007,8 @@
   "at": "contribute.html:175"
  },
  "page.contribute.studentsAreWelcomeBring": {
-  "text": "Students are welcome; bring a teacher or a guardian along.",
-  "src": "a71cbb55",
+  "text": "Students are welcome. If you are under 18, a parent or guardian has to agree to your proposal; if you are under 13, a teacher or a parent sends it for you.",
+  "src": "ce030124",
   "where": [
    "contribute.html"
   ],

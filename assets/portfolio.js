@@ -34,7 +34,7 @@
     if (draft.id !== x.me.id) draft = { id: x.me.id, links: null, works: null };
     if (!guarded) {
       guarded = true;
-      window.addEventListener("beforeunload", function (ev) { if (!(draft.links || draft.works) || !ev) return; if (ev.preventDefault) ev.preventDefault(); ev.returnValue = ""; });
+      window.addEventListener("beforeunload", function (ev) { if (!(draft.links || draft.works) || !ev || window.__cleared) return; if (ev.preventDefault) ev.preventDefault(); ev.returnValue = ""; });
     }
 
     // Die drei Abschnitte im Reiter entstehen sofort (psect hängt in das Fach, das me.js gerade füllt); ihr Inhalt

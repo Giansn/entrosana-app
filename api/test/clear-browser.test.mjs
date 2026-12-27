@@ -44,7 +44,13 @@ test("browser leeren: der knopf steht neben «Sign out on this device», fragt e
   const s = await account({ yes: false }), before = JSON.stringify(s.browser.storage);
   assert.ok(!!s.clear, "der Knopf fehlt"); assert.equal(s.clear.type, "button"); assert.equal(s.plain.nextSibling === s.clear, true, "der Knopf steht nicht neben dem anderen");
   s.clear.click(); await s.p.settle();
-  assert.deepEqual(s.asks, [ASK]); assert.deepEqual(s.sent(), []); assert.equal(JSON.stringify(s.browser.storage), before); assert.ok(s.p.window.document.getElementById("me-pane-account"), "die Seite ist weg");
+  assert.deepEqual(s.asks, [ASK + " It also deletes 1 entry from the earlier version of «Running services» that was never moved to an account."]); assert.deepEqual(s.sent(), []); assert.equal(JSON.stringify(s.browser.storage), before); assert.ok(s.p.window.document.getElementById("me-pane-account"), "die Seite ist weg");
+});
+
+test("browser leeren: die frage nennt alte einträge der dienste, wenn es welche gibt, und zählt sie wie die seite der dienste", async () => {
+  const OLD = "entrosana-services:v1", ask = async (value) => { const b = sameBrowser(filled()); if (value === null) delete b.storage[OLD]; else b.storage[OLD] = value; const s = await account({ browser: b, yes: false }); s.clear.click(); assert.deepEqual(s.p.errors, []); return s.asks[0]; };
+  for (const none of [null, "null", "{}", '{"items":[]}', '{"items":[null,{"name":""}]}', "{kaputt"]) assert.equal(await ask(none), ASK, String(none));
+  assert.equal(await ask(JSON.stringify({ items: [{ name: "a" }, { name: "b" }, {}] })), ASK + " It also deletes 2 entries from the earlier version of «Running services» that were never moved to an account.");
 });
 
 test("browser leeren: jeder schlüssel ist weg, das gerät ist mit seiner marke abgemeldet, und der satz darüber hat den fokus", async () => {
@@ -76,7 +82,12 @@ test("browser leeren: ein anderer offener reiter lädt neu, ohne nach getipptem 
   hub.save(); assert.deepEqual(JSON.parse(s.browser.storage[TRAIL]).projects, {}, "die gelöschte Checkliste ist wieder da");
   await hub.record("done", "in between"); assert.deepEqual(texts(s.browser), [], "die gelöschte Spur ist wieder da, oder eine Zeile ohne Anmeldung");
   await other.settle(); assert.ok(other.reloads() >= 1, "der andere Reiter zeigt weiter, was gelöscht ist"); assert.equal(other.document.documentElement.hidden, true);
-  let stopped = 0; other.fireWindow("beforeunload", { stopImmediatePropagation() { stopped++; } }); assert.ok(stopped >= 1, "die Frage nach getipptem Text hält das Neuladen auf"); assert.deepEqual(other.errors, []);
+  assert.deepEqual(other.errors, []);
+  // Ein Reiter mit getipptem Text: vorher fragt er, nach dem Leeren nicht mehr. Dasselbe für einen Verweis unter «Links».
+  const a = await account(), typed = await account({ browser: a.browser }), asks = () => { let n = 0; typed.p.fireWindow("beforeunload", { preventDefault() { n++; } }); return n; };
+  const about = typed.p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0]; about.value = "half a"; about.fire("input"); assert.equal(asks(), 1, "der getippte Text zählt nicht: der Test prüft nichts");
+  typed.p.all((n) => n.tag === "button" && n.textContent === "Add a link")[0].click(); const [label] = typed.p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); label.value = "Blog"; label.fire("input"); assert.equal(asks(), 2);
+  a.clear.click(); await typed.p.settle(); assert.equal(asks(), 0, "die Frage nach getipptem Text hält das Neuladen auf, und der Reiter bleibt mit Namen und Profil stehen"); assert.ok(typed.p.reloads() >= 1);
 });
 
 test("abmelden: nach einem getippten verweis unter «Links» fragt die seite beim schliessen nicht mehr, wenn sein formular weg ist", async () => {
@@ -85,6 +96,15 @@ test("abmelden: nach einem getippten verweis unter «Links» fragt die seite bei
     const [label] = s.p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); label.value = "Blog"; label.fire("input"); assert.equal(leave(), 1, "der Entwurf zählt nicht: der Test prüft nichts");
     s[which].click(); await s.p.settle(); assert.equal(leave(), 0, which); assert.deepEqual(s.p.errors, []);
   }
+});
+
+test("K16: «Download .md» schreibt, was auf dem brett abgehakt ist, mit umbenanntem titel und neuen karten; ohne brett die liste, wie sie geöffnet wurde", async () => {
+  const later = filled(), file = { id: "hub/001", seed: "hub/001", title: "One", opened: "2026-12-20T09:00:00.000Z", sections: [], steps: [{ id: "t0", content: "First", labels: [] }, { id: "t1", content: "Second", labels: [] }] };
+  later[TRAIL] = JSON.stringify({ created: null, projects: { "hub/001": file }, records: [] }); const write = async (board) => { const b = sameBrowser({ ...later, [BOARD]: board }), p = await tab(b); const hub = p.window.__hub, md = hub.markdown(hub.state().projects["hub/001"]); assert.deepEqual(p.errors, []); return md; };
+  const card = (content, section_id, checked, order) => ({ id: content, content, section_id, checked, order, priority: 1, labels: [], description: "", instructions: "" });
+  const md = await write(JSON.stringify({ projects: { "hub/001": { name: "One, for my class", tasks: [card("First", "done", true, 0), card("Second", "pending", false, 0), card("My own step", "done", false, 1)] } } }));
+  assert.match(md, /^# One, for my class\n/); assert.match(md, /progress: 2\/3/); assert.deepEqual(md.split("\n").filter((l) => l.startsWith("- [")), ["- [x] First", "- [ ] Second", "- [x] My own step"]);
+  for (const none of ["null", "{kaputt", JSON.stringify({ projects: {} })]) { const plain = await write(none); assert.match(plain, /^# One\n/); assert.deepEqual(plain.split("\n").filter((l) => l.startsWith("- [")), ["- [ ] First", "- [ ] Second"], none); }
 });
 
 test("spur: eine zeile hängt an dem, was gespeichert ist; ein einzelner schlüssel, den ein anderer reiter schreibt, lädt nichts neu", async () => {

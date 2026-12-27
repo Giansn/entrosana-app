@@ -15,6 +15,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - Your account page says what happens to an account that nobody uses: we write to you after 24 months without a sign-in, and three months later the account is erased.
 - On a phone the names of archived projects can be read. When you are signed in, the start page no longer offers to create an account.
 - When two tabs write to the record trail at the same moment, both lines stay.
+- «Download .md» gives a checklist with the steps you have ticked on the board. Until now the file left those ticks out.
 - About ninety sentences on the platform, in its letters and on these pages are plainer or more exact.
 
 ## 2026-12-27

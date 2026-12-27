@@ -105,11 +105,11 @@ document.addEventListener("DOMContentLoaded", function () {
   window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) { document.documentElement.hidden = true; location.reload(); } });
   // In einem anderen Reiter wurde dieser Browser geleert (T24, «Sign out and clear this browser»): hier stünden Projekte, Spur und Konto noch da, und der
   // nächste Schritt schriebe sie zurück. Darum lädt auch diese Seite neu. Nur localStorage.clear() meldet sich ohne Namen eines Schlüssels.
-  // Ohne Rückfrage wegen getipptem Text (die Seiten fragen mit «beforeunload»): speichern liesse er sich nicht mehr, und bliebe die Seite wegen der Frage
-  // stehen, sähe die nächste Person, was hier eben gelöscht wurde.
+  // Ohne Rückfrage wegen getipptem Text: speichern liesse er sich nicht mehr, und bliebe die Seite wegen der Frage stehen, sähe die nächste Person, was hier
+  // eben gelöscht wurde. Wer mit «beforeunload» fragt (me.js, portfolio.js, project.js), sieht darum auf __cleared; ihm zuvorkommen lässt sich nicht: Chromium
+  // ruft diese Zuhörer in der Reihenfolge, in der sie dazukamen.
   window.addEventListener("storage", function (ev) {
     if (ev.key !== null) return;
-    window.addEventListener("beforeunload", function (e) { e.stopImmediatePropagation(); }, true);
-    document.documentElement.hidden = true; location.reload();
+    window.__cleared = true; document.documentElement.hidden = true; location.reload();
   });
 })();

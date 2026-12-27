@@ -186,6 +186,7 @@
   // (rail-projects.js → entrosana-todo-demo:v3). Never fall back to hub seed
   // projects (entrosana-app:v1): those made the page say "4 projects open"
   // while the rail correctly showed "none yet".
+  function isDone(t) { return !!t.checked || t.section_id === "done" || t.status === "done"; }   // eine Karte des Bretts
   function activeProjects() {
     try {
       var board = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null");
@@ -203,10 +204,7 @@
           title: p.name || I.t("app.project.untitled", "Untitled"),
           opened: p.updated_at || p.updated || p.created_at || p.opened || "",
           board: true,
-          steps: tasks.map(function (t) {
-            var done = !!t.checked || t.section_id === "done" || t.status === "done";
-            return { content: t.content || "", checked: done };
-          })
+          steps: tasks.map(function (t) { return { content: t.content || "", checked: isDone(t) }; })
         };
       });
     } catch (e) {
@@ -387,8 +385,15 @@
     return hasLanes ? secs : [{ id: null, name: null }].concat(secs);
   }
 
+  // Abgehakt wird auf dem Brett; die Datei hält die Checkliste, wie sie geöffnet wurde. «Download .md» schrieb darum «progress: 0/7», auch wenn alles
+  // erledigt war (K16, 2026-12-28). Steht dieselbe Checkliste auf dem Brett, gilt sein Stand: Titel, Karten, Haken.
+  function current(p) {
+    var b = null; try { b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3")).projects[p.id || p.seed]; } catch (e) { /* kein Brett, oder unlesbar */ }
+    if (!b || !b.tasks) return p;
+    return Object.assign({}, p, { title: b.name || p.title, sections: [], steps: b.tasks.map(function (t, i) { return normTask(Object.assign({}, t, { section_id: null, child_order: i, checked: isDone(t) }), i); }) });
+  }
   function markdown(p) {
-    var pr = progress(p);
+    p = current(p); var pr = progress(p);
     var out = ["# " + p.title, "", "seed: " + p.seed, "opened: " + p.opened,
                "progress: " + pr.done + "/" + pr.total, ""];
     function line(s, indent) {

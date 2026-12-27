@@ -173,7 +173,7 @@
   // Im Profilformular getippt und noch nicht gespeichert (K1, 2026-12-27): { id, v }, sonst null. Wer die Seite damit verlässt, wird gefragt, wie bei Links
   // und Werken (portfolio.js), und der Text übersteht es, wenn die Seite sich neu zeichnet (ein neues Bild, eine Bewerbung). Vorher war er ohne ein Wort weg.
   var typed = null;
-  window.addEventListener("beforeunload", function (ev) { if (!typed) return; ev.preventDefault(); ev.returnValue = ""; });
+  window.addEventListener("beforeunload", function (ev) { if (!typed || window.__cleared) return; ev.preventDefault(); ev.returnValue = ""; });
 
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
   // msg: { kind, text }; focus dazu, wenn die Person eben selbst abgemeldet hat: ihr Knopf ist weg, der Fokus geht zu dem Satz, der sagt, was geschehen ist.
@@ -871,8 +871,12 @@
     // nächste Person. Geleert wird sofort und in jedem Fall; die Marke steht dann nur noch in der Anfrage, und die geht auch hinaus, wenn jemand die
     // Seite gleich schliesst (keepalive). Dann sagt die Seite, ob der Dienst das Abmelden bestätigt hat; 401 heisst, dass die Anmeldung schon zu Ende war.
     var so3 = el("button", "btn btn--ghost", I18N.t("me.data.signOutClear", "Sign out and clear this browser")); so3.type = "button";
+    // Einträge der früheren Seite «Running services» gehen mit; die Frage nennt sie, wenn es welche gibt (gezählt wie in services-ui.js, legacyItems).
+    function oldServices() { try { return JSON.parse(localStorage.getItem("entrosana-services:v1")).items.filter(function (i) { return i && i.name; }).length; } catch (e) { return 0; } }
     so3.addEventListener("click", function () {
-      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects."))) return;
+      var old = oldServices();
+      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects.")
+        + (old ? " " + I18N.tn("me.data.signOutClearOld", old, "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.", "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.") : ""))) return;
       var h = headers(), over = false, timer; lock(so3); hub.clear();
       var done = function (r) {
         if (over) return; over = true; clearTimeout(timer); paintRail();

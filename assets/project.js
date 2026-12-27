@@ -225,7 +225,7 @@
   });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
-  window.addEventListener("beforeunload", function (ev) { if ((unsaved && changes > 0) || (typedIn && typedIn())) ev.preventDefault(); });
+  window.addEventListener("beforeunload", function (ev) { if (!window.__cleared && ((unsaved && changes > 0) || (typedIn && typedIn()))) ev.preventDefault(); });
 
   var state = none();                                   // gelesen wird, sobald das Wörterbuch feststeht (unten)
 
