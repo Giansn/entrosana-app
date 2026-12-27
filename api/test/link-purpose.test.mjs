@@ -139,7 +139,7 @@ test("seite /contribute/status: ein bestätigungsverweis nennt seinen vorschlag 
   assert.equal(p.calls.find(c => c.path === "/api/contributions").headers.Authorization, "Bearer tok");
   // Ein einzelner Vorschlag, nicht angemeldet: die Seite sagt, wo es weitergeht (vorher: «open the link from your confirmation mail»).
   p = await page({ script: "assets/status.js", hosts: ["status"], search: "?id=7", api: { "GET /api/contributions/7": () => [401, { error: "no actor" }] } });
-  assert.match(p.text(), /Only the person who submitted this can read it\. Sign in on this device first\./);
+  assert.match(p.text(), /Only the person who sent this proposal and the platform's team can read it\. Sign in on this device first\./);
   assert.deepEqual(p.withText(/^Sign in$/, "a").map(a => a.href), ["/me"]);
   // Die Liste, nicht angemeldet.
   p = await page({ script: "assets/status.js", hosts: ["status"] });

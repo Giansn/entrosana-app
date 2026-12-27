@@ -203,7 +203,7 @@ test("kontoseite: was öffentlich ist, steht überall unter der bedingung «if y
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
   assert.deepEqual(p.errors, []);
-  assert.match(p.text(), /Public entries appear on your public page, if your public page is on; private ones stay with your account\./);
+  assert.match(p.text(), /Public entries appear on your public page while the page and its section «Journal» are on; private ones stay with your account\./);
   assert.match(p.text(), /Public, if your public page is on: your profile page with name/);
   // Dritte Runde: die Liste ist vollständig (Stand, Datum, veröffentlichte Module und öffentliche Dateien fehlten), und
   // eine öffentliche Datei ist über ihren Verweis offen, ob die Seite an ist oder aus.

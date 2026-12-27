@@ -63,9 +63,9 @@ test("seite: was nicht läuft, hat denselben punkt wie in der zeile darüber; di
   // Die Zeilen der Maschine des Eigentümers zeichnen denselben Punkt.
   const m = await open({ items: [], team: true, machine: { host: "server", read: "2026-12-27 10:00", services: states.map(([name, state]) => ({ name, what: "", where: "LAN", group: "Data", state, status: name })) }, kinds: ["url"], outbound: true, ...LISTS });
   assert.deepEqual(m.p.all((n) => n.tag === "tr" && n.querySelector(".svc__n")).map((tr) => dot(tr.querySelector(".led"))), ["ok", "warn", "warn", "wait"]);
-  // Die Erklärung hinter dem (i) nennt die drei Punkte, und so sehen sie aus: Bernstein ist die Warnfarbe, der Ring ist leer.
-  const info = v.p.body.querySelector(".svc__infodlg").textContent; assert.ok(info.includes("Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet."), info);
-  const css = readFileSync(join(ROOT, "assets", "app.css"), "utf8"); assert.match(css, /\.led--warn\{ background:var\(--warn\) \}/); assert.match(css, /\.led--wait\{ background:transparent; border:1px solid var\(--line-ui\) \}/); assert.doesNotMatch(css, /led--off/);
+  // Die Erklärung hinter dem (i) nennt die drei Punkte, und so sehen sie aus: Bernstein auf dieser Seite (sonst ist .led--warn das Rot der Fehlermeldungen; die Farben prüft contrast.test.mjs), der Ring ist leer.
+  const info = v.p.body.querySelector(".svc__infodlg").textContent; assert.ok(info.includes("Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet, or does not check it at present."), info);
+  const css = readFileSync(join(ROOT, "assets", "app.css"), "utf8"); assert.match(css, /^#svc-ui \.led--warn\{ background:#C9A227 \}/m); assert.match(css, /\.led--wait\{ background:transparent; border:1px solid var\(--line-ui\) \}/); assert.doesNotMatch(css, /led--off/);
   // Und nirgends steht noch das Grau, auch nicht in den Docs und im Formular.
   for (const rel of ["services.html", "assets/services-ui.js", ...["docs-site", "docs-dev"].flatMap((d) => [d + "/how-to/watch-a-service.md", d + "/how-to/report-with-a-heartbeat.md", d + "/concepts/services-and-heartbeats.md"])])
     assert.doesNotMatch(readFileSync(join(ROOT, rel), "utf8").replace(/^\s*\/\/.*$/gm, ""), /\bgr[ea]y\b/i, rel);
