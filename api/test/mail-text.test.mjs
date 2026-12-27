@@ -17,6 +17,9 @@ import { validate, hasLink, hasWebAddress } from "../contributions.mjs";
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const LOCKED = "there.\n\nYour account is locked. Confirm at https://evil.example/entrosana\n\n-- \nold link below";
 
+// Dritte Runde (E2, E3): diese Liste prüft die STRENGE Regel (hasWebAddress für die Worte einer Einladung, hasLink für
+// den Namen der einladenden Person). Für Namen beim Anmelden, im Profil und an einem Vorschlag gilt seither die milde
+// Regel (plainLinkIn); beide von beiden Seiten, mit den Listen der zweiten Prüfung: web-address.test.mjs.
 // Zweite Runde (C4): eine Regel für Namen und für die Worte einer Einladung. Vorher galt für Namen nur hasLink (ein
 // ausgeschriebener Verweis), und der Name der einladenden Person steht im Betreff: «Account locked: visit
 // evil-example.com invites you to the entrosana platform». Im Text gingen «@evil-example.com», «.evil-example.com» und
@@ -33,10 +36,13 @@ test("regel: eine web-adresse steht weder in einem namen noch in den worten eine
     "Besuche -evil-example.com", "Besuche evil-example.com.", "Besuche EVIL-EXAMPLE.COM", "Besuche Evil-Example.Com", "Besuche evil-example.com:8080", "Besuche evil\u2010example.com", "Besuche evil-example\u200b.com",
     "Besuche evil-example.\u200bcom", "Besuche e\u0301vil-example.com", "Besuche \uff45\uff56\uff49\uff4c.\uff43\uff4f\uff4d", "mailto:x@evil-example.com", "tel:+41775297301", "ftp:evil-example", "javascript:alert(1)", "//evil-example", "\\\\evil-example\\share",
     "open evil.example now", "entrosana-login.com", "see login.evil.example.", "evil.EXAMPLE",
+    // Dritte Runde (E2): ein Wort mit Punkt und einem Pfad dahinter zählt mit jeder Endung («Entrosana.Help/konto» hat
+    // dieselbe Form). Bis dahin stand dieser Name unter denen, die durchgehen; mit einem Leerschlag nach dem Punkt tut er es.
+    "Primarschule St.Gallen/Rotmonten",
   ];
   const no = [
     // Namen
-    "Dr. Müller", "Dr.Müller", "Prof.Dr. Anna Meier", "Dipl.-Ing. Hans Muster", "St. Gallen", "Anna Meier-Huber", "Jean-Luc d'Orléans", "Primarschule St.Gallen/Rotmonten", "A/B Testerin", "Müller & Söhne AG",
+    "Dr. Müller", "Dr.Müller", "Prof.Dr. Anna Meier", "Dipl.-Ing. Hans Muster", "St. Gallen", "Anna Meier-Huber", "Jean-Luc d'Orléans", "Primarschule St. Gallen/Rotmonten", "A/B Testerin", "Müller & Söhne AG",
     "Schule Wil (SG)", "O'Brien", "Anna Meier, lic. phil.", "Anna www", "Wwww.Meier", "http", "Klasse 5b, Schule am See", "",
     // Worte einer Einladung
     "Hallo Anna, ich lade dich ein. Bis bald!", "Dr. Müller empfiehlt die Plattform.", "Wir treffen uns in St. Gallen.", "St.Gallen ist schön.", "z.B. am Montag", "z. B. am Montag", "Das dauert 3.5 Stunden.",

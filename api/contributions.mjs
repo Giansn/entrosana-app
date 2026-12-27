@@ -40,42 +40,105 @@ export const line = (v, max) => visible(v).replace(/[\u0000-\u001f\u007f-\u009f]
 // eine Leerzeile hintereinander, kein Leerraum an den Zeilenenden.
 export const lines = (v, max) => visible(v).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
   .replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
-// Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4): beides steht
-// in Briefen der Plattform an Adressen, die den Text nicht bestellt haben, der Name der einladenden Person sogar im
-// Betreff. Abgewiesen wird, was ein Mailprogramm von selbst anklickbar macht: ein Schema («https://», «mailto:»),
-// «www.», «rechner.endung» mit oder ohne Pfad, eine IP-Adresse. Seit der zweiten Runde eine Regel für beides (vorher
-// für Namen nur ausgeschriebene Verweise) und so, dass gewöhnliche Abkürzungen durchgehen:
-//   - gelesen wird der Text, wie ein Mailprogramm ihn läse: Zeichen in einer Form (NFKC: «ｗｗｗ», «．»), ohne
-//     unsichtbare Zeichen, der ideographische Punkt als Punkt;
-//   - E-Mail-Adressen werden vorher herausgenommen: sie sind erlaubt;
-//   - vor der Adresse darf jedes Zeichen stehen, das nicht selbst zu einem Namen gehört («@evil.example», «.evil.example»);
-//   - ein grosser Anfangsbuchstabe nach dem Punkt ist ein neues Wort («Tel.Nr.», «Hallo.Wie», «Prof.Dr.Meier»), ausser
-//     die Endung ist eine der gängigen («Evil-Example.Com»); Dateiendungen («datei.pdf») zählen nicht.
-// Bekannte Grenze: «Evil.Nr» (grosser Anfangsbuchstabe, seltene Endung) geht durch.
-const asRead = (s) => String(s || "").normalize("NFKC").replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]/g, "").replace(/[\u3002\uff61]/g, ".");
-const MAILBOX = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
+// Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4; dritte Runde,
+// E2 und E3, nach dem Vorschlag der zweiten unabhängigen Prüfung). Grundsatz seit der dritten Runde: abgewiesen wird
+// nur, was ein Mailprogramm von selbst anklickbar macht, und nur dort, wo der Text ins Postfach einer dritten Person
+// geht. Darum zwei Regeln:
+//   STRENG (webAddressIn für Texte, linkIn für Namen): für die Worte einer Einladung und für den Namen der einladenden
+//     Person im Augenblick der Einladung; beides steht in einem Brief an eine Adresse, die ihn nicht bestellt hat, der
+//     Name sogar im Betreff.
+//   MILD (plainLinkIn): für einen Namen beim Anmelden, beim Speichern des Profils und an einem Vorschlag. Sie weist nur
+//     die eindeutigen Formen ab: ein Schema («https://», «//rechner», «mailto:», «tel:» mit einer Nummer direkt
+//     dahinter), «www.», eine E-Mail-Adresse (damit auch «name@rechner/pfad»), und ein Wort mit Punkt und einem Pfad
+//     dahinter («T.Me/abc»). Ein Titel hält niemanden vom Speichern ab: «Prof.ssa Maria Bianchi», «Dr.med. Anna
+//     Müller», «A.ROSSI», «h.meier» gehen durch.
+// Beide lesen den Text, wie ein Mailprogramm ihn läse: Zeichen in einer Form (NFKC: «ｗｗｗ», «．»), ohne unsichtbare
+// Zeichen, der ideographische Punkt als Punkt. Beide geben zurück, was wie eine Adresse aussieht ({ part, form }),
+// damit die Absage das Stück nennen kann, oder null.
+// Die strenge Regel, über die eindeutigen Formen hinaus:
+//   - «www.» und Schemata werden gesucht, bevor E-Mail-Adressen herausgenommen werden («www.entrosana.app@
+//     evil-example.com/login»); eine E-Mail-Adresse mit einem Pfad, einer Frage oder einem Port dahinter ist keine;
+//   - ein Schema ohne «//» zählt nur mit etwas direkt hinter dem Doppelpunkt («Tel: 079 …», «Data: 12 maggio» gehen durch);
+//   - ein Wort mit Punkt und einem Pfad, einer Frage oder einem Port dahinter zählt mit jeder Endung («Entrosana.Help/
+//     konto», «Evil.It/login»). Der Preis: «St.Gallen/Rotmonten» wird abgewiesen, «St. Gallen/Rotmonten» nicht;
+//   - ein Wort mit Punkt ohne Pfad («rechner.endung»): die Teile dürfen aus beliebigen Buchstaben und Ziffern bestehen
+//     («entrosaná.com», «пример.рф»); ein grosser Anfangsbuchstabe nach dem Punkt ist ein neues Wort («Tel.Nr.»,
+//     «Hallo.Wie», «Prof.Dr.Meier»), ausser die Endung ist eine der gängigen («Evil-Example.Com»); Dateiendungen
+//     («datei.pdf») zählen nicht, Titel und stehende Abkürzungen ohne Leerschlag auch nicht («Prof.ssa», «Dr.med.», «p.ex.»);
+//   - eine IPv4-Adresse, ausser sie beginnt mit «0» und einer zweiten Ziffer (eine Telefonnummer: «079.123.45.67»),
+//     und eine IPv6-Adresse in Klammern.
+// Bekannte Grenze: «Evil.Me» ohne Pfad (grosser Anfangsbuchstabe, Endung nicht unter den gängigen) geht durch. Es hat
+// dieselbe Form wie «Tel.Nr» und «Hallo.Es»: jedes Wort aus zwei Buchstaben kann eine Länderendung sein.
+const asRead = (s) => visible(String(s == null ? "" : s).normalize("NFKC")).replace(/[\u3002\uff61]/g, ".");
+// Eine E-Mail-Adresse, die für sich steht: nichts von einer Adresse davor; dahinter kein weiterer Teil, kein Pfad,
+// keine Frage, kein Port (sonst ist es die Form «name@rechner/pfad», und die ist eine Web-Adresse).
+const MAILBOX = /(?<![\p{L}\p{M}\p{N}._%+'@\/-])[\p{L}\p{M}\p{N}._%+'-]+@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}{2,}(?![\p{L}\p{M}\p{N}@-]|\.[\p{L}\p{N}]|\/|[?#]\S|:\d)/gu;
+// Was die Form einer E-Mail-Adresse hat, wo immer es steht: für Namen (ein Name ist keine Adresse).
+const MAILBOX_ANY = /[^\s@<>()\[\],;:"]+@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}{2,}/u;
 const COMMON_ENDINGS = new Set("com net org info biz io co app dev xyz top online site shop store club link click live page blog cloud tech ch li de fr eu uk ca au nl pt dk fi pl cz ru ua cn jp br tv cc ly gd ai gg sh zip mov".split(" "));
 const FILE_ENDINGS = new Set("pdf doc docx xls xlsx ppt pptx txt jpg jpeg png gif odt ods odp csv svg".split(" "));
-export function hasWebAddress(s) {
-  const t = asRead(s).replace(MAILBOX, " ");
-  if (/:\/\/|(^|[^a-z0-9])www\./i.test(t)) return true;                                    // ein Schema mit //, oder www.
-  if (/(^|[^a-z0-9])(mailto|tel|sms|ftp|file|data|javascript):/i.test(t)) return true;      // ein Schema ohne //
-  if (/(^|\s)(\/\/|\\\\)[a-z0-9]/i.test(t)) return true;                                   // //rechner, \\rechner
-  if (/(^|[^0-9.])\d{1,3}(\.\d{1,3}){3}(?![0-9]|\.\d)/.test(t)) return true;                // eine IPv4-Adresse
-  if (/\[[0-9a-f:.]*:[0-9a-f:.]*\]/i.test(t)) return true;                                  // eine IPv6-Adresse in Klammern
-  for (const m of t.matchAll(/(^|[^a-z0-9-])((?:[a-z0-9-]+\.)+)(xn--[a-z0-9-]{2,}|[a-z]{2,})(?![a-z0-9@-])/gi)) {
-    const ending = m[3].toLowerCase();
-    if (FILE_ENDINGS.has(ending)) continue;
-    if (/^[A-Z][a-z]/.test(m[3]) && !COMMON_ENDINGS.has(ending)) continue;                    // ein neues Wort nach dem Punkt
-    return true;
+// Titel und stehende Abkürzungen, deren Teile ohne Leerschlag aufeinander folgen, klein geschrieben hinter dem Punkt.
+const TITLE_PAIRS = new Set(("prof.ssa dott.ssa avv.ssa sig.ra sig.na sig.ri gent.ma gent.mo egr.sig spett.le ill.mo ill.ma dr.med dr.phil dr.iur dr.jur dr.rer dr.sc dr.oec dr.theol dr.ing dr.in prof.in prof.dr " +
+  "med.dent med.vet rer.nat rer.pol rer.soc rer.oec sc.nat sc.techn phil.nat lic.phil lic.iur lic.oec lic.theol dipl.ing dipl.phys dipl.math p.ex p.es p.ej co.kg").split(" "));
+const isTitleChain = (labels, ending) => { const parts = [...labels, ending].map((x) => x.toLowerCase()); for (let i = 0; i + 1 < parts.length; i++) if (!TITLE_PAIRS.has(parts[i] + "." + parts[i + 1])) return false; return true; };
+const SCHEME_SLASHES = /:\/\/|(?:^|\s)(?:\/\/|\\\\)(?=[\p{L}\p{N}])/u;                 // ein Schema mit //, oder //rechner, \\rechner
+// Schemata ohne «//», mit etwas direkt hinter dem Doppelpunkt. Die milde Regel kennt nur «mailto:» und eine Nummer.
+const SCHEME = /(?:^|[^\p{L}\p{N}])(?:mailto|tel|sms|smsto|mms|callto|sip|sips|skype|facetime|geo|bitcoin|magnet|xmpp|webcal|ftp|file|data|javascript|vbscript|blob|viber|whatsapp|tg|market|intent):(?=\S)/iu;
+const SCHEME_PLAIN = /(?:^|[^\p{L}\p{N}])(?:mailto:(?=\S)|(?:tel|sms|callto):(?=\+?\d))/iu;
+const WWW = /(?:^|[^\p{L}\p{N}])www\.(?=[\p{L}\p{N}])/iu;
+// wort.endung mit einem Pfad, einer Frage oder einem Port dahinter, mit jeder Endung; eine IPv4-Adresse ebenso.
+const PATHED = /[^\s.\/@:]\.(?:xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}]+)(?=\/|[?#]\S|:\d)/iu;
+const IPV4 = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?![0-9]|\.\d)/;                   // keine Telefonnummer («079.123.45.67»)
+const IPV4_PATHED = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?=\/|:\d)/;
+const IPV6 = /\[[0-9a-f:.]*:[0-9a-f:.]*\]/i;
+const DOTTED = /(^|[^\p{L}\p{M}\p{N}-])((?:[\p{L}\p{M}\p{N}-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}-])/giu;
+// Das Stück für die Absage: das Wort um die Stelle i (bis zum Leerraum), ohne Satzzeichen am Rand, höchstens 60 Zeichen.
+const clip = (w) => { const x = [...w.replace(/^[("'«‹„“‚<\[]+/u, "").replace(/[)"'»›“”’>\].,;:!?]+$/u, "")]; return x.length > 60 ? x.slice(0, 59).join("") + "…" : x.join(""); };
+// In einem sehr langen Wort beginnt es kurz vor der Stelle (nicht mitten in einem Zeichen aus zwei Hälften).
+const wordAt = (t, i) => {
+  let a = i, b = i; while (a > 0 && !/\s/.test(t[a - 1])) a--; while (b < t.length && !/\s/.test(t[b])) b++;
+  if (b - a <= 60 || i - a <= 25) return clip(t.slice(a, b));
+  let from = i - 25; if (t.charCodeAt(from) >= 0xdc00 && t.charCodeAt(from) <= 0xdfff) from++;
+  return "…" + clip(t.slice(from, b));
+};
+const last = (m) => m.index + m[0].length - 1;
+function find(s, strict) {
+  const raw = asRead(s);
+  let m;
+  if ((m = SCHEME_SLASHES.exec(raw)) || (m = (strict ? SCHEME : SCHEME_PLAIN).exec(raw))) return { part: wordAt(raw, last(m)), form: "scheme" };
+  if ((m = WWW.exec(raw))) return { part: wordAt(raw, last(m)), form: "www" };
+  if (!strict) {
+    if ((m = MAILBOX_ANY.exec(raw))) return { part: clip(m[0]), form: "mail" };
+    if ((m = PATHED.exec(raw)) || (m = IPV4_PATHED.exec(raw))) return { part: wordAt(raw, last(m)), form: "path" };
+    return null;
   }
-  return false;
+  const t = raw.replace(MAILBOX, (a) => " ".repeat(a.length));   // gleich lang: die Stellen in t sind die in raw
+  if ((m = PATHED.exec(t))) return { part: wordAt(raw, last(m)), form: "path" };
+  if ((m = IPV4.exec(t))) return { part: wordAt(raw, last(m)), form: "address" };
+  if ((m = IPV6.exec(t))) return { part: m[0], form: "address" };
+  for (const d of t.matchAll(DOTTED)) {
+    const ending = d[3].toLowerCase(), end = d.index + d[0].length;
+    if (t[end] === "@") return { part: wordAt(raw, end), form: "path" };              // «evil.com@…»: vor einem @, und keine E-Mail-Adresse
+    if (FILE_ENDINGS.has(ending)) continue;
+    if (isTitleChain(d[2].split(".").filter(Boolean), d[3])) continue;                 // «Prof.ssa», «Dr.med.dent.»
+    if (/^\p{Lu}\p{Ll}/u.test(d[3]) && !COMMON_ENDINGS.has(ending)) continue;          // ein neues Wort nach dem Punkt
+    return { part: clip(d[2] + d[3]), form: "words" };
+  }
+  return null;
 }
-// hasLink ist die Regel für Namen: dieselbe, und dazu keine E-Mail-Adresse (zweite Runde, Nachtrag zu C4). In den
-// Worten einer Einladung ist eine Adresse erlaubt («Schreib mir: anna@example.org»); als Name stünde sie im Betreff
-// der Einladung («support@evil-example.com invites you …»), als wäre sie der Absender.
-const MAILBOX_ONE = new RegExp(MAILBOX.source, "i");   // ohne /g: test() soll sich nichts merken
-export const hasLink = (s) => hasWebAddress(s) || MAILBOX_ONE.test(asRead(s));
+// Die strenge Regel für Texte: eine E-Mail-Adresse ist erlaubt («Schreib mir: anna@example.org»).
+export const webAddressIn = (s) => find(s, true);
+// Die strenge Regel für Namen: dieselbe, und dazu keine E-Mail-Adresse (zweite Runde, Nachtrag zu C4). Als Name stünde
+// sie im Betreff der Einladung («support@evil-example.com invites you …»), als wäre sie der Absender.
+export const linkIn = (s) => { const f = find(s, true); if (f) return f; const m = MAILBOX_ANY.exec(asRead(s)); return m ? { part: clip(m[0]), form: "mail" } : null; };
+// Die milde Regel für Namen beim Anmelden, beim Speichern des Profils und an einem Vorschlag.
+export const plainLinkIn = (s) => find(s, false);
+export const hasWebAddress = (s) => webAddressIn(s) !== null;
+export const hasLink = (s) => linkIn(s) !== null;
+export const hasPlainLink = (s) => plainLinkIn(s) !== null;
+// Der Teil der Absage, der das Stück nennt (dritte Runde, E2e). Der Rat mit dem Leerschlag steht nur dort, wo er
+// hilft: bei einem Wort mit Punkt ohne Pfad («usw.ich», «h.meier»), nicht bei «T.Me/abc» oder «www.…».
+export const looksLike = (f) => `«${f.part}» looks like one` + (f.form === "words" ? " (put a space after the full stop)" : "");
 
 // Gibt {ok:true, value} oder {ok:false, error} zurück; bei gefüllter Honigfalle
 // {ok:false, spam:true} — der Aufrufer antwortet dann, als wäre alles gut.
@@ -86,8 +149,9 @@ export function validate(body) {
   if (!EMAIL.test(email)) return { ok: false, error: "email missing or malformed" };
   const name = line(body.name, LIMITS.name + 1);   // eine Zeile, ohne Steuerzeichen
   if (name.length < 2) return { ok: false, error: "name missing: contributions are published under the submitter's name" };
-  // Die Absage sagt, wie ein Punkt durchgeht (zweite Runde, C4): «A.De Luca» oder «usw.ich» sehen aus wie eine Adresse.
-  if (hasLink(name)) return { ok: false, error: "name must not contain a link, a web address or an e-mail address (put a space after a full stop)" };
+  // Die milde Regel (dritte Runde, E3): nur die eindeutigen Formen; die Absage nennt das Stück.
+  const link = plainLinkIn(name);
+  if (link) return { ok: false, error: "name must not contain a link, a web address or an e-mail address: " + looksLike(link) };
   if (name.length > LIMITS.name) return { ok: false, error: `name longer than ${LIMITS.name}` };
   const title = line(body.title, LIMITS.title[1] + 1);   // ebenso: er steht im Betreff jedes Briefs zum Vorschlag
   if (title.length < LIMITS.title[0]) return { ok: false, error: `title missing or shorter than ${LIMITS.title[0]}` };

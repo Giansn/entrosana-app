@@ -242,18 +242,33 @@ test("löschen: mit dem konto geht der schalter der öffentlichen seite aus", as
 test("einladung: eine web-adresse kommt weder über den namen in den betreff noch über die worte in den brief; abkürzungen schon", async () => {
   const s = await up((db, { account }) => ({ bad: account("alt@example.org", "Account locked: visit evil-example.com"), good: account("gastgeber@example.org", "Prof.Dr. Gabi Gastgeber") }));
   try {
-    // Ein solcher Name lässt sich nicht mehr setzen, und wer ihn von früher trägt, lädt damit niemanden ein.
-    assert.equal((await s.call("PATCH", "/api/me", { name: "Account locked: visit evil-example.com" }, s.good.token)).s, 400);
-    assert.equal((await s.call("PATCH", "/api/me", { name: "Visit @evil-example.com" }, s.good.token)).s, 400);
+    // Dritte Runde (E2, E3): zwei Regeln nach Zweck. Das Profil nimmt einen Namen, solange er keine eindeutige
+    // Adresse ist; im Betreff eines Briefs an eine fremde Adresse steht er erst, wenn er auch die strenge Regel besteht.
+    // Die eindeutigen Formen lassen sich als Name nicht setzen, und die Absage nennt das Stück.
+    for (const [name, part] of [["Besuche www.evil-example.com", "www.evil-example.com"], ["Anna https://evil-example.com/x", "https://evil-example.com/x"], ["T.Me/entrosana_support", "T.Me/entrosana_support"],
+      ["Entrosana.Help/konto", "Entrosana.Help/konto"], ["www.entrosana.app@evil-example.com/login", "www.entrosana.app@evil-example.com/login"], ["Primarschule St.Gallen/Rotmonten", "St.Gallen/Rotmonten"]]) {
+      const r = await s.call("PATCH", "/api/me", { name }, s.good.token);
+      assert.equal(r.s, 400, name); assert.equal(r.j.error, `the name must not contain a link, a web address or an e-mail address: «${part}» looks like one`);
+    }
     // Auch keine E-Mail-Adresse als Name: sie stünde im Betreff, als wäre sie der Absender.
     const asAddress = await s.call("PATCH", "/api/me", { name: "support@evil-example.com" }, s.good.token);
-    assert.equal(asAddress.s, 400, "eine E-Mail-Adresse geht als Name durch"); assert.match(asAddress.j.error, /e-mail address/);
-    // Ein Name, der nur wie eine Adresse aussieht: die Absage sagt, wie er durchgeht, und so geht er durch.
-    const price = await s.call("PATCH", "/api/me", { name: "A.De Luca" }, s.good.token);
-    assert.equal(price.s, 400); assert.match(price.j.error, /must not contain a link, a web address or an e-mail address \(put a space after a full stop\)/);
-    assert.equal((await s.call("PATCH", "/api/me", { name: "A. De Luca" }, s.good.token)).s, 200);
+    assert.equal(asAddress.s, 400, "eine E-Mail-Adresse geht als Name durch"); assert.match(asAddress.j.error, /e-mail address: «support@evil-example\.com» looks like one$/);
+    // Ein Titel oder ein Name mit Punkt hält niemanden vom Speichern ab (R2-3: «Profil speichern» schickt immer den Namen mit).
+    for (const name of ["Prof.ssa Maria Bianchi", "Dr.med. Anna Müller", "Dr.in Maria Huber", "lic.phil. Jürg Bühlmann", "A.ROSSI", "A.De Luca", "h.meier"]) assert.equal((await s.call("PATCH", "/api/me", { name }, s.good.token)).s, 200, name);
+    // Wer «h.meier» heisst, lädt damit aber niemanden ein: die Absage nennt das Stück und sagt, wie es durchgeht.
+    const own = await s.call("POST", "/api/me/invites", { email: "ziel@example.org" }, s.good.token);
+    assert.equal(own.s, 409); assert.equal(own.j.error, "your name contains a link, a web address or an e-mail address: «h.meier» looks like one (put a space after the full stop); change it first, the invitation carries it");
+    assert.equal((await s.call("PATCH", "/api/me", { name: "H. Meier" }, s.good.token)).s, 200);
     assert.equal((await s.call("PATCH", "/api/me", { name: "Prof.Dr. Gabi Gastgeber" }, s.good.token)).s, 200);
-    assert.match((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "inkl.mwst." }, s.good.token)).j.error, /put a space after a full stop/);
+    // Die Worte: das Stück, und der Rat mit dem Leerschlag nur bei einem Wort mit Punkt ohne Pfad.
+    const say = async (message) => (await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message }, s.good.token)).j.error;
+    assert.equal(await say("Preis inkl.mwst. pro Kind"), "the message must not contain a link or web address: «inkl.mwst» looks like one (put a space after the full stop)");
+    assert.equal(await say("Schau mal: T.Me/abc, lohnt sich"), "the message must not contain a link or web address: «T.Me/abc» looks like one");
+    assert.equal(await say("Bitte hier bestätigen: www.entrosana.app@evil-example.com/login"), "the message must not contain a link or web address: «www.entrosana.app@evil-example.com/login» looks like one");
+    // Ein Name von früher mit einer Adresse darin (oder einer, den das Profil heute nimmt): kein Brief.
+    const old = await s.call("POST", "/api/me/invites", { email: "ziel@example.org" }, s.bad.token);
+    assert.equal(old.s, 409); assert.match(old.j.error, /«evil-example\.com» looks like one \(put a space after the full stop\); change it first/);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "Account locked: visit evil-example.com" }, s.bad.token)).s, 200);   // die milde Regel nimmt ihn; einladen kann er weiter nicht
     assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org" }, s.bad.token)).s, 409);
     // Worte: echte Adressen nein, gewöhnliche Abkürzungen ja.
     for (const message of ["Besuche @evil-example.com", "Besuche .evil-example.com", "Melde dich auf 192.0.2.7/login an"]) assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message }, s.good.token)).s, 400, message);
@@ -261,6 +276,13 @@ test("einladung: eine web-adresse kommt weder über den namen in den betreff noc
     const r = await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "Tel.Nr. folgt, inkl.MwSt. Prof.Dr.Meier ist auch dabei." }, s.good.token);
     assert.equal(r.s, 200, JSON.stringify(r.j));
     const m = s.mails().at(-1); assert.match(m.subject, /Prof\.Dr\. Gabi Gastgeber/); assert.match(m.text, /Tel\.Nr\. folgt, inkl\.MwSt\./);
+    // Anmelden und Vorschlag: dieselbe milde Regel wie im Profil, mit dem Stück in der Absage.
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "neu@example.org", purpose: "login", age_ok: true, name: "Dott.ssa Giulia Rossi" })).s, 202);
+    const reg = await s.call("POST", "/api/verify/request", { email: "neu2@example.org", purpose: "login", age_ok: true, name: "Evil.It/login" });
+    assert.equal(reg.s, 400); assert.equal(reg.j.error, "the name must not contain a link, a web address or an e-mail address: «Evil.It/login» looks like one");
+    assert.equal((await s.call("POST", "/api/contributions", { email: "gastgeber@example.org", name: "Prof.ssa Maria Bianchi", title: "Ein Modul", area: "social", summary: "Was es tut." }, s.good.token)).s, 202);
+    const prop = await s.call("POST", "/api/contributions", { email: "gastgeber@example.org", name: "Paypal.Me/entrosana", title: "Ein Modul", area: "social", summary: "Was es tut." }, s.good.token);
+    assert.equal(prop.s, 400); assert.equal(prop.j.error, "name must not contain a link, a web address or an e-mail address: «Paypal.Me/entrosana» looks like one");
   } finally { await s.down(); s.clean(); }
 });
 

@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line, lines } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -217,7 +217,9 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (body.purpose !== "login") throw new HttpError(400, "purpose must be «login»");
   const purpose = "login";
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
-  if (hasLink(name)) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address (put a space after a full stop)");
+  // Die milde Regel (2026-12-27, dritte Runde, E3): nur die eindeutigen Formen, und die Absage nennt das Stück.
+  const nameLink = plainLinkIn(name);
+  if (nameLink) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(nameLink));
   if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
@@ -601,12 +603,16 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (!ctx.actor.name) throw new HttpError(409, "set your name first; the invitation carries it");
   // Name und Worte stehen im Brief an eine fremde Adresse (2026-12-27, Audit Fund 6): der Name ohne Verweis (ein
   // Name von früher kann noch einen tragen), die Worte ohne Web-Adresse.
-  if (hasLink(ctx.actor.name)) throw new HttpError(409, "your name contains a link, a web address or an e-mail address; change it first, the invitation carries it");
+  // Hier gilt die strenge Regel (dritte Runde, E2): das Profil speichert einen Namen wie «h.meier» oder «A.ROSSI»,
+  // im Betreff eines Briefs an eine fremde Adresse steht er erst, wenn er auch sie besteht. Die Absage nennt das Stück.
+  const ownLink = linkIn(ctx.actor.name);
+  if (ownLink) throw new HttpError(409, `your name contains a link, a web address or an e-mail address: ${looksLike(ownLink)}; change it first, the invitation carries it`);
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
   const message = lines(body.message, 500);   // ohne unsichtbare Zeichen und Steuerzeichen, mit seinen Zeilen (dritte Runde, E10)
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
-  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (put a space after a full stop)");
+  const messageLink = webAddressIn(message);
+  if (messageLink) throw new HttpError(400, "the message must not contain a link or web address: " + looksLike(messageLink));
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");
   // Die Grenze je Konto zählt jeden Versuch, auch den, der mit «already has an account» endet (2026-12-27, Audit
   // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche
@@ -795,7 +801,12 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (ctx.actor.kind !== "email") throw new HttpError(403, "not for service actors");
   const body = await readJson(ctx.req);
   const sets = [], vals = [], changed = [];
-  if (body.name !== undefined) { const name = line(body.name, 120); if (name.length < 2) throw new HttpError(400, "name too short"); if (hasLink(name)) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address (put a space after a full stop)"); sets.push("name = ?"); vals.push(name); changed.push("name"); }
+  if (body.name !== undefined) {   // die milde Regel (dritte Runde, E3): ein Titel hält niemanden vom Speichern ab
+    const name = line(body.name, 120), link = plainLinkIn(name);
+    if (name.length < 2) throw new HttpError(400, "name too short");
+    if (link) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(link));
+    sets.push("name = ?"); vals.push(name); changed.push("name");
+  }
   if (body.org !== undefined) { sets.push("org = ?"); vals.push(str(body.org, 200) || null); changed.push("org"); }
   if (body.role !== undefined) { const role = str(body.role, 40); if (role && !ROLES.includes(role)) throw new HttpError(400, "role unknown"); sets.push("role = ?"); vals.push(role || null); changed.push("role"); }
   if (body.about !== undefined) { sets.push("about = ?"); vals.push(str(body.about, 280) || null); changed.push("about"); }
