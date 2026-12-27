@@ -16,6 +16,7 @@ class El {
     this.tag = String(tag).toLowerCase(); this.tagName = this.tag.toUpperCase(); this.nodeType = this.tag === "#text" ? 3 : 1;
     this.children = []; this.parentNode = null; this._text = ""; this.attrs = {}; this.style = {}; this.dataset = {}; this.listeners = {};
     this.className = ""; this.id = ""; this.value = ""; this.hidden = false; this.disabled = false; this.checked = false;
+    if (/^(input|textarea|select)$/.test(this.tag)) this.autocomplete = "";
   }
   get classList() {
     const self = this, list = () => self.className.split(/\s+/).filter(Boolean);

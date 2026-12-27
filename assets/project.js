@@ -476,11 +476,14 @@
   /* ---------- paint ----------
      Jede Änderung zeichnet das Brett neu. Damit Fokus und Ausschnitt das überstehen (2026-12-27: der Fokus fiel auf die
      Seite zurück, das Brett sprang zur ersten Spalte), trägt jedes Bedienelement in data-k einen Namen, der gleich
-     bleibt: «prio:<Karte>», «add:<Spalte>». Ist die Karte weg, geht der Fokus an «+ Add» ihrer Spalte. */
-  function key(n, k) { n.dataset.k = k; return n; }
+     bleibt: «prio:<Karte>», «add:<Spalte>». Ist die Karte weg, geht der Fokus an «+ Add» ihrer Spalte.
+     autocomplete «off»: nach «Zurück» füllt der Browser sonst die alten Inhalte der Reihe nach in die neuen Felder, und
+     das erste Verlassen eines solchen Feldes speicherte den fremden Titel. */
+  function key(n, k) { if ("autocomplete" in n) n.autocomplete = "off"; n.dataset.k = k; return n; }
   function byKey(k) { return k ? [].filter.call(document.querySelectorAll("[data-k]"), function (n) { return n.dataset.k === k; })[0] || null : null; }
   function place(main) {
-    var n = document.activeElement, k = n && n.dataset ? n.dataset.k : null, col = n && n.closest ? n.closest("[data-section]") : null;
+    var n = document.activeElement; n = (n && n.closest && n.closest("[data-k]")) || n;   // nach einer Wahl liegt der Fokus noch auf dem Eintrag der Liste
+    var k = n && n.dataset ? n.dataset.k : null, col = n && n.closest ? n.closest("[data-section]") : null;
     var add = col ? "add:" + col.dataset.section : null, same = main.dataset.project === state.active;
     var text = k && /^(TEXTAREA|INPUT)$/.test(n.tagName) ? { v: n.value, a: n.selectionStart, b: n.selectionEnd } : null;
     var board = main.querySelector(".board"), left = board ? board.scrollLeft : 0, y = window.scrollY, down = {};
@@ -585,12 +588,20 @@
     });
   }
 
+  /* Der neue Name an den drei Stellen, die ihn zeigen, ohne neu zu zeichnen (2026-12-27): das Feld wird verlassen, bevor
+     der Klick ankommt, der es verlassen hat, und ein neu gezeichnetes Brett nahm ihm sein Ziel. */
+  function renamed(name) {
+    var entry = byKey("project:" + state.active), crumb = document.getElementById("proj-name");
+    if (entry) entry.querySelector(".navitem__t").textContent = name;
+    if (crumb) crumb.textContent = name;
+    document.title = name;
+  }
   function head(p) {
     var h = el("div", "view__head");
     var title = el("h1", "view__title");
     var inp = el("input");
     inp.setAttribute("aria-label", t("project.name.label", "Project name"));
-    inPlace(inp, function () { return p.name; }, function (v) { p.name = v; save(); paint(); });
+    inPlace(inp, function () { return p.name; }, function (v) { p.name = v; save(); renamed(v); });
     title.appendChild(key(inp, "name"));
     h.appendChild(title);
 
