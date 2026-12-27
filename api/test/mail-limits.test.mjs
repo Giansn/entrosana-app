@@ -75,7 +75,8 @@ test("anmeldelinks: was nicht hinausging und was schon benutzt ist, zählt nicht
     for (let i = 1; i <= 5; i++) assert.equal((await signIn(s, "kaputt@example.org")).status, 502, "gescheitert " + i);
     for (let i = 1; i <= 5; i++) {
       assert.equal((await signIn(s, "vera@example.org")).status, 202, "gerät " + i);
-      const token = /verify=([A-Za-z0-9_-]{20,})/.exec(s.mails().at(-1).text)[1];
+      // Der letzte Brief mit einem Verweis: der Hinweis auf das Gerät davor kann nach ihm eintreffen (2026-12-27, 2 von 14 Läufen).
+      const token = /verify=([A-Za-z0-9_-]{20,})/.exec(s.mails().filter((m) => /verify=/.test(m.text)).at(-1).text)[1];
       assert.equal((await fetch(s.base + "/api/verify?token=" + token)).status, 200);
       assert.equal((await fetch(s.base + "/api/verify?token=" + token)).status, 410);   // ein zweites Öffnen gibt nichts zurück
     }
