@@ -114,17 +114,33 @@ function privateIp(ip) {
 // /etc/hosts und keine Suchdomäne: für den Eigentümer bleibt es darum beim Systemresolver.
 // SVC_DNS: andere Nameserver für diese Auflösung (mit Komma getrennt, auch als adresse:port), sonst die des Systems.
 const DNS_SERVERS = String(process.env.SVC_DNS || "").split(",").map(x => x.trim()).filter(Boolean);
-export async function resolveOutside(name, { signal, servers = DNS_SERVERS } = {}) {
-  const r = new Resolver({ timeout: 2500, tries: 2 });
+// Gewartet wird nicht auf beide Familien um jeden Preis (2026-12-27, dritte Runde, S6). Vorher galt: erst wenn A und
+// AAAA beide beantwortet oder aufgegeben waren, und aufgegeben wurde nach rund sieben Sekunden. Ein Name, dessen
+// AAAA-Frage niemand beantwortet (das gibt es bei ehrlichen Diensten), liess sich so gar nicht prüfen: das Anlegen
+// dauerte 14 bis 15 Sekunden und endete «no answer within 8 s». Jetzt: sobald eine Familie Adressen geliefert hat,
+// bekommt die andere noch DNS_GRACE Millisekunden, dann gilt, was da ist. Und die Versuche sind kürzer (eine
+// Sekunde, dann zwei): ein Name, den gar niemand beantwortet, ist nach rund drei Sekunden je Nameserver abgewiesen.
+// Verbunden wird ohnehin nur zu Adressen, die geprüft wurden; was später noch käme, wird nie benutzt.
+const DNS_GRACE = 1500;
+export async function resolveOutside(name, { signal, servers = DNS_SERVERS, grace = DNS_GRACE } = {}) {
+  const r = new Resolver({ timeout: 1000, tries: 2 });
   if (servers.length) r.setServers(servers);
   const stop = () => r.cancel();
   if (signal) signal.addEventListener("abort", stop, { once: true });
+  let wait;
   try {
-    // Beide Familien; was eine von ihnen liefert, zählt (verbunden wird ohnehin nur zu geprüften Adressen). IPv4 zuerst.
-    const [a, b] = await Promise.allSettled([r.resolve4(name), r.resolve6(name)]);
-    return [...(a.status === "fulfilled" ? a.value.map((address) => ({ address, family: 4 })) : []),
-            ...(b.status === "fulfilled" ? b.value.map((address) => ({ address, family: 6 })) : [])];
-  } finally { if (signal) signal.removeEventListener("abort", stop); }
+    // Beide Familien; eine, die scheitert oder abgebrochen wird, zählt als leer. IPv4 zuerst.
+    const got = {}, ask = (family, question) => question.then((list) => list.map((address) => ({ address, family })), () => []);
+    await new Promise((done) => {
+      const settled = (family) => (list) => {
+        got[family] = list;
+        if (got[4] && got[6]) return done();
+        if (list.length && !wait) wait = setTimeout(done, grace);
+      };
+      ask(4, r.resolve4(name)).then(settled(4)); ask(6, r.resolve6(name)).then(settled(6));
+    });
+    return [...(got[4] || []), ...(got[6] || [])];
+  } finally { clearTimeout(wait); r.cancel(); if (signal) signal.removeEventListener("abort", stop); }
 }
 export const defaultResolver = (ownerMayUsePrivate) => ownerMayUsePrivate ? lookup : resolveOutside;
 // Ziel prüfen und festlegen. Liefert { error } oder { addresses: [{ address, family }] }: die Adressen, zu denen die

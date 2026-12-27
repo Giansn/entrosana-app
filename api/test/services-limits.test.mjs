@@ -94,6 +94,36 @@ test("zielschutz: namen fremder konten löst ein eigener resolver auf, und die f
   } finally { await dns.close(); }
 });
 
+// Dritte Runde (S6): dieser Resolver wartete, bis A und AAAA beide beantwortet oder aufgegeben waren, und aufgegeben
+// wurde nach rund sieben Sekunden. Ein Name, dessen AAAA-Frage niemand beantwortet, liess sich so gar nicht prüfen:
+// das Anlegen dauerte 14 bis 15 Sekunden und endete «no answer within 8 s», und ein ehrlicher Dienst stand als «off»
+// da. Jetzt gilt die Antwort der einen Familie, wenn die andere anderthalb Sekunden später noch fehlt, und ein Name,
+// den gar niemand beantwortet, ist nach rund drei Sekunden abgewiesen.
+test("zielschutz: ein name, dessen AAAA-frage niemand beantwortet, lässt sich prüfen, und zwar bald", async () => {
+  const V4 = "93.184.216.34", V6 = "2606:2800:220:1:248:1893:25c8:1946";
+  const dns = await dnsStandIn((name, family) => name.startsWith("nur4") ? (family === 4 ? [V4] : "stall") : name.startsWith("nur6") ? (family === 6 ? [V6] : "stall")
+    : name.startsWith("stumm") ? "stall" : name.startsWith("beide") ? [family === 4 ? V4 : V6] : undefined);
+  const via = (n, o) => resolveOutside(n, { ...o, servers: [dns.server] });
+  const timed = async (p) => { const t0 = Date.now(), out = await within(6500, p); return { out, ms: Date.now() - t0 }; };
+  try {
+    // Alle zugleich, wie sie im Dienst auch nebeneinander laufen; jede Frage wird für sich gemessen.
+    const [only4, only6, both, create, silent] = await Promise.all([
+      timed(vetTarget("nur4.test", false, via)), timed(vetTarget("nur6.test", false, via)), timed(vetTarget("beide.test", false, via)),
+      timed(guardTarget("nur4-neu.test", false, { resolve: via })),          // beim Anlegen, mit der Frist des Dienstes (acht Sekunden)
+      timed(guardTarget("stumm.test", false, { resolve: via })) ]);
+    // A sofort, AAAA nie (und umgekehrt): die eine Antwort gilt, rund anderthalb Sekunden nachdem sie da ist.
+    assert.deepEqual(only4.out, { addresses: [{ address: V4, family: 4 }] });
+    assert.deepEqual(only6.out, { addresses: [{ address: V6, family: 6 }] });
+    for (const [what, r] of [["A ohne AAAA", only4], ["AAAA ohne A", only6]]) assert.ok(r.ms >= 1300 && r.ms < 2800, `${what}: die Antwort galt nach ${r.ms} ms`);
+    // Antworten beide, wird auf nichts gewartet.
+    assert.deepEqual(both.out, { addresses: [{ address: V4, family: 4 }, { address: V6, family: 6 }] }); assert.ok(both.ms < 600, `beide Familien: ${both.ms} ms`);
+    // Ein neuer Eintrag mit einem solchen Namen wird angenommen, lange vor der Frist; einer, den niemand beantwortet,
+    // ist nach rund drei Sekunden abgewiesen, nicht erst mit der Frist.
+    assert.equal(create.out, null); assert.ok(create.ms < 2800, `das Anlegen wartete ${create.ms} ms auf den Namen`);
+    assert.equal(silent.out, "name does not resolve"); assert.ok(silent.ms < 5000, `ein Name ohne jede Antwort hielt das Anlegen ${silent.ms} ms auf`);
+  } finally { await dns.close(); }
+});
+
 // A4: nichts begrenzte, wie viele Prüfungen zugleich laufen; das Anlegen hatte keine Stundengrenze, und die Zahl der
 // Einträge wurde vor einem await gelesen, sodass parallele Anfragen zusammen an der Grenze vorbeikamen.
 test("schleuse: sechs zugleich; wer nicht warten will, bekommt nein, wer wartet, kommt nach", async () => {
