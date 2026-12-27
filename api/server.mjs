@@ -622,7 +622,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES (?,?,?,?,'invite')")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
   // Die eingeladene Adresse hat kein Konto, also keine Sprache: die der einladenden Person.
-  const m = compose("invite", ctx.actor.ui_lang, { inviter: ctx.actor.name, inviterEmail: ctx.actor.email, message, link: `${PUBLIC}/me?verify=${token}` });
+  const m = compose("invite", ctx.actor.ui_lang, { inviter: ctx.actor.name, message, link: `${PUBLIC}/me?verify=${token}` });   // ohne die Adresse der einladenden Person (E2d)
   const r = await mail(email, m.subject, m.text);
   if (!r.ok) { auditAppend(db, { kind: "invite.failed", actor_id: ctx.actor.id, resource: "email:" + sha(email).slice(0, 12), text: "invitation mail failed: " + (r.err || r.code) }); throw new HttpError(502, "the mail could not be sent"); }
   const id = db.prepare("INSERT INTO invites(inviter_id, email, message, created) VALUES (?,?,?,?)").run(ctx.actor.id, email, message || null, now.toISOString()).lastInsertRowid;

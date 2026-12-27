@@ -6596,8 +6596,8 @@
   "how": "mail"
  },
  "mail.invite.body": {
-  "text": "{inviter} ({email}) invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
-  "src": "34bb0aee",
+  "text": "{inviter} invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
+  "src": "e780177b",
   "where": [
    "api/mails.mjs"
   ],

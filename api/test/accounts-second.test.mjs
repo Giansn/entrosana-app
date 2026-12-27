@@ -398,3 +398,61 @@ test("unsichtbare zeichen und richtungszeichen sind aus namen, titeln und den wo
   assert.equal(db.prepare("SELECT message FROM invites").get().message, "Hallo Anna,\nkomm doch\nauch. Bis bald");
   db.close(); s.clean();
 });
+
+// Dritte Runde (E2d, E14): der Brief einer Einladung nannte die einladende Person mit Namen und Adresse («Anna
+// (anna@example.org) invites you …»). Die Adresse steht unter keiner Regel für Texte (R2-2: ein Konto unter
+// «www.evil-example.com/login?id=1@attacker.example» trug so eine Web-Adresse in den Brief), und die Seiten versprechen
+// «Your sign-in address stays private». Jetzt steht der Name da, die Adresse nirgends: nicht im Betreff, nicht im Text,
+// in keinem Kopf, den tools/mail-send.py setzt, und nicht im Umschlag. Geprüft am echten Skript, hinter einem
+// Mailserver, der keine Verbindung öffnet und festhält, was er bekäme.
+test("einladung: die adresse der einladenden person steht nirgends im brief, weder im betreff noch im text noch in einem kopf", { skip: spawnSync("python3", ["--version"]).status !== 0 && "python3 fehlt" }, async () => {
+  const RECORDER = `import email, email.policy, json, os, runpy, smtplib
+class Recorder(smtplib.SMTP):
+    def __init__(self, *a, **k):
+        self.helo_resp = self.ehlo_resp = b"test"; self.does_esmtp = True
+        self.esmtp_features = {"smtputf8": "", "8bitmime": ""}; self.command_encoding = "ascii"
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def ehlo_or_helo_if_needed(self): pass
+    def starttls(self, *a, **k): return (220, b"ok")
+    def login(self, *a, **k): return (235, b"ok")
+    def sendmail(self, from_addr, to_addrs, msg, mail_options=(), rcpt_options=()):
+        m = email.message_from_bytes(msg, policy=email.policy.default)
+        with open(os.environ["LETTERS"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"from": from_addr, "to": to_addrs, "headers": [[k, str(v)] for k, v in m.items()], "body": m.get_content(), "raw": msg.decode("utf-8", "replace")}) + "\\n")
+        return {}
+smtplib.SMTP = Recorder
+runpy.run_path(os.environ["REAL_MAIL"], run_name="__main__")
+`;
+  const PRIVATE = "gabi.privat@heim.example";
+  const s = await up((db, { account }) => ({ me: account(PRIVATE, "Gabi Muster") }), (dir) => {
+    spawnSync("mkdir", ["-p", join(dir, ".config")]);
+    writeFileSync(join(dir, ".config", "entrosana-smtp.env"), "SMTP_HOST=127.0.0.1\nSMTP_PORT=9\nSMTP_USER=noreply@example.org\nSMTP_PASS=x\n");
+    writeFileSync(join(dir, "recorder.py"), RECORDER);
+    return { MAIL_SEND: join(dir, "recorder.py"), REAL_MAIL: join(HERE, "..", "..", "tools", "mail-send.py"), LETTERS: join(dir, "letters.jsonl"), PYTHONDONTWRITEBYTECODE: "1" };
+  });
+  let letters = [];
+  try {
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "Komm doch auch.\nGruss, Gabi" }, s.me.token)).s, 200);
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel2@example.org" }, s.me.token)).s, 200);
+    await s.settle();
+    letters = readFileSync(join(s.dir, "letters.jsonl"), "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l));
+  } finally { await s.down(); s.clean(); }
+  assert.deepEqual(letters.map(l => l.to), [["ziel@example.org"], ["ziel2@example.org"]]);
+  for (const l of letters) {
+    const head = Object.fromEntries(l.headers.map(([k, v]) => [k.toLowerCase(), v])), body = l.body.replace(/\r\n/g, "\n");
+    // Die Adresse und jedes ihrer Stücke: nirgends, auch nicht in der Rohform des Briefs.
+    for (const piece of [PRIVATE, "gabi.privat", "heim.example", "privat@", "@heim"])
+      for (const [where, text] of [["Umschlag", JSON.stringify([l.from, l.to])], ["Köpfe", JSON.stringify(l.headers)], ["Text", body], ["Rohform", l.raw]])
+        assert.ok(!text.toLowerCase().includes(piece), `«${piece}» steht im Brief (${where}): ${text.slice(0, 120).replace(/\s+/g, " ")}`);
+    assert.equal(l.from, "noreply@example.org");                                                  // der Umschlag: das Postfach der Plattform
+    assert.deepEqual(Object.keys(head).sort(), ["auto-submitted", "content-transfer-encoding", "content-type", "from", "mime-version", "reply-to", "subject", "to"]);
+    assert.equal(head.from, "noreply@example.org"); assert.equal(head.subject, "Gabi Muster invites you to the entrosana platform");
+    assert.equal(head["reply-to"], "sygnif@entrosana.com");                                        // wie bei jedem Brief ausser dem des Kontaktformulars: das Postfach der Plattform
+    assert.match(body, /^Hello,\n\nGabi Muster invites you to the entrosana platform: /);
+  }
+  assert.match(letters[0].body.replace(/\r\n/g, "\n"), /Their words:\nKomm doch auch\.\nGruss, Gabi\n/);
+  // Auch eine Vorlage, der jemand die Adresse hereinreicht, schreibt sie nicht.
+  const { compose } = await import("../mails.mjs");
+  for (const lang of ["en", "de", "es"]) { const m = compose("invite", lang, { inviter: "Gabi Muster", inviterEmail: PRIVATE, email: PRIVATE, message: "", link: "https://entrosana.app/me?verify=T" }); assert.ok(!(m.subject + m.text).includes("heim.example") && !/\{email\}/.test(m.text), lang); }
+});

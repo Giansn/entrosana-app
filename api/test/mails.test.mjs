@@ -8,6 +8,7 @@
 //   2026-12-27 ohne Änderung der Vorlage: die Schritte report und contribute laufen jetzt gegen den echten Dienst (Fund 17).
 //   2026-12-27 der Schritt «bob verify, inbox notified»: ohne den Hinweis «neues Gerät», denn das Konto entsteht erst mit
 //   dieser Bestätigung und nicht schon mit dem Vorschlag (Fund 1).
+//   2026-12-27 dritte Runde (E2d): die Einladung nennt die einladende Person mit Namen, ohne ihre Adresse (zwei Schritte).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

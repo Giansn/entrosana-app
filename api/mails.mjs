@@ -51,7 +51,7 @@ export const MAIL_EN = {
   "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under Devices, and request a fresh link.",
   // Einladung
   "mail.invite.subject": "{inviter} invites you to the entrosana platform",
-  "mail.invite.body": "{inviter} ({email}) invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
+  "mail.invite.body": "{inviter} invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
   "mail.invite.words": "Their words:\n{message}",
   "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
   "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
@@ -135,9 +135,13 @@ const templates = {
       m("mail.signin.action", { url: withLang(`${site}/me`, lang) }), m("mail.signature")),
   }),
   // Einladung, in der Sprache der einladenden Person (die eingeladene Adresse hat noch kein Konto).
-  invite: ({ inviter, inviterEmail, message, link }, m, lang) => ({
+  // Wer einlädt, steht mit Namen da, ohne Adresse (2026-12-27, dritte Runde, E2d): die Anmeldeadresse eines Kontos
+  // bleibt privat, wie die Seiten es sagen, und sie steht unter keiner Regel für Texte (ein Konto unter
+  // «www.evil-example.com/login?id=1@attacker.example» trug so eine Web-Adresse in den Brief). Eine Antwort auf den
+  // Brief geht wie bei jedem Brief der Plattform an deren Postfach (Reply-To in tools/mail-send.py), nicht an die Person.
+  invite: ({ inviter, message, link }, m, lang) => ({
     subject: m("mail.invite.subject", { inviter }),
-    text: join2(m("mail.helloAnon"), m("mail.invite.body", { inviter, email: inviterEmail }), message ? m("mail.invite.words", { message }) : null,
+    text: join2(m("mail.helloAnon"), m("mail.invite.body", { inviter }), message ? m("mail.invite.words", { message }) : null,
       m("mail.invite.open"), withLang(link, lang), m("mail.invite.ignore"), m("mail.signature")),
   }),
   // Ruhendes Konto: 24 Monate ohne Anmeldung.
