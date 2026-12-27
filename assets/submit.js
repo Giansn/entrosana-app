@@ -198,7 +198,7 @@
           say("ok", msg); link("/contribute/status?id=" + r.j.id, t("submit.result.follow", "Follow its status"));
           go.disabled = true; go.textContent = t("submit.sent", "Sent");
           if (hub) hub.say(t("submit.toast.sent", "Sent to the platform."), "ok"); markDone();
-        } else if (r.s === 429) say("warn", t("submit.result.tooMany", "The limit for this hour is reached: for your address, your connection or the whole platform. Try again in an hour."));
+        } else if (r.s === 429) say("warn", t("submit.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour."));
         // Die Seite hielt jemanden für angemeldet (die Marke liegt noch auf dem Gerät), der Dienst nicht mehr, und er
         // verlangt die Bestätigung des Alters: dann erscheint die Frage jetzt. Woran die Seite das erkennt (vierte
         // Runde): am Feld age_required der Antwort, das der Dienst seither nennt. Sein englischer Satz zählt nur noch,

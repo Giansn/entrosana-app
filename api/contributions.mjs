@@ -80,10 +80,13 @@ const cut = (s, max) => (s.length > max ? visible(whole(s.slice(0, max))) : s);
 // weggeschnitten, und das Urteil über die Bindezeichen kostet je Zeichen mehr als das blosse Entfernen. So bleibt die
 // Arbeit an einem Rumpf von 256 KB kleiner, als sie vor diesem Nachtrag war.
 const head = (v, max) => whole(String(v == null ? "" : v).slice(0, 8 * max + 256));
-export const line = (v, max) => cut(visible(head(v, max)).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim(), max);
+// Ein lateinischer Buchstabe mit angehängtem Zeichen wird zu einem Buchstaben (sechste Prüfung, F9): aus «Evil-Example.Li» und einem Akzent
+// dahinter machte ein Mailprogramm sonst einen Link. Andere Schriften bleiben, wie sie getippt sind.
+const composed = (s) => s.replace(/\p{Script=Latin}\p{M}+/gu, (x) => x.normalize("NFC"));
+export const line = (v, max) => cut(composed(visible(head(v, max))).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim(), max);
 // Mehrere Zeilen (die Worte einer Einladung): dasselbe, aber die Zeilenumbrüche bleiben, einheitlich als «\n»; höchstens
 // eine Leerzeile hintereinander, kein Leerraum an den Zeilenenden.
-export const lines = (v, max) => cut(visible(head(v, max)).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
+export const lines = (v, max) => cut(composed(visible(head(v, max))).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
   .replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim(), max);
 // Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4; dritte Runde,
 // E2 und E3, nach dem Vorschlag der zweiten unabhängigen Prüfung). Grundsatz seit der dritten Runde: abgewiesen wird

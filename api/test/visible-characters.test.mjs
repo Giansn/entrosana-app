@@ -134,6 +134,13 @@ test("line() und lines(): ein Schnitt lässt kein Bindezeichen am Ende stehen, u
   assert.equal(EMAIL.test("anna@example.org"), true);
 });
 
+// Sechste Prüfung, F9: hinter «Evil-Example.Li» ein Akzent als eigenes Zeichen: ein Mailprogramm machte daraus einen Link auf
+// evil-example.li und liess den Akzent daneben stehen.
+test("line() und lines(): ein lateinischer buchstabe und sein zeichen werden ein buchstabe, andere schriften bleiben", () => {
+  assert.equal(line("Evil-Example.Li\u0300", 120), "Evil-Example.L\u00ec"); assert.equal(lines("Zu\u0308rich\nGene\u0300ve", 120), "Z\u00fcrich\nGen\u00e8ve");
+  for (const s of ["\u304b\u3099\u304f\u305b\u3044", "\u0915\u094d\u0937\u093f", "Jose\u0301".normalize("NFC"), "e\u0323\u0302".normalize("NFC"), "\u0645\u062d\u0645\u0651\u062f"]) assert.equal(line(s, 120), s, s);
+});
+
 test("die regel für web-adressen wird durch ein stehengelassenes bindezeichen nicht schwächer", () => {
   const { hasWebAddress, hasLink, hasPlainLink } = R;
   const P = "\u0646\u0645\u0648\u0646\u0647", IR = "\u0627\u06cc\u0631\u0627\u0646", U = "\u0909\u0926\u093e\u0939\u0930\u0923", BH = "\u092d\u093e\u0930\u0924";   // نمونه, ایران, उदाहरण, भारत

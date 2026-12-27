@@ -89,7 +89,7 @@
                                           : t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
           go.textContent = t("request.sent", "Sent");
         }
-        else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
+        else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { go.disabled = false; note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
       })
       .catch(function () { go.disabled = false; note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });

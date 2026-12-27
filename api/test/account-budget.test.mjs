@@ -100,8 +100,9 @@ test("ist der topf leer, antwortet jeder aufruf, der eine zeile schriebe, 429, u
   try {
     await empty(s, s.voll);
     const before = everything(s);
-    // Löschen nimmt etwas zurück und geht auch bei leerem Topf (der Test darunter); alles andere wird abgewiesen.
-    for (const [name, , call] of table(s, s.voll, s.karl).filter(([n]) => !/^DELETE \/api\/me\/(journal|files)\/:id$/.test(n))) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
+    // Was etwas zurücknimmt, geht auch bei leerem Topf (der Test darunter); alles andere wird abgewiesen.
+    const refused = table(s, s.voll, s.karl).filter(([n]) => !(n.startsWith("DELETE ") && n !== "DELETE /api/me/avatar") && !/\{(attribution|withdrawn)\}$/.test(n)); assert.equal(refused.length, 16);
+    for (const [name, , call] of refused) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
     assert.equal(everything(s), before, "ein abgewiesener Aufruf hat etwas geschrieben oder geändert");
     assert.deepEqual(kinds(mine(s, s.voll.id)), { "profile.update": 120 });
     // Dieselben Aufrufe eines Kontos mit vollem Topf gehen durch, jeder mit seiner Zeile: die Tabelle prüft, was sie nennt.
@@ -118,7 +119,8 @@ test("ist der topf leer, antwortet jeder aufruf, der eine zeile schriebe, 429, u
 // Befund R1 der fünften Prüfung: mit einer fremden Sitzung liess sich eine Seite einschalten, eine Datei und ein Eintrag öffentlich
 // machen und der Topf leeren; die Person konnte danach eine Stunde lang nichts davon zurücknehmen.
 test("etwas zurücknehmen geht auch bei leerem topf, und nur das", async () => {
-  const s = await up({ prepare: (db, { account, now }) => ({ x: person(db, account, now, "xenia@example.org", "Xenia Xanten") }) });
+  const s = await up({ prepare: (db, { account, now }) => { const x = person(db, account, now, "xenia@example.org", "Xenia Xanten"), karl = account("karl@example.org", "Karl Karte", { role: "contributor" });
+    db.prepare("INSERT INTO module_contributors(slug, actor_id, added, added_by) VALUES ('probe-modul', ?, ?, ?)").run(karl.id, now, x.id); return { x, karl }; } });
   try {
     const { x } = s, go = (m, path, body) => s.call(m, path, body, x.token);
     for (const [m, path, body] of [["PATCH", "/api/me", { public_page: true }], ["PATCH", "/api/me/journal/" + x.j[0], { public: true }], ["PATCH", "/api/me/files/" + x.f[0], { public: true }], ["POST", "/api/me/avatar", { data: PNG }]])
@@ -137,6 +139,17 @@ test("etwas zurücknehmen geht auch bei leerem topf, und nur das", async () => {
     for (const [m, path, body] of [["PATCH", "/api/me", { public_page: false }], ["PATCH", "/api/me", { public_page: true }], ["PATCH", "/api/me/journal/" + x.j[0], { public: true }], ["PATCH", "/api/me/files/" + x.f[0], { public: true }], ["DELETE", "/api/me/avatar"]])
       assert.equal((await go(m, path, body)).s, 429, m + " " + path);
     assert.equal(mine(s, x.id).length, n + 6);
+    // Sechste Prüfung, F4: auch diese nehmen etwas zurück. Jede geht einmal und schreibt ihre Zeile, die zweite Rücknahme derselben Sache nicht.
+    const more = [["DELETE", "/api/me/services/" + x.v[0], undefined, 404], ["PATCH", "/api/contributions/" + x.c[0], { status: "withdrawn" }, 409], ["DELETE", "/api/contributions/" + x.c[1], undefined, 404],
+      ["PATCH", "/api/contributions/" + x.c[2], { attribution: "remove" }, 429], ["DELETE", "/api/me/modules/probe-modul/contributors/" + s.karl.id, undefined, 404]];
+    // Niemanden wegzunehmen schreibt keine Zeile: sonst wäre das der Aufruf, der bei leerem Topf beliebig viele schriebe.
+    for (let i = 0; i < 5; i++) assert.equal((await go("DELETE", "/api/me/modules/probe-modul/contributors/999")).s, 404);
+    assert.equal(mine(s, x.id).length, n + 6);
+    for (const [m, path, body] of more) { const r = await go(m, path, body); assert.equal(r.s, 200, m + " " + path + ": " + JSON.stringify(r.j)); }
+    assert.equal(mine(s, x.id).length, n + 11, "jede dieser Rücknahmen hat ihre Zeile");
+    for (const [m, path, body, again] of more) assert.equal((await go(m, path, body)).s, again, "zum zweiten Mal: " + m + " " + path);
+    assert.equal((await go("PATCH", "/api/contributions/" + x.c[2], { attribution: "keep" })).s, 429, "den Namen wieder hinzusetzen ist keine Rücknahme");
+    assert.equal(mine(s, x.id).length, n + 11);
   } finally { await s.down(); s.clean(); }
 });
 
@@ -168,7 +181,7 @@ test("abmelden und das konto löschen hängen nicht am topf: sie werden nie abge
   } finally { await s.down(); s.clean(); }
 });
 
-test("ein teamkonto hat 1200 in der stunde, auch die konsole; darüber weisen auch seine entscheide ab", async () => {
+test("ein teamkonto hat 1200 in der stunde, auch die konsole; darüber weisen auch seine entscheide ab, ausser es nimmt ein modul zurück", async () => {
   const s = await up({ prepare: (db, { account, now }) => {
     const olga = account("olga@example.org", "Olga Owner", { role: "owner" }), otto = account("otto@example.org", "Otto Owner", { role: "owner" });
     const beate = account("beate@example.org", "Beate Beitrag", { role: "contributor" }), sam = account("sam@example.org", "Sam Sammler");
@@ -190,10 +203,12 @@ test("ein teamkonto hat 1200 in der stunde, auch die konsole; darüber weisen au
   try {
     assert.deepEqual(await many(1250, (i) => s.call("PATCH", "/api/me", { about: "Stand " + i }, s.olga.token)), { 200: 1200, 429: 50 });
     const before = everything(s);
-    for (const [name, call] of decisions(s.olga)) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
+    for (const [name, call] of decisions(s.olga).slice(0, 4)) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
     assert.equal(everything(s), before, "ein abgewiesener Entscheid hat etwas geschrieben oder geändert");
-    for (const [name, call] of decisions(s.otto)) { const r = await call(); assert.equal(r.s, 200, name + ": " + JSON.stringify(r.j)); }
-    assert.deepEqual(Object.keys(kinds(mine(s, s.otto.id))).sort(), ["application.declined", "contribution.reviewing", "publish", "request.handled", "unpublish"]);
+    for (const [name, call] of decisions(s.otto).slice(0, 4)) { const r = await call(); assert.equal(r.s, 200, name + ": " + JSON.stringify(r.j)); }
+    assert.deepEqual(Object.keys(kinds(mine(s, s.otto.id))).sort(), ["application.declined", "contribution.reviewing", "publish", "request.handled"]);
+    // Ein Modul aus dem Katalog nehmen geht auch mit leerem Topf (sechste Prüfung, F4).
+    const back = await decisions(s.olga)[4][1](); assert.equal(back.s, 200, JSON.stringify(back.j)); assert.equal(mine(s, s.olga.id).at(-1).kind, "unpublish");
     // Die Konsole handelt mit der Marke des Dienstes als Prüfende: derselbe Topf von 1200.
     const token = readFileSync(join(s.dir, ".config", "entrosana-api.token"), "utf8").trim();
     const flip = (i) => s.raw("PATCH", "/api/requests/" + s.request, { headers: { "X-Entrosana-Token": token, "Content-Type": "application/json" }, body: JSON.stringify({ handled: i % 2 === 0 }) });

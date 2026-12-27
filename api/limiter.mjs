@@ -116,8 +116,10 @@ export function limiter({ windowMs = HOUR, maxKeys = 50000, visitorKeys = 40000,
     }
     return null;
   }
+  // Die jüngste Zeit eines Schlüssels zurückgeben (sechste Prüfung, F3): der Brief ging nicht hinaus, oder sein Link ist benutzt.
+  const back = (key) => { const arr = hits.get(key); if (!arr || !arr.length) return; if (--arr[arr.length - 1] < 1) arr.splice(-2); if (!arr.length) drop(key); };
   return {
-    take, sweep,
+    take, sweep, back,
     limited: (key, limit) => take([[key, limit]]) !== null,                             // true heisst: abgewiesen
     // Für Tests und das Protokoll: wie viele Schlüssel, wie viele davon von Besuchern, wie viele Zeiten.
     size: () => { let times = 0; for (const arr of hits.values()) times += arr.length / 2; return { keys: hits.size, visitors, times }; },

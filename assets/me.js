@@ -200,7 +200,7 @@
         .then(function (r) {
           btn.disabled = false;
           if (r.s === 202) { if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }
-          else if (r.s === 429 && r.j && r.j.reason === "address") note(where, "warn", t("me.sent.three", "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. Another one can be sent in 20 minutes at the latest."));
+          else if (r.s === 429 && r.j && r.j.reason === "address") note(where, "warn", t("me.sent.three", "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. You can ask for another one in about 20 minutes."));
           else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "The limit for this hour is reached: for your connection or the whole platform. Try again in an hour."));
           else note(where, "warn", t("me.sent.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
         })

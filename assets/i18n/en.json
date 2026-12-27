@@ -8862,8 +8862,8 @@
   "at": "assets/me.js:202"
  },
  "me.sent.three": {
-  "text": "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. Another one can be sent in 20 minutes at the latest.",
-  "src": "f26e98c3",
+  "text": "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. You can ask for another one in about 20 minutes.",
+  "src": "171e316d",
   "where": [
    "assets/me.js"
   ],
@@ -15499,8 +15499,8 @@
   "at": "assets/request.js:88"
  },
  "request.result.tooMany": {
-  "text": "The limit for this hour is reached: for your address, your connection or the whole platform. Try again in an hour, or call {phone}.",
-  "src": "ff4c2271",
+  "text": "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.",
+  "src": "c7db32c5",
   "where": [
    "assets/request.js"
   ],
@@ -21193,8 +21193,8 @@
   "at": "assets/submit.js:197"
  },
  "submit.result.tooMany": {
-  "text": "The limit for this hour is reached: for your address, your connection or the whole platform. Try again in an hour.",
-  "src": "b34dac36",
+  "text": "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour.",
+  "src": "a89e1ab2",
   "where": [
    "assets/submit.js"
   ],
