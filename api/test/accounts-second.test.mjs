@@ -194,3 +194,30 @@ test("karte eines moduls: ein name ohne öffentliche seite steht da, ohne verwei
   assert.match(p.all(n => n.className === "mcard__contact")[0].textContent, /^Contributors: Beate Beitrag, a contributor, Karl Karte/);
   assert.doesNotMatch(p.text(), /undefined|account \d/);
 });
+
+// B9: zwei Änderungen der ersten Runde hatten keinen Test, der ohne sie scheitert.
+test("admin.mjs token: wer auf der maschine eine marke bekommt, gilt als bestätigt", () => {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-admin-"));
+  let { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
+  const id = Number(db.prepare("INSERT INTO actors(kind,email,created) VALUES ('email','team@example.org',?)").run(now).lastInsertRowid);   // eine Rolle vorab, nie angemeldet
+  db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?, 'reviewer', ?)").run(id, now); db.close();
+  const r = spawnSync(process.execPath, [join(HERE, "..", "admin.mjs"), "token", "team@example.org"], { env: { ...process.env, DB_PATH: join(dir, "hub.sqlite"), HOME: dir }, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout.trim(), /^[A-Za-z0-9_-]{20,}$/);
+  ({ db } = open(join(dir, "hub.sqlite")));
+  const row = db.prepare("SELECT confirmed FROM actors WHERE id = ?").get(id);
+  assert.ok(row.confirmed, "nach «admin.mjs token» ist das Konto nicht bestätigt");
+  db.close(); rmSync(dir, { recursive: true, force: true });
+});
+
+test("löschen: mit dem konto geht der schalter der öffentlichen seite aus", async () => {
+  const s = await up((db, { account }) => ({ me: account("geht@example.org", "Gesa Geht", { page: 1 }) }));
+  try {
+    assert.equal((await s.call("GET", "/api/profiles/" + s.me.id)).s, 200);
+    const r = await s.call("DELETE", "/api/me", {}, s.me.token);
+    assert.equal(r.s, 200, JSON.stringify(r.j));
+    assert.equal((await s.call("GET", "/api/profiles/" + s.me.id)).s, 404);
+  } finally { await s.down(); }
+  const db = s.db();
+  assert.deepEqual({ ...db.prepare("SELECT email, public_page FROM actors WHERE id = ?").get(s.me.id) }, { email: null, public_page: 0 });
+  db.close(); s.clean();
+});
