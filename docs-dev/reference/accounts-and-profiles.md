@@ -56,6 +56,8 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 
 A profile is public only while the account has switched its page on (`public_page`) and has a name; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
 
+`slug` is the name in plain letters, and `/contributors/<slug>` is the page's second address. Among accounts whose page is on, the earliest of a name keeps the plain form and a later one gets `_<number>` appended; accounts whose page is off do not count. The address by name can therefore change when an earlier account of the same name switches its page on or off. The address by number, `/p/<id>`, never changes: use it where a link has to last.
+
 ## Journal
 
 | Call | What it does |
