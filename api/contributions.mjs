@@ -53,7 +53,11 @@ export function hasWebAddress(s) {
   }
   return false;
 }
-export const hasLink = hasWebAddress;   // der frühere, engere Name für Namen: seit der zweiten Runde dieselbe Regel
+// hasLink ist die Regel für Namen: dieselbe, und dazu keine E-Mail-Adresse (zweite Runde, Nachtrag zu C4). In den
+// Worten einer Einladung ist eine Adresse erlaubt («Schreib mir: anna@example.org»); als Name stünde sie im Betreff
+// der Einladung («support@evil-example.com invites you …»), als wäre sie der Absender.
+const MAILBOX_ONE = new RegExp(MAILBOX.source, "i");   // ohne /g: test() soll sich nichts merken
+export const hasLink = (s) => hasWebAddress(s) || MAILBOX_ONE.test(asRead(s));
 
 // Gibt {ok:true, value} oder {ok:false, error} zurück; bei gefüllter Honigfalle
 // {ok:false, spam:true} — der Aufrufer antwortet dann, als wäre alles gut.
@@ -65,7 +69,7 @@ export function validate(body) {
   const name = line(body.name, LIMITS.name + 1);   // eine Zeile, ohne Steuerzeichen
   if (name.length < 2) return { ok: false, error: "name missing: contributions are published under the submitter's name" };
   // Die Absage sagt, wie ein Punkt durchgeht (zweite Runde, C4): «A.De Luca» oder «usw.ich» sehen aus wie eine Adresse.
-  if (hasLink(name)) return { ok: false, error: "name must not contain a link or web address (put a space after a full stop)" };
+  if (hasLink(name)) return { ok: false, error: "name must not contain a link, a web address or an e-mail address (put a space after a full stop)" };
   if (name.length > LIMITS.name) return { ok: false, error: `name longer than ${LIMITS.name}` };
   const title = line(body.title, LIMITS.title[1] + 1);   // ebenso: er steht im Betreff jedes Briefs zum Vorschlag
   if (title.length < LIMITS.title[0]) return { ok: false, error: `title missing or shorter than ${LIMITS.title[0]}` };

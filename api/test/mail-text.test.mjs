@@ -54,7 +54,12 @@ test("regel: eine web-adresse steht weder in einem namen noch in den worten eine
   // Mit dem Leerschlag geht es durch, und die Absage sagt das.
   for (const s of ["usw.ich melde mich", "inkl.mwst.", "A.De Luca", "Max.Li"]) assert.equal(hasWebAddress(s), true, s);
   for (const s of ["usw. ich melde mich", "inkl. mwst.", "A. De Luca", "Max Li"]) assert.equal(hasWebAddress(s), false, s);
-  assert.equal(hasLink, hasWebAddress, "hasLink ist nur noch ein zweiter Name derselben Regel");
+  // Für Namen (hasLink) gilt dieselbe Regel und dazu: keine E-Mail-Adresse. In den Worten einer Einladung ist sie
+  // erlaubt; als Name stünde sie im Betreff der Einladung, als wäre sie der Absender.
+  for (const s of [...yes, "support@evil-example.com", "Anna (anna@example.org)", "billing@paypa1.com Team", "a\u200b@example.org x", "ANNA@EXAMPLE.ORG"]) assert.equal(hasLink(s), true, "Name geht durch: " + JSON.stringify(s));
+  for (const s of no.filter(s => !/@/.test(s))) assert.equal(hasLink(s), false, "Name abgewiesen: " + JSON.stringify(s));
+  for (const s of ["support@evil-example.com", "Schreib mir: anna.meier@example.org"]) assert.equal(hasWebAddress(s), false, s);
+  for (let i = 0; i < 3; i++) assert.equal(hasLink("support@evil-example.com"), true, "die Regel hat ein Gedächtnis");   // kein /g-Zustand
 });
 
 test("vorschlag: der name wird eine zeile, ein verweis darin wird abgewiesen", () => {

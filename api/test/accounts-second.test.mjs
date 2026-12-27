@@ -232,9 +232,12 @@ test("einladung: eine web-adresse kommt weder über den namen in den betreff noc
     // Ein solcher Name lässt sich nicht mehr setzen, und wer ihn von früher trägt, lädt damit niemanden ein.
     assert.equal((await s.call("PATCH", "/api/me", { name: "Account locked: visit evil-example.com" }, s.good.token)).s, 400);
     assert.equal((await s.call("PATCH", "/api/me", { name: "Visit @evil-example.com" }, s.good.token)).s, 400);
+    // Auch keine E-Mail-Adresse als Name: sie stünde im Betreff, als wäre sie der Absender.
+    const asAddress = await s.call("PATCH", "/api/me", { name: "support@evil-example.com" }, s.good.token);
+    assert.equal(asAddress.s, 400, "eine E-Mail-Adresse geht als Name durch"); assert.match(asAddress.j.error, /e-mail address/);
     // Ein Name, der nur wie eine Adresse aussieht: die Absage sagt, wie er durchgeht, und so geht er durch.
     const price = await s.call("PATCH", "/api/me", { name: "A.De Luca" }, s.good.token);
-    assert.equal(price.s, 400); assert.match(price.j.error, /must not contain a link or web address \(put a space after a full stop\)/);
+    assert.equal(price.s, 400); assert.match(price.j.error, /must not contain a link, a web address or an e-mail address \(put a space after a full stop\)/);
     assert.equal((await s.call("PATCH", "/api/me", { name: "A. De Luca" }, s.good.token)).s, 200);
     assert.equal((await s.call("PATCH", "/api/me", { name: "Prof.Dr. Gabi Gastgeber" }, s.good.token)).s, 200);
     assert.match((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "inkl.mwst." }, s.good.token)).j.error, /put a space after a full stop/);
