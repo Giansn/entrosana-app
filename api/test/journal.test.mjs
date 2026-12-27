@@ -44,8 +44,10 @@ test("journal: ein eintrag ist privat, solange er nicht ausdrücklich öffentlic
   // Wer nur den Text ändert, ändert die Sichtbarkeit nicht: öffentlich bleibt öffentlich, privat bleibt privat.
   assert.equal(updateEntry(db, actor, pub.id, { text: "öffentlich gewollt, verbessert" }).public, 1);
   const priv = listJournal(db, a).find(e => !e.public); assert.equal(updateEntry(db, actor, priv.id, { text: "weiter privat" }).public, 0);
-  // Ein Eintrag von früher, als öffentlich die Voreinstellung war, bleibt, wie er gespeichert ist.
-  db.prepare("INSERT INTO journal(actor_id, text, created) VALUES (?,?,?)").run(a, "von früher", now);
+  // Ein Eintrag von früher, als öffentlich die Voreinstellung war, bleibt, wie er gespeichert ist. Der Test schreibt «public»
+  // selbst: die Vorgabe der Spalte wird erst mit einer späteren Fassung privat, und diese Tests laufen dann, beim Weg zurück,
+  // auf der neuen Datenbank.
+  db.prepare("INSERT INTO journal(actor_id, text, public, created) VALUES (?,?,1,?)").run(a, "von früher", now);
   assert.equal(listJournal(db, a, true).some(e => e.text === "von früher"), true);
   db.close();
 });
