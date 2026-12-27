@@ -68,12 +68,23 @@ export function purge(db, now = new Date()) {
 // die Spalte zu füllen, und ihre Seite bliebe verborgen, bis sie sich wieder anmelden. Dieselben Quellen und dieselbe
 // Bedingung wie in 025-confirmed.sql (nur Zeilen, die nicht älter sind als das Konto, B1); nur leere Felder, darum
 // beliebig oft wiederholbar.
+// In einem Durchgang (dritte Runde, E1; Vorschlag der zweiten unabhängigen Prüfung). Die eine Anweisung, die hier
+// stand, las für jede nie bestätigte Zeile die ganze Kette zweimal (kein Index passt), und der Dienst lauscht erst
+// danach: 54 Sekunden bei 1000 Platzhaltern und 400 000 Kettenzeilen. Jetzt: ohne solche Zeilen nichts; sonst ein
+// Durchgang über die Kettenzeilen der zwei Arten, dann die älteste Sitzung, dann ein UPDATE je Zeile, die eine Zeit
+// bekommt. Dieselbe Rangfolge wie vorher: «verify.ok», sonst die älteste Sitzung, sonst «token.cli».
 export function confirmFromChain(db) {
-  db.prepare(`UPDATE actors SET confirmed = COALESCE(
-      (SELECT MIN(t) FROM audit WHERE kind = 'verify.ok' AND actor_id = actors.id AND t >= actors.created),
-      (SELECT MIN(created) FROM actor_tokens WHERE actor_id = actors.id),
-      (SELECT MIN(t) FROM audit WHERE kind = 'token.cli' AND resource = 'actor:' || actors.id AND t >= actors.created))
-    WHERE kind = 'email' AND confirmed IS NULL`).run();
+  const open = db.prepare("SELECT id, created FROM actors WHERE kind = 'email' AND confirmed IS NULL").all();
+  if (!open.length) return;
+  const created = new Map(open.map((a) => [a.id, a.created])), ok = new Map(), cli = new Map();
+  for (const x of db.prepare("SELECT kind, actor_id, resource, t FROM audit WHERE kind IN ('verify.ok', 'token.cli')").iterate()) {
+    const id = x.kind === "verify.ok" ? x.actor_id : (/^actor:(\d+)$/.exec(x.resource || "") || [])[1];
+    const n = id == null ? null : Number(id), since = created.get(n);
+    if (since === undefined || !(x.t >= since)) continue;                 // nur Zeilen, die nicht älter sind als das Konto (B1)
+    const m = x.kind === "verify.ok" ? ok : cli; if (!m.has(n) || x.t < m.get(n)) m.set(n, x.t);
+  }
+  const session = db.prepare("SELECT MIN(created) t FROM actor_tokens WHERE actor_id = ?"), set = db.prepare("UPDATE actors SET confirmed = ? WHERE id = ? AND confirmed IS NULL");
+  for (const a of open) { const t = ok.get(a.id) ?? session.get(a.id).t ?? cli.get(a.id); if (t) set.run(t, a.id); }
 }
 
 // Alles, was der Hub über einen Akteur hält, als eine Antwort.

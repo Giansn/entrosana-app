@@ -36,9 +36,11 @@ export function append(db, { kind, actor_id = null, resource = null, text }) {
   } catch (e) { db.exec("ROLLBACK"); throw e; }
 }
 
+// Zeile um Zeile (2026-12-27, dritte Runde, E1): .all() holte die ganze Kette in den Speicher, bei 400 000 Zeilen über
+// 300 MB, mehr als der Dienst haben darf; die Konsole des Eigentümers ruft das auf jeder Seite eines Vorschlags.
 export function verify(db) {
   let prev = "", n = 0;
-  for (const r of db.prepare("SELECT * FROM audit ORDER BY seq").all()) {
+  for (const r of db.prepare("SELECT * FROM audit ORDER BY seq").iterate()) {
     if (r.prev !== prev) return { ok: false, at: r.seq, why: "prev mismatch" };
     if (sha(prev + "|" + payload(r)) !== r.hash) return { ok: false, at: r.seq, why: "hash mismatch" };
     prev = r.hash; n++;

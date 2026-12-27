@@ -334,10 +334,10 @@ const getContribution = id => db.prepare("SELECT * FROM contributions WHERE id =
 routes.set("POST /api/contributions", async (ctx) => {
   const body = await readJson(ctx.req);
   const v = validateContribution(body);
-  if (v.spam) {
-    auditAppend(db, { kind: "spam.honeypot", actor_id: null, resource: null, text: "honeypot filled, discarded" });
-    return send(ctx.res, 202, { ok: true, received: true });
-  }
+  // Die Honigfalle antwortet wie bisher, schreibt aber keine Zeile mehr in die Kette (2026-12-27, dritte Runde, E1). Sie
+  // steht vor jeder Grenze, und die Kette ist dauerhaft: 3000 Aufrufe von einer Adresse gaben in gut einer Sekunde
+  // 3000 Zeilen, ohne Ende. Was ein Besucher ohne Sitzung sonst an Zeilen auslösen kann, steht hinter der Grenze je Netz.
+  if (v.spam) return send(ctx.res, 202, { ok: true, received: true });
   if (!v.ok) throw new HttpError(400, v.error);
   const { email, name, title, area, summary, files, org_id, attribution } = v.value;
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
