@@ -56,7 +56,9 @@
     h.appendChild(ol);
 
     h.appendChild(el("p", "hint__t", I.t("services.info.whoTitle", "Who sees it")));
-    var who = signedIn ? I.t("services.info.whoSignedIn", "Only you. Addresses stay on the server; the list shows name, category and result.") : I.t("services.info.whoAnon", "Only the account that made the list. Sign in or register to keep one.");
+    // Wer die Liste sieht (2026-12-27, dritte Runde, S12): das Team liest über GET /api/services die Einträge aller
+    // Konten mit der vollen Adresse. Vorher stand hier «Only you».
+    var who = signedIn ? I.t("services.info.whoSignedIn", "You and the platform's team. Your list shows name, category and result; the team can also see the full address a check goes to.") : I.t("services.info.whoAnon", "The account that made the list, and the platform's team. Sign in or register to keep one.");
     if (signedIn && snapFor()) who += " " + I.t("services.info.whoOwner", "As the owner you also see the services of the platform's own machine here; they are read on the machine every ten minutes.");
     h.appendChild(el("p", null, who));
     return h;
@@ -158,7 +160,9 @@
       });
       tbl.appendChild(tb); body.appendChild(tbl); d.appendChild(body); UI.appendChild(d);
     });
-    UI.appendChild(el("p", "note note--idle", machine.length ? I.t("services.foot.withMachine", "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the platform's server on the interval you set. Heartbeats count when they arrive. Addresses stay on the server.", { host: snap.host }) : I.t("services.foot.own", "Checked from the platform's server on the interval you set; Heartbeats count when they arrive. Addresses stay on the server.")));
+    UI.appendChild(el("p", "note note--idle", machine.length ? I.t("services.foot.withMachine", "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the platform's server on the interval you set. Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.", { host: snap.host })
+      : mayOutbound() ? I.t("services.foot.own", "Checked from the platform's server on the interval you set; heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.")
+      : I.t("services.foot.heartbeats", "Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address of an entry.")));
   }
   // Eine Zeile der Maschine: gleiche Spalten wie die eigenen, Herkunft statt Prüfart, keine Knöpfe.
   function machineRow(r) {
@@ -208,7 +212,7 @@
   // ------------------------------------------------------------ Hinzufügen
   var dlg = document.getElementById("svc-add");
   function help(k) {
-    return { url: I.t("services.help.url", "The address the platform should open, https://… It expects an answer below 400. The address stays on the server; only you see this list."),
+    return { url: I.t("services.help.url", "The address the platform should open, https://… It expects an answer below 400. You and the platform's team see this list; the team can also see the full address. Leave passwords and keys out of it."),
              mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth»."),
              webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one."),
              tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The platform checks that the port answers."),

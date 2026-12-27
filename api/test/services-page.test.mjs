@@ -11,6 +11,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
 import { parse, decode } from "../../i18n-html.mjs";
+import { api } from "./services-api.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const HTML = readFileSync(join(ROOT, "services.html"), "utf8");
@@ -94,4 +95,45 @@ test("seite: ohne konto sagt die erklärung, wem prüfungen vom server aus offen
   const v = await open(null);
   assert.deepEqual(v.p.errors, []); assert.deepEqual(v.p.calls, []);
   assert.ok(v.p.text().includes(TEAM_INFO)); assert.match(v.p.text(), /Choose the direction/);
+});
+
+// Dritte Runde (S12): die Seite sagte an drei Stellen «only you» («…only name, category and result are shown, and
+// only to you», «Only you. Addresses stay on the server…», «…only you see this list»). Das stimmt nicht: das Team
+// (Eigentümer und Prüfende) liest über GET /api/services die Einträge aller Konten, mit der vollen Adresse, zu der
+// eine Prüfung geht. Dieser Test hält beides zusammen fest: was der Dienst dem Team herausgibt, und den Satz der Seite
+// dazu. Ändert sich das eine, muss das andere mit.
+const WHO = "You and the platform's team see this list; the team can also see the full address.";
+test("seite und dienst: wer die liste eines kontos sieht, sagt die seite so, wie der dienst es hält", async () => {
+  const FULL = "https://dienst.example.org/geheim/pfad?schluessel=1";
+  let s = null;
+  try {
+    s = await api({ prepare: ({ account, service }) => { const user = account("nutzerin@example.org"), other = account("andere@example.org"), reviewer = account("pruefung@example.org", "reviewer"), owner = account("eigentum@example.org", "owner");
+      service(user, "url", FULL, { name: "meiner" }); return { user, other, reviewer, owner }; } });
+    // Dem Konto selbst zeigt die Liste, wohin die Adresse führt, nicht ihren Pfad.
+    const own = await s.call(s.user, "GET", "/api/me/services");
+    assert.equal(own.j.items[0].target_hint, "https://dienst.example.org"); assert.doesNotMatch(JSON.stringify(own.j), /geheim|schluessel/);
+    // Das Team sieht den Eintrag mit Konto und voller Adresse; kein anderes Konto und niemand ohne Konto sieht ihn.
+    for (const member of [s.reviewer, s.owner]) {
+      const team = await s.call(member, "GET", "/api/services");
+      assert.deepEqual([team.s, team.j.items.map((i) => [i.name, i.target, i.actor_email])], [200, [["meiner", FULL, "nutzerin@example.org"]]]);
+    }
+    assert.deepEqual([(await s.call(s.other, "GET", "/api/services")).s, (await s.call(null, "GET", "/api/services")).s, (await s.call(null, "GET", "/api/me/services")).s], [403, 401, 401]);
+    assert.deepEqual((await s.call(s.other, "GET", "/api/me/services")).j.items, []);
+  } finally { if (s) await s.stop(); }
+  // Die Seite sagt genau das: im Formular unter dem Adressfeld (in services.html und, sobald das Skript läuft, aus dem Skript) ...
+  const help = `The address the platform should open, https://… It expects an answer below 400. ${WHO} Leave passwords and keys out of it.`;
+  assert.ok(HTML.includes(`<span class="help" id="svc-target-help" data-i18n="page.services.theAddressTheHub">${help}</span>`), "der Satz unter dem Adressfeld steht nicht in services.html");
+  assert.equal(JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "en.json"), "utf8"))["page.services.theAddressTheHub"].text, help);
+  let v = await open({ items: [item({})], team: false, machine: null, kinds: ["url", "mcp", "tcp", "tls", "webhook"], outbound: true, ...LISTS });
+  v.add(); assert.equal(v.dlg.querySelector("#svc-target-help").textContent, help);
+  // ... unter der Liste, und in der Erklärung hinter dem (i).
+  assert.ok(v.p.text().includes("Checked from the platform's server on the interval you set; heartbeats count when they arrive. " + WHO));
+  assert.ok(v.p.body.querySelector(".svc__infodlg").textContent.includes("You and the platform's team. Your list shows name, category and result; the team can also see the full address a check goes to."));
+  // Ein Konto ohne Prüfungen vom Server aus, und ein Besuch ohne Konto.
+  v = await open({ items: [item({ kind: "webhook", target_hint: null })], team: false, machine: null, kinds: ["webhook"], outbound: false, ...LISTS });
+  assert.ok(v.p.text().includes("Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address of an entry."));
+  assert.ok((await open(null)).p.text().includes("The account that made the list, and the platform's team. Sign in or register to keep one."));
+  // Und nirgends mehr das Alte.
+  for (const [name, text] of [["services.html", HTML], ["assets/services-ui.js", readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8").replace(/\/\/[^\n]*/g, "")]])
+    assert.doesNotMatch(text, /only you\b|only to you|Only the account that made the list\.|stays? on the server/i, name);
 });
