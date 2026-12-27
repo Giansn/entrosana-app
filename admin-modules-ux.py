@@ -12,7 +12,6 @@ Does not replace admin-app.py.
 from __future__ import annotations
 
 import html
-import hmac
 import importlib.util
 import json
 import os
@@ -1226,13 +1225,24 @@ LOGIN_HTML = f"""<!DOCTYPE html><html lang=en><head><meta charset=utf-8>
 <div class="login">
   <h1>entro<span style="color:var(--seal)">sana</span>.app</h1>
   <p>Full page editor (UX) · Tailscale · same key as app admin</p>
-  <form action="/login" method="get">
+  __HINT__<form action="/login" method="post">
     <label for="key" style="font-size:.85rem;color:var(--muted)">Access key</label>
     <input id="key" name="key" type="password" autocomplete="current-password" autofocus>
     <button class="btn" type="submit">Continue</button>
   </form>
 </div>
 </body></html>"""
+# Vierte Runde (dritte Prüfung, N3): das Formular geht mit POST, siehe admin-app.py (login_post). Die Seite zeigt einen
+# von zwei festen Sätzen, nie etwas aus der Adresse.
+LOGIN_HINTS = {
+    "address": "This address carried the access key. The console no longer signs anyone in that way: enter the key here, and delete any bookmark that contains it.",
+    "wrong": "That key is not right.",
+}
+
+
+def login_html(hint: str = "") -> str:
+    text = LOGIN_HINTS.get(hint, "")
+    return LOGIN_HTML.replace("__HINT__", f'<p role="status" style="color:var(--ink)">{html.escape(text)}</p>\n  ' if text else "")
 
 
 # Unter welchen Adressen diese Konsole antwortet (2026-12-27, zweite Runde, D5): dieselben Regeln und Funktionen wie in
@@ -1267,7 +1277,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Robots-Tag", "noindex, nofollow")
-        self.send_header("Referrer-Policy", "no-referrer")
+        if "Referrer-Policy" not in (extra or {}):   # die Seite mit dem Anmeldeformular bringt ihre eigene mit (aa.LOGIN_HEADERS)
+            self.send_header("Referrer-Policy", "no-referrer")
         if getattr(self, "_cookie_alt", False) and "Set-Cookie" not in (extra or {}):
             self.send_header("Set-Cookie", aa.cookie_header(aa.TOKEN))   # ein Cookie mit dem Schlüssel selbst: ersetzen
         for k, v in (extra or {}).items():
@@ -1297,18 +1308,12 @@ class H(BaseHTTPRequestHandler):
             self._send(200, "ok\n", "text/plain")
             return
         if u.path == "/login":
-            key = parse_qs(u.query).get("key", [""])[0]
-            if aa.TOKEN and hmac.compare_digest(key.encode("utf-8"), aa.TOKEN.encode("utf-8")):
-                self._send(
-                    302,
-                    "",
-                    extra={
-                        "Set-Cookie": aa.cookie_header(aa.TOKEN),
-                        "Location": "/",
-                    },
-                )
-            else:
-                self._send(200, LOGIN_HTML)
+            # Vierte Runde (N3), wie in admin-app.py: nur die Seite mit dem Formular. Eine Adresse mit ?key= meldet
+            # niemanden mehr an und führt auf das Formular, ohne den Schlüssel in der Adresse.
+            if "key" in parse_qs(u.query, keep_blank_values=True):
+                self._send(303, "", extra={"Location": "/login?hint=address", **aa.LOGIN_HEADERS})
+                return
+            self._send(200, login_html(aa.login_hint(u.query)), extra=aa.LOGIN_HEADERS)
             return
         if not self._authed():
             self._send(302, "", extra={"Location": "/login"})
@@ -1334,6 +1339,13 @@ class H(BaseHTTPRequestHandler):
         self._send(404, "not found", "text/plain")
 
     def do_POST(self):
+        if urlparse(self.path).path == "/login":   # das Anmeldeformular: noch niemand angemeldet, kein JSON (aa.login_post)
+            if not self._src_ok():
+                self._send(403, "forbidden", "text/plain")
+                return
+            code, head, text = aa.login_post(self, OWN_HOSTS)
+            self._send(code, text, "text/plain; charset=utf-8", extra=head)
+            return
         if not self._src_ok() or not self._authed():
             self._json({"ok": False, "error": "forbidden"}, 403)
             return

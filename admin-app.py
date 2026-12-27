@@ -278,6 +278,60 @@ def cookie_state(header, token) -> str:
     return ""
 
 
+# Die Anmeldung (vierte Runde, dritte Prüfung N3). Bis dahin schickte das Formular den Schlüssel mit GET: er stand in
+# der Adresse einer Anfrage, und der Browser legte diese Adresse in seinen Dateien ab (Firefox im Verlauf und in der
+# Sitzungsdatei, Chromium im Zwischenspeicher; ein vertippter Schlüssel blieb in der Adresszeile stehen). Jetzt geht er
+# mit POST im Rumpf, die Seite mit dem Formular und jede Antwort auf das Formular kommen mit «Cache-Control: no-store»,
+# und auf jede Antwort folgt eine Umleitung (303): keine Seite im Verlauf hängt an einem Rumpf mit dem Schlüssel. Eine
+# Adresse mit ?key= meldet niemanden mehr an, sie führt auf das Formular, mit einem Satz dazu. Wie jedes Schreiben gilt
+# das Formular nur von der eigenen Seite (Host und Origin); damit der Browser beim Abschicken eines Formulars seine
+# Herkunft nennt, trägt die Seite mit dem Formular «Referrer-Policy: same-origin» (mit «no-referrer» schickt er «null»).
+# Beide Konsolen benutzen dieselben Funktionen.
+LOGIN_BODY_MAX = 2048   # ein Feldname und ein Schlüssel; mehr liest die Anmeldung nicht
+LOGIN_HEADERS = {"Cache-Control": "no-store", "Referrer-Policy": "same-origin"}
+LOGIN_HINTS = ("address", "wrong")
+
+
+def login_key(handler):
+    """Der Schlüssel aus dem Rumpf eines abgeschickten Anmeldeformulars (Feld «key»). None, wenn der Rumpf keines ist:
+    eine andere Art von Rumpf, keine oder eine zu grosse Länge, kein Feld «key»."""
+    if (handler.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/x-www-form-urlencoded":
+        return None
+    try:
+        n = int(handler.headers.get("Content-Length") or "")
+    except ValueError:
+        return None
+    if n < 0 or n > LOGIN_BODY_MAX:
+        return None
+    return (parse_qs(handler.rfile.read(n).decode("utf-8", "replace"), keep_blank_values=True).get("key") or [None])[0]
+
+
+def login_ok(key) -> bool:
+    # Als Bytes verglichen, wie in cookie_state(): was im Formular steht, wählt der Absender.
+    return bool(TOKEN) and key is not None and hmac.compare_digest(key.encode("utf-8", "replace"), TOKEN.encode("utf-8"))
+
+
+def login_hint(query) -> str:
+    """Welchen Satz die Seite mit dem Formular zeigt: einen der festen (LOGIN_HINTS), nie etwas aus der Adresse."""
+    hint = (parse_qs(query).get("hint") or [""])[0]
+    return hint if hint in LOGIN_HINTS else ""
+
+
+def login_post(handler, own):
+    """Das abgeschickte Anmeldeformular einer Konsole: (Status, Kopfzeilen, Text). 303 nach «/» mit dem Cookie, wenn der
+    Schlüssel stimmt; 303 zurück auf das Formular, wenn nicht; 400 oder 403 mit einem Satz, wenn die Anfrage nicht von
+    der Seite der Konsole kommt. Wer fragt (src_ok), prüft die Konsole vorher."""
+    no = host_check(handler, own)
+    if no:
+        return no[0], {"Cache-Control": "no-store"}, no[1]
+    if not origin_allowed(handler.headers.get("Origin"), own, handler.connection.getsockname()):
+        return 403, {"Cache-Control": "no-store"}, ("fremde Herkunft: die Anmeldung gilt nur von der Seite der Konsole selbst. / foreign origin: sign in on the console's own page. "
+                                                    + host_refused(handler, "Origin", handler.headers.get("Origin")))
+    if login_ok(login_key(handler)):
+        return 303, {"Set-Cookie": cookie_header(TOKEN), "Location": "/", "Cache-Control": "no-store"}, ""
+    return 303, {"Location": "/login?hint=wrong", "Cache-Control": "no-store"}, ""
+
+
 def backup(p: Path) -> str:
     BACKUPS.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d-%H%M%S")
@@ -2696,7 +2750,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Robots-Tag", "noindex, nofollow")
-        self.send_header("Referrer-Policy", "no-referrer")
+        if "Referrer-Policy" not in (extra or {}):   # die Seite mit dem Anmeldeformular bringt ihre eigene mit (LOGIN_HEADERS)
+            self.send_header("Referrer-Policy", "no-referrer")
         if getattr(self, "_cookie_alt", False) and "Set-Cookie" not in (extra or {}):
             self.send_header("Set-Cookie", cookie_header(TOKEN))   # ein Cookie mit dem Schlüssel selbst: ersetzen, siehe cookie_state()
         for k, v in (extra or {}).items():
@@ -2725,14 +2780,19 @@ class H(BaseHTTPRequestHandler):
         self._cookie_alt = cookie_state(self.headers.get("Cookie", ""), TOKEN) == "alt"
         u = urlparse(self.path)
         if u.path == "/login":
-            key = parse_qs(u.query).get("key", [""])[0]
-            if TOKEN and hmac.compare_digest(key.encode("utf-8"), TOKEN.encode("utf-8")):
-                self._send(302, "", extra={"Set-Cookie": cookie_header(TOKEN), "Location": "/"})
-            else:
-                self._send(200, page("entrosana.app admin · login",
-                    "<h1>Zugang</h1>"
-                    "<form action='/login'><input name='key' type='password' placeholder='Zugangsschlüssel' "
-                    "style='width:20rem'> <button class='btn'>Weiter</button></form>"))
+            # Vierte Runde (N3): die Seite mit dem Formular, sonst nichts. Eine Adresse mit ?key= (ein Lesezeichen von
+            # früher) meldet niemanden mehr an: weiter auf das Formular, ohne den Schlüssel in der Adresse.
+            if "key" in parse_qs(u.query, keep_blank_values=True):
+                self._send(303, "", extra={"Location": "/login?hint=address", **LOGIN_HEADERS})
+                return
+            satz = {"address": "Diese Adresse trug den Zugangsschlüssel. So meldet die Konsole niemanden mehr an: bitte den "
+                               "Schlüssel hier eingeben und ein Lesezeichen, das ihn enthält, löschen.",
+                    "wrong": "Dieser Schlüssel stimmt nicht."}.get(login_hint(u.query), "")
+            self._send(200, page("entrosana.app admin · login",
+                "<h1>Zugang</h1>" + (f"<p class='note' role='status'>{satz}</p>" if satz else "") +
+                "<form method='post' action='/login'><input name='key' type='password' placeholder='Zugangsschlüssel' "
+                "aria-label='Zugangsschlüssel' autocomplete='current-password' "
+                "style='width:20rem'> <button class='btn'>Weiter</button></form>"), extra=LOGIN_HEADERS)
             return
         if not self._authed():
             self._send(302, "", extra={"Location": "/login"})
@@ -2813,6 +2873,13 @@ class H(BaseHTTPRequestHandler):
         self._send(404, "not found", "text/plain")
 
     def do_POST(self):
+        if urlparse(self.path).path == "/login":   # das Anmeldeformular: noch niemand angemeldet, kein JSON (login_post)
+            if not self._src_ok():
+                self._send(403, "forbidden", "text/plain")
+                return
+            code, kopf, text = login_post(self, OWN_HOSTS)
+            self._send(code, text, "text/plain; charset=utf-8", extra=kopf)
+            return
         if not self._src_ok() or not self._authed():
             self._json({"ok": False, "error": "forbidden"}, 403)
             return
