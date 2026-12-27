@@ -22,6 +22,6 @@ Every tool and module in the catalogue carries a checklist. On its page, **Open 
 
 ## Where the board lives
 
-In your browser's local storage, under the platform's origin. Clearing site data removes it, and another browser does not see it. Export it under **Export trail** if you want to keep a copy; the export carries the board and the record trail.
+In your browser's local storage, under the platform's origin. Clearing site data removes it, and another browser does not see it. **Export trail**, under **Record trail** in the rail, downloads the record trail as a Markdown file; the board itself stays in the browser.
 
-> **Tip:** The record trail in the rail, All records and Today, lists what you did on the board, with a hash per entry. **Verify chain** checks that nothing was altered.
+> **Tip:** Open **Record trail** in the rail: **All records** and **Today** list what you did on the board, with a hash per entry. **Verify chain** checks that nothing was altered.

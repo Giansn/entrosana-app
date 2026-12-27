@@ -79,7 +79,6 @@
     try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; var tasks = p.tasks || []; var isDone = function (x) { return !!x.checked || x.section_id === "done" || x.status === "done"; }; out.push({ id: id, title: p.name || t("me.project.untitled", "Untitled"), kind: "board", href: "/project", total: tasks.length, done: tasks.filter(isDone).length, next: (tasks.filter(function (x) { return !isDone(x); })[0] || {}).content || null }); }); } catch (e) {}
     return out;
   }
-  function deviceRecords() { try { var st = hub ? hub.state() : null; return (st && st.records) ? st.records.slice() : []; } catch (e) { return []; } }
   var EXPLAIN = { collector: t("me.explain.collector", "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants."),
                   contributor: t("me.explain.contributor", "Approved: admitted proposals of yours are published under your name."),
                   reviewer: t("me.explain.reviewer", "You read and decide on proposals and applications."), owner: t("me.explain.owner", "The last word on every decision.") };
@@ -437,7 +436,7 @@
 
     // ---------------------------------------------------------------- rechts
     var main = el("div", "pf__main"); pf.appendChild(main);
-    var projs = deviceProjects(), recs = deviceRecords();
+    var projs = deviceProjects();
 
     // Reiter rechts: My work, Profile, Account, Invite, für das Team Review. Das Konto stand vorher
     // als Kastenstapel unter dem Profil (Kritik des Eigentümers, 2026-09-10). Seit 2026-12-26 hat jede Aufgabe
@@ -491,7 +490,6 @@
     var so = psect(I18N.t("me.oversight.title", "Overview"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "What is yours and where it lives. The lists themselves are in the rail."));
     var ol = el("div", "rowlist"); so.appendChild(ol);
     ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: projs.length, open: openSteps }) : String(projs.length)));
-    ol.appendChild(row("/records", I18N.t("me.oversight.records", "Record trail"), I18N.t("me.oversight.recordsSub", "append-only, sealed line by line"), String(recs.length)));
     var svcRow = row("/services", I18N.t("me.oversight.services", "Running services"), I18N.t("me.oversight.servicesSub", "what you asked the platform to watch"), "—"); ol.appendChild(svcRow);
     api("/api/me/services").then(function (r) { if (r.s === 200) svcRow.querySelector(".row2__m").textContent = String((r.j.items || []).length); }).catch(function () {});
     var oa = el("div", "actions"); var np2 = el("a", "btn btn--ghost", I18N.t("me.oversight.new", "New project")); np2.href = "/project"; oa.appendChild(np2); so.appendChild(oa);
@@ -536,7 +534,7 @@
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
-    var sd = psect(I18N.t("me.docs.title", "Documents"), I18N.t("me.docs.trail", "Open record trail"), "/records", I18N.t("me.docs.sub", "Files you keep on the platform, what you sent, and the files on this device."));
+    var sd = psect(I18N.t("me.docs.title", "Documents"), null, null, I18N.t("me.docs.sub", "Files you keep on the platform, what you sent, and the files on this device."));
     // Dateien auf dem Hub (2026-09-10): 400 MB je Konto, 50 MB je Datei, auf dem
     // eigenen Server neben den Konten. Privat, bis man eine Datei öffentlich stellt.
     function fmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; }

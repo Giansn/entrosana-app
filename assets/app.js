@@ -478,37 +478,6 @@
         resume.appendChild(card);
       }
     }
-    paintChain();
-  }
-  // Kette und Quittung; eigene Funktion, damit die Zeile «Page opened» sie nachzeichnen kann.
-  function paintChain() {
-    var note = document.getElementById("chain-note"), box = document.getElementById("chain-receipt");
-    if (!note || !box) return;   // nur der Arbeitsplatz hat die Kettenzeile; andere Seiten rufen paintWorkspace ebenfalls
-    box.textContent = "";
-    if (!state.records.length) return;
-    verifyChain().then(function (ok) {
-      if (ok == null) {
-        note.className = "note note--idle";
-        note.textContent = I.tn("app.chain.cannotVerifyCount", state.records.length, "cannot verify here — seals need HTTPS · {n} records", "cannot verify here — seals need HTTPS · {n} records", { n: state.records.length });
-        return;
-      }
-      note.className = "note note--" + (ok ? "ok" : "warn");
-      note.textContent = ok
-        ? I.tn("app.chain.verifiedCount", state.records.length, "chain verified · {n} of {total} records", "chain verified · {n} of {total} records", { n: state.records.length, total: state.records.length })
-        : I.tn("app.chain.brokenCount", state.records.length, "chain broken · {n} of {total} records", "chain broken · {n} of {total} records", { n: state.records.length, total: state.records.length });
-      var last = state.records[state.records.length - 1];
-      var r = el("div", "receipt");
-      r.innerHTML = '<div class="receipt__perf"></div><div class="receipt__body">' +
-        '<div class="receipt__row"><span class="receipt__k">' + I.t("app.chain.receiptLast", "last") + '</span><span class="receipt__in"></span></div>' +
-        '<div class="receipt__row"><span class="receipt__k">' + I.t("app.chain.receiptSeal", "seal") + '</span><span class="receipt__hash"></span></div>' +
-        '<p class="receipt__meta"></p>' +
-        '<p class="receipt__status" data-state="' + (ok ? "ok" : "warn") + '"></p></div>';
-      r.querySelector(".receipt__in").textContent = last.text;
-      r.querySelector(".receipt__hash").textContent = (last.h || "").slice(0, 16);
-      r.querySelector(".receipt__meta").textContent = I.tn("app.chain.recomputed", state.records.length, "recomputed from {n} records", "recomputed from {n} records", { n: state.records.length });
-      r.querySelector(".receipt__status").textContent = ok ? I.t("app.chain.receiptOk", "every line matches its predecessor") : I.t("app.chain.receiptBroken", "a line does not match");
-      box.appendChild(r);
-    });
   }
 
   function paintProject() {
@@ -1866,7 +1835,7 @@
   // Jeder Seitenaufruf ist eine Zeile der Spur (Eigentümer 2026-10-31, «record the page loaded»).
   // Ohne HTTPS kein Siegel: dann still keine Zeile statt einer Warnung bei jedem Aufruf.
   if (sealable()) record("view", "Page opened — " + location.pathname).then(function (r) {
-    if (r) { paintRail(); paintChain(); paintTrail(); }
+    if (r) { paintRail(); paintTrail(); }
   });
 
   // Schmale Nahtstelle für submit.js (Phase 4). Ändert hier nichts, gibt nur

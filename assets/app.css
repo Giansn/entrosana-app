@@ -350,23 +350,6 @@ p{ margin:0 0 var(--pad-para) }
 @keyframes pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
 
 /* ---------- §5 Die Quittung, aus site.css übernommen ---------- */
-.receipt{
-  background:var(--card-bg); border:1px solid var(--line); border-radius:var(--radius);
-  box-shadow:var(--shadow-2); overflow:hidden; max-width:460px;
-}
-.receipt__perf{ height:10px; background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px) }
-.receipt__body{ padding:1.1rem 1.25rem }
-.receipt__row{ display:grid; grid-template-columns:4.5rem 1fr; gap:.75rem; align-items:baseline; padding-block:.45rem }
-.receipt__k{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); letter-spacing:.08em; text-transform:uppercase }
-.receipt__in{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--ink-2); word-break:break-word }
-.receipt__hash{ font-family:var(--font-mono); font-size:var(--step-1); color:var(--seal); letter-spacing:.01em }
-.receipt__meta{ font-family:var(--font-mono); font-size:.72rem; color:var(--muted); margin-top:.4rem }
-.receipt__status{
-  font-family:var(--font-mono); font-size:var(--step--1); margin-top:.9rem; padding-top:.8rem;
-  border-top:1px dashed var(--line); color:var(--muted);
-}
-.receipt__status[data-state=ok]{ color:var(--verify) }
-.receipt__status[data-state=warn]{ color:var(--warn) }
 
 /* ---------- Die Projektdatei ----------
    §9: «.open» hiess zweierlei. Das Aufklappfeld heisst jetzt .disclosure. */
@@ -527,6 +510,7 @@ p{ margin:0 0 var(--pad-para) }
   .rail:not(.is-open) .rail__group,
   .rail:not(.is-open) .rail__row,
   .rail:not(.is-open) .rail__proj,
+  .rail:not(.is-open) .rail__fold,
   .rail:not(.is-open) .rail__foot{ display:none }
   .rail__burger{
     display:grid; place-items:center; width:44px; height:44px; flex:none;
@@ -538,6 +522,7 @@ p{ margin:0 0 var(--pad-para) }
   .rail__item, .nav__projects .navitem{ min-height:2.75rem }
   .rail__chev{ width:2.2rem; min-height:2.75rem }
   .rail__row .rail__plus{ width:2rem; height:2rem }
+  .rail__fold > summary{ min-height:2.75rem }
   .rail__burger::before{ content:"☰" }
   .rail.is-open .rail__burger::before{ content:"✕" }
   /* aufgeklappt: die volle senkrechte Leiste, der Knopf wandert in die Ecke */
@@ -663,20 +648,6 @@ p{ margin:0 0 var(--pad-para) }
 }
 /* Der Auswahlkasten folgt derselben Rundung wie Leiste und Kopf. */
 .pick{ border-radius:22px; box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 16%, transparent) }
-
-/* ---------- Quittung leiser ----------
-   Das Siegel ist ein Beleg, keine Überschrift. Es tritt zurück. */
-.receipt{ box-shadow:var(--shadow-1) }
-.receipt__perf{
-  height:7px;
-  background:repeating-linear-gradient(90deg,
-    color-mix(in srgb, var(--line) 55%, transparent) 0 6px, transparent 6px 12px);
-}
-.receipt__hash{
-  font-size:var(--step-0); letter-spacing:.02em;
-  color:color-mix(in srgb, var(--seal) 55%, var(--ink-2));
-}
-.receipt__status{ opacity:.85 }
 
 /* ---------- Aufgaben: volle Struktur ---------- */
 .sec{ position:relative }
@@ -1319,6 +1290,18 @@ html{ scrollbar-gutter:stable }
 .rail__proj{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .22s ease }
 .rail__proj > .nav__projects{ overflow:hidden; min-height:0 }
 .rail__proj.is-closed{ grid-template-rows:0fr }
+/* Die Gruppe «Record trail» klappt auf (2026-12-27): zugeklappt, bis jemand sie öffnet; rail-projects.js merkt sich
+   die Wahl. Der Titel ist der Schalter, mit demselben Zeichen wie neben «Projects». Als Schalter trägt er die volle
+   Deckkraft (ein Gruppentitel hat .7) und ein Ziel von mindestens 24 px Höhe. */
+.rail__fold > summary{
+  list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+  min-height:1.5rem; border-radius:var(--radius); opacity:1; user-select:none;
+}
+.rail__fold > summary::-webkit-details-marker{ display:none }
+.rail__fold > summary::after{ content:"▸"; flex:none; font-size:.8em; letter-spacing:0; transition:transform .22s ease }
+.rail__fold[open] > summary::after{ transform:rotate(90deg) }
+.rail__fold > summary:hover{ color:var(--seal) }
+@media (prefers-reduced-motion:reduce){ .rail__fold > summary::after{ transition:none } }
 
 /* Das Auswahlfenster für neue Projekte kommt weich, nicht sprunghaft. */
 .pick[open]{ animation:pick-rise .18s cubic-bezier(.2,.7,.3,1) }
@@ -2722,8 +2705,11 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 /* Lupe und Thema-Knopf sind gezeichnet statt Schriftzeichen: ⌕ und ◐ kamen je nach Gerät aus einer anderen Schrift,
    auf Linux rund 6 px gross in einem 36-px-Knopf. Das Zeichen bleibt im Markup (ohne CSS steht es da wie bisher);
    den Namen für Vorleseprogramme trägt weiter das aria-label des Knopfs. */
-.search__g, .palette__g, [data-theme-toggle]{ font-size:0; line-height:0 }
-[data-theme-toggle]{ display:inline-flex; align-items:center; justify-content:center }   /* im Raster von .iconbtn bekäme das leere Zeichen eine eigene Zeile, die Zeichnung sässe zu hoch */
+/* button.iconbtn[…] steht mit da, damit eine später geladene Regel für .iconbtn das nicht aufhebt (2026-12-27): auf der
+   Projektseite setzt project.css für .iconbtn wieder eine Schriftgrösse und ein Raster, und der Schalter für hell und
+   dunkel zeigte dort das Zeichen zweimal, gezeichnet und als Schrift untereinander. */
+.search__g, .palette__g, [data-theme-toggle], button.iconbtn[data-theme-toggle]{ font-size:0; line-height:0 }
+[data-theme-toggle], button.iconbtn[data-theme-toggle]{ display:inline-flex; align-items:center; justify-content:center }   /* im Raster von .iconbtn bekäme das leere Zeichen eine eigene Zeile, die Zeichnung sässe zu hoch */
 .search__g::before, .palette__g::before, [data-theme-toggle]::before{
   content:""; display:block; width:1.05rem; height:1.05rem; background:currentColor;
   -webkit-mask:var(--glyph) center / contain no-repeat; mask:var(--glyph) center / contain no-repeat;
@@ -2756,9 +2742,6 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 .solo__foot{ align-items:baseline }
 .mod__back{ display:inline-block; padding-block:.2rem }
 
-/* Kontrast: das Siegel auf dunklem Grund lag mit opacity .85 bei 4.3:1 */
-.receipt__status{ opacity:1 }
-
 /* Projektnamen in der Leiste: zwei Zeilen statt «Add your o…» */
 .nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.25 }
 
@@ -2769,7 +2752,7 @@ html[data-rail="short"] .rail > .rail__row,
 html[data-rail="short"] .rail > .rail__proj,
 html[data-rail="short"] .rail > .rail__item[href="/services"],
 html[data-rail="short"] .rail > .rail__group,
-html[data-rail="short"] .rail > .rail__group ~ .rail__group ~ .rail__item{ display:none }
+html[data-rail="short"] .rail > .rail__fold{ display:none }
 .rail__more{ font:inherit; width:100%; text-align:left; background:none; border:0; cursor:pointer; color:var(--muted) }
 
 /* Konto (2026-12-26): das Profilformular steht im Reiter «Profile» statt in der schmalen linken Spalte */

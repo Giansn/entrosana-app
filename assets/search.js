@@ -22,7 +22,6 @@
       [I.t("search.page.propose", "Propose a module"), "/contribute/submit", I.t("search.page.proposeLine", "The proposal form"), "Propose a module", "The proposal form"],
       [I.t("search.page.request", "Request"), "/request", I.t("search.page.requestLine", "Ask for a module, a tool or a service"), "Request", "Ask for a module, a tool or a service"],
       [I.t("search.page.projects", "Projects"), "/projects", I.t("search.page.projectsLine", "Your projects on this device"), "Projects", "Your projects on this device"],
-      [I.t("search.page.records", "Record trail"), "/records", I.t("search.page.recordsLine", "Append-only and sealed"), "Record trail", "Append-only and sealed"],
       [I.t("search.page.services", "Running services"), "/services", I.t("search.page.servicesLine", "What is up"), "Running services", "What is up"],
       [I.t("search.page.status", "Contribution status"), "/contribute/status", I.t("search.page.statusLine", "What you sent and where it stands"), "Contribution status", "What you sent and where it stands"]];
   }

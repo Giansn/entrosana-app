@@ -111,6 +111,25 @@
     });
   }
 
+  // Die Gruppe «Record trail» ist zugeklappt, bis jemand sie öffnet (2026-12-27, Wunsch des Eigentümers: die
+  // Aufzeichnung steht nur noch hier, zugeklappt). Die Wahl übersteht den Seitenwechsel. Auf der Seite der
+  // Aufzeichnungen selbst steht die Gruppe offen, damit der aktive Eintrag sichtbar ist; das gilt nicht als Wahl.
+  // <details> klappt auch ohne dieses Skript; es merkt sich nur die Wahl. Gespeichert wird allein nach einem Klick
+  // oder Tastendruck auf den Titel, nicht nach dem Öffnen von hier aus.
+  var fold = document.querySelector(".rail__fold");
+  if (fold) {
+    var offen = false, vonHand = false;
+    try { offen = localStorage.getItem("entrosana-rail:records") === "open"; } catch (e) { /* Speicher gesperrt */ }
+    if (offen || fold.querySelector(".is-active")) fold.open = true;
+    var titel = fold.querySelector("summary");
+    if (titel) titel.addEventListener("click", function () { vonHand = true; });
+    fold.addEventListener("toggle", function () {
+      if (!vonHand) return;
+      vonHand = false;
+      try { localStorage.setItem("entrosana-rail:records", fold.open ? "open" : "closed"); } catch (e) { /* dito */ }
+    });
+  }
+
   // Der Burger unter 760 px klappt die Leiste auf und zu. Hier verdrahtet,
   // weil dieses Skript auf jeder Seite direkt nach der Leiste läuft.
   var burger = document.querySelector(".rail__burger");

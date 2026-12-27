@@ -4,7 +4,7 @@ The entrosana platform keeps two chains of records. One is yours, in your browse
 
 ## Your trail, in the browser
 
-Everything you do on the board is an entry: a card moved, a step done, a project opened. **All records** and **Today** in the rail list them; **Verify chain** recomputes the hashes and tells you whether the chain holds; **Export trail** gives you the whole thing as JSON. Nothing of it reaches the platform, not even with a proposal.
+Everything you do on the board is an entry: a card moved, a step done, a project opened. Open **Record trail** in the rail (the group is folded until you open it): **All records** and **Today** list the entries; **Verify chain** recomputes the hashes and tells you whether the chain holds; **Export trail** downloads the list as a Markdown file. Nothing of it reaches the platform, not even with a proposal.
 
 ## The platform's chain, on the server
 
