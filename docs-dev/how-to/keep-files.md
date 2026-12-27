@@ -7,7 +7,7 @@ Every account has 400 MB on the entrosana platform's server in Switzerland: for 
 1. Open [your account page](https://entrosana.app/me), block **Files**.
 2. Press **Upload**, choose the file and give it a title. Up to 50 MB per file, 200 files per account.
 3. Decide per file whether it is **public**. A public file has a link anyone can open; a private one only you, signed in. The platform's team cannot open a private file either.
-4. Rename, retitle or delete a file from its row. A deleted file is gone from your account at once and from the backup after about seven weeks.
+4. Rename, retitle or delete a file from its row. A deleted file is gone from your account at once and from the nightly archive after about seven weeks at most; older copies can still hold it ([Retention](/privacy/retention)).
 
 ## Accepted kinds
 

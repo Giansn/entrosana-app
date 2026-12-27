@@ -40,7 +40,7 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
     assert.doesNotMatch(text, /(?<!large )language model|No analytics/, name);
   }
   for (const [name, text] of both("privacy/retention.md")) {
-    assert.ok(text.includes("kept in a private archive at GitHub, Inc. (USA), which cannot read it") && text.includes("also lie unencrypted on a laptop of ours and on an external disk in Switzerland") && text.includes("the archive reaches back about seven weeks") && text.includes("GitHub itself may keep removed versions longer, still encrypted"), name + ": die Regel für die Sicherungen fehlt");
+    assert.ok(text.includes("kept in a private archive at GitHub, Inc. (USA), which cannot read it") && text.includes("a copy of the account files and a few older copies also lie unencrypted on a laptop of ours and on an external disk in Switzerland") && text.includes("the archive reaches back about seven weeks at most") && text.includes("may keep removed versions longer, still encrypted. The older copies have no deletion period yet, and what you delete can still be in them"), name + ": die Regel für die Sicherungen fehlt");
     assert.ok(text.includes("| Visit log of the web server | " + VISIT_LOG + "; path and referring page without the query since 27 December 2026 | 52 days |") && text.includes("| Error log of the web server |"), name + ": die Zeilen zu Besuchs- und Fehlerprotokoll fehlen");
     assert.doesNotMatch(text, /without a fixed limit/, name);
   }
