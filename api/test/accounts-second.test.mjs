@@ -3,6 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:net";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -16,6 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..", "server.mjs");
 
 // prepare(db, helpers) richtet die Datenbank ein, bevor der Dienst startet; was es zurückgibt, hängt am Ergebnis.
+const freePort = () => new Promise((ok, bad) => { const s = createServer(); s.once("error", bad); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
 async function up(prepare = () => ({}), env = {}) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-second-"));
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
@@ -29,9 +31,16 @@ async function up(prepare = () => ({}), env = {}) {
   // MAIL_FAIL_ON: ein Brief, in dem dieses Wort vorkommt, scheitert (wie ein Mailserver, der ihn nicht annimmt).
   // MAIL_FAIL_SAYS: was er dabei auf stderr schreibt; «{to}» wird der Empfänger.
   writeFileSync(stub, 'import json, os, sys\nd = sys.stdin.read()\nif os.environ.get("MAIL_FAIL_ON") and os.environ["MAIL_FAIL_ON"] in d:\n    sys.stderr.write(os.environ.get("MAIL_FAIL_SAYS", "").replace("{to}", json.loads(d).get("to", "")))\n    sys.exit(1)\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(d.replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  // Ein freier Port vom System, kein gewürfelter: auf einem gewürfelten kann schon etwas lauschen, und dann antwortet
+  // dem Test ein fremder Dienst (so geschehen: ein Testlauf las eine Antwort ohne Ende von einem anderen Prozess).
+  // Startet der eigene Dienst nicht, endet das hier mit einem Fehler und räumt auf.
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", ...(typeof env === "function" ? env(dir) : env) } });
-  for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
+  const gone = (why) => { child.kill(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); return new Error(why); };
+  for (let i = 0; ; i++) {
+    if (child.exitCode !== null) throw gone("server exited at start (" + child.exitCode + ")");
+    try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw gone("server did not start"); await new Promise(r => setTimeout(r, 50)); }
+  }
   let ip = 0;
   // from: die Adresse, von der die Anfrage kommt (jede Anfrage von einer anderen, wenn nichts angegeben ist)
   const call = async (method, path, body, token, from) => {

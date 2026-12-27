@@ -30,11 +30,12 @@ async function console_(script, env, ready) {
   const port = await freePort(); let log = "";
   const child = spawn("python3", [join(ROOT, script)], { env: { ...process.env, HOME: home, PORT: String(port), PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1", ADMIN_HOSTS: "", ...env(port) }, stdio: ["ignore", "pipe", "pipe"] });
   child.stderr.on("data", (d) => { log += d; });
+  // Startet sie nicht, bleibt weder der Prozess noch der Ordner zurück.
   await new Promise((ok, bad) => {
     let out = ""; const late = setTimeout(() => bad(new Error(script + " did not start: " + out + log)), 30000);
     child.stdout.on("data", (d) => { out += d; if (ready.test(out)) { clearTimeout(late); ok(); } });
     child.on("exit", (c) => { clearTimeout(late); bad(new Error(script + " exited " + c + " " + log)); });
-  });
+  }).catch((e) => { child.kill(); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); throw e; });
   const call = (method, path, { host, origin, type, body, cookie } = {}) => new Promise((ok, bad) => {
     const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
     const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
