@@ -5,7 +5,7 @@
    {
     "to": "old@example.org",
     "subject": "entrosana platform: your account has been quiet for two years",
-    "text": "Hello,\n\nyour entrosana platform account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
+    "text": "Hello,\n\nyour entrosana platform account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is then erased for good, with everything in it: address, name, profile, files, journal, portfolio, proposals and services. Published modules stay only where you chose to keep them under your name. This is the only letter about it.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -208,7 +208,7 @@
    {
     "to": "eva@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #1 reached entrosana. info@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #1 reached entrosana. It went to info@example.org, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -225,7 +225,7 @@
    {
     "to": "hana@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #2 reached entrosana. info@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #2 reached entrosana. It went to info@example.org, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -242,7 +242,7 @@
    {
     "to": "finn@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #3 reached entrosana. inbox@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #3 reached entrosana. It went to inbox@example.org, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -259,7 +259,7 @@
    {
     "to": "gil@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #4 reached entrosana. inbox@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #4 reached entrosana. It went to inbox@example.org, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {

@@ -70,7 +70,7 @@
 
   function list() {
     var filter = q.get("status") || "";
-    var sec = block(t("review.eyebrow", "Team"), t("review.list.title", "Review queue"), t("review.list.sub", "Every decision needs a reason; it goes to the person by mail and into the chain."));
+    var sec = block(t("review.eyebrow", "Team"), t("review.list.title", "Review queue"), t("review.list.sub", "Every decision needs a reason, and it goes to the person by mail."));
     sec.appendChild(nav("queue"));
     var fl = el("div", "chips");
     [["", t("review.filter.all", "all")]].concat(Object.keys(WORDS).map(function (k) { return [k, FILTER[k] || k]; })).forEach(function (f) {
@@ -130,12 +130,15 @@
       // Veröffentlichen und Zurücknehmen sind seit 2026-09-10 allein Sache des Eigentümers; Prüfende sehen diese Wege nicht.
       var isOwner = tk.standing === "owner";
       var steps = (NEXT[c.status] || []).filter(function (o) { return isOwner || (o[0] !== "published" && c.status !== "published"); });
-      if (!isOwner && NEXT[c.status] && steps.length < NEXT[c.status].length) out.appendChild(el("p", "fine", t("review.decide.ownerOnly", "Publishing, and taking a module back, is the owner's step. You can admit, hold or reject.")));
+      if (!isOwner && NEXT[c.status] && steps.length < NEXT[c.status].length) out.appendChild(el("p", "fine", t("review.decide.ownerOnly", "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.")));
       if (steps.length) {
         out.appendChild(el("span", "eyebrow", t("review.decide.eyebrow", "Decide")));
         var form = el("div", "rev__form"), sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
         sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
-        var reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); reason.rows = 4;
+        var reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.rows = 4;
+        // «take into review» verlangt auch einen Grund, schickt aber keinen Brief (PATCH /api/contributions/<id>): die Person liest ihn auf ihrer Statusseite.
+        var hint = function () { reason.placeholder = sel.value === "reviewing" ? t("review.decide.placeholderReview", "Reason, at least three characters; the person reads it on the status page.") : t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); };
+        sel.addEventListener("change", hint); hint();
         var btn = el("button", "btn", t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
         btn.addEventListener("click", function () {
           var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; }

@@ -200,8 +200,9 @@ Schlange (`?status=` filtert), allen anderen nur Eigenes; `GET /api/contribution
 folgt `can(actor, 'read')`. Entscheiden: `PATCH /api/contributions/:id` mit
 `status` und `reason`; erlaubt sind `confirmed → reviewing`,
 `reviewing → admitted | rejected` (prüfende Rolle, Begründung ab 3 Zeichen
-Pflicht) und `received | confirmed | reviewing → withdrawn` (einreichende
-Person für Eigenes, Eigentümer für alles). Jeder Übergang ist eine Kettenzeile
+Pflicht) und `received | confirmed | reviewing → withdrawn` (nur die
+einreichende Person; seit 2026-12-27 zieht auch der Eigentümer nichts Fremdes
+zurück, er lehnt ab). Jeder Übergang ist eine Kettenzeile
 `contribution.<zustand>` mit Akteur und Begründung. Alles andere ist `409`.
 
 ## Einreichen (Phase 4, gebaut am 2026-09-08)
@@ -293,11 +294,13 @@ und lässt Entwürfe aus. Ein neuer Eintrag braucht damit weder einen Eingriff i
 `serve.mjs` noch einen Neustart (Gate 6, geprüft am 2026-09-08 mit #2 und #1).
 
 `detail.js` zeigt «Contributed by …», `cards.js` «by …» (`.mod__by`,
-`.mcard__by`). Rückzug oder Ablehnung eines veröffentlichten Beitrags nimmt den
-Eintrag wieder heraus (`removeEntry`); auf der Maschine gehen
-`node api/admin.mjs publish <id>` und `unpublish <id>`. Jede Entscheidung geht
-per Mail an die einreichende Person, mit Begründung und, bei Annahme, dem
-Verweis auf die Seite; die globale Obergrenze von 60 Briefen je Stunde gilt
+`.mcard__by`). Zurücknehmen (`published → admitted`, nur der Eigentümer) nimmt den Eintrag
+wieder heraus, mit Beitragenden und Punkten: `takeBack` in `api/gate.mjs`, ein
+Weg für Prüfseite, Konsole und Maschine (`node api/admin.mjs unpublish <id>`,
+der Grund über die Standardeingabe). Veröffentlicht wird nur auf der Prüfseite
+und in der Konsole. Jede Entscheidung, auch das Zurücknehmen, geht per Mail an
+die einreichende Person, mit Begründung und, bei Veröffentlichung, dem Verweis
+auf die Seite; die globale Obergrenze von 60 Briefen je Stunde gilt
 auch dafür.
 
 Weil die Veröffentlichung den Namen trägt, ist der Name seit dieser Phase bei

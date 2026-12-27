@@ -26,12 +26,12 @@
   function bubble(signedIn, inDialog) {
     var h = el("div", "hint svc__bubble");
     if (!inDialog) h.appendChild(el("p", "hint__t", I.t("services.info.title", "What this page is for")));
-    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the platform has not heard from it yet. The platform does the checking, so you do not have to go and look.")));
+    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking, so you do not have to go and look.")));
 
     h.appendChild(el("p", "hint__t", I.t("services.info.waysTitle", "Two ways a check can work")));
     var ul = el("ul", "measure");
     [[I.t("services.info.hubChecks", "The platform checks my service."), " " + I.t("services.info.hubChecksText", "You give the platform an address of yours: a web address, an MCP server, a host and port, or a certificate name. The platform tries it on a fixed rhythm and records whether it answered.")],
-     [I.t("services.info.reports", "My service reports to the platform."), " " + I.t("services.info.reportsText", "For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.")]].forEach(function (k) {
+     [I.t("services.info.reports", "My service reports to the platform."), " " + I.t("services.info.reportsText", "For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber.")]].forEach(function (k) {
       var li = el("li"); li.appendChild(el("b", null, k[0])); li.appendChild(document.createTextNode(k[1])); ul.appendChild(li);
     });
     h.appendChild(ul);
@@ -91,7 +91,9 @@
     return b;
   }
 
-  function ledFor(state) { return el("span", "led led--" + (state === "ok" ? "ok" : state === "warn" ? "warn" : state === "off" ? "off" : "wait")); }
+  // «off» (keine Antwort, ein Fehler, still geworden) bekommt denselben Punkt wie «warn» und wie die Zeile über der Liste, die beide als
+  // «down» zählt (2026-12-27, Textprüfung T2). Vorher war er der blasseste von allen, und die Erklärung nannte Grau «noch nichts gehört».
+  function ledFor(state) { return el("span", "led led--" + (state === "ok" ? "ok" : state === "warn" || state === "off" ? "warn" : "wait")); }
   function when(iso) { return iso ? I.date(iso, "minute", String(iso).replace("T", " ").slice(0, 16)) : "—"; }
 
   function paint() {
@@ -183,7 +185,7 @@
   function legacyBox(list) {
     var box = el("div", "hint svc__legacy");
     box.appendChild(el("p", "hint__t", I.tn("services.legacy.title", list.length, "{count} entry from the earlier version of this page, still in this browser", "{count} entries from the earlier version of this page, still in this browser")));
-    box.appendChild(el("p", null, I.t("services.legacy.text", "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the platform starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.")));
+    box.appendChild(el("p", null, I.t("services.legacy.text", "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.")));
     var ul = el("ul", "measure");
     list.forEach(function (i) { var li = el("li"); li.appendChild(el("b", null, i.name)); li.appendChild(document.createTextNode((i.what ? " · " + i.what : "") + (i.where ? " · " + i.where : "") + " · " + (i.check && /^[a-z]+:/.test(i.check) ? i.check.split(":")[0] : I.t("services.legacy.noCheck", "no check, becomes heartbeat")))); ul.appendChild(li); });
     box.appendChild(ul);
@@ -214,7 +216,7 @@
   function help(k) {
     return { url: I.t("services.help.url", "The address the platform should open, https://… It expects an answer below 400. You and the platform's team see this list; the team can also see the full address. Leave passwords and keys out of it."),
              mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth»."),
-             webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one."),
+             webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber. Lost it? «new address» in the row makes a fresh one."),
              tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The platform checks that the port answers."),
              tls: I.t("services.help.tls", "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.") }[k];
   }

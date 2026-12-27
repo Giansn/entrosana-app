@@ -67,7 +67,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:657"
+  "at": "assets/app.js:606"
  },
  "account.notSignedIn": {
   "text": "Not signed in",
@@ -106,7 +106,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:641"
+  "at": "assets/app.js:590"
  },
  "account.signOut": {
   "text": "Sign out",
@@ -117,7 +117,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:648"
+  "at": "assets/app.js:597"
  },
  "account.signedIn": {
   "text": "Signed in",
@@ -128,7 +128,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:628"
+  "at": "assets/app.js:577"
  },
  "account.signedInLower": {
   "text": "signed in",
@@ -139,7 +139,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:612"
+  "at": "assets/app.js:561"
  },
  "account.standing.collector": {
   "text": "collector",
@@ -150,7 +150,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:611"
+  "at": "assets/app.js:560"
  },
  "account.standing.contributor": {
   "text": "contributor",
@@ -161,7 +161,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:611"
+  "at": "assets/app.js:560"
  },
  "account.standing.owner": {
   "text": "owner",
@@ -172,7 +172,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:612"
+  "at": "assets/app.js:561"
  },
  "account.standing.reviewer": {
   "text": "team",
@@ -183,7 +183,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:612"
+  "at": "assets/app.js:561"
  },
  "account.yourAccount": {
   "text": "Your account: {name}",
@@ -194,7 +194,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:637"
+  "at": "assets/app.js:586"
  },
  "app.back.workspace": {
   "text": "Back to the workspace",
@@ -216,7 +216,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:568"
+  "at": "assets/app.js:518"
  },
  "app.export.refused": {
   "text": "The browser refused the download.",
@@ -227,7 +227,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:570"
+  "at": "assets/app.js:520"
  },
  "app.export.trailDone": {
   "text": "Trail exported.",
@@ -238,7 +238,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:569"
+  "at": "assets/app.js:519"
  },
  "app.project.untitled": {
   "text": "Untitled",
@@ -271,7 +271,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:527"
+  "at": "assets/app.js:477"
  },
  "app.seed.meta.other": {
   "text": "{n} steps · {id}",
@@ -282,7 +282,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:527"
+  "at": "assets/app.js:477"
  },
  "app.seed.metaOpen.one": {
   "text": "{n} steps · {id} · already open",
@@ -293,7 +293,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:526"
+  "at": "assets/app.js:476"
  },
  "app.seed.metaOpen.other": {
   "text": "{n} steps · {id} · already open",
@@ -304,106 +304,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:526"
- },
- "app.services.colService": {
-  "text": "service",
-  "src": "56dfde64",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:478"
- },
- "app.services.colState": {
-  "text": "state",
-  "src": "783132f6",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:480"
- },
- "app.services.colWhat": {
-  "text": "what it serves",
-  "src": "582d6d40",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:478"
- },
- "app.services.colWhere": {
-  "text": "where",
-  "src": "056c1458",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:479"
- },
- "app.services.meta.one": {
-  "text": "{host} · read {read} · {n} services",
-  "src": "796aa351",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "tn() one",
-  "at": "assets/app.js:511"
- },
- "app.services.meta.other": {
-  "text": "{host} · read {read} · {n} services",
-  "src": "796aa351",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "tn() other",
-  "at": "assets/app.js:511"
- },
- "app.services.noSnapshot": {
-  "text": "No snapshot",
-  "src": "d3be0012",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:471"
- },
- "app.services.nothingRead": {
-  "text": "Nothing has been read yet.",
-  "src": "7097f508",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:472"
- },
- "app.services.runSnapshot": {
-  "text": "Run <span class=\"mono\">tools/services-snapshot.sh</span> on e14.",
-  "src": "b0b54f34",
-  "where": [
-   "assets/app.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/app.js:473"
+  "at": "assets/app.js:476"
  },
  "app.trail.broken": {
   "text": "chain broken · a line does not match its predecessor",
@@ -535,7 +436,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:563"
+  "at": "assets/app.js:513"
  },
  "app.verify.cannot": {
   "text": "Cannot verify here — seals need HTTPS.",
@@ -546,7 +447,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:561"
+  "at": "assets/app.js:511"
  },
  "app.verify.nothing": {
   "text": "Nothing to verify yet.",
@@ -557,7 +458,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:559"
+  "at": "assets/app.js:509"
  },
  "app.verify.ok.one": {
   "text": "Chain verified, {n} records match.",
@@ -568,7 +469,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:562"
+  "at": "assets/app.js:512"
  },
  "app.verify.ok.other": {
   "text": "Chain verified, {n} records match.",
@@ -579,7 +480,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:562"
+  "at": "assets/app.js:512"
  },
  "app.workspace.manyOpen": {
   "text": "{n} projects open.",
@@ -2428,8 +2329,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-stand-in.facts.3.1": {
-  "text": "On e14, as a script beside the import it measures",
-  "src": "d5280b74",
+  "text": "On the team's own computer, as a script beside the import it measures",
+  "src": "db8e5ac3",
   "where": [
    "assets/catalogue.js"
   ],
@@ -5102,8 +5003,8 @@
   "how": "mail"
  },
  "mail.dormant.erase": {
-  "text": "Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.",
-  "src": "658b2e4d",
+  "text": "Without a sign-in the account is then erased for good, with everything in it: address, name, profile, files, journal, portfolio, proposals and services. Published modules stay only where you chose to keep them under your name. This is the only letter about it.",
+  "src": "c5a52c72",
   "where": [
    "api/mails.mjs"
   ],
@@ -5262,8 +5163,8 @@
   "how": "mail"
  },
  "mail.requestReceived.body": {
-  "text": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
-  "src": "af8b0d35",
+  "text": "your request #{id} reached entrosana. It went to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
+  "src": "debf2bd8",
   "where": [
    "api/mails.mjs"
   ],
@@ -5334,6 +5235,36 @@
  "mail.signin.when": {
   "text": "When: {when} UTC\nFrom: {from}",
   "src": "dad1a02b",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
+ "mail.takenBack.body": {
+  "text": "the module from your contribution #{id} was taken back: it is no longer in the catalogue.",
+  "src": "eeedf18e",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
+ "mail.takenBack.effect": {
+  "text": "Its page, its points and its list of contributors went with it. Your contribution itself stays, as admitted and not published.",
+  "src": "3489fdb6",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
+ "mail.takenBack.subject": {
+  "text": "entrosana platform: the module from your contribution #{id} was taken back",
+  "src": "99095a4e",
   "where": [
    "api/mails.mjs"
   ],
@@ -11393,8 +11324,8 @@
   "at": "guidelines.html:105"
  },
  "page.guidelines.proposalsAreReadAgainst": {
-  "text": "Proposals are read against what they claim. You get a plain yes, no or not yet, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back or withdraw a role, always with the reason in the chain.",
-  "src": "66902231",
+  "text": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
+  "src": "f6253e25",
   "where": [
    "guidelines.html"
   ],
@@ -11897,8 +11828,8 @@
   "at": "request.html:6"
  },
  "page.review.desc": {
-  "text": "The review queue of the owner and the reviewers. Every decision needs a reason; it goes to the person by mail and into the chain.",
-  "src": "ce5990d1",
+  "text": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
+  "src": "c8101018",
   "where": [
    "review.html"
   ],
@@ -12017,8 +11948,8 @@
   "at": "services.html:135"
  },
  "page.services.desc": {
-  "text": "What is actually up right now, read from the machine by a snapshot script rather than declared in a config file.",
-  "src": "2eee1a79",
+  "text": "Your own list of things that must be up: a website, a server, a nightly backup. The platform checks them or they report in, and you see what answers.",
+  "src": "aee0e99d",
   "where": [
    "services.html"
   ],
@@ -12341,8 +12272,8 @@
   "at": "services.html:127"
  },
  "page.services.yourOwnListOf": {
-  "text": "Your own list of things that must be up. Groups that need attention are open, the quiet ones stay folded away; the ⓘ explains how a check works.",
-  "src": "96209b49",
+  "text": "Your own list of things that must be up, in groups you can fold. The ⓘ explains how a check works.",
+  "src": "845bc773",
   "where": [
    "services.html"
   ],
@@ -12713,8 +12644,8 @@
   "at": "status.html:7"
  },
  "page.submit.desc": {
-  "text": "Send a module proposal to the entrosana platform, with the steps and records of your file. You get a mail with a link to confirm.",
-  "src": "dc108128",
+  "text": "Send a module proposal to the entrosana platform, if you like with the steps of your project. Without signing in, you confirm it by mail.",
+  "src": "37ff1b1c",
   "where": [
    "submit.html"
   ],
@@ -12725,8 +12656,8 @@
   "at": "submit.html:7"
  },
  "page.submit.sendAModuleProposal": {
-  "text": "Send a module proposal to the entrosana platform, with the steps and records of your file.",
-  "src": "9793bd11",
+  "text": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
+  "src": "d8fcadbc",
   "where": [
    "submit.html"
   ],
@@ -12737,8 +12668,8 @@
   "at": "submit.html:13"
  },
  "page.submit.sendAModuleProposal2": {
-  "text": "Send a module proposal to the entrosana platform, with the steps and records of your file.",
-  "src": "9793bd11",
+  "text": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
+  "src": "d8fcadbc",
   "where": [
    "submit.html"
   ],
@@ -15842,7 +15773,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:166"
+  "at": "assets/review.js:169"
  },
  "review.apps.approved": {
   "text": "approved",
@@ -15853,7 +15784,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:183"
+  "at": "assets/review.js:186"
  },
  "review.apps.decided": {
   "text": "Decided ({n})",
@@ -15864,7 +15795,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:178"
+  "at": "assets/review.js:181"
  },
  "review.apps.decline": {
   "text": "decline",
@@ -15875,7 +15806,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:166"
+  "at": "assets/review.js:169"
  },
  "review.apps.declined": {
   "text": "declined",
@@ -15886,7 +15817,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:183"
+  "at": "assets/review.js:186"
  },
  "review.apps.open": {
   "text": "Open ({n})",
@@ -15897,7 +15828,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:158"
+  "at": "assets/review.js:161"
  },
  "review.apps.placeholder": {
   "text": "Reason, at least three characters",
@@ -15908,7 +15839,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:164"
+  "at": "assets/review.js:167"
  },
  "review.apps.sub": {
   "text": "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail.",
@@ -15919,7 +15850,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:154"
+  "at": "assets/review.js:157"
  },
  "review.apps.title": {
   "text": "Applications",
@@ -15930,7 +15861,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:154"
+  "at": "assets/review.js:157"
  },
  "review.closed.sub": {
   "text": "Your account is not a reviewer. The queue stays closed to it.",
@@ -15963,7 +15894,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:139"
+  "at": "assets/review.js:142"
  },
  "review.decide.eyebrow": {
   "text": "Decide",
@@ -15988,8 +15919,8 @@
   "at": "assets/review.js:137"
  },
  "review.decide.ownerOnly": {
-  "text": "Publishing, and taking a module back, is the owner's step. You can admit, hold or reject.",
-  "src": "825c3fa6",
+  "text": "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.",
+  "src": "bb84a11f",
   "where": [
    "assets/review.js"
   ],
@@ -16007,7 +15938,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:138"
+  "at": "assets/review.js:140"
+ },
+ "review.decide.placeholderReview": {
+  "text": "Reason, at least three characters; the person reads it on the status page.",
+  "src": "a36f8141",
+  "where": [
+   "assets/review.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/review.js:140"
  },
  "review.decide.reason": {
   "text": "Reason",
@@ -16450,8 +16392,8 @@
   "at": "assets/review.js:93"
  },
  "review.list.sub": {
-  "text": "Every decision needs a reason; it goes to the person by mail and into the chain.",
-  "src": "88b67e18",
+  "text": "Every decision needs a reason, and it goes to the person by mail.",
+  "src": "8d6c86ff",
   "where": [
    "assets/review.js"
   ],
@@ -16524,7 +16466,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/review.js:197"
+  "at": "assets/review.js:200"
  },
  "review.members.count.other": {
   "text": "{count} accounts",
@@ -16535,7 +16477,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/review.js:197"
+  "at": "assets/review.js:200"
  },
  "review.members.counts": {
   "text": "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted",
@@ -16546,7 +16488,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:212"
+  "at": "assets/review.js:215"
  },
  "review.members.hold": {
   "text": "Out of public view since {date}: {reason}",
@@ -16557,7 +16499,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:209"
+  "at": "assets/review.js:212"
  },
  "review.members.noName": {
   "text": "(no name yet)",
@@ -16568,7 +16510,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:203"
+  "at": "assets/review.js:206"
  },
  "review.members.noPage": {
   "text": "no public page",
@@ -16579,7 +16521,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:213"
+  "at": "assets/review.js:216"
  },
  "review.members.onHold": {
   "text": "on hold",
@@ -16590,7 +16532,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:213"
+  "at": "assets/review.js:216"
  },
  "review.members.organisation": {
   "text": "organisation",
@@ -16601,7 +16543,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:205"
+  "at": "assets/review.js:208"
  },
  "review.members.profile": {
   "text": "Profile",
@@ -16612,7 +16554,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:213"
+  "at": "assets/review.js:216"
  },
  "review.members.roles": {
   "text": "roles: {roles}",
@@ -16623,7 +16565,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:211"
+  "at": "assets/review.js:214"
  },
  "review.members.since": {
   "text": "since {date}",
@@ -16634,7 +16576,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:201"
+  "at": "assets/review.js:204"
  },
  "review.members.sub": {
   "text": "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server.",
@@ -16645,7 +16587,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:193"
+  "at": "assets/review.js:196"
  },
  "review.members.title": {
   "text": "Members",
@@ -16656,7 +16598,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:193"
+  "at": "assets/review.js:196"
  },
  "review.nav.applications": {
   "text": "Applications",
@@ -16788,7 +16730,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:141"
+  "at": "assets/review.js:144"
  },
  "review.records.hash": {
   "text": "hash",
@@ -16876,7 +16818,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:194"
  },
  "review.standing.contributor": {
   "text": "contributor",
@@ -16887,7 +16829,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:194"
  },
  "review.standing.owner": {
   "text": "owner",
@@ -16898,7 +16840,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:194"
  },
  "review.standing.reviewer": {
   "text": "reviewer",
@@ -16909,7 +16851,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:194"
  },
  "review.state.admitted": {
   "text": "admitted, not published",
@@ -19060,7 +19002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:302"
+  "at": "assets/services-ui.js:304"
  },
  "services.add.needName": {
   "text": "Give the service a name first; it is the only field that is always required.",
@@ -19071,7 +19013,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:297"
+  "at": "assets/services-ui.js:299"
  },
  "services.add.needTarget": {
   "text": "This needs the address of your service, the one the platform should open. If your service should call the platform instead, choose «My service reports to the platform» above.",
@@ -19082,7 +19024,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:300"
+  "at": "assets/services-ui.js:302"
  },
  "services.addButton": {
   "text": "+ Add a service",
@@ -19093,7 +19035,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:115"
+  "at": "assets/services-ui.js:117"
  },
  "services.dir.hub": {
   "text": "You give the platform an address of yours; the platform opens it on the interval and tells you whether it answers.",
@@ -19104,7 +19046,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:226"
+  "at": "assets/services-ui.js:228"
  },
  "services.dir.mine": {
   "text": "The platform gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.",
@@ -19115,7 +19057,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:227"
+  "at": "assets/services-ui.js:229"
  },
  "services.empty.legacy": {
   "text": "The entries from the earlier version of this page are above; move them to your account or add a new one.",
@@ -19126,7 +19068,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:126"
+  "at": "assets/services-ui.js:128"
  },
  "services.empty.text": {
   "text": "Add the first service above. The button beside it says what the platform can watch.",
@@ -19137,7 +19079,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:126"
+  "at": "assets/services-ui.js:128"
  },
  "services.empty.title": {
   "text": "Your list is empty.",
@@ -19148,7 +19090,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:125"
+  "at": "assets/services-ui.js:127"
  },
  "services.foot.heartbeats": {
   "text": "Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address of an entry.",
@@ -19159,7 +19101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:165"
+  "at": "assets/services-ui.js:167"
  },
  "services.foot.own": {
   "text": "Checked from the platform's server on the interval you set; heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.",
@@ -19170,7 +19112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:164"
+  "at": "assets/services-ui.js:166"
  },
  "services.foot.withMachine": {
   "text": "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the platform's server on the interval you set. Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.",
@@ -19181,7 +19123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:163"
+  "at": "assets/services-ui.js:165"
  },
  "services.help.mcp": {
   "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth».",
@@ -19192,7 +19134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:216"
+  "at": "assets/services-ui.js:218"
  },
  "services.help.tcp": {
   "text": "host:port, for example mail.example.org:993. The platform checks that the port answers.",
@@ -19203,7 +19145,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:218"
+  "at": "assets/services-ui.js:220"
  },
  "services.help.tls": {
   "text": "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.",
@@ -19214,7 +19156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:219"
+  "at": "assets/services-ui.js:221"
  },
  "services.help.url": {
   "text": "The address the platform should open, https://… It expects an answer below 400. You and the platform's team see this list; the team can also see the full address. Leave passwords and keys out of it.",
@@ -19225,18 +19167,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:215"
+  "at": "assets/services-ui.js:217"
  },
  "services.help.webhook": {
-  "text": "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber, then grey. Lost it? «new address» in the row makes a fresh one.",
-  "src": "145dbedb",
+  "text": "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber. Lost it? «new address» in the row makes a fresh one.",
+  "src": "9f5653f7",
   "where": [
    "assets/services-ui.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:217"
+  "at": "assets/services-ui.js:219"
  },
  "services.hook.copied": {
   "text": "Copied",
@@ -19247,7 +19189,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:275"
+  "at": "assets/services-ui.js:277"
  },
  "services.hook.copy": {
   "text": "Copy the address",
@@ -19258,7 +19200,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:274"
+  "at": "assets/services-ui.js:276"
  },
  "services.hook.done": {
   "text": "Done",
@@ -19269,7 +19211,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:276"
+  "at": "assets/services-ui.js:278"
  },
  "services.hook.eyebrow": {
   "text": "Added",
@@ -19280,7 +19222,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:269"
+  "at": "assets/services-ui.js:271"
  },
  "services.hook.selectCopy": {
   "text": "Select it above and copy",
@@ -19291,7 +19233,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:275"
+  "at": "assets/services-ui.js:277"
  },
  "services.hook.text": {
   "text": "It belongs to this entry alone and is shown only now. Paste it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval; GET or POST both count, an optional «status» text is kept. The dot in the list stays green while the calls keep coming. If you lose the address, «new address» in the row makes a fresh one.",
@@ -19302,7 +19244,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:271"
+  "at": "assets/services-ui.js:273"
  },
  "services.hook.title": {
   "text": "The secret address for «{name}»",
@@ -19313,7 +19255,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:270"
+  "at": "assets/services-ui.js:272"
  },
  "services.info.close": {
   "text": "Close",
@@ -19360,8 +19302,8 @@
   "at": "assets/services-ui.js:33"
  },
  "services.info.intro": {
-  "text": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. Grey: the platform has not heard from it yet. The platform does the checking, so you do not have to go and look.",
-  "src": "40c926e5",
+  "text": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking, so you do not have to go and look.",
+  "src": "d4baa4ca",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19382,8 +19324,8 @@
   "at": "assets/services-ui.js:34"
  },
  "services.info.reportsText": {
-  "text": "For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber, then grey.",
-  "src": "dd7b5157",
+  "text": "For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls that address every time it runs. While the calls keep coming, the dot stays green; when they stop, it turns amber.",
+  "src": "1f59444b",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19654,7 +19596,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:207"
+  "at": "assets/services-ui.js:209"
  },
  "services.legacy.discardConfirm.one": {
   "text": "Discard the {n} entries from the earlier page? They exist nowhere else.",
@@ -19665,7 +19607,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:208"
+  "at": "assets/services-ui.js:210"
  },
  "services.legacy.discardConfirm.other": {
   "text": "Discard the {n} entries from the earlier page? They exist nowhere else.",
@@ -19676,7 +19618,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:208"
+  "at": "assets/services-ui.js:210"
  },
  "services.legacy.move": {
   "text": "Move them to my account",
@@ -19687,7 +19629,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:191"
+  "at": "assets/services-ui.js:193"
  },
  "services.legacy.moving": {
   "text": "Moving…",
@@ -19698,7 +19640,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:193"
+  "at": "assets/services-ui.js:195"
  },
  "services.legacy.noCheck": {
   "text": "no check, becomes heartbeat",
@@ -19709,7 +19651,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:188"
+  "at": "assets/services-ui.js:190"
  },
  "services.legacy.signedOut.one": {
   "text": "{count} entry from the earlier version of this page are still in this browser; sign in and they can be moved to your account.",
@@ -19720,7 +19662,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:102"
+  "at": "assets/services-ui.js:104"
  },
  "services.legacy.signedOut.other": {
   "text": "{count} entries from the earlier version of this page are still in this browser; sign in and they can be moved to your account.",
@@ -19731,18 +19673,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:102"
+  "at": "assets/services-ui.js:104"
  },
  "services.legacy.text": {
-  "text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account and the platform starts checking them the way you set; an entry without a check becomes a heartbeat, which you can replace afterwards.",
-  "src": "95f7bfad",
+  "text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.",
+  "src": "80d7c303",
   "where": [
    "assets/services-ui.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:186"
+  "at": "assets/services-ui.js:188"
  },
  "services.legacy.title.one": {
   "text": "{count} entry from the earlier version of this page, still in this browser",
@@ -19753,7 +19695,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:185"
+  "at": "assets/services-ui.js:187"
  },
  "services.legacy.title.other": {
   "text": "{count} entries from the earlier version of this page, still in this browser",
@@ -19764,7 +19706,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:185"
+  "at": "assets/services-ui.js:187"
  },
  "services.legacy.unreachable": {
   "text": "server not reachable",
@@ -19775,7 +19717,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:203"
+  "at": "assets/services-ui.js:205"
  },
  "services.machine.note": {
   "text": "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the platform on the interval you set.",
@@ -19786,7 +19728,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:120"
+  "at": "assets/services-ui.js:122"
  },
  "services.machine.read": {
   "text": "read {time}",
@@ -19797,7 +19739,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:171"
+  "at": "assets/services-ui.js:173"
  },
  "services.row.checkNow": {
   "text": "check now",
@@ -19808,7 +19750,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:156"
+  "at": "assets/services-ui.js:158"
  },
  "services.row.checked": {
   "text": "checked {when}",
@@ -19819,7 +19761,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:152"
+  "at": "assets/services-ui.js:154"
  },
  "services.row.everyHours": {
   "text": "every {n} h",
@@ -19830,7 +19772,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:148"
+  "at": "assets/services-ui.js:150"
  },
  "services.row.everyMinutes": {
   "text": "every {n} min",
@@ -19841,7 +19783,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:148"
+  "at": "assets/services-ui.js:150"
  },
  "services.row.failed": {
   "text": "failed",
@@ -19852,7 +19794,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:156"
+  "at": "assets/services-ui.js:158"
  },
  "services.row.lastBeat": {
   "text": "last {when}",
@@ -19863,7 +19805,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:152"
+  "at": "assets/services-ui.js:154"
  },
  "services.row.newAddress": {
   "text": "new address",
@@ -19874,7 +19816,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:157"
+  "at": "assets/services-ui.js:159"
  },
  "services.row.paused": {
   "text": "Not checked at present: checks that connect from our server are for the team.",
@@ -19885,7 +19827,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:151"
+  "at": "assets/services-ui.js:153"
  },
  "services.row.remove": {
   "text": "remove",
@@ -19896,7 +19838,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:158"
+  "at": "assets/services-ui.js:160"
  },
  "services.row.removeConfirm": {
   "text": "Remove «{name}» from your list?",
@@ -19907,7 +19849,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:158"
+  "at": "assets/services-ui.js:160"
  },
  "services.row.renewConfirm": {
   "text": "Renew the secret address? The old one stops working.",
@@ -19918,7 +19860,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:157"
+  "at": "assets/services-ui.js:159"
  },
  "services.save.add": {
   "text": "Add",
@@ -19929,7 +19871,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:264"
+  "at": "assets/services-ui.js:266"
  },
  "services.save.webhook": {
   "text": "Add and get the address",
@@ -19940,7 +19882,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:264"
+  "at": "assets/services-ui.js:266"
  },
  "services.signIn": {
   "text": "Sign in or register",
@@ -19951,7 +19893,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:101"
+  "at": "assets/services-ui.js:103"
  },
  "services.state.allOk": {
   "text": "all ok",
@@ -19962,7 +19904,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:139"
+  "at": "assets/services-ui.js:141"
  },
  "services.state.down.one": {
   "text": "{n} down",
@@ -19973,7 +19915,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:112"
+  "at": "assets/services-ui.js:114"
  },
  "services.state.down.other": {
   "text": "{n} down",
@@ -19984,7 +19926,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:112"
+  "at": "assets/services-ui.js:114"
  },
  "services.state.running.one": {
   "text": "{n} running",
@@ -19995,7 +19937,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:111"
+  "at": "assets/services-ui.js:113"
  },
  "services.state.running.other": {
   "text": "{n} running",
@@ -20006,7 +19948,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:111"
+  "at": "assets/services-ui.js:113"
  },
  "services.state.waiting.one": {
   "text": "{n} waiting",
@@ -20017,7 +19959,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:113"
+  "at": "assets/services-ui.js:115"
  },
  "services.state.waiting.other": {
   "text": "{n} waiting",
@@ -20028,7 +19970,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:113"
+  "at": "assets/services-ui.js:115"
  },
  "services.table.check": {
   "text": "check",
@@ -20039,7 +19981,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:143"
  },
  "services.table.service": {
   "text": "service",
@@ -20050,7 +19992,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:143"
  },
  "services.table.state": {
   "text": "state",
@@ -20061,7 +20003,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:143"
  },
  "services.table.what": {
   "text": "what it serves",
@@ -20072,7 +20014,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:143"
  },
  "services.table.where": {
   "text": "where",
@@ -20083,7 +20025,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:143"
  },
  "services.teamOnly": {
   "text": "Checks that connect from our server are for the team at present. A heartbeat works for every account: your service calls the address shown here.",
@@ -20094,7 +20036,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:244"
+  "at": "assets/services-ui.js:246"
  },
  "services.unreachable": {
   "text": "The platform's server is not reachable right now.",
@@ -20105,7 +20047,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:308"
+  "at": "assets/services-ui.js:310"
  },
  "status.area.natureBased": {
   "text": "nature-based",
@@ -20636,8 +20578,8 @@
   "at": "assets/status.js:209"
  },
  "status.offline": {
-  "text": "The platform's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com.",
-  "src": "9474a3e1",
+  "text": "The platform's server is not reachable right now. Try again in a moment; the projects on this device are not affected.",
+  "src": "a0d6c8b7",
   "where": [
    "assets/status.js"
   ],

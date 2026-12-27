@@ -39,6 +39,10 @@ export const MAIL_EN = {
   "mail.decision.reason": "Reason given by the reviewer:\n{reason}",
   "mail.decision.listed": "It is listed as a draft under your name at {url}",
   "mail.decision.status": "Its status page: {url}",
+  // Ein veröffentlichtes Modul ist zurückgenommen (gate.mjs). Der Grund steht unter mail.application.reason, der Titel unter mail.decision.title.
+  "mail.takenBack.subject": "entrosana platform: the module from your contribution #{id} was taken back",
+  "mail.takenBack.body": "the module from your contribution #{id} was taken back: it is no longer in the catalogue.",
+  "mail.takenBack.effect": "Its page, its points and its list of contributors went with it. Your contribution itself stays, as admitted and not published.",
   // Bestätigungsverweis
   "mail.verify.subject.contribution": "entrosana platform: confirm your contribution",
   "mail.verify.subject.login": "entrosana platform: your sign-in link",
@@ -62,7 +66,7 @@ export const MAIL_EN = {
   // Ruhendes Konto
   "mail.dormant.subject": "entrosana platform: your account has been quiet for two years",
   "mail.dormant.body": "your entrosana platform account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: {url}",
-  "mail.dormant.erase": "Without a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.",
+  "mail.dormant.erase": "Without a sign-in the account is then erased for good, with everything in it: address, name, profile, files, journal, portfolio, proposals and services. Published modules stay only where you chose to keep them under your name. This is the only letter about it.",
   // Bewerbung als Beitragende
   "mail.application.subject.approved": "entrosana platform: you can contribute",
   "mail.application.subject.declined": "entrosana platform: about your contributor application",
@@ -82,7 +86,7 @@ export const MAIL_EN = {
   "mail.lift.body": "the entrosana team has lifted the hold on your account; others see again what you have set to public.",
   // Eingang einer Anfrage
   "mail.requestReceived.subject": "entrosana: we received your request",
-  "mail.requestReceived.body": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
+  "mail.requestReceived.body": "your request #{id} reached entrosana. It went to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
   "mail.requestReceived.ignore": "If you sent nothing to entrosana.app, ignore this mail.",
 };
 
@@ -160,6 +164,15 @@ const templates = {
         m("mail.decision.status", { url: withLang(`${site}/contribute/status?id=${id}`, lang) }), m("mail.signature")),
     };
   },
+  // Ein veröffentlichtes Modul ist zurückgenommen (gate.mjs, 2026-12-27): dass es weg ist, warum, was mitging und was bleibt.
+  takenBack: ({ name, id, title, reason, site }, m, lang) => {
+    const one = line(title, 160);
+    return {
+      subject: m("mail.takenBack.subject", { id }),
+      text: join2(hello(m, name), m("mail.takenBack.body", { id }), one ? m("mail.decision.title", { title: one }) : null, m("mail.application.reason", { reason }),
+        m("mail.takenBack.effect"), m("mail.decision.status", { url: withLang(`${site}/contribute/status?id=${id}`, lang) }), m("mail.signature")),
+    };
+  },
   // Bestätigungsverweis. purpose: contribution | login | address.
   verify: ({ name, purpose, link }, m, lang) => {
     const p = purpose === "contribution" || purpose === "login" ? purpose : "address";
@@ -209,7 +222,9 @@ const templates = {
   lift: ({ name }, m) => ({ subject: m("mail.lift.subject"), text: join2(hello(m, name), m("mail.lift.body"), m("mail.signature")) }),
   // Eingangsbestätigung einer Anfrage, ohne fremden Text. mailbox: das Postfach, an das diese Anfrage ging (2026-12-27,
   // dritte Runde, E12). Der Satz nannte immer «info@entrosana.com»; eine Meldung zu einem Modul und ein Angebot zur
-  // Mithilfe gehen aber an das Postfach der Beitragenden, und beide Postfächer sind einstellbar.
+  // Mithilfe gehen aber an das Postfach der Beitragenden, und beide Postfächer sind einstellbar. Seit der Textprüfung
+  // (2026-12-27) steht hier auch, wer das Postfach lesen kann, wie auf der Anfrageseite, und keine Frist mehr: der Brief
+  // versprach «within a few days» für jede Anfrage, die Seite nur für die an info@.
   requestReceived: ({ id, phone, mailbox }, m) => ({
     subject: m("mail.requestReceived.subject"),
     text: join2(m("mail.helloAnon"), m("mail.requestReceived.body", { id, phone, mailbox: mailbox || m("mail.signature") }), m("mail.requestReceived.ignore"), m("mail.signature")),

@@ -196,7 +196,7 @@ window.__catalogue = {
      ["What it replaces","The official Lehrplan 21 data interface"],
      ["Test data","Fixed, kept with the code"],
      ["Acceptance","A script that reports match or mismatch"],
-     ["How it is used","On e14, as a script beside the import it measures"]
+     ["How it is used","On the team's own computer, as a script beside the import it measures"]
     ],
     "note":"Access to the official interface has been requested. The stand-in stays afterwards, as the thing the real interface is measured against."
    },

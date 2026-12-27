@@ -52,6 +52,25 @@ const open = async (answer, sent = []) => {
     add: () => p.withText(/^\+ Add a service$/, "button")[0].click() };
 };
 
+// Textprüfung vom 2026-12-27, T2: ein Dienst, der nicht antwortet, hatte den blassesten Punkt von allen, und die Erklärung nannte
+// Grau «noch nichts gehört». Die Zeile über der Liste zählte ihn schon als «down», in Bernstein.
+test("seite: was nicht läuft, hat denselben punkt wie in der zeile darüber; die erklärung nennt die punkte, die es gibt", async () => {
+  const states = [["läuft", "ok"], ["läuft bald ab", "warn"], ["antwortet nicht", "off"], ["noch nie geprüft", "wait"]];
+  const v = await open({ items: states.map(([name, state], i) => item({ id: i + 1, name, state, status: name })), team: true, machine: null, kinds: ["url", "mcp", "tcp", "tls", "webhook"], outbound: true, ...LISTS });
+  const dot = (n) => n.className.replace("led led--", "");
+  assert.deepEqual(v.p.all((n) => n.tag === "tr" && n.querySelector(".svc__n")).map((tr) => dot(tr.querySelector(".led"))), ["ok", "warn", "warn", "wait"]);
+  const bar = v.p.body.querySelector(".svcbar"); assert.deepEqual(bar.querySelectorAll(".note").map((n) => [n.textContent, n.querySelector(".led").className]), [["1 running", "led"], ["2 down", "led led--warn"], ["1 waiting", "led led--wait"]]);
+  // Die Zeilen der Maschine des Eigentümers zeichnen denselben Punkt.
+  const m = await open({ items: [], team: true, machine: { host: "server", read: "2026-12-27 10:00", services: states.map(([name, state]) => ({ name, what: "", where: "LAN", group: "Data", state, status: name })) }, kinds: ["url"], outbound: true, ...LISTS });
+  assert.deepEqual(m.p.all((n) => n.tag === "tr" && n.querySelector(".svc__n")).map((tr) => dot(tr.querySelector(".led"))), ["ok", "warn", "warn", "wait"]);
+  // Die Erklärung hinter dem (i) nennt die drei Punkte, und so sehen sie aus: Bernstein ist die Warnfarbe, der Ring ist leer.
+  const info = v.p.body.querySelector(".svc__infodlg").textContent; assert.ok(info.includes("Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet."), info);
+  const css = readFileSync(join(ROOT, "assets", "app.css"), "utf8"); assert.match(css, /\.led--warn\{ background:var\(--warn\) \}/); assert.match(css, /\.led--wait\{ background:transparent; border:1px solid var\(--line-ui\) \}/); assert.doesNotMatch(css, /led--off/);
+  // Und nirgends steht noch das Grau, auch nicht in den Docs und im Formular.
+  for (const rel of ["services.html", "assets/services-ui.js", ...["docs-site", "docs-dev"].flatMap((d) => [d + "/how-to/watch-a-service.md", d + "/how-to/report-with-a-heartbeat.md", d + "/concepts/services-and-heartbeats.md"])])
+    assert.doesNotMatch(readFileSync(join(ROOT, rel), "utf8").replace(/^\s*\/\/.*$/gm, ""), /\bgr[ea]y\b/i, rel);
+});
+
 test("seite: ein konto, dem prüfungen vom server aus nicht offenstehen, bekommt nur das lebenszeichen angeboten, mit einem satz dazu", async () => {
   const sent = [];
   const v = await open({ items: [item({ id: 1, name: "von früher", state: "wait", status: "not checked at present", paused: true }), item({ id: 2, name: "sicherung", kind: "webhook", target_hint: null, state: "ok", status: "heartbeat 12 min ago", beat: "2026-12-27T08:00:00.000Z" })],

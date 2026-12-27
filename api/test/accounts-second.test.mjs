@@ -523,7 +523,7 @@ test("neues gerät: der hinweis nennt eine grobe herkunft, bei ipv4 und bei ipv6
     assert.equal(coarseOrigin(ip), want, JSON.stringify(ip));
 });
 
-// Dritte Runde (E12): die Bestätigung einer Anfrage sagte immer «info@entrosana.com answers within a few days». Eine
+// Dritte Runde (E12): die Bestätigung einer Anfrage sagte immer «info@entrosana.com answers within a few days» (ohne die Frist seit der Textprüfung vom selben Tag). Eine
 // Meldung zu einem Modul und ein Angebot zur Mithilfe gehen aber an das Postfach der Beitragenden, und das Postfach für
 // Anfragen ist einstellbar. Jetzt nennt der Brief das Postfach, an das diese Anfrage ging.
 test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nicht immer dasselbe", async () => {
@@ -536,12 +536,12 @@ test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nic
       assert.equal(r.s, 202, kind); await s.settle();
       const notice = s.mails().find(m => new RegExp(`#${r.j.id} from Eva Muster$`).test(m.subject)), mine = s.mails().find(m => m.to === email);
       assert.equal(notice.to, box, kind);
-      assert.equal(mine.text, `Hello,\n\nyour request #${r.j.id} reached entrosana. ${box} answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`, kind);
+      assert.equal(mine.text, `Hello,\n\nyour request #${r.j.id} reached entrosana. It went to ${box}, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`, kind);
     }
   } finally { await s.down(); s.clean(); }
   // Eine Vorlage ohne die Angabe nennt kein Postfach, statt einen Platzhalter stehen zu lassen.
   const { compose } = await import("../mails.mjs");
-  assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. entrosana answers within a few days; you can also call 077 529 73 01\.\n/);
+  assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. It went to entrosana, a mailbox that a large language model \(LLM\) can read; you can also call 077 529 73 01\.\n/);
 });
 
 // Dritte Runde (E13): ein Vorschlag ohne Sitzung schickt einen Verweis, und wer ihn öffnet, hat ein Konto. Nach dem

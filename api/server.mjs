@@ -18,6 +18,7 @@ import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox, PUBLIC_MAIL } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
+import { takeBack } from "./gate.mjs";
 import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
@@ -235,7 +236,7 @@ const deliver = (to, m, replyTo) => mail(to, m.subject, m.text, replyTo);
 // Scheitert der Brief doch, steht es in der Kette.
 function notify(submitter, c, what, reason, url) {
   if (!submitter || !submitter.email) return;
-  const m = compose("decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
+  const m = compose(what === "taken back" ? "takenBack" : "decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
   later("decision.mail", mail(submitter.email, m.subject, m.text), r => {
       auditAppend(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? `${what}: decision mail sent` : "decision mail failed: " + (r.err || r.code) });
     });
@@ -585,14 +586,9 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       return send(ctx.res, 200, { ok: true, second_reading: !sameReviewer, item: publicRow(getContribution(c.id), true) });
     }
     if (c.status === "published" && target === "admitted") {
-      // Ein Original des Katalogs (Spur nicht «contributed») wird nie über diesen Weg entfernt.
-      if (c.slug) { const cat = readCatalogue(); const entry = ((cat.modules || {}).list || []).find(x => x.slug === c.slug);
-        if (entry && entry.track !== "contributed") throw new HttpError(409, "original catalogue entry: it is edited in the catalogue, not taken back here"); }
+      const back = lift(() => takeBack(db, c, reason, ctx.actor.id));   // derselbe Weg wie auf der Maschine (gate.mjs)
       spendUndo(ctx);
-      if (c.slug) { try { removeEntry("modules", c.slug); } catch (e) { auditAppend(db, { kind: "unpublish.failed", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: String(e.message).slice(0, 200) }); } }
-      if (c.slug) { db.prepare("DELETE FROM module_contributors WHERE slug = ?").run(c.slug); db.prepare("DELETE FROM points WHERE slug = ?").run(c.slug); }
-      db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL, reason = ? WHERE id = ?").run(reason, c.id);
-      auditAppend(db, { kind: "unpublish", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: "taken back from the catalogue (reason on the contribution)" });
+      notify(submitter, c, "taken back", back.reason, null);
       return send(ctx.res, 200, { ok: true, item: publicRow(getContribution(c.id), true) });
     }
 

@@ -16,20 +16,20 @@ Nothing enters the catalogue without the owner's step. This page describes the w
 
 ## Who decides what
 
-- **Admit, hold, reject:** a reviewer or the owner, always with a reason of at least three characters. The reason goes to the submitter by mail.
+- **Take into review, admit, reject:** a reviewer or the owner, always with a reason of at least three characters. When a proposal is admitted or rejected, the reason goes to the submitter by mail. The reason for taking it into review stands on its status page only.
 - **Publish:** the owner alone. Admit and publish is one step for the owner, so a published module appears at once.
-- **Take back:** the owner alone. The module leaves the catalogue and returns to *admitted*; its points and contributor list go with it.
+- **Take back:** the owner alone, with a reason that goes to the submitter by mail. The module leaves the catalogue, and its points and contributor list go with it; the proposal returns to *admitted*.
 - **Withdraw:** the submitter, as long as the proposal is open.
 
 ## The gate before publishing
 
-Publishing runs a set of checks and refuses if one fails: the submitter has a name, the submitter is a contributor, area and title are set, the summary is there, and file links are well formed. The console shows the list, and the status page of the proposal shows the same.
+Publishing runs a set of checks and refuses if one fails: the submitter has a name, the submitter is a contributor, area and title are set, the summary is there, and file links are well formed. The review page and the console show the list.
 
 ## What publishing does
 
 - Writes the module into the catalogue file, which lives in the code repository.
-- Adds a line to the record trail with the owner's account number and the reason.
+- Adds a line to the record trail with the owner's account number. The reason stays with the proposal, not in the trail.
 - Makes the submitter the first contributor of the module.
-- Mails the submitter.
+- Mails the submitter, with the reason.
 
-> **Owner:** Reviewers see the queue and can admit, hold or reject. The publish and take-back options appear only for the owner, in the review page and in the console.
+> **Owner:** Reviewers see the queue and can take a proposal into review, admit it or reject it. The publish and take-back options appear only for the owner, in the review page and in the console.

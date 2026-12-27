@@ -352,17 +352,12 @@ p{ margin:0 0 var(--pad-para) }
 .svc__s{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted) }
 .svc__s.ok{ color:var(--verify-text) }
 .svc__s.warn{ color:var(--warn) }
-.svc__grp td{
-  font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.16em;
-  text-transform:uppercase; color:var(--muted); padding-top:1.3em;
-}
 .svc__flag{ color:var(--warn); font-size:.84rem; padding-left:.8em; border-left:2px solid var(--warn) }
 
 /* §6 Zustandsvorrat: vier Farben, mehr nicht. «läuft» über Bewegung,
    «wartet» über --muted mit --line-ui-Rand. */
 .led{ width:.5rem; height:.5rem; border-radius:999px; background:var(--verify); display:inline-block }
 .led--warn{ background:var(--warn) }
-.led--off{ background:var(--muted); opacity:.45 }
 .led--wait{ background:transparent; border:1px solid var(--line-ui) }
 .led--run{ background:var(--seal); animation:pulse 1.6s ease-in-out infinite }
 @keyframes pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.35 } }
@@ -1972,7 +1967,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .svc__legacy ul{ margin:.5rem 0 .2rem; padding-left:1.2rem }
 .svc__legacy .actions{ margin-top:.8rem }
 .led--wait{ background:transparent; border:1px solid var(--line-ui) }
-.led--off{ background:var(--muted); opacity:.45 }
 
 /* Gebiete als Reiter (2026-09-10): das Feld darf die volle Breite haben, der Zähler sitzt im Reiter. */
 .tabpanel--wide{ max-width:none }

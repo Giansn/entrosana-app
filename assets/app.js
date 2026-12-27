@@ -463,56 +463,6 @@
     });
   }
 
-  function paintServices() {
-    var host = document.getElementById("services");
-    if (!host) return;
-    var d = window.__services;
-    if (!d) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.services.noSnapshot", "No snapshot") + '</span>' +
-        "<h4>" + I.t("app.services.nothingRead", "Nothing has been read yet.") + "</h4><p>" +
-        I.t("app.services.runSnapshot", "Run <span class=\"mono\">tools/services-snapshot.sh</span> on e14.") + "</p></div>";
-      return;
-    }
-    var card = el("div", "card"); card.style.padding = "0";
-    var tbl = el("table", "tbl");
-    tbl.innerHTML = "<thead><tr><th></th><th>" + I.t("app.services.colService", "service") + "</th><th>" + I.t("app.services.colWhat", "what it serves") +
-      "</th><th>" + I.t("app.services.colWhere", "where") + "</th>" +
-      "<th class='num'>" + I.t("app.services.colState", "state") + "</th></tr></thead>";
-    var body = el("tbody"), group = null;
-    d.services.forEach(function (s) {
-      if (s.group !== group) {
-        group = s.group;
-        var g = el("tr", "svc__grp");
-        g.innerHTML = '<td colspan="5"></td>';
-        g.children[0].textContent = group;
-        body.appendChild(g);
-      }
-      var tr = el("tr");
-      tr.innerHTML = '<td><span class="led led--' + (s.state || "off") + '"></span></td>' +
-        '<td class="svc__n"></td><td class="svc__w"></td><td class="svc__p"></td>' +
-        '<td class="svc__s ' + (s.state === "ok" ? "ok" : s.state === "warn" ? "warn" : "") + ' num"></td>';
-      tr.children[1].textContent = s.name;
-      tr.children[2].textContent = s.what;
-      tr.children[3].textContent = s.where;
-      tr.children[4].textContent = s.status;
-      body.appendChild(tr);
-      if (s.flag) {
-        var f = el("tr");
-        f.innerHTML = '<td></td><td colspan="4"><span class="svc__flag"></span></td>';
-        f.querySelector(".svc__flag").textContent = s.flag;
-        body.appendChild(f);
-      }
-    });
-    tbl.appendChild(body);
-    card.appendChild(tbl);
-    host.appendChild(card);
-
-    var meta = el("p", "note note--idle",
-      I.tn("app.services.meta", d.services.length, "{host} · read {read} · {n} services", "{host} · read {read} · {n} services", { host: String(d.host), read: String(d.read), n: d.services.length }));
-    meta.style.marginTop = "1rem";
-    host.appendChild(meta);
-  }
-
   // ---------------------------------------------------------------- Handlungen
   // Ein Knopf je Startdatei: Titel, Schritte, Kennung, «already open». Vorher stand
   // die Schleife nur im Dialog «New project»; seit die Startdateien auch auf
@@ -578,7 +528,6 @@
     paintWorkspace();
     paintSeedList();
     paintTrail();
-    paintServices();
   });
 
   // Jeder Seitenaufruf ist eine Zeile der Spur (Eigentümer 2026-10-31, «record the page loaded»).

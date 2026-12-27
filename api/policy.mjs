@@ -5,7 +5,9 @@ export const OPEN = new Set(["received", "confirmed", "reviewing"]);
 
 const BY_ROLE = {
   reviewer: new Set(["submit", "read", "decide", "decide-application"]),   // 2026-09-10: veröffentlichen und zurücknehmen nur der Eigentümer
-  owner:    new Set(["submit", "read", "withdraw", "decide", "publish", "grant", "decide-application"]),
+  // Zurückziehen steht hier nicht (2026-12-27, Textprüfung T6b): das tut, wer eingereicht hat. Der Eigentümer lehnt ab, mit
+  // Grund und Brief; «withdrawn by submitter» in der Kette nannte sonst die falsche Person.
+  owner:    new Set(["submit", "read", "decide", "publish", "grant", "decide-application"]),
 };
 
 // actor: null (anonym) oder { id, roles: Set }.

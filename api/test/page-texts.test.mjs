@@ -47,6 +47,25 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
     "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
+    // Textprüfung vom 2026-12-27 (T3 bis T8). Die Gruppen auf /services stehen alle offen, bis jemand sie zuklappt (assets/services-ui.js).
+    "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold. The ⓘ explains how a check works.",
+    "page.services.desc": "Your own list of things that must be up: a website, a server, a nightly backup. The platform checks them or they report in, and you see what answers.",
+    // Ein Rückweg schickt einen Brief mit dem Grund (api/gate.mjs); die Kette nennt nie einen Grund, bei einer Rolle gibt es keinen.
+    "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
+    "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
+    "review.list.sub": "Every decision needs a reason, and it goes to the person by mail.",
+    "review.decide.ownerOnly": "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.",
+    // Mit einem Vorschlag geht seit dem 1. November keine Aufzeichnung mehr (POST /api/contributions); die Schritte eines Projekts füllt das Formular vor.
+    "page.submit.desc": "Send a module proposal to the entrosana platform, if you like with the steps of your project. Without signing in, you confirm it by mail.",
+    "page.submit.sendAModuleProposal": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
+    "page.submit.sendAModuleProposal2": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
+    "cat.tools.lehrplan21-stand-in.facts.3.1": "On the team's own computer, as a script beside the import it measures",
+    // eraseActor in api/server.mjs nimmt das alles mit; einen zweiten Brief gibt es nicht (dormantSweep in api/maintenance.mjs).
+    "mail.dormant.erase": "Without a sign-in the account is then erased for good, with everything in it: address, name, profile, files, journal, portfolio, proposals and services. Published modules stay only where you chose to keep them under your name. This is the only letter about it.",
+    "mail.requestReceived.body": "your request #{id} reached entrosana. It went to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
+    // Eine Projektseite hat keinen Export; und eine Prüfung vom Server aus weist der Dienst ausserhalb des Teams ab (403).
+    "status.offline": "The platform's server is not reachable right now. Try again in a moment; the projects on this device are not affected.",
+    "services.legacy.text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.",
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
   // Die Kontoseite: wer die Kette nachrechnen kann, was das Team sieht, und was der Knopf herunterlädt.
@@ -61,10 +80,25 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   // Was auf keiner Seite mehr steht.
   const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
     /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
-    /the team answers\./, /The request goes to info@entrosana\.com/, /\(LLM\) reads/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/];
+    /the team answers\./, /The request goes to info@entrosana\.com/, /\(LLM\) reads/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/,
+    /the reason in the chain|and into the chain/, /not yet, with the reason/, /read from the machine by a snapshot script|snapshot\.sh/, /quiet ones stay folded/, /\be14\b/, /steps and records/, /then grey|Grey:/, /admit, hold or reject/, /answers within a few days/];
   for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
   // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
   for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }
+});
+
+// «take into review» verlangt einen Grund, schickt aber keinen Brief (nur admitted, rejected, published und das Zurücknehmen tun es);
+// das Feld versprach ihn trotzdem. Jetzt sagt es je Schritt, was mit dem Grund geschieht.
+test("prüfseite: das feld für den grund sagt je schritt, ob ein brief hinausgeht", async () => {
+  const MAIL = "Reason, at least three characters; it goes to the person by mail.", PAGE = "Reason, at least three characters; the person reads it on the status page.";
+  const signed = { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 30 * 86400e3).toISOString(), id: 1, standing: "owner" }) };
+  const open = async (status) => { const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search: "?c=7", store: signed, api: { "GET /api/contributions/7": () => [200, { ok: true, item: { id: 7, title: "Garten", status, area: "social", created: "2026-12-01T10:00:00.000Z", actor_id: 2, files: [], records: [], checks: [] } }] } });
+    assert.deepEqual(p.errors, []); const form = p.body.querySelector(".rev__form"); return { step: form.querySelector("select"), field: form.querySelector("textarea") }; };
+  const a = await open("confirmed"); a.step.value = "reviewing"; a.step.fire("change"); assert.equal(a.field.placeholder, PAGE);
+  for (const [status, steps] of [["reviewing", ["published", "admitted", "rejected"]], ["admitted", ["published"]], ["published", ["admitted"]]]) { const v = await open(status);
+    for (const step of steps) { v.step.value = step; v.step.fire("change"); assert.equal(v.field.placeholder, MAIL, status + " → " + step); } }
+  // Dieselben Schritte im Dienst: ein Brief geht bei admitted, rejected, published und beim Zurücknehmen hinaus, bei reviewing nicht.
+  assert.match(read("api", "server.mjs"), /if \(target === "admitted" \|\| target === "rejected"\) notify\(submitter, c, target, reason, null\);/);
 });
 
 // Die Anfrageseite nannte für jede Art info@entrosana.com. «Report a module or tool» und «Contribute to a module» gehen
@@ -93,7 +127,8 @@ test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der
 
 test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was die seiten sagen", () => {
   for (const rel of ["index.md", "concepts/record-trail.md", "privacy/summary.md", "privacy/retention.md", "get-started/set-up-your-profile.md", "how-to/keep-files.md", "how-to/export-or-erase.md", "reference/files.md", "reference/accounts-and-profiles.md",
-    "reference/errors-and-limits.md", "reference/requests-and-proposals.md", "reference/api-overview.md", "reference/team-endpoints.md"])
+    "reference/errors-and-limits.md", "reference/requests-and-proposals.md", "reference/api-overview.md", "reference/team-endpoints.md",
+    "concepts/review-and-publishing.md", "concepts/services-and-heartbeats.md", "how-to/watch-a-service.md", "changelog.md"])
     assert.equal(read("docs-site", rel), read("docs-dev", rel), rel + ": die beiden Ordner weichen ab");
   for (const [name, t] of both("privacy/summary.md")) {
     assert.ok(t.includes("while the page is off, the picture's address answers only with its key, and the platform gives that key to your account alone."), name + ": der Satz zum Bild");
@@ -114,6 +149,13 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   for (const [name, t] of both("reference/files.md")) assert.ok(t.includes("So the link to a file that was just made private, renamed or deleted can still answer for about five minutes. So can the link to a public file whose account was just put on hold."), name);
   for (const [name, t] of [...both("how-to/export-or-erase.md"), ...both("reference/accounts-and-profiles.md")]) { assert.ok(t.includes("what is stored with your account: account, profile, journal,"), name); assert.doesNotMatch(t, /everything the platform holds about you/, name); }
   for (const [name, t] of [...both("reference/errors-and-limits.md"), ...both("reference/requests-and-proposals.md")]) { assert.doesNotMatch(t, /in a few minutes/, name); assert.match(t, /send (it|the proposal) again later/, name); }
+  // Prüfen und Veröffentlichen (Textprüfung vom 2026-12-27, T5 und T6): die Zeile der Kette trägt keinen Grund, das Zurücknehmen
+  // schickt einen, und die Prüfungen vor dem Veröffentlichen zeigt die Prüfseite, nicht die Statusseite der Person.
+  for (const [name, t] of both("concepts/review-and-publishing.md")) {
+    assert.ok(t.includes("- **Take back:** the owner alone, with a reason that goes to the submitter by mail."), name); assert.ok(t.includes("The reason stays with the proposal, not in the trail."), name);
+    assert.doesNotMatch(t, /account number and the reason|status page of the proposal shows the same|[Aa]dmit, hold/, name);
+  }
+  assert.doesNotMatch(read("assets", "status.js"), /\.checks\b/, "zeigt die Statusseite die Prüfungen doch, darf es auch in den Docs stehen");
   // Die Kette rechnet nur das Team nach (GET /api/audit/verify verlangt das Recht «decide»: reviewer und owner): so steht
   // es auf der Kontoseite, und so in den Docs (vorher «anyone can verify», «Anyone may call it», und der Aufruf stand
   // unter «Public, no token»).

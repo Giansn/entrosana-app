@@ -1,6 +1,6 @@
 # Services and heartbeats
 
-You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. The Running services page keeps your list of them and shows a dot for each: green when it answered, amber when something is wrong, grey when the entrosana platform has not heard from it yet. The platform does the checking.
+You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. The Running services page keeps your list of them and shows a dot for each: green when it answered, amber when something is wrong, an empty ring while the entrosana platform has not heard from it yet. The platform does the checking.
 
 ## Two directions
 
@@ -13,7 +13,7 @@ You have things that must keep running: a school server, a shared folder, a back
 | port | `host:port` | checks that the port answers |
 | certificate | a host name | reads the TLS certificate and warns two weeks before it expires |
 
-**Your service reports to the platform.** For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls it every time it runs. While the calls keep coming, the dot stays green. When they stop for longer than the interval, it turns amber, and after twice the interval grey. This is a heartbeat.
+**Your service reports to the platform.** For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls it every time it runs. While the calls keep coming, the dot stays green. When they stop for longer than the interval, it turns amber, and the list says «late»; after twice the interval it says «silent». This is a heartbeat.
 
 ## Rhythm
 
@@ -21,7 +21,7 @@ Every 5 or 15 minutes, every hour, every 4 hours, once a day. For a check, this 
 
 ## What is checked from where
 
-The platform checks from its server in Switzerland. Addresses inside private networks, such as 10.x, 192.168.x, `.local` and tailnet names, are refused for everyone except the owner of the platform, whose machine sits in such a network. That is looked at before every check, not only when you add the service, and again for every redirect an address answers with: a name that later points into a private network shows as off, with the reason.
+The platform checks from its server in Switzerland. Addresses inside private networks, such as 10.x, 192.168.x, `.local` and tailnet names, are refused for everyone except the owner of the platform, whose machine sits in such a network. That is looked at before every check, not only when you add the service, and again for every redirect an address answers with: a name that later points into a private network gets an amber dot, with the reason.
 
 ## Who sees what
 

@@ -5,14 +5,18 @@
 //   node api/admin.mjs hold <nummer>                   nimmt aus der Öffentlichkeit, was das Konto zeigt (029), und schreibt ihm;
 //                                                      der Grund kommt über die Standardeingabe
 //   node api/admin.mjs lift <nummer>                   gibt es wieder frei, so wie das Konto es eingestellt hat, und schreibt ihm
+//   node api/admin.mjs unpublish <nummer>              nimmt das Modul eines Beitrags aus dem Katalog, wie die Prüfseite (gate.mjs), und
+//                                                      schreibt der Person; der Grund kommt über die Standardeingabe
 //   node api/admin.mjs list
 //   node api/admin.mjs verify-chain
-// «Kein Netz» mit einer Ausnahme: hold und lift verschicken je einen Brief, über dasselbe Skript wie der Dienst (tools/mail-send.py).
+// «Kein Netz» mit einer Ausnahme: hold, lift und unpublish verschicken je einen Brief, über dasselbe Skript wie der Dienst
+// (tools/mail-send.py). Veröffentlicht wird nur auf der Prüfseite und in der Konsole: ein Befehl «publish» stand bis zum
+// 2026-12-27 hier, wies aber jedes Konto ab, weil er dessen Rollen nicht las, und hätte der Person nichts geschrieben.
 import { open } from "./db.mjs";
 import { append, verify } from "./audit.mjs";
 import { issueToken } from "./auth.mjs";
-import { appendEntry, removeEntry, entryFor } from "./publish.mjs";
-import { publishChecks } from "./contributions.mjs";
+import { takeBack } from "./gate.mjs";
+import { line } from "./contributions.mjs";
 import { purge } from "./maintenance.mjs";
 import { setHold, liftHold, holdMailed } from "./hold.mjs";
 import { slugify } from "./journal.mjs";
@@ -74,17 +78,18 @@ function namesakes(slug) {
 // Der Grund kommt über die Standardeingabe und nie auf der Zeile (Prüfung vom 2026-12-27, F8): dort liefe ein «$(…)» aus
 // einem eingefügten Text als Befehl, und der Grund bliebe in der Geschichte der Shell und im Protokoll von sudo stehen,
 // auch wenn er hier mit dem Freigeben längst gelöscht ist.
-async function reasonFor(target) {
-  if (process.argv.length > 4) throw new Error("der Grund gehört nicht auf die Zeile, er bliebe in der Geschichte der Shell stehen: nur «hold <nummer>», dann den Grund eintippen oder mit «< grund.txt» mitgeben");
-  if (process.stdin.isTTY) console.error(`Konto ${target.id} (${target.email}, «${target.name || "ohne Namen"}»), ${SITE}/p/${target.id}\nDer Grund geht wörtlich an das Konto: keine Namen von Dritten. Fertig mit Strg-D auf einer leeren Zeile, abbrechen mit Strg-C:`);
+async function reasonFor(target, about = "") {
+  if (process.argv.length > 4) throw new Error(`der Grund gehört nicht auf die Zeile, er bliebe in der Geschichte der Shell stehen: nur «${cmd} <nummer>», dann den Grund eintippen oder mit «< grund.txt» mitgeben`);
+  if (process.stdin.isTTY) console.error(`${about}Konto ${target.id} (${target.email || "gelöscht"}, «${target.name || "ohne Namen"}»), ${SITE}/p/${target.id}\nDer Grund geht wörtlich an das Konto: keine Namen von Dritten. Fertig mit Strg-D auf einer leeren Zeile, abbrechen mit Strg-C:`);
   let text = ""; process.stdin.setEncoding("utf8"); for await (const part of process.stdin) text += part;
   if (!text.trim()) throw new Error("der Grund fehlt: er kommt über die Standardeingabe und geht wörtlich an das Konto");
   return text.trim();
 }
-// Ein Brief über das Skript des Dienstes. Antworten gehen an info@: darüber entscheidet eine Person.
+// Ein Brief über das Skript des Dienstes. Antworten auf hold und lift gehen an info@: darüber entscheidet eine Person. Der
+// Brief zu einem Modul nennt keine Adresse, wie jeder Entscheid des Dienstes; dann setzt das Skript das Postfach der Plattform.
 const INFO = process.env.INFO_INBOX || "info@entrosana.com", SITE = process.env.PUBLIC_ORIGIN || "https://entrosana.app";
-function letter(to, { subject, text }) {
-  const r = spawnSync("python3", [process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py")], { input: JSON.stringify({ to, subject, text, reply_to: INFO }), encoding: "utf8", timeout: 60e3 });
+function letter(to, { subject, text }, reply_to = INFO) {
+  const r = spawnSync("python3", [process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py")], { input: JSON.stringify({ to, subject, text, ...(reply_to ? { reply_to } : {}) }), encoding: "utf8", timeout: 60e3 });
   return r.status === 0 ? null : String(r.stderr || (r.error && r.error.code) || r.status || "kein Ergebnis").trim().split("\n").pop().slice(0, 120);
 }
 
@@ -132,24 +137,21 @@ try {
     const m = compose("lift", target.ui_lang, { name: target.name }), why = letter(target.email, m), text = `\n\n${m.subject}\n\n${m.text}`;
     if (why === null) console.log("Brief an das Konto verschickt:" + text);
     else { console.error(`Der Brief ging NICHT hinaus (${why}). Freigegeben ist das Konto trotzdem. Von Hand schicken:${text}`); process.exitCode = 1; }
-  } else if (cmd === "publish" || cmd === "unpublish") {
-    const c = db.prepare("SELECT * FROM contributions WHERE id = ?").get(Number(a));
-    if (!c) throw new Error("kein Beitrag #" + a);
-    const actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id);
-    if (cmd === "publish") {
-      if (c.status !== "admitted") throw new Error("nur angenommene Beiträge gehen durch das Tor (Stand: " + c.status + ")");
-      const fails = publishChecks(c, actor);
-      if (fails.length) throw new Error("Tor zu: " + fails.join("; "));
-      const r = appendEntry("modules", entryFor(c, actor));
-      db.prepare("UPDATE contributions SET status = 'published', published = ?, published_by = NULL, slug = ? WHERE id = ?").run(now(), r.slug, c.id);
-      append(db, { kind: "publish", actor_id: null, resource: "contribution:" + c.id, text: `published as modules/${r.slug} via cli (owner on the machine)` });
-      console.log("publish: modules/" + r.slug + " (Sicherung " + r.backup + ")");
-    } else {
-      if (c.status !== "published") throw new Error("nicht veröffentlicht (Stand: " + c.status + ")");
-      const r = c.slug ? removeEntry("modules", c.slug) : { removed: false };
-      db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL WHERE id = ?").run(c.id);
-      append(db, { kind: "unpublish", actor_id: null, resource: "contribution:" + c.id, text: `taken back from the catalogue via cli (modules/${c.slug})` });
-      console.log("unpublish: modules/" + c.slug + (r.removed ? "" : " (war nicht in der Datei)"));
+  } else if (cmd === "unpublish") {
+    // Wie bei hold: der Grund wird verlangt und geht wörtlich an die Person; erst die Sache, dann der Brief. Geht er nicht
+    // hinaus, steht das in der Kette, der Befehl zeigt den Text, damit ihn jemand von Hand schickt, und endet mit 1.
+    const read = () => { const c = /^\d{1,12}$/.test(a || "") && db.prepare("SELECT * FROM contributions WHERE id = ?").get(Number(a));
+      if (!c) throw new Error("kein Beitrag #" + a); if (c.status !== "published") throw new Error("nicht veröffentlicht (Stand: " + c.status + ")"); return c; };
+    const person = (c) => db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id), first = read();
+    const reason = await reasonFor(person(first), `Beitrag ${first.id} «${line(first.title, 160)}», ${SITE}/modules/${first.slug}\n`);
+    const c = read(), target = person(c), back = takeBack(db, c, reason);   // nach dem Eintippen noch einmal gelesen
+    console.log(`unpublish: modules/${c.slug} ist aus dem Katalog genommen${back.removed ? "" : " (stand schon nicht mehr in der Datei)"}, mit Beitragenden und Punkten. Der Beitrag ${c.id} steht wieder auf «admitted».`);
+    if (!target.email) console.log(`Kein Brief: das Konto ${target.id} ist gelöscht.`);
+    else {
+      const m = compose("takenBack", target.ui_lang, { id: c.id, title: c.title, reason: back.reason, site: SITE }), why = letter(target.email, m, null), text = `\n\n${m.subject}\n\n${m.text}`;
+      append(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: why === null ? "taken back: decision mail sent" : "taken back: decision mail failed" });
+      if (why === null) console.log("Brief an das Konto verschickt:" + text);
+      else { console.error(`Der Brief ging NICHT hinaus (${why}). Zurückgenommen ist das Modul trotzdem. Von Hand schicken:${text}`); process.exitCode = 1; }
     }
   } else if (cmd === "purge") {
     // Scheitert eine Regel, sind die anderen trotzdem gelaufen (maintenance.mjs): sagen, was geräumt ist und was
@@ -164,7 +166,7 @@ try {
   } else if (cmd === "verify-chain") {
     const v = verify(db); console.log(JSON.stringify(v)); process.exitCode = v.ok ? 0 : 1;
   } else {
-    console.log("Befehle: grant <email> <role> [--by <email>] | revoke <email> <role> | token <email> [tage] | publish <id> | unpublish <id> | hold <nummer> (Grund über die Standardeingabe) | lift <nummer> | purge | list | verify-chain"); process.exitCode = 2;
+    console.log("Befehle: grant <email> <role> [--by <email>] | revoke <email> <role> | token <email> [tage] | unpublish <nummer> (Grund über die Standardeingabe) | hold <nummer> (Grund über die Standardeingabe) | lift <nummer> | purge | list | verify-chain"); process.exitCode = 2;
   }
 } catch (e) { console.error("Fehler:", e.message); process.exitCode = 1; }
 finally { db.close(); }

@@ -17,8 +17,8 @@ Let the entrosana platform open something of yours on a rhythm and tell you whet
 ## Reading the list
 
 - **Green** answered; the state column says what came back, for an MCP server the number of tools.
-- **Amber** something is wrong, for example a status above 400 or a certificate expiring within two weeks.
-- **Grey** not checked yet.
+- **Amber** something is wrong, for example no answer, a status of 400 or above, or a certificate that expires within two weeks.
+- **An empty ring** not checked yet.
 
 **check now** runs the check at once, up to 60 times an hour. **remove** deletes the entry.
 

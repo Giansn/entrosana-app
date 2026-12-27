@@ -37,9 +37,10 @@ test("prüfend: lesen, entscheiden, veröffentlichen; nicht zurückziehen, nicht
   assert.equal(can({ id: 9, roles: new Set(["owner"]) }, "publish", c), true);
 });
 
-test("eigentümer: alles, auch fremde zurückziehen", () => {
+test("eigentümer: alles, nur nicht fremde zurückziehen", () => {
   const owner = { id: 1, roles: new Set(["owner"]) };
-  assert.deepEqual(ACTIONS.filter(a => can(owner, a, contribution(7, "admitted"))), ACTIONS);
+  for (const st of ["received", "confirmed", "reviewing", "admitted"]) assert.deepEqual(ACTIONS.filter(a => can(owner, a, contribution(7, st))), ACTIONS.filter(a => a !== "withdraw"), st);
+  assert.equal(can(owner, "withdraw", contribution(1, "confirmed")), true); assert.equal(can({ id: 1, roles: new Set(["owner", "reviewer"]) }, "withdraw", contribution(7, "confirmed")), false);
 });
 
 test("unbekannte handlung: immer nein", () => {

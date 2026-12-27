@@ -40,7 +40,7 @@
     sec.appendChild(el("p", "note note--warn", t("me.verify.later", "The platform's server did not answer. Open the link from the mail again in a moment.")));
   }
   function offline(sec) {
-    var n = el("p", "note note--idle", t("status.offline", "The platform's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com."));
+    var n = el("p", "note note--idle", t("status.offline", "The platform's server is not reachable right now. Try again in a moment; the projects on this device are not affected."));
     sec.appendChild(n);
   }
 
