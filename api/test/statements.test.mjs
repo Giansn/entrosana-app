@@ -44,3 +44,17 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
   // Was alle Seiten gemeinsam nicht mehr sagen: «AI», «the app», «the Hub» (Wortregeln des Projekts).
   for (const [name, text] of [...both("privacy/summary.md"), ...both("privacy/retention.md")]) assert.doesNotMatch(text, /\bAI\b|\bthe app\b|\bthe Hub\b/, name);
 });
+
+// D4: das Changelog der Docs endete am 11.09.; die Einträge für den 26. und 27.12.2026 stehen in beiden Ordnern, in
+// den Worten einer Person, die die Plattform benutzt, und mit den zehn Punkten, die an diesen Tagen dazukamen.
+test("changelog: einträge für den 26. und 27. dezember 2026, in beiden doku-ordnern", () => {
+  for (const [name, text] of both("changelog.md")) {
+    const at = (h) => text.indexOf("\n## " + h + "\n");
+    assert.ok(at("2026-12-27") > 0 && at("2026-12-27") < at("2026-12-26") && at("2026-12-26") < at("2026-09-11"), name + ": die beiden Tage fehlen oder stehen nicht oben");
+    const d26 = text.slice(at("2026-12-26"), at("2026-09-11")), d27 = text.slice(at("2026-12-27"), at("2026-12-26"));
+    for (const re of [/the entrosana platform/, /[Ss]mall screens/]) assert.match(d26, re, name + " (26.12.)");
+    for (const re of [/tabs/, /[Jj]ournal entries are private until/, /public page is your choice/, /private file/, /only what (it was|they were) sent for/, /without a name/, /[Rr]eports about a module/, /internal addresses/])
+      assert.match(d27, re, name + " (27.12.)");
+    assert.doesNotMatch(d26 + d27, /\bAI\b|\bthe app\b|\bthe Hub\b|\bHub\b/, name);
+  }
+});
