@@ -7,7 +7,7 @@ Your list of services, the checks the entrosana platform runs, and the heartbeat
 `GET /api/me/services`
 
 ```json
-{"items": [{"id": 7, "name": "Hub sync", "what": "", "group": "Jobs", "place": "oneshot", "kind": "webhook", "interval": 240,
+{"items": [{"id": 7, "name": "Nightly sync", "what": "", "group": "Jobs", "place": "oneshot", "kind": "webhook", "interval": 240,
             "target_hint": null, "state": "ok", "status": "heartbeat 12 min ago · ok, 642311b, 0 new", "checked": "…", "ms": null, "beat": "…", "created": "…", "paused": false}],
  "team": false, "machine": null,
  "kinds": ["webhook"], "outbound": false, "groups": ["Public", "LAN and tailnet", "Data", "Jobs"],

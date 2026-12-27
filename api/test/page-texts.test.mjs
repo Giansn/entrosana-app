@@ -30,17 +30,17 @@ const both = (rel) => ["docs-site", "docs-dev"].map((d) => [d + "/" + rel, read(
 
 test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht, tut der code", () => {
   const is = {
-    "propose.step.confirm.text": "We mail you a link that is valid for one hour. Open it to confirm; a proposal that is not confirmed is deleted after 7 days.",
-    "submit.email.help": "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address.",
+    "propose.step.confirm.text": "We mail you a link that is valid for one hour. Open it to confirm; that also creates your account if you had none. A proposal that is not confirmed is deleted after 7 days.",
+    "submit.email.help": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
     "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
-    "page.start.noYouCanLook": "No. You can look around, propose a module or send a request without one. An account adds space for your files and, if you switch it on, your own public page.",
-    "page.start.itIsKeptIn": "It rests on a server in Switzerland; the privacy statement lists who else handles it on the way. You can download it or delete your account at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
-    "status.erase.intro": "Erase your account: your address and name, your contributions, the confirmation records and this device's access are removed. Lines of the permanent record stay under your account number, without name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
+    "page.start.noYouCanLook": "No. You can look around and send a request without one. You can send a proposal without signing in; opening its confirmation link creates your account. An account adds space for your files and, if you switch it on, your own public page.",
+    "page.start.itIsKeptIn": "It rests on a server in Switzerland; the privacy statement names the other companies that process it. You can download what is stored with your account, or erase the account, at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
+    "status.erase.intro": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
     "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
     "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
     "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
     "request.kind.toInfo": "This goes to info@entrosana.com.",
-    "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.",
+    "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
     "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
     "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",

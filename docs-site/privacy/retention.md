@@ -15,7 +15,8 @@ Most things the entrosana platform stores have a deletion date; where there is n
 | Applications | the text you write to become a contributor | 24 months after the decision |
 | Requests and reports | name, address, organisation, kind, text | 180 days |
 | Invitations | the address you invite and your message | unanswered ones 180 days |
-| Services | name, kind, the address to check, results | until you remove them |
+| Services | name, kind, a description, a group and a place, and the latest result; for a heartbeat a hash of its secret address and the last status it sent; for a check the address to check | until you remove them or erase your account |
+| Points | your account number, the module and the time | until you take the point back, the module leaves the catalogue or you erase your account |
 | Sign-in and confirmation links | the address the link was sent to, a hash of the link, its purpose and expiry, the name typed into the form if there was one, and for a proposal's link the number of the proposal | 20 minutes for sign-in, one hour for a confirmation, seven days for an invitation; removed seven days after use or expiry |
 | Request log of the platform | IP address, path, status, duration, account number when signed in | 14 days |
 | Visit log of the web server | time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration; path and referring page without the query since 27 December 2026 | 52 days |
@@ -25,7 +26,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 
 Erasing your account removes your proposals as well, except published modules you chose to keep.
 
-What stays in your browser, and only there: your projects, the board's record trail, your theme and your sign-in token.
+What is kept in your browser: your projects, the board's record trail, your theme and your sign-in token. The token goes with each request while you are signed in; the rest stays there.
 
 ## Dormant accounts
 

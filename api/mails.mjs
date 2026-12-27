@@ -51,13 +51,13 @@ export const MAIL_EN = {
   "mail.signin.subject": "entrosana platform: a new device signed in to your account",
   "mail.signin.body": "a device just signed in to your entrosana platform account with a link sent to this address.",
   "mail.signin.when": "When: {when} UTC\nFrom: {from}",
-  "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under Devices, and request a fresh link.",
+  "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.",
   // Einladung
   "mail.invite.subject": "{inviter} invites you to the entrosana platform",
-  "mail.invite.body": "{inviter} invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
+  "mail.invite.body": "{inviter} invites you to the entrosana platform: modules, tools and a record trail of your own work that you can verify and export in your browser.",
   "mail.invite.words": "Their words:\n{message}",
   "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
-  "mail.invite.reply": "A reply to this mail goes to the entrosana team, not to {inviter}.",
+  "mail.invite.reply": "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to {inviter}.",
   "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
   // Ruhendes Konto
   "mail.dormant.subject": "entrosana platform: your account has been quiet for two years",

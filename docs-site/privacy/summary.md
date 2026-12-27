@@ -8,7 +8,7 @@ On a virtual server in Switzerland that we rent from Infomaniak Network SA (Gene
 
 ## Visiting the pages
 
-The web server writes a visit log: time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration. Since 27 December 2026 the path and the referring page are written without the query, the part of an address after a «?»: no search text and no key from a link goes into the log. Lines written before that day can still hold one until they are deleted. A report counts visits from this log; it uses no script and no cookie. The log is rotated daily and kept for 52 days. If a request ends in a server error, the web server's error log keeps its full address, for the same 52 days. The platform also keeps a request log with IP address, path, status, duration and, if you are signed in, your account number; it is deleted after 14 days. The pages set no cookies of their own; Cloudflare can set a security cookie when it challenges a request it considers suspicious.
+The web server writes a visit log: time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration. Since 27 December 2026 the path and the referring page are written without the query, the part of an address after a «?»: no search text and no key from a link goes into the log. Older lines (before 08:15 that day) can still hold a query until they are deleted. A report counts visits from this log; it uses no script and no cookie. The log is rotated daily and kept for 52 days. If a request ends in a server error, the web server's error log keeps the IP address and the full web address of that request, query included, for the same 52 days. The platform also keeps a request log with IP address, path, status, duration and, if you are signed in, your account number; it is deleted after 14 days. The pages set no cookies of their own; Cloudflare can set a security cookie when it challenges a request it considers suspicious.
 
 ## What is public
 
@@ -29,7 +29,7 @@ For anything else write to info@entrosana.com; the answer comes within 30 days. 
 
 ## Children and schools
 
-The platform holds no pupil accounts and no pupil data. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
+The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm the age rule. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
 
 ## Who else receives data
 

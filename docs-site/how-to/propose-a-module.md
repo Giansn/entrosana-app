@@ -1,6 +1,6 @@
 # Propose a module
 
-From an idea to a proposal the team can read. No account is needed to send one; publishing needs contributor standing.
+From an idea to a proposal the team can read. You can send one without signing in; confirming it creates your account if you had none. Publishing needs contributor standing.
 
 ## Before you start
 

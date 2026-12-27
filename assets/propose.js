@@ -11,8 +11,8 @@
   var I = window.I18N, t = I.t;
   function steps() {
     return [
-      [t("propose.step.send.title", "Send"), t("propose.step.send.text", "Fill in the form. No account needed.")],
-      [t("propose.step.confirm.title", "Confirm"), t("propose.step.confirm.text", "We mail you a link that is valid for one hour. Open it to confirm; a proposal that is not confirmed is deleted after 7 days.")],
+      [t("propose.step.send.title", "Send"), t("propose.step.send.text", "Fill in the form. You need not sign in first.")],
+      [t("propose.step.confirm.title", "Confirm"), t("propose.step.confirm.text", "We mail you a link that is valid for one hour. Open it to confirm; that also creates your account if you had none. A proposal that is not confirmed is deleted after 7 days.")],
       [t("propose.step.review.title", "Review"), t("propose.step.review.text", "entrosana assesses and decides.")],
       [t("propose.step.decision.title", "Decision"), t("propose.step.decision.text", "Admitted or not, by mail, with the reason.")],
       [t("propose.step.published.title", "Published"), t("propose.step.published.text", "It goes into the catalogue under your name. For that you need an account the team has approved for contributing; you apply on your account page.")]

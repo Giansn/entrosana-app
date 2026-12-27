@@ -120,7 +120,7 @@
     var tk0 = null; try { tk0 = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) {}
     if (tk0 && tk0.standing === "owner") { box.appendChild(el("p", "note note--idle", t("status.erase.owner", "The owner account cannot erase itself. Hand ownership over first; every other account erases itself here."))); sec.appendChild(box); return; }
     var pub = items.filter(function (c) { return c.status === "published"; });
-    box.appendChild(el("p", null, t("status.erase.intro", "Erase your account: your address and name, your contributions, the confirmation records and this device's access are removed. Lines of the permanent record stay under your account number, without name or address. ") +
+    box.appendChild(el("p", null, t("status.erase.intro", "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ") +
       (pub.length ? t("status.erase.introPublished", "For published modules you decide now whether each one stays in the catalogue under your name.") : "")));
     var choices = {};
     pub.forEach(function (c) {

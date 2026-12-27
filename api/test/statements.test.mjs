@@ -31,7 +31,7 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
     assert.ok(text.includes("On " + HOSTING + "."), name + ": der Satz zum Ort der Daten fehlt");
     assert.ok(text.includes("Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on)"), name + ": Infomaniak fehlt unter den Empfängern");
     assert.ok(text.includes(VISIT_LOG) && /kept for 52 days/.test(text), name + ": das Besuchsprotokoll fehlt");
-    assert.ok(text.includes(NO_QUERY) && /error log keeps its full address/.test(text), name + ": es fehlt, dass das Besuchsprotokoll keinen Abfrageteil mehr hält, oder der Satz zum Fehlerprotokoll");
+    assert.ok(text.includes(NO_QUERY) && /error log keeps the IP address and the full web address of that request, query included/.test(text), name + ": es fehlt, dass das Besuchsprotokoll keinen Abfrageteil mehr hält, oder der Satz zum Fehlerprotokoll");
     assert.equal(/language model/.exec(text).index, text.indexOf("a large language model (LLM)") + "a large ".length, name + ": die erste Nennung ist nicht «a large language model (LLM)»");
     assert.doesNotMatch(text, /(?<!large )language model|No analytics|one encrypted backup copy at Proton Drive \(Proton AG, Switzerland\)\. Processing/, name);
   }

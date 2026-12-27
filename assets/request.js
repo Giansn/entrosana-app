@@ -85,8 +85,8 @@
       .then(function (r) {
         if (r.s === 202) {
           var v = { id: r.j.id, email: email.value.trim() };
-          note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.", v)
-                                          : t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.", v));
+          note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v)
+                                          : t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
           go.textContent = t("request.sent", "Sent");
         }
         else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "Too many attempts from here; try again in an hour, or call {phone}.", { phone: PHONE })); }

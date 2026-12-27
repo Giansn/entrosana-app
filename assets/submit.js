@@ -98,7 +98,7 @@
   var email = el("input"); email.type = "email"; email.maxLength = 254; email.autocomplete = "email"; email.inputMode = "email"; email.required = true;
   var tk = token(); if (tk && tk.email) email.value = tk.email; if (tk && tk.name) name.value = tk.name;
   var fName = field(t("submit.name.label", "Your name"), name, t("submit.name.help", "Admitted modules are published under this name."));
-  var fEmail = field(t("submit.email.label", "Your e-mail"), email, t("submit.email.help", "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address."));
+  var fEmail = field(t("submit.email.label", "Your e-mail"), email, t("submit.email.help", "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads."));
   g1.appendChild(fName); g1.appendChild(fEmail);
   // Alter (dritte Runde, U8): wer einen Vorschlag ohne Konto schickt und den Verweis aus dem Brief öffnet, hat damit ein
   // Konto. Das Anmeldeformular und die Einladung fragen vorher nach dem Alter, dieser Weg fragte nicht. Derselbe Satz und

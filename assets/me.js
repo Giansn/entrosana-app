@@ -621,7 +621,7 @@
         if (app && app.outcome === "declined") sc.appendChild(el("p", "note note--warn", I18N.t("me.apply.declined", "Your application from {date} was declined: {reason} You may apply again.", { date: when(app.created), reason: app.reason || I18N.t("me.apply.noReason", "no reason recorded") })));
         sc.appendChild(el("p", "quiet", I18N.t("me.apply.intro", "Collectors keep projects and records and can send proposals. For an admitted proposal to be published under your name, the team approves you as contributor first.")));
         var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs on the platform.");
-        var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on /contribute.")); af.appendChild(fAp);
+        var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.")); af.appendChild(fAp);
         var aa = el("div", "actions"), ab = el("button", "btn", I18N.t("me.apply.send", "Send application")); ab.type = "submit"; aa.appendChild(ab); af.appendChild(aa); var aout = live(); af.appendChild(aout); sc.appendChild(af);
         af.addEventListener("submit", function (ev) {
           ev.preventDefault(); var v = ta.value.trim();

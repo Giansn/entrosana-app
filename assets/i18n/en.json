@@ -6606,8 +6606,8 @@
   "how": "mail"
  },
  "mail.invite.body": {
-  "text": "{inviter} invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
-  "src": "e780177b",
+  "text": "{inviter} invites you to the entrosana platform: modules, tools and a record trail of your own work that you can verify and export in your browser.",
+  "src": "464c490f",
   "where": [
    "api/mails.mjs"
   ],
@@ -6636,8 +6636,8 @@
   "how": "mail"
  },
  "mail.invite.reply": {
-  "text": "A reply to this mail goes to the entrosana team, not to {inviter}.",
-  "src": "390b1701",
+  "text": "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to {inviter}.",
+  "src": "ef498b8b",
   "where": [
    "api/mails.mjs"
   ],
@@ -6706,8 +6706,8 @@
   "how": "mail"
  },
  "mail.signin.action": {
-  "text": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under Devices, and request a fresh link.",
-  "src": "d2460267",
+  "text": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.",
+  "src": "10bc68a4",
   "where": [
    "api/mails.mjs"
   ],
@@ -6870,8 +6870,8 @@
   "at": "assets/me.js:621"
  },
  "me.apply.help": {
-  "text": "20 to 2000 characters. The team reads it against the rules on /contribute.",
-  "src": "5e31bcf2",
+  "text": "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+  "src": "1cfb1a7d",
   "where": [
    "assets/me.js"
   ],
@@ -10774,8 +10774,8 @@
   "at": "contribute.html:204"
  },
  "page.contribute.noAccountNeededQuestions": {
-  "text": "No account needed. Questions or a request: <0>send a request</0>, write <1>info@entrosana.com</1> or call <2/>.",
-  "src": "334f7bc7",
+  "text": "You can propose without signing in; opening the confirmation link creates your account. Questions or a request: <0>send a request</0>, write <1>info@entrosana.com</1> or call <2/>.",
+  "src": "15fadeb3",
   "where": [
    "contribute.html"
   ],
@@ -11362,8 +11362,8 @@
   "at": "guidelines.html:132"
  },
  "page.guidelines.theHubHoldsNo": {
-  "text": "The platform holds no pupil accounts and no pupil data. Teachers and other school staff register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
-  "src": "155cee26",
+  "text": "The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm the age rule. Teachers and other school staff register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
+  "src": "009d5cc5",
   "where": [
    "guidelines.html"
   ],
@@ -12466,8 +12466,8 @@
   "at": "start.html:86"
  },
  "page.start.itIsKeptIn": {
-  "text": "It rests on a server in Switzerland; the privacy statement lists who else handles it on the way. You can download it or delete your account at any time.",
-  "src": "252d2296",
+  "text": "It rests on a server in Switzerland; the privacy statement names the other companies that process it. You can download what is stored with your account, or erase the account, at any time.",
+  "src": "43ec1b43",
   "where": [
    "start.html"
   ],
@@ -12514,8 +12514,8 @@
   "at": "start.html:107"
  },
  "page.start.noYouCanLook": {
-  "text": "No. You can look around, propose a module or send a request without one. An account adds space for your files and, if you switch it on, your own public page.",
-  "src": "e40e8198",
+  "text": "No. You can look around and send a request without one. You can send a proposal without signing in; opening its confirmation link creates your account. An account adds space for your files and, if you switch it on, your own public page.",
+  "src": "bc05728e",
   "where": [
    "start.html"
   ],
@@ -14595,8 +14595,8 @@
   "at": "assets/propose.js:31"
  },
  "propose.step.confirm.text": {
-  "text": "We mail you a link that is valid for one hour. Open it to confirm; a proposal that is not confirmed is deleted after 7 days.",
-  "src": "535cf25c",
+  "text": "We mail you a link that is valid for one hour. Open it to confirm; that also creates your account if you had none. A proposal that is not confirmed is deleted after 7 days.",
+  "src": "b0543848",
   "where": [
    "assets/propose.js"
   ],
@@ -14683,8 +14683,8 @@
   "at": "assets/propose.js:16"
  },
  "propose.step.send.text": {
-  "text": "Fill in the form. No account needed.",
-  "src": "dd0edfb1",
+  "text": "Fill in the form. You need not sign in first.",
+  "src": "ed66a510",
   "where": [
    "assets/propose.js"
   ],
@@ -15730,8 +15730,8 @@
   "at": "assets/request.js:93"
  },
  "request.result.received": {
-  "text": "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.",
-  "src": "bb89bc97",
+  "text": "Received as request #{id}. info@entrosana.com answers within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+  "src": "80f06c4b",
   "where": [
    "assets/request.js"
   ],
@@ -15741,8 +15741,8 @@
   "at": "assets/request.js:89"
  },
  "request.result.receivedSygnif": {
-  "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.",
-  "src": "6586f691",
+  "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+  "src": "7bf1dc05",
   "where": [
    "assets/request.js"
   ],
@@ -20268,8 +20268,8 @@
   "at": "assets/status.js:151"
  },
  "status.erase.intro": {
-  "text": "Erase your account: your address and name, your contributions, the confirmation records and this device's access are removed. Lines of the permanent record stay under your account number, without name or address. ",
-  "src": "757efb05",
+  "text": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",
+  "src": "9e887763",
   "where": [
    "assets/status.js"
   ],
@@ -21105,8 +21105,8 @@
   "at": "assets/submit.js:148"
  },
  "submit.email.help": {
-  "text": "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address.",
-  "src": "2c4f4ab3",
+  "text": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+  "src": "c473b9a3",
   "where": [
    "assets/submit.js"
   ],

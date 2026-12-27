@@ -42,7 +42,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: a new device signed in to your account",
-    "text": "Hello,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
+    "text": "Hello,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -127,7 +127,7 @@
    {
     "to": "carl@example.org",
     "subject": "Anna invites you to the entrosana platform",
-    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to the entrosana team, not to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail of your own work that you can verify and export in your browser.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -138,7 +138,7 @@
    {
     "to": "cleo@example.org",
     "subject": "Anna invites you to the entrosana platform",
-    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to the entrosana team, not to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail of your own work that you can verify and export in your browser.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]
