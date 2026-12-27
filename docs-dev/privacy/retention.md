@@ -1,6 +1,6 @@
 # What is kept, and for how long
 
-Everything the entrosana platform stores has a deletion rule. The record chain is the one exception, and the reason is on the [record trail](/concepts/record-trail) page.
+Most things the entrosana platform stores have a deletion date; where there is none, the table says so. The record chain is kept permanently, and the reason is on the [record trail](/concepts/record-trail) page.
 
 | What | Stored | For how long |
 |---|---|---|
@@ -8,7 +8,10 @@ Everything the entrosana platform stores has a deletion rule. The record chain i
 | Profile | what you add: name, organisation, role, line, biography, place, contact, website, languages, picture | until you change or erase it |
 | Journal | your entries, public or private | until you delete them or the account |
 | Files | the files you upload, with title and public flag | until you delete them; deleted files leave the backups after 14 days |
-| Proposals | name, address, title, area, the text, links to files you host elsewhere | an unconfirmed proposal 7 days; a confirmed one until it is decided; a rejected or withdrawn one until you delete it on its status page or erase your account; a published module while it is in the catalogue |
+| Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |
+| Proposals, confirmed and waiting for a decision | the same | no deletion date; you can withdraw or delete one on its status page |
+| Proposals, accepted | the same | no deletion date; kept while the proposal is accepted or its module is in the catalogue |
+| Proposals, rejected or withdrawn | the same | no deletion date; you can delete them on the status page |
 | Applications | the text you write to become a contributor | 24 months after the decision |
 | Requests and reports | name, address, organisation, kind, text | 180 days |
 | Invitations | the address you invite and your message | unanswered ones 180 days |
@@ -19,6 +22,8 @@ Everything the entrosana platform stores has a deletion rule. The record chain i
 | Error log of the web server | time, IP address and the full address of a request that ended in a server error | 52 days |
 | Record chain | account numbers, times, kinds, short texts, and a truncated hash of an address where a link or an invitation was sent; no names, addresses or texts of the people who use the platform (lines from the platform's setup in September 2026 name the operator's own address) | permanently |
 | Backups | the nightly copy of the database, encrypted (AES-256), on our own computers in Switzerland and one copy at Proton Drive (Proton AG, Switzerland), which cannot read it; uploaded files are mirrored encrypted the same way | the newest 14 backups are kept; older ones are deleted; a deleted file leaves the mirror after 14 days |
+
+Erasing your account removes your proposals as well, except published modules you chose to keep.
 
 What stays in your browser, and only there: your projects, the board's record trail, your theme and your sign-in token.
 

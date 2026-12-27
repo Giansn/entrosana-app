@@ -3732,8 +3732,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-citation.facts.3.1": {
-  "text": "On the command line, and as an MCP server for language models",
-  "src": "3763abc2",
+  "text": "On the command line, and as an MCP server for large language models",
+  "src": "981f1a39",
   "where": [
    "assets/catalogue.js"
   ],
@@ -4605,8 +4605,8 @@
   "at": "assets/detail.js:170"
  },
  "detail.points.hint": {
-  "text": "One point per account. A report goes to the team with the reason you give.",
-  "src": "83fc15f6",
+  "text": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+  "src": "c2093cb8",
   "where": [
    "assets/detail.js"
   ],
@@ -4616,8 +4616,8 @@
   "at": "assets/detail.js:190"
  },
  "detail.points.hintSignIn": {
-  "text": "Sign in to give a point. A report goes to the team with the reason you give.",
-  "src": "6e294afd",
+  "text": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+  "src": "edda70bd",
   "where": [
    "assets/detail.js"
   ],
@@ -7103,8 +7103,8 @@
   "at": "assets/me.js:722"
  },
  "me.data.sub": {
-  "text": "Download everything the platform holds about you. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to.",
-  "src": "e0c4a14e",
+  "text": "Download what is stored with your account. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to.",
+  "src": "37ba3270",
   "where": [
    "assets/me.js"
   ],
@@ -8203,8 +8203,8 @@
   "at": "assets/me.js:710"
  },
  "me.info.private": {
-  "text": "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work.",
-  "src": "64ecdc7b",
+  "text": "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work.",
+  "src": "0c1dd030",
   "where": [
    "assets/me.js"
   ],
@@ -8236,8 +8236,8 @@
   "at": "assets/me.js:730"
  },
  "me.info.trail": {
-  "text": "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and anyone can verify it.",
-  "src": "7ee72830",
+  "text": "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and the team can verify it.",
+  "src": "24405ab2",
   "where": [
    "assets/me.js"
   ],
@@ -11222,8 +11222,8 @@
   "at": "guidelines.html:123"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Disagree with the work, not with the person. Reports about a module go to the team through the report form on the module page; the team answers.",
-  "src": "69762b73",
+  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer.",
+  "src": "bcaabc47",
   "where": [
    "guidelines.html"
   ],
@@ -11330,8 +11330,8 @@
   "at": "guidelines.html:120"
  },
  "page.guidelines.signInLinksLast": {
-  "text": "Sign-in links last 20 minutes, a device stays signed in for 30 days, and you get a mail when a new device signs in. Unconfirmed addresses are deleted after 7 days, requests and unanswered invitations after 180 days. An account with no sign-in for two years gets a notice and is erased three months later. Export or erase your data any time on your account page; a module stays under your name only if you say so.",
-  "src": "859ee978",
+  "text": "Sign-in links last 20 minutes, a device stays signed in for 30 days, and you get a mail when a new device signs in. Unconfirmed addresses and proposals that are never confirmed are deleted after 7 days, requests and unanswered invitations after 180 days. A confirmed proposal has no deletion date: an accepted one stays while it is accepted or published, a rejected or withdrawn one until you delete it. An account with no sign-in for two years gets a notice and is erased three months later, unless someone signs in. Export or erase your data any time on your account page; a module stays under your name only if you say so.",
+  "src": "937b11c1",
   "where": [
    "guidelines.html"
   ],
@@ -11342,8 +11342,8 @@
   "at": "guidelines.html:132"
  },
  "page.guidelines.theHubHoldsNo": {
-  "text": "The platform holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
-  "src": "1abccb67",
+  "text": "The platform holds no pupil accounts and no pupil data. Teachers and other school staff register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
+  "src": "155cee26",
   "where": [
    "guidelines.html"
   ],
@@ -11810,8 +11810,8 @@
   "at": "request.html:18"
  },
  "page.request.desc": {
-  "text": "Ask entrosana for a module, a tool or a service. The request goes to info@entrosana.com; you can also call 077 529 73 01.",
-  "src": "9017a4b2",
+  "text": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
+  "src": "fb02f140",
   "where": [
    "request.html"
   ],
@@ -12518,8 +12518,8 @@
   "at": "start.html:107"
  },
  "page.start.noYouCanLook": {
-  "text": "No. You can look around, propose a module or send a request without one. An account adds your own page and space for your files.",
-  "src": "ac48a62d",
+  "text": "No. You can look around, propose a module or send a request without one. An account adds space for your files and, if you switch it on, your own public page.",
+  "src": "e40e8198",
   "where": [
    "start.html"
   ],
@@ -14599,8 +14599,8 @@
   "at": "assets/propose.js:31"
  },
  "propose.step.confirm.text": {
-  "text": "We mail you a link. Open it within 7 days, or the proposal is deleted.",
-  "src": "26e31737",
+  "text": "We mail you a link that is valid for one hour. Open it to confirm; a proposal that is not confirmed is deleted after 7 days.",
+  "src": "535cf25c",
   "where": [
    "assets/propose.js"
   ],
@@ -15467,7 +15467,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:83"
+  "at": "assets/request.js:99"
  },
  "request.check.email": {
   "text": "An address we can answer to.",
@@ -15478,7 +15478,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:65"
+  "at": "assets/request.js:75"
  },
  "request.check.fails.one": {
   "text": "One field needs attention.",
@@ -15489,7 +15489,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/request.js:67"
+  "at": "assets/request.js:77"
  },
  "request.check.fails.other": {
   "text": "{count} fields need attention.",
@@ -15500,7 +15500,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/request.js:67"
+  "at": "assets/request.js:77"
  },
  "request.check.name": {
   "text": "Your name, at least two characters.",
@@ -15511,7 +15511,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:64"
+  "at": "assets/request.js:74"
  },
  "request.check.text": {
   "text": "A few words on what you need.",
@@ -15522,7 +15522,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:66"
+  "at": "assets/request.js:76"
  },
  "request.email.help": {
   "text": "For the answer and a short confirmation.",
@@ -15533,7 +15533,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:53"
+  "at": "assets/request.js:62"
  },
  "request.email.label": {
   "text": "Your e-mail",
@@ -15544,7 +15544,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:53"
+  "at": "assets/request.js:62"
  },
  "request.eyebrow": {
   "text": "Ask entrosana",
@@ -15555,7 +15555,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:38"
+  "at": "assets/request.js:47"
  },
  "request.field.optional": {
   "text": "(optional)",
@@ -15566,7 +15566,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:24"
+  "at": "assets/request.js:27"
  },
  "request.kind.contribute": {
   "text": "Contribute to a module",
@@ -15577,7 +15577,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:17"
+  "at": "assets/request.js:20"
  },
  "request.kind.label": {
   "text": "What you ask for",
@@ -15588,7 +15588,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:54"
+  "at": "assets/request.js:63"
  },
  "request.kind.module": {
   "text": "A module for my class or school",
@@ -15599,7 +15599,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:15"
+  "at": "assets/request.js:18"
  },
  "request.kind.other": {
   "text": "Something else",
@@ -15610,7 +15610,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:18"
+  "at": "assets/request.js:21"
  },
  "request.kind.report": {
   "text": "Report a module or tool",
@@ -15621,7 +15621,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:17"
+  "at": "assets/request.js:20"
  },
  "request.kind.service": {
   "text": "A service: run it with us, train us, advise us",
@@ -15632,7 +15632,29 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:16"
+  "at": "assets/request.js:19"
+ },
+ "request.kind.toInfo": {
+  "text": "This goes to info@entrosana.com.",
+  "src": "a2432590",
+  "where": [
+   "assets/request.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/request.js:42"
+ },
+ "request.kind.toSygnif": {
+  "text": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+  "src": "4d4de456",
+  "where": [
+   "assets/request.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/request.js:41"
  },
  "request.kind.tool": {
   "text": "A tool or connector",
@@ -15643,7 +15665,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:16"
+  "at": "assets/request.js:19"
  },
  "request.kind.track": {
   "text": "A subject we do not offer yet",
@@ -15654,7 +15676,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:15"
+  "at": "assets/request.js:18"
  },
  "request.mail": {
   "text": "Write a mail instead",
@@ -15665,7 +15687,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:58"
+  "at": "assets/request.js:68"
  },
  "request.name.label": {
   "text": "Your name",
@@ -15676,7 +15698,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:53"
+  "at": "assets/request.js:62"
  },
  "request.offline": {
   "text": "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.",
@@ -15687,7 +15709,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:79"
+  "at": "assets/request.js:95"
  },
  "request.org.label": {
   "text": "School or organisation",
@@ -15698,7 +15720,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:53"
+  "at": "assets/request.js:62"
  },
  "request.result.failed": {
   "text": "Not sent: {error}.",
@@ -15709,7 +15731,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:77"
+  "at": "assets/request.js:93"
  },
  "request.result.received": {
   "text": "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.",
@@ -15720,7 +15742,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:75"
+  "at": "assets/request.js:89"
+ },
+ "request.result.receivedSygnif": {
+  "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.",
+  "src": "6586f691",
+  "where": [
+   "assets/request.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/request.js:88"
  },
  "request.result.tooMany": {
   "text": "Too many attempts from here; try again in an hour, or call {phone}.",
@@ -15731,18 +15764,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:76"
+  "at": "assets/request.js:92"
  },
  "request.rule": {
-  "text": "Everything is required except the organisation. No account needed. Replies come from info@entrosana.com, or call ",
-  "src": "5a1e8d4b",
+  "text": "Everything is required except the organisation. No account needed. You can also call ",
+  "src": "bba53e72",
   "where": [
    "assets/request.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:44"
+  "at": "assets/request.js:53"
  },
  "request.send": {
   "text": "Send the request",
@@ -15753,7 +15786,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:57"
+  "at": "assets/request.js:67"
  },
  "request.sending": {
   "text": "Sending…",
@@ -15764,7 +15797,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:68"
+  "at": "assets/request.js:78"
  },
  "request.sent": {
   "text": "Sent",
@@ -15775,7 +15808,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:75"
+  "at": "assets/request.js:90"
  },
  "request.text.label": {
   "text": "Your request",
@@ -15786,7 +15819,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:54"
+  "at": "assets/request.js:63"
  },
  "request.text.placeholder": {
   "text": "Who is it for, what should it do, and by when?",
@@ -15797,7 +15830,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:52"
+  "at": "assets/request.js:61"
  },
  "request.title": {
   "text": "Request a module, a tool or a service",
@@ -15808,7 +15841,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:39"
+  "at": "assets/request.js:48"
  },
  "review.apps.approve": {
   "text": "approve",
@@ -16933,8 +16966,8 @@
   "at": "assets/search.js:116"
  },
  "search.foot": {
-  "text": "↑ ↓ move · Enter opens · Esc closes · nothing you type is stored or logged",
-  "src": "7503fbc4",
+  "text": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
+  "src": "d3f9d4e1",
   "where": [
    "assets/search.js"
   ],
@@ -21032,8 +21065,8 @@
   "at": "assets/submit.js:148"
  },
  "submit.email.help": {
-  "text": "Only for the confirmation link and our answer.",
-  "src": "6643ecef",
+  "text": "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address.",
+  "src": "2c4f4ab3",
   "where": [
    "assets/submit.js"
   ],
@@ -21373,8 +21406,8 @@
   "at": "assets/submit.js:201"
  },
  "submit.result.unsent": {
-  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again in a few minutes with «Send again», or write to info@entrosana.com.",
-  "src": "17223628",
+  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
+  "src": "006f808b",
   "where": [
    "assets/submit.js"
   ],

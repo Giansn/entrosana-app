@@ -332,7 +332,7 @@ test("seite /contribute/submit: geht die bestätigungsmail nicht hinaus, bleibt 
   for (const c of inputs.filter(i => i.type === "checkbox")) c.checked = true;
   form.fire("submit"); await p.settle();
   assert.equal(posts.length, 1, "das Formular wurde nicht abgeschickt: " + p.text().slice(-200));
-  assert.match(p.text(), /Received as #7, but the confirmation mail could not be sent just now\. Try again in a few minutes with «Send again», or write to info@entrosana\.com\./);
+  assert.match(p.text(), /Received as #7, but the confirmation mail could not be sent just now\. Try again later with «Send again», or write to info@entrosana\.com\./);
   assert.doesNotMatch(p.text(), /within 7 days|Sign in on \/me/);
   assert.equal(button.disabled, false); assert.equal(button.textContent, "Send again");
   const kept = () => JSON.parse(p.storage["entrosana-app:submissions"] || "[]");

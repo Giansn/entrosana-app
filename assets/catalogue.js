@@ -178,7 +178,7 @@ window.__catalogue = {
      ["What it reads","be.lehrplan.ch, Bern cantonal edition"],
      ["Built with","Python 3.7 or newer, standard library only"],
      ["Dependencies","None — no SDK, no virtual environment"],
-     ["How it is used","On the command line, and as an MCP server for language models"],
+     ["How it is used","On the command line, and as an MCP server for large language models"],
      ["Curriculum content","None is shipped: the index is built on your own machine on first use, about 474 pages in roughly eight minutes. Afterwards it works offline"],
      ["Licence","AGPL-3.0, full text in the repository"]
     ],

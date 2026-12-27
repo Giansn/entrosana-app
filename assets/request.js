@@ -1,6 +1,9 @@
 /* request.js — /request: eine Anfrage an entrosana (Modul, Track, Werkzeug,
- * Dienst). Kein Konto, keine Marke; der Text geht an info@entrosana.com, die
- * anfragende Person bekommt eine kurze Bestätigung. Aufbau wie /contribute/submit:
+ * Dienst). Kein Konto, keine Marke; die anfragende Person bekommt eine kurze Bestätigung.
+ * Wohin der Text geht, hängt an der Art (api/server.mjs, POST /api/requests): eine Meldung zu einem Modul («report») und
+ * ein Angebot mitzuarbeiten («contribute») gehen an sygnif@entrosana.com, das ein grosses Sprachmodell liest; alles
+ * andere an info@entrosana.com. Die Seite sagt das unter der Auswahl und nach dem Senden für die gewählte Art (dritte
+ * Runde: vorher nannte sie für alle Arten info@). Aufbau wie /contribute/submit:
  * eine Spalte, Beschriftung und Hilfe am Feld, Prüfung vor dem Senden, Live-Zeile.
  * Texte über I18N.t (i18n, 2026-12-01); gezeichnet wird in I18N.ready (für en sofort). */
 (function () {
@@ -32,6 +35,12 @@
   function bad(f, msg) { f.classList.add("is-bad"); f.help.hidden = false; f.help.textContent = msg; f.input.setAttribute("aria-invalid", "true"); }
   function good(f) { f.classList.remove("is-bad"); f.help.textContent = f.baseHelp; f.help.hidden = !f.baseHelp; f.input.removeAttribute("aria-invalid"); }
   function note(kind, text) { out.textContent = ""; out.appendChild(el("p", "note note--" + kind, text)); }
+  // Die beiden Arten, die an sygnif@ gehen (REQUEST_KINDS in api/server.mjs: report und contribute); alles andere geht an info@.
+  function toSygnif(k) { return k === "report" || k === "contribute"; }
+  function whereTo(k) {
+    return toSygnif(k) ? t("request.kind.toSygnif", "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.")
+                       : t("request.kind.toInfo", "This goes to info@entrosana.com.");
+  }
 
   I.ready(function () {
   var sec = el("section", "block hair");
@@ -41,7 +50,7 @@
   // wandert in die Regelzeile des Formulars, wo sie auf /contribute/submit auch steht.
   var card = el("div", "card submit"); sec.appendChild(card); host.appendChild(sec);
   var form = el("form"); form.noValidate = true; card.appendChild(form);
-  var rule = el("p", "submit__rule", t("request.rule", "Everything is required except the organisation. No account needed. Replies come from info@entrosana.com, or call "));
+  var rule = el("p", "submit__rule", t("request.rule", "Everything is required except the organisation. No account needed. You can also call "));
   var tel = el("a", null, PHONE); tel.href = TEL; rule.appendChild(tel); rule.appendChild(document.createTextNode(".")); form.appendChild(rule);
 
   var name = el("input"); name.type = "text"; name.maxLength = 120; name.autocomplete = "name"; name.required = true;
@@ -51,7 +60,8 @@
   var pre = q.get("kind"); if (pre && KINDS.indexOf(pre) >= 0) kind.value = pre;
   var text = el("textarea"); text.rows = 6; text.maxLength = 4000; text.required = true; text.placeholder = t("request.text.placeholder", "Who is it for, what should it do, and by when?");
   var fName = field(t("request.name.label", "Your name"), name, null), fEmail = field(t("request.email.label", "Your e-mail"), email, t("request.email.help", "For the answer and a short confirmation.")), fOrg = field(t("request.org.label", "School or organisation"), org, null, true);
-  var fKind = field(t("request.kind.label", "What you ask for"), kind, null), fText = field(t("request.text.label", "Your request"), text, null);
+  var fKind = field(t("request.kind.label", "What you ask for"), kind, whereTo(kind.value)), fText = field(t("request.text.label", "Your request"), text, null);
+  kind.addEventListener("change", function () { fKind.baseHelp = whereTo(kind.value); fKind.help.textContent = fKind.baseHelp; });
   var fs = el("fieldset"); [fName, fEmail, fOrg, fKind, fText].forEach(function (f) { fs.appendChild(f); }); form.appendChild(fs);   // Gruppe: gleicher Abstand wie im Vorschlagsformular
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
   var actions = el("div", "actions"); var go = el("button", "btn", t("request.send", "Send the request")); go.type = "submit"; actions.appendChild(go);
@@ -66,13 +76,19 @@
     if (text.value.trim().length < 10) { bad(fText, t("request.check.text", "A few words on what you need.")); fails.push(fText); }
     if (fails.length) { note("warn", tn("request.check.fails", fails.length, "One field needs attention.", "{count} fields need attention.")); fails[0].input.focus(); return; }
     go.disabled = true; note("idle", t("request.sending", "Sending…"));
+    var asked = kind.value;   // die Art, wie sie jetzt gewählt ist: sie entscheidet über das Postfach und den Satz danach
     // Eingangsbestätigung in der Sprache der Seite, wenn die Adresse kein Konto hat (i18n).
     function withLang(b) { if (I.lang !== "en") b.ui_lang = I.lang; return b; }
     fetch("/api/requests", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(withLang({ name: name.value.trim(), email: email.value.trim(), org: org.value.trim(), kind: kind.value, text: text.value.trim(), website: hp.value, module: (q.get("module") || "") })) })
+      body: JSON.stringify(withLang({ name: name.value.trim(), email: email.value.trim(), org: org.value.trim(), kind: asked, text: text.value.trim(), website: hp.value, module: (q.get("module") || "") })) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (r) {
-        if (r.s === 202) { note("ok", t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.", { id: r.j.id, email: email.value.trim() })); go.textContent = t("request.sent", "Sent"); }
+        if (r.s === 202) {
+          var v = { id: r.j.id, email: email.value.trim() };
+          note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.", v)
+                                          : t("request.result.received", "Received as request #{id}. info@entrosana.com answers within a few days; a short confirmation is on its way to {email}.", v));
+          go.textContent = t("request.sent", "Sent");
+        }
         else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "Too many attempts from here; try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { go.disabled = false; note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
       })

@@ -12,15 +12,15 @@ The web server writes a visit log: time, host, IP address, method, path, status,
 
 ## What is public
 
-Your profile is not public until you switch your public page on, under Profile on your account page. Until then nobody outside the platform's team can open it; the team's list of accounts shows your address and what you filled in. Accounts that had a public page before this switch existed kept it and can switch it off there. A page that is on shows: name, standing, picture, organisation or school, role, the line about you, biography, place, a contact address you set yourself, website, languages, the date you joined, published modules, public journal entries and public files; the search finds only people whose page is on. Never your sign-in address. Your picture is shown to others only on your public page; while the page is off, only your own signed-in devices can load it. One thing does not depend on the switch: a file you mark public has a link anyone can open. Published modules carry your name under the AGPL-3.0, and the catalogue file lives in the code repository at GitHub.
+Your profile is not public until you switch your public page on, under Profile on your account page. Until then nobody outside the platform's team can open it; the team's list of accounts shows your address and what you filled in. Accounts that had a public page before this switch existed kept it and can switch it off there. A page that is on shows: name, standing, picture, organisation or school, role, the line about you, biography, place, a contact address you set yourself, website, languages, the date you joined, published modules, public journal entries and public files; the search finds only people whose page is on. Never your sign-in address. Your picture is shown to others only on your public page; while the page is off, the picture's address answers only with its key, and the platform gives that key to your account alone. One thing does not depend on the switch: a file you mark public has a link anyone can open. Published modules carry your name under the AGPL-3.0, and the catalogue file lives in the code repository at GitHub.
 
 ## Mail
 
-The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text). Mail to info@entrosana.com is read by people.
+The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text).
 
 ## What you can do yourself
 
-- Export everything the platform holds about you as JSON.
+- Download what is stored with your account, as JSON.
 - Change or empty every profile field, remove the picture, change or delete journal entries, delete files.
 - Erase your account; you choose whether published modules keep your name.
 - Withdraw an undecided proposal on its status page.
@@ -29,7 +29,7 @@ For anything else write to info@entrosana.com; the answer comes within 30 days. 
 
 ## Children and schools
 
-The platform holds no pupil accounts and no pupil data. Teachers and schools register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
+The platform holds no pupil accounts and no pupil data. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
 
 ## Who else receives data
 
