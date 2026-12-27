@@ -7,7 +7,7 @@
    Adressen im privaten Raum (LAN, Loopback, Tailnet) darf nur der Eigentümer messen
    lassen: e14 ist sonst ein Sprungbrett in fremde Netze. Aufgelöst wird vor jeder Prüfung
    (vetTarget), und verbunden wird genau zu den Adressen, die dabei geprüft wurden. */
-import { connect as tcpConnect, isIP, BlockList } from "node:net";
+import { Socket, isIP, BlockList } from "node:net";
 import { connect as tlsConnect } from "node:tls";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -137,10 +137,39 @@ export async function guardTarget(host, ownerMayUsePrivate, { resolve, timeout =
 }
 // lookup() für net, tls und http: gibt nur heraus, was vetTarget() geprüft hat. Mit all (Happy Eyeballs) alle
 // geprüften Adressen, sonst die erste. Steht im Ziel schon eine Adresse, fragt Node gar nicht erst.
-const pinned = (v) => (host, opts, cb) => {
+// Die Antwort kommt in einem späteren Tick, wie bei jeder echten Auflösung (2026-12-27, dritte Runde, S1). Bis dahin
+// kam sie im selben Aufruf: scheiterte dann der Verbindungsversuch sofort (keine Route für IPv6, die
+// Broadcast-Adresse des eigenen Netzes), war die Verbindung schon zerstört, bevor http, https oder tls ihren
+// «error»-Abnehmer angehängt hatten, und tls.connect() warf gleich selbst. Ein «error» ohne Abnehmer beendet den
+// Prozess: ein einziger Eintrag eines beliebigen Kontos hielt so den ganzen Dienst an, und die Prüfuhr wiederholte es.
+export const pinned = (v) => (host, opts, cb) => {
   if (typeof opts === "function") { cb = opts; opts = {}; }
-  if (opts && opts.all) cb(null, v.addresses); else cb(null, v.addresses[0].address, v.addresses[0].family);
+  if (opts && opts.all) process.nextTick(cb, null, v.addresses); else process.nextTick(cb, null, v.addresses[0].address, v.addresses[0].family);
 };
+// Jede Verbindung einer Prüfung entsteht hier und nur hier (dritte Runde, S1): tcp:, tls: und die Anfragen von url:
+// und mcp:. Der «error»-Abnehmer hängt an der Verbindung, bevor connect() überhaupt gerufen wird, und bleibt dort:
+// kein Fehler dieser Verbindung ist je ohne Abnehmer, wann immer er kommt, auch wenn eine Auflösung doch einmal im
+// selben Aufruf antwortete. Herausgegeben wird die Verbindung erst, wenn sie steht: cb(fehler) oder cb(null, verbindung),
+// genau einmal. TLS (secure: die Optionen für tls.connect) wird erst über die stehende Verbindung gelegt; so entsteht
+// auch die verschlüsselte nie in einem Aufruf, der zugleich verbindet. Die Frist (signal) schliesst die Verbindung.
+// lookup nur für Tests.
+const QUIET = () => {};
+export function connectVetted(v, host, port, signal, secure, cb, lookup = pinned(v)) {
+  let told = false; const tell = (e, s) => { if (told) return; told = true; cb(e, s); };
+  const raw = new Socket();
+  raw.on("error", tell);
+  const stop = () => raw.destroy();
+  raw.once("close", () => { signal.removeEventListener("abort", stop); tell(new Error("closed before it was connected")); });
+  if (signal.aborted) return void raw.destroy();
+  signal.addEventListener("abort", stop, { once: true });
+  raw.once("connect", () => {
+    if (!secure) return tell(null, raw);
+    let s; try { s = tlsConnect({ ...secure, socket: raw }); } catch (e) { raw.destroy(); return tell(e); }
+    s.on("error", QUIET);
+    tell(null, s);
+  });
+  try { raw.connect({ host, port, lookup }); } catch (e) { raw.destroy(); tell(e); }
+}
 
 const withTimeout = (ms) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return { signal: c.signal, done: () => clearTimeout(t) }; };
 const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 90 ? s + " s" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d"; };
@@ -151,8 +180,12 @@ const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse
 // ihr folgt, lässt das neue Ziel erst prüfen. Gelesen wird höchstens max (0: nur der Status), dann ist Schluss.
 function request(url, v, { method = "GET", headers = {}, body = null, signal, max = 0 }) {
   return new Promise((resolve, reject) => {
-    const u = new URL(url);
-    const req = (u.protocol === "https:" ? httpsRequest : httpRequest)(u, { method, headers, signal, agent: false, lookup: pinned(v) }, (res) => {
+    const u = new URL(url), secure = u.protocol === "https:";
+    // Ohne Agent, mit der eigenen Verbindung (dritte Runde, S1). Host-Kopf und Standardport wie mit Agent: darum
+    // defaultPort. SNI und Zertifikatsprüfung bleiben beim Namen; eine Adresse als Ziel bekommt wie bisher kein SNI.
+    const host = u.hostname.replace(/^\[|\]$/g, ""), port = Number(u.port) || (secure ? 443 : 80);
+    const dial = (_options, made) => { connectVetted(v, host, port, signal, secure ? { host, servername: isIP(host) ? undefined : host } : null, made); };
+    const req = (secure ? httpsRequest : httpRequest)(u, { method, headers, signal, defaultPort: secure ? 443 : 80, createConnection: dial }, (res) => {
       // Gelesen wird in einen einzigen Puffer, der höchstens max gross wird (2026-12-27, zweite Runde, A1). Vorher
       // wurde jedes Stück einzeln aufbewahrt und nur die Summe der Bytes gezählt: eine Antwort in Ein-Byte-Stücken
       // (chunked) hielt für 1 MB Nutzlast eine Million Stücke fest, und ein einziges «check now» brachte den Prozess
@@ -250,26 +283,33 @@ async function checkMcp(target, vet, signal) {
 }
 function checkTcp(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tcpConnect({ host, port, lookup: pinned(v) });
-    s.once("connect", () => { const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms }); });
-    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
-    s.once("error", (e) => { resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
+    const t0 = Date.now();
+    signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true });   // connectVetted schliesst die Verbindung
+    connectVetted(v, host, port, signal, null, (e, s) => {
+      if (e) return resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 });
+      const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms });
+    });
   });
 }
 function checkTls(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, rejectUnauthorized: false, lookup: pinned(v) });
-    s.once("secureConnect", () => {
-      const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
-      if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
-      const days = Math.floor((Date.parse(c.valid_to) - Date.now()) / 86400e3);
-      const trusted = s.authorized !== false;
-      if (days < 0) return resolve({ state: "off", status: `certificate expired ${-days} d ago`, ms });
-      if (!trusted) return resolve({ state: "warn", status: `certificate not trusted · ${days} d left`, ms });
-      resolve({ state: days <= 14 ? "warn" : "ok", status: `certificate valid ${days} more days · ${ms} ms`, ms });
+    const t0 = Date.now();
+    const off = (e) => resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 });
+    signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true });
+    connectVetted(v, host, port, signal, { host, servername: host, rejectUnauthorized: false }, (e, s) => {
+      if (e) return off(e);
+      s.once("secureConnect", () => {
+        const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
+        if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
+        const days = Math.floor((Date.parse(c.valid_to) - Date.now()) / 86400e3);
+        const trusted = s.authorized !== false;
+        if (days < 0) return resolve({ state: "off", status: `certificate expired ${-days} d ago`, ms });
+        if (!trusted) return resolve({ state: "warn", status: `certificate not trusted · ${days} d left`, ms });
+        resolve({ state: days <= 14 ? "warn" : "ok", status: `certificate valid ${days} more days · ${ms} ms`, ms });
+      });
+      s.once("error", off);
+      s.once("close", () => off(new Error("closed during the handshake")));   // endet sie ohne Fehler und ohne Zertifikat, endet auch die Prüfung
     });
-    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
-    s.once("error", (e) => { resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
 // Jede Prüfung fragt den Zielschutz selbst, nicht nur das Anlegen (2026-12-27, Audit Fund 2): ein Eintrag von früher
