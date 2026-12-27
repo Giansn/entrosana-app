@@ -10,6 +10,8 @@
 // Dritte Runde (2026-12-27, nach der zweiten Prüfung; die einzelnen Punkte stehen bei ihren Tests weiter unten):
 // der Rahmen einer fremden Seite, /api/stand, das Cookie, die Herkunft, und an der Regel selbst: ein Eintrag ohne Port
 // heisst der Name mit dem Port der Konsole, 0.0.0.0 und :: gelten nie, ein kaputter Port bekommt 400.
+// Vierte Runde (2026-12-27, nach der dritten Prüfung, N3): die Anmeldung geht mit POST statt mit dem Schlüssel in der
+// Adresse; der Test dazu steht am Ende.
 // Echte Konsolen (python3) in einem eigenen HOME auf 127.0.0.1; rohe Anfragen über node:http, um Host und Origin zu setzen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -39,13 +41,17 @@ async function console_(script, env, ready) {
     child.stdout.on("data", (d) => { out += d; if (ready.test(out)) { clearTimeout(late); ok(); } });
     child.on("exit", (c) => { clearTimeout(late); bad(new Error(script + " exited " + c + " " + log)); });
   }).catch((e) => { child.kill(); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); throw e; });
-  const call = (method, path, { host, origin, type, body, cookie, more } = {}) => new Promise((ok, bad) => {
+  // body: ein Rumpf als JSON; form: ein Rumpf, wie ein Formular ihn schickt (Text); local: von welcher Adresse dieser
+  // Maschine die Anfrage ausgeht (127.0.0.2 ist auch die eigene Maschine, aber nicht die Adresse, der die Konsole traut).
+  const call = (method, path, { host, origin, type, body, form, cookie, more, local } = {}) => new Promise((ok, bad) => {
     const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host, ...more }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
-    const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
-    const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t, h: res.headers })); });
-    r.on("error", bad); r.end(data);
+    const data = form !== undefined ? form : body === undefined ? null : JSON.stringify(body); if (data !== null) headers["Content-Length"] = Buffer.byteLength(data);
+    const r = request({ host: "127.0.0.1", port, method, path, headers, ...(local ? { localAddress: local } : {}) }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t, h: res.headers })); });
+    r.on("error", bad); r.end(data === null ? undefined : data);
   });
-  return { port, home, call, log: () => log, stop: async () => { child.kill(); await new Promise((r) => setTimeout(r, 100)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
+  // Anhalten: warten, bis der Prozess wirklich zu Ende ist (nicht eine feste Zeit lang), dann den Ordner entfernen.
+  const stop = async () => { if (child.exitCode === null && child.signalCode === null) { const gone = new Promise((r) => child.once("exit", r)); child.kill(); await gone; } rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+  return { port, home, call, log: () => log, stop };
 }
 // Stellvertreter für git, systemctl und tailscale im Ordner der Konsole, vorn im PATH: jeder Aufruf kommt als Zeile nach
 // calls.log und scheitert. So zeigt ein Test, ob eine Anfrage die Konsole arbeiten liess, und keine Probe fasst ein
@@ -66,11 +72,15 @@ const raw = (c, lines) => new Promise((ok, bad) => {
   s.end(Buffer.from(lines.join("\r\n") + "\r\n\r\n", "latin1"));
 });
 // Warten, bis das Protokoll der Konsole (stderr) n Zeilen mehr hat als vorher; zurück kommen die neuen Zeilen.
-const logged = async (c, before, n) => { for (let i = 0; i < 100; i++) { const now = c.log().split("\n").filter(Boolean); if (now.length >= before + n) return now.slice(before); await new Promise((r) => setTimeout(r, 20)); } return c.log().split("\n").filter(Boolean).slice(before); };
+const logged = async (c, before, n) => { for (let i = 0; i < 1500; i++) { const now = c.log().split("\n").filter(Boolean); if (now.length >= before + n) return now.slice(before); await new Promise((r) => setTimeout(r, 20)); } return c.log().split("\n").filter(Boolean).slice(before); };
 const logLines = (c) => c.log().split("\n").filter(Boolean).length;
 const keyOf = (c) => readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
-// Anmelden mit dem Schlüssel, wie das Formular der Konsole es tut; zurück kommt «eaa=<wert>» für den Kopf Cookie.
-const signIn = async (c) => ((await c.call("GET", "/login?key=" + keyOf(c))).h["set-cookie"] || [""])[0].split(";")[0];
+// Das Anmeldeformular abschicken, wie ein Browser es von der Seite der Konsole tut (vierte Runde: POST, der Schlüssel
+// im Rumpf, die Herkunft im Kopf Origin). o: was daran anders sein soll.
+const FORM = "application/x-www-form-urlencoded";
+const login = (c, key, o = {}) => c.call("POST", "/login", { origin: `http://127.0.0.1:${c.port}`, type: FORM, form: "key=" + encodeURIComponent(key), ...o });
+// Anmelden mit dem Schlüssel; zurück kommt «eaa=<wert>» für den Kopf Cookie.
+const signIn = async (c) => ((await login(c, keyOf(c))).h["set-cookie"] || [""])[0].split(";")[0];
 const status = async (c, hosts, path = "/login") => { const out = {}; for (const h of hosts) out[h] = (await c.call("GET", path, { host: h })).s; return out; };
 const all = (hosts, code) => Object.fromEntries(hosts.map((h) => [h, code]));
 
@@ -296,7 +306,10 @@ test("beide konsolen: jede antwort verbietet den rahmen einer fremden seite, den
       const answers = {
         "die Anmeldeseite (200)": [200, await c.call("GET", "/login")],
         "die Vorschau, die der Editor einrahmt (200)": [200, await c.call("GET", "/preview/start.html", { cookie })],
-        "die Antwort auf die Anmeldung (302)": [302, await c.call("GET", "/login?key=" + key)],
+        "die Antwort auf die Anmeldung (303)": [303, await login(c, key)],
+        "die Antwort auf einen falschen Schlüssel (303)": [303, await login(c, key + "x")],
+        "die Antwort auf eine Adresse mit dem Schlüssel (303)": [303, await c.call("GET", "/login?key=" + key)],
+        "die Anmeldung von einer fremden Seite (403)": [403, await login(c, key, { origin: "http://evil.example" })],
         "ein fremder Host (403)": [403, await c.call("GET", "/login", { host: `evil.example:${P}` })],
         "ein Pfad, den es nicht gibt (404)": [404, await c.call("GET", "/gibt-es-nicht", { cookie })],
         "ein Schreibaufruf von der eigenen Seite (404, JSON)": [404, await c.call("POST", "/api/gibt-es-nicht", { cookie, origin: `http://${own}`, type: "application/json", body: {} })],
@@ -360,9 +373,9 @@ test("beide konsolen: im cookie steht ein aus dem schlüssel gerechneter wert, n
   for (const [script, ready] of [["admin-app.py", /admin auf/], ["admin-modules-ux.py", /UX page editor/]]) {
     const c = await console_(script, () => ({ HOST: "127.0.0.1" }), ready);
     try {
-      const key = keyOf(c), login = await c.call("GET", "/login?key=" + key);
-      assert.equal(login.s, 302); assert.equal((login.h["set-cookie"] || []).length, 1, script + ": genau ein Cookie nach der Anmeldung");
-      const set = login.h["set-cookie"][0], value = (/^eaa=([^;]+)/.exec(set) || [])[1];
+      const key = keyOf(c), signedIn = await login(c, key);
+      assert.equal(signedIn.s, 303); assert.equal((signedIn.h["set-cookie"] || []).length, 1, script + ": genau ein Cookie nach der Anmeldung");
+      const set = signedIn.h["set-cookie"][0], value = (/^eaa=([^;]+)/.exec(set) || [])[1];
       assert.ok(!set.includes(key), script + ": das Cookie trägt den Zugangsschlüssel selbst");
       assert.match(value, /^[0-9a-f]{64}$/, script + ": kein gerechneter Wert"); assert.match(set, /; HttpOnly/); assert.match(set, /; SameSite=Strict/);
       values.push([key, value]);
@@ -378,7 +391,7 @@ test("beide konsolen: im cookie steht ein aus dem schlüssel gerechneter wert, n
         assert.equal(await where("andere=1; eaa=" + value + "; nochwas=2"), 404);
         for (const wrong of [undefined, "eaa=falsch", "eaa=" + value.slice(0, 63), "eaa=" + value + "0", "xeaa=" + value, "eaa=" + key.split("").reverse().join(""), "eaa=", "eaa=\u00e9\u00fc"]) assert.equal(await where(wrong), "/login", String(wrong));
         // Zeichen ausserhalb von ASCII im Cookie oder im Schlüssel: abgewiesen wie jeder falsche Wert (vorher brach die Verbindung ohne Antwort ab).
-        assert.equal((await c.call("GET", "/login?key=%C3%A9%C3%BC")).s, 200, "ein Schlüssel mit Umlauten: das Formular, kein Abbruch");
+        const umlaut = await login(c, "\u00e9\u00fc"); assert.deepEqual([umlaut.s, umlaut.h.location, umlaut.h["set-cookie"]], [303, "/login?hint=wrong", undefined], "ein Schlüssel mit Umlauten: zurück auf das Formular, kein Abbruch");
         assert.equal((await c.call("POST", "/api/gibt-es-nicht", { cookie: "eaa=falsch", origin: `http://127.0.0.1:${c.port}`, type: "application/json", body: {} })).s, 403);
       }
     } finally { await c.stop(); }
@@ -422,5 +435,78 @@ test("beide konsolen: ohne HOST in der umgebung lauschen sie auf 127.0.0.1, nich
     const src = readFileSync(join(ROOT, f), "utf8");
     assert.match(src, /^HOST = os\.environ\.get\("HOST", "127\.0\.0\.1"\)$/m, f);
     assert.doesNotMatch(src.replaceAll("100.64.0.0/10", ""), /\b100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/, f + " nennt eine Adresse aus dem privaten Netz 100.64.0.0/10");
+  }
+});
+
+// Vierte Runde (dritte Prüfung, N3). Das Anmeldeformular beider Konsolen schickte den Schlüssel mit GET: er stand in der
+// Adresse einer Anfrage, und der Browser legte diese Adresse ab (gemessen: Firefox im Verlauf und in der Sitzungsdatei,
+// Chromium im Zwischenspeicher; ein vertippter Schlüssel blieb in der Adresszeile stehen). Jetzt:
+//  - das Formular geht mit POST, der Schlüssel steht im Rumpf;
+//  - die Seite mit dem Formular und jede Antwort auf das Formular tragen «Cache-Control: no-store», und auf das Formular
+//    folgt immer eine Umleitung (303): keine Seite im Verlauf hängt an einem Rumpf mit dem Schlüssel;
+//  - eine Adresse mit ?key= (ein Lesezeichen von früher) meldet niemanden mehr an und führt auf das Formular;
+//  - wie jedes Schreiben gilt das Formular nur von der Seite der Konsole (Host, Origin) und nur von dort, von wo die
+//    Konsole überhaupt Anfragen annimmt;
+//  - der Schlüssel steht in keiner Antwort und in keiner Zeile, die die Konsole schreibt.
+test("beide konsolen: die anmeldung geht mit POST und wird nirgends aufbewahrt; eine adresse mit dem schlüssel meldet niemanden mehr an", { skip }, async () => {
+  for (const [script, ready] of [["admin-app.py", /admin auf/], ["admin-modules-ux.py", /UX page editor/]]) {
+    const c = await console_(script, (p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `entrosana-admin:${p}` }), ready);
+    try {
+      const P = c.port, own = `127.0.0.1:${P}`, key = keyOf(c), seen = [], S = script + ": ";
+      const ask = async (r) => { r = await r; seen.push(r); return r; };
+      const isForm = (r, what) => { assert.equal(r.s, 200, S + what); assert.equal(r.h["cache-control"], "no-store", S + what + ": die Seite mit dem Formular darf aufbewahrt werden");
+        const form = (/<form\b[^>]*>/i.exec(r.t) || [""])[0]; assert.match(form, /\bmethod=["']post["']/i, S + what + ": das Formular schickt den Schlüssel nicht mit POST («" + form + "»)"); assert.match(form, /\baction=["']\/login["']/, S + what);
+        assert.match(r.t, /<input\b[^>]*\bname=["']?key["']?[^>]*>/i, S + what); assert.match((/<input\b[^>]*\bname=["']?key["']?[^>]*>/i.exec(r.t) || [""])[0], /type=["']?password/i, S + what);
+        // Mit «no-referrer» nennt ein Browser beim Abschicken eines Formulars «null» als Herkunft; die Konsole verlangt ihre eigene.
+        assert.equal(r.h["referrer-policy"], "same-origin", S + what); };
+      const sentence = script === "admin-app.py" ? { address: /Diese Adresse trug den Zugangsschlüssel/, wrong: /Dieser Schlüssel stimmt nicht/ } : { address: /This address carried the access key/, wrong: /That key is not right/ };
+      const noSignIn = (r, where, what) => { assert.deepEqual([r.s, r.h.location, r.h["set-cookie"], r.h["cache-control"]], [303, where, undefined, "no-store"], S + what); };
+
+      // Die Seite mit dem Formular.
+      const page = await ask(c.call("GET", "/login")); isForm(page, "die Seite mit dem Formular"); assert.doesNotMatch(page.t, sentence.address); assert.doesNotMatch(page.t, sentence.wrong);
+
+      // Eine Adresse mit dem Schlüssel: keine Anmeldung mehr, weiter auf das Formular, und dort steht, warum.
+      for (const q of ["?key=" + key, "?x=1&key=" + key, "?key=" + key + "&key=" + key, "?key=", "?key", "?hint=wrong&key=" + key])
+        noSignIn(await ask(c.call("GET", "/login" + q)), "/login?hint=address", "GET /login" + q.replace(key, "<der Schlüssel>") + ": eine Adresse mit dem Schlüssel meldet noch an");
+      const told = await ask(c.call("GET", "/login?hint=address")); isForm(told, "nach einer Adresse mit dem Schlüssel"); assert.match(told.t, sentence.address, S + "kein Wort dazu, warum die Adresse nicht mehr anmeldet");
+      // Was hinter hint= steht, wählt, welcher der festen Sätze erscheint; es erscheint nie selbst.
+      const odd = await ask(c.call("GET", "/login?hint=%3Cb%3Eoha%3C%2Fb%3E")); isForm(odd, "ein fremder Hinweis"); assert.doesNotMatch(odd.t, /oha/);
+
+      // Das Formular mit dem richtigen Schlüssel: 303 nach «/», mit dem Cookie, und nichts davon wird aufbewahrt.
+      const ok = await ask(login(c, key));
+      assert.deepEqual([ok.s, ok.h.location, ok.h["cache-control"], ok.t], [303, "/", "no-store", ""], S + "die Anmeldung"); assert.equal((ok.h["set-cookie"] || []).length, 1, S + "genau ein Cookie");
+      const cookie = ok.h["set-cookie"][0].split(";")[0]; assert.match(cookie, /^eaa=[0-9a-f]{64}$/);
+      assert.equal((await ask(c.call("GET", "/gibt-es-nicht", { cookie }))).s, 404, S + "das Cookie der Anmeldung öffnet die Konsole nicht");
+      // Unter einem Namen der Konsole, mit Host und Origin dieses Namens.
+      assert.equal((await ask(login(c, key, { host: `entrosana-admin:${P}`, origin: `http://entrosana-admin:${P}` }))).h.location, "/", S + "unter ihrem Namen");
+
+      // Ein falscher Schlüssel: zurück auf das Formular, ohne Cookie; dort steht es.
+      for (const wrong of [key + "x", key.slice(0, -1), key.toUpperCase() === key ? key.toLowerCase() : key.toUpperCase(), "", " " + key, "\u00e9\u00fc"]) noSignIn(await ask(login(c, wrong)), "/login?hint=wrong", "ein falscher Schlüssel");
+      const again = await ask(c.call("GET", "/login?hint=wrong")); isForm(again, "nach einem falschen Schlüssel"); assert.match(again.t, sentence.wrong);
+      // Was kein abgeschicktes Formular ist, meldet nicht an, auch mit dem richtigen Schlüssel darin.
+      noSignIn(await ask(c.call("POST", "/login", { origin: `http://${own}`, type: "application/json", body: { key } })), "/login?hint=wrong", "der Schlüssel als JSON");
+      noSignIn(await ask(c.call("POST", "/login", { origin: `http://${own}`, type: "text/plain", form: "key=" + key })), "/login?hint=wrong", "der Schlüssel als text/plain");
+      noSignIn(await ask(c.call("POST", "/login", { origin: `http://${own}`, form: "key=" + key })), "/login?hint=wrong", "ohne Content-Type");
+      noSignIn(await ask(c.call("POST", "/login?key=" + key, { origin: `http://${own}`, type: FORM, form: "" })), "/login?hint=wrong", "der Schlüssel in der Adresse eines POST");
+      noSignIn(await ask(c.call("POST", "/login", { origin: `http://${own}`, type: FORM, form: "schluessel=" + key })), "/login?hint=wrong", "ein anderes Feld");
+      noSignIn(await ask(c.call("POST", "/login", { origin: `http://${own}`, type: FORM, form: "key=" + key + "&x=" + "y".repeat(2100) })), "/login?hint=wrong", "ein Rumpf über 2048 Bytes");
+      assert.equal((await ask(login(c, key, { form: "x=" + "y".repeat(1900) + "&key=" + key }))).h.location, "/", S + "ein Rumpf unter 2048 Bytes mit dem Schlüssel am Ende");
+
+      // Nur von der Seite der Konsole: ein fremder Origin, «null» und kein Origin bekommen 403, auch mit dem richtigen Schlüssel.
+      for (const origin of ["http://evil.example", `http://evil.example:${P}`, "http://127.0.0.1", `https://127.0.0.1:${P}x`, "null", undefined]) {
+        const r = await ask(login(c, key, { origin })); assert.deepEqual([r.s, r.h["set-cookie"], r.h["cache-control"]], [403, undefined, "no-store"], S + "Anmeldung mit Origin " + origin); assert.match(r.t, /fremde Herkunft/); }
+      const foreignHost = await ask(login(c, key, { host: `evil.example:${P}`, origin: `http://evil.example:${P}` })); assert.deepEqual([foreignHost.s, foreignHost.h["set-cookie"]], [403, undefined], S + "ein fremder Host");
+      const brokenPort = await ask(login(c, key, { host: "127.0.0.1:abc" })); assert.deepEqual([brokenPort.s, brokenPort.h["set-cookie"]], [400, undefined], S + "ein kaputter Port");
+      // Nur von dort, von wo die Konsole Anfragen annimmt: 127.0.0.2 ist diese Maschine, aber keine Adresse, der sie traut.
+      const elsewhere = await ask(login(c, key, { local: "127.0.0.2" })); assert.deepEqual([elsewhere.s, elsewhere.t, elsewhere.h["set-cookie"]], [403, "forbidden", undefined], S + "die Anmeldung von einer anderen Adresse");
+      assert.equal((await ask(c.call("GET", "/login", { local: "127.0.0.2" }))).s, 403);
+
+      // Der Schlüssel steht in keiner Antwort (Kopf oder Rumpf) und in keiner Zeile, die die Konsole geschrieben hat.
+      assert.ok(seen.length >= 30, S + "zu wenige Antworten angesehen: " + seen.length);
+      for (const r of seen) { assert.ok(!JSON.stringify(r.h).includes(key), S + "der Schlüssel steht in einem Kopf einer Antwort: " + JSON.stringify(r.h).replace(key, "<der Schlüssel>")); assert.ok(!r.t.includes(key), S + "der Schlüssel steht in einer Antwort"); }
+      const lines = await logged(c, 0, 8);   // sechs abgewiesene Origin, ein fremder Host, ein kaputter Port
+      assert.ok(lines.length >= 8, S + "die abgewiesenen Anmeldungen stehen nicht im Protokoll: " + lines.length + " Zeilen");
+      assert.ok(!c.log().includes(key), S + "der Schlüssel steht im Protokoll der Konsole");
+    } finally { await c.stop(); }
   }
 });

@@ -391,6 +391,15 @@ function normalize(url) {
   return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
 }
 
+// Trägt die Adresse einen Verweis aus einem Brief (?verify=…: Anmeldung, Einladung, Bestätigung eines Vorschlags oder
+// einer Adresse)? Gelesen wie die Seite ihn liest (URLSearchParams in assets/me.js und assets/status.js): der Name
+// zählt, auch maskiert («%76erify») und an jeder Stelle der Abfrage. Vorher ein Muster über die rohe Adresse, an dem
+// die maskierte Schreibweise vorbeiging, während die Seite sie einlöste (dritte Prüfung, kleiner Punkt).
+function carriesLink(url) {
+  const q = String(url || "").indexOf("?");
+  return q >= 0 && new URLSearchParams(String(url).slice(q + 1).split("#")[0]).has("verify");
+}
+
 // docs.entrosana.app (2026-09-10): dieselbe Hülle, dieselben Assets, Text aus docs-site/<seite>.md. Unbekannte Pfade
 // liefern die erste Seite mit 404, wie beim Hub. Gehalten, bis Quelle, Hülle, Glyphen oder app.css sich ändern.
 const docsCache = new Map();
@@ -488,7 +497,9 @@ createServer((req, res) => {
   if (host === "www." + CANON || (host === CANON && proto === "http")) {
     // Das Ziel wird nur angehängt, wenn es ein Pfad ist (2026-12-27, zweite Runde, A6): «le://x/» ergab sonst
     // «https://entrosana.apple://x/», einen anderen Rechner. Alles andere führt auf die Startadresse.
-    res.writeHead(301, { "Location": "https://" + CANON + (String(req.url || "").startsWith("/") ? req.url : "/"), "Content-Length": 0 }).end();
+    // Eine 301 ohne Kopf behält ein Browser auf Dauer, mit ihrem Ziel: trägt die Adresse einen Verweis aus einem Brief,
+    // bleibt auch diese Antwort nirgends liegen (vierte Runde, N1; carriesLink unten).
+    res.writeHead(301, Object.assign({ "Location": "https://" + CANON + (String(req.url || "").startsWith("/") ? req.url : "/"), "Content-Length": 0 }, carriesLink(req.url) ? { "Cache-Control": "no-store" } : {})).end();
     return;
   }
 
@@ -528,7 +539,7 @@ createServer((req, res) => {
   // Browser merken sich keinen dauerhaften Umweg, falls "/" später wieder etwas wird.
   if (path === "/") {
     const q = req.url.indexOf("?");
-    res.writeHead(302, { "Location": "/start" + (q >= 0 ? req.url.slice(q) : ""), "Cache-Control": "no-cache", "Content-Length": 0 }).end();
+    res.writeHead(302, { "Location": "/start" + (q >= 0 ? req.url.slice(q) : ""), "Cache-Control": carriesLink(req.url) ? "no-store" : "no-cache", "Content-Length": 0 }).end();
     return;
   }
 
@@ -552,10 +563,14 @@ createServer((req, res) => {
   // Vorschlags), gibt ihre Adresse niemandem als Referer mit (dritte Runde, P11). Sonst reist der Verweis mit jeder
   // Datei, die die Seite lädt, und mit jedem Aufruf des Dienstes, bevor das Skript der Seite ihn aus der Adresse nehmen
   // kann: dreizehn bis vierzehn Anfragen, gemessen in drei Browsern. Alle anderen Seiten bleiben, wie sie waren.
-  const withLink = /[?&]verify=/.test(req.url);
+  // Und sie wird nirgends aufbewahrt (vierte Runde, dritte Prüfung N1): mit «no-cache» legte der Browser die Seite samt
+  // Adresse in seinen Zwischenspeicher, gemessen eine Datei im Profil mit dem Verweis einer unbeantworteten Einladung.
+  // «no-store» verbietet das; darum auch nie 304 auf eine solche Adresse, sonst bliebe liegen, was ein Browser von
+  // früher noch hat. Der Verlauf des Browsers ist davon nicht berührt: den schreibt er selbst, ohne zu fragen.
+  const withLink = carriesLink(req.url);
   const answer = (noindex) => {
     const etag = INDEXABLE && route === PROFILE ? entry.etag.replace(/"$/, noindex ? '-n"' : '-i"') : entry.etag;
-    if (status === 200 && req.headers["if-none-match"] === etag) {
+    if (status === 200 && !withLink && req.headers["if-none-match"] === etag) {
       res.writeHead(304, Object.assign({ ETag: etag, "Cache-Control": "no-cache" }, vary)).end();
       return;
     }
@@ -565,7 +580,7 @@ createServer((req, res) => {
       // no-cache statt no-store: der Browser darf behalten, muss aber mit dem
       // ETag nachfragen. Änderungen erscheinen weiterhin sofort, Unverändertes
       // kommt als 304 ohne Rumpf zurück statt jedes Mal ganz.
-      "Cache-Control": "no-cache",
+      "Cache-Control": withLink ? "no-store" : "no-cache",
       "ETag": etag,
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": withLink ? "no-referrer" : "strict-origin-when-cross-origin",

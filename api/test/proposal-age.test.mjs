@@ -6,6 +6,9 @@
 // Satz und dasselbe Feld wie das Anmeldeformular und schickt «age_ok: true» mit; ohne das Häkchen geht nichts hinaus.
 // Der Dienst weist einen Vorschlag ohne «age_ok» ab, wenn niemand angemeldet ist (das ist nicht Teil dieser Änderung);
 // hält die Seite jemanden für angemeldet und der Dienst nicht, zeigt sie die Frage nach seiner Antwort.
+// Vierte Runde (dritte Prüfung, kleiner Punkt): die Seite erkannte die Absage des Dienstes an seinem englischen Satz.
+// Der Dienst nennt jetzt daneben das Feld «age_required: true»; die Seite liest das Feld, und der Satz zählt nur noch,
+// wenn das Feld ganz fehlt (ein Dienst von vorher).
 // Das Skript der Seite läuft im Seitenersatz (page-stand-in.mjs) gegen vorbereitete Antworten des Dienstes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -65,4 +68,37 @@ test("vorschlag mit konto: wer angemeldet ist, wird nicht noch einmal gefragt; s
   assert.doesNotMatch(k.p.text(), /Not sent: confirm that you are 13/);
   q.box.checked = true; q.box.fire("change"); await k.send();
   assert.equal(k.posts.length, 2); assert.equal(k.posts[1].age_ok, true); assert.match(k.p.text(), /Received as #9\./);
+});
+
+// Woran die Seite erkennt, dass die Bestätigung des Alters fehlt: am Feld age_required der Antwort. Der Satz daneben
+// ist für Menschen; der Dienst darf ihn ändern oder übersetzen, ohne dass die Frage ausbleibt. Nur ein Dienst von vor
+// der vierten Runde nennt das Feld nicht: dann, und nur dann, zählt sein englischer Satz.
+test("vorschlag: ob die bestätigung des alters fehlt, sagt das feld age_required; der englische satz zählt nur, wenn das feld fehlt", async () => {
+  const store = { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", email: "anna@example.org", name: "Anna Meier" }) };
+  const SENTENCE = "confirm that you are 13 or older, or register on behalf of a younger learner";
+  const refusing = (body) => (r) => r.body.age_ok === true ? [202, { ok: true, id: 9, status: "received", mail: true, trail_ok: null }] : [400, body];
+  const asked = async (body, what) => {
+    const k = await form({ store, answer: refusing(body) }); assert.equal(k.label.length, 0); k.fill(); await k.send(); const q = k.ask();
+    assert.equal(k.posts.length, 1); assert.equal(q.label.length, 1, what + ": die Seite zeigt die Frage nicht"); assert.equal(q.alert[0].textContent, "Please confirm this first."); assert.equal(k.p.focused(), q.box, what);
+    assert.doesNotMatch(k.p.text(), /Not sent/, what); assert.match(k.p.text(), /One field needs attention\./);
+    q.box.checked = true; q.box.fire("change"); await k.send(); assert.equal(k.posts.length, 2, what); assert.equal(k.posts[1].age_ok, true); assert.match(k.p.text(), /Received as #9\./);
+  };
+  const notAsked = async (body, says, what) => {
+    const k = await form({ store, answer: refusing(body) }); k.fill(); await k.send();
+    assert.equal(k.ask().label.length, 0, what + ": die Seite zeigt die Frage nach dem Alter"); assert.equal(k.posts.length, 1); assert.match(k.p.text(), says, what);
+  };
+  // Das Feld, mit dem Satz des Dienstes, mit einem anderen Satz, in einer anderen Sprache, ganz ohne Satz.
+  await asked({ error: SENTENCE, age_required: true }, "Feld und Satz");
+  await asked({ error: "please tell us first that you are old enough", age_required: true }, "das Feld mit einem anderen Satz");
+  await asked({ error: "Bitte zuerst das Alter bestätigen", age_required: true }, "das Feld mit einem deutschen Satz");
+  await asked({ age_required: true }, "das Feld ohne Satz");
+  // Ein Dienst von vorher: kein Feld, nur der Satz.
+  await asked({ error: SENTENCE }, "ein älterer Dienst, nur der Satz");
+  // Nennt der Dienst das Feld und sagt nein, ist es etwas anderes, auch wenn sein Satz dieselben Wörter trägt: die Seite
+  // sagt, was der Dienst sagt, und fragt nicht nach dem Alter.
+  await notAsked({ error: "the summary must not promise «13 or older»", age_required: false }, /Not sent: the summary must not promise «13 or older»\./, "age_required: false");
+  // Nur true heisst ja.
+  await notAsked({ error: "something else", age_required: "no" }, /Not sent: something else\./, "age_required: «no»");
+  // Jede andere Absage bleibt, wie sie war.
+  await notAsked({ error: "title missing or shorter than 3" }, /Not sent: title missing or shorter than 3\./, "eine andere Absage");
 });

@@ -31,6 +31,11 @@
     var input = el("input"); input.type = "text"; input.autocomplete = "off"; input.placeholder = t("me.langs.placeholder", "Type a letter or a name…");
     input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "false"); input.setAttribute("aria-autocomplete", "list");
     var list = el("div", "langpick__list"); list.setAttribute("role", "listbox"); list.hidden = true;
+    // Die Liste der Treffer (vierte Runde, dritte Prüfung N5): sie hatte keinen Namen, das Feld nannte sie nicht, und
+    // welchen Treffer die Pfeiltasten markieren, war nur zu sehen. Jetzt trägt sie die Worte, die über dem Feld stehen,
+    // das Feld nennt sie (aria-controls) und den markierten Treffer (aria-activedescendant), und jeder Treffer sagt,
+    // ob er markiert ist (aria-selected).
+    list.id = "langpick-list-" + (++uid); list.setAttribute("aria-label", t("me.edit.langs", "Languages")); input.setAttribute("aria-controls", list.id);
     function starts(l, q) { return l[1].toLowerCase().indexOf(q) === 0 || (l[2] || "").toLowerCase().indexOf(q) === 0 || l[0] === q; }
     function contains(l, q) { return l[1].toLowerCase().indexOf(q) >= 0 || (l[2] || "").toLowerCase().indexOf(q) >= 0; }
     function render() {
@@ -40,18 +45,22 @@
       input.disabled = sel.length >= max; input.placeholder = input.disabled ? t("me.langs.max", "Up to {max} languages.", { max: max }) : t("me.langs.placeholder", "Type a letter or a name…");
     }
     function filter() {
-      var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1;
+      var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1; input.removeAttribute("aria-activedescendant");
       if (!q) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
       var free = LANGS.filter(function (l) { return sel.indexOf(l[0]) < 0; });
       // Ein einzelner Buchstabe: nur englische Namen mit diesem Anfang, damit unter S nicht «Albanian · Shqip» steht.
       var m = q.length === 1 ? free.filter(function (l) { return l[1].toLowerCase().indexOf(q) === 0; }) : free.filter(function (l) { return starts(l, q); });
       if (!m.length) m = free.filter(function (l) { return contains(l, q); });
-      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : "")); b.type = "button"; b.setAttribute("role", "option"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
-      if (!m.length) list.appendChild(el("span", "langpick__none", t("me.langs.noMatch", "No language matches «{q}».", { q: input.value })));
+      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : "")); b.type = "button"; b.setAttribute("role", "option"); b.id = list.id + "-" + l[0]; b.setAttribute("aria-selected", "false"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
+      // Eine listbox enthält nur Einträge: auch der Satz «kein Treffer» ist einer, einer, den man nicht wählen kann.
+      if (!m.length) { var none = el("span", "langpick__none", t("me.langs.noMatch", "No language matches «{q}».", { q: input.value })); none.setAttribute("role", "option"); none.setAttribute("aria-disabled", "true"); none.setAttribute("aria-selected", "false"); list.appendChild(none); }
       list.hidden = false; input.setAttribute("aria-expanded", "true");
     }
     function add(code) { if (sel.indexOf(code) < 0 && sel.length < max) sel.push(code); input.value = ""; render(); filter(); if (!input.disabled) input.focus(); }
-    function mark(opts) { for (var i = 0; i < opts.length; i++) opts[i].classList.toggle("is-hi", i === hi); if (opts[hi]) opts[hi].scrollIntoView({ block: "nearest" }); }
+    function mark(opts) {
+      for (var i = 0; i < opts.length; i++) { opts[i].classList.toggle("is-hi", i === hi); opts[i].setAttribute("aria-selected", String(i === hi)); }
+      if (opts[hi]) { input.setAttribute("aria-activedescendant", opts[hi].id); opts[hi].scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant");
+    }
     input.addEventListener("input", filter);
     input.addEventListener("keydown", function (e) {
       var opts = list.querySelectorAll(".langpick__opt");
@@ -139,8 +148,10 @@
   var pageFlash = null;    // ein Satz, den der Schalter nach dem nächsten Zeichnen sagt (ein Name macht die Seite öffentlich)
   // Wer die Seite verlässt, bevor sie weiss, ob die letzte Wahl am Schalter gespeichert ist: die Wahl geht in einer
   // Anfrage hinaus, die die Seite überlebt. Sonst bliebe gespeichert, was die Person zuletzt nicht mehr wollte (an aus
-  // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: WebKit bricht
-  // beim Verlassen alle Anfragen ab und meldet das der Seite, bevor «pagehide» kommt.
+  // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: die Wahl kann
+  // noch hinter einer laufenden Speicherung warten. Die Speicherung selbst überlebt die Seite auch (keepalive in
+  // pgSave, vierte Runde): WebKit gibt beim Verlassen alle Anfragen der Seite auf und meldet sie ihr als gescheitert,
+  // bevor «pagehide» kommt; die Seite hält dann auch das Nachlesen für gescheitert und vergisst die Wahl (unknown).
   window.addEventListener("pagehide", function () { if (pageCtl) pageCtl.leave(); });
 
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
@@ -327,7 +338,11 @@
       pgBusyNow(true);
       var over = false, unknown = function () {
         if (over || !pgAlive()) return; over = true; clearTimeout(timer);
-        pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false;
+        // Der Schalter geht zurück auf das, was die Seite zuletzt gelesen hat, und die Wahl ist vergessen (vierte Runde,
+        // dritte Prüfung N2). Vorher ging sie beim Verlassen der Seite doch noch hinaus: der Schalter zeigte «aus», die
+        // Seite sagte «Not saved», und ein Besucher bekam die Seite. Nur wenn die Wahl ist, was der Schalter jetzt zeigt
+        // (hin und zurück, solange die erste Speicherung lief), bleibt sie: dann hält der Dienst vielleicht das Gegenteil.
+        pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false; if (pgWish !== box.checked) pgWish = null;
         pgSay("warn", (lead ? lead + " " : "") + I18N.t("me.edit.publicPageUnknown", "The platform could not be asked what is stored; reload this page to see whether your public page is on."));
       };
       var timer = setTimeout(unknown, PAGE_WAIT);
@@ -358,7 +373,9 @@
         if (x.late || pgCur !== x) return ctl.arrived();
         pgCur = null; next();
       };
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: x.want }) }).then(function (r) {
+      // keepalive (vierte Runde): die Speicherung kommt an, auch wenn die Person die Seite verlässt, während sie unterwegs
+      // ist. WebKit gibt sie sonst auf, sobald die Person einem Verweis folgt: «aus» kam so nie an (gemessen).
+      api("/api/me", { method: "PATCH", keepalive: true, body: JSON.stringify({ public_page: x.want }) }).then(function (r) {
         end(function () {
           if (r.s === 200 && r.j.public_page === x.want) {
             // Der eigenen Antwort ist nur zu trauen, wenn keine ältere Speicherung mehr unterwegs ist oder eben ankam.
@@ -443,15 +460,28 @@
     // genau einen Ort: Profil und Einladen sind eigene Reiter, und die Knöpfe links öffnen den Reiter gleichen Namens.
     var TABS = [["work", I18N.t("me.tab.work", "My work")], ["profile", I18N.t("me.tab.profile", "Profile")], ["account", I18N.t("me.tab.account", "Account")], ["invite", I18N.t("me.tab.invite", "Invite")]].concat(team ? [["team", I18N.t("me.tab.review", "Review")]] : []);
     var tabs = el("div", "tabs"), panes = {}, tabBtn = {};
-    TABS.forEach(function (d) {
-      var b = el("button", "tabs__b", d[1]); b.type = "button"; b.setAttribute("role", "tab");
-      b.addEventListener("click", function () { show(d[0]); }); tabs.appendChild(b); tabBtn[d[0]] = b;
-      var pn = el("div", "me__pane"); pn.hidden = true; panes[d[0]] = pn;
+    // Reiter, wie Hilfsmittel sie erwarten (vierte Runde, dritte Prüfung N5; dasselbe Muster wie die Gebiete auf /modules,
+    // assets/cards.js). Die Knöpfe trugen role=tab, standen aber in keiner tablist, und nichts sagte, welches Fach zu
+    // welchem Reiter gehört. Jetzt: die Zeile ist eine tablist mit Namen, jeder Reiter nennt sein Fach (aria-controls),
+    // jedes Fach ist ein tabpanel mit dem Namen seines Reiters. In der Tab-Reihenfolge steht nur der gewählte Reiter;
+    // Pfeil links und rechts, Pos1 und Ende wechseln ihn und nehmen den Fokus mit. Die Adressen (#profile, #account,
+    // #invite) bleiben, wie sie waren: show() schreibt sie wie bisher.
+    tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", I18N.t("me.eyebrow", "Your account"));
+    TABS.forEach(function (d, i) {
+      var b = el("button", "tabs__b", d[1]); b.type = "button"; b.setAttribute("role", "tab"); b.id = "me-tab-" + d[0]; b.setAttribute("aria-controls", "me-pane-" + d[0]);
+      b.addEventListener("click", function () { show(d[0]); });
+      b.addEventListener("keydown", function (ev) {
+        var to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? TABS.length - 1 : null;
+        if (to === null || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault(); to = TABS[(to + TABS.length) % TABS.length][0]; show(to); tabBtn[to].focus();
+      });
+      tabs.appendChild(b); tabBtn[d[0]] = b;
+      var pn = el("div", "me__pane"); pn.hidden = true; pn.id = "me-pane-" + d[0]; pn.setAttribute("role", "tabpanel"); pn.setAttribute("aria-labelledby", b.id); panes[d[0]] = pn;
     });
     main.appendChild(tabs); TABS.forEach(function (d) { main.appendChild(panes[d[0]]); });
     function show(key, anchor) {
       if (!panes[key]) key = "work";
-      TABS.forEach(function (d) { var on = d[0] === key; panes[d[0]].hidden = !on; tabBtn[d[0]].classList.toggle("is-on", on); tabBtn[d[0]].setAttribute("aria-selected", String(on)); });
+      TABS.forEach(function (d) { var on = d[0] === key; panes[d[0]].hidden = !on; tabBtn[d[0]].classList.toggle("is-on", on); tabBtn[d[0]].setAttribute("aria-selected", String(on)); tabBtn[d[0]].tabIndex = on ? 0 : -1; });
       try { history.replaceState(null, "", "/me" + (key === "work" ? "" : "#" + key)); } catch (e) {}
       if (anchor) { var a = document.getElementById(anchor); if (a) a.scrollIntoView({ block: "start" }); }
     }
@@ -783,7 +813,11 @@
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines";
+    // In einem neuen Fenster (vierte Runde, dritte Prüfung N1): die Seite hält den Verweis aus dem Brief nur noch im
+    // Speicher. Wer den Richtlinien im selben Fenster folgte, fand bei «zurück» das Anmeldeformular und kein Wort mehr
+    // von der Einladung. noopener: das neue Fenster bekommt keinen Griff auf diese Seite.
+    hga.target = "_blank"; hga.rel = "noopener"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
     // Die Fehlerzeile (dritte Runde, P11): «Please confirm this first.» erschien nur sichtbar, niemand hörte es, und der
     // Fokus blieb auf dem Knopf. Jetzt ist die Zeile von Anfang an da und leer (role=alert: was hineinkommt, wird
     // angesagt), das Feld verweist auf sie, gilt als ungültig und bekommt den Fokus.

@@ -52,7 +52,7 @@ export function render(md, opts = {}) {
   const LI = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
   while (i < lines.length) {
     const line = lines[i];
-    if (/^```/.test(line)) { flush(); const lang = line.slice(3).trim(); const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<div class="code"><pre${lang ? ` data-lang="${esc(lang)}"` : ""}><code>${esc(buf.join("\n"))}</code></pre><button class="code__copy" type="button" aria-label="${esc(t("docs.copy", "Copy"))}">${esc(t("docs.copy", "Copy"))}</button></div>`); continue; }
+    if (/^```/.test(line)) { flush(); const lang = line.slice(3).trim(); const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push(`<div class="code"><pre tabindex="0"${lang ? ` data-lang="${esc(lang)}"` : ""}><code>${esc(buf.join("\n"))}</code></pre><button class="code__copy" type="button" aria-label="${esc(t("docs.copy", "Copy"))}">${esc(t("docs.copy", "Copy"))}</button></div>`); continue; }
     const h = /^(#{1,3})\s+(.*)$/.exec(line);
     if (h) { flush(); const level = h[1].length, text = h[2].trim(); if (level === 1 && !title) title = text; else { const id = slug(text); if (level === 2) toc.push({ id, text }); plain.push(text); out.push(`<h${level} id="${id}"><a class="anchor" href="#${id}">${inl(text)}</a></h${level}>`); } i++; continue; }
     if (/^\s*$/.test(line)) { flush(); i++; continue; }
@@ -70,7 +70,9 @@ export function render(md, opts = {}) {
       const cells = (r) => r.replace(/^\|/, "").replace(/\|\s*$/, "").split("|").map((c) => c.trim());
       const head = cells(rows[0]), body = rows.slice(1).filter((r) => !/^\|\s*:?-{2,}/.test(r));
       body.forEach((r) => plain.push(cells(r).join(" ")));
-      out.push(`<div class="doc__scroll"><table><thead><tr>${head.map((c) => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${cells(r).map((c) => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      // tabindex: was seitwärts rollt, muss die Tastatur erreichen (vierte Runde, dritte Prüfung N5; ebenso <pre> oben).
+      // Wo nichts rollt, nimmt assets/docs.js den Halt wieder weg.
+      out.push(`<div class="doc__scroll" tabindex="0"><table><thead><tr>${head.map((c) => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${cells(r).map((c) => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
       continue;
     }
     const li = LI.exec(line);

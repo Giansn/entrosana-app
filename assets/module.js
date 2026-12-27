@@ -25,7 +25,17 @@
   var back = el("a", "fine", t("module.back", "‹ Your account")); back.href = "/me"; sec.appendChild(back);
   var out = el("div", "mods"); sec.appendChild(out); out.appendChild(el("p", "fine", t("module.loading", "Loading…")));
 
-  function field(label, input, help) { var w = el("div", "field"); var l = el("label", null, label); w.appendChild(l); w.appendChild(input); if (help) w.appendChild(el("span", "help", help)); return w; }
+  // Jedes Feld gehört zu seiner Beschriftung (vierte Runde, dritte Prüfung N5: acht Felder und eine Auswahl ohne Namen).
+  // Die Beschriftung stand schon über dem Feld, war aber nicht mit ihm verbunden: wer die Seite hört, hörte «Eingabefeld»
+  // und sonst nichts, und ein Klick auf das Wort setzte den Zeiger nicht ins Feld. Jetzt nennt die Beschriftung ihr Feld
+  // (for) und das Feld seinen Hinweis (aria-describedby). Die ids zählen durch: eine Karte wird nach dem Speichern der
+  // Beitragenden neu gezeichnet, und es können mehrere Module auf der Seite stehen.
+  var fid = 0;
+  function field(label, input, help) {
+    var w = el("div", "field"), l = el("label", null, label); input.id = "mod-f" + (++fid); l.htmlFor = input.id; w.appendChild(l); w.appendChild(input);
+    if (help) { var h = el("span", "help", help); h.id = input.id + "-help"; input.setAttribute("aria-describedby", h.id); w.appendChild(h); }
+    return w;
+  }
 
   function card(m) {
     var c = el("div", "card me"); c.id = "m-" + m.slug;
@@ -71,6 +81,7 @@
     });
     c.appendChild(cl);
     var addf = el("div", "actions"); var em = el("input"); em.type = "email"; em.placeholder = t("module.add.placeholder", "e-mail of an approved contributor"); em.className = "field__in";
+    em.setAttribute("aria-label", t("module.add.placeholder", "e-mail of an approved contributor"));   // der Platzhalter verschwindet beim Tippen, der Name bleibt
     var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", "");
     addb.addEventListener("click", function () {
       var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";

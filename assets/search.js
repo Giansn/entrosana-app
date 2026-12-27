@@ -112,7 +112,10 @@
   document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); toggle(); } });
   // Die Taste so zeigen, wie sie auf dem Gerät heisst: ⌘K nur auf Apple, sonst Ctrl K.
   var apple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || "");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-search] kbd"), function (k) { k.textContent = apple ? "⌘K" : I.t("search.ctrlK", "Ctrl K"); });
+  // Der Hinweis steht als Attribut am <kbd> und wird vom Stylesheet gezeichnet, nicht als Text in den Knopf geschrieben
+  // (vierte Runde, dritte Prüfung N5): sonst zählt «Ctrl K» zu dem, was sichtbar auf dem Knopf steht, und der Name des
+  // Knopfes («Search the platform») enthält es nicht (WCAG 2.5.3). Das Kürzel selbst steht in aria-keyshortcuts.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-search] kbd"), function (k) { k.textContent = ""; k.setAttribute("data-kbd", apple ? "⌘K" : I.t("search.ctrlK", "Ctrl K")); });
   Array.prototype.forEach.call(document.querySelectorAll("[data-search]"), function (b) { b.addEventListener("click", function (e) { e.preventDefault(); open(); }); });
   window.__search = { open: open, close: close };
 })();
