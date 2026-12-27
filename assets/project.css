@@ -73,7 +73,7 @@ button{ cursor:pointer }
   box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .nav__soft{ color:var(--muted); font-weight:500; font-size:.75rem; margin-left:.25rem }
-.nav__filters,.nav__projects{ display:flex; flex-direction:column; gap:1px }
+.nav__projects{ display:flex; flex-direction:column; gap:1px }
 .nav a, .nav button.navitem{
   display:flex; align-items:center; gap:.6rem; width:100%;
   border:0; background:transparent; text-align:left; text-decoration:none;
@@ -100,20 +100,6 @@ button{ cursor:pointer }
 /* —— main —— */
 .main{ background:var(--bg); overflow:auto; min-width:0 }
 .view{ max-width:100%; margin:0 auto; padding:1.25rem 1.5rem 3rem }
-.view__head{
-  display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;
-  margin-bottom:1.25rem;
-}
-.view__title{
-  margin:0; font-size:1.55rem; font-weight:700; letter-spacing:-.02em;
-  display:flex; align-items:center; gap:.55rem; min-width:0;
-}
-.view__title input{
-  border:0; background:transparent; font:inherit; font-weight:700; font-size:inherit;
-  color:var(--ink); width:100%; min-width:0; padding:0;
-}
-.view__title input:focus{ outline:none }
-.view__tools{ display:flex; gap:.35rem; align-items:center; flex-wrap:wrap }
 .seg{ display:inline-flex; border:1px solid var(--line); border-radius:var(--r); overflow:hidden }
 .seg button{
   border:0; background:transparent; color:var(--muted); padding:.32rem .65rem; font-size:.8rem;
@@ -154,58 +140,26 @@ button{ cursor:pointer }
   color:var(--muted); font-size:.85rem; padding:.65rem .2rem .35rem;
 }
 
-/* task card — flex so title uses nearly full card width */
+/* Karte (2026-12-27): Kreis und Titel in einer Zeile, darunter die Beschreibung, zuunterst eine Zeile mit Rang,
+   Spalte, Details und Griff. Vorher nahm eine Spalte aus Griff, Rang und Kreis links 43 Pixel und der Platz für ↑ ↓ ⓘ ✕
+   rechts 35: von 233 Pixeln Karte blieben 145 für den Text. */
 .task{
-  display:flex; flex-direction:row; align-items:flex-start; gap:.5rem;
-  padding:.75rem .55rem .75rem .45rem;
-  padding-right:2.2rem; /* room for overlay ↑↓✕ */
+  display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:.35rem .5rem; align-items:start;
+  padding:.6rem .65rem; position:relative; width:100%; max-width:100%; box-sizing:border-box;
   border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
-  position:relative;
-  width:100%; max-width:100%;
-  box-sizing:border-box;
 }
-.task__rail{
-  display:flex; flex-direction:column; align-items:center; gap:.45rem;
-  flex:0 0 auto; width:2.15rem; padding-top:.05rem;
-}
+.task__desc, .task__info, .task__meta{ grid-column:2; min-width:0 }
+.col .task__desc, .col .task__info, .col .task__meta{ grid-column:1 / -1 }   /* in der schmalen Spalte auch unter dem Kreis */
 .task:hover{ background:var(--bg-hover); border-radius:var(--r); border-bottom-color:transparent }
 .task.is-dragging{ opacity:.35 }
 .task.drop-before{ box-shadow:inset 0 2px 0 var(--accent) }
 .task.drop-after{ box-shadow:inset 0 -2px 0 var(--accent) }
-.task.drop-nest{
-  background:color-mix(in srgb, var(--accent) 10%, transparent);
-  box-shadow:inset 3px 0 0 var(--accent);
-}
 .task--sub{ padding-left:1.7rem }
 .task.done .task__content{ color:var(--muted); text-decoration:line-through }
 
-.grip{
-  opacity:.55; cursor:grab; color:var(--muted); display:grid; place-items:center;
-  min-width:1.5rem; min-height:1.65rem; font-size:.9rem; user-select:none; line-height:1;
-  border-radius:var(--r);
-}
-.task:hover .grip, .grip:focus, .grip:focus-visible{ opacity:1; color:var(--ink); background:var(--bg-hover) }
-.grip:active{ cursor:grabbing }
-
-/* Priority = FLAG (rounded square + p#). Not a tick. Click cycles rank. */
-.prio{
-  min-width:2rem; min-height:1.75rem; height:1.75rem; margin-top:0;
-  border-radius:3px; /* square-ish flag, not a circle */
-  border:1px solid transparent; padding:0 .35rem; flex:none; cursor:pointer;
-  font:700 .7rem/1 var(--font); letter-spacing:0;
-  display:inline-grid; place-items:center;
-  color:#fff;
-}
-.prio:hover{ filter:brightness(1.1) }
-.prio:focus-visible{ outline:2px solid var(--ink); outline-offset:2px }
-.prio--1{ background:var(--p1); border-color:#a8322a; color:#fff }
-.prio--2{ background:var(--p2); border-color:#b36a00; color:#1a1200 }
-.prio--3{ background:var(--p3); border-color:#1a56b0; color:#fff }
-.prio--4{ background:var(--bg-3); border-color:var(--line); color:var(--muted) }
-
 /* Done = CIRCLE tick only. Neutral grey until complete (never priority colours). */
 .check{
-  width:1.75rem; height:1.75rem; margin-top:0; border-radius:50%;
+  width:1.5rem; height:1.5rem; margin:0; border-radius:50%; position:relative;
   border:2px solid #9a9a9a; background:var(--bg); padding:0;
   display:grid; place-items:center; flex:none;
   color:transparent; font-size:0; line-height:1;
@@ -219,28 +173,26 @@ button{ cursor:pointer }
   content:"✓"; color:#fff; font-size:.72rem; font-weight:700; line-height:1;
 }
 
-.task__body{
-  flex:1 1 auto; min-width:0; width:auto; max-width:100%;
-  padding-top:.05rem; overflow:visible;
-}
+/* Der Titel nimmt die ganze Breite neben dem Kreis und so viele Zeilen, wie er braucht (project.js, fitTitles). */
 .task__content{
   border:0; background:transparent;
   display:block; width:100%; min-width:0; max-width:100%;
   box-sizing:border-box;
-  text-align:left; padding:.2rem 0 .4rem; margin:0;
-  font-size:1.05rem; line-height:1.55; color:var(--ink);
+  text-align:left; padding:.05rem 0 0; margin:0;
+  font-size:1rem; line-height:1.4; color:var(--ink);
   resize:none; overflow:hidden;
   white-space:pre-wrap;
   /* break long tokens only when needed; keep normal words intact */
   overflow-wrap:anywhere; word-break:normal;
-  min-height:1.55em;
 }
 .task__content:focus{ outline:none }
+.task__content:not(:focus){ pointer-events:none }   /* die Karte lässt sich auch am Titel ziehen (project.js, row "click") */
 .task__content::placeholder{ color:var(--muted); opacity:.7 }
-.task__meta{
-  display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.35rem;
-  max-width:100%; align-items:center;
-}
+
+.task__info{ display:flex; flex-wrap:wrap; gap:.3rem }
+/* Eine Zeile. Wo der Name der Spalte keinen Platz hat (schmales Fenster, längere Sprache), rückt der Rest in eine zweite,
+   statt dass der Name abgeschnitten wird. */
+.task__meta{ display:flex; flex-wrap:wrap; gap:.25rem; align-items:center; max-width:100%; margin:0; white-space:nowrap }
 .pill{
   display:inline-flex; align-items:center; gap:.25rem;
   font-size:.72rem; color:var(--muted); border:1px solid var(--line);
@@ -251,29 +203,39 @@ button{ cursor:pointer }
 .pill--over{ color:var(--due-over); border-color:color-mix(in srgb, var(--due-over) 35%, var(--line)) }
 .pill--lbl{ color:var(--ink-2) }
 
-/* Overlay so the title column is not crushed to ~40px */
-.task__actions{
-  position:absolute; top:.45rem; right:.25rem;
-  display:flex; flex-direction:column; gap:0;
-  opacity:.55; z-index:2;
-  background:color-mix(in srgb, var(--bg) 90%, transparent);
-  border-radius:var(--r);
+/* Priority = FLAG (rounded square + p#). Not a tick. Click cycles rank. */
+.prio{
+  min-height:1.5rem; height:1.5rem; margin:0;
+  border-radius:3px; /* square-ish flag, not a circle */
+  border:1px solid transparent; padding:0 .3rem; flex:none; cursor:pointer;
+  font:700 .7rem/1 var(--font); letter-spacing:0;
+  display:inline-grid; place-items:center;
+  color:#fff;
 }
-.task:hover .task__actions, .task:focus-within .task__actions{ opacity:1 }
-.task__actions button{
-  border:0; background:transparent; color:var(--muted);
-  min-width:1.6rem; min-height:1.5rem;
-  border-radius:var(--r); display:grid; place-items:center; font-size:.8rem;
-}
-.task__actions button:hover{ background:var(--bg-active); color:var(--ink) }
+.prio:hover{ filter:brightness(1.1) }
+.prio:focus-visible{ outline:2px solid var(--ink); outline-offset:2px }
+.prio--1{ background:var(--p1); border-color:#a8322a; color:#fff }
+.prio--2{ background:var(--p2); border-color:#b36a00; color:#1a1200 }
+.prio--3{ background:var(--p3); border-color:#1a56b0; color:#fff }
+.prio--4{ background:var(--bg-3); border-color:var(--line); color:var(--muted) }
 
 /* compact column picker on each card */
 .move-sel{
-  max-width:100%; min-width:0; font-size:.72rem; line-height:1.2;
+  flex:none; max-width:100%; min-height:1.5rem; font-size:.75rem; line-height:1.2; white-space:nowrap; overflow:hidden;
   color:var(--ink-2); background:var(--bg); border:1px solid var(--line);
-  border-radius:var(--r); padding:.2rem .35rem; cursor:pointer;
+  border-radius:var(--r); padding:.1rem .2rem; cursor:pointer; text-overflow:ellipsis;
 }
+.move-sel::picker-icon{ margin-left:.25em }
 .move-sel:hover, .move-sel:focus{ border-color:var(--muted); color:var(--ink); outline:none }
+
+.grip{
+  margin-left:auto; flex:none; opacity:.55; cursor:grab; color:var(--muted); display:grid; place-items:center;
+  min-width:1rem; min-height:1.5rem; font-size:.9rem; user-select:none; line-height:1;
+  border-radius:var(--r);
+}
+.task:hover .grip{ opacity:1; color:var(--ink) }
+.grip:active{ cursor:grabbing }
+@media not all and (any-pointer:coarse){ .task .grip{ display:none } .task{ cursor:grab } }   /* mit der Maus lässt sich die ganze Karte ziehen, der Griff ist für den Finger */
 
 /* add task */
 .add{
@@ -302,12 +264,6 @@ button{ cursor:pointer }
   display:flex; flex-wrap:wrap; gap:.35rem; align-items:center;
   padding:.45rem .65rem .6rem; border-top:1px solid var(--line);
 }
-.chipbtn{
-  border:1px solid var(--line); background:var(--bg); color:var(--ink-2);
-  border-radius:var(--r); padding:.25rem .5rem; font-size:.75rem;
-}
-.chipbtn:hover{ border-color:var(--muted); color:var(--ink) }
-.chipbtn.is-on{ border-color:var(--accent); color:var(--accent) }
 .composer__bar .spacer{ flex:1 }
 .btn-primary{
   border:0; background:var(--accent); color:#fff; font-weight:600;
@@ -366,17 +322,10 @@ button{ cursor:pointer }
 .col__add:hover{ background:var(--bg-hover); color:var(--ink) }
 .col .task, .card{
   border:1px solid var(--line); border-radius:var(--r); background:var(--bg);
-  margin-bottom:.5rem; padding:.8rem .55rem .8rem .5rem;
-  padding-right:2.2rem;
+  margin-bottom:.5rem; padding:.6rem .65rem;
   width:100%; max-width:100%; box-sizing:border-box;
 }
 .col .task:hover, .card:hover{ background:var(--bg-3) }
-.col .grip{ opacity:.65 }
-.col .task:hover .grip{ opacity:1 }
-.col .task__actions{ opacity:.85 }
-.col .task:hover .task__actions{ opacity:1 }
-.col .task__meta{ max-width:100% }
-.col .move-sel{ width:100%; max-width:12rem }
 
 /* status chips in list */
 .pill--status{ cursor:pointer; font-weight:600 }
@@ -394,11 +343,16 @@ button{ cursor:pointer }
   width:100%; border:0; background:transparent; outline:none; font-size:.95rem;
   padding:.25rem 0 .4rem;
 }
-.addbar__statuses{ display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.35rem }
 .addbar__hint{ margin:.55rem 0 0; color:var(--muted); font-size:.75rem; line-height:1.4 }
 
 /* ===== VERTICAL SECTIONS (primary layout) ===== */
-.lanes{ display:flex; flex-direction:column; gap:1.1rem; max-width:720px }
+.lanes{ display:flex; flex-direction:column; gap:1.1rem }
+.lanes .task__desc{ max-width:75ch }
+/* In der Liste ist Platz: Rang, Spalte und Details stehen rechts neben dem Titel statt in einer eigenen Zeile. */
+@media (min-width:760px){
+  .lanes .task{ grid-template-columns:1.5rem minmax(0,1fr) auto }
+  .lanes .task__meta{ grid-column:3; grid-row:1 }
+}
 .sec{
   border:1px solid var(--line); border-radius:var(--r-lg);
   background:var(--bg-2); overflow:hidden;
@@ -427,7 +381,8 @@ button{ cursor:pointer }
 .sec__badge[data-lane="in_progress"]{ background:#246fe0 }
 .sec__badge[data-lane="audit"]{ background:#eb8909 }
 .sec__badge[data-lane="done"]{ background:#058527 }
-.sec__name{ font-weight:700; font-size:.95rem }
+.sec__name{ font-weight:700; font-size:.95rem; color:var(--ink-2) }
+.sec__h::before{ content:none }   /* der Punkt kommt aus .sec__badge; app.css setzt sonst einen zweiten */
 .sec__n{
   margin-left:auto; color:var(--muted); font-size:.75rem; font-weight:500;
   background:var(--bg); border-radius:999px; padding:.12rem .45rem; min-width:1.5rem; text-align:center;
@@ -443,14 +398,6 @@ button{ cursor:pointer }
 }
 .sec__add:hover{ background:var(--bg-hover); color:var(--accent) }
 
-.inline-add{
-  margin:.35rem 0; padding:.55rem .65rem; border:1px solid var(--line);
-  border-radius:var(--r); background:var(--bg);
-}
-.inline-add input{
-  width:100%; border:0; background:transparent; outline:none; font-size:.95rem; margin-bottom:.4rem;
-}
-.inline-add__row{ display:flex; gap:.4rem }
 
 .pill--move{
   cursor:pointer; border-style:dashed; font-size:.7rem;
@@ -463,22 +410,8 @@ button{ cursor:pointer }
 .section__body{ min-height:.25rem }
 .section__empty{ color:var(--muted); font-size:.85rem; padding:.5rem 0 }
 
-/* view head */
 /* board uses full main width so columns/cards can grow */
 .view{ max-width:min(100%, 1600px); margin:0 auto; padding:1.25rem 1.5rem 3rem }
-.view__head{
-  display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between;
-  gap:.75rem 1rem; margin-bottom:1rem;
-}
-.view__title{
-  margin:0; font-size:1.5rem; font-weight:700; display:flex; align-items:center;
-  gap:.45rem; min-width:12rem; flex:1;
-}
-.view__title input{
-  border:0; background:transparent; font:inherit; font-weight:700; width:100%; min-width:0;
-}
-.view__title input:focus{ outline:none }
-.view__tools{ display:flex; flex-wrap:wrap; gap:.4rem; align-items:center }
 .seg{ display:inline-flex; border:1px solid var(--line); border-radius:var(--r); overflow:hidden }
 .seg button{
   border:0; background:transparent; color:var(--muted); padding:.32rem .7rem; font-size:.8rem;
@@ -494,19 +427,7 @@ button{ cursor:pointer }
 }
 .ghost:hover{ background:var(--bg-hover); color:var(--ink) }
 
-/* menu / toast */
-.menu{
-  position:fixed; z-index:100; min-width:10rem; background:var(--bg-2);
-  border:1px solid var(--line); border-radius:var(--r-lg); padding:.3rem;
-  box-shadow:0 12px 40px rgba(0,0,0,.4);
-}
-.menu button{
-  display:flex; align-items:center; gap:.55rem; width:100%; border:0;
-  background:transparent; text-align:left; padding:.45rem .55rem; border-radius:var(--r);
-  color:var(--ink);
-}
-.menu button:hover{ background:var(--bg-hover) }
-.menu .swatch{ width:.7rem; height:.7rem; border-radius:2px }
+/* toast */
 .toast{
   position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%);
   background:var(--bg-3); border:1px solid var(--line); color:var(--ink);
@@ -517,14 +438,14 @@ button{ cursor:pointer }
 
 /* card description — full wrap, no clamp (Details popup still has long instructions) */
 .task__desc{
-  margin:.2rem 0 .4rem; padding:0;
-  font-size:.88rem; line-height:1.5; color:var(--ink-2);
+  margin:0; padding:0;
+  font-size:.85rem; line-height:1.4; color:var(--ink-2);
   display:block; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal;
   overflow:visible; max-width:100%; cursor:pointer;
 }
 .task__desc:hover{ color:var(--ink); }
-.pill--detail{ cursor:pointer; min-height:24px }   /* 22 px: unter dem Mindestmass für Ziele (WCAG 2.2, 2.5.8) */
-.pill--detail.has-text{ border-color:color-mix(in srgb, var(--accent) 40%, var(--line)); color:var(--ink-2) }
+.pill--detail{ flex:none; cursor:pointer; min-height:24px; border-style:dashed }   /* 22 px: unter dem Mindestmass für Ziele (WCAG 2.2, 2.5.8) */
+.pill--detail.has-text{ border-style:solid; border-color:color-mix(in srgb, var(--accent) 40%, var(--line)); color:var(--ink-2) }
 .pill--detail:hover{ border-color:var(--accent); color:var(--accent) }
 
 /* details modal */
@@ -546,9 +467,11 @@ button{ cursor:pointer }
   display:flex; align-items:flex-start; gap:.75rem;
 }
 .modal__title{
-  margin:0; flex:1; font-size:1.15rem; font-weight:700; line-height:1.3;
-  word-break:break-word;
+  margin:0 0 0 -.35rem; padding:.1rem .35rem; flex:1; min-width:0; font-size:1.15rem; font-weight:700; line-height:1.3;
+  word-break:break-word; border:0; border-radius:var(--r); background:transparent; color:inherit; resize:none; overflow:hidden;
 }
+.modal__title:hover{ background:color-mix(in srgb, var(--seal) 8%, transparent) }
+.modal__title:focus{ outline:none; background:var(--field-bg); box-shadow:0 0 0 1px var(--seal) }
 .modal__x{
   border:0; background:transparent; color:var(--muted);
   width:2rem; height:2rem; border-radius:var(--r);
@@ -557,7 +480,7 @@ button{ cursor:pointer }
 .modal__x:hover{ background:var(--bg-hover); color:var(--ink) }
 .modal__meta{ margin:0; font-size:.8rem; color:var(--muted) }
 .modal__label{
-  display:block; margin-top:.35rem;
+  display:block; margin:.35rem 0 -.2rem;
   font-size:.72rem; font-weight:600; letter-spacing:.04em;
   text-transform:uppercase; color:var(--muted);
 }
@@ -571,10 +494,12 @@ button{ cursor:pointer }
   outline:none; border-color:var(--muted);
 }
 .modal__area{ min-height:4.5rem; line-height:1.5 }
-.modal__area--tall{ min-height:10rem }
+.modal__area--tall{ min-height:7rem }
+/* Speichern bleibt sichtbar, auch wenn das Fenster höher ist als der Schirm. */
 .modal__foot{
-  display:flex; justify-content:flex-end; gap:.5rem; margin-top:.5rem;
-  padding-top:.65rem; border-top:1px solid var(--line);
+  display:flex; justify-content:flex-end; gap:.5rem; margin:.5rem 0 -1.1rem;
+  padding:.65rem 0 1.1rem; border-top:1px solid var(--line);
+  position:sticky; bottom:-1.1rem; background:var(--bg-2);
 }
 .btn-primary{
   border:0; background:var(--accent); color:#fff; font-weight:600;
@@ -613,7 +538,7 @@ body{
 
 /* ---- Der filigrane Trennstrich statt harter Kanten (§4, 26 %) ----
    Als Hintergrundbild gesetzt, damit keine vorhandene Pseudoklasse kollidiert. */
-.view__head, .sec__h, .section__h, .col__h, .addbar, .composer, .nav__label, .modal__head{
+.sec__h, .section__h, .col__h, .addbar, .composer, .nav__label, .modal__head{
   border-bottom-color:transparent !important;
   background-image:linear-gradient(90deg, transparent,
     color-mix(in srgb, var(--seal) 26%, transparent) 12%,
@@ -645,16 +570,6 @@ body{
 .navitem.is-on, .navitem.on{ color:var(--e-ink) }
 
 /* ---- Kopfzeile als schwebende Pille, Geometrie wie auf .com (62 px) ---- */
-.view__head{
-  position:sticky; top:.85rem; z-index:5; min-height:62px;
-  margin:.85rem 1rem 1.2rem; padding:0 1rem;
-  border:1px solid var(--line); border-radius:999px;
-  background-color:color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter:blur(12px);
-  box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 16%, transparent);
-  background-position:0 200%;                      /* die Haarlinie hier nicht zeigen */
-}
-.view__title input{ font-family:var(--font); color:var(--e-ink) }
 .view__hash{ color:var(--seal) }
 
 /* ---- Karten und Spalten ---- */
@@ -694,8 +609,8 @@ body{
 /* ---- Schaltflächen ---- */
 .btn-primary{ background:var(--seal); color:var(--btn-fg); border-color:var(--seal) }
 .btn-primary:hover{ background:var(--seal-2); border-color:var(--seal-2) }
-.ghost, .chipbtn, .btn-cancel{ border-color:var(--line-ui); color:var(--e-ink-2) }
-.ghost:hover, .chipbtn:hover{ border-color:var(--seal); color:var(--seal) }
+.ghost, .btn-cancel{ border-color:var(--line-ui); color:var(--e-ink-2) }
+.ghost:hover{ border-color:var(--seal); color:var(--seal) }
 .iconbtn{ border-color:var(--line-ui); color:var(--seal) }
 .seg{ border-color:var(--line) }
 .seg .is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--seal) }

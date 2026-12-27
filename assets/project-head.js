@@ -1,9 +1,8 @@
-/* Verbindet die Kopfzeile der Kopie mit der Pille des Hubs.
+/* Verbindet das Brett mit der Seite: Name des Projekts im Pfad der Kopfzeile und im Reiter, Menü «⋯» hinter dem Titel.
  *
- * Statt die Kopfzeile der Kopie nachzubauen, wird die echte .top-Pille benutzt
- * und bekommt deren Werkzeuge hineingehängt. Farbe, Schatten, Radius und
- * Geometrie sind damit buchstäblich dieselben wie auf jeder anderen Seite.
- * Die Kopie zeichnet bei jeder Änderung neu, deshalb der MutationObserver.
+ * Bis 2026-12-27 hängte dieses Skript die Werkzeuge des Projekts in die Kopfzeile; mit einem etwas längeren Namen brach
+ * sie um. Jetzt stehen sie in einer eigenen Zeile über dem Brett (project.js, head), und die Kopfzeile ist die aller Seiten.
+ * Das Brett zeichnet bei jeder Änderung neu, deshalb der MutationObserver.
  * Texte über I18N.t (i18n, 2026-12-01).
  */
 (function () {
@@ -21,21 +20,15 @@
     if (input && name && name.textContent !== input.value) name.textContent = input.value;
     if (input && input.value && document.title !== input.value) document.title = input.value;
 
-    // Werkzeuge übernehmen, aber nur einmal je Zeichnung.
-    var tools = head.querySelector(".view__tools");
-    if (tools) {
-      var alt = top.querySelector(".view__tools");
-      if (alt) alt.remove();
-      top.appendChild(tools);
-      ablegenUndMenue(tools);
-    }
-    head.hidden = true;
+    // Das Menü nur einmal je Zeichnung, gleich hinter dem Titel.
+    var titel = head.querySelector(".view__title");
+    if (titel && !head.querySelector(".top__menu")) ablegenUndMenue(titel);
   }
 
   /* ---- Ablegen und Löschen ----
-     Beides steht im Dreipunktmenü ganz rechts in der Kopfzeile. Ein eigener
-     Schalter dafür hat die Pille gesprengt, sobald die Beschriftung länger
-     wurde; das Menü braucht dagegen immer nur 1.75 rem.
+     Beides steht im Dreipunktmenü hinter dem Namen des Projekts. Es gilt dem Projekt, das diese Seite zeigt (main
+     trägt seine Kennung): bis 2026-12-27 galt es dem zuletzt gespeicherten, und wer in einem zweiten Reiter ein anderes
+     Projekt geöffnet hatte, löschte hier dieses andere.
 
      Dass ein Projekt fertig ist, zeigt der Punkt am Dreipunktknopf, und der
      Eintrag heisst dann anders. Gelöscht wird nur nach Rückfrage.
@@ -68,9 +61,9 @@
     return frei.length ? frei[0] : (Object.keys(s.projects)[0] || null);
   }
 
-  function ablegenUndMenue(tools) {
-    var s = lies();
-    var p = s && s.projects ? s.projects[s.active] : null;
+  function ablegenUndMenue(titel) {
+    var s = lies(), pid = (document.getElementById("main") || {}).dataset.project;
+    var p = s && s.projects ? s.projects[pid] : null;
     if (!p) return;
     var tasks = p.tasks || [];
     var offen = tasks.filter(function (t) { return bahn(t) !== "done"; }).length;
@@ -95,7 +88,7 @@
     if (p.is_archived) {
       punkte.push({ text: t("projectHead.menu.restore", "Restore from archive"), tun: function () {
         schreibe(function (st) {
-          var pr = st.projects[st.active];
+          var pr = st.projects[pid];
           if (!pr) return;
           pr.is_archived = false;
           delete pr.archived_at;
@@ -107,11 +100,11 @@
       punkte.push({ text: fertig ? t("projectHead.menu.archiveDone", "Archive · everything done") : t("projectHead.menu.archive", "Archive project"),
                     tun: function () {
         schreibe(function (st) {
-          var pr = st.projects[st.active];
+          var pr = st.projects[pid];
           if (!pr) return;
           pr.is_archived = true;
           pr.archived_at = new Date().toISOString();
-          st.active = nachId(st);
+          if (st.active === pid) st.active = nachId(st);
         });
         location.href = "/projects";
       } });
@@ -123,9 +116,8 @@
         knopf: t("projectHead.delete.button", "Delete"), gefahr: true,
         weiter: function () {
           schreibe(function (st) {
-            var weg = st.active;
-            delete st.projects[weg];
-            st.active = nachId(st);
+            delete st.projects[pid];
+            if (st.active === pid) st.active = nachId(st);
           });
           location.href = "/projects";
         }
@@ -133,7 +125,7 @@
     } });
     window.__dlg.menu(b, punkte);
     halter.appendChild(b);
-    tools.appendChild(halter);
+    titel.parentNode.insertBefore(halter, titel.nextSibling);
   }
 
   // Erste Zeichnung, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.

@@ -28,6 +28,11 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - Easier to use by keyboard and with a screen reader: the tabs of the account page follow the arrow keys, every field of the module form has its label, warnings and small print are easier to read, links in running text are underlined in the docs, and long code blocks there can be scrolled by keyboard.
 - The menu's «Record trail» group is folded until you open it, and it remembers your choice. The record is reached there only: the Workspace page no longer has a section about it, and the account page and the search no longer list it.
 - On a project's page the switch for light and dark showed its icon twice; it shows it once.
+- A project's page is tidier. Its header is the same as on every other page; the project's name, which you can change right there, its menu and the views stand in a line above the board. A card takes about 40 percent less room: the circle stands beside the title, everything else in one row, and Details opens the rest.
+- Two tabs no longer overwrite each other's projects. When your browser stores nothing, because its storage is full or switched off, the board says so instead of losing your changes, and projects it cannot read are kept aside instead of being replaced by the example.
+- On a phone, a swipe across the board scrolls it and no longer moves the card under your finger; hold a card to move it.
+- With the keyboard, the focus stays where you were after each change, and Enter on «Cancel» no longer deletes the project. Escape brings a title back as it was.
+- A card you tick, reopen or move is an entry in the record trail again.
 - The start page says where your data rests: on a server in Switzerland; the privacy statement names the other companies that process it.
 - The guidelines say it in one sentence: a person on our team decides on every proposal; we publish nothing that violates human rights.
 - The privacy pages follow the privacy statement of 27 December 2026: where your data rests, how long backups are kept, and what the web server's visit log holds.

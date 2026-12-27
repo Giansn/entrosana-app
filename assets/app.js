@@ -179,7 +179,17 @@
 
   // Jede Zeile wird gegen die vorherige gesiegelt. Genau das macht die Kette prüfbar.
   function payload(r) { return [r.t, r.kind, r.project || "", r.text].join("|"); }
+  /* Zeilen entstehen nacheinander und hängen am Stand, der gespeichert ist (2026-12-27). Vorher rechneten zwei Schritte im
+     selben Augenblick mit derselben Vorzeile, die Kette brach, und ein zweiter Reiter schrieb die Zeilen des ersten weg. */
+  var line = Promise.resolve();
   function record(kind, text, project) {
+    return (line = line.then(function () { return append(kind, text, project); }));
+  }
+  function append(kind, text, project) {
+    if (KEEP) try {
+      var now = JSON.parse(localStorage.getItem(KEY)).records;
+      if (now.length > state.records.length) state.records = now;
+    } catch (e) { /* nichts gespeichert oder gesperrt: der eigene Stand gilt */ }
     var prev = state.records.length ? state.records[state.records.length - 1].h : "";
     var r = { t: new Date().toISOString(), kind: kind, text: text, project: project || null };
     return sha256(prev + "|" + payload(r)).then(function (h) {

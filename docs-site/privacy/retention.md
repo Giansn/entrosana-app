@@ -26,7 +26,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 
 Erasing your account removes your proposals as well, except published modules you chose to keep.
 
-What is kept in your browser: your projects, the board's record trail, your theme and your sign-in token. The token goes with each request while you are signed in; the rest stays there.
+What is kept in your browser: your projects, the board's record trail, your sign-in token, the numbers of the proposals you sent from it, a copy of the page texts in your language, and your settings: theme, language, which parts of a menu or a list are open, and the subject you last filtered by. The token goes with each request while you are signed in; the rest stays there.
 
 ## Dormant accounts
 

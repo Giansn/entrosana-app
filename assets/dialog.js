@@ -51,13 +51,16 @@
       if (erster) erster.focus();
     });
 
-    function aufTaste(ev) { if (ev.key === "Escape") { zu(); knopf.focus(); } }
+    function aufTaste(ev) {
+      if (ev.key === "Escape") { zu(); knopf.focus(); return; }
+      var wohin = ev.key === "ArrowDown" ? 1 : ev.key === "ArrowUp" ? -1 : 0, alle = [].slice.call(document.querySelectorAll(".menu .menu__item"));
+      if (!wohin || !alle.length) return;
+      ev.preventDefault(); alle[(alle.indexOf(document.activeElement) + wohin + alle.length) % alle.length].focus();
+    }
     function zu() {
+      // Nur der eigene Auslöser (2026-12-27): vorher meldeten alle aufklappbaren Knöpfe der Seite «zu», auch das offene Menü am Telefon.
       var box = document.querySelector(".menu");
-      if (box) box.remove();
-      document.querySelectorAll("[aria-expanded]").forEach(function (n) {
-        n.setAttribute("aria-expanded", "false");
-      });
+      if (box) { box.__quelle.setAttribute("aria-expanded", "false"); box.remove(); }
       document.removeEventListener("click", zu);
       document.removeEventListener("keydown", aufTaste);
     }
@@ -72,6 +75,7 @@
     back.id = "dlg";
     back.setAttribute("role", "dialog");
     back.setAttribute("aria-modal", "true");
+    back.setAttribute("aria-label", o.titel);
     var box = el("div", "dlg__box");
     box.addEventListener("click", function (ev) { ev.stopPropagation(); });
 
@@ -94,9 +98,10 @@
       back.remove();
       if (vorher && vorher.focus) vorher.focus();
     }
+    // Enter gehört dem Knopf, der den Fokus hat (2026-12-27): vorher löste es immer «weiter» aus, auch auf «Cancel», und das Projekt war gelöscht.
     function aufTaste(ev) {
-      if (ev.key === "Escape") zu();
-      if (ev.key === "Enter") { zu(); o.weiter(); }
+      if (ev.key === "Escape") { zu(); return; }
+      if (ev.key === "Tab") { ev.preventDefault(); (document.activeElement === ok ? ab : ok).focus(); }
     }
     ab.addEventListener("click", zu);
     back.addEventListener("click", zu);
