@@ -265,15 +265,21 @@
     var fPg = el("div", "field me__page"); fPg.appendChild(pageT);
     fPg.appendChild(el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })));
     var pgOut = live(); fPg.appendChild(pgOut);
-    pageT.input.addEventListener("change", function () {
-      var want = pageT.input.checked; pageT.input.disabled = true; note(pgOut, "idle", I18N.t("me.saving", "Saving…"));
-      var back = function (why) { pageT.input.disabled = false; pageT.input.checked = !want; note(pgOut, "warn", I18N.t("me.edit.publicPageFailed", "Not saved: {error}. The switch is back where it was.", { error: why })); };
+    // Dritte Runde: der Schalter wird während des Speicherns nicht mehr gesperrt. «disabled» nahm ihm in Chromium und
+    // Firefox den Tastaturfokus: wer mit der Tastatur umschaltete, stand danach am Seitenanfang. Wer in der Zeit noch
+    // einmal umschaltet, verliert nichts: sobald die Antwort da ist, wird gespeichert, was der Schalter dann zeigt.
+    var pgSaving = false;
+    function savePage() {
+      var want = pageT.input.checked; pgSaving = true; pageT.input.setAttribute("aria-busy", "true"); note(pgOut, "idle", I18N.t("me.saving", "Saving…"));
+      var back = function (why) { pgSaving = false; pageT.input.removeAttribute("aria-busy"); pageT.input.checked = !!me.public_page; note(pgOut, "warn", I18N.t("me.edit.publicPageFailed", "Not saved: {error}. The switch is back where it was.", { error: why })); };
       api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: want }) }).then(function (r) {
         if (r.s !== 200 || r.j.public_page !== want) return back(r.j.error || r.s);
-        pageT.input.disabled = false; me.public_page = want; viewButton();
+        pgSaving = false; pageT.input.removeAttribute("aria-busy"); me.public_page = want; viewButton();
+        if (pageT.input.checked !== want) return savePage();
         note(pgOut, "ok", want ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOff", "Saved: your public page is off."));
       }).catch(function () { back(I18N.t("me.edit.publicPageUnreachable", "the platform's server is not reachable")); });
-    });
+    }
+    pageT.input.addEventListener("change", function () { if (!pgSaving) savePage(); });
     edit.insertBefore(fPg, nf);
     var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);

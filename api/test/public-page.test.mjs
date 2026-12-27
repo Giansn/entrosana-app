@@ -165,12 +165,23 @@ test("kontoseite: der schalter speichert sofort und für sich, sagt es, und spri
   assert.match(p.text(), /Off: nobody outside the platform's team can open your profile, and the search does not find you\./);
   assert.match(p.text(), /This switch saves at once/);
   // Einschalten: ein eigener Aufruf nur mit public_page, eine sichtbare Bestätigung, und der Knopf zur Seite erscheint.
-  v.box.checked = true; v.box.fire("change"); await p.settle(); v = now();
+  v.box.checked = true; v.box.fire("change");
+  // Dritte Runde: der Schalter ist während des Speicherns nicht gesperrt. «disabled» nahm ihm in Chromium und Firefox
+  // den Tastaturfokus; wer mit der Tastatur umschaltete, stand danach am Seitenanfang.
+  assert.notEqual(v.box.disabled, true, "der Schalter ist während des Speicherns gesperrt und verliert so den Tastaturfokus");
+  assert.equal(v.box.getAttribute("aria-busy"), "true", "während des Speicherns sagt der Schalter nicht, dass er beschäftigt ist");
+  await p.settle(); v = now();
+  assert.equal(v.box.getAttribute("aria-busy"), null);
   assert.deepEqual(sent, [{ public_page: true }]);
   assert.equal(v.box.checked, true); assert.deepEqual(v.view, ["/contributors/anna_meier"]); assert.match(p.text(), /Saved: your public page is on\./);
   // Ausschalten ebenso.
   v.box.checked = false; v.box.fire("change"); await p.settle(); v = now();
   assert.deepEqual(sent[1], { public_page: false }); assert.deepEqual(v.view, []); assert.match(p.text(), /Saved: your public page is off\./);
+  // Zweimal schnell hintereinander: es gilt, was der Schalter am Ende zeigt, und genau das ist gespeichert.
+  sent.length = 0; v.box.checked = true; v.box.fire("change"); v.box.checked = false; v.box.fire("change"); await p.settle(); v = now();
+  assert.deepEqual(sent, [{ public_page: true }, { public_page: false }], "schnelles Umschalten: der zweite Stand wurde nicht gespeichert");
+  assert.equal(me.public_page, false); assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Saved: your public page is off\./);
+  sent.length = 0;
   // Scheitert das Speichern, steht der Schalter wieder, wo er war, und die Seite sagt es.
   fail = true; v.box.checked = true; v.box.fire("change"); await p.settle(); v = now();
   assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Not saved.*The switch is back where it was\./);
