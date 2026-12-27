@@ -1,12 +1,14 @@
 # Hub project management — Claude ingest guide
 
-> **Status 2026-10-31 — read this first.** No page mounts the project view this file
-> describes: `app.js` draws it into `#project-view`, and no HTML page has that element
-> since 2026-09-08. **`/project` is drawn by `assets/project.js`** (board view, state in
-> `localStorage["entrosana-todo-demo:v3"]`, Hub checklists imported by `openFromQuery`).
-> `createOwn` was removed on 2026-10-31. Accounts and proposals go through
-> `api/server.mjs`; only project data stays client-side. Treat the sections below as the
-> record of the unmounted `app.js` implementation, not as the contract for `/project`.
+> **Status 2026-12-27 — read this first.** The project view this file describes is gone.
+> No HTML page had its element `#project-view` since 2026-09-08, and on 2026-12-27 its code
+> was removed from `app.js`; commit `6cd389e` still has it.
+> **`/project` is drawn by `assets/project.js`** (board view, state in
+> `localStorage["entrosana-todo-demo:v3"]`, checklists and files of the old view imported by
+> `openFromQuery`). `app.js` still reads the old files (`entrosana-app:v1`), opens a checklist
+> as one (`openProject`) and writes one as Markdown (`markdown`). Accounts and proposals go
+> through `api/server.mjs`; only project data stays client-side. Treat the sections below as
+> a record of the old view, not as the contract for `/project`.
 
 **Purpose:** read this file end-to-end before changing project, section, or task
 behaviour on **entrosana.app**. Do not call the Todoist API. Mirror **structure

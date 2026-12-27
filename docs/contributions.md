@@ -211,7 +211,7 @@ absichtlich unabhängig von der Projektansicht: `/project` wird von `project.js`
 gezeichnet, einem Vorführ-Projekt mit eigenem Speicher
 (`entrosana-todo-demo:v3`), und hat kein `#project-view` mehr. Die Seite
 benutzt die schmale Nahtstelle `window.__hub` aus `app.js` (`state`, `save`,
-`record`, `say`, `markdown`, `download`, `paint`). Liegt zur Saat eine Hub-Datei
+`record`, `say`, `markdown`, `download`). Liegt zur Saat eine Hub-Datei
 auf dem Gerät, werden Titel, Schritte und Aufzeichnungen vorbelegt und Schritt 6
 «Submit to the Hub» wird nach dem Senden abgehakt und in die Kette geschrieben;
 sonst arbeitet das Formular leer.
