@@ -11,6 +11,8 @@
 //   2026-12-27 dritte Runde (E2d): die Einladung nennt die einladende Person mit Namen, ohne ihre Adresse (zwei Schritte).
 //   2026-12-27 dritte Runde (E6): der Brief zu einem Entscheid nennt den Vorschlag im Betreff mit seiner Nummer; der Titel
 //   steht im Text auf einer eigenen Zeile (drei Schritte).
+//   2026-12-27 dritte Runde (E12): die Bestätigung einer Anfrage nennt das Postfach, an das die Anfrage ging (vier Schritte;
+//   vorher stand dort immer info@entrosana.com, auch bei einer Meldung und bei anders eingestellten Postfächern).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,7 +42,7 @@ test("mails: ruhendes konto, meldung und mithilfe als vorlage gerechnet, gleich 
   const rep = byStep.get("request report with module"), con = byStep.get("request contribute");
   const pick = (ms, to) => { const m = ms.find(x => x.to === to); return { subject: m.subject, text: m.text }; };
   assert.deepEqual(inbox("request", { kind: "report", id: 3, name: "Finn", email: "finn@example.org", org: "", module: "honest-records", text: "A link in it is broken.", site: SITE }), pick(rep, "inbox@example.org"));
-  assert.deepEqual(compose("requestReceived", null, { id: 3, phone: "077 529 73 01" }), pick(rep, "finn@example.org"));
+  assert.deepEqual(compose("requestReceived", null, { id: 3, phone: "077 529 73 01", mailbox: "inbox@example.org" }), pick(rep, "finn@example.org"));
   assert.deepEqual(inbox("request", { kind: "contribute", id: 4, name: "Gil", email: "gil@example.org", org: "", module: "", text: "I would like to help out.", site: SITE }), pick(con, "inbox@example.org"));
 });
 

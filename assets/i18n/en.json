@@ -6656,8 +6656,8 @@
   "how": "mail"
  },
  "mail.requestReceived.body": {
-  "text": "your request #{id} reached entrosana. info@entrosana.com answers within a few days; you can also call {phone}.",
-  "src": "0fa99cc3",
+  "text": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
+  "src": "af8b0d35",
   "where": [
    "api/mails.mjs"
   ],

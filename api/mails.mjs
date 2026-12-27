@@ -73,7 +73,7 @@ export const MAIL_EN = {
   "mail.application.next.declined": "You keep everything a collector has, and you may apply again later: {url}",
   // Eingang einer Anfrage
   "mail.requestReceived.subject": "entrosana: we received your request",
-  "mail.requestReceived.body": "your request #{id} reached entrosana. info@entrosana.com answers within a few days; you can also call {phone}.",
+  "mail.requestReceived.body": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
   "mail.requestReceived.ignore": "If you sent nothing to entrosana.app, ignore this mail.",
 };
 
@@ -187,10 +187,12 @@ const templates = {
         ok ? m("mail.application.next.approved", { url: withLang(`${site}/contribute/submit`, lang) }) : m("mail.application.next.declined", { url: withLang(`${site}/me`, lang) }), m("mail.signature")),
     };
   },
-  // Eingangsbestätigung einer Anfrage, ohne fremden Text.
-  requestReceived: ({ id, phone }, m) => ({
+  // Eingangsbestätigung einer Anfrage, ohne fremden Text. mailbox: das Postfach, an das diese Anfrage ging (2026-12-27,
+  // dritte Runde, E12). Der Satz nannte immer «info@entrosana.com»; eine Meldung zu einem Modul und ein Angebot zur
+  // Mithilfe gehen aber an das Postfach der Beitragenden, und beide Postfächer sind einstellbar.
+  requestReceived: ({ id, phone, mailbox }, m) => ({
     subject: m("mail.requestReceived.subject"),
-    text: join2(m("mail.helloAnon"), m("mail.requestReceived.body", { id, phone }), m("mail.requestReceived.ignore"), m("mail.signature")),
+    text: join2(m("mail.helloAnon"), m("mail.requestReceived.body", { id, phone, mailbox: mailbox || m("mail.signature") }), m("mail.requestReceived.ignore"), m("mail.signature")),
   }),
 };
 

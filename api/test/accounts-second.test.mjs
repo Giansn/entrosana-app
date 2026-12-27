@@ -509,3 +509,24 @@ test("neues gerät: der hinweis nennt eine grobe herkunft, bei ipv4 und bei ipv6
     ["", ""], [null, ""], ["not an address", ""], ["203.0.113", ""], ["203.0.113.999", ""], ["2001:db8:::1", ""], ["2001:db8:85a3:8d3:1319:8a2e:370:7348:1", ""], ["<b>203.0.113.7</b>", ""], ["203.0.113.7, 198.51.100.1", ""]])
     assert.equal(coarseOrigin(ip), want, JSON.stringify(ip));
 });
+
+// Dritte Runde (E12): die Bestätigung einer Anfrage sagte immer «info@entrosana.com answers within a few days». Eine
+// Meldung zu einem Modul und ein Angebot zur Mithilfe gehen aber an das Postfach der Beitragenden, und das Postfach für
+// Anfragen ist einstellbar. Jetzt nennt der Brief das Postfach, an das diese Anfrage ging.
+test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nicht immer dasselbe", async () => {
+  const s = await up(() => ({}), { INFO_INBOX: "auskunft@example.org" });   // INBOX ist in up() inbox@example.org
+  try {
+    const cases = [["module", "auskunft@example.org"], ["other", "auskunft@example.org"], ["report", "inbox@example.org"], ["contribute", "inbox@example.org"]];
+    for (const [kind, box] of cases) {
+      const email = `${kind}@example.net`;
+      const r = await s.call("POST", "/api/requests", { name: "Eva Muster", email, kind, module: kind === "report" ? "honest-records" : undefined, text: "Eine Anfrage mit genug Worten." });
+      assert.equal(r.s, 202, kind); await s.settle();
+      const notice = s.mails().find(m => new RegExp(`#${r.j.id} from Eva Muster$`).test(m.subject)), mine = s.mails().find(m => m.to === email);
+      assert.equal(notice.to, box, kind);
+      assert.equal(mine.text, `Hello,\n\nyour request #${r.j.id} reached entrosana. ${box} answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`, kind);
+    }
+  } finally { await s.down(); s.clean(); }
+  // Eine Vorlage ohne die Angabe nennt kein Postfach, statt einen Platzhalter stehen zu lassen.
+  const { compose } = await import("../mails.mjs");
+  assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. entrosana answers within a few days; you can also call 077 529 73 01\.\n/);
+});

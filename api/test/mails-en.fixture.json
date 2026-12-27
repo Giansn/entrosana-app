@@ -208,7 +208,7 @@
    {
     "to": "eva@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #1 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #1 reached entrosana. info@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -225,7 +225,7 @@
    {
     "to": "hana@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #2 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #2 reached entrosana. info@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -242,7 +242,7 @@
    {
     "to": "finn@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #3 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #3 reached entrosana. inbox@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {
@@ -259,7 +259,7 @@
    {
     "to": "gil@example.org",
     "subject": "entrosana: we received your request",
-    "text": "Hello,\n\nyour request #4 reached entrosana. info@entrosana.com answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
+    "text": "Hello,\n\nyour request #4 reached entrosana. inbox@example.org answers within a few days; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana",
     "reply_to": null
    },
    {

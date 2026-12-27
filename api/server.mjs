@@ -919,12 +919,13 @@ routes.set("POST /api/requests", async (ctx) => {
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
   if (!limited("mail:global", MAIL_CAP)) {
     const im = inbox("request", { kind, id, name, email, org, module: moduleSlug, text, site: PUBLIC });
-    mail((kind === "report" || kind === "contribute") ? INBOX : INFO, im.subject, im.text)
+    const box = (kind === "report" || kind === "contribute") ? INBOX : INFO;   // die Bestätigung unten nennt dasselbe Postfach (dritte Runde, E12)
+    mail(box, im.subject, im.text)
       .then(r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
         auditAppend(db, { kind: "request.mail", actor_id: null, resource: "request:" + id, text: r.ok ? "info inbox notified" : "info mail failed: " + (r.err || r.code) }); });
     // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst die der Seite (ui_lang im Rumpf); sonst Englisch.
     const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
-    const m = compose("requestReceived", (known && known.ui_lang) || parseUiLang(body.ui_lang) || null, { id, phone: PHONE });
+    const m = compose("requestReceived", (known && known.ui_lang) || parseUiLang(body.ui_lang) || null, { id, phone: PHONE, mailbox: box });
     mail(email, m.subject, m.text);
   }
   send(ctx.res, 202, { ok: true, id });
