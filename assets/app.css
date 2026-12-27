@@ -1710,6 +1710,9 @@ html{ scrollbar-gutter:stable }
 }
 .submit .field{ margin-bottom:0 }
 .field input, .field select, .field textarea{ line-height:1.35; min-height:2.6rem; width:100%; box-sizing:border-box }
+/* Ein Schalter in einem Feld (2026-12-27, zweite Runde, C1): sein Kästchen ist unsichtbar und absolut gesetzt; mit
+   der Regel darüber wurde es so breit wie das Feld und schob die Seite ab 1024 px um 345 px zur Seite. */
+.field .toggle input{ width:auto; min-height:0 }
 .field textarea{ min-height:7.5em }
 .field.is-bad select, .field.is-bad textarea{ border-color:var(--warn) }
 .field .help{ line-height:1.4 }
