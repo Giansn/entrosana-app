@@ -27,6 +27,8 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - An account can make 120 changes an hour (the team 1200); the next one is refused. Signing out, making something private, deleting it, withdrawing a proposal and erasing your account always work. People behind one IPv6 connection share the limits of the forms and of the search, as people behind one IPv4 address do.
 - A class can sign in together: from one connection five sign-in links an hour go out, and up to 30 more from a share that all connections have together. At most three links go to one address within 20 minutes, and each stays good for that time, so somebody who asks in your name does not lock you out.
 - At most 40 files are downloaded at the same time. A download that is cancelled no longer keeps its file open on the server.
+- A device that is already signed out leaves the list on your account page instead of showing an error.
+- The privacy pages name more: the server's own copies of the database, what has no deletion date, what stays in your browser after you sign out, and that mail to us can reach Claude and Telegram.
 - When the platform's mails of the hour are used up, a sign-in request or a proposal without an account is refused at once, instead of being taken in without its letter.
 - «Download my data» starts at once, also for a long record, and saves a file only if the data arrived in full; a refusal is shown on the page.
 - When the server refuses a change to a journal entry or a file, the page says why and keeps what you typed. «Sign out everywhere» says so when the server did not confirm it, and a server that is just restarting no longer signs you out.
