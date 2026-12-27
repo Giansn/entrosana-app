@@ -127,7 +127,7 @@
    {
     "to": "carl@example.org",
     "subject": "Anna invites you to the entrosana platform",
-    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nTheir words:\nCome and see.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to the entrosana team, not to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -138,7 +138,7 @@
    {
     "to": "cleo@example.org",
     "subject": "Anna invites you to the entrosana platform",
-    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
+    "text": "Hello,\n\nAnna invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.\n\nOpen this link within seven days on the device you want to use. It registers you as a collector under this address, no password:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nA reply to this mail goes to the entrosana team, not to Anna.\n\nIf you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.\n\nentrosana",
     "reply_to": null
    }
   ]

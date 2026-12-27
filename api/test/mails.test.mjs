@@ -11,6 +11,7 @@
 //   2026-12-27 dritte Runde (E2d): die Einladung nennt die einladende Person mit Namen, ohne ihre Adresse (zwei Schritte).
 //   2026-12-27 dritte Runde (E6): der Brief zu einem Entscheid nennt den Vorschlag im Betreff mit seiner Nummer; der Titel
 //   steht im Text auf einer eigenen Zeile (drei Schritte).
+//   2026-12-27 dritte Runde, Nachtrag (F2): die Einladung sagt, wohin eine Antwort geht (zwei Schritte).
 //   2026-12-27 dritte Runde (E12): die Bestätigung einer Anfrage nennt das Postfach, an das die Anfrage ging (vier Schritte;
 //   vorher stand dort immer info@entrosana.com, auch bei einer Meldung und bei anders eingestellten Postfächern).
 import { test } from "node:test";

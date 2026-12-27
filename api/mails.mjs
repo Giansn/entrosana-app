@@ -57,6 +57,7 @@ export const MAIL_EN = {
   "mail.invite.body": "{inviter} invites you to the entrosana platform: modules, tools and a record trail that schools and families can check by hand.",
   "mail.invite.words": "Their words:\n{message}",
   "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
+  "mail.invite.reply": "A reply to this mail goes to the entrosana team, not to {inviter}.",
   "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
   // Ruhendes Konto
   "mail.dormant.subject": "entrosana platform: your account has been quiet for two years",
@@ -167,10 +168,12 @@ const templates = {
   // bleibt privat, wie die Seiten es sagen, und sie steht unter keiner Regel für Texte (ein Konto unter
   // «www.evil-example.com/login?id=1@attacker.example» trug so eine Web-Adresse in den Brief). Eine Antwort auf den
   // Brief geht wie bei jedem Brief der Plattform an deren Postfach (Reply-To in tools/mail-send.py), nicht an die Person.
+  // Der Brief sagt das, hinter dem Verweis (Nachtrag F2): wer «danke, Anna» antwortet, schriebe es sonst dem Team, ohne
+  // es zu wissen.
   invite: ({ inviter, message, link }, m, lang) => ({
     subject: m("mail.invite.subject", { inviter }),
     text: join2(m("mail.helloAnon"), m("mail.invite.body", { inviter }), message ? m("mail.invite.words", { message }) : null,
-      m("mail.invite.open"), withLang(link, lang), m("mail.invite.ignore"), m("mail.signature")),
+      m("mail.invite.open"), withLang(link, lang), m("mail.invite.reply", { inviter }), m("mail.invite.ignore"), m("mail.signature")),
   }),
   // Ruhendes Konto: 24 Monate ohne Anmeldung.
   dormant: ({ name, site }, m, lang) => ({

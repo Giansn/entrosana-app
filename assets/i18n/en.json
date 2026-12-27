@@ -6635,6 +6635,16 @@
   "bundle": "mail",
   "how": "mail"
  },
+ "mail.invite.reply": {
+  "text": "A reply to this mail goes to the entrosana team, not to {inviter}.",
+  "src": "390b1701",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
  "mail.invite.subject": {
   "text": "{inviter} invites you to the entrosana platform",
   "src": "83781eef",
