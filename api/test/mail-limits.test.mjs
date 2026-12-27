@@ -36,7 +36,7 @@ async function up(env = {}) {
   return { base, post, mails, down };
 }
 const signIn = (s, email) => s.post("/api/verify/request", { email, purpose: "login", age_ok: true });
-const propose = (s, email) => s.post("/api/contributions", { email, name: "Anna", title: "A module", area: "social", summary: "What it does." });
+const propose = (s, email) => s.post("/api/contributions", { email, name: "Anna", title: "A module", area: "social", summary: "What it does.", age_ok: true });
 
 test("adresse: ein postfach, keine zeichen, aus denen ein mailprogramm einen anderen empfänger liest", () => {
   for (const a of BAD) assert.equal(EMAIL.test(a), false, a);

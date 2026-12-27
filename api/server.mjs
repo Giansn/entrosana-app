@@ -352,6 +352,12 @@ routes.set("POST /api/contributions", async (ctx) => {
   if (v.spam) return send(ctx.res, 202, { ok: true, received: true });
   if (!v.ok) throw new HttpError(400, v.error);
   const { email, name, title, area, summary, files, org_id, attribution } = v.value;
+  // Ohne Sitzung für diese Adresse schickt der Vorschlag einen Verweis, und wer ihn öffnet, hat ein Konto: also dieselbe
+  // Frage wie am Anmeldeformular und am Verweis einer Einladung (2026-12-27, dritte Runde, E13; vorher fragte hier
+  // niemand). Vor jeder Grenze und bevor irgendetwas angelegt wird; nichts davon wird gespeichert. Wer mit dieser
+  // Adresse angemeldet ist, hat die Frage beim Anmelden beantwortet.
+  const own = !!(ctx.actor && ctx.actor.email && ctx.actor.email === email);
+  if (!own && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;

@@ -52,7 +52,7 @@ test("honigfalle: ein gefülltes feld bekommt die antwort wie bisher und schreib
     }
     assert.deepEqual(lines(), before, "die Honigfalle hat Zeilen in die Kette geschrieben");
     // Ein echter Vorschlag schreibt seine Zeilen weiter, hinter der Grenze je Netz und je Postfach.
-    const real = await post({ email: "anna@example.org", name: "Anna Meier", title: "Honest records", area: "social", summary: "What it does." });
+    const real = await post({ email: "anna@example.org", name: "Anna Meier", title: "Honest records", area: "social", summary: "What it does.", age_ok: true });
     assert.equal(real.status, 202); await new Promise(r => setTimeout(r, 300));
     assert.deepEqual(lines().slice(before.length), ["contribution.received", "verify.request"]);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }

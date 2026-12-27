@@ -97,7 +97,8 @@ async function up(seed) {
   const clean = () => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   return { call, mails, settle, link, down, reopen, clean, seeded };
 }
-const proposal = (email, name, title = "A module") => ({ email, name, title, area: "social", summary: "What it does, in enough words to pass the gate later." });
+// age_ok: seit der dritten Runde (E13) verlangt ein Vorschlag ohne Sitzung die Bestätigung des Alters.
+const proposal = (email, name, title = "A module") => ({ email, name, title, area: "social", summary: "What it does, in enough words to pass the gate later.", age_ok: true });
 const NOW = new Date().toISOString();
 
 test("vorschlag ohne konto: keine seite, kein name, kein treffer in der suche, bis der verweis geöffnet wird", async () => {

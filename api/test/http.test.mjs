@@ -72,7 +72,7 @@ test("ein vorschlag speichert keine spur, auch wenn eine alte seite sie mitschic
   const port = 40000 + Math.floor(Math.random() * 20000);
   const child = await up(dir, port);
   try {
-    const body = { email: "neu@x.ch", name: "Neu", title: "A module", area: "social", summary: "What it does.", files: [],
+    const body = { email: "neu@x.ch", name: "Neu", title: "A module", area: "social", summary: "What it does.", files: [], age_ok: true,
                    trail: "# alte spur", records: [{ i: 0, t: NOW, kind: "view", text: "Page opened — /x", project: null, h: "ab" }], chain: ["ab"] };
     const r = await fetch(`http://127.0.0.1:${port}/api/contributions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     assert.equal(r.status, 202);

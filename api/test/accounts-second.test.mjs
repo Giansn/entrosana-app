@@ -292,7 +292,7 @@ test("steuerzeichen in namen und titeln sind fort, bevor etwas gespeichert oder 
   const s = await up((db, { account }) => ({ owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }) }));
   try {
     assert.equal((await s.call("POST", "/api/requests", { name: "Mal\u001clory", email: "m@example.org", kind: "other", text: "Eine Anfrage mit einem Steuerzeichen im Namen." })).s, 202);
-    assert.equal((await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob\u0085Builder", title: "Honest\rrecords\u001band more", area: "social", summary: "What it does." })).s, 202);
+    assert.equal((await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob\u0085Builder", title: "Honest\rrecords\u001band more", area: "social", summary: "What it does.", age_ok: true })).s, 202);
     assert.equal((await s.call("PATCH", "/api/me", { name: "Ol\u0000ga\u009f Owner" }, s.owner.token)).j.name, "Ol ga Owner");
     await s.settle();
     const all = s.mails(); assert.ok(all.length >= 3, "es sind nur " + all.length + " Briefe hinausgegangen");
@@ -529,4 +529,44 @@ test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nic
   // Eine Vorlage ohne die Angabe nennt kein Postfach, statt einen Platzhalter stehen zu lassen.
   const { compose } = await import("../mails.mjs");
   assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. entrosana answers within a few days; you can also call 077 529 73 01\.\n/);
+});
+
+// Dritte Runde (E13): ein Vorschlag ohne Sitzung schickt einen Verweis, und wer ihn öffnet, hat ein Konto. Nach dem
+// Alter fragte dabei niemand (das Anmeldeformular tut es seit September, der Verweis einer Einladung seit der zweiten
+// Runde). Jetzt verlangt POST /api/contributions die Bestätigung, wenn keine Sitzung für diese Adresse dabei ist.
+// Angemeldet ändert sich nichts, und nichts davon wird gespeichert.
+test("vorschlag ohne sitzung: ohne die bestätigung des alters 400, mit ihr 202; angemeldet ändert sich nichts", async () => {
+  const s = await up((db, { account }) => ({ anna: account("anna@example.org", "Anna Meier") }));
+  const body = (email, extra = {}) => ({ email, name: "Bob Keller", title: "Ein Modul", area: "social", summary: "Was es tut.", ...extra });
+  const AGE = "confirm that you are 13 or older, or register on behalf of a younger learner";
+  const count = () => { const db = s.db(); try { return [db.prepare("SELECT COUNT(*) n FROM actors").get().n, db.prepare("SELECT COUNT(*) n FROM contributions").get().n, db.prepare("SELECT COUNT(*) n FROM audit").get().n, s.mails().length]; } finally { db.close(); } };
+  try {
+    // Ohne: 400, und nichts ist geschehen (kein Platzhalter für die Adresse, kein Vorschlag, keine Zeile, kein Brief).
+    const before = count();
+    for (const extra of [{}, { age_ok: false }, { age_ok: "true" }, { age_ok: 1 }, { age_ok: null }, { age_ok: "1" }]) {
+      const r = await s.call("POST", "/api/contributions", body("bob@example.org", extra));
+      assert.equal(r.s, 400, "ohne Bestätigung angenommen: " + JSON.stringify(extra)); assert.equal(r.j.error, AGE);
+    }
+    assert.deepEqual(count(), before);
+    // Ein Fehler im Formular wird zuerst genannt; die Honigfalle antwortet wie bisher.
+    assert.match((await s.call("POST", "/api/contributions", { ...body("bob@example.org"), title: "x" })).j.error, /title missing or shorter/);
+    assert.deepEqual((await s.call("POST", "/api/contributions", { ...body("bob@example.org"), website: "x" })).j, { ok: true, received: true });
+    // Mit: 202, der Verweis geht hinaus.
+    const ok = await s.call("POST", "/api/contributions", body("bob@example.org", { age_ok: true }));
+    assert.equal(ok.s, 202, JSON.stringify(ok.j)); assert.equal(ok.j.status, "received"); assert.equal(ok.j.mail, true);
+    // Angemeldet mit derselben Adresse: wie bisher, ohne die Frage.
+    const own = await s.call("POST", "/api/contributions", body("anna@example.org"), s.anna.token);
+    assert.equal(own.s, 202, JSON.stringify(own.j)); assert.equal(own.j.status, "confirmed");
+    // Angemeldet, aber für eine andere Adresse: auch dieser Verweis legt ein Konto an, also mit der Frage.
+    const other = await s.call("POST", "/api/contributions", body("carla@example.org"), s.anna.token);
+    assert.equal(other.s, 400); assert.equal(other.j.error, AGE);
+    assert.equal((await s.call("POST", "/api/contributions", body("carla@example.org", { age_ok: true }), s.anna.token)).s, 202);
+    await s.settle();
+  } finally { await s.down(); }
+  // Nichts davon wird gespeichert: in keiner Zeile der Datenbank steht etwas vom Alter.
+  const db = s.db();
+  const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(t => t.name);
+  for (const t of tables) { const rows = JSON.stringify(db.prepare(`SELECT * FROM "${t}"`).all()); assert.ok(!/age_ok|13 or older/i.test(rows), "in " + t); }
+  assert.ok(!tables.some(t => db.prepare(`SELECT name FROM pragma_table_info('${t}')`).all().some(c => /(^|_)age(_|$)/i.test(c.name))), "eine Spalte für das Alter");
+  db.close(); s.clean();
 });

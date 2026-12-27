@@ -91,7 +91,8 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     // Die zwei Schritte «address confirmation» sind mit dem Zweck «address» entfallen (zweite Runde, B5).
     // Beitrag ohne Marke: Bestätigungsmail, dann Verweis → Postfach erfährt es.
     const summary = "A module that helps a class keep its records honest, step by step.";
-    await step("contribution, anonymous", 1, () => call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary, files: [] }));
+    // age_ok: seit der dritten Runde (E13) verlangt ein Vorschlag ohne Sitzung die Bestätigung des Alters; ein älterer Dienst liest es nicht.
+    await step("contribution, anonymous", 1, () => call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary, files: [], age_ok: true }));
     t = tokenIn();
     // Bis 2026-12-27 kam hier auch der Hinweis «neues Gerät»: der Vorschlag hatte das Konto schon angelegt. Seit Fund 1 entsteht es erst hier.
     await step("bob verify, inbox notified", 1, () => call("GET", "/api/verify?token=" + t));

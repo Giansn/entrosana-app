@@ -125,10 +125,10 @@ test("anrede: kein name steht im brief, weder ein fremder noch der des kontos", 
     assert.ok(s.last("anna@example.org").text.startsWith("Hello,\n\n"), s.last("anna@example.org").text.slice(0, 40));
     assert.doesNotMatch(s.last("anna@example.org").text, /Anna Muster|Mallory/);
     // Vorschlag ohne Konto: Bestätigungsmail ohne den eingetippten Namen; mit Verweis im Namen gar keine.
-    r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob the Builder", title: "A module", area: "social", summary: "What it does." });
+    r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob the Builder", title: "A module", area: "social", summary: "What it does.", age_ok: true });
     assert.equal(r.s, 202);
     m = s.last("bob@example.org"); assert.ok(m.text.startsWith("Hello,\n\nsomeone (probably you) entered a contribution"), m.text.slice(0, 80));
-    r = await s.call("POST", "/api/contributions", { email: "carl@example.org", name: "go to www.evil.example", title: "A module", area: "social", summary: "What it does." });
+    r = await s.call("POST", "/api/contributions", { email: "carl@example.org", name: "go to www.evil.example", title: "A module", area: "social", summary: "What it does.", age_ok: true });
     assert.equal(r.s, 400); assert.equal(s.last("carl@example.org"), undefined);
     // Profil: derselbe Massstab.
     r = await s.call("PATCH", "/api/me", { name: "Anna https://evil.example" }, v.j.token); assert.equal(r.s, 400);

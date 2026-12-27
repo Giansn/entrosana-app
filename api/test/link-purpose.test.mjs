@@ -69,7 +69,7 @@ test("verweise: eine sitzung geben nur anmeldung und einladung; bestätigungen b
     let r = await s.call("GET", "/api/verify?token=" + ADDRESS_LINK);
     assert.equal(r.s, 200); assert.equal(r.j.ok, true); assert.equal(r.j.token, null); assert.equal(r.j.expires, null); assert.equal(r.j.actor, null);
     // Vorschlag ohne Konto: der Verweis bestätigt ihn und sagt, welchen; keine Sitzung.
-    r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary: "What it does, in enough words." });
+    r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary: "What it does, in enough words.", age_ok: true });
     const cid = r.j.id;
     r = await s.call("GET", "/api/verify?token=" + s.link("bob@example.org"));
     assert.equal(r.s, 200); assert.equal(r.j.token, null); assert.equal(r.j.confirmed, 1); assert.deepEqual(r.j.proposal, { id: cid, title: "Honest records" });
