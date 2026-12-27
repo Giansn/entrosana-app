@@ -120,13 +120,15 @@ class Recorder(smtplib.SMTP):
 smtplib.SMTP = Recorder
 runpy.run_path(os.environ["REAL"], run_name="__main__")
 `);
-    const send = (to) => spawnSync("python3", [wrap], { input: JSON.stringify({ to, subject: "s", text: "t" }), env: { ...process.env, HOME: home, SENT: out, REAL: join(ROOT, "tools", "mail-send.py"), PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8" });
+    const send = (to, subject = "s") => spawnSync("python3", [wrap], { input: JSON.stringify({ to, subject, text: "t" }), env: { ...process.env, HOME: home, SENT: out, REAL: join(ROOT, "tools", "mail-send.py"), PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8" });
     const sent = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l).to) : [];
     for (const a of ALIAS) { const r = send(a); assert.equal(r.status, 1, JSON.stringify(a)); assert.match(r.stderr, /^bad input/, JSON.stringify(a) + " → " + r.stderr.trim()); }
     assert.deepEqual(sent(), [], "an eine verkleidete Adresse wurde zugestellt");
     for (const a of ["anna@example.org", "Anna.Meier@Example.ORG", "anna+schule@example.org", "o'brien@example.org"]) assert.equal(send(a).stdout.trim(), "sent", a);
     assert.deepEqual(sent(), [["anna@example.org"], ["Anna.Meier@Example.ORG"], ["anna+schule@example.org"], ["o'brien@example.org"]]);   // genau die geprüfte Adresse, eine je Brief
     assert.match(readFileSync(join(ROOT, "tools", "mail-send.py"), "utf8"), /send_message\(m, to_addrs=\[to\]\)/);
+    // Zweite Runde (C10): ein Steuerzeichen im Betreff hielt den Brief auf («Header values may not contain linefeed»).
+    for (const subject of ["Request from Mal\u001clory", "Title with\ra return", "NEL\u0085here", "NUL\u0000here"]) { const r = send("team@example.org", subject); assert.equal(r.stdout.trim(), "sent", JSON.stringify(subject) + " → " + r.stderr.trim()); }
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 

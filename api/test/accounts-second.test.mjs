@@ -26,7 +26,8 @@ async function up(prepare = () => ({}), env = {}) {
   };
   const extra = prepare(db, { account, now }) || {}; db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
-  writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
+  // MAIL_FAIL_ON: ein Brief, in dem dieses Wort vorkommt, scheitert (wie ein Mailserver, der ihn nicht annimmt).
+  writeFileSync(stub, 'import os, sys\nd = sys.stdin.read()\nif os.environ.get("MAIL_FAIL_ON") and os.environ["MAIL_FAIL_ON"] in d:\n    sys.exit(1)\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(d.replace("\\n", " ") + "\\n")\n');
   const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", ...(typeof env === "function" ? env(dir) : env) } });
   for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
@@ -238,4 +239,49 @@ test("einladung: eine web-adresse kommt weder über den namen in den betreff noc
     assert.equal(r.s, 200, JSON.stringify(r.j));
     const m = s.mails().at(-1); assert.match(m.subject, /Prof\.Dr\. Gabi Gastgeber/); assert.match(m.text, /Tel\.Nr\. folgt, inkl\.MwSt\./);
   } finally { await s.down(); s.clean(); }
+});
+
+// C10: ein Steuerzeichen in einem Namen oder Titel («\\u001c», «\\r», «\\u0085») bestand die Prüfung, die Anfrage bekam
+// 202, und der Brief an das Team scheiterte danach an «Header values may not contain linefeed».
+test("steuerzeichen in namen und titeln sind fort, bevor etwas gespeichert oder verschickt wird", async () => {
+  const s = await up((db, { account }) => ({ owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }) }));
+  try {
+    assert.equal((await s.call("POST", "/api/requests", { name: "Mal\u001clory", email: "m@example.org", kind: "other", text: "Eine Anfrage mit einem Steuerzeichen im Namen." })).s, 202);
+    assert.equal((await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob\u0085Builder", title: "Honest\rrecords\u001band more", area: "social", summary: "What it does." })).s, 202);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "Ol\u0000ga\u009f Owner" }, s.owner.token)).j.name, "Ol ga Owner");
+    await s.settle();
+    const all = s.mails(); assert.ok(all.length >= 3, "es sind nur " + all.length + " Briefe hinausgegangen");
+    for (const m of all) { assert.doesNotMatch(m.subject, /[\u0000-\u001f\u007f-\u009f]/, m.subject); assert.doesNotMatch(m.text, /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/, m.subject); }
+    assert.ok(all.some(m => /Mal lory/.test(m.subject + m.text)), "kein Brief nennt die Anfrage von «Mal lory»");
+  } finally { await s.down(); }
+  const db = s.db();
+  assert.equal(db.prepare("SELECT title FROM contributions").get().title, "Honest records and more");
+  assert.equal(db.prepare("SELECT name FROM requests").get().name, "Mal lory");
+  db.close(); s.clean();
+});
+
+// C8: war die gemeinsame Stundengrenze der Briefe erreicht (sechzig anonyme Formulare genügen), fiel der Brief zu einem
+// Entscheid still weg, während die Seite verspricht «Every decision comes to you by mail».
+test("entscheide: der brief geht auch hinaus, wenn die stundengrenze der übrigen briefe erreicht ist; scheitert er, steht es in der kette", async () => {
+  const s = await up((db, { account }) => ({ owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }), anna: account("anna@example.org", "Anna Meier") }), { MAIL_CAP: "1", MAIL_FAIL_ON: "Garden lab" });
+  const decided = (re) => s.mails().filter(m => m.to === "anna@example.org" && re.test(m.subject));
+  try {
+    assert.equal((await s.call("POST", "/api/requests", { name: "Irgendwer", email: "x@example.org", kind: "other", text: "Ein Formular, das die Stundengrenze aufbraucht." })).s, 202);
+    await s.settle();
+    const submit = async (title) => (await s.call("POST", "/api/contributions", { email: "anna@example.org", name: "Anna Meier", title, area: "social", summary: "What it does." }, s.anna.token)).j.id;
+    const reject = async (id) => { for (const [status, reason] of [["reviewing", "Taking a look."], ["rejected", "Out of scope for now."]]) assert.equal((await s.call("PATCH", "/api/contributions/" + id, { status, reason }, s.owner.token)).s, 200); };
+    await reject(await submit("Honest records")); await s.settle();
+    assert.equal(decided(/Honest records.*rejected/).length, 1, "der Brief zum Entscheid ist nicht hinausgegangen");
+    // Eine Bewerbung: auch ihr Entscheid kommt an.
+    const a = await s.call("POST", "/api/me/apply", { text: "Ich möchte beitragen, weil ich Gartenbau unterrichte und Material habe." }, s.anna.token);
+    assert.equal(a.s, 202, JSON.stringify(a.j));
+    assert.equal((await s.call("PATCH", "/api/applications/" + a.j.application.id, { outcome: "declined", reason: "Not this time." }, s.owner.token)).s, 200); await s.settle();
+    assert.equal(decided(/contributor application/).length, 1, "der Brief zur Bewerbung ist nicht hinausgegangen");
+    // Scheitert ein Brief zu einem Entscheid, steht es in der Kette.
+    const failing = await submit("Garden lab"); await reject(failing); await s.settle();
+    assert.equal(decided(/Garden lab/).length, 0);
+  } finally { await s.down(); }
+  const db = s.db();
+  assert.deepEqual(db.prepare("SELECT text FROM audit WHERE kind = 'decision.mail' ORDER BY seq").all().map(r => r.text.replace(/failed: .*/, "failed: …")), ["rejected: decision mail sent", "decision mail failed: …"]);
+  db.close(); s.clean();
 });

@@ -13,7 +13,7 @@ Everything the entrosana platform stores has a deletion rule. The record chain i
 | Requests and reports | name, address, organisation, kind, text | 180 days |
 | Invitations | the address you invite and your message | unanswered ones 180 days |
 | Services | name, kind, the address to check, results | until you remove them |
-| Sign-in links | a hash of the link, its purpose and expiry | 20 minutes for sign-in, one hour for a confirmation, seven days for an invitation; removed seven days after use or expiry |
+| Sign-in and confirmation links | the address the link was sent to, a hash of the link, its purpose and expiry, the name typed into the form if there was one, and for a proposal's link the number of the proposal | 20 minutes for sign-in, one hour for a confirmation, seven days for an invitation; removed seven days after use or expiry |
 | Request log | IP address, path, status, duration, account number when signed in | 14 days |
 | Record chain | account numbers, hashes, kinds, short texts | permanently |
 | Backups | encrypted copies of the database and the site | kept without a fixed limit for the time being; the statement says so |

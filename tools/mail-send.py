@@ -32,7 +32,8 @@ ADDR = re.compile(r"(?!.*=\?)[^" + _NO + r"]{1,64}@[^" + _NO + r"]{1,189}\.[A-Za
 try:
     data = json.loads(sys.stdin.read(32768))
     to = str(data.get("to", ""))[:254]
-    subject = str(data.get("subject", ""))[:200].replace("\n", " ")
+    # Betreff ohne Steuerzeichen (zweite Runde, C10): EmailMessage nimmt keinen Kopf mit einem Zeichen, das Python als Zeilenende liest.
+    subject = re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", str(data.get("subject", "")))[:200].strip()
     text = str(data.get("text", ""))[:8000]
     reply_to = str(data.get("reply_to") or "").strip()[:254]
     if not ADDR.fullmatch(to) or not subject or not text or (reply_to and not ADDR.fullmatch(reply_to)):

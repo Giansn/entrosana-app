@@ -17,6 +17,11 @@ export const EMAIL = /^(?!.*=\?)[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u2
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);
+// Eine Zeile: Steuerzeichen und jeder Leerraum werden ein Leerschlag (2026-12-27, zweite Runde, C10). Für alles, was in
+// einem Brief im Betreff oder in einer Zeile steht (Namen, Titel). Vorher wurde nur Leerraum zusammengezogen: «\u001c»
+// in einem Namen oder «\r» in einem Titel blieb stehen, und der Brief an das Team scheiterte an «Header values may not
+// contain linefeed» (Python liest diese Zeichen als Zeilenende).
+export const line = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 // Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4): beides steht
 // in Briefen der Plattform an Adressen, die den Text nicht bestellt haben, der Name der einladenden Person sogar im
 // Betreff. Abgewiesen wird, was ein Mailprogramm von selbst anklickbar macht: ein Schema («https://», «mailto:»),
@@ -57,11 +62,11 @@ export function validate(body) {
   if (str(body.website, 10)) return { ok: false, spam: true };
   const email = str(body.email, 254).toLowerCase();
   if (!EMAIL.test(email)) return { ok: false, error: "email missing or malformed" };
-  const name = str(body.name, LIMITS.name).replace(/\s+/g, " ");   // eine Zeile
+  const name = line(body.name, LIMITS.name + 1);   // eine Zeile, ohne Steuerzeichen
   if (name.length < 2) return { ok: false, error: "name missing: contributions are published under the submitter's name" };
   if (hasLink(name)) return { ok: false, error: "name must not contain a link" };
   if (name.length > LIMITS.name) return { ok: false, error: `name longer than ${LIMITS.name}` };
-  const title = str(body.title, LIMITS.title[1]);
+  const title = line(body.title, LIMITS.title[1] + 1);   // ebenso: er steht im Betreff jedes Briefs zum Vorschlag
   if (title.length < LIMITS.title[0]) return { ok: false, error: `title missing or shorter than ${LIMITS.title[0]}` };
   if (title.length > LIMITS.title[1]) return { ok: false, error: `title longer than ${LIMITS.title[1]}` };
   const area = str(body.area, 40);

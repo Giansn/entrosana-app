@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -86,7 +86,7 @@ class HttpError extends Error { constructor(status, msg) { super(msg); this.stat
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
 // Dasselbe einzeilig: für Namen, Betreff und die Kopfzeilen eines Briefs. Seit 2026-12-27 (Audit Fund 6) für jeden
 // Namen, nicht nur im Kontaktformular: ein Name mit Zeilenumbrüchen schrieb sonst ganze Absätze in einen Brief.
-const line = (v, max) => str(v, max).replace(/\s+/g, " ");
+// line(): eine Zeile ohne Steuerzeichen, seit der zweiten Runde (C10) aus contributions.mjs.
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -129,8 +129,12 @@ const deliver = (to, m, replyTo) => mail(to, m.subject, m.text, replyTo);
 
 // Die einreichende Person erfährt jede Entscheidung mit ihrer Begründung.
 // Wortlaut in mails.mjs, Sprache aus dem Konto (i18n, 2026-12-01).
+// Nicht unter der Stundengrenze der übrigen Briefe (2026-12-27, zweite Runde, C8): war sie erreicht (sechzig anonyme
+// Formulare genügen), fiel dieser Brief still weg, ohne Zeile in der Kette, während die Seite «Every decision comes
+// to you by mail» verspricht. Ein Entscheid ist eine Handlung des Teams, kein Formular, das jeder beliebig oft schickt.
+// Scheitert der Brief doch, steht es in der Kette.
 function notify(submitter, c, what, reason, url) {
-  if (!submitter || !submitter.email || limited("mail:global", MAIL_CAP)) return;
+  if (!submitter || !submitter.email) return;
   const m = compose("decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
   mail(submitter.email, m.subject, m.text).then(r => {
       auditAppend(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? `${what}: decision mail sent` : "decision mail failed: " + (r.err || r.code) });
@@ -862,7 +866,7 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
     if (!can(ctx.actor, "decide-application")) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const body = await readJson(ctx.req);
     const { application, applicant } = lift(() => decideApplication(db, id, ctx.actor, String(body.outcome || ""), body.reason));
-    if (applicant && applicant.email && !limited("mail:global", MAIL_CAP)) {
+    if (applicant && applicant.email) {   // wie notify(): der Brief zu einem Entscheid steht unter keiner Stundengrenze (C8)
       const m = compose("application", applicant.ui_lang, { name: applicant.name, outcome: application.outcome, reason: application.reason, site: PUBLIC });
       mail(applicant.email, m.subject, m.text)
         .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
