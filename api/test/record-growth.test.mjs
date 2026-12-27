@@ -49,3 +49,56 @@ test("eine ipv4-adresse zählt wie bisher für sich, auch in ipv6-schreibweise; 
     assert.equal((await s.call("GET", "/api/search?q=modul", undefined, undefined, "2001:db8:1:3::1")).s, 200);
   } finally { await s.down(); s.clean(); }
 });
+
+//   Mit vielen Netzen statt einem /64 hielt nur noch der Topf der Briefe: war er leer, schrieb jede weitere
+//   Anmeldeanfrage eine Zeile «mail.capped», und jeder weitere Vorschlag blieb mit Platzhalter und Zeile liegen.
+const rows = (s) => s.read((db) => Object.fromEntries(["actors", "contributions", "verifications", "requests"].map((t) => [t, db.prepare(`SELECT COUNT(*) n FROM ${t}${t === "actors" ? " WHERE kind = 'email'" : ""}`).get().n])));
+
+test("600 vorschläge aus 600 netzen: ist der topf der briefe leer, wird abgewiesen, bevor etwas entsteht", async () => {
+  const s = await up();
+  try {
+    const by = await many(600, (i) => s.call("POST", "/api/contributions", proposal(`n${i}@example.org`)));
+    assert.deepEqual(by, { 202: 60, 429: 540 });
+    assert.equal(s.mails().length, 60);                                                   // die Antwort wartet auf den Brief
+    assert.deepEqual(kinds(s.lines().filter((l) => l.kind !== "bootstrap")), { "contribution.received": 60, "verify.request": 60, "mail.capped": 1 });
+    assert.equal(s.lines().find((l) => l.kind === "mail.capped").text, "global mail cap 60/h reached, verification not sent");
+    assert.deepEqual(rows(s), { actors: 60, contributions: 60, verifications: 60, requests: 0 });
+    // Die Absage sagt, woran es liegt, und sie hat weder das Netz noch das Postfach etwas gekostet: nichts wurde hinzugefügt.
+    const r = await s.call("POST", "/api/contributions", proposal("spaeter@example.org"), undefined, "198.51.100.7");
+    assert.deepEqual([r.s, r.j], [429, { error: "too many proposals this hour; try again later" }]);
+    // Die Anmeldung hat ihren eigenen Topf und geht weiter.
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "spaeter@example.org", purpose: "login", age_ok: true }, undefined, "198.51.100.7")).s, 202);
+  } finally { await s.down(); s.clean(); }
+});
+
+test("600 anmeldeanfragen aus 600 netzen: 60 briefe, eine zeile «mail.capped», nicht 540", async () => {
+  const s = await up();
+  try {
+    const by = await many(600, (i) => s.call("POST", "/api/verify/request", { email: `a${i}@example.org`, purpose: "login", age_ok: true }));
+    assert.deepEqual(by, { 202: 60, 429: 540 });
+    assert.equal(s.mails().length, 60);
+    assert.deepEqual(kinds(s.lines().filter((l) => l.kind !== "bootstrap")), { "verify.request": 60, "mail.capped": 1 });
+    assert.equal(s.lines().find((l) => l.kind === "mail.capped").text, "sign-in mail cap 60/h reached, verification not sent");
+    assert.deepEqual(rows(s), { actors: 0, contributions: 0, verifications: 60, requests: 0 });
+    const r = await s.call("POST", "/api/verify/request", { email: "spaeter@example.org", purpose: "login", age_ok: true }, undefined, "198.51.100.7");
+    assert.deepEqual([r.s, r.j], [429, { error: "too many sign-in requests this hour; try again later" }]);
+    // Der andere Topf ist unberührt, und er bekommt seine eigene Zeile, wenn er leer ist: eine je Art.
+    assert.equal((await s.call("POST", "/api/contributions", proposal("spaeter@example.org"), undefined, "198.51.100.7")).s, 202);
+  } finally { await s.down(); s.clean(); }
+});
+
+test("600 anfragen aus 600 netzen: 200 werden in einer stunde gespeichert", async () => {
+  const s = await up();
+  try {
+    const by = await many(600, (i) => s.call("POST", "/api/requests", { name: "Rita", email: `r${i}@example.org`, kind: "module", text: "bitte ein Modul über x" }));
+    assert.deepEqual(by, { 202: 200, 429: 400 });
+    assert.deepEqual(rows(s), { actors: 0, contributions: 0, verifications: 0, requests: 200 });
+    // Briefe gehen, solange ihr Topf reicht (60 Anfragen, je zwei Briefe); gespeichert und gelesen wird jede der 200.
+    await waitFor(() => s.lines().filter((l) => l.kind === "request.mail").length === 60, "die Zeilen zu den Briefen ans Team");
+    await waitFor(() => s.mails().length === 120, "die 120 Briefe");
+    assert.deepEqual(kinds(s.lines().filter((l) => l.kind !== "bootstrap")), { "request.received": 200, "request.mail": 60 });
+    // Das Kontaktformular speichert nichts und behält seine Grenzen: es ist vom Topf der Briefe abhängig, der jetzt leer ist.
+    const c = await s.call("POST", "/api/contact", { name: "Rita", email: "kontakt@example.org", interest: "x", msg: "hallo" }, undefined, "198.51.100.8");
+    assert.deepEqual([c.s, c.j], [429, { error: "mail cap reached; try again later" }]);
+  } finally { await s.down(); s.clean(); }
+});

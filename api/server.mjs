@@ -27,7 +27,7 @@ import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, 
 import { compose, inbox, coarseOrigin } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
 import { readTarget } from "./target.mjs";
-import { limiter, network, fromEnv, LIMITS } from "./limiter.mjs";
+import { limiter, network, fromEnv, LIMITS, HOUR } from "./limiter.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4324);
@@ -198,15 +198,24 @@ routes.set("GET /api/me", (ctx) => {
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
 });
 
+// Ist der Topf der Briefe für diese Stunde leer, wird eine Anfrage, die ohne ihren Brief nichts ausrichtet, abgewiesen,
+// bevor irgendetwas gespeichert oder geschrieben ist (2026-12-27, vierte Runde, N1c): der Anmeldelink und der Vorschlag
+// ohne Sitzung. Vorher lief beides weiter: jede Anfrage über dem Topf schrieb eine Zeile «mail.capped» in die Kette,
+// und der Vorschlag blieb dazu mit einem Platzhalter und einer Zeile liegen (600 von 600 in der Prüfung). Die Zeile
+// gibt es jetzt höchstens einmal je Stunde und Art (sign-in, global): sie sagt dem Team, dass der Topf leer war, nicht
+// wie oft jemand angeklopft hat. Den Topf nimmt die Route zusammen mit ihren anderen Grenzen (limits.take): alle oder
+// keine.
+const cappedAt = new Map();
+function capped(kind, cap) {
+  const now = Date.now();
+  if (now - (cappedAt.get(kind) ?? -Infinity) < HOUR) return;
+  cappedAt.set(kind, now);
+  auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${kind} mail cap ${cap}/h reached, verification not sent` });
+}
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
-// die Kette, nur ein Kürzel ihres Hashes.
+// die Kette, nur ein Kürzel ihres Hashes. Den Brief hat die Route schon vom Topf der Stunde genommen.
 async function startVerification(email, name, purpose, pageLang = null, contributionId = null) {
   const login = purpose === "login";
-  const [capKey, cap] = login ? ["mail:signin", SIGNIN_CAP] : ["mail:global", MAIL_CAP];   // Anmeldelinks: eigener Zähler
-  if (limited(capKey, cap)) {
-    auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${login ? "sign-in" : "global"} mail cap ${cap}/h reached, verification not sent` });
-    return { ok: false, code: 429, err: "mail cap" };
-  }
   const token = newToken(), now = new Date();
   // 2026-09-10 (OWASP): Anmeldelinks 20 Minuten; Bestätigungen zu Vorschlägen bleiben eine Stunde, die Person liest sie später.
   // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen. purpose (026): login, address
@@ -245,7 +254,10 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
-  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], ["signin:" + mailbox(email), LIMITS.signin]])) throw new HttpError(429, "too many requests");
+  // Dazu der Topf der Anmeldelinks (vierte Runde, N1c): ist er leer, wird hier abgewiesen und nichts geschrieben.
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], ["signin:" + mailbox(email), LIMITS.signin], ["mail:signin", SIGNIN_CAP]]);
+  if (full === "mail:signin") { capped("sign-in", SIGNIN_CAP); throw new HttpError(429, "too many sign-in requests this hour; try again later"); }
+  if (full) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });
@@ -383,7 +395,11 @@ routes.set("POST /api/contributions", async (ctx) => {
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
-  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox]])) throw new HttpError(429, "too many requests");
+  // Ohne Sitzung für diese Adresse braucht der Vorschlag seinen Brief: der Topf gehört dann zu den Grenzen, und ist er
+  // leer, wird hier abgewiesen, bevor ein Platzhalter, ein Vorschlag oder eine Zeile entsteht (vierte Runde, N1c).
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ...(own ? [] : [["mail:global", MAIL_CAP]])]);
+  if (full === "mail:global") { capped("global", MAIL_CAP); throw new HttpError(429, "too many proposals this hour; try again later"); }
+  if (full) throw new HttpError(429, "too many requests");
   const actor = actorForEmail(email);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
@@ -980,7 +996,9 @@ routes.set("POST /api/requests", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (text.length < 10) throw new HttpError(400, "text too short");
-  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox]])) throw new HttpError(429, "too many requests");
+  // Dazu eine Zahl für alle zusammen (vierte Runde, N1c): eine Anfrage wird auch ohne Brief gespeichert, und wer viele
+  // Netze und Postfächer hat, füllte sonst die Tabelle (600 von 600 in der Prüfung).
+  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests]])) throw new HttpError(429, "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
