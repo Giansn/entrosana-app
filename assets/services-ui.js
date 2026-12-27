@@ -155,7 +155,7 @@
         if (r.paused) { /* kein «check now»: die Prüfung stünde diesem Konto nicht offen */ }
         else if (r.kind !== "webhook") { var chk = el("button", "rowact", I.t("services.row.checkNow", "check now")); chk.type = "button"; chk.addEventListener("click", function () { chk.textContent = "…"; api("/api/me/services/" + r.id + "/check", { method: "POST" }).then(function (x) { if (x.s === 200) load(); else chk.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(chk); }
         else { var rot = el("button", "rowact", I.t("services.row.newAddress", "new address")); rot.type = "button"; rot.addEventListener("click", function () { if (!confirm(I.t("services.row.renewConfirm", "Renew the secret address? The old one stops working."))) return; api("/api/me/services/" + r.id + "/rotate", { method: "POST" }).then(function (x) { if (x.s === 200) showHook(r.name, x.j.hook_url); else rot.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(rot); }
-        var rm = el("button", "rowact rowact--danger", I.t("services.row.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () { if (!confirm(I.t("services.row.removeConfirm", "Remove «{name}» from your list?", { name: r.name }))) return; api("/api/me/services/" + r.id, { method: "DELETE" }).then(load); }); c6.appendChild(rm);
+        var rm = el("button", "rowact rowact--danger", I.t("services.row.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () { if (!confirm(I.t("services.row.removeConfirm", "Remove «{name}» from your list?", { name: r.name }))) return; api("/api/me/services/" + r.id, { method: "DELETE" }).then(function (x) { if (x.s === 200) load(); else rm.textContent = x.j.error || I.t("services.row.failed", "failed"); }, function () { rm.textContent = I.t("services.row.failed", "failed"); }); }); c6.appendChild(rm);
         tr.appendChild(c6); tb.appendChild(tr);
       });
       tbl.appendChild(tb); body.appendChild(tbl); d.appendChild(body); UI.appendChild(d);
@@ -200,7 +200,7 @@
         }
         var i = list[k], check = i.check && /^[a-z]+:/.test(i.check) ? i.check : "webhook:";
         api("/api/me/services", { method: "POST", body: JSON.stringify({ name: i.name, what: i.what && i.what !== "no description" ? i.what : "", group: i.group || "Public", place: i.where || "via tunnel", check: check, interval: 60 }) })
-          .then(function (r) { if (r.s !== 200) { left.push(i); failed.push("«" + i.name + "»: " + (r.j.error || "HTTP " + r.s)); } next(k + 1); })
+          .then(function (r) { if (r.s !== 200) { left.push(i); failed.push("«" + i.name + "»: " + (r.j.error || I.t("services.legacy.unreachable", "server not reachable"))); } next(k + 1); })
           .catch(function () { left.push(i); failed.push("«" + i.name + "»: " + I.t("services.legacy.unreachable", "server not reachable")); next(k + 1); });
       })(0);
     });
@@ -305,21 +305,24 @@
           btn.disabled = false; btn.textContent = saveLabel();
           if (r.s === 200 && r.j.hook_url) { dlg.querySelector(".pick__box").appendChild(hookView(name, r.j.hook_url)); dlg.classList.add("is-hook"); load(); }
           else if (r.s === 200) { dlg.close(); load(); }
-          else { var m = el("p", "note note--warn svc__msg", r.j.error || ("HTTP " + r.s)); dlg.querySelector(".actions").before(m); }
+          else { var m = el("p", "note note--warn svc__msg", r.j.error || I.t("services.unreachable", "The platform's server is not reachable right now.")); dlg.querySelector(".actions").before(m); }
         }).catch(function () { btn.disabled = false; btn.textContent = saveLabel(); say(I.t("services.unreachable", "The platform's server is not reachable right now.")); });
     });
     dlg.querySelector("[data-act='svc-cancel']").addEventListener("click", function () { dlg.close(); });
   }
 
+  // Jede andere Antwort als 200 ist wie keine (2026-12-27): ein 502 zeigte «Your list is empty.», obwohl das Konto Dienste hat.
+  function unreachable() { UI.textContent = ""; UI.appendChild(el("p", "note note--warn", I.t("services.unreachable", "The platform's server is not reachable right now."))); }
   function load() {
     if (!tk) { paint(); return Promise.resolve(); }
     return api("/api/me/services").then(function (r) {
       if (r.s === 401) { tk = null; paint(); return; }
-      data = r.s === 200 ? r.j : { items: [] };
+      if (r.s !== 200) { unreachable(); return; }
+      data = r.j;
       if (dlg && data.groups) { fill("#svc-group", data.groups, dlg.querySelector("#svc-group").value || "Public"); fill("#svc-where", data.places, dlg.querySelector("#svc-where").value || "via tunnel"); }
       applyKinds();
       paint();
-    }).catch(function () { UI.textContent = ""; UI.appendChild(el("p", "note note--warn", I.t("services.unreachable", "The platform's server is not reachable right now."))); });
+    }, unreachable);
   }
   I.ready(function () {
     load();

@@ -139,9 +139,11 @@
 
   // Eine Änderung, deren Antwort zählt (2026-12-27, sechste Durchsicht, P2): was der Dienst nicht annahm, sagt die Seite, und das
   // Formular bleibt offen mit dem, was jemand getippt hat. Vorher zeichnete sie in jedem Fall neu, und der Text war weg.
+  // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): nach einer Absage bekommt er ihn zurück, wenn ihn seither nichts anderes hat.
   function change(path, opts, out, btn, done, no) {
+    var had = document.activeElement === btn;
     btn.disabled = true; out.textContent = "";
-    var stop = function (text) { btn.disabled = false; note(out, "warn", text); };
+    var stop = function (text) { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); note(out, "warn", text); };
     api(path, opts).then(function (r) { if (r.s === 200) done(r); else stop(no ? no(why(r)) : t("me.notSaved", "Not saved: {error}.", { error: why(r) })); },
       function () { stop(t("me.unreachable", "The platform's server is not reachable right now.")); });
   }
@@ -627,6 +629,7 @@
         ev.preventDefault(); if (busy) return; busy = true;
         var no = function (error) { note(fout, "warn", I18N.t("me.files.notFetched", "«{name}» was not downloaded: {error}.", { name: f.name, error: error })); };
         note(fout, "idle", I18N.t("me.files.fetching", "Downloading «{name}» ({size})…", { name: f.name, size: fmt(f.size) }));
+        var mine = fout.firstChild;   // die Zeile gehört allen Dateien: geleert wird sie nur, solange die eigene Meldung dasteht (2026-12-27)
         fetch(a.href, { headers: headers() }).then(function (r) {
           // Ohne gültige Anmeldung sagt der Dienst 404, wie zu einer Datei, die es nicht gibt. Darum fragt die Seite nach, bevor sie
           // jemandem sagt, die eigene Datei sei weg (sechste Durchsicht, P1).
@@ -636,7 +639,7 @@
           });
           return r.blob().then(function (b) {
             var s = document.createElement("a"); s.href = URL.createObjectURL(b); s.download = f.name; document.body.appendChild(s); s.click(); s.remove();
-            setTimeout(function () { URL.revokeObjectURL(s.href); }, 60000); fout.textContent = "";
+            setTimeout(function () { URL.revokeObjectURL(s.href); }, 60000); if (fout.firstChild === mine) fout.textContent = "";
           });
         }).catch(function () { no(I18N.t("me.files.brokeOff", "it did not arrive in full; try again")); }).then(function () { busy = false; });
       }
@@ -751,8 +754,8 @@
     var secI = psect(I18N.t("me.invite.title", "Invite"), null, null, I18N.t("me.invite.sub", "Bring a colleague, a parent, another teacher. They get a mail under your name with a link that registers them as a collector, no password. Contributing is approved by the team as always.")); secI.id = "invite";
     var iform = el("form"); var iEmail = el("input"); iEmail.type = "email"; iEmail.required = true; iEmail.placeholder = I18N.t("me.invite.emailPlaceholder", "their e-mail address"); iEmail.maxLength = 254; iEmail.autocomplete = "off";
     var iMsg = el("textarea"); iMsg.rows = 3; iMsg.maxLength = 500; iMsg.placeholder = I18N.t("me.invite.msgPlaceholder", "A line from you (optional)");
-    var fE = el("div", "field"); fE.appendChild(el("label", null, I18N.t("me.invite.address", "Address"))); fE.appendChild(iEmail);
-    var fM = el("div", "field"); fM.appendChild(el("label", null, I18N.t("me.invite.message", "Your message"))); fM.appendChild(iMsg); fM.appendChild(el("span", "help", I18N.t("me.invite.messageHelp", "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words.")));
+    // field() bindet die Beschriftung an das Feld (2026-12-27); vorher hiessen beide Felder nur nach ihrem Beispieltext.
+    var fE = field(I18N.t("me.invite.address", "Address"), iEmail), fM = field(I18N.t("me.invite.message", "Your message"), iMsg, I18N.t("me.invite.messageHelp", "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words."));
     var iBtn = el("button", "btn", I18N.t("me.invite.send", "Send the invitation")); iBtn.type = "submit"; var iOut = el("div"); var iAct = el("div", "actions"); iAct.appendChild(iBtn);
     iform.appendChild(fE); iform.appendChild(fM); iform.appendChild(iAct); iform.appendChild(iOut); secI.appendChild(iform);
     var iList = el("div", "rowlist"); secI.appendChild(iList);
@@ -769,7 +772,7 @@
       api("/api/me/invites", { method: "POST", body: JSON.stringify({ email: iEmail.value.trim(), message: iMsg.value.trim() }) }).then(function (r) {
         iBtn.disabled = false;
         if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); iEmail.value = ""; iMsg.value = ""; paintInvites(); }
-        else note(iOut, "warn", r.s === 401 ? I18N.t("me.invite.notSent", "Not sent: {error}.", { error: why(r) }) : (r.j.error || ("HTTP " + r.s)));
+        else note(iOut, "warn", I18N.t("me.invite.notSent", "Not sent: {error}.", { error: why(r) }));
       }).catch(function () { iBtn.disabled = false; note(iOut, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     paintInvites();

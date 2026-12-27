@@ -136,6 +136,10 @@
     var open = rail.classList.toggle("is-open");
     burger.setAttribute("aria-expanded", open ? "true" : "false");
   });
+  // Escape schliesst es wieder (2026-12-27), und der Fokus geht zum Knopf zurück.
+  if (burger) burger.closest(".rail").addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && burger.getAttribute("aria-expanded") === "true") { burger.click(); burger.focus(); }
+  });
 })();
 
 /* Der Rollhinweis der Leiste (2026-09-10, dritter Durchgang).

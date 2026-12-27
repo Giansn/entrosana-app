@@ -27,7 +27,14 @@
   var q = new URLSearchParams(location.search);
   var tk = token();
 
-  if (!tk) { var s0 = block(t("review.eyebrow", "Team"), t("review.signedOut.title", "Sign in first"), t("review.signedOut.sub", "The review queue is for the owner and the reviewers.")); var a0 = el("a", "btn", t("review.signIn", "Sign in")); a0.href = "/me"; s0.appendChild(a0); return; }
+  // over: die Anmeldung auf diesem Gerät ist zu Ende. Dann dasselbe wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
+  function signedOut(over) {
+    if (over) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint(); host.textContent = ""; }
+    var s0 = over ? block(t("review.eyebrow", "Team"), t("module.expired.title", "Sign in again"), t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link."))
+      : block(t("review.eyebrow", "Team"), t("review.signedOut.title", "Sign in first"), t("review.signedOut.sub", "The review queue is for the owner and the reviewers."));
+    var a0 = el("a", "btn", t("review.signIn", "Sign in")); a0.href = "/me"; s0.appendChild(a0);
+  }
+  if (!tk) { signedOut(false); return; }
   if (tk.standing !== "owner" && tk.standing !== "reviewer") { block(t("review.eyebrow", "Team"), t("review.closed.title", "Team only"), t("review.closed.sub", "Your account is not a reviewer. The queue stays closed to it.")); return; }
 
   function nav(active) {
@@ -42,6 +49,25 @@
     return chips;
   }
 
+  // Warum etwas nicht ging, als Satz (2026-12-27, Durchsicht der Barrierefreiheit): hier stand «no actor» oder «HTTP 502».
+  function why(r) {
+    var w = r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : r.j.error || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment");
+    w = String(w); return w.charAt(0).toUpperCase() + w.slice(1) + (/[.!?]$/.test(w) ? "" : ".");
+  }
+  function unreachable() { return t("review.unreachable", "The platform's server is not reachable."); }
+  function status(node) { node.setAttribute("role", "status"); return node; }
+  // Holt und zeichnet. «Loading…» ist eine Statuszeile: geht es nicht, steht der Grund an ihrer Stelle und wird angesagt. Ohne
+  // Antwort blieb sie stehen, für immer. Ist die Anmeldung zu Ende, zeigt die Seite, was sie Abgemeldeten zeigt.
+  function read(sec, path, draw) {
+    var out = el("div"), line = status(el("p", "fine", t("review.loading", "Loading…"))); out.appendChild(line); sec.appendChild(out);
+    function fail(text) { line.className = "note note--warn"; line.textContent = text; }
+    api(path).then(function (r) {
+      if (r.s === 401) { signedOut(true); return; }
+      if (r.s !== 200) { fail(why(r)); return; }
+      line.remove(); draw(r, out);
+    }, function () { fail(unreachable()); });
+  }
+
   function list() {
     var filter = q.get("status") || "";
     var sec = block(t("review.eyebrow", "Team"), t("review.list.title", "Review queue"), t("review.list.sub", "Every decision needs a reason; it goes to the person by mail and into the chain."));
@@ -51,10 +77,7 @@
       var b = el("a", "chip" + (f[0] === filter ? " chip--on" : ""), f[1]); b.href = "/review" + (f[0] ? "?status=" + f[0] : ""); fl.appendChild(b);
     });
     sec.appendChild(fl);
-    var out = el("div"); sec.appendChild(out); out.appendChild(el("p", "fine", t("review.loading", "Loading…")));
-    api("/api/contributions").then(function (r) {
-      out.textContent = "";
-      if (r.s !== 200) { out.appendChild(el("p", "note note--warn", r.j.error || ("HTTP " + r.s))); return; }
+    read(sec, "/api/contributions", function (r, out) {
       var items = (r.j.items || []).filter(function (c) { return !filter || c.status === filter; }).sort(function (a, b) { return b.id - a.id; });
       if (!items.length) { out.appendChild(el("p", "fine", t("review.list.empty", "Nothing here."))); return; }
       var DONE = ["published", "rejected", "withdrawn"];   // abgeschlossen: nichts mehr zu tun
@@ -76,10 +99,7 @@
   function detail(id) {
     var sec = block(t("review.eyebrow", "Team"), t("review.detail.title", "Contribution #{id}", { id: id }), null); sec.appendChild(nav("queue"));
     var back = el("a", "fine", t("review.detail.back", "‹ Back to the queue")); back.href = "/review"; sec.appendChild(back);
-    var out = el("div"); sec.appendChild(out); out.appendChild(el("p", "fine", t("review.loading", "Loading…")));
-    api("/api/contributions/" + id).then(function (r) {
-      out.textContent = "";
-      if (r.s !== 200) { out.appendChild(el("p", "note note--warn", r.j.error || ("HTTP " + r.s))); return; }
+    read(sec, "/api/contributions/" + id, function (r, out) {
       var c = r.j.item;
       sec.querySelector("h1").textContent = c.title;
       var dl = el("dl", "facts");
@@ -116,14 +136,14 @@
         var form = el("div", "rev__form"), sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
         sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
         var reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); reason.rows = 4;
-        var btn = el("button", "btn", t("review.decide.button", "Decide")); btn.type = "button"; var msg = el("p", "fine", "");
+        var btn = el("button", "btn", t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
         btn.addEventListener("click", function () {
           var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; }
           msg.textContent = "…"; msg.className = "fine"; btn.disabled = true;
           api("/api/contributions/" + id, { method: "PATCH", body: JSON.stringify({ status: sel.value, reason: rs }) }).then(function (rr) {
             btn.disabled = false;
-            if (rr.s === 200) { location.reload(); } else { msg.textContent = rr.j.error || ("HTTP " + rr.s); msg.className = "note note--warn"; }
-          }).catch(function () { btn.disabled = false; msg.textContent = t("review.unreachable", "The platform's server is not reachable."); msg.className = "note note--warn"; });
+            if (rr.s === 200) { location.reload(); } else { msg.textContent = why(rr); msg.className = "note note--warn"; }
+          }).catch(function () { btn.disabled = false; msg.textContent = unreachable(); msg.className = "note note--warn"; });
         });
         form.appendChild(sel); form.appendChild(reason); form.appendChild(btn); form.appendChild(msg); out.appendChild(form);
       }
@@ -133,10 +153,7 @@
   function applications() {
     var sec = block(t("review.eyebrow", "Team"), t("review.apps.title", "Applications"), t("review.apps.sub", "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail."));
     sec.appendChild(nav("applications"));
-    var out = el("div"); sec.appendChild(out); out.appendChild(el("p", "fine", t("review.loading", "Loading…")));
-    api("/api/applications?all=1").then(function (r) {
-      out.textContent = "";
-      if (r.s !== 200) { out.appendChild(el("p", "note note--warn", r.j.error || ("HTTP " + r.s))); return; }
+    read(sec, "/api/applications?all=1", function (r, out) {
       var items = r.j.items || [], open = items.filter(function (a) { return !a.decided; }), done = items.filter(function (a) { return a.decided; });
       out.appendChild(el("span", "eyebrow", t("review.apps.open", "Open ({n})", { n: open.length })));
       if (!open.length) out.appendChild(el("p", "fine", t("review.none", "none")));
@@ -144,13 +161,13 @@
         var row = el("div", "rev"); var c1 = el("div", "rev__id", "#" + a.id); row.appendChild(c1);
         var c2 = el("div"); c2.appendChild(el("p", "rev__t", a.actor_name || "—")); c2.appendChild(el("span", "fine", a.actor_email || "")); c2.appendChild(el("pre", "rev__pre", a.text || "")); row.appendChild(c2);
         row.appendChild(el("div", "fine", when(a.created)));
-        var form = el("div", "rev__form"); var reason = el("textarea"); reason.rows = 2; reason.placeholder = t("review.apps.placeholder", "Reason, at least three characters"); form.appendChild(reason);
-        var bar = el("div", "actions"); var msg = el("span", "fine", "");
+        var form = el("div", "rev__form"); var reason = el("textarea"); reason.rows = 2; reason.placeholder = t("review.apps.placeholder", "Reason, at least three characters"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); form.appendChild(reason);
+        var bar = el("div", "actions"); var msg = status(el("span", "fine", ""));
         [["approved", t("review.apps.approve", "approve"), "btn"], ["declined", t("review.apps.decline", "decline"), "btn btn--ghost"]].forEach(function (o) {
           var b = el("button", o[2], o[1]); b.type = "button";
           b.addEventListener("click", function () {
             var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); return; } msg.textContent = "…";
-            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) location.reload(); else msg.textContent = rr.j.error || ("HTTP " + rr.s); });
+            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) location.reload(); else msg.textContent = why(rr); }, function () { msg.textContent = unreachable(); });
           });
           bar.appendChild(b);
         });
@@ -175,10 +192,7 @@
   function members() {
     var sec = block(t("review.eyebrow", "Team"), t("review.members.title", "Members"), t("review.members.sub", "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server."));
     sec.appendChild(nav("members"));
-    var out = el("div"); sec.appendChild(out); out.appendChild(el("p", "fine", t("review.loading", "Loading…")));
-    api("/api/actors").then(function (r) {
-      out.textContent = "";
-      if (r.s !== 200) { out.appendChild(el("p", "note note--warn", r.j.error || ("HTTP " + r.s))); return; }
+    read(sec, "/api/actors", function (r, out) {
       var items = (r.j.items || []).filter(function (a) { return a.kind === "email"; }).sort(function (a, b) { return b.id - a.id; });
       out.appendChild(el("p", "fine", tn("review.members.count", items.length, "{count} account", "{count} accounts")));
       items.forEach(function (a) {   // hier ist t ein Element, Texte über I.t

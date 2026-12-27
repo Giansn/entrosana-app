@@ -1,0 +1,195 @@
+// focus-and-messages.test.mjs — wo der Fokus nach einer Handlung steht, und was die Seite sagt, wenn etwas nicht geht
+// (2026-12-27, Durchsicht der Barrierefreiheit: launch/pruefung-release/review6-pages.md, Punkte 3 bis 8).
+// Gefunden war: nach «Cancel», Escape und «Archive» stand der Fokus auf der Seite; bei beendeter Anmeldung zeigte /review
+// «no actor», bei einem Fehler «HTTP 502» und ohne Antwort für immer «Loading…»; /services sagte bei einem 502 «Your list
+// is empty.»; die Felder der Einladung hiessen nur nach ihrem Beispieltext; zwei Downloads teilten sich eine Zeile.
+// Ohne Browser (page-stand-in.mjs). Im echten Browser geprüft: siehe launch/APP-LOG.md, Eintrag «accessibility».
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { page } from "./page-stand-in.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
+const TOKEN = "entrosana-app:token", BOARD = "entrosana-todo-demo:v3", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
+const signed = (more) => ({ [TOKEN]: JSON.stringify({ token: "tok", expires: LATER, id: 3, ...more }) });
+
+// ---------------------------------------------------------------- /projects
+const task = (id, done) => ({ id, content: id, section_id: done ? "done" : "pending", checked: done, order: 0, priority: 1, added_at: "2026-12-0" + id.slice(-1) + "T10:00:00.000Z" });
+const three = () => ({ active: "a", projects: {
+  a: { id: "a", name: "Class trip", tasks: [task("a3", true)] }, b: { id: "b", name: "Reading week", tasks: [task("b2", true)] }, c: { id: "c", name: "School garden", tasks: [task("c1", false)] } } });
+async function overview(stored, { full = false } = {}) {
+  const p = await page({ script: ["assets/dialog.js", "assets/overview.js"], hosts: ["overview"], clock: true, path: "/projects", store: { [BOARD]: JSON.stringify(stored) } });
+  assert.deepEqual(p.errors, []);
+  if (full) p.window.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+  const more = () => p.all((n) => n.className.split(" ").includes("ov__more")), names = () => more().map((b) => b.getAttribute("aria-label").replace("Archive or delete ", ""));
+  const open = async (name) => { const b = more()[names().indexOf(name)]; b.focus(); b.click(); await p.advance(0); return b; };
+  const pick = (re) => p.withText(re, "button").pop().click();
+  const said = () => p.all((n) => n.getAttribute("role") === "status")[0];
+  // Wo der Fokus steht: der Name des Knopfs. Im Browser fällt er auf die Seite, sobald sein Element nicht mehr da ist.
+  const at = () => { const n = p.focused(); return !n || !n.isConnected ? "(the page)" : (n.getAttribute("aria-label") || n.textContent).replace("Archive or delete ", ""); };
+  const key = (k) => { for (const fn of [...(p.document.listeners.keydown || [])]) fn.call(p.document, { key: k, preventDefault() {} }); };
+  return { ...p, names, open, pick, said, at, key, stored: () => JSON.parse(p.storage[BOARD]).projects };
+}
+
+test("projekte: nach «cancel» und escape steht der fokus wieder auf dem knopf mit den drei punkten", async () => {
+  const p = await overview(three());
+  await p.open("Reading week"); p.pick(/^Delete project$/); p.pick(/^Cancel$/);
+  assert.equal(p.at(), "Reading week");
+  await p.open("Reading week"); p.pick(/^Delete project$/); p.key("Escape");
+  assert.equal(p.at(), "Reading week");
+  assert.equal(Object.keys(p.stored()).length, 3, "abgebrochen heisst: nichts gelöscht");
+});
+
+test("projekte: nach ablegen, löschen und zurückholen steht der fokus an derselben stelle der liste, und die seite sagt, was geschah", async () => {
+  const p = await overview(three());
+  assert.deepEqual(p.names(), ["Class trip", "Reading week", "School garden"]);
+  await p.open("Class trip"); p.pick(/^Archive · everything done$/);                 // aus dem Menü: das nächste rückt nach
+  assert.deepEqual([p.at(), p.said().textContent], ["Reading week", "“Class trip” is in the archive."]);
+  p.withText(/^Archive$/, "button")[0].click();                                      // der Knopf im Fuss der Karte
+  assert.deepEqual([p.at(), p.said().textContent], ["School garden", "“Reading week” is in the archive."]);
+  await p.open("School garden"); p.pick(/^Archive project$/);                        // das letzte: dasselbe Projekt im Archiv
+  assert.deepEqual([p.at(), p.said().textContent], ["School garden", "“School garden” is in the archive."]);
+  assert.equal(p.said().className, "vh", "die Ansage ist nur für Vorleser");
+  await p.open("Class trip"); p.pick(/^Delete project$/); p.pick(/^Delete$/);        // im Archiv
+  assert.ok(["School garden", "Reading week"].includes(p.at()), p.at()); assert.equal(p.said().textContent, "“Class trip” is deleted.");
+  p.withText(/^Restore$/, "button")[0].click(); p.withText(/^Restore$/, "button")[0].click();
+  assert.match(p.said().textContent, /^“(Reading week|School garden)” is back from the archive\.$/); assert.ok(["Reading week", "School garden"].includes(p.at()), p.at());
+  for (const n of p.names()) { await p.open(n); p.pick(/^Delete project$/); p.pick(/^Delete$/); }
+  assert.deepEqual(p.stored(), {});
+});
+
+test("projekte: nimmt der browser nichts an, sagt es die seite, und das projekt bleibt stehen", async () => {
+  const p = await overview(three(), { full: true });
+  await p.open("Class trip"); p.pick(/^Archive · everything done$/);
+  assert.equal(p.said().textContent, "Nothing was changed: this browser's storage is full or switched off.");
+  assert.match(p.said().className, /note--warn/, "der Satz ist nicht zu sehen");
+  assert.deepEqual([p.names(), p.at()], [["Class trip", "Reading week", "School garden"], "Class trip"]);
+});
+
+// ---------------------------------------------------------------- /review, /contribute/status, /services
+const ANSWERS = { ended: () => [401, { error: "no actor" }], broken: () => [502, {}], silent: () => Promise.reject(new Error("offline")) };
+const VIEWS = [["", "/api/contributions"], ["?c=5", "/api/contributions/5"], ["?tab=applications", "/api/applications"], ["?tab=members", "/api/actors"]];
+test("teamseite: ohne liste sagt jede ansicht einen satz: die anmeldung ist zu ende, die plattform antwortet nicht wie erwartet oder gar nicht", async () => {
+  for (const [search, path] of VIEWS) for (const [kind, answer] of Object.entries(ANSWERS)) {
+    let painted = 0;
+    const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search, store: signed({ standing: "owner" }), globals: { __account: { paint: () => painted++ } }, api: { ["GET " + path]: answer } });
+    const where = `/review${search}, ${kind}`, text = p.text();
+    assert.deepEqual([p.errors, p.unanswered], [[], []], where);
+    assert.doesNotMatch(text, /no actor|HTTP \d|Loading…|undefined/, where);
+    if (kind === "ended") {
+      assert.match(text, /Sign in again.*Your sign-in on this device has expired\. Ask for a new link\./, where);
+      assert.equal(p.withText(/^Sign in$/, "a")[0].href, "/me", where); assert.deepEqual([p.storage[TOKEN], painted], [undefined, 1], where + ": die Kopfzeile zeigt noch das Konto");
+    } else {
+      const line = p.all((n) => n.getAttribute("role") === "status")[0];
+      assert.equal(line?.textContent, kind === "broken" ? "The platform did not answer as expected; try again in a moment." : "The platform's server is not reachable.", where);
+      assert.match(line.className, /note--warn/, where); assert.ok(p.storage[TOKEN], where + ": ein Fehler meldet niemanden ab");
+    }
+  }
+});
+
+test("teamseite: eine absage beim entscheiden steht als satz da und wird angesagt; das feld für den grund hat einen namen", async () => {
+  for (const [kind, answer] of Object.entries(ANSWERS)) {
+    const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search: "?tab=applications", store: signed({ standing: "owner" }), api: {
+      "GET /api/applications": () => [200, { items: [{ id: 1, actor_name: "Bruno", actor_email: "b@example.org", text: "…", created: "2026-12-20T10:00:00.000Z", decided: null }] }], "PATCH /api/applications/1": answer } });
+    const reason = p.document.querySelector("textarea"); assert.equal(reason.getAttribute("aria-label"), "Reason");
+    reason.value = "passt gut"; p.withText(/^approve$/, "button")[0].click(); await p.settle();
+    const line = p.all((n) => n.getAttribute("role") === "status")[0];
+    assert.equal(line?.textContent, { ended: "Your sign-in on this device has expired. Ask for a new link.", broken: "The platform did not answer as expected; try again in a moment.", silent: "The platform's server is not reachable." }[kind]);
+  }
+});
+
+test("stand der beiträge: ist die anmeldung zu ende, bietet die seite die anmeldung an, statt «(401)» zu zeigen", async () => {
+  let painted = 0;
+  const p = await page({ script: "assets/status.js", hosts: ["status"], path: "/contribute/status", store: signed({ standing: "contributor" }), globals: { __account: { paint: () => painted++ } }, api: { "GET /api/contributions": ANSWERS.ended } });
+  assert.deepEqual(p.errors, []); assert.doesNotMatch(p.text(), /401|no actor/);
+  assert.match(p.text(), /Your sign-in on this device has expired\. Ask for a new link\./); assert.equal(p.withText(/^Sign in$/, "a")[0].href, "/me");
+  assert.deepEqual([p.storage[TOKEN], painted], [undefined, 1]);
+});
+
+test("dienste: ein fehler des servers ist keine leere liste, und ein nicht entfernter dienst sagt es", async () => {
+  for (const answer of [ANSWERS.broken, ANSWERS.silent, () => [500, { error: "internal error" }]]) {
+    const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], path: "/services", store: signed(), api: { "GET /api/me/services": answer } });
+    assert.deepEqual(p.errors, []); assert.doesNotMatch(p.text(), /Your list is empty/); assert.equal(p.text(), "The platform's server is not reachable right now.");
+  }
+  const item = { id: 1, name: "Schulseite", what: "", group: "Public", place: "cloud", kind: "webhook", interval: 60, state: "ok", status: "ok", checked: null, beat: null, created: "2026-12-01T10:00:00.000Z", paused: false };
+  for (const items of [[], [item]]) {
+    const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], path: "/services", store: signed(), api: { "GET /api/me/services": () => [200, { ok: true, items, groups: ["Public"], places: ["cloud"], intervals: [60], max: 30 }] } });
+    assert.deepEqual(p.errors, []); assert.doesNotMatch(p.text(), /not reachable/); assert.match(p.text(), items.length ? /Schulseite/ : /Your list is empty\./);
+  }
+  const src = read("assets", "services-ui.js"); assert.doesNotMatch(src, /"HTTP "/); assert.match(src, /method: "DELETE" \}\)\.then\(function \(x\) \{ if \(x\.s === 200\) load\(\); else rm\.textContent =/);
+});
+
+// ---------------------------------------------------------------- /me
+const none = { ok: true, items: [] }, FILES = [{ id: 7, name: "eins.pdf", label: "", size: 2048, type: "application/pdf", public: false, created: "2026-12-01T10:00:00.000Z" }, { id: 8, name: "zwei.pdf", label: "", size: 4096, type: "application/pdf", public: false, created: "2026-12-01T10:00:00.000Z" }];
+async function account(more = {}) {
+  const URL_ = class extends URL { static createObjectURL() { return "blob:probe"; } static revokeObjectURL() {} };
+  const p = await page({ script: "assets/me.js", hosts: ["me"], clock: true, store: signed({ standing: "collector" }), globals: { URL: URL_ }, api: {
+    "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
+      profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
+    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: FILES, used: 1, quota: 1, max_file: 1, where: "Switzerland" }],
+    "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], ...more } });
+  assert.deepEqual(p.errors, []); return p;
+}
+
+test("einladung: beide felder tragen ihre beschriftung als namen, und eine absage nennt den grund in einem satz", async () => {
+  const p = await account({ "POST /api/me/invites": () => [429, { error: "this address was invited within the last day" }] });
+  const form = p.document.getElementById("invite").querySelector("form");
+  for (const [tag, label] of [["input", "Address"], ["textarea", "Your message"]]) {
+    const f = form.querySelector(tag), l = form.querySelectorAll("label").filter((x) => x.htmlFor === f.id);
+    assert.ok(f.id, label + ": das Feld hat keine Kennung"); assert.deepEqual(l.map((x) => x.textContent), [label]);
+  }
+  assert.match(p.document.getElementById(form.querySelector("textarea").getAttribute("aria-describedby")).textContent, /^Optional, up to 500 characters/);
+  form.querySelector("input").value = "b@example.org"; form.fire("submit"); await p.settle();
+  assert.equal(form.querySelector(".note--warn").textContent, "Not sent: this address was invited within the last day.");
+});
+
+test("konto: zwei private dateien zugleich: die ankunft der zweiten löscht die absage der ersten nicht", async () => {
+  let arrive; const second = new Promise((r) => { arrive = r; });
+  const p = await account({ "GET /api/files/3/7/eins.pdf": () => [500, { error: "internal error" }], "GET /api/files/3/8/zwei.pdf": () => second });
+  const row = (id) => p.document.querySelectorAll("a").filter((a) => String(a.href).startsWith(`/api/files/3/${id}/`))[0], click = async (id) => { row(id).fire("click", { button: 0, defaultPrevented: false }); await p.settle(); };
+  await click(8); assert.equal(p.withText(/^Downloading «zwei\.pdf»/).length, 1);
+  await click(7); assert.equal(p.withText(/^«eins\.pdf» was not downloaded: internal error\.$/).length, 1);
+  arrive([200, "%PDF"]); await p.settle();
+  assert.equal(p.withText(/^«eins\.pdf» was not downloaded: internal error\.$/).length, 1, "die Absage der ersten Datei ist weg, bevor sie jemand lesen konnte");
+});
+
+test("konto: nach einer absage steht der fokus wieder auf dem knopf, der für die dauer der anfrage gesperrt war", async () => {
+  const src = read("assets", "me.js"), body = src.slice(src.indexOf("  function change(path, opts, out, btn, done, no) {"), src.indexOf("  function notDeleted("));
+  const run = async (elsewhere) => {
+    const p = await page({ script: { name: "change", text: `var t = I18N.t, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(btn); document.body.appendChild(out);
+      function note(o, k, x) { o.textContent = x; } function why(r) { return r.j.error; } function api() { return Promise.resolve({ s: 400, j: { error: "too long" } }); }
+      ${body}; btn.focus(); change("/x", {}, out, btn, function () {}); btn.blur(); ${elsewhere ? 'var other = document.createElement("input"); document.body.appendChild(other); other.focus();' : ""}` } });
+    assert.deepEqual(p.errors, []); return p.focused()?.tag;
+  };
+  assert.deepEqual([await run(false), await run(true)], ["button", "input"], "zurück zum Knopf, aber niemandem weggenommen, der schon weiter ist");
+});
+
+// ---------------------------------------------------------------- Menü, Schalter, Seitenköpfe
+test("menü am telefon: escape schliesst es und gibt den fokus dem knopf zurück; eine lange adresse bleibt darin", async () => {
+  let burger, rail;
+  const p = await page({ script: "assets/rail-projects.js", prepare: (body, make) => { rail = make("nav", { class: "rail" }); burger = make("button", { class: "rail__burger", "aria-expanded": "false" }); rail.appendChild(burger); body.appendChild(rail); } });
+  rail.fire("keydown", { key: "Escape" }); assert.equal(rail.classList.contains("is-open"), false, "Escape hat ein geschlossenes Menü geöffnet");
+  burger.click(); assert.ok(rail.classList.contains("is-open")); burger.blur();
+  rail.fire("keydown", { key: "Escape" }); assert.deepEqual([rail.classList.contains("is-open"), burger.getAttribute("aria-expanded"), p.focused() === burger], [false, "false", true]);
+  assert.match(read("assets", "app.css"), /^\.rail__account\{ display:none; max-width:100% \}/m);
+});
+
+test("schalter für hell und dunkel: sein stand steht von anfang an da", async () => {
+  for (const [stored, pressed] of [["light", "true"], ["dark", "false"], [null, "false"]]) {
+    const p = await page({ script: "assets/theme.js", ready: true, store: stored ? { "entrosana-theme": stored } : {}, prepare: (body, make) => body.appendChild(make("button", { "data-theme-toggle": "" })) });
+    assert.equal(p.document.querySelector("[data-theme-toggle]").getAttribute("aria-pressed"), pressed, String(stored));
+  }
+});
+
+test("seitenköpfe: die vorschau eines verweises trägt überall denselben titel und satz, bei /me stand der einer anderen seite", () => {
+  let n = 0;
+  for (const file of readdirSync(ROOT).filter((f) => f.endsWith(".html"))) {
+    const html = read(file), tag = (k) => new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`).exec(html)?.[1];
+    if (!tag("twitter:title")) continue; n++;
+    assert.equal(tag("twitter:title"), tag("og:title"), file); assert.equal(tag("twitter:description"), tag("og:description"), file);
+  }
+  assert.ok(n >= 10, "nur " + n + " Seiten geprüft");
+});

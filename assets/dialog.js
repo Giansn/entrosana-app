@@ -37,7 +37,9 @@
         var b = el("button", "menu__item" + (e.gefahr ? " menu__item--warn" : ""), e.text);
         b.type = "button";
         b.setAttribute("role", "menuitem");
-        b.addEventListener("click", function () { zu(); e.tun(); });
+        // Erst der Fokus zurück auf den Auslöser, dann die Handlung (2026-12-27): sonst merkte sich die Rückfrage den Eintrag, den es
+        // schon nicht mehr gab, und nach «Cancel» oder Escape stand der Fokus auf der Seite.
+        b.addEventListener("click", function () { zu(); knopf.focus(); e.tun(); });
         box.appendChild(b);
       });
       // Der Auslöser trägt die Stellung: position:relative sitzt in app.css.

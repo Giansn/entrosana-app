@@ -31,6 +31,8 @@
   // (for) und das Feld seinen Hinweis (aria-describedby). Die ids zählen durch: eine Karte wird nach dem Speichern der
   // Beitragenden neu gezeichnet, und es können mehrere Module auf der Seite stehen.
   var fid = 0;
+  // Warum etwas nicht ging (2026-12-27): hier stand «no actor» oder «HTTP 502».
+  function why(r) { return r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : r.j.error || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
   function field(label, input, help) {
     var w = el("div", "field"), l = el("label", null, label); input.id = "mod-f" + (++fid); l.htmlFor = input.id; w.appendChild(l); w.appendChild(input);
     if (help) { var h = el("span", "help", help); h.id = input.id + "-help"; input.setAttribute("aria-describedby", h.id); w.appendChild(h); }
@@ -65,7 +67,7 @@
       var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
-        .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = r.j.error || ("HTTP " + r.s); } })
+        .then(function (r) { save.disabled = false; if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = why(r); } })
         .catch(function () { save.disabled = false; msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
     });
     c.appendChild(form);
@@ -75,7 +77,7 @@
     (m.contributors || []).forEach(function (p) {
       var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
       if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
-        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = r.j.error || ("HTTP " + r.s); });
+        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); });
       }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
       cl.appendChild(li);
     });
@@ -85,7 +87,7 @@
     var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", "");
     addb.addEventListener("click", function () {
       var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";
-      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = r.j.error || ("HTTP " + r.s); });
+      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); });
     });
     addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf);
     c.appendChild(el("p", "fine", t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: m.by || "" }) + " " + tn("module.card.points", m.points, "{count} point given so far.", "{count} points given so far.")));

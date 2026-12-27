@@ -91,6 +91,11 @@
   function listOwn(sec) {
     if (!token()) { sec.appendChild(el("p", "note note--idle", t("status.list.noToken", "This device is not signed in. Sign in on your account page, and your contributions appear here."))); return; }
     api("/api/contributions").then(function (r) {
+      if (r.s === 401) {   // 2026-12-27: hier stand «Could not read your contributions (401).» Jetzt wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
+        sec.appendChild(el("p", "note note--idle", t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")));
+        var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; sec.appendChild(again); return;
+      }
       if (r.s !== 200) { sec.appendChild(el("p", "note note--warn", t("status.list.readFailed", "Could not read your contributions ({code}).", { code: r.s }))); return; }
       if (!r.j.items.length) { sec.appendChild(el("p", "note note--idle", t("status.list.empty", "Nothing submitted from this address yet."))); return; }
       var card = el("div", "card");

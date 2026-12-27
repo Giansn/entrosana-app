@@ -78,8 +78,25 @@
   }
   // Der Link sagt, welches Projekt gemeint ist (2026-12-27): so geht er auch in einem neuen Reiter auf.
   function adresse(id) { return "/project?p=" + encodeURIComponent(id); }
-  function archiviere(id) {
-    write(function (s) {
+  /* Ablegen, Zurückholen und Löschen (2026-12-27, Durchsicht der Barrierefreiheit). Die Liste wird danach neu gezeichnet,
+     und der Knopf, auf dem jemand stand, ist weg. Darum geht der Fokus an dieselbe Stelle der Liste; ist sie leer, zum
+     selben Projekt in der anderen, und ohne Projekte zu «New project». Was geschah, sagt eine Zeile neben der Liste: für
+     Vorleser, und für alle zu sehen, wenn der Browser nichts speichert (vorher tat «Archive» dann nichts und sagte nichts). */
+  var said = el("p", "vh"); said.setAttribute("role", "status");
+  function sage(satz, warnung) { said.className = warnung ? "note note--warn" : "vh"; said.textContent = satz; }
+  function knoepfe(archiv) { return [].slice.call(host.querySelectorAll(archiv ? ".ov__row .ov__more" : ".ov__card .ov__more")); }
+  function aendere(id, fn, satz) {
+    var archiv = false, stelle = 0;
+    [false, true].forEach(function (a) { knoepfe(a).forEach(function (b, i) { if (b.__projekt === id) { archiv = a; stelle = i; } }); });
+    if (!write(fn)) { sage(I.t("overview.notStored", "Nothing was changed: this browser's storage is full or switched off."), true); return; }
+    zeichne();
+    var hier = knoepfe(archiv), dort = knoepfe(!archiv), selbes = dort.filter(function (b) { return b.__projekt === id; });
+    var ziel = hier[Math.min(stelle, hier.length - 1)] || selbes[0] || dort[0] || host.querySelector("a.btn");
+    if (ziel) ziel.focus();
+    sage(satz);
+  }
+  function archiviere(id, name) {
+    aendere(id, function (s) {
       var p = s.projects[id];
       if (!p) return;
       p.is_archived = true;
@@ -92,18 +109,16 @@
         });
         s.active = frei.length ? frei[0] : null;
       }
-    });
-    zeichne();
+    }, I.t("overview.said.archived", "“{name}” is in the archive.", { name: name }));
   }
-  function hole(id) {
-    write(function (s) {
+  function hole(id, name) {
+    aendere(id, function (s) {
       var p = s.projects[id];
       if (!p) return;
       p.is_archived = false;
       delete p.archived_at;
       s.active = id;
-    });
-    zeichne();
+    }, I.t("overview.said.restored", "“{name}” is back from the archive.", { name: name }));
   }
   function loesche(id, name) {
     window.__dlg.frage({
@@ -111,7 +126,7 @@
       text: I.t("overview.delete.text", "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead."),
       knopf: I.t("overview.delete.button", "Delete"), gefahr: true,
       weiter: function () {
-        write(function (s) {
+        aendere(id, function (s) {
           delete s.projects[id];
           if (s.active === id) {
             var frei = Object.keys(s.projects).filter(function (i) {
@@ -119,30 +134,29 @@
             });
             s.active = frei.length ? frei[0] : (Object.keys(s.projects)[0] || null);
           }
-        });
-        zeichne();
+        }, I.t("overview.said.deleted", "“{name}” is deleted.", { name: name }));
       }
     });
   }
   function dreiPunkte(k) {
-    var halter = el("div", "ov__menu");
+    var halter = el("div", "ov__menu"), name = k.p.name || I.t("overview.untitled", "Untitled");
     var b = el("button", "ov__more" + (k.fertig && !k.abgelegt ? " ov__more--fertig" : ""), "⋯");
-    b.type = "button";
+    b.type = "button"; b.__projekt = k.id;
     b.title = k.fertig && !k.abgelegt
       ? I.t("overview.menu.titleDone", "Everything is done — you can archive this project")
       : I.t("overview.menu.title", "Archive or delete this project");
-    b.setAttribute("aria-label", I.t("overview.menu.ariaLabel", "Archive or delete {name}", { name: k.p.name || I.t("overview.untitled", "Untitled") }));
+    b.setAttribute("aria-label", I.t("overview.menu.ariaLabel", "Archive or delete {name}", { name: name }));
     b.setAttribute("aria-haspopup", "menu");
     b.setAttribute("aria-expanded", "false");
     var punkte = [];
     if (k.abgelegt) {
-      punkte.push({ text: I.t("overview.menu.restore", "Restore from archive"), tun: function () { hole(k.id); } });
+      punkte.push({ text: I.t("overview.menu.restore", "Restore from archive"), tun: function () { hole(k.id, name); } });
     } else {
       punkte.push({ text: k.fertig ? I.t("overview.menu.archiveDone", "Archive · everything done") : I.t("overview.menu.archive", "Archive project"),
-                    tun: function () { archiviere(k.id); } });
+                    tun: function () { archiviere(k.id, name); } });
     }
     punkte.push({ text: I.t("overview.menu.delete", "Delete project"), gefahr: true,
-                  tun: function () { loesche(k.id, k.p.name || I.t("overview.untitled", "Untitled")); } });
+                  tun: function () { loesche(k.id, name); } });
     window.__dlg.menu(b, punkte);
     halter.appendChild(b);
     return halter;
@@ -150,6 +164,7 @@
 
   var host = document.getElementById("overview");
   if (!host) return;
+  host.parentNode.insertBefore(said, host);
 
   function zeichne() {
     host.textContent = "";
@@ -240,7 +255,7 @@
         ab.title = I.t("overview.card.archiveTitle", "Move to the archive. Nothing is deleted.");
         ab.addEventListener("click", function (ev) {
           ev.stopPropagation();
-          archiviere(k.id);
+          archiviere(k.id, k.p.name || I.t("overview.untitled", "Untitled"));
         });
         fuss.appendChild(ab);
       }
@@ -277,7 +292,7 @@
 
       var zurueck = el("button", "ov__back", I.t("overview.archive.restore", "Restore"));
       zurueck.type = "button";
-      zurueck.addEventListener("click", function () { hole(k.id); });
+      zurueck.addEventListener("click", function () { hole(k.id, k.p.name || I.t("overview.untitled", "Untitled")); });
       row.appendChild(zurueck);
 
       var go = el("a", "ov__go", I.t("overview.open", "Open →"));

@@ -2454,7 +2454,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
    Unter 760 px verlässt das Konto die Pille; in der Leiste erscheint es nur
    aufgeklappt, wie .rail__auth seit Zeile 1776. Auf dem Schreibtisch ändert sich
    nichts: das Konto bleibt in der Pille, der Leistenblock ist verborgen. */
-.rail__account{ display:none }
+.rail__account{ display:none; max-width:100% }   /* 2026-12-27: eine lange Adresse schob das «+» der Projekte aus dem Menü */
 @media (max-width:759.98px){
   .top__acct{ display:none }
   .rail.is-open .rail__account{ display:block; margin-top:.6rem; padding-top:.75rem; position:relative }

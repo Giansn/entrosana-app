@@ -74,6 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
+    b.setAttribute("aria-pressed", String(document.documentElement.getAttribute("data-theme") === "light"));   // der Stand steht von Anfang an da, nicht erst nach dem ersten Klick (2026-12-27)
     b.addEventListener("click", function () {
       var h = document.documentElement;
       var goingLight = h.getAttribute("data-theme") !== "light";
