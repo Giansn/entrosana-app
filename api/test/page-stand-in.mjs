@@ -11,6 +11,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// said() und sentence() kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9, 2026-12-28).
+const SAID = ((s) => s.slice(s.indexOf("  function sayText("), s.indexOf("  // Datum: iso")))(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"));
 
 class El {
   constructor(tag) {
@@ -110,13 +112,14 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // wurde («navigate», «reload», «back_forward»), wie performance es nennt.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
 // hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
+// words: ein Wörterbuch { schlüssel: text }; die Seite ist dann deutsch, und was nicht darin steht, bleibt englisch wie im Betrieb.
 // path (seit 028): der Pfad der Adresse, für Skripte, die ihn lesen (assets/profile.js liest die Nummer aus «/p/3»).
 // sealing().crypto (für globals, mit TextEncoder): das Siegel der Spur (app.js) ohne die Fäden von webcrypto, darum auch unter Last sofort da. hold() hält es
 // auf, bis go() kommt: so lässt sich prüfen, was zwischen Rechnen und Schreiben geschieht.
 export function sealing() { const held = []; let wait = false; return { hold: () => { wait = true; }, go: () => { wait = false; for (const f of held.splice(0)) f(); },
   crypto: { subtle: { digest: (_name, data) => new Promise((ok) => { const done = () => ok(createHash("sha256").update(data).digest()); if (wait) held.push(done); else done(); }) } } }; }
 export const sameBrowser = (store = {}) => ({ storage: { ...store }, tabs: [] });
-export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, browser = sameBrowser(store), globals = {}, api = {}, ready = false, clock = false, state = null, nav = "navigate" }) {
+export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, browser = sameBrowser(store), globals = {}, api = {}, ready = false, clock = false, state = null, nav = "navigate", words = null }) {
   const body = new El("body"), head = new El("head"), html = new El("html"); html.appendChild(head); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
@@ -154,8 +157,10 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   const fireWindow = (type, extra = {}) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type, preventDefault() {}, ...extra }); } catch (e) { errors.push(e.message); } } };
   browser.tabs.push(fireWindow);
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
-  const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
+  const word = (key, en) => (words && words[key]) || en;
+  const I18N = { lang: words ? "de" : "en", locale: words ? "de-CH" : undefined, t: (key, en, v) => fill(word(key, en), v), tn: (key, n, one, other, v) => fill(n === 1 ? word(key + ".one", one) : word(key + ".other", other), { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
+  Object.assign(I18N, new Function("t", "num", "lang", SAID + "\nreturn { said: said, sentence: sentence };")(I18N.t, I18N.num, I18N.lang));
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }

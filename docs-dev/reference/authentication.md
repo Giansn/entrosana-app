@@ -54,10 +54,10 @@ When a device signs in to an existing account, the address gets a mail with the 
 
 ## Fresh tokens
 
-Two actions need a token younger than 15 minutes: `DELETE /api/me` and changing a proposal's attribution. With an older token the answer is:
+Two actions need a token younger than 15 minutes: `DELETE /api/me` and changing a proposal's attribution. With an older token the answer carries:
 
 ```json
-{"error": "fresh sign-in required: open a new link from your mailbox", "fresh_required": true}
+{"error": "fresh sign-in required: open a new link from your mail on this device, then erase", "fresh_required": true}
 ```
 
 with status 409. Ask for a new link, open it, and repeat the call with the new token.

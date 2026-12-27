@@ -43,8 +43,8 @@ const TEAM_FORM = "Checks that connect from our server are for the team at prese
 const TEAM_ROW = "Not checked at present: checks that connect from our server are for the team.";
 const TEAM_INFO = "At present the first way, a check that connects from our server, is for the platform's team. The second, the heartbeat, works for every account.";
 // Die Seite mit der Antwort der Schnittstelle; sent sammelt, was das Formular abschickt.
-const open = async (answer, sent = []) => {
-  const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], prepare: formFromPage, store: answer ? signedIn : {}, api: {
+const open = async (answer, sent = [], words = null) => {
+  const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], prepare: formFromPage, store: answer ? signedIn : {}, words, api: {
     "GET /api/me/services": () => [200, answer], "POST /api/me/services": (r) => { sent.push(r.body); return [200, { ok: true, item: item({ id: 9, kind: "webhook", name: r.body.name, state: "wait", status: "waiting for the first heartbeat" }), hook_url: "https://entrosana.app/api/hooks/abcdefghijklmnopqrstuv" }]; } } });
   const dlg = p.body.querySelector("#svc-add");
   return { p, dlg, kinds: () => dlg.querySelectorAll("#svc-kind option").map((o) => o.getAttribute("value")), hub: () => dlg.querySelector("#svc-dir [data-dir='hub']"),
@@ -155,4 +155,14 @@ test("seite und dienst: wer die liste eines kontos sieht, sagt die seite so, wie
   // Und nirgends mehr das Alte.
   for (const [name, text] of [["services.html", HTML], ["assets/services-ui.js", readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8").replace(/\/\/[^\n]*/g, "")]])
     assert.doesNotMatch(text, /only you\b|only to you|Only the account that made the list\.|stays? on the server/i, name);
+});
+
+// T9 (2026-12-28): der Stand kommt als Text für Programme und als Satz für Menschen; auf einer deutschen Seite steht der deutsche da.
+test("seite: der stand eines dienstes steht in der sprache der seite; was nur aus zahlen besteht, bleibt", async () => {
+  const words = { "msg.state.late": "verspätet: {beat}", "msg.state.beat": "Lebenszeichen vor {ago}", "msg.ago.hours": "{n} Std." };
+  const late = { key: "msg.state.late", text: "late: {beat}", vars: { beat: { key: "msg.state.beat", text: "heartbeat {ago} ago", vars: { ago: { key: "msg.ago.hours", text: "{n} h", vars: { n: 3 } } } } } };
+  const answer = { items: [item({ kind: "webhook", state: "warn", status: "late: heartbeat 3 h ago", say: late, beat: "2026-12-20T10:00:00.000Z" }), item({ id: 2, status: "200 · 12 ms" })], team: true, machine: null, kinds: ["url", "webhook"], outbound: true, ...LISTS };
+  const states = (v) => v.p.all((n) => n.className.startsWith("svc__s")).map((n) => n.children[0].textContent);
+  assert.deepEqual(states(await open(answer, [], words)), ["verspätet: Lebenszeichen vor 3 Std.", "200 · 12 ms"]);
+  assert.deepEqual(states(await open(answer)), ["late: heartbeat 3 h ago", "200 · 12 ms"]);
 });

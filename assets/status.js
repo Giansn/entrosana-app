@@ -9,7 +9,7 @@
   var host = document.getElementById("status");
   if (!host) return;
   var q = new URLSearchParams(location.search), TOKEN_KEY = "entrosana-app:token";
-  var I = window.I18N || { t: function (k, f, v) { return String(f).replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; }); }, ready: function (fn) { fn(); } };
+  var I = window.I18N || { t: function (k, f, v) { return String(f).replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; }); }, said: function (j) { return String((j && j.error) || ""); }, ready: function (fn) { fn(); } };
   var t = I.t;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
@@ -79,7 +79,7 @@
       del.addEventListener("click", function () {
         if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and links are deleted; the platform's record of its steps stays, without your name."))) return;
         api("/api/contributions/" + c.id, { method: "DELETE" })
-          .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: r.j.error || "" }))); })
+          .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: I.said(r.j) }))); })
           .catch(function () { offline(sec); });
       });
       sec.appendChild(del);
@@ -153,7 +153,7 @@
       fetch("/api/me/export", { headers: headers() }).then(function (r) {
         return r.json().then(function (j) {   // eine Absage ist nicht die Datei (2026-12-27, wie auf der Kontoseite)
           if (r.status !== 200) {
-            exNo(r.status === 401 ? t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (j.error || r.status));
+            exNo(r.status === 401 ? t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (I.said(j) || r.status));
             return;
           }
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));
@@ -173,7 +173,7 @@
             host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your data is gone."), null);
             d.appendChild(el("p", "note note--ok", t("status.erased.counts", "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.", { kept: r.j.kept, unpublished: r.j.unpublished, deleted: r.j.deleted }))); }
           else if (r.s === 409 && r.j.fresh_required) fresh(box, t("status.erase.freshWhy", "Erasing needs a fresh sign-in."));
-          else box.appendChild(el("p", "note note--warn", t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: r.j.error || "" }))); })
+          else box.appendChild(el("p", "note note--warn", t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: I.said(r.j) }))); })
         .catch(function () { offline(sec); });
     });
     box.appendChild(b); sec.appendChild(box);

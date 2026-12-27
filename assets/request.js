@@ -104,7 +104,7 @@
           go.textContent = t("request.sent", "Sent");
         }
         else if (r.s === 429) { unlock(); note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
-        else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
+        else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: I.said(r.j) || r.s })); }
       })
       .catch(function () { unlock(); note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
   });

@@ -185,7 +185,7 @@
   ptb.addEventListener("click", function () {
     if (!tok) { location.href = "/me"; return; }
     fetch("/api/modules/" + e.slug + "/point", { method: "POST", headers: { Authorization: "Bearer " + tok.token } }).then(function (r) { return r.json(); })
-      .then(function (j) { if (j.ok) paintPoints(j.points, j.mine); else ptn.textContent = j.error || I.t("detail.points.notSaved", "not saved"); }).catch(function () { ptn.textContent = I.t("detail.points.unreachable", "not reachable"); });
+      .then(function (j) { if (j.ok) paintPoints(j.points, j.mine); else ptn.textContent = I.sentence(I.said(j)) || I.t("detail.points.notSaved", "not saved"); }).catch(function () { ptn.textContent = I.t("detail.points.unreachable", "not reachable"); });
   });
   ptbar.appendChild(ptb); ptbar.appendChild(ptn);
   // Ein Wort je Sache (2026-10-31); je Sache ein ganzer Satz, damit er sich übersetzen lässt (2026-12-01).

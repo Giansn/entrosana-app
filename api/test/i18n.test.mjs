@@ -77,6 +77,25 @@ test("i18n.js: eine eingeschaltete sprache holt das wörterbuch, aus dem speiche
   assert.deepEqual(b.fetched, ["/assets/i18n/de.json?v=v2"]);   // anderer Stand: neu holen
 });
 
+// Was der Dienst sagt, in der Sprache der Seite (T9, 2026-12-28; die Liste steht in api/messages.mjs).
+test("i18n.js: said() macht aus der antwort des dienstes einen satz: auf deutsch mit wörterbuch, sonst englisch, nie der schlüssel", () => {
+  const nested = { error: "link 3: the address must begin with https://", say: { key: "msg.link.https", text: "{what} must begin with https://", vars: { what: { key: "msg.at.linkAddress", text: "link {n}: the address", vars: { n: 3 } } } } };
+  const several = { error: "publication blocked: title missing; x", say: { key: "msg.publish.blocked", text: "it cannot be published yet: {why}", vars: { why: [{ key: "msg.publish.title", text: "its title is missing" }, "x"] } } };
+  const long = { error: "text must be 20 to 2000 characters", say: { key: "msg.textLength", text: "the text must have {a} to {n} characters", vars: { a: 20, n: 2000 } } };
+  const en = boot().I18N;
+  assert.equal(en.said(nested), "link 3: the address must begin with https://"); assert.equal(en.said(several), "it cannot be published yet: its title is missing; x"); assert.equal(en.said(long), "the text must have 20 to 2000 characters");
+  assert.equal(en.said({ error: "bad json" }), "bad json"); assert.equal(en.said({ status: "200 · 52 ms" }), "200 · 52 ms"); assert.equal(en.said({}), ""); assert.equal(en.said(null), "");
+  assert.equal(en.sentence("link 3: x"), "Link 3: x."); assert.equal(en.sentence("Ready?"), "Ready?"); assert.equal(en.sentence(""), "");
+  const d = { "msg.link.https": tr("{what}: muss mit https:// beginnen", "{what} must begin with https://"), "msg.at.linkAddress": tr("Link {n}, Adresse", "link {n}: the address"), "msg.textLength": tr("der Text muss {a} bis {n} Zeichen haben", "the text must have {a} to {n} characters"),
+    "msg.publish.blocked": tr("noch nicht möglich: {why}", "it cannot be published yet: {why}"), "msg.raw": tr("die Plattform antwortete: «{error}»", "the platform answered: «{error}»"), "msg.state.first": tr("alt", "an older English") };
+  const de = boot({ enabled: ["en", "de"], store: cache("de", d) }).I18N;
+  assert.equal(de.said(nested), "Link 3, Adresse: muss mit https:// beginnen"); assert.equal(de.said(several), "noch nicht möglich: its title is missing; x");   // ein Teil ohne Übersetzung bleibt englisch
+  assert.match(de.said(long), /^der Text muss 20 bis 2[’']000 Zeichen haben$/);   // das Zeichen dazwischen kommt aus der Node-Version
+  // Ein Text nur für Programme bekommt einen Satz davor; ein Stand ohne Satz («200 · 52 ms») ist in jeder Sprache derselbe.
+  assert.equal(de.said({ error: "bad json" }), "die Plattform antwortete: «bad json»"); assert.equal(de.said({ status: "200 · 52 ms" }), "200 · 52 ms");
+  assert.equal(de.said({ status: "waiting for the first heartbeat", say: { key: "msg.state.first", text: "waiting for the first heartbeat" } }), "waiting for the first heartbeat");   // veraltete Übersetzung
+});
+
 test("i18n.js: ?lang= gilt und wird gemerkt, das konto vor dem gerät, browsersprache nur mit data-i18n-auto", () => {
   let b = boot({ enabled: ["en", "de"], search: "?lang=de" });
   assert.equal(b.I18N.lang, "de"); assert.equal(b.store["entrosana-app:lang"], "de");

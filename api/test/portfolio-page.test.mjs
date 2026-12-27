@@ -16,10 +16,10 @@ const ME = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier"
 const ALL = SECTIONS.map((key) => ({ key, on: true }));
 
 // Die Kontoseite mit einem Dienst, der sich merkt, was gespeichert ist, wie der echte: PUT ersetzt die Teile, die kommen.
-async function account({ portfolio = {}, put = null, profile = {} } = {}) {
+async function account({ portfolio = {}, put = null, profile = {}, words = null } = {}) {
   let held = { kind: "person", sections: ALL, portfolio_url: "", links: [], works: [], ...portfolio };
   const puts = [];
-  const p = await page({ script: ["assets/portfolio.js", "assets/me.js"], hosts: ["me"], store: signedIn, api: {
+  const p = await page({ script: ["assets/portfolio.js", "assets/me.js"], hosts: ["me"], store: signedIn, words, api: {
     "GET /api/me": () => [200, { ...ME, profile: { ...ME.profile, ...profile } }], "PATCH /api/me": () => [200, { ok: true, name: ME.name, public_page: true, profile: ME.profile }],
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none],
@@ -374,4 +374,14 @@ test("gestaltung: die namen des portfolios gehören nur ihm, und jede seiner kla
   for (const h of [page1, page2]) assert.match(h, /<link rel="stylesheet" href="\/assets\/portfolio\.css">/);
   assert.ok(page1.indexOf('src="/assets/portfolio.js"') > 0 && page1.indexOf('src="/assets/portfolio.js"') < page1.indexOf('src="/assets/me.js"'), "portfolio.js muss vor me.js geladen sein");
   assert.match(serve, /\["\/assets\/portfolio\.js", \{ file: "assets\/portfolio\.js", type: JS \}\]/); assert.match(serve, /\["\/assets\/portfolio\.css", \{ file: "assets\/portfolio\.css", type: CSS \}\]/);
+});
+
+// T9 (2026-12-28): welches Feld gemeint ist, liest die Seite im Text für Programme; was dasteht, ist der Satz in ihrer Sprache.
+test("kontoseite: eine absage des dienstes steht auf einer deutschen seite deutsch da, und am feld, das sie meint", async () => {
+  const words = { "msg.link.https": "{what}: muss mit https:// beginnen", "msg.at.linkAddress": "Link {n}, Adresse", "me.notSaved": "Nicht gespeichert: {error}." };
+  const no = { error: "link 1: the address must begin with https://", say: { key: "msg.link.https", text: "{what} must begin with https://", vars: { what: { key: "msg.at.linkAddress", text: "link {n}: the address", vars: { n: 1 } } } } };
+  const a = await account({ portfolio: { links: [{ label: "Blog", url: "https://blog.example.org/" }] }, words, put: () => [400, no] });
+  const url = a.inputs("pfo__row--link")[1]; a.type(url, "https://blog.example.org/neu"); a.forms()[0].fire("submit"); await a.p.settle();
+  assert.equal(url.getAttribute("aria-invalid"), "true"); assert.equal(url.closest(".field").querySelector(".help").textContent, "Link 1, Adresse: muss mit https:// beginnen");
+  assert.match(a.p.text(), /Nicht gespeichert: Link 1, Adresse: muss mit https:\/\/ beginnen\./); assert.doesNotMatch(a.p.text(), /must begin/);
 });

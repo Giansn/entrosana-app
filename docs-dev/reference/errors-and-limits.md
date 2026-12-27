@@ -1,6 +1,6 @@
 # Errors and limits
 
-Every error is a status code and a body `{"error": "…"}` with the reason in plain words. Some carry one extra field, described with the call.
+Every error is a status code and a body `{"error": "…"}` with the reason in plain words. A script reads `error`: it is always English. Most errors carry `say` beside it, from which the pages show the reason in the reader's language: a key, an English sentence and the values in it, such as `{"key": "msg.work.noTitle", "text": "work {n} needs a title", "vars": {"n": 2}}`. Some carry one more field, described with the call.
 
 ## Status codes
 

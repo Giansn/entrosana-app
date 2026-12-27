@@ -217,7 +217,7 @@
         // Runde): am Feld age_required der Antwort, das der Dienst seither nennt. Sein englischer Satz zählt nur noch,
         // wenn das Feld ganz fehlt (ein Dienst von vorher); den Satz darf der Dienst ändern, ohne dass die Frage ausbleibt.
         else if (r.s === 400 && !ageAsked && (r.j.age_required === true || (r.j.age_required === undefined && /13 or older/.test(String(r.j.error || ""))))) { ageAsked = true; g1.appendChild(fAge); ageBad(); say("warn", tn("submit.check.fails", 1, "One field needs attention.", "{count} fields need attention.")); age.focus(); }
-        else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: r.j.error }) : t("submit.result.invalidInput", "Not sent: invalid input."));
+        else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: I.said(r.j) }) : t("submit.result.invalidInput", "Not sent: invalid input."));
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })
       .catch(function () {

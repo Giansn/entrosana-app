@@ -16,7 +16,7 @@ Your list of services, the checks the entrosana platform runs, and the heartbeat
 
 `kinds` holds what this account may add, and `outbound` says whether checks that connect from the platform's server (`url`, `mcp`, `tcp`, `tls`) are open to it. At present they are for the team, the owner and the reviewers, who get all five kinds and `true`; every other account gets `["webhook"]` and `false`. An entry of such a check in an account they are not open to carries `"paused": true`, the state `wait` and the status «not checked at present», and the timer leaves it out.
 
-`state` is `ok`, `warn`, `off` or `wait`; `target_hint` shows only scheme and host of a web address, never the path; for a port or a certificate the whole target. The team reads the full address of every account's services through `GET /api/services` (see [Team endpoints](/reference/team-endpoints)). For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
+`state` is `ok`, `warn`, `off` or `wait`. `status` is always English; where it holds more than numbers, `say` stands beside it, as with [errors](/reference/errors-and-limits). `target_hint` shows only scheme and host of a web address, never the path; for a port or a certificate the whole target. The team reads the full address of every account's services through `GET /api/services` (see [Team endpoints](/reference/team-endpoints)). For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
 
 ## Add
 

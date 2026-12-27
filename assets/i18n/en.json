@@ -4767,7 +4767,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:362"
+  "at": "assets/i18n.js:381"
  },
  "lang.hint.go": {
   "text": "Read it in English",
@@ -4778,7 +4778,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:361"
+  "at": "assets/i18n.js:380"
  },
  "lang.hint.text": {
   "text": "This page is also available in English.",
@@ -4789,7 +4789,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:361"
+  "at": "assets/i18n.js:380"
  },
  "lang.label": {
   "text": "Language",
@@ -4801,7 +4801,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:334"
+  "at": "assets/i18n.js:353"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",
@@ -7930,7 +7930,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:218"
+  "at": "assets/portfolio.js:219"
  },
  "me.portfolio.button.label": {
   "text": "Portfolio",
@@ -7941,7 +7941,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:218"
+  "at": "assets/portfolio.js:219"
  },
  "me.portfolio.count": {
   "text": "{n} of {max}",
@@ -7998,7 +7998,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:225"
+  "at": "assets/portfolio.js:226"
  },
  "me.portfolio.kind.help": {
   "text": "You state this yourself; entrosana does not check it, and an organisation's page says so below the name. The page carries the tag «organisation», which also stands in the search and beside the name on modules while the page is on. The role and school of a person are left out. The choice saves on its own.",
@@ -8075,7 +8075,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:213"
+  "at": "assets/portfolio.js:214"
  },
  "me.portfolio.links.address": {
   "text": "Address",
@@ -8086,7 +8086,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:225"
+  "at": "assets/portfolio.js:226"
  },
  "me.portfolio.links.label": {
   "text": "Label",
@@ -8097,7 +8097,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:225"
+  "at": "assets/portfolio.js:226"
  },
  "me.portfolio.links.labelHelp": {
   "text": "What the link is, like «School website» or «Blog».",
@@ -8108,7 +8108,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:225"
+  "at": "assets/portfolio.js:226"
  },
  "me.portfolio.links.needLabel": {
   "text": "Give the link a label.",
@@ -8119,7 +8119,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:230"
+  "at": "assets/portfolio.js:231"
  },
  "me.portfolio.links.noneOther": {
   "text": "No other links yet.",
@@ -8130,7 +8130,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:214"
+  "at": "assets/portfolio.js:215"
  },
  "me.portfolio.links.nth": {
   "text": "Link {n}",
@@ -8141,7 +8141,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:222"
+  "at": "assets/portfolio.js:223"
  },
  "me.portfolio.links.others": {
   "text": "Other links",
@@ -8152,7 +8152,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:214"
+  "at": "assets/portfolio.js:215"
  },
  "me.portfolio.links.saveAll": {
   "text": "Save portfolio and links",
@@ -8163,7 +8163,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:213"
+  "at": "assets/portfolio.js:214"
  },
  "me.portfolio.links.subAll": {
   "text": "Your portfolio elsewhere on the web gets a large button at the top of your public page. Other addresses, each with a label, such as a school website or a blog, are listed there under «Links», below your website, if that section is on. Nothing here is public while your public page is off.",
@@ -8196,7 +8196,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:297"
+  "at": "assets/portfolio.js:298"
  },
  "me.portfolio.moved": {
   "text": "Now number {n} of {total}. Not saved yet.",
@@ -8218,7 +8218,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:220"
+  "at": "assets/portfolio.js:221"
  },
  "me.portfolio.noAnswer": {
   "text": "No answer from the platform's server, so this page does not know whether that was saved. Reload it to see what is stored.",
@@ -8240,7 +8240,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:302"
+  "at": "assets/portfolio.js:303"
  },
  "me.portfolio.notSavedBack": {
   "text": "Not saved: {error}. What you see is what is stored.",
@@ -8394,7 +8394,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:282"
+  "at": "assets/portfolio.js:283"
  },
  "me.portfolio.sections.help": {
   "text": "Off means off this page. «About» is your biography, and «Links» includes your website. Modules published under your name stay in the catalogue, and a file you mark public stays open to anyone who has its link.",
@@ -8405,7 +8405,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:290"
+  "at": "assets/portfolio.js:291"
  },
  "me.portfolio.sections.sub": {
   "text": "Switch a section off to leave it out of your public page, and move sections to change their order. A section with nothing in it is never shown. Switches and moves save on their own.",
@@ -8438,7 +8438,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:281"
+  "at": "assets/portfolio.js:282"
  },
  "me.portfolio.slow": {
   "text": "No answer from the platform's server yet. If this stays, reload the page to see what is stored.",
@@ -8460,7 +8460,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:303"
+  "at": "assets/portfolio.js:304"
  },
  "me.portfolio.up": {
   "text": "Move up",
@@ -8482,7 +8482,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:235"
+  "at": "assets/portfolio.js:236"
  },
  "me.portfolio.works.date": {
   "text": "Year or date",
@@ -8493,7 +8493,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:243"
+  "at": "assets/portfolio.js:244"
  },
  "me.portfolio.works.dateHelp": {
   "text": "A year (2025), a month (2025-03) or a day (2025-03-17).",
@@ -8504,7 +8504,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:243"
+  "at": "assets/portfolio.js:244"
  },
  "me.portfolio.works.name": {
   "text": "Title",
@@ -8515,7 +8515,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:241"
+  "at": "assets/portfolio.js:242"
  },
  "me.portfolio.works.needDate": {
   "text": "A year like 2025, a month like 2025-03 or a day like 2025-03-17.",
@@ -8526,7 +8526,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:251"
+  "at": "assets/portfolio.js:252"
  },
  "me.portfolio.works.needName": {
   "text": "Give the work a title.",
@@ -8537,7 +8537,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:251"
+  "at": "assets/portfolio.js:252"
  },
  "me.portfolio.works.none": {
   "text": "No works or papers yet.",
@@ -8548,7 +8548,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:236"
+  "at": "assets/portfolio.js:237"
  },
  "me.portfolio.works.nth": {
   "text": "Work {n}",
@@ -8559,7 +8559,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:237"
+  "at": "assets/portfolio.js:238"
  },
  "me.portfolio.works.publisher": {
   "text": "Where it appeared",
@@ -8570,7 +8570,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:242"
+  "at": "assets/portfolio.js:243"
  },
  "me.portfolio.works.publisherHelp": {
   "text": "A journal, a publisher, a school, an event.",
@@ -8581,7 +8581,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:242"
+  "at": "assets/portfolio.js:243"
  },
  "me.portfolio.works.save": {
   "text": "Save works and papers",
@@ -8592,7 +8592,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:235"
+  "at": "assets/portfolio.js:236"
  },
  "me.portfolio.works.sub": {
   "text": "What you have written, made or presented: articles, teaching material, talks, theses. Only the title is needed. They appear on your public page under «Works and papers», if your public page and that section are on.",
@@ -8614,7 +8614,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:245"
+  "at": "assets/portfolio.js:246"
  },
  "me.portfolio.works.summaryHelp": {
   "text": "Up to {max} characters. Line breaks are kept.",
@@ -8625,7 +8625,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:245"
+  "at": "assets/portfolio.js:246"
  },
  "me.portfolio.works.title": {
   "text": "Works and papers",
@@ -8647,7 +8647,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/portfolio.js:244"
+  "at": "assets/portfolio.js:245"
  },
  "me.profile.sub": {
   "text": "What others see on your public page. Your sign-in address stays private.",
@@ -11423,6 +11423,17 @@
   "says": [
    "record trail did not verify"
   ]
+ },
+ "msg.raw": {
+  "text": "the platform answered: «{error}»",
+  "src": "5af1d010",
+  "where": [
+   "assets/i18n.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/i18n.js:144"
  },
  "msg.reasonLong": {
   "text": "the reason has at most {n} characters",
@@ -21579,8 +21590,8 @@
   "at": "assets/services-ui.js:165"
  },
  "services.help.mcp": {
-  "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth».",
-  "src": "b55ca033",
+  "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs sign-in».",
+  "src": "d62c16da",
   "where": [
    "assets/services-ui.js"
   ],

@@ -9,7 +9,7 @@ You have things that must keep running: a school server, a shared folder, a back
 | Kind | What you give | What the platform does |
 |---|---|---|
 | address | a web address, `https://…` | opens it and expects an answer below 400 |
-| MCP | the streamable HTTP endpoint of an MCP server | sends `initialize` and `tools/list` and counts the tools; a server behind a key shows as «needs auth» |
+| MCP | the streamable HTTP endpoint of an MCP server | sends `initialize` and `tools/list` and counts the tools; a server behind a key shows as «needs sign-in» |
 | port | `host:port` | checks that the port answers |
 | certificate | a host name | reads the TLS certificate and warns two weeks before it expires |
 

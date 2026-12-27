@@ -2,6 +2,7 @@
 // eine frische Datenbank mit Konten und Einträgen, ein freier Port vom System, und Aufrufe mit dem Zeichen eines
 // Kontos. Bis dahin stand das in services-limits.test.mjs; jetzt teilen es sich die Dateien, die den Dienst brauchen.
 // Kein Netz: der Dienst lauscht auf 127.0.0.1, MAIL_SEND ist /bin/true.
+import { reply } from "./api-stand-in.mjs";
 import { createServer } from "node:net";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, readFileSync, openSync, closeSync } from "node:fs";
@@ -44,7 +45,7 @@ export async function api({ env = {}, prepare, database = null }) {
     if (child.exitCode !== null) throw gone("server exited at start (" + child.exitCode + ")");
     try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw gone("server did not start"); await new Promise(r => setTimeout(r, 50)); }
   }
-  const call = async (a, method, path, body) => { const r = await fetch(base + path, { method, headers: { ...(a ? { Authorization: "Bearer " + a.token } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+  const call = async (a, method, path, body) => { const r = await fetch(base + path, { method, headers: { ...(a ? { Authorization: "Bearer " + a.token } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return reply(r); };
   const rows = (sql, ...args) => { const ro = new DatabaseSync(join(dir, "hub.sqlite"), { readOnly: true }); try { return ro.prepare(sql).all(...args); } finally { ro.close(); } };
   const read = (file) => { try { return readFileSync(file, "utf8"); } catch { return ""; } };
   return { ...extra, base, started, call, rows, log: () => read(join(dir, "api.log")), said: () => read(errFile).split("\n").filter((line) => line && !/^\(node:\d+\) |^\(Use `node /.test(line)).join("\n"), alive: () => child.exitCode === null,

@@ -15,6 +15,9 @@
  *   I18N.t("key", "English {name}", { name: x })    Text aus Skripten, mit {name}-Platzhaltern
  *   I18N.tn("key", n, "{count} item", "{count} items")   Mehrzahl nach Intl.PluralRules; Schlüssel
  *                                                   key.one, key.other (und few/many, wo die Sprache sie hat)
+ *   I18N.said(antwort)                              was der Dienst sagt, in der Sprache der Seite (T9): neben error
+ *                                                   (Englisch, für Programme) steht say mit Schlüssel, Englisch und Werten;
+ *   I18N.sentence(text)                             derselbe Text als ganzer Satz, wo er allein steht
  *   I18N.num(n), I18N.date(iso, "day"|"minute", englisch)   Zahlen und Daten; für en genau das
  *                                                   mitgegebene Englisch, sonst Intl mit I18N.locale
  *   Katalog und Checklisten (window.__catalogue, window.__seeds) werden beim Zuweisen übersetzt:
@@ -125,6 +128,22 @@
     }
     return fill(n === 1 ? one : other, v);
   }
+  // Was der Dienst sagt (api/messages.mjs, T9, 2026-12-28). Eine Meldung ist { key, text, vars }; ein Wert kann selbst eine sein oder
+  // eine Liste davon («; » dazwischen). Antworten ohne say tragen einen Text, den nur ein Programm auslösen kann: auf einer englischen
+  // Seite steht er da, in einer anderen Sprache mit einem Satz davor. Der Stand eines Dienstes steht in status statt in error.
+  function sayText(m) {
+    if (Array.isArray(m)) return m.map(sayText).join("; ");
+    if (!m || typeof m !== "object") return typeof m === "number" ? num(m) : String(m == null ? "" : m);
+    var v = {}, k; for (k in (m.vars || {})) v[k] = sayText(m.vars[k]);
+    return t(m.key, m.text, v);
+  }
+  function said(j) {
+    if (!j) return "";
+    if (j.say) return sayText(j.say);
+    if (!j.error) return String(j.status || "");
+    return lang === "en" ? String(j.error) : t("msg.raw", "the platform answered: «{error}»", { error: j.error });
+  }
+  function sentence(x) { var s = String(x == null ? "" : x); return s ? s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : ".") : ""; }
   // Datum: iso (oder Date) als Tag ("day") oder mit Uhrzeit in UTC ("minute"). Für en gilt das
   // mitgegebene Englisch, damit die Seite Zeichen für Zeichen bleibt, was sie war.
   function date(v, kind, english) {
@@ -378,6 +397,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, num: num, date: date, apply: apply, ready: ready, set: pick, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, num: num, date: date, apply: apply, ready: ready, set: pick, switcher: switcher,
                   contentKeys: contentKeys };
 })();

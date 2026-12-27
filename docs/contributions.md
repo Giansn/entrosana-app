@@ -424,6 +424,13 @@ Wer entscheidet: Rolle reviewer oder owner; vergeben mit
 `application.mail`, `request.mail`, `contact.mail`, `decision.mail` halten fest, ob eine Mail
 hinausging.
 
+## Was der Dienst sagt (T9, 2026-12-28)
+
+Der Dienst antwortet auf Englisch, für Programme: `error`, und bei einem beobachteten Dienst `status`. Daneben geht `say` hinaus: Schlüssel,
+Englisch für Menschen und die Werte. Die Seiten zeigen daraus über `I18N.said()` den Satz in ihrer Sprache. Die Liste steht in
+`api/messages.mjs`; wer dem Dienst eine neue Meldung gibt, trägt sie dort ein, sonst schlägt `api/test/messages.test.mjs` fehl. Die Texte
+kommen als eigenes Blatt zu den Übersetzenden (`tools/i18n-sheet.mjs`, Teil «server»).
+
 ## Betrieb (Phase 7, gebaut am 2026-09-08)
 
 Drei Timer unter `~/.config/systemd/user/` (Vorlagen in `deploy/`), alle mit

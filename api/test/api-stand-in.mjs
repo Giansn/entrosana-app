@@ -58,6 +58,13 @@ with open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:
     f.write(json.dumps(json.loads(d)) + "\\n")
 `;
 
+// Eine Absage, wie ein Programm sie liest: ohne den Satz für Menschen daneben (say; api/messages.mjs, T9). So vergleicht ein Test weiterhin
+// die ganze Antwort; ob der Satz dabei ist und stimmt, prüft messages.test.mjs.
+export const plain = (j) => { if (!j || typeof j !== "object" || !("say" in j)) return j; const { say: _, ...rest } = j; return rest; };
+
+// say steht neben j und zählt bei einem Vergleich nicht mit.
+export const reply = async (r) => { const j = await r.json().catch(() => ({})); return Object.defineProperty({ s: r.status, j: plain(j) }, "say", { value: j && j.say }); };
+
 // Ein eigener Katalog für jeden Test: ohne ihn schriebe ein Test, der ein Modul bearbeitet oder veröffentlicht, in die
 // Datei des Repositorys (assets/catalogue.js). Ein Eintrag, wie publish.mjs ihn schreibt.
 const CATALOGUE = `window.__catalogue = {\n "modules": {\n  "title": "Modules",\n  "list": [\n   {\n    "slug":"probe-modul",\n    "track":"contributed",\n    "title":"Probe",\n    "lede":"Ein Satz."\n   }\n  ]\n }\n};\n`;
@@ -103,12 +110,12 @@ export async function up({ prepare = () => ({}), env = {}, port: choose = freePo
     const call = async (method, path, body, token, from) => {
       const h = { "CF-Connecting-IP": from || `203.${Math.floor(++ip / 62500) % 250}.${Math.floor(ip / 250) % 250}.${ip % 250 + 1}` }; if (body !== undefined) h["Content-Type"] = "application/json"; if (token) h.Authorization = "Bearer " + token;
       const r = await fetch(base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
-      return { s: r.status, j: await r.json().catch(() => ({})) };
+      return reply(r);
     };
     // Ein Aufruf mit eigenem Rumpf und eigenen Köpfen (eine Datei hochladen).
     const raw = async (method, path, { headers = {}, body, token, from } = {}) => {
       const r = await fetch(base + path, { method, headers: { "CF-Connecting-IP": from || "203.249.249.249", ...(token ? { Authorization: "Bearer " + token } : {}), ...headers }, body });
-      return { s: r.status, j: await r.json().catch(() => ({})) };
+      return reply(r);
     };
     const catalogue = () => { live(); return readFileSync(join(dir, "catalogue.js"), "utf8"); };
     const mails = () => { live(); return existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; };

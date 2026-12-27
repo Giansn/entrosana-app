@@ -3,12 +3,13 @@
 // bevor jemand auf einer deutschen Seite Englisch liest. Umgekehrt fällt auf, was in der Liste steht und niemand mehr sagt.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MESSAGES, PROGRAMS, INSIDE, say, shape } from "../messages.mjs";
+import { up } from "./api-stand-in.mjs";
 
-const API = join(dirname(fileURLToPath(import.meta.url)), "..");
+const API = join(dirname(fileURLToPath(import.meta.url)), ".."), PAGES = join(API, "..", "assets");
 const FILES = ["applications", "contributions", "files", "gate", "hold", "journal", "portfolio", "server", "services"];
 
 // ── JavaScript, so weit wie nötig gelesen: Kommentare weg, Zeichenketten bleiben, Klammern werden gezählt.
@@ -100,7 +101,7 @@ function texts() {
     if (name === "services") { arg(/\bstatus: /g, 0); arg(/export const TEAM_ONLY = /g, 0, ";"); }
     if (name === "services" || name === "files") arg(/\bnew Error\((?!msg\b)/g, 0);   // steht hinter «unreachable: », oder lift() reicht es weiter
     if (name === "files") arg(/(?<!const )\bfail\(/g, 1);
-    if (name === "server") { arg(/\bstatus: (?=hb \?)/g, 0); arg(/(?<!function )\bnotOnHold\(ctx, /g, 0); arg(/\bspend\(ctx, \[/g, 2); arg(/\bhttpsLink\(body\.\w+, /g, 0); }
+    if (name === "server") { arg(/\bconst status = (?=hb \?)/g, 0, ","); arg(/(?<!function )\bnotOnHold\(ctx, /g, 0); arg(/\bspend\(ctx, \[/g, 2); arg(/\bhttpsLink\(body\.\w+, /g, 0); }
     if (name === "contributions") { arg(/\bf\.push\(/g, 0); arg(/export const (?:borrowedName|borrowedMailbox) = \([^)]*\) => /g, 0, ";"); arg(/const mixes = [^?]*\? /g, 0, ":"); arg(/export const looksLike = \(f\) => /g, 0, ";"); }
     if (name === "portfolio") { arg(/\bhttpsLink\(x\.url, /g, 0); arg(/\bwords\(x\.\w+, /g, 1); arg(/\breleaseDate\(x\.\w+, /g, 0); arg(/\blookup\(body\.\w+, /g, 0); arg(/\bhttpsLink\(body\.\w+, /g, 0); }
   }
@@ -154,4 +155,38 @@ test("T9: say() erkennt den text mit seinen werten, auch eine meldung in einer m
   assert.equal(say("lp21 · 1 tool · 9 ms").key, "msg.state.tool"); assert.equal(say("lp21 · 12 tools · 9 ms").vars.n, 12);
   for (const p of ["bad json", "200 · 52 ms", "", null, undefined, 7, {}, "x".repeat(1001)]) assert.equal(say(p), null, String(p).slice(0, 20));
   for (const v of INSIDE) assert.ok(Object.values(MESSAGES).some(([t]) => t.includes(`{${v}}`)), v);
+});
+
+test("T9: der dienst schickt den satz neben jedem fehler mit, und neben dem stand eines dienstes; error bleibt, wie es ist", async () => {
+  const s = await up({ prepare: (db, { account }) => ({ anna: account("anna@example.org", "Anna") }) });
+  try {
+    const at = async (m, path, body, token) => { const r = await s.call(m, path, body, token); return [r.s, r.j.error, r.say && r.say.key]; };
+    assert.deepEqual(await at("PATCH", "/api/me", { name: "a" }, s.anna.token), [400, "name too short", "msg.name.short"]);
+    assert.deepEqual(await at("GET", "/api/me/none", undefined, s.anna.token), [404, "not found", "msg.notFound"]);
+    // Wer nicht angemeldet ist, liest, dass die Anmeldung zu Ende ist, auch wo der Dienst «not allowed» sagt; wer angemeldet ist, dass das Konto es nicht darf.
+    assert.deepEqual(await at("PATCH", "/api/me", { name: "Anna" }), [401, "no actor", "msg.signedOut"]);
+    assert.deepEqual(await at("GET", "/api/services"), [401, "not allowed", "msg.signedOut"]);
+    assert.deepEqual(await at("GET", "/api/services", undefined, s.anna.token), [403, "not allowed", "msg.notAllowed"]);
+    // Was nur ein Programm auslöst, kommt ohne Satz.
+    assert.deepEqual(await at("PATCH", "/api/me", { ui_lang: "xx" }, s.anna.token), [400, "ui_lang must be one of en, de, es", undefined]);
+    // Eine Meldung mit Werten; der Rumpf trägt daneben nichts anderes als vorher.
+    const r = await s.call("PUT", "/api/me/portfolio", { works: [{ name: "Gut" }, { name: "" }] }, s.anna.token);
+    assert.deepEqual([r.s, r.j, r.say], [400, { error: "work 2 needs a title" }, { key: "msg.work.noTitle", text: "work {n} needs a title", vars: { n: 2 } }]);
+    // Der Stand eines Dienstes steht in status; der Satz dazu gehört zur Zeile.
+    const made = await s.call("POST", "/api/me/services", { name: "Sicherung", check: "webhook:" }, s.anna.token); assert.equal(made.s, 200);
+    const row = (await s.call("GET", "/api/me/services", undefined, s.anna.token)).j.items[0];
+    assert.deepEqual([row.status, row.say], ["waiting for the first heartbeat", { key: "msg.state.first", text: "waiting for the first heartbeat" }]);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Eine Seite, die den Text für Programme zeigt, zeigt auf einer deutschen Seite Englisch. Lesen darf sie ihn, um zu wissen, welches Feld gemeint ist.
+test("T9: keine seite zeigt den text für programme; sie fragt I18N.said()", () => {
+  const READS = [/var error = \(r\.j && r\.j\.error\) \|\| ""/g, /\/13 or older\/\.test\(String\(r\.j\.error \|\| ""\)\)/g, /r\.j\.error \? t\(/g];
+  let shown = 0;
+  for (const f of readdirSync(PAGES).filter((x) => x.endsWith(".js") && x !== "i18n.js")) {
+    let s = readFileSync(join(PAGES, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""); for (const rx of READS) s = s.replace(rx, "");
+    s = s.replace(/said: function \(j\) \{[^}]*\}/, "");   // der Ersatz in status.js, falls i18n.js fehlt
+    assert.deepEqual(s.match(/.{0,60}\b(?:j|x\.j|r\.j)\.error\b.{0,40}/g) || [], [], f); shown += (s.match(/\bsaid\(/g) || []).length;
+  }
+  assert.ok(shown >= 15, `nur ${shown} Stellen fragen said()`);
 });

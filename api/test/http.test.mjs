@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
-import { freePort, ended, up as service } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, ended, plain, up as service } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const NOW = new Date().toISOString();
 
@@ -151,7 +151,7 @@ test("kontaktformular: eigene stundengrenze über alle absender, damit es die br
     assert.equal((await post(1)).status, 200);
     assert.equal((await post(2)).status, 200);
     const r = await post(3);
-    assert.equal(r.status, 429); assert.deepEqual(await r.json(), { error: "mail cap reached; try again later" });
+    assert.equal(r.status, 429); assert.deepEqual(plain(await r.json()), { error: "mail cap reached; try again later" });
   } finally { child.kill(); await ended(child); }
   assert.equal(readFileSync(out, "utf8").split("\n").filter(Boolean).length, 2);
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -167,7 +167,7 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
   try {
     const r = await fetch(`http://127.0.0.1:${port}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Anna Muster", email: "anna@example.org", interest: "Hub · co-created learning" }) });
-    assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: "sending failed" });
+    assert.equal(r.status, 502); assert.deepEqual(plain(await r.json()), { error: "sending failed" });
   } finally { child.kill(); await ended(child); }
   const { db } = open(join(dir, "hub.sqlite"));
   assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: SMTPDataError 554");

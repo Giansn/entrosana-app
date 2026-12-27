@@ -195,8 +195,9 @@
             if (JSON.stringify(now()) !== at) { note(out, "idle", t("me.portfolio.savedBefore", "Saved. What you changed since then is not saved yet.")); return; }
             draft[spec.key] = null; dirty = false; settled(sent); note(out, "ok", t("me.portfolio.saved", "Saved.")); return;
           }
-          var error = (r.j && r.j.error) || "", m = /^(?:link|work) (\d+)/.exec(error), hit = m && sent[Number(m[1]) - 1];
-          if (hit) bad(spec.where(error, hit), error); else if (head && spec.headSays.test(error)) bad(head.field, error);
+          // Welche Zeile gemeint ist, steht im Text für Programme (error, immer Englisch); gezeigt wird der Satz in der Sprache der Seite (T9).
+          var error = (r.j && r.j.error) || "", text = I18N.said(r.j), m = /^(?:link|work) (\d+)/.exec(error), hit = m && sent[Number(m[1]) - 1];
+          if (hit) bad(spec.where(error, hit), text); else if (head && spec.headSays.test(error)) bad(head.field, text);
           note(out, "warn", t("me.notSaved", "Not saved: {error}.", { error: why(r) }));
         }).catch(function () { busy = false; note(out, "warn", NO_ANSWER); });
       });

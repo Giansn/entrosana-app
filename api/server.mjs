@@ -26,6 +26,7 @@ import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicP
 import { PAGE_OPEN, holdOf, holdView, eraseHold } from "./hold.mjs";
 import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS, httpsLink } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
+import { say } from "./messages.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox, coarseOrigin } from "./mails.mjs";
@@ -89,8 +90,13 @@ process.on("unhandledRejection", report("unhandled"));
 // öffentliche Dateien und Profilbilder. Der Schalter INDEXABLE in serve.mjs erreicht den Dienst nicht; ohne diese
 // Zeile war ein öffentlicher Lebenslauf unter /api/files/… für Suchmaschinen frei, sobald ihn jemand verlinkt.
 const NOINDEX = "noindex";
+// Neben jedem Fehler geht der Satz für Menschen hinaus (T9, 2026-12-28, messages.mjs): say mit Schlüssel, Englisch und Werten. error
+// bleibt, wie es ist: Programme lesen es. «not allowed» mit 401 heisst, dass niemand angemeldet ist.
 function send(res, status, body, extra = {}) {
   const json = typeof body !== "string";
+  if (json && body && typeof body.error === "string" && body.say === undefined) {
+    const m = say(status === 401 && body.error === "not allowed" ? "no actor" : body.error); if (m) body = { ...body, say: m };
+  }
   const data = json ? JSON.stringify(body) : body;
   res.writeHead(status, {
     "Content-Type": json ? "application/json; charset=utf-8" : "text/plain; charset=utf-8",
@@ -810,9 +816,10 @@ const svcOutbound = (roles) => SVC_OUTBOUND_ALL || roles.has("owner") || roles.h
 // nachgesehen (so in der Liste des Teams, GET /api/services, die Einträge aller Konten zeigt).
 const svcRow = (r, open = svcOutbound(rolesOf(db, r.actor_id))) => {
   const hb = r.kind === "webhook" ? heartbeatState(r) : null, paused = !hb && !open;
+  const status = hb ? hb.status : paused ? "not checked at present" : (r.last_status || "not checked yet"), m = say(status);
   return { id: r.id, name: r.name, what: r.what || "", group: r.grp, place: r.place, kind: r.kind, interval: r.interval_min,
            target_hint: r.kind === "webhook" ? null : (r.target || "").replace(/^(https?:\/\/[^/]+).*$/, "$1").slice(0, 80),
-           state: hb ? hb.state : paused ? "wait" : (r.last_state || "wait"), status: hb ? hb.status : paused ? "not checked at present" : (r.last_status || "not checked yet"),
+           state: hb ? hb.state : paused ? "wait" : (r.last_state || "wait"), status, ...(m ? { say: m } : {}),
            checked: r.last_checked, ms: r.last_ms, beat: r.last_beat, created: r.created, paused };
 };
 const svcOf = (ctx, id) => {

@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { EMAIL } from "../contributions.mjs";
-import { up as standIn } from "./api-stand-in.mjs";
+import { up as standIn, plain } from "./api-stand-in.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const BAD = ["a,opfer@example.org", "a;opfer@example.org", "a:opfer@example.org", "a(x)@example.org", "(x)opfer@example.org", "\"a\"@example.org",
@@ -167,11 +167,11 @@ test("grenzen: die formulare ohne konto brauchen die anmeldelinks nicht auf", as
   try {
     for (let i = 1; i <= 3; i++) assert.equal((await (await propose(s, `p${i}@example.org`)).json()).mail, true, "vorschlag " + i);
     const p4 = await propose(s, "p4@example.org");                                      // die gemeinsame Grenze ist erreicht
-    assert.equal(p4.status, 429); assert.deepEqual(await p4.json(), { error: "too many proposals this hour; try again later" });
+    assert.equal(p4.status, 429); assert.deepEqual(plain(await p4.json()), { error: "too many proposals this hour; try again later" });
     assert.equal((await signIn(s, "anna@example.org")).status, 202);                    // die Anmeldung geht trotzdem
     assert.equal((await signIn(s, "bea@example.org")).status, 202);
     const r = await signIn(s, "cleo@example.org");                                      // ihre eigene Grenze gilt
-    assert.equal(r.status, 429); assert.deepEqual(await r.json(), { error: "too many sign-in requests this hour; try again later" });
+    assert.equal(r.status, 429); assert.deepEqual(plain(await r.json()), { error: "too many sign-in requests this hour; try again later" });
     assert.deepEqual(s.mails().map(m => m.subject.replace("entrosana platform: ", "")),
       ["confirm your contribution", "confirm your contribution", "confirm your contribution", "your sign-in link", "your sign-in link"]);
     // Jede Art schreibt ihre Zeile einmal, wie oft auch noch angeklopft wird; und abgewiesen heisst: nichts ist entstanden.

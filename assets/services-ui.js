@@ -151,13 +151,13 @@
         var c5 = el("td", "svc__s num " + (r.state === "ok" ? "ok" : (r.state === "warn" || r.state === "off") ? "warn" : ""));
         // paused: der Server prüft diesen Eintrag zurzeit nicht (S11). Dann steht hier ein Satz, kein altes Ergebnis.
         if (r.paused) c5.appendChild(document.createTextNode(I.t("services.row.paused", "Not checked at present: checks that connect from our server are for the team.")));
-        else { c5.appendChild(document.createTextNode(r.status || "")); c5.appendChild(document.createElement("br")); c5.appendChild(el("span", "fine", r.kind === "webhook" ? (r.beat ? I.t("services.row.lastBeat", "last {when}", { when: when(r.beat) }) : "") : (r.checked ? I.t("services.row.checked", "checked {when}", { when: when(r.checked) }) : ""))); }
+        else { c5.appendChild(document.createTextNode(I.said(r))); c5.appendChild(document.createElement("br")); c5.appendChild(el("span", "fine", r.kind === "webhook" ? (r.beat ? I.t("services.row.lastBeat", "last {when}", { when: when(r.beat) }) : "") : (r.checked ? I.t("services.row.checked", "checked {when}", { when: when(r.checked) }) : ""))); }
         tr.appendChild(c5);
         var c6 = el("td", "num");
         if (r.paused) { /* kein «check now»: die Prüfung stünde diesem Konto nicht offen */ }
-        else if (r.kind !== "webhook") { var chk = el("button", "rowact", I.t("services.row.checkNow", "check now")); chk.type = "button"; chk.addEventListener("click", function () { chk.textContent = "…"; api("/api/me/services/" + r.id + "/check", { method: "POST" }).then(function (x) { if (x.s === 200) load(); else chk.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(chk); }
-        else { var rot = el("button", "rowact", I.t("services.row.newAddress", "new address")); rot.type = "button"; rot.addEventListener("click", function () { if (!confirm(I.t("services.row.renewConfirm", "Renew the secret address? The old one stops working."))) return; api("/api/me/services/" + r.id + "/rotate", { method: "POST" }).then(function (x) { if (x.s === 200) showHook(r.name, x.j.hook_url); else rot.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(rot); }
-        var rm = el("button", "rowact rowact--danger", I.t("services.row.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () { if (!confirm(I.t("services.row.removeConfirm", "Remove «{name}» from your list?", { name: r.name }))) return; api("/api/me/services/" + r.id, { method: "DELETE" }).then(function (x) { if (x.s === 200) load(); else rm.textContent = x.j.error || I.t("services.row.failed", "failed"); }, function () { rm.textContent = I.t("services.row.failed", "failed"); }); }); c6.appendChild(rm);
+        else if (r.kind !== "webhook") { var chk = el("button", "rowact", I.t("services.row.checkNow", "check now")); chk.type = "button"; chk.addEventListener("click", function () { chk.textContent = "…"; api("/api/me/services/" + r.id + "/check", { method: "POST" }).then(function (x) { if (x.s === 200) load(); else chk.textContent = I.said(x.j) || I.t("services.row.failed", "failed"); }); }); c6.appendChild(chk); }
+        else { var rot = el("button", "rowact", I.t("services.row.newAddress", "new address")); rot.type = "button"; rot.addEventListener("click", function () { if (!confirm(I.t("services.row.renewConfirm", "Renew the secret address? The old one stops working."))) return; api("/api/me/services/" + r.id + "/rotate", { method: "POST" }).then(function (x) { if (x.s === 200) showHook(r.name, x.j.hook_url); else rot.textContent = I.said(x.j) || I.t("services.row.failed", "failed"); }); }); c6.appendChild(rot); }
+        var rm = el("button", "rowact rowact--danger", I.t("services.row.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () { if (!confirm(I.t("services.row.removeConfirm", "Remove «{name}» from your list?", { name: r.name }))) return; api("/api/me/services/" + r.id, { method: "DELETE" }).then(function (x) { if (x.s === 200) load(); else rm.textContent = I.said(x.j) || I.t("services.row.failed", "failed"); }, function () { rm.textContent = I.t("services.row.failed", "failed"); }); }); c6.appendChild(rm);
         tr.appendChild(c6); tb.appendChild(tr);
       });
       tbl.appendChild(tb); body.appendChild(tbl); d.appendChild(body); UI.appendChild(d);
@@ -202,7 +202,7 @@
         }
         var i = list[k], check = i.check && /^[a-z]+:/.test(i.check) ? i.check : "webhook:";
         api("/api/me/services", { method: "POST", body: JSON.stringify({ name: i.name, what: i.what && i.what !== "no description" ? i.what : "", group: i.group || "Public", place: i.where || "via tunnel", check: check, interval: 60 }) })
-          .then(function (r) { if (r.s !== 200) { left.push(i); failed.push("«" + i.name + "»: " + (r.j.error || I.t("services.legacy.unreachable", "server not reachable"))); } next(k + 1); })
+          .then(function (r) { if (r.s !== 200) { left.push(i); failed.push("«" + i.name + "»: " + (I.said(r.j) || I.t("services.legacy.unreachable", "server not reachable"))); } next(k + 1); })
           .catch(function () { left.push(i); failed.push("«" + i.name + "»: " + I.t("services.legacy.unreachable", "server not reachable")); next(k + 1); });
       })(0);
     });
@@ -215,7 +215,7 @@
   var dlg = document.getElementById("svc-add");
   function help(k) {
     return { url: I.t("services.help.url", "The address the platform should open, https://… It expects an answer below 400. You and the platform's team see this list; the team can also see the full address. Leave passwords and keys out of it."),
-             mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs auth»."),
+             mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs sign-in»."),
              webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber. Lost it? «new address» in the row makes a fresh one."),
              tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The platform checks that the port answers."),
              tls: I.t("services.help.tls", "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.") }[k];
@@ -307,7 +307,7 @@
           btn.disabled = false; btn.textContent = saveLabel();
           if (r.s === 200 && r.j.hook_url) { dlg.querySelector(".pick__box").appendChild(hookView(name, r.j.hook_url)); dlg.classList.add("is-hook"); load(); }
           else if (r.s === 200) { dlg.close(); load(); }
-          else { var m = el("p", "note note--warn svc__msg", r.j.error || I.t("services.unreachable", "The platform's server is not reachable right now.")); dlg.querySelector(".actions").before(m); }
+          else { var m = el("p", "note note--warn svc__msg", I.sentence(I.said(r.j)) || I.t("services.unreachable", "The platform's server is not reachable right now.")); dlg.querySelector(".actions").before(m); }
         }).catch(function () { btn.disabled = false; btn.textContent = saveLabel(); say(I.t("services.unreachable", "The platform's server is not reachable right now.")); });
     });
     dlg.querySelector("[data-act='svc-cancel']").addEventListener("click", function () { dlg.close(); });

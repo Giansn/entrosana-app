@@ -38,7 +38,7 @@
   // Beitragenden neu gezeichnet, und es können mehrere Module auf der Seite stehen.
   var fid = 0;
   // Warum etwas nicht ging (2026-12-27): hier stand «no actor» oder «HTTP 502».
-  function why(r) { return r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : r.j.error || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
+  function why(r) { return r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
   function field(label, input, help) {
     var w = el("div", "field"), l = el("label", null, label); input.id = "mod-f" + (++fid); l.htmlFor = input.id; w.appendChild(l); w.appendChild(input);
     if (help) { var h = el("span", "help", help); h.id = input.id + "-help"; input.setAttribute("aria-describedby", h.id); w.appendChild(h); }

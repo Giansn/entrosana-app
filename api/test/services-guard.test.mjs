@@ -18,7 +18,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { guardTarget, vetTarget, runCheck } from "../services.mjs";
 
-import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, plain } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const listen = (srv, host = "127.0.0.1") => new Promise((ok, bad) => { srv.once("error", bad); srv.listen(0, host, () => ok(srv.address().port)); });
 const stop = (...srvs) => { for (const s of srvs) { s.closeAllConnections(); s.close(); } };
@@ -168,7 +168,7 @@ test("dienst: «check now» fragt den zielschutz auch für einen eintrag, der sc
     const mine = await checkNow(sOwner, tOwner); assert.equal(mine.state, "ok"); assert.equal(conns, 1);
     // Anlegen weist dieselbe Schreibweise ab (400), wie bisher die punktierte.
     const r = await fetch(base + "/api/me/services", { method: "POST", headers: { Authorization: "Bearer " + tUser, "Content-Type": "application/json" }, body: JSON.stringify({ name: "neu", check: `url:http://[::ffff:127.0.0.1]:${target}/` }) });
-    assert.equal(r.status, 400); assert.deepEqual(await r.json(), { error: PRIVATE });
+    assert.equal(r.status, 400); assert.deepEqual(plain(await r.json()), { error: PRIVATE });
   } finally { child.kill(); stop(srv); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
