@@ -10,6 +10,11 @@
 // noch an, liest der neue nach. Gewinnt eine ältere Speicherung gegen das, was die Person zuletzt gewählt hat, wird
 // ihre Wahl noch einmal gespeichert. Jeder Test endet mit dem, worauf sich eine Person verlässt: was die Seite zeigt,
 // ist, was der Dienst hält, und die Zeile unter dem Schalter sagt es.
+// Vierte Runde (dritte Prüfung, N2): scheiterten die Speicherung UND das Nachlesen, ging der Schalter zurück, aber die
+// Wahl ging beim Verlassen der Seite doch noch hinaus: ein Besucher bekam dann etwas anderes, als der Schalter gezeigt
+// hatte. Jetzt ist die Wahl in diesem Fall vergessen, ausser sie ist, was der Schalter nach dem Zurückgehen zeigt. Damit
+// dabei keine Wahl verloren geht, überlebt die Speicherung selbst die Seite (keepalive): WebKit gibt die laufenden
+// Anfragen einer Seite auf, sobald die Person einem Verweis folgt, und meldet sie der Seite als gescheitert.
 // Das Skript der Seite läuft im Seitenersatz (page-stand-in.mjs): Antworten kommen, wann der Test es will, und die Uhr
 // der Seite ist gestellt.
 import { test } from "node:test";
@@ -302,6 +307,60 @@ test("schalter: derselbe schalter bleibt stehen, ist nie gesperrt, und seine zei
   const v = see(); assert.deepEqual(p.errors, []); assert.equal(v.checked, false); assert.deepEqual(v.view, []); assert.equal(v.status, "Saved: your public page is off.");
 });
 
+// Dritte Prüfung, N2, in beiden Richtungen. Die Speicherung scheitert und das Nachlesen auch: der Schalter geht zurück,
+// und die Seite sagt, dass sie nicht weiss, was gespeichert ist. Danach ist die Verbindung wieder da, und die Person
+// verlässt die Seite. Hinausgehen darf dann nichts mehr: sonst hält der Dienst, was der Schalter nicht gezeigt hat.
+test("schalter: nach gescheiterter speicherung und gescheitertem nachlesen ist die wahl vergessen; beim verlassen geht nichts hinaus", async () => {
+  const UNKNOWN = "The platform could not be asked what is stored; reload this page to see whether your public page is on.";
+  for (const stored of [false, true]) for (const how of ["drop", "lost"]) {
+    const dir = `war ${stored ? "an" : "aus"}, die Speicherung ${how === "drop" ? "kam nie an" : "kam an, ihre Antwort ging verloren"}`;
+    const k = await open({ stored }), box = k.see().box;
+    k.toggle(box, !stored); await k.p.settle(); k.hold.fail = true; k.patches[0][how](); await k.p.settle();
+    const v = k.see(); assert.equal(v.checked, stored, dir + ": der Schalter ist nicht zurückgegangen"); assert.equal(v.busy, null);
+    assert.equal(v.status, "Not saved: the platform's server is not reachable. " + UNKNOWN, dir);
+    k.hold.fail = false; k.p.fireWindow("pagehide");   // die Verbindung ist wieder da, die Person geht
+    assert.deepEqual(k.switches(), [!stored], dir + ": beim Verlassen ging die Wahl noch hinaus, der Schalter zeigte " + (stored ? "an" : "aus"));
+    assert.deepEqual(k.p.errors, []);
+  }
+  // Dasselbe, wenn gar keine Antwort kommt: zweimal zehn Sekunden, dann geht der Schalter zurück.
+  for (const stored of [false, true]) {
+    const k = await open({ stored }); k.hold.silent = true; k.toggle(k.see().box, !stored); await k.p.settle(); await k.p.advance(10000); await k.p.advance(10000);
+    assert.equal(k.see().checked, stored); assert.equal(k.see().status, "No answer from the platform within 10 seconds. " + UNKNOWN);
+    k.hold.silent = false; k.p.fireWindow("pagehide");
+    assert.deepEqual(k.switches(), [!stored], `war ${stored ? "an" : "aus"}, keine Antwort: beim Verlassen ging die Wahl noch hinaus`);
+  }
+  // Die Wahl bleibt nur, wenn sie ist, was der Schalter nach dem Zurückgehen zeigt: an und gleich wieder aus, solange die
+  // erste Speicherung lief. Der Schalter zeigt aus, die Person wollte aus, der Dienst hält vielleicht an: aus geht hinaus.
+  for (const stored of [false, true]) {
+    const k = await open({ stored }), box = k.see().box;
+    k.toggle(box, !stored); k.toggle(box, stored); await k.p.settle(); k.hold.fail = true; k.patches[0].lost(); await k.p.settle();
+    assert.equal(k.see().checked, stored); assert.match(k.see().status, /could not be asked what is stored/); k.hold.fail = false; k.p.fireWindow("pagehide");
+    assert.deepEqual(k.switches(), [!stored, stored], `war ${stored ? "an" : "aus"}, hin und zurück: der Dienst hält, was der Schalter nicht zeigt, und nichts ging mehr hinaus`);
+    assert.equal(k.patches[1].keepalive, true);
+  }
+  // Nach dem Zurückgehen lässt sich der Schalter bedienen wie vorher, und was dann gespeichert ist, geht nicht noch einmal hinaus.
+  const k = await open({ stored: false }), box = k.see().box;
+  k.toggle(box, true); await k.p.settle(); k.hold.fail = true; k.patches[0].drop(); await k.p.settle(); k.hold.fail = false;
+  k.toggle(box, true); await k.p.settle(); k.patches[1].ok(); await k.p.settle();
+  assert.equal(k.see().status, "Saved: your public page is on."); agree(k.see(), k.srv); k.p.fireWindow("pagehide"); assert.equal(k.patches.length, 2);
+});
+
+// Die Speicherung des Schalters überlebt die Seite (keepalive). WebKit gibt die laufenden Anfragen einer Seite auf,
+// sobald die Person einem Verweis folgt, und meldet sie der Seite als gescheitert, bevor «pagehide» kommt; das Nachlesen
+// scheitert dann auch, der Schalter geht zurück, und die Wahl ist vergessen (oben). Ohne keepalive käme «aus» so nie an:
+// gemessen in WebKit, die Seite blieb öffentlich.
+test("schalter: die speicherung selbst überlebt die seite, auch wenn der browser sie beim verlassen der seite als gescheitert meldet", async () => {
+  for (const stored of [true, false]) {
+    const k = await open({ stored }), box = k.see().box;
+    k.toggle(box, !stored); await k.p.settle();
+    assert.equal(k.patches.length, 1); assert.deepEqual(k.patches[0].body, { public_page: !stored }); assert.equal(k.patches[0].auth, "Bearer tok");
+    assert.equal(k.patches[0].keepalive, true, `war ${stored ? "an" : "aus"}: die Speicherung endet mit der Seite; meldet der Browser sie beim Verlassen als gescheitert, geht nichts mehr hinaus`);
+    // Was WebKit beim Verlassen tut: die Anfrage gilt der Seite als gescheitert, das Nachlesen scheitert, dann «pagehide».
+    k.hold.fail = true; k.patches[0].drop(); await k.p.settle(); k.p.fireWindow("pagehide");
+    assert.equal(k.patches.length, 1, "die vergessene Wahl ging noch einmal hinaus"); assert.deepEqual(k.p.errors, []);
+  }
+});
+
 test("schalter: wer die seite verlässt, bevor sie weiss, was aus der letzten wahl geworden ist: die wahl geht noch hinaus", async () => {
   // An aus Versehen, gleich wieder aus, Seite zu: ohne das bliebe «an» gespeichert.
   let k = await open({ stored: false }), box = k.see().box;
@@ -309,7 +368,8 @@ test("schalter: wer die seite verlässt, bevor sie weiss, was aus der letzten wa
   assert.equal(k.patches.length, 2, "beim Verlassen ging nichts hinaus"); assert.deepEqual(k.patches[1].body, { public_page: false });
   assert.equal(k.patches[1].keepalive, true, "die Anfrage überlebt die Seite nicht"); assert.equal(k.patches[1].auth, "Bearer tok");
   // WebKit bricht beim Verlassen die laufenden Anfragen ab und meldet das der Seite, bevor «pagehide» kommt: die Seite
-  // hält die Speicherung und das Nachlesen dann für gescheitert. Die letzte Wahl geht trotzdem hinaus.
+  // hält die Speicherung und das Nachlesen dann für gescheitert, und der Schalter geht zurück. Die letzte Wahl (aus) ist,
+  // was er dann zeigt: sie geht trotzdem hinaus (vierte Runde: nur in diesem Fall, sonst ist die Wahl vergessen).
   k = await open({ stored: false }); box = k.see().box;
   k.toggle(box, true); k.toggle(box, false); await k.p.settle(); k.hold.fail = true; k.patches[0].lost(); await k.p.settle();
   assert.match(k.see().status, /could not be asked what is stored/); k.p.fireWindow("pagehide");

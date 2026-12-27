@@ -140,8 +140,10 @@
   var pageFlash = null;    // ein Satz, den der Schalter nach dem nächsten Zeichnen sagt (ein Name macht die Seite öffentlich)
   // Wer die Seite verlässt, bevor sie weiss, ob die letzte Wahl am Schalter gespeichert ist: die Wahl geht in einer
   // Anfrage hinaus, die die Seite überlebt. Sonst bliebe gespeichert, was die Person zuletzt nicht mehr wollte (an aus
-  // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: WebKit bricht
-  // beim Verlassen alle Anfragen ab und meldet das der Seite, bevor «pagehide» kommt.
+  // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: die Wahl kann
+  // noch hinter einer laufenden Speicherung warten. Die Speicherung selbst überlebt die Seite auch (keepalive in
+  // pgSave, vierte Runde): WebKit gibt beim Verlassen alle Anfragen der Seite auf und meldet sie ihr als gescheitert,
+  // bevor «pagehide» kommt; die Seite hält dann auch das Nachlesen für gescheitert und vergisst die Wahl (unknown).
   window.addEventListener("pagehide", function () { if (pageCtl) pageCtl.leave(); });
 
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
@@ -328,7 +330,11 @@
       pgBusyNow(true);
       var over = false, unknown = function () {
         if (over || !pgAlive()) return; over = true; clearTimeout(timer);
-        pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false;
+        // Der Schalter geht zurück auf das, was die Seite zuletzt gelesen hat, und die Wahl ist vergessen (vierte Runde,
+        // dritte Prüfung N2). Vorher ging sie beim Verlassen der Seite doch noch hinaus: der Schalter zeigte «aus», die
+        // Seite sagte «Not saved», und ein Besucher bekam die Seite. Nur wenn die Wahl ist, was der Schalter jetzt zeigt
+        // (hin und zurück, solange die erste Speicherung lief), bleibt sie: dann hält der Dienst vielleicht das Gegenteil.
+        pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false; if (pgWish !== box.checked) pgWish = null;
         pgSay("warn", (lead ? lead + " " : "") + I18N.t("me.edit.publicPageUnknown", "The platform could not be asked what is stored; reload this page to see whether your public page is on."));
       };
       var timer = setTimeout(unknown, PAGE_WAIT);
@@ -359,7 +365,9 @@
         if (x.late || pgCur !== x) return ctl.arrived();
         pgCur = null; next();
       };
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: x.want }) }).then(function (r) {
+      // keepalive (vierte Runde): die Speicherung kommt an, auch wenn die Person die Seite verlässt, während sie unterwegs
+      // ist. WebKit gibt sie sonst auf, sobald die Person einem Verweis folgt: «aus» kam so nie an (gemessen).
+      api("/api/me", { method: "PATCH", keepalive: true, body: JSON.stringify({ public_page: x.want }) }).then(function (r) {
         end(function () {
           if (r.s === 200 && r.j.public_page === x.want) {
             // Der eigenen Antwort ist nur zu trauen, wenn keine ältere Speicherung mehr unterwegs ist oder eben ankam.
