@@ -48,7 +48,7 @@
     if (c.slug) { var lk = el("a", null, "/modules/" + c.slug); lk.href = "/modules/" + c.slug; var rr = el("div", "status__row"); rr.appendChild(el("span", "status__k", t("status.row.listedAt", "listed at"))); rr.appendChild(lk); card.appendChild(rr); }
     if (c.attribution && token()) {
       var ar = el("div", "status__row"); ar.appendChild(el("span", "status__k", t("status.row.ifErase", "if I erase my data")));
-      var lab = el("label", "toggle"); var cb = el("input"); cb.type = "checkbox"; cb.checked = c.attribution === "keep";
+      var lab = el("label", "toggle"); var cb = el("input"); cb.type = "checkbox"; cb.autocomplete = "off"; cb.checked = c.attribution === "keep";
       var tr = el("span", "toggle__track"); tr.appendChild(el("span", "toggle__dot")); lab.appendChild(cb); lab.appendChild(tr);
       var stays = function () { return t("status.attribution.keep", "the module stays under my name"); }, goes = function () { return t("status.attribution.remove", "the module goes with it"); };
       lab.appendChild(el("span", "toggle__label", cb.checked ? stays() : goes()));
@@ -125,7 +125,7 @@
     var choices = {};
     pub.forEach(function (c) {
       var lab = el("label", "toggle"); lab.style.display = "flex"; lab.style.marginTop = ".4rem";
-      var cb = el("input"); cb.type = "checkbox"; cb.checked = c.attribution === "keep"; choices[c.id] = cb;
+      var cb = el("input"); cb.type = "checkbox"; cb.autocomplete = "off"; cb.checked = c.attribution === "keep"; choices[c.id] = cb;
       var tr = el("span", "toggle__track"); tr.appendChild(el("span", "toggle__dot")); lab.appendChild(cb); lab.appendChild(tr);
       lab.appendChild(el("span", "toggle__label", t("status.erase.keep", "keep «{title}» published under my name", { title: c.title }))); box.appendChild(lab);
     });
