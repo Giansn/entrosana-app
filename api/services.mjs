@@ -122,6 +122,10 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
       res.on("end", done); res.on("error", reject);
     });
     req.on("error", reject);
+    // Auf «101 Switching Protocols» gibt Node weder eine Antwort noch einen Fehler heraus, es schliesst nur die
+    // Verbindung (2026-12-27, zweite Runde, A2): ohne diese Zeile blieb die Prüfung für immer offen. Ist die Antwort
+    // schon da, ändert der Aufruf nichts mehr.
+    req.on("close", () => reject(new Error("closed without an answer")));
     req.end(body);
   });
 }
