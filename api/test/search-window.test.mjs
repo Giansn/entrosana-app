@@ -44,6 +44,13 @@ test("suche: Esc schliesst beim ersten mal, mit text im feld und ohne", async ()
   }
 });
 
+// Wer Zeichen mit einer Eingabehilfe zusammensetzt (Japanisch, Chinesisch), bricht mit Esc das Zusammensetzen ab, nicht die Suche.
+test("suche: Esc beim zusammensetzen von zeichen schliesst das fenster nicht", async () => {
+  const { p, input } = await open(), dlg = p.document.querySelector("dialog");
+  assert.equal(escape(input, { isComposing: true }), false); assert.equal(dlg.open, true);
+  escape(input); assert.equal(dlg.open, false);
+});
+
 test("suche: jede gruppe von treffern sagt, was sie ist", async () => {
   const { list } = await open(); const groups = list.querySelectorAll(".palette__group");
   assert.ok(groups.length > 0); for (const g of groups) { assert.equal(g.getAttribute("role"), "group"); assert.equal(g.getAttribute("aria-label"), g.querySelector(".eyebrow").textContent); }

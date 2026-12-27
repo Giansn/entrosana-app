@@ -60,6 +60,15 @@ test("tastatur: was den fokus bekommt oder angesprungen wird, liegt unter der ko
   assert.doesNotMatch(plain, /scroll-margin(?:-top|-block)?\s*:/, "ein Ziel hat noch seinen eigenen Abstand");
 });
 
+// Unter 375 px bricht die Leiste um und reicht weiter hinunter, als der Abstand oben annimmt: in WebKit lag bei 320 px ein Verweis der Leitlinien
+// noch ganz dahinter, und ein Sprung in den Docs endete dort. Gemessen über alle Seiten in Chromium, Firefox und WebKit, deutsch und englisch.
+test("tastatur: auf schmalen fenstern, wo die kopfleiste umbricht, geht der abstand mit", () => {
+  const steps = [...plain.matchAll(/@media \(max-width:([\d.]+)px\)\{ html\{ scroll-padding-top:([\d.]+rem) \} \}/g)].map((m) => ({ below: Number(m[1]), room: px(m[2]), at: m.index }));
+  const base = /(?:^|\})\s*html\{ scroll-padding-block:([\d.]+rem)/.exec(plain), room = (width) => steps.filter((s) => width <= s.below).at(-1)?.room ?? px(base[1]);   // das Spätere gilt
+  for (const s of steps) assert.ok(s.at > base.index, "die Stufe steht vor der Regel, die sie ändern soll, und gilt darum nicht");
+  for (const [width, reaches] of [[280, 174], [320, 174], [359, 174], [360, 122], [374, 122], [375, 96], [430, 96]]) assert.ok(room(width) >= reaches, `bei ${width} px reicht die Kopfleiste bis ${reaches} px, der Abstand ist ${room(width)} px`);
+});
+
 // Das Verzeichnis klebte 19 px unter dem Fensterrand: Titel und erster Eintrag verschwanden hinter der Leiste, sobald man rollte.
 const TOC = /\.doctoc\{([^}]*position:sticky[^}]*)\}/.exec(plain)?.[1].replace(/\s+/g, "");
 test("doku: das verzeichnis der seite klebt unter der kopfleiste und rollt für sich, wenn es höher ist als das fenster", () => {
@@ -68,6 +77,14 @@ test("doku: das verzeichnis der seite klebt unter der kopfleiste und rollt für 
   assert.ok(top >= HEADER + 8, `es klebt bei ${top} px, die Kopfleiste reicht bis ${HEADER} px`);
   assert.ok(rest, "ohne grösste Höhe reicht ein langes Verzeichnis unter den Fensterrand, wo niemand hinkommt"); assert.ok(px(rest[1]) >= top, "es reicht unter den Fensterrand");
   assert.equal(value(TOC, "overflow-y"), "auto");
+});
+
+// Ein Kasten, der rollen kann, schneidet ab, was über seinen Rand steht: am letzten Eintrag fehlte unten der Rahmen um den Fokus, bei langen auch rechts.
+test("doku: im verzeichnis der seite ist der rahmen um den fokus ganz zu sehen", () => {
+  const ring = /outline:([\d.]+px)solid[^;]*;outline-offset:([\d.]+px)/.exec(rule(":focus-visible")), needs = px(ring[1]) + px(ring[2]);
+  const [, right, bottom] = (value(TOC, "padding") || "").match(/0|[\d.]+rem/g)?.map((v) => (v === "0" ? 0 : px(v))) || [];
+  assert.ok(right >= needs, `rechts bleiben ${right ?? 0} px, der Rahmen braucht ${needs}`); assert.ok(bottom >= needs, `unten bleiben ${bottom ?? 0} px, der Rahmen braucht ${needs}`);
+  assert.equal(px(value(TOC, "margin-right").replace("-", "")), right, "der Platz für den Rahmen nimmt dem Text Breite weg");
 });
 
 test("karten: die letzte zeile einer karte bricht um, statt mit «…» zu enden", () => {

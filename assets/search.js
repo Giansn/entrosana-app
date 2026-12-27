@@ -109,7 +109,7 @@
       if (e.key === "ArrowDown") { e.preventDefault(); if (rows.length) setHi(Math.min(hi + 1, rows.length - 1)); }
       else if (e.key === "ArrowUp") { e.preventDefault(); if (rows.length) setHi(Math.max(hi - 1, 0)); }
       else if (e.key === "Enter") { e.preventDefault(); if (rows[hi]) location.href = rows[hi].getAttribute("href"); }
-      else if (e.key === "Escape") { e.preventDefault(); close(); }   // sonst leert das erste Esc nur das Feld (Chromium, Firefox)
+      else if (e.key === "Escape" && !e.isComposing) { e.preventDefault(); close(); }   // sonst leert das erste Esc nur das Feld (Chromium, Firefox); wer gerade Zeichen zusammensetzt, bricht damit nur das ab
       else if (e.key === "Home") { e.preventDefault(); setHi(0); } else if (e.key === "End") { e.preventDefault(); setHi(rows.length - 1); }
     });
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
