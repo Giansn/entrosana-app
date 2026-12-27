@@ -149,9 +149,13 @@
   choice.appendChild(keepWrap); choice.appendChild(keepHelp); choice.appendChild(priv); g3.appendChild(choice); form.appendChild(g3);
 
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
+  // Ohne den Stand «contributor» wird nichts veröffentlicht (publishChecks in api/contributions.mjs), und das Formular sagte es nicht (2026-12-27):
+  // man wartete und erfuhr nie, warum nichts erscheint. Wer den Stand hat, liest die Zeile nicht.
+  if (!(tk && tk.standing && tk.standing !== "collector")) form.appendChild(el("p", "submit__licence", t("submit.standing", "The team reads your proposal and writes to you. For your module to be published, you also need contributor standing; you apply for it on your account page.")));
   // T22 (2026-12-27): unter welcher Lizenz ein Vorschlag erscheint, stand nur im Kleingedruckten der Leiste und auf anderen Seiten.
   // Eigener Absatz direkt über dem Knopf, in normaler Schrift. Der Knopf nennt ihn, damit ihn auch hört, wer von Feld zu Feld geht.
-  var licence = el("p", "submit__licence", t("submit.licence", "If your proposal is published, it appears under the licence AGPL-3.0 and under your name: others may use it, change it and pass it on under the same licence. Send only what you hold the rights to, and no personal data of children.")); licence.id = "submit-licence"; form.appendChild(licence);
+  // M11: «By sending it you agree», denn ein Satz, der nur mitteilt, ist keine Einwilligung; unter 18 braucht es dazu die Eltern (Art. 19 ZGB).
+  var licence = el("p", "submit__licence", t("submit.licence", "By sending it you agree that your proposal, if it is published, appears under the licence AGPL-3.0 and under your name: others may then use it, change it and pass it on under the same licence. If you are under 18, a parent or guardian has to agree too. Send only what you hold the rights to, and no personal data of children.")); licence.id = "submit-licence"; form.appendChild(licence);
   var actions = el("div", "actions");
   var go = el("button", "btn", t("submit.send", "Send to the platform")); go.type = "submit"; go.setAttribute("aria-describedby", licence.id); actions.appendChild(go);
   if (p && hub) { var dl = el("button", "btn btn--ghost", t("submit.download", "Download the file instead")); dl.type = "button"; actions.appendChild(dl);

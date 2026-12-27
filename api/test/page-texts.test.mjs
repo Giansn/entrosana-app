@@ -67,7 +67,8 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "me.journal.sub": "What you learned, tried, changed. Public entries appear on your public page while the page and its section «Journal» are on; private ones stay with your account.",
     "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold.",
     // T22 und T23: die Lizenz steht am Formular selbst; und mit dem Konto geht mehr als Adresse und Name (eraseActor in server.mjs).
-    "submit.licence": "If your proposal is published, it appears under the licence AGPL-3.0 and under your name: others may use it, change it and pass it on under the same licence. Send only what you hold the rights to, and no personal data of children.",
+    // M11: eine Zustimmung statt einer Mitteilung, und unter 18 mit den Eltern (Art. 19 ZGB).
+    "submit.licence": "By sending it you agree that your proposal, if it is published, appears under the licence AGPL-3.0 and under your name: others may then use it, change it and pass it on under the same licence. If you are under 18, a parent or guardian has to agree too. Send only what you hold the rights to, and no personal data of children.",
     "me.danger.eraseRest": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. On the next page you decide for each published module whether it stays in the catalogue under your name. Nothing is erased before you confirm there.",
     // Ohne «behalten» geht das Modul mit dem Konto, auch wenn ein Konto nach zwei Jahren ohne Anmeldung gelöscht wird (T18; eraseActor, dormantTick).
     "submit.keep.help": "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.",

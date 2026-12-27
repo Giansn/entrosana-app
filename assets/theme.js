@@ -17,8 +17,9 @@ try {
     var inner = /^\/(workspace|projects?|records|services)$/.test(p);
     if (inner && p !== "/workspace") localStorage.setItem("entrosana-rail:more", "1");
     var t = JSON.parse(localStorage.getItem("entrosana-app:token") || "null");
-    var full = inner || !!(t && t.expires > new Date().toISOString()) || localStorage.getItem("entrosana-rail:more") === "1";
+    var isIn = !!(t && t.expires > new Date().toISOString()), full = inner || isIn || localStorage.getItem("entrosana-rail:more") === "1";
     if (!full) document.documentElement.setAttribute("data-rail", "short");
+    if (isIn) document.documentElement.setAttribute("data-in", "");   // «Create an account» auf der Startseite: wer angemeldet ist, hat eines (K10; Regel in app.css)
   })();
 } catch (e) { /* Speicher gesperrt: dann die ganze Leiste */ }
 // Wer sich auf dieser Seite gerade anmeldet (me.js, status.js), bekommt die ganze Leiste sofort, nicht erst beim nächsten Laden.
@@ -102,4 +103,13 @@ document.addEventListener("DOMContentLoaded", function () {
   var was = who(), note = function () { was = who() || was; };
   document.addEventListener("click", note, true); window.addEventListener("pagehide", note);
   window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) { document.documentElement.hidden = true; location.reload(); } });
+  // In einem anderen Reiter wurde dieser Browser geleert (T24, «Sign out and clear this browser»): hier stünden Projekte, Spur und Konto noch da, und der
+  // nächste Schritt schriebe sie zurück. Darum lädt auch diese Seite neu. Nur localStorage.clear() meldet sich ohne Namen eines Schlüssels.
+  // Ohne Rückfrage wegen getipptem Text (die Seiten fragen mit «beforeunload»): speichern liesse er sich nicht mehr, und bliebe die Seite wegen der Frage
+  // stehen, sähe die nächste Person, was hier eben gelöscht wurde.
+  window.addEventListener("storage", function (ev) {
+    if (ev.key !== null) return;
+    window.addEventListener("beforeunload", function (e) { e.stopImmediatePropagation(); }, true);
+    document.documentElement.hidden = true; location.reload();
+  });
 })();

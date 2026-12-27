@@ -18,7 +18,7 @@
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
   I.ready(function () {
   var WORDS = { collector: t("profile.standing.collector", "collector"), contributor: t("profile.standing.contributor", "contributor"), reviewer: t("profile.standing.reviewer", "team"), owner: t("profile.standing.owner", "owner") };
-  var ROLES = { teacher: t("profile.role.teacher", "Teacher"), student: t("profile.role.student", "Student"), parent: t("profile.role.parent", "Parent"), "social-worker": t("profile.role.socialWorker", "Social worker"), developer: t("profile.role.developer", "Developer"), researcher: t("profile.role.researcher", "Researcher"), other: t("profile.role.other", "Other") };
+  var ROLES = { teacher: t("profile.role.teacher", "Teacher"), "school-head": t("profile.role.schoolHead", "School head"), student: t("profile.role.student", "Student"), parent: t("profile.role.parent", "Parent"), "social-worker": t("profile.role.socialWorker", "Social worker"), developer: t("profile.role.developer", "Developer"), researcher: t("profile.role.researcher", "Researcher"), other: t("profile.role.other", "Other") };
   var LANGS = window.__languages || [];
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function langName(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i][2] || LANGS[i][1]; return c; }

@@ -48,6 +48,6 @@ curl https://entrosana.app/api/healthz
 | `GET`, `POST /api/hooks/<key>` | a heartbeat |
 | `POST /api/requests` | a request or a report |
 | `POST /api/contributions` | a proposal |
-| `POST /api/verify/request` | a sign-in or confirmation link |
+| `POST /api/verify/request` | a sign-in link |
 
 > **Note:** The origin behind the API is one machine in Switzerland behind Cloudflare. Be gentle: the limits under [Errors and limits](/reference/errors-and-limits) are there for a class behind one address, not for load tests.

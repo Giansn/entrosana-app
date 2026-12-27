@@ -16,27 +16,43 @@
   // ---------------------------------------------------------------- Speicher
   // Spur ohne Anmeldung (Eigentümer 2026-10-31, «when you reload its gone, if not logged in»):
   // die Zeilen leben nur im Speicher dieser Seite. Was früher schon gespeichert wurde, bleibt
-  // unangetastet in localStorage liegen (stored) und erscheint wieder, sobald man angemeldet ist.
+  // unangetastet in localStorage liegen und erscheint wieder, sobald man angemeldet ist.
   function signedIn() {
     try { var t = JSON.parse(localStorage.getItem("entrosana-app:token") || "null"); return !!(t && t.expires > new Date().toISOString()); }
     catch (e) { return false; }
   }
-  var KEEP = signedIn(), stored = [];
+  var KEEP = signedIn();
+  function read() { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; } }   // Speicher gesperrt: dann eben nur diese Sitzung
   function load() {
-    var s = null;
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) s = JSON.parse(raw);
-    } catch (e) { /* Speicher gesperrt: dann eben nur diese Sitzung */ }
-    s = s || { created: null, projects: {}, records: [] };
-    if (!KEEP) { stored = s.records || []; s.records = []; }
+    var s = read() || { created: null, projects: {}, records: [] };
+    if (!KEEP) s.records = [];
     return s;
   }
+  // Ohne Anmeldung bleibt die gespeicherte Spur, wie sie jetzt daliegt (T24, 2026-12-27). Vorher merkte sich die Seite beim Laden, was da lag, und
+  // schrieb es mit dem nächsten Schritt zurück: eine inzwischen gelöschte Spur war wieder da.
+  var refused = false;   // der Browser nahm das letzte Mal nichts an (voll): nur dann weiss diese Seite mehr als er
   function save(s) {
-    var out = KEEP ? s : Object.assign({}, s, { records: stored });
-    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+    var out = KEEP ? s : Object.assign({}, s, { records: (read() || {}).records || [] });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); refused = false; } catch (e) { refused = true; }
   }
   var state = load();
+  // Bevor diese Seite schreibt, gilt, was gespeichert ist, auch wenn dort nichts mehr liegt (T24): ein anderer Reiter hat Zeilen oder eine Checkliste dazugelegt,
+  // oder der Browser wurde geleert. Vorher schrieb ein Reiter, der noch offen war, die gelöschte Spur mit seiner nächsten Zeile zurück.
+  // Die Checklisten bleiben dieselben Objekte: submit.js hält eine davon fest. Ist inzwischen niemand mehr angemeldet, speichert auch diese Seite keine Zeile mehr.
+  function sync() {
+    if (refused) return;
+    var now = read() || {}, files = now.projects || {};
+    if (KEEP) { state.records = now.records || []; KEEP = signedIn(); }
+    Object.keys(state.projects).forEach(function (id) { if (!files[id]) delete state.projects[id]; });
+    Object.keys(files).forEach(function (id) { if (!state.projects[id]) state.projects[id] = files[id]; });
+  }
+  // «Sign out and clear this browser» (T24): alles, was die Plattform hier abgelegt hat. Unter dieser Adresse liegt nur Eigenes, darum clear() und
+  // keine Liste von Schlüsseln, in der der nächste neue fehlte. Auch diese Seite vergisst, was sie im Speicher hält; die anderen offenen lädt theme.js neu.
+  function clear() {
+    KEEP = false; state = { created: null, projects: {}, records: [] };
+    try { localStorage.clear(); } catch (e) { /* gesperrt: dann liegt dort auch nichts */ }
+    paintRail(); if (window.__rail) window.__rail();
+  }
 
   // ---------------------------------------------------------------- Aufgaben
   // Volle Struktur nach dem Vorbild von Todoist: Abschnitt, Unteraufgabe,
@@ -100,18 +116,16 @@
 
   // Jede Zeile wird gegen die vorherige gesiegelt. Genau das macht die Kette prüfbar.
   function payload(r) { return [r.t, r.kind, r.project || "", r.text].join("|"); }
-  /* Zeilen entstehen nacheinander und hängen am Stand, der gespeichert ist (2026-12-27). Vorher rechneten zwei Schritte im
-     selben Augenblick mit derselben Vorzeile, die Kette brach, und ein zweiter Reiter schrieb die Zeilen des ersten weg. */
+  /* Zeilen entstehen nacheinander und hängen am Stand, der gespeichert ist (2026-12-27, sync oben). Vorher rechneten zwei Schritte
+     im selben Augenblick mit derselben Vorzeile, die Kette brach, und ein zweiter Reiter schrieb die Zeilen des ersten weg.
+     Das Siegel braucht einen Augenblick; hat in ihm ein anderer Reiter geschrieben oder den Browser geleert (T24), wird neu angehängt. */
   var line = Promise.resolve();
   function record(kind, text, project) {
     return (line = line.then(function () { return append(kind, text, project); }));
   }
+  function last() { return state.records.length ? state.records[state.records.length - 1].h : ""; }
   function append(kind, text, project) {
-    if (KEEP) try {
-      var now = JSON.parse(localStorage.getItem(KEY)).records;
-      if (now.length > state.records.length) state.records = now;
-    } catch (e) { /* nichts gespeichert oder gesperrt: der eigene Stand gilt */ }
-    var prev = state.records.length ? state.records[state.records.length - 1].h : "";
+    var prev = last();
     var r = { t: new Date().toISOString(), kind: kind, text: text, project: project || null };
     return sha256(prev + "|" + payload(r)).then(function (h) {
       if (h == null) {
@@ -120,6 +134,7 @@
         say(I.t("app.seal.impossible", "No seal possible here (needs HTTPS) — this action left no record."), "warn");
         return null;
       }
+      sync(); if (last() !== prev) return append(kind, text, project);
       r.h = h;
       state.records.push(r);
       save(state);
@@ -145,6 +160,7 @@
 
   // ---------------------------------------------------------------- Projekte
   function openProject(seedId) {
+    sync();
     if (state.projects[seedId]) return Promise.resolve(state.projects[seedId]);
     var seed = seeds[seedId];
     if (!seed) return Promise.resolve(null);
@@ -535,13 +551,21 @@
   if (sealable()) record("view", "Page opened — " + location.pathname).then(function (r) {
     if (r) { paintRail(); paintTrail(); }
   });
+  // «Zurück» zeigt eine aufbewahrte Seite mit dem Stand von damals: neu lesen und zeichnen, wie es Brett, Übersicht und Leiste schon tun (T24).
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev.persisted) return;
+    var own = state.records; state = load(); if (!KEEP) state.records = own;
+    paintRail(); paintWorkspace(); paintTrail();
+  });
 
-  // Schmale Nahtstelle für submit.js (Phase 4). Ändert hier nichts, gibt nur
+  // Schmale Nahtstelle für submit.js (Phase 4) und me.js. Ändert hier nichts, gibt nur
   // die vorhandenen Helfer heraus.
   window.__hub = {
     state: function () { return state; },
-    save: function () { save(state); },
-    record: record, say: say, markdown: markdown, download: download
+    save: function () { sync(); save(state); },
+    // Angefangene Projekte, wie der Arbeitsplatz sie zählt: ohne die Vorschläge, die noch niemand angerührt hat (K6, 2026-12-27).
+    projects: function () { return activeProjects().filter(function (p) { return !p.fresh; }); },
+    record: record, say: say, markdown: markdown, download: download, clear: clear
   };
 })();
 

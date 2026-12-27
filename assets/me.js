@@ -13,7 +13,7 @@
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
   I.ready(function () {
   var WORDS = { collector: t("me.standing.collector", "Collector"), contributor: t("me.standing.contributor", "Contributor"), reviewer: t("me.standing.reviewer", "Team"), owner: t("me.standing.owner", "Owner") };
-  var ROLES = [["", "—"], ["teacher", t("me.role.teacher", "Teacher")], ["student", t("me.role.student", "Student")], ["parent", t("me.role.parent", "Parent")], ["social-worker", t("me.role.socialWorker", "Social worker")], ["developer", t("me.role.developer", "Developer")], ["researcher", t("me.role.researcher", "Researcher")], ["other", t("me.role.other", "Other")]];
+  var ROLES = [["", "—"], ["teacher", t("me.role.teacher", "Teacher")], ["school-head", t("me.role.schoolHead", "School head")], ["student", t("me.role.student", "Student")], ["parent", t("me.role.parent", "Parent")], ["social-worker", t("me.role.socialWorker", "Social worker")], ["developer", t("me.role.developer", "Developer")], ["researcher", t("me.role.researcher", "Researcher")], ["other", t("me.role.other", "Other")]];
   // Sprachen der Welt (ISO 639-1 plus gsw) aus assets/languages.js: [Code, englischer Name, Eigenname].
   var LANGS = window.__languages || [["de", "German", "Deutsch"], ["en", "English", "English"], ["fr", "French", "Français"], ["it", "Italian", "Italiano"], ["es", "Spanish", "Español"]];
   // Sprachnamen in der Sprache der Oberfläche (Intl.DisplayNames, i18n); für en bleibt die englische Liste, der Name
@@ -38,11 +38,13 @@
     list.id = "langpick-list-" + (++uid); list.setAttribute("aria-label", t("me.edit.langs", "Languages")); input.setAttribute("aria-controls", list.id);
     function starts(l, q) { return l[1].toLowerCase().indexOf(q) === 0 || (l[2] || "").toLowerCase().indexOf(q) === 0 || l[0] === q; }
     function contains(l, q) { return l[1].toLowerCase().indexOf(q) >= 0 || (l[2] || "").toLowerCase().indexOf(q) >= 0; }
+    var pick = { el: wrap, input: input, value: function () { return sel.slice(); }, set: function (codes) { sel = codes.slice(); render(); }, changed: null };   // changed ruft, wer wissen will, dass sich die Auswahl geändert hat (K1)
     function render() {
       chips.textContent = "";
       sel.forEach(function (code) { var c = el("span", "chip langpick__chip", langName(code)); var x = el("button", "langpick__x", "×"); x.type = "button"; x.setAttribute("aria-label", t("me.langs.remove", "Remove {lang}", { lang: langName(code) })); x.addEventListener("click", function () { sel = sel.filter(function (k) { return k !== code; }); render(); input.focus(); }); c.appendChild(x); chips.appendChild(c); });
       if (!sel.length) chips.appendChild(el("span", "langpick__empty", t("me.langs.empty", "No language chosen yet.")));
       input.disabled = sel.length >= max; input.placeholder = input.disabled ? t("me.langs.max", "Up to {max} languages.", { max: max }) : t("me.langs.placeholder", "Type a letter or a name…");
+      if (pick.changed) pick.changed();
     }
     function filter() {
       var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1; input.removeAttribute("aria-activedescendant");
@@ -71,7 +73,7 @@
       else if (e.key === "Backspace" && !input.value && sel.length) { sel.pop(); render(); }
     });
     wrap.appendChild(chips); wrap.appendChild(input); wrap.appendChild(list); render();
-    return { el: wrap, input: input, value: function () { return sel.slice(); } };
+    return pick;
   }
   var hub = window.__hub || null;
   function roleWord(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return r || ""; }
@@ -81,13 +83,8 @@
   function timeOf(iso) { return String(iso).slice(11, 16); }
   function byDay(items, getIso) { var groups = [], map = {}; items.forEach(function (it) { var d = String(getIso(it)).slice(0, 10); if (!map[d]) { map[d] = { label: dayLabel(getIso(it)), items: [] }; groups.push(map[d]); } map[d].items.push(it); }); return groups; }
   function dayHead(list, g) { var li = el("li", "me__day"); li.appendChild(el("span", null, g.label)); li.appendChild(el("span", "me__n", tn("me.journal.entries", g.items.length, "{count} entry", "{count} entries"))); list.appendChild(li); }
-  // Projekte auf diesem Gerät: die Hub-Dateien (Saat-Checklisten) und das Brett der Projektverwaltung.
-  function deviceProjects() {
-    var out = [];
-    try { var st = hub ? hub.state() : null; if (st && st.projects) Object.keys(st.projects).forEach(function (id) { var p = st.projects[id]; var steps = p.steps || []; out.push({ id: id, title: p.title || id, kind: "file", href: "/project?p=" + encodeURIComponent(id), total: steps.length, done: steps.filter(function (s) { return s.checked || s.done; }).length, next: (steps.filter(function (s) { return !(s.checked || s.done); })[0] || {}).content || null, p: p }); }); } catch (e) {}
-    try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; var tasks = p.tasks || []; var isDone = function (x) { return !!x.checked || x.section_id === "done" || x.status === "done"; }; out.push({ id: id, title: p.name || t("me.project.untitled", "Untitled"), kind: "board", href: "/project?p=" + encodeURIComponent(id), total: tasks.length, done: tasks.filter(isDone).length, next: (tasks.filter(function (x) { return !isDone(x); })[0] || {}).content || null }); }); } catch (e) {}
-    return out;
-  }
+  // Checklisten, die jemand auf /contribute geöffnet hat: sie liegen als Datei in diesem Browser.
+  function deviceFiles() { var st = hub ? hub.state() : null; return st && st.projects ? Object.keys(st.projects).map(function (id) { return st.projects[id]; }) : []; }
   var EXPLAIN = { collector: t("me.explain.collector", "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants."),
                   contributor: t("me.explain.contributor", "Approved: the owner can publish your admitted proposals under your name."),
                   reviewer: t("me.explain.reviewer", "You read and decide on proposals and applications."), owner: t("me.explain.owner", "The last word on every decision.") };
@@ -173,11 +170,18 @@
   // bevor «pagehide» kommt; die Seite hält dann auch das Nachlesen für gescheitert und vergisst die Wahl (unknown).
   window.addEventListener("pagehide", function () { if (pageCtl) pageCtl.leave(); });
 
+  // Im Profilformular getippt und noch nicht gespeichert (K1, 2026-12-27): { id, v }, sonst null. Wer die Seite damit verlässt, wird gefragt, wie bei Links
+  // und Werken (portfolio.js), und der Text übersteht es, wenn die Seite sich neu zeichnet (ein neues Bild, eine Bewerbung). Vorher war er ohne ein Wort weg.
+  var typed = null;
+  window.addEventListener("beforeunload", function (ev) { if (!typed) return; ev.preventDefault(); ev.returnValue = ""; });
+
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
+  // msg: { kind, text }; focus dazu, wenn die Person eben selbst abgemeldet hat: ihr Knopf ist weg, der Fokus geht zu dem Satz, der sagt, was geschehen ist.
   function signedOut(msg) {
     host.textContent = ""; target = host;
+    typed = null; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
-    if (msg) sec.appendChild(el("p", "note note--" + msg.kind, msg.text));
+    if (msg) { var said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var email = el("input"); email.type = "email"; email.autocomplete = "email"; email.inputMode = "email"; email.maxLength = 254; email.required = true;
     var name = el("input"); name.type = "text"; name.autocomplete = "name"; name.maxLength = 120;
@@ -187,13 +191,17 @@
     // Alter (2026-09-10): Urteilsfähigkeit ab etwa 13; jüngere Lernende bringt eine Lehrperson oder ein Elternteil ein. Nichts davon wird gespeichert.
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.signIn.ageHelp", "Required. The platform stores no age; it only asks. Younger learners take part through a teacher or a parent, who holds the account. By creating an account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
-    // Eigene Fehlerzeile statt bad() auf hg: hg trägt den Verweis auf die Richtlinien, der bleiben soll.
+    var hg = el("span", "help", t("me.signIn.ageHelp", "Required. The platform stores no age; it only asks. Younger learners take part through a teacher or a parent, who holds the account.")); hg.id = "age-help"; fA.appendChild(hg);
+    // Eigene Fehlerzeile statt bad() auf hg: was dort steht, soll neben dem Fehler stehen bleiben.
     // help und input machen fA zu einem Feld, wie bad() es erwartet (vorher TypeError, keine Meldung).
     var ae = el("span", "help me__age-err"); ae.id = "age-err"; ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
     fA.help = ae; fA.input = age; age.setAttribute("aria-describedby", "age-help age-err");
     age.addEventListener("change", function () { if (age.checked && fA.classList.contains("is-bad")) { fA.classList.remove("is-bad"); ae.hidden = true; ae.textContent = ""; age.removeAttribute("aria-invalid"); } });
-    var actions = el("div", "actions"), go = el("button", "btn", t("me.signIn.send", "Send me the link")); go.type = "submit"; actions.appendChild(go); form.appendChild(actions);
+    // Dass man die Richtlinien annimmt, steht für sich über dem Knopf (K2, 2026-12-27); vorher war es der letzte Satz unter der Frage nach dem Alter.
+    // Der Knopf nennt die Zeile, damit sie auch hört, wer von Feld zu Feld geht (wie die Lizenz im Vorschlagsformular).
+    var accept = el("p", "submit__licence", t("me.signIn.accept", "By creating an account you accept ")); accept.id = "accept";
+    var acceptA = el("a", null, t("me.signIn.guidelines", "the guidelines")); acceptA.href = "/guidelines"; accept.appendChild(acceptA); accept.appendChild(document.createTextNode(".")); form.appendChild(accept);
+    var actions = el("div", "actions"), go = el("button", "btn", t("me.signIn.send", "Send me the link")); go.type = "submit"; go.setAttribute("aria-describedby", accept.id); actions.appendChild(go); form.appendChild(actions);
     var out = live(); form.appendChild(out);
     // Gesendet (Eigentümer 2026-10-31, «bemerkbarer»): das Formular weicht einer deutlichen
     // Bestätigung in derselben Karte; «Send again» schickt nochmals, «Other address» holt das Formular zurück.
@@ -448,14 +456,28 @@
     var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
     nf.appendChild(na); var nout = live(); nf.appendChild(nout);
+    // Verglichen wird mit dem, was die Felder gleich nach dem Zeichnen zeigen: wer alles zurücknimmt, hat nichts Offenes mehr (K1).
+    var IN = { name: nameIn, org: orgIn, role: roleIn, place: placeIn, about: aboutIn, bio: bioIn, contact: contactIn, website: webIn };
+    function now() { var x = { langs: picker.value() }; Object.keys(IN).forEach(function (k) { x[k] = IN[k].value; }); return x; }
+    function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+    var clean = now();
+    function touched() {
+      var before = !!typed; typed = same(now(), clean) ? null : { id: me.id, v: now() };
+      if (typed && !before) note(nout, "idle", I18N.t("me.portfolio.dirty", "Not saved yet.")); else if (!typed && before) nout.textContent = "";
+    }
+    if (typed && typed.id === me.id) {   // die Seite hat sich neu gezeichnet, während hier etwas getippt war
+      Object.keys(IN).forEach(function (k) { IN[k].value = typed.v[k]; }); picker.set(typed.v.langs);
+      if (same(now(), clean)) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
+    } else typed = null;
+    Object.keys(IN).forEach(function (k) { IN[k].addEventListener("input", touched); }); picker.changed = touched;
     nf.addEventListener("submit", function (ev) {
       ev.preventDefault(); var v = nameIn.value.trim();
       if (v.length < 2) { bad(fN, I18N.t("me.edit.badName", "At least two characters.")); return; }
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
-      var unlock = lock(nb); note(nout, "idle", I18N.t("me.saving", "Saving…"));
+      var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
-        .then(function (r) { unlock(); if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+        .then(function (r) { unlock(); if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
@@ -492,8 +514,6 @@
 
     // ---------------------------------------------------------------- rechts
     var main = el("div", "pf__main"); pf.appendChild(main);
-    var projs = deviceProjects();
-
     // Reiter rechts: My work, Profile, Account, Invite, für das Team Review. Das Konto stand vorher
     // als Kastenstapel unter dem Profil (Kritik des Eigentümers, 2026-09-10). Seit 2026-12-26 hat jede Aufgabe
     // genau einen Ort: Profil und Einladen sind eigene Reiter, und die Knöpfe links öffnen den Reiter gleichen Namens.
@@ -541,7 +561,9 @@
       var m = el("span", "row2__m"); if (rightOk) { m.appendChild(el("span", "ok", right)); } else m.textContent = right || "";
       a.appendChild(m); return a;
     }
-    var openSteps = projs.reduce(function (n, p) { return n + (p.total - p.done); }, 0);
+    // Dieselbe Zählung wie auf dem Arbeitsplatz (K6, 2026-12-27). Vorher zählten auch die drei Vorschläge, die dort jeder neue Browser bekommt («3 · 21 open»,
+    // ohne dass jemand etwas angefangen hatte), und eine Checkliste von /contribute zweimal: als Datei und auf dem Brett.
+    var begun = hub ? hub.projects() : [], openSteps = begun.reduce(function (n, p) { return n + p.steps.filter(function (s) { return !s.checked; }).length; }, 0);
     var ledeParts = [];
 
     // Module zuoberst.
@@ -561,7 +583,7 @@
     // Oversight: Zahl und Weg, die Listen selbst stehen in der Leiste.
     var so = psect(I18N.t("me.oversight.title", "Overview"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "What is yours and where it lives. The lists themselves are in the rail."));
     var ol = el("div", "rowlist"); so.appendChild(ol);
-    ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: projs.length, open: openSteps }) : String(projs.length)));
+    ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: begun.length, open: openSteps }) : String(begun.length)));
     var svcRow = row("/services", I18N.t("me.oversight.services", "Running services"), I18N.t("me.oversight.servicesSub", "what you asked the platform to watch"), "—"); ol.appendChild(svcRow);
     api("/api/me/services").then(function (r) { if (r.s === 200) svcRow.querySelector(".row2__m").textContent = String((r.j.items || []).length); }).catch(function () {});
     var oa = el("div", "actions"); var np2 = el("a", "btn btn--ghost", I18N.t("me.oversight.new", "New project")); np2.href = "/project?new=1"; oa.appendChild(np2); so.appendChild(oa);
@@ -713,7 +735,7 @@
       if (!items.length) dl2.appendChild(el("p", "quiet", I18N.t("me.docs.none", "No proposals sent from this account yet.")));
       items.forEach(function (c) { var rr = row("/contribute/status?id=" + c.id, c.title, (c.files || []).map(function (f) { return f.label || f.url; }).join(" · "), statusWord(c.status)); dl2.appendChild(rr); });
     }).catch(function () { dl2.appendChild(el("p", "quiet", I18N.t("me.docs.unreachable", "The platform's server is not reachable; the list of proposals waits."))); });
-    projs.filter(function (p) { return p.kind === "file" && hub; }).forEach(function (p) { var rr = row(null, p.title, I18N.t("me.docs.deviceFile", "checklist in this browser"), ""); var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.docs.download", "Download .md")); b.type = "button"; b.addEventListener("click", function () { hub.download(String(p.id).replace("/", "-") + ".md", hub.markdown(p.p)); }); rr.querySelector(".row2__m").appendChild(b); dl2.appendChild(rr); });
+    deviceFiles().forEach(function (p) { var rr = row(null, p.title || p.id, I18N.t("me.docs.deviceFile", "checklist in this browser"), ""); var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.docs.download", "Download .md")); b.type = "button"; b.addEventListener("click", function () { hub.download(String(p.id).replace("/", "-") + ".md", hub.markdown(p)); }); rr.querySelector(".row2__m").appendChild(b); dl2.appendChild(rr); });
 
     // Beitragen: Sammler bewerben sich hier; alle anderen sehen ihren Stand in einer Zeile.
     var sc = psect(I18N.t("me.contrib.title", "Contributing"), I18N.t("me.contrib.open", "Open contributions"), "/contribute/status", null);
@@ -842,10 +864,26 @@
     });
     var so2 = el("button", "btn btn--ghost", I18N.t("me.data.signOut", "Sign out on this device")); so2.type = "button";
     so2.addEventListener("click", function () {
-      var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
+      var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", focus: true, text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
       api("/api/me/token", { method: "DELETE" }).then(done, done);
     });
-    da.appendChild(ex); sec3.appendChild(da); sec3.appendChild(exOut); dva.insertBefore(so2, dva.firstChild);
+    // Abmelden und den Browser leeren (T24, 2026-12-27): Projekte und Spur bleiben nach dem Abmelden liegen, und auf einem Schulrechner sah sie die
+    // nächste Person. Geleert wird sofort und in jedem Fall; die Marke steht dann nur noch in der Anfrage, und die geht auch hinaus, wenn jemand die
+    // Seite gleich schliesst (keepalive). Dann sagt die Seite, ob der Dienst das Abmelden bestätigt hat; 401 heisst, dass die Anmeldung schon zu Ende war.
+    var so3 = el("button", "btn btn--ghost", I18N.t("me.data.signOutClear", "Sign out and clear this browser")); so3.type = "button";
+    so3.addEventListener("click", function () {
+      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects."))) return;
+      var h = headers(), over = false, timer; lock(so3); hub.clear();
+      var done = function (r) {
+        if (over) return; over = true; clearTimeout(timer); paintRail();
+        signedOut(r && (r.s === 200 || r.s === 401)
+          ? { kind: "ok", focus: true, text: I18N.t("me.data.signedOutClear", "Signed out, and everything entrosana.app kept in this browser is deleted. Other devices stay signed in.") }
+          : { kind: "warn", focus: true, text: I18N.t("me.data.signedOutClearNoServer", "Everything entrosana.app kept in this browser is deleted. The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.") });
+      };
+      timer = setTimeout(done, PAGE_WAIT);
+      api("/api/me/token", { method: "DELETE", headers: h, keepalive: true }).then(done, function () { done(null); });
+    });
+    da.appendChild(ex); sec3.appendChild(da); sec3.appendChild(exOut); if (hub) dva.insertBefore(so3, dva.firstChild); dva.insertBefore(so2, dva.firstChild);
 
     // Aufklärung: was der Record Trail ist und wer was sieht; Einzelheiten in der Datenschutzerklärung. Seit 2026-12-26
     // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.
@@ -856,7 +894,9 @@
      I18N.t("me.info.private", "Seen only by you: private journal entries, private files and the record trail in this browser. The platform gives the team no way to open them; whoever runs the server could technically read the entries and files stored there. What the team (owner and reviewers) sees, to do its work: your account with its sign-in e-mail address, your profile (also while your public page is off), proposals before they are published, applications, requests, the invitations you send (address and message) and the services you watch (with their address)."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it. Copies also lie on our own computers in Switzerland, not all of them encrypted. Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. Notices from our mailboxes can run through Telegram, a provider outside the EEA.")
-    ].forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
+    ].concat(team ? [] : [   // die Konten des Teams löscht der Dienst nie von selbst (dormantSweep in api/maintenance.mjs)
+     I18N.t("me.info.unused", "Unused accounts: if nobody signs in for 24 months, we write to you. If nobody signs in during the three months after that either, the account is erased in the same way as if you had erased it.")
+    ]).forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
 
     // Gefahrenzone: was nicht rückgängig zu machen ist, zuletzt und abgesetzt.
     var dz = el("div", "danger"); dz.appendChild(el("p", "h3", I18N.t("me.danger.title", "Danger zone")));

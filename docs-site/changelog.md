@@ -2,6 +2,21 @@
 
 What changed on the entrosana platform, newest first. Dates are the day a change went live on entrosana.app.
 
+## 2026-12-28
+
+- «Sign out and clear this browser» is new on your account page, for a computer that other people use too. It asks once, signs this device out and deletes everything entrosana.app keeps in this browser: all projects, the record trail and the settings. Until now projects and record trail stayed there after you signed out. Other open tabs of the platform load again, so that nothing comes back from them.
+- By sending a proposal you agree that it appears under the licence AGPL-3.0 and under your name if it is published. The sentence stands directly above the button; until now the form only named the licence. If you are under 18, a parent or guardian has to agree too. The form also says that you need contributor standing for your module to be published.
+- The box about the age asks one thing only: that you are 13 or older. Until now it also let you register on behalf of a younger learner. Younger learners take part through a teacher or a parent, who holds the account. That you accept the guidelines by creating an account now stands directly above the button.
+- What you typed in your profile is no longer lost without a word: the page asks before you leave it, and your text stays when the page draws itself again, for example after you change your picture.
+- Your account page counts the projects that are begun, as the workspace does. Until now it also counted the three suggestions that nobody had started, and could count a checklist twice.
+- Your role can now be «School head».
+- The request form says how a price is found: we agree on it together, according to your income. It also asks you never to send personal data of children.
+- The button on the three pages about an area says «Request a module in this area».
+- Your account page says what happens to an account that nobody uses: we write to you after 24 months without a sign-in, and three months later the account is erased.
+- On a phone the names of archived projects can be read. When you are signed in, the start page no longer offers to create an account.
+- When two tabs write to the record trail at the same moment, both lines stay.
+- About ninety sentences on the platform, in its letters and on these pages are plainer or more exact.
+
 ## 2026-12-27
 
 - If you never sent a proposal, you can now erase your account yourself as well. Until now the page showed no button for it.
@@ -28,7 +43,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - Only the team's accounts can carry «entrosana» in their name or show an e-mail address at entrosana. The public e-mail address is the address only: one that would fill in the copy, the subject or the text of a visitor's mail is refused. A name in which one word mixes Latin letters with look-alikes of another alphabet is refused.
 - The website in your profile follows the same rule as the links: an `https://` address without a user name or password in it, stored the way a browser reads it. A sign-in or invitation link of the platform is refused in all these fields.
 - The request form says before and after sending that a large language model (LLM) can read the mailbox info@entrosana.com, as it already did for sygnif@entrosana.com.
-- The privacy summary says how mail to sygnif@entrosana.com is handled: our own software sorts it by fixed rules, and when we prepare an answer we can pass it to Claude, a large language model (LLM), to draft it. Pages that said the model reads this mailbox now say that it can.
+- The privacy summary says how mail to sygnif@entrosana.com is handled: our own software sorts it by fixed rules, and when we discuss a mail or prepare an answer, we can pass it to Claude, a large language model (LLM). Pages that said the model reads this mailbox now say that it can.
 - The privacy pages are more exact about three things: what stays of an account after you erase it and what is stored per signed-in device, what is kept in your browser, and what the team's list of accounts shows.
 - Your account page has tabs: My work, Profile, Account and Invite. Each task has one place.
 - Journal entries are private until you make them public; new entries start private.
@@ -38,7 +53,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - The question «13 or older» is asked wherever an account can come into being: at sign-in as before, on an invitation, and on the proposal form when you are not signed in.
 - Letters from the platform greet without a name («Hello,»), so nobody can have a letter sent to you under a name of their choosing. An invitation names the person who invites by name only, without their address, and says that a reply goes to sygnif@entrosana.com, the team's mailbox, which a large language model (LLM) can read, not to that person.
 - An invitation text is refused when the platform recognises a link or a web address in it. A name is refused only when it is clearly a link or an e-mail address, and the answer names the part; names with titles and initials («Prof.ssa Maria Bianchi», «h.meier») can be saved. A name, a title or an invitation text keeps the joining characters of Persian, Arabic and Indic spelling and its emoji as typed; other invisible characters are removed. An e-mail address is refused when it holds an invisible character, or other characters than letters, digits, hyphens and dots after the «@».
-- Reports about a module and offers to contribute arrive again; the form answered with an error before. The request page says where each kind of request goes: a report about a module and an offer to contribute go to sygnif@entrosana.com, which a large language model (LLM) can read; everything else goes to info@entrosana.com. The confirmation mail names the same mailbox.
+- Reports about a module and offers to contribute arrive again; the form answered with an error before. The request page says where each kind of request goes: a report about a module and an offer to contribute go to sygnif@entrosana.com, everything else goes to info@entrosana.com; a large language model (LLM) can read both mailboxes. The confirmation mail names the same mailbox.
 - Checks that connect from the platform's server (address, MCP, port, certificate) are for the platform's team at present; a heartbeat works for every account, and an earlier check of another account rests, as its row says. Such checks cannot reach internal addresses: private networks and the platform's own machine are refused for every account but the owner's. A check ends after eight seconds whatever the other side answers, and at most six run at once.
 - The services page says who sees your list: you and the platform's team, and the team can see the full address.
 - Every decision on a proposal or an application reaches you by mail, also in an hour in which the platform sends many other letters. The letter names the proposal by its number in the subject; the title stands inside the letter.

@@ -8,7 +8,7 @@ A name is needed before you propose or contribute, because work is published und
 |---|---|---|
 | Name | everywhere your work appears | 2 to 120 characters; only the team's names contain «entrosana» |
 | Organisation or school | public page and search | 200 |
-| Role | public page and search: teacher, student, parent, social worker, developer, researcher, other | one of the list |
+| Role | public page and search: teacher, school head, student, parent, social worker, developer, researcher, other | one of the list |
 | A line about you | public page and search | 280 |
 | Biography | public page | 4000 |
 | Place | public page; for an organisation also the search | 120 |

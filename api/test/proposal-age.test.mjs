@@ -53,7 +53,7 @@ test("vorschlag ohne konto: das formular fragt nach dem alter wie das anmeldefor
 // T22: unter welcher Lizenz ein Vorschlag erscheint, stand nur im Kleingedruckten der Leiste, auf /contribute, in den Leitlinien und der Doku.
 test("vorschlag: direkt über dem knopf steht, unter welcher lizenz er erscheint, in normaler schrift und ohne neues feld", async () => {
   for (const store of [{}, { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", email: "anna@example.org", name: "Anna Meier" }) }]) {
-    const { p, f } = await form({ store }), line = p.withText(/^If your proposal is published, it appears under the licence AGPL-3\.0 and under your name: .* no personal data of children\.$/, "p"); assert.equal(line.length, 1);
+    const { p, f } = await form({ store }), line = p.withText(/^By sending it you agree that your proposal, if it is published, appears under the licence AGPL-3\.0 and under your name: .* If you are under 18, a parent or guardian has to agree too\. .* no personal data of children\.$/, "p"); assert.equal(line.length, 1);
     const send = p.withText(/^Send to the platform$/, "button")[0], rows = [...f.children], at = rows.indexOf(line[0]); assert.ok(at >= 0 && rows[at + 1] === send.parentNode, "der Satz steht nicht direkt über dem Knopf");
     assert.doesNotMatch(line[0].className, /\b(?:help|fine|quiet|submit__rule)\b/); assert.equal(send.getAttribute("aria-describedby"), line[0].id); assert.equal(line[0].querySelectorAll("input").length, 0);
   }

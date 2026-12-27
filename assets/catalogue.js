@@ -171,7 +171,7 @@ window.__catalogue = {
     "lede":"A program for your own computer. It resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
     "meta":"published",
     "about":"Two things go wrong routinely when the Lehrplan 21 is quoted: the competency code is misremembered, and the wording is paraphrased and then presented as a quotation. Both are invisible in the finished text. The tool looks up the exact competency and the exact wording of each level, and writes the citation the way the official Zitierhilfe asks for it, permalink included.",
-    "note":"The other direction works too: hand «pruefe» a .docx or .md file and it checks every code in it, and every quotation between « and », against the curriculum, then reports the ones that do not hold. Over MCP a model can do this while it writes, instead of a person doing it afterwards.",
+    "note":"The other direction works too: hand «pruefe» a .docx or .md file and it checks every code in it, and every quotation of 12 characters or more between « and », against the curriculum, then reports the ones that do not hold. Over MCP a model can do this while it writes, instead of a person doing it afterwards.",
     "facts":[
      ["What it reads","be.lehrplan.ch, Bern cantonal edition"],
      ["Built with","Python 3.7 or newer, standard library only"],

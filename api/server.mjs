@@ -1000,7 +1000,7 @@ function lift(fn) { try { return fn(); } catch (e) { if (e && e.status) throw ne
 
 // Profil: Name (Pflicht vor dem Beitragen), Organisation, Rolle, eine Zeile,
 // Website, Sprachen. Nur was mitkommt, wird gesetzt; leer löscht das Feld.
-const ROLES = ["teacher", "student", "parent", "social-worker", "developer", "researcher", "other"];
+const ROLES = ["teacher", "school-head", "student", "parent", "social-worker", "developer", "researcher", "other"];
 // Dieselbe Frage an jeder Stelle, an der ein Konto zu seinem Namen kommt: Anmeldung, Vorschlag, Profil. actor: das Konto,
 // dessen Name es wird; ohne actor gilt niemand als Team.
 function ownName(name, actor = null) { const no = borrowedName(name, isTeam(actor)); if (no) throw new HttpError(400, no); }

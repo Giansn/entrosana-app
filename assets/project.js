@@ -219,7 +219,10 @@
     else removed();
     paint();
   }
-  window.addEventListener("storage", function (ev) { if (unsaved || ev.key === KEY || ev.key === null) refresh(); });
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === null || (ev.key === KEY && ev.newValue === null)) unsaved = false;   // der Browser wurde geleert (T24): was hier keinen Platz fand, wird nicht nachgeholt
+    if (unsaved || ev.key === KEY || ev.key === null) refresh();
+  });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   window.addEventListener("beforeunload", function (ev) { if ((unsaved && changes > 0) || (typedIn && typedIn())) ev.preventDefault(); });

@@ -5,6 +5,7 @@
 // läuft der geänderte Weg durch, ohne zu werfen, und zeichnet und sendet er, was er soll. Bis dahin wurden Seiten nur
 // am Quelltext geprüft (journal-default.test.mjs); ein Tippfehler in einem Funktionsnamen fiel so nicht auf.
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -101,15 +102,25 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // kommt, wenn der Test es will; lehnt es ab, ist das für die Seite ein Netzfehler; [200, undefined]: ein Rumpf, der kein JSON ist),
 // clock (true: setTimeout der Seite läuft nicht von selbst; advance(ms) stellt die Uhr vor und ruft, was fällig ist).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
+// browser (aus sameBrowser(store), statt store): mehrere Seiten im selben Browser, also zwei Reiter. Sie teilen sich den Speicher, und was die eine
+// schreibt oder löscht, meldet er jeder anderen als «storage», wie im Browser erst danach (settle() wartet es ab). clear() meldet sich mit key null.
+// reloads() sagt, wie oft die Seite sich neu laden wollte; der Ersatz lädt nicht, sie läuft weiter wie ein Reiter, der noch nicht dazu kam.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
 // hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
 // path (seit 028): der Pfad der Adresse, für Skripte, die ihn lesen (assets/profile.js liest die Nummer aus «/p/3»).
-export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
+// sealing().crypto (für globals, mit TextEncoder): das Siegel der Spur (app.js) ohne die Fäden von webcrypto, darum auch unter Last sofort da. hold() hält es
+// auf, bis go() kommt: so lässt sich prüfen, was zwischen Rechnen und Schreiben geschieht.
+export function sealing() { const held = []; let wait = false; return { hold: () => { wait = true; }, go: () => { wait = false; for (const f of held.splice(0)) f(); },
+  crypto: { subtle: { digest: (_name, data) => new Promise((ok) => { const done = () => ok(createHash("sha256").update(data).digest()); if (wait) held.push(done); else done(); }) } } }; }
+export const sameBrowser = (store = {}) => ({ storage: { ...store }, tabs: [] });
+export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, browser = sameBrowser(store), globals = {}, api = {}, ready = false, clock = false }) {
   const body = new El("body"), head = new El("head"), html = new El("html"); html.appendChild(head); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
-  const calls = [], unanswered = [], errors = [], storage = { ...store };
-  const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { storage[k] = String(v); }, removeItem: (k) => { delete storage[k]; } };
+  const calls = [], unanswered = [], errors = [], storage = browser.storage;
+  const tell = (key, newValue) => { for (const other of browser.tabs) if (other !== fireWindow) setImmediate(() => other("storage", { key, newValue })); };
+  const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { const same = storage[k] === String(v); storage[k] = String(v); if (!same) tell(k, String(v)); },
+    removeItem: (k) => { if (k in storage) { delete storage[k]; tell(k, null); } }, clear: () => { const keys = Object.keys(storage); for (const k of keys) delete storage[k]; if (keys.length) tell(null, null); } };
   El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
     body, head, documentElement: html, title: "", readyState: "complete", get activeElement() { return El.active || body; },
@@ -117,7 +128,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  const location = { search, pathname: path, hash, href: "https://entrosana.app" + path + search + hash, reload() {} };
+  let reloads = 0; const location = { search, pathname: path, hash, href: "https://entrosana.app" + path + search + hash, reload() { reloads++; } };
   const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
@@ -135,6 +146,8 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   const due = []; let now = 0, lastId = 0;
   const timers = clock ? { setTimeout: (fn, ms = 0) => { due.push({ id: ++lastId, at: now + Math.max(0, Number(ms) || 0), fn }); return lastId; }, clearTimeout: (id) => { const i = due.findIndex((x) => x.id === id); if (i >= 0) due.splice(i, 1); } } : { setTimeout, clearTimeout };
   const windowListeners = {};
+  const fireWindow = (type, extra = {}) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type, preventDefault() {}, ...extra }); } catch (e) { errors.push(e.message); } } };
+  browser.tabs.push(fireWindow);
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
@@ -150,10 +163,9 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     for (;;) { due.sort((a, b) => a.at - b.at || a.id - b.id); if (!due.length || due[0].at > end) break; const x = due.shift(); now = x.at; try { x.fn(); } catch (e) { errors.push(e.message); } await settle(); }
     now = end; await settle();
   };
-  const fireWindow = (type, extra = {}) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type, preventDefault() {}, ...extra }); } catch (e) { errors.push(e.message); } } };
   const hashchange = (to) => { location.hash = to; try { if (typeof window.onhashchange === "function") window.onhashchange({ type: "hashchange" }); } catch (e) { errors.push(e.message); } fireWindow("hashchange"); };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, focused: () => El.active, window, document,
+  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, reloads: () => reloads, focused: () => El.active, window, document,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };

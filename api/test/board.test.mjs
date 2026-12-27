@@ -13,7 +13,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { page } from "./page-stand-in.mjs";
+import { page, sameBrowser, sealing } from "./page-stand-in.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
@@ -383,18 +383,17 @@ test("nachfrage: enter auf «cancel» löscht nichts, und tab bleibt im fenster"
 });
 
 test("aufzeichnung: zwei schritte im selben augenblick und ein zweiter reiter lassen die kette ganz", async () => {
-  const src = read("assets", "app.js"), a = src.indexOf("  var line = Promise.resolve();"), b = src.indexOf("  // true: jede Zeile passt.");
-  assert.ok(a > 0 && b > a, "das Stück von record() ist nicht gefunden");
-  const hash = (s) => createHash("sha256").update(s).digest("hex"), K = "k";
-  const p = await page({ script: { name: "record", text: `var KEY = "k", KEEP = true, state = { records: [] };
-    function payload(r) { return [r.t, r.kind, r.project || "", r.text].join("|"); }
-    function sha256(s) { return Promise.resolve(HASH(s)); } function say() {} function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
-    ${src.slice(a, b)}; window.REC = record;` }, globals: { HASH: hash } });
-  assert.deepEqual(p.errors, []);
-  const { REC } = p.window; await Promise.all([REC("done", "one"), REC("done", "two"), REC("done", "three")]);
-  const stored = JSON.parse(p.storage[K]); const t = "2026-12-27T12:00:00.000Z";
-  stored.records.push({ t, kind: "done", text: "other tab", project: null, h: hash(stored.records[2].h + "|" + [t, "done", "", "other tab"].join("|")) }); p.storage[K] = JSON.stringify(stored);
-  await REC("done", "five"); const all = JSON.parse(p.storage[K]).records;
-  assert.deepEqual(all.map((r) => r.text), ["one", "two", "three", "other tab", "five"]);
-  let prev = ""; for (const r of all) { assert.equal(r.h, hash(prev + "|" + [r.t, r.kind, r.project || "", r.text].join("|")), "die Kette bricht bei «" + r.text + "»"); prev = r.h; }
+  const later = new Date(Date.now() + 86400e3).toISOString(), b = sameBrowser({ "entrosana-app:token": JSON.stringify({ token: "tok", expires: later }) });
+  const tab = async () => { const p = await page({ script: "assets/app.js", path: "/tools", browser: b, globals: { crypto: sealing().crypto, TextEncoder, __seeds: {} } }); assert.deepEqual(p.errors, []); return p.window.__hub; };
+  const one = await tab(), two = await tab(); await Promise.all(["one", "two", "three"].map((x) => one.record("done", x))); await two.record("done", "other tab"); await one.record("done", "five");
+  const all = JSON.parse(b.storage["entrosana-app:v1"]).records; assert.deepEqual(all.filter((r) => r.kind === "done").map((r) => r.text), ["one", "two", "three", "other tab", "five"]);
+  let prev = ""; for (const r of all) { assert.equal(r.h, createHash("sha256").update(prev + "|" + [r.t, r.kind, r.project || "", r.text].join("|")).digest("hex"), "die Kette bricht bei «" + r.text + "»"); prev = r.h; }
+});
+
+// T24 (2026-12-28): leert jemand den Browser, holt ein Reiter, dessen Änderungen keinen Platz fanden, sie nicht nach.
+test("brett: wurde der browser geleert, schreibt ein reiter mit nicht gespeicherten änderungen nichts zurück", async () => {
+  for (const event of [{ key: null, newValue: null }, { key: KEY, newValue: null }]) {
+    const p = await board(two()), f = full(p); p.at("prio", "x1").click(); assert.ok(p.body.querySelector("#unsaved")); f.room(); delete p.storage[KEY]; p.fireWindow("storage", event); await p.advance(60000);
+    assert.doesNotMatch(p.storage[KEY] || "", /Class trip|Reading week/); assert.doesNotMatch(p.text(), /Book the bus/); let asked = 0; p.fireWindow("beforeunload", { preventDefault() { asked++; } }); assert.equal(asked, 0); assert.deepEqual(p.errors, []);
+  }
 });

@@ -66,11 +66,19 @@
   var pre = q.get("kind"); if (pre && KINDS.indexOf(pre) >= 0) kind.value = pre;
   var text = el("textarea"); text.rows = 6; text.maxLength = 4000; text.required = true; text.placeholder = t("request.text.placeholder", "Who is it for, what should it do, and by when?");
   var fName = field(t("request.name.label", "Your name"), name, null), fEmail = field(t("request.email.label", "Your e-mail"), email, t("request.email.help", "For the answer and a short confirmation.")), fOrg = field(t("request.org.label", "School or organisation"), org, null, true);
-  var fKind = field(t("request.kind.label", "What you ask for"), kind, whereTo(kind.value)), fText = field(t("request.text.label", "Your request"), text, null);
-  kind.addEventListener("change", function () { fKind.baseHelp = whereTo(kind.value); fKind.help.textContent = fKind.baseHelp; });
+  var fKind = field(t("request.kind.label", "What you ask for"), kind, whereTo(kind.value)), fText = field(t("request.text.label", "Your request"), text, t("page.contribute.neverSendPersonalData", "Never send personal data of children; name the group, not the child."));   // derselbe Satz wie auf /contribute (K15)
+  // Was eine Anfrage kostet und wozu sie verpflichtet (2026-12-27; die Worte von entrosana.com): vorher stand hier kein Wort über Geld. Nicht bei einer
+  // Meldung und nicht bei einem Angebot mitzuarbeiten: dort zahlt niemand. Der Knopf nennt die Zeile, damit sie auch hört, wer von Feld zu Feld geht.
+  var price = el("p", "submit__licence", t("request.price", "You get a priced proposal before anything starts. We agree on the price together, according to your income; no one should have to go without our services for lack of money.")); price.id = "request-price";
+  function forKind() {
+    fKind.baseHelp = whereTo(kind.value); fKind.help.textContent = fKind.baseHelp;
+    price.hidden = toSygnif(kind.value); if (price.hidden) go.removeAttribute("aria-describedby"); else go.setAttribute("aria-describedby", price.id);
+  }
+  kind.addEventListener("change", forKind);
   var fs = el("fieldset"); [fName, fEmail, fOrg, fKind, fText].forEach(function (f) { fs.appendChild(f); }); form.appendChild(fs);   // Gruppe: gleicher Abstand wie im Vorschlagsformular
+  form.appendChild(price);
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
-  var actions = el("div", "actions"); var go = el("button", "btn", t("request.send", "Send the request")); go.type = "submit"; actions.appendChild(go);
+  var actions = el("div", "actions"); var go = el("button", "btn", t("request.send", "Send the request")); go.type = "submit"; actions.appendChild(go); forKind();
   var mailto = el("a", "btn btn--ghost", t("request.mail", "Write a mail instead")); mailto.href = "mailto:info@entrosana.com"; actions.appendChild(mailto); form.appendChild(actions);
   out = el("div", "submit__out"); out.setAttribute("role", "status"); out.setAttribute("aria-live", "polite"); form.appendChild(out);
 

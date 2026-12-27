@@ -201,7 +201,7 @@
 
   var ask = el("a", (e.seed || e.repo) ? "btn btn--ghost" : "btn",
                section === "modules"
-                 ? (e.downloads ? I.t("detail.ask.run", "Ask us to run it with you") : I.t("detail.ask.request", "Request this module"))
+                 ? (e.downloads ? I.t("detail.ask.run", "Ask us to run it with you") : e.track === "onrequest" ? I.t("detail.ask.area", "Request a module in this area") : I.t("detail.ask.request", "Request this module"))   // die drei Gebietsseiten nennen kein Modul
                  : ASK);
   // Vorher zeigte «Ask about this tool» auf /contribute, auf einer Contribute-Seite also im Kreis.
   // Alles über /request des Hubs (2026-10-31); das Formular auf entrosana.com bleibt für Aussenstehende.

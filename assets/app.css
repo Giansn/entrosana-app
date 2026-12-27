@@ -1294,8 +1294,15 @@ html{ scrollbar-gutter:stable }
 .ov__back:hover{ background:color-mix(in srgb, var(--seal) 12%, transparent) }
 .ov__row .ov__go{ margin-left:0; flex:none }
 .ov__row .ov__menu{ margin-left:0 }
+/* Auf schmalen Fenstern blieb dem Namen eines archivierten Projekts kein Platz: 0 px breit bei 320 bis 414 px (B1, 2026-12-27).
+   Jetzt steht er auf eigener Zeile und bricht um, Zahl und Knöpfe darunter. */
+@media (max-width:900px){
+  .ov__row{ flex-wrap:wrap; gap:.4rem .6rem }
+  .ov__rname{ flex:1 1 calc(100% - 5.5rem); white-space:normal; overflow-wrap:anywhere }
+}
 @media (max-width:640px){
   .ov__rwhen{ display:none }
+  .ov__back{ margin-left:auto }
 }
 
 /* ---------- Projekte hängen am Eintrag ----------
@@ -2839,6 +2846,7 @@ html[data-rail="short"] .rail > .rail__fold{ display:none }
 .me__pane .fold__body p{ margin:0 0 .8rem }
 /* «Sign out everywhere else» blieb am Handy auch mit nur einem Gerät stehen: eine Regel für .btn überschrieb das hidden */
 .btn[hidden]{ display:none }
+[data-in] [data-join]{ display:none }                    /* «Create an account» auf /start: wer angemeldet ist, hat eines (K10, theme.js) */
 /* Vier kurze Reiter passen am Handy in eine Zeile; die allgemeine Regel (8rem je Reiter) bräche sie in zwei. Jeder ist so breit wie
    sein Wort (2026-12-27): mit gleichen Anteilen ragte «Review 3», der fünfte Reiter des Teams, bis 390 px über seinen Rand; wo die
    fünf nicht in eine Zeile passen, bricht sie um. */

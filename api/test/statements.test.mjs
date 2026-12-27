@@ -94,7 +94,7 @@ test("datenschutz: konto, browser und kontenliste stehen so da, wie der code es 
   for (const [name, text] of both("privacy/retention.md")) for (const part of [
     "| Account | e-mail address, time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |",
     "the area you last opened on the Modules page, and how many services you watch.",
-    "If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account or discard them; anyone who signs in with this browser sees them.",
+    "If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account, discard them or clear this browser; anyone who signs in with this browser sees them.",
     "The record trail lists the pages and projects you opened and the steps you ticked, moved or reopened, with their wording.",
   ]) assert.ok(text.includes(part), name + ": es fehlt «" + part + "»");
   for (const rel of ["privacy/summary.md", "get-started/set-up-your-profile.md"]) for (const [name, text] of both(rel)) {

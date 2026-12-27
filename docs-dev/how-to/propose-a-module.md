@@ -23,4 +23,4 @@ From an idea to a proposal the team can read. You can send one without signing i
 - **Choose the attribution:** what happens to the module if you ever erase your account: it stays in the catalogue under your name, or it is deleted with the account. The form asks this too; unless you switch it on, the module is deleted.
 - **Apply as contributor** on your account page if you are not one yet; the gate before publishing requires it.
 
-> **Warning:** What you send in appears under the AGPL-3.0 and under your name if it is published. Send only what you hold the rights to.
+> **Warning:** By sending it you agree that your proposal appears under the AGPL-3.0 and under your name if it is published. If you are under 18, a parent or guardian has to agree too. Send only what you hold the rights to.
