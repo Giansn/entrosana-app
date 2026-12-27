@@ -17,7 +17,7 @@ import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
-import { exportActor, dormantSweep } from "./maintenance.mjs";
+import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
@@ -51,6 +51,7 @@ const FOUR_EYES = process.env.FOUR_EYES === "strict";   // strict: veröffentlic
 
 mkdirSync(dirname(LOG), { recursive: true });
 const { db, migrations } = open(DB_PATH);
+confirmFromChain(db);   // bei jedem Start: was die Kette an Bestätigungen kennt, steht auch in actors.confirmed (maintenance.mjs)
 // Dateien der Konten liegen neben der Datenbank: api/db/files/<konto>/ (2026-09-10).
 const FILES_ROOT = DB_PATH === ":memory:" ? "/tmp/entrosana-files" : dirname(DB_PATH);
 const TOKEN = serviceToken();
@@ -235,9 +236,11 @@ routes.set("GET /api/verify", (ctx) => {
       const id = db.prepare("INSERT INTO actors(kind, email, name, created, confirmed) VALUES ('email', ?, ?, ?, ?)").run(row.email, row.name || null, nowIso, nowIso).lastInsertRowid;
       actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(id);
     } else if (!actor.confirmed) {
-      // Erste Bestätigung: der Name aus dem Formular gilt, wenn noch keiner steht. Später nie mehr: sonst benennt,
-      // wer für eine fremde Adresse einen Verweis mit einem Namen seiner Wahl anfordert, ein bestehendes Konto.
-      db.prepare("UPDATE actors SET confirmed = ?, name = COALESCE(name, ?) WHERE id = ?").run(nowIso, row.name || null, actor.id);
+      // Erste Bestätigung: es gilt der Name dieses Verweises. Später nie mehr: sonst benennt, wer für eine fremde
+      // Adresse einen Verweis mit einem Namen seiner Wahl anfordert, ein bestehendes Konto. Ein Name, der schon an
+      // der Zeile steht, gilt nicht (zweite Runde, B4; vorher COALESCE(name, …)): an einer nie bestätigten Zeile kann
+      // er nur von älterem Code stammen, also aus einem Formular, das jeder für jede Adresse ausfüllen konnte.
+      db.prepare("UPDATE actors SET confirmed = ?, name = ? WHERE id = ?").run(nowIso, row.name || null, actor.id);
       actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(actor.id);
     }
     db.exec("COMMIT");

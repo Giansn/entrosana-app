@@ -63,6 +63,19 @@ export function purge(db, now = new Date()) {
   return out;
 }
 
+// Wer laut Kette bestätigt ist, bekommt confirmed nachgetragen (2026-12-27, zweite Runde, B4). Der Dienst ruft das bei
+// jedem Start: läuft nach 025 eine Zeit lang wieder der ältere Code (ein Schritt zurück), bestätigt er Konten, ohne
+// die Spalte zu füllen, und ihre Seite bliebe verborgen, bis sie sich wieder anmelden. Dieselben Quellen und dieselbe
+// Bedingung wie in 025-confirmed.sql (nur Zeilen, die nicht älter sind als das Konto, B1); nur leere Felder, darum
+// beliebig oft wiederholbar.
+export function confirmFromChain(db) {
+  db.prepare(`UPDATE actors SET confirmed = COALESCE(
+      (SELECT MIN(t) FROM audit WHERE kind = 'verify.ok' AND actor_id = actors.id AND t >= actors.created),
+      (SELECT MIN(created) FROM actor_tokens WHERE actor_id = actors.id),
+      (SELECT MIN(t) FROM audit WHERE kind = 'token.cli' AND resource = 'actor:' || actors.id AND t >= actors.created))
+    WHERE kind = 'email' AND confirmed IS NULL`).run();
+}
+
 // Alles, was der Hub über einen Akteur hält, als eine Antwort.
 export function exportActor(db, actor) {
   const contributions = db.prepare("SELECT * FROM contributions WHERE actor_id = ? ORDER BY id").all(actor.id)
