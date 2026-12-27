@@ -4,7 +4,7 @@ The binding text is the [privacy statement](https://entrosana.com/privacy/) on e
 
 ## Where your data rests
 
-On a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it; copies also lie on our own computers in Switzerland, not all of them encrypted. Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA).
+On a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it; copies also lie on our own computers in Switzerland, not all of them encrypted. Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA); notices from our mailboxes can run through Telegram, a provider outside the EEA.
 
 ## Visiting the pages
 
@@ -16,7 +16,7 @@ Your profile is not public until you switch your public page on, under Profile o
 
 ## Mail
 
-The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text).
+The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software and passed to Claude to sort it and draft replies; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text). The same software reads the mailbox where mail to info@entrosana.com arrives, and passes a mail that may contain an appointment to Claude. Notices from both mailboxes and the discussion of an answer can run through Telegram. What is recorded there, and under which terms, is in section 6 of the privacy statement.
 
 ## What you can do yourself
 
@@ -33,4 +33,4 @@ The platform has no class lists, and a school cannot create accounts for its pup
 
 ## Who else receives data
 
-Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on); Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail; a few older encrypted backup copies); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names; the encrypted nightly backup); Anthropic, PBC, USA (the large language model that reads the sygnif@ mailbox). Nothing is sold and nothing is shared for advertising. No advertising, no tracking across sites, no third-party content on the pages and no cookies of our own; visits are counted from the web server's log, as described above.
+Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on); Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail; a few older encrypted backup copies); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names; the encrypted nightly backup); Anthropic Ireland, Limited, Ireland, and Anthropic, PBC, USA (the large language model that reads mail to us); Telegram Messenger Inc., outside the EEA (notices from our mailboxes and the discussion of answers). Nothing is sold and nothing is shared for advertising. No advertising, no tracking across sites, no third-party content on the pages and no cookies of our own; visits are counted from the web server's log, as described above.

@@ -43,7 +43,11 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
     assert.ok(text.includes("kept in a private archive at GitHub, Inc. (USA), which cannot read it") && text.includes("a copy of the account files and a few older copies also lie unencrypted on a laptop of ours and on an external disk in Switzerland") && text.includes("the archive reaches back about seven weeks at most") && text.includes("may keep removed versions longer, still encrypted. The older copies have no deletion period yet, and what you delete can still be in them"), name + ": die Regel für die Sicherungen fehlt");
     assert.ok(text.includes("| Visit log of the web server | " + VISIT_LOG + "; path and referring page without the query since 27 December 2026 | 52 days |") && text.includes("| Error log of the web server |"), name + ": die Zeilen zu Besuchs- und Fehlerprotokoll fehlen");
     assert.doesNotMatch(text, /without a fixed limit/, name);
+    // Vierte Runde (2026-12-27, abends): was ohne Frist bleibt, was unverschlüsselt auf dem Server liegt, und was nach dem Abmelden im Browser bleibt.
+    for (const part of ["both unencrypted | the nightly copy until the next night, the other one about a week |", "one that waits for a decision has no date", "an accepted one has no date, it stays until you erase your account", "your sign-in token with your name, e-mail address and standing", "It stays in the browser after you sign out"]) assert.ok(text.includes(part), name + ": es fehlt «" + part + "»");
   }
+  // Wer Mail an uns liest oder weitergeleitet bekommt, steht an drei Stellen gleich: Datenschutzseite (Ort, Empfänger) und Kontoseite.
+  for (const [name, text] of both("privacy/summary.md")) assert.ok(text.includes("mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA)") && text.includes("Telegram Messenger Inc., outside the EEA") && text.includes("Anthropic Ireland, Limited, Ireland") && /mailbox where mail to info@entrosana\.com arrives, and passes a mail that may contain an appointment to Claude/.test(text), name + ": wer die Mail liest, ist unvollständig");
   // Dritte Runde (2026-12-27): der Satz gilt für Zeilen seit dem 1.11.2026; ältere halten auch Titel, Begründungen und
   // Dienstnamen (auf der Kopie der Live-Kette geprüft: 237 von 244 Zeilen sind älter).
   for (const [name, text] of [...both("concepts/record-trail.md"), ...both("privacy/retention.md")]) {
@@ -53,7 +57,7 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
   const where = JSON.parse(read("assets", "i18n", "en.json"))["me.info.where"].text;
   assert.ok(where.includes("your data rests on " + HOSTING + ". Copies also lie on our own computers in Switzerland, not all of them encrypted."), "Kontoseite: der Satz zum Ort der Daten fehlt");
   for (const [name, text] of [["Kontoseite", where], ...both("privacy/summary.md"), ...both("privacy/retention.md"), ...both("how-to/keep-files.md"), ...both("reference/files.md")]) assert.doesNotMatch(text, OLD_BACKUP, name + ": beschreibt die Sicherung von früher");
-  assert.ok(where.includes("Claude, a large language model (LLM) run by Anthropic (USA)"), "Kontoseite: «a large language model (LLM)» fehlt");
+  assert.ok(where.includes("mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA)") && where.includes("can run through Telegram"), "Kontoseite: wer die Mail liest, ist unvollständig");
   // Was alle Seiten gemeinsam nicht mehr sagen: «AI», «the app», «the Hub» (Wortregeln des Projekts).
   for (const [name, text] of [...both("privacy/summary.md"), ...both("privacy/retention.md")]) assert.doesNotMatch(text, /\bAI\b|\bthe app\b|\bthe Hub\b/, name);
 });
