@@ -22,21 +22,25 @@ test("richtlinien: ein mensch aus dem team entscheidet über jeden vorschlag; ni
 // D3: die Datenschutzseiten der Plattform (beide Doku-Ordner) und der Abschnitt «What is stored and who sees it» der
 // Kontoseite sagen dasselbe wie die verbindliche Erklärung auf entrosana.com (Stand 27.12.2026): wo die Daten liegen,
 // wie viele Sicherungen bleiben, was das Besuchsprotokoll des Webservers festhält, und «large language model (LLM)».
-const HOSTING = "a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland)";
+// Vierte Runde (27.12., abends): bis dahin hielt dieser Test «Proton Drive» und «the newest 14» fest, wie es in den Notizen
+// stand. Auf den Rechnern nachgesehen: seit dem 10.12.2026 geht die Sicherung verschlüsselt zu GitHub (USA), rund sieben
+// Wochen zurück, und bei uns liegen auch unverschlüsselte Kopien. Wer die Sicherung ändert, ändert diese Sätze mit.
+const HOSTING = "a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it";
+const OLD_BACKUP = /newest 14|(backups?|mirror) after 14 days|one (encrypted backup copy )?at Proton Drive/;   // 14 Tage gelten weiter für das Fehlerprotokoll
 const VISIT_LOG = "time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration";
 // Dritte Runde: seit dem 27.12.2026 schreibt der Webserver Pfad und verweisende Seite ohne den Abfrageteil (nginx, 00-log-path.conf).
 const NO_QUERY = "Since 27 December 2026 the path and the referring page are written without the query";
 test("datenschutz: die seiten der plattform sagen, was die verbindliche erklärung sagt", () => {
   for (const [name, text] of both("privacy/summary.md")) {
-    assert.ok(text.includes("On " + HOSTING + "."), name + ": der Satz zum Ort der Daten fehlt");
+    assert.ok(text.includes("On " + HOSTING + "; copies also lie on our own computers in Switzerland, not all of them encrypted."), name + ": der Satz zum Ort der Daten fehlt");
     assert.ok(text.includes("Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on)"), name + ": Infomaniak fehlt unter den Empfängern");
     assert.ok(text.includes(VISIT_LOG) && /kept for 52 days/.test(text), name + ": das Besuchsprotokoll fehlt");
     assert.ok(text.includes(NO_QUERY) && /error log keeps the IP address and the full web address of that request, query included/.test(text), name + ": es fehlt, dass das Besuchsprotokoll keinen Abfrageteil mehr hält, oder der Satz zum Fehlerprotokoll");
     assert.equal(/language model/.exec(text).index, text.indexOf("a large language model (LLM)") + "a large ".length, name + ": die erste Nennung ist nicht «a large language model (LLM)»");
-    assert.doesNotMatch(text, /(?<!large )language model|No analytics|one encrypted backup copy at Proton Drive \(Proton AG, Switzerland\)\. Processing/, name);
+    assert.doesNotMatch(text, /(?<!large )language model|No analytics/, name);
   }
   for (const [name, text] of both("privacy/retention.md")) {
-    assert.ok(text.includes("the newest 14 backups are kept; older ones are deleted"), name + ": die Regel für die Sicherungen fehlt");
+    assert.ok(text.includes("kept in a private archive at GitHub, Inc. (USA), which cannot read it") && text.includes("also lie unencrypted on a laptop of ours and on an external disk in Switzerland") && text.includes("the archive reaches back about seven weeks") && text.includes("GitHub itself may keep removed versions longer, still encrypted"), name + ": die Regel für die Sicherungen fehlt");
     assert.ok(text.includes("| Visit log of the web server | " + VISIT_LOG + "; path and referring page without the query since 27 December 2026 | 52 days |") && text.includes("| Error log of the web server |"), name + ": die Zeilen zu Besuchs- und Fehlerprotokoll fehlen");
     assert.doesNotMatch(text, /without a fixed limit/, name);
   }
@@ -47,7 +51,8 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
     assert.ok(/[Oo]lder lines can also hold the title of a proposal, the reason given for a decision or the name of a watched service/.test(text), name);
   }
   const where = JSON.parse(read("assets", "i18n", "en.json"))["me.info.where"].text;
-  assert.ok(where.includes("your data rests on " + HOSTING + "."), "Kontoseite: der Satz zum Ort der Daten fehlt");
+  assert.ok(where.includes("your data rests on " + HOSTING + ". Copies also lie on our own computers in Switzerland, not all of them encrypted."), "Kontoseite: der Satz zum Ort der Daten fehlt");
+  for (const [name, text] of [["Kontoseite", where], ...both("privacy/summary.md"), ...both("privacy/retention.md"), ...both("how-to/keep-files.md"), ...both("reference/files.md")]) assert.doesNotMatch(text, OLD_BACKUP, name + ": beschreibt die Sicherung von früher");
   assert.ok(where.includes("Claude, a large language model (LLM) run by Anthropic (USA)"), "Kontoseite: «a large language model (LLM)» fehlt");
   // Was alle Seiten gemeinsam nicht mehr sagen: «AI», «the app», «the Hub» (Wortregeln des Projekts).
   for (const [name, text] of [...both("privacy/summary.md"), ...both("privacy/retention.md")]) assert.doesNotMatch(text, /\bAI\b|\bthe app\b|\bthe Hub\b/, name);
