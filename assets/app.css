@@ -1745,7 +1745,9 @@ html{ scrollbar-gutter:stable }
 .submit__choice .toggle__label{ color:var(--ink) }
 .submit__choice .help{ font-size:var(--step--1); color:var(--muted); margin:0 }
 .submit__choice a{ color:var(--seal) }
+.submit__licence{ margin:1.4rem 0 0 }                    /* die Lizenz, direkt über dem Knopf, in normaler Schrift (T22) */
 .submit .actions{ margin-top:1.4rem; display:flex; flex-wrap:wrap; gap:.6rem; align-items:center }
+.submit .submit__licence + .actions{ margin-top:1rem }
 .submit__out:empty{ display:none }
 .submit__out .note{ align-items:flex-start; flex-wrap:wrap }
 

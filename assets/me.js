@@ -862,7 +862,7 @@
     var dz = el("div", "danger"); dz.appendChild(el("p", "h3", I18N.t("me.danger.title", "Danger zone")));
     function dzrow(lead, rest, node) { var r = el("div", "danger__row"); var p2 = el("p"); p2.appendChild(el("b", null, lead)); p2.appendChild(document.createTextNode(" " + rest)); r.appendChild(p2); if (node) r.appendChild(node); dz.appendChild(r); }
     if (me.standing === "owner") dzrow(I18N.t("me.danger.ownerLead", "Erasing is not open to the owner."), I18N.t("me.danger.ownerRest", "Hand ownership over first; every other account, reviewers included, erases itself here."), null);
-    else { var er = el("a", "btn btn--danger", I18N.t("me.danger.erase", "Erase my data")); er.href = "/contribute/status"; dzrow(I18N.t("me.danger.eraseLead", "Erase my data."), I18N.t("me.danger.eraseRest", "Removes your address and name. Published modules stay only where you asked them to."), er); }
+    else { var er = el("a", "btn btn--danger", I18N.t("me.danger.erase", "Erase my data")); er.href = "/contribute/status"; dzrow(I18N.t("me.danger.eraseLead", "Erase my data."), I18N.t("me.danger.eraseRest", "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. The next page asks about each published module, and nothing is erased before you confirm there."), er); }
     pane.appendChild(dz);
 
     var want = (location.hash || "").replace("#", "");

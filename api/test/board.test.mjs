@@ -292,6 +292,20 @@ test("brett: was der andere reiter zweimal ändert, während hier kein platz ist
   const t = byId(p.stored().projects.x.tasks); assert.deepEqual([t.x1, t.x7.parent_id], [undefined, null]); assert.ok(p.at("task__content", "x7"), "die Karte ist gespeichert, aber nirgends zu sehen"); assert.deepEqual(p.errors, []);
 });
 
+// Der Manager fand es (B1): zwei Reiter verschieben dieselbe Karte, ehe der eine vom andern hört. Feld für Feld genommen stand sie in
+// «In progress» und trug von dort das Häkchen, bis die Seite neu geladen war. Es gilt die Spalte, wie beim Lesen (migrate).
+test("brett: eine karte, die zwei reiter verschieben, hat das häkchen ihrer spalte", async () => {
+  const DAY = "2026-12-20T10:00:00.000Z", lane = (p, to) => { const move = p.at("move-sel", "x1"); move.value = to; move.fire("change"); };
+  for (const [here, there] of [["in_progress", "done"], ["done", "in_progress"], ["audit", "done"]]) {
+    const p = measured(await board(two())), store = full(p); lane(p, here);
+    store.other((o) => { const t = o.projects.x.tasks[0]; t.section_id = there; t.checked = there === "done"; t.completed_at = there === "done" ? DAY : null; }); store.room(); p.at("prio", "x2").click(); assert.deepEqual(p.errors, []);
+    const t = byId(p.stored().projects.x.tasks).x1; assert.deepEqual([t.section_id, t.checked, !!t.completed_at], [here, here === "done", here === "done"], here + " hier, " + there + " dort");
+  }
+  // Nur dort verschoben: dann gilt das dort, mit der Zeit von dort.
+  const p = measured(await board(two())), store = full(p); p.at("prio", "x1").click(); store.other((o) => { Object.assign(o.projects.x.tasks[0], { section_id: "done", checked: true, completed_at: DAY }); }); store.room(); p.at("prio", "x2").click();
+  const t = byId(p.stored().projects.x.tasks).x1; assert.deepEqual([t.section_id, t.checked, t.completed_at], ["done", true, DAY]);
+});
+
 // Die Seite «What's new» sagt es: ist wieder Platz, wird gespeichert, solange die Seite offen ist. Bis dahin geschah es erst mit der nächsten Änderung.
 test("brett: ist wieder platz, wird von selbst gespeichert: nach einem ereignis des anderen reiters, beim zurückkommen und sonst nach ein paar sekunden", async () => {
   for (const [name, wake] of [["ein anderer Schlüssel", (p) => p.fireWindow("storage", { key: "entrosana-files" })], ["zurück auf der Seite", (p) => { for (const fn of p.document.listeners.visibilitychange) fn.call(p.document, {}); }], ["nach einer Weile", (p) => p.advance(5000)]]) {

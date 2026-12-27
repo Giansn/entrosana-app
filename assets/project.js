@@ -156,7 +156,9 @@
     take(base, mine, theirs, "tasks");
     var tasks = theirs.tasks.filter(function (x) { return m[x.id] || !b[x.id]; }).map(function (x) {
       if (!m[x.id]) return x;
-      take(b[x.id] || {}, m[x.id], x); return m[x.id];
+      var c = m[x.id]; take(b[x.id] || {}, c, x);
+      c.checked = c.section_id === "done"; if (!c.checked && c.completed_at) c.completed_at = null;   // hier und dort verschoben: das Häkchen folgt der Spalte, wie in migrate
+      return c;
     }).concat(mine.tasks.filter(function (x) { return !th[x.id] && !b[x.id]; }));
     var left = byId(tasks);
     tasks.forEach(function (x) { if (x.parent_id && !left[x.parent_id]) x.parent_id = null; });   // die Karte darüber ist weg: sonst sähe sie niemand

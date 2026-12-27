@@ -5573,8 +5573,8 @@
   "at": "assets/me.js:865"
  },
  "me.danger.eraseRest": {
-  "text": "Removes your address and name. Published modules stay only where you asked them to.",
-  "src": "0e797208",
+  "text": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. The next page asks about each published module, and nothing is erased before you confirm there.",
+  "src": "cd11c9d7",
   "where": [
    "assets/me.js"
   ],
@@ -13640,7 +13640,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1103"
+  "at": "assets/project.js:1105"
  },
  "project.addbar.placeholder": {
   "text": "Add a task and press Enter",
@@ -13651,7 +13651,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1093"
+  "at": "assets/project.js:1095"
  },
  "project.ask.create": {
   "text": "Create",
@@ -13662,7 +13662,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:326"
+  "at": "assets/project.js:328"
  },
  "project.ask.newProject": {
   "text": "New project",
@@ -13673,7 +13673,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1109"
+  "at": "assets/project.js:1111"
  },
  "project.ask.projectName": {
   "text": "Project name",
@@ -13684,7 +13684,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1109"
+  "at": "assets/project.js:1111"
  },
  "project.ask.taskIn": {
   "text": "Task in {lane}",
@@ -13695,7 +13695,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:750"
+  "at": "assets/project.js:752"
  },
  "project.column.add": {
   "text": "+ Add",
@@ -13706,7 +13706,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:803"
+  "at": "assets/project.js:805"
  },
  "project.column.empty": {
   "text": "Drop here",
@@ -13717,7 +13717,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:802"
+  "at": "assets/project.js:804"
  },
  "project.details.aria": {
   "text": "Task details",
@@ -13728,7 +13728,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:400"
+  "at": "assets/project.js:402"
  },
  "project.details.description": {
   "text": "Description (on card)",
@@ -13739,7 +13739,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:428"
+  "at": "assets/project.js:430"
  },
  "project.details.descriptionPlaceholder": {
   "text": "Short summary visible on the board card…",
@@ -13750,7 +13750,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:427"
+  "at": "assets/project.js:429"
  },
  "project.details.due": {
   "text": "Due date",
@@ -13761,7 +13761,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:442"
+  "at": "assets/project.js:444"
  },
  "project.details.dueClear": {
   "text": "Clear",
@@ -13772,7 +13772,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:440"
+  "at": "assets/project.js:442"
  },
  "project.details.instructions": {
   "text": "Detailed instructions",
@@ -13783,7 +13783,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:435"
+  "at": "assets/project.js:437"
  },
  "project.details.instructionsPlaceholder": {
   "text": "Step-by-step instructions, checklist, links, notes for the person doing the work…",
@@ -13794,7 +13794,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:434"
+  "at": "assets/project.js:436"
  },
  "project.details.meta": {
   "text": "{lane} · priority p{p}",
@@ -13805,7 +13805,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:421"
+  "at": "assets/project.js:423"
  },
  "project.details.position": {
   "text": "Position in {lane}",
@@ -13816,7 +13816,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:453"
+  "at": "assets/project.js:455"
  },
  "project.details.positionOf": {
   "text": "{n} of {count}",
@@ -13827,7 +13827,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:449"
+  "at": "assets/project.js:451"
  },
  "project.details.save": {
   "text": "Save",
@@ -13838,7 +13838,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:467"
+  "at": "assets/project.js:469"
  },
  "project.due.inDays.one": {
   "text": "due in {count} day",
@@ -13904,7 +13904,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:883"
+  "at": "assets/project.js:885"
  },
  "project.due.today": {
   "text": "due today",
@@ -13981,7 +13981,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:324"
+  "at": "assets/project.js:326"
  },
  "project.modal.close": {
   "text": "Close",
@@ -13992,7 +13992,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:314"
+  "at": "assets/project.js:316"
  },
  "project.modal.discard": {
   "text": "Discard what you typed?",
@@ -14003,7 +14003,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:364"
+  "at": "assets/project.js:366"
  },
  "project.name.label": {
   "text": "Project name",
@@ -14014,7 +14014,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:657"
+  "at": "assets/project.js:659"
  },
  "project.section.addTask": {
   "text": "+ Add task",
@@ -14025,7 +14025,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:737"
+  "at": "assets/project.js:739"
  },
  "project.section.collapse": {
   "text": "Collapse section",
@@ -14036,7 +14036,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:711"
+  "at": "assets/project.js:713"
  },
  "project.section.empty": {
   "text": "Drop tasks here · or add below",
@@ -14047,7 +14047,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:727"
+  "at": "assets/project.js:729"
  },
  "project.sort.due": {
   "text": "Due date",
@@ -14058,7 +14058,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:675"
+  "at": "assets/project.js:677"
  },
  "project.sort.label": {
   "text": "Sort order",
@@ -14069,7 +14069,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:674"
+  "at": "assets/project.js:676"
  },
  "project.sort.manual": {
   "text": "Manual order",
@@ -14080,7 +14080,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:675"
+  "at": "assets/project.js:677"
  },
  "project.sort.priority": {
   "text": "Priority",
@@ -14091,7 +14091,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:675"
+  "at": "assets/project.js:677"
  },
  "project.task.checkDone": {
   "text": "Mark done (moves to Done column)",
@@ -14102,7 +14102,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:847"
+  "at": "assets/project.js:849"
  },
  "project.task.checkReopen": {
   "text": "Done — click to reopen",
@@ -14113,7 +14113,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:847"
+  "at": "assets/project.js:849"
  },
  "project.task.delete": {
   "text": "Delete task",
@@ -14124,7 +14124,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:457"
+  "at": "assets/project.js:459"
  },
  "project.task.deleteConfirm": {
   "text": "Delete “{name}”?",
@@ -14135,7 +14135,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:460"
+  "at": "assets/project.js:462"
  },
  "project.task.descTitle": {
   "text": "Open Details for full instructions",
@@ -14146,7 +14146,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:869"
+  "at": "assets/project.js:871"
  },
  "project.task.details": {
   "text": "Details",
@@ -14157,7 +14157,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:925"
+  "at": "assets/project.js:927"
  },
  "project.task.detailsTitle": {
   "text": "Description, instructions, due date, position, delete",
@@ -14168,7 +14168,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:927"
+  "at": "assets/project.js:929"
  },
  "project.task.markDone": {
   "text": "Mark done",
@@ -14179,7 +14179,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:848"
+  "at": "assets/project.js:850"
  },
  "project.task.markNotDone": {
   "text": "Mark not done",
@@ -14190,7 +14190,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:848"
+  "at": "assets/project.js:850"
  },
  "project.task.moveTo": {
   "text": "Move to column",
@@ -14201,7 +14201,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:906"
+  "at": "assets/project.js:908"
  },
  "project.task.prioAria": {
   "text": "Priority p{n}, click to change",
@@ -14212,7 +14212,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:897"
+  "at": "assets/project.js:899"
  },
  "project.task.prioTitle": {
   "text": "Priority — click for p1 red → p2 orange → p3 blue → p4 grey",
@@ -14223,7 +14223,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:896"
+  "at": "assets/project.js:898"
  },
  "project.task.titleAria": {
   "text": "Task title",
@@ -14234,7 +14234,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:410"
+  "at": "assets/project.js:412"
  },
  "project.task.titlePlaceholder": {
   "text": "Task title",
@@ -14245,7 +14245,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:409"
+  "at": "assets/project.js:411"
  },
  "project.toast.addedTo": {
   "text": "Added → {lane}",
@@ -14256,7 +14256,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1098"
+  "at": "assets/project.js:1100"
  },
  "project.toast.detailsSaved": {
   "text": "Details saved",
@@ -14267,7 +14267,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:485"
+  "at": "assets/project.js:487"
  },
  "project.toast.notHere": {
   "text": "That project is not in this browser",
@@ -14278,7 +14278,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1139"
+  "at": "assets/project.js:1141"
  },
  "project.toast.priority": {
   "text": "Priority p{n}",
@@ -14289,7 +14289,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:268"
+  "at": "assets/project.js:270"
  },
  "project.toast.removedElsewhere": {
   "text": "This project was removed in another tab",
@@ -14300,7 +14300,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:199"
+  "at": "assets/project.js:201"
  },
  "project.toast.sortManual": {
   "text": "Sort → manual",
@@ -14311,7 +14311,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:818"
+  "at": "assets/project.js:820"
  },
  "project.toast.taskGone": {
   "text": "This task was deleted in another tab",
@@ -14322,7 +14322,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:472"
+  "at": "assets/project.js:474"
  },
  "project.toast.titleEmpty": {
   "text": "Title can’t be empty",
@@ -14333,7 +14333,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:471"
+  "at": "assets/project.js:473"
  },
  "project.unreadable": {
   "text": "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com if you need them.",
@@ -14344,7 +14344,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:572"
+  "at": "assets/project.js:574"
  },
  "project.unsaved": {
   "text": "This browser is not storing your changes: its storage is full or switched off. What you change here will be gone when you leave or reload this page.",
@@ -14355,7 +14355,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:204"
+  "at": "assets/project.js:206"
  },
  "project.view.board": {
   "text": "Board",
@@ -14366,7 +14366,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:664"
+  "at": "assets/project.js:666"
  },
  "project.view.hideDone": {
   "text": "Hide done",
@@ -14377,7 +14377,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:683"
+  "at": "assets/project.js:685"
  },
  "project.view.list": {
   "text": "List",
@@ -14388,7 +14388,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:664"
+  "at": "assets/project.js:666"
  },
  "project.view.showDone": {
   "text": "Show done",
@@ -14399,7 +14399,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:683"
+  "at": "assets/project.js:685"
  },
  "projectHead.delete.button": {
   "text": "Delete",
@@ -20984,7 +20984,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:198"
+  "at": "assets/submit.js:201"
  },
  "submit.age.help": {
   "text": "Required: opening the confirmation link creates your account. The platform stores no age; it only asks.",
@@ -21061,7 +21061,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:164"
+  "at": "assets/submit.js:167"
  },
  "submit.check.fails.one": {
   "text": "One field needs attention.",
@@ -21072,7 +21072,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/submit.js:178"
+  "at": "assets/submit.js:181"
  },
  "submit.check.fails.other": {
   "text": "{count} fields need attention.",
@@ -21083,7 +21083,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/submit.js:178"
+  "at": "assets/submit.js:181"
  },
  "submit.check.name": {
   "text": "Your name, at least two characters.",
@@ -21094,7 +21094,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:163"
+  "at": "assets/submit.js:166"
  },
  "submit.check.prompts": {
   "text": "The prompts are still empty. Write after the colons.",
@@ -21105,7 +21105,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:169"
+  "at": "assets/submit.js:172"
  },
  "submit.check.summary": {
   "text": "A few lines about your idea, so we know where to start.",
@@ -21116,7 +21116,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:168"
+  "at": "assets/submit.js:171"
  },
  "submit.check.title": {
   "text": "A title, at least three characters.",
@@ -21127,7 +21127,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:166"
+  "at": "assets/submit.js:169"
  },
  "submit.download": {
   "text": "Download the file instead",
@@ -21138,7 +21138,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:154"
+  "at": "assets/submit.js:157"
  },
  "submit.email.help": {
   "text": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
@@ -21272,6 +21272,17 @@
   "how": "t()",
   "at": "assets/submit.js:145"
  },
+ "submit.licence": {
+  "text": "If your proposal is published, it appears under the licence AGPL-3.0 and under your name: others may use it, change it and pass it on under the same licence. Send only what you hold the rights to, and no personal data of children.",
+  "src": "7808b7af",
+  "where": [
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/submit.js:154"
+ },
  "submit.links.help": {
   "text": "One per line, https only; files stay where you host them. A word before the link names it.",
   "src": "a72df916",
@@ -21314,7 +21325,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:219"
+  "at": "assets/submit.js:222"
  },
  "submit.mail.subject": {
   "text": "Proposal: {title}",
@@ -21325,7 +21336,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:219"
+  "at": "assets/submit.js:222"
  },
  "submit.name.help": {
   "text": "Published modules carry this name.",
@@ -21358,7 +21369,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:218"
+  "at": "assets/submit.js:221"
  },
  "submit.offline.withFile": {
   "text": "The platform's server is not reachable right now. Your file is safe on this device.",
@@ -21369,7 +21380,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:218"
+  "at": "assets/submit.js:221"
  },
  "submit.prefilled": {
   "text": "Prefilled from your file «{title}» on this device.",
@@ -21413,7 +21424,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:202"
+  "at": "assets/submit.js:205"
  },
  "submit.result.failed": {
   "text": "Not sent ({code}). Nothing was stored.",
@@ -21424,7 +21435,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:214"
+  "at": "assets/submit.js:217"
  },
  "submit.result.follow": {
   "text": "Follow its status",
@@ -21435,7 +21446,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:204"
+  "at": "assets/submit.js:207"
  },
  "submit.result.invalid": {
   "text": "Not sent: {error}.",
@@ -21446,7 +21457,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:213"
+  "at": "assets/submit.js:216"
  },
  "submit.result.invalidInput": {
   "text": "Not sent: invalid input.",
@@ -21457,7 +21468,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:213"
+  "at": "assets/submit.js:216"
  },
  "submit.result.received": {
   "text": "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.",
@@ -21468,7 +21479,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:203"
+  "at": "assets/submit.js:206"
  },
  "submit.result.tooMany": {
   "text": "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour.",
@@ -21479,7 +21490,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:207"
+  "at": "assets/submit.js:210"
  },
  "submit.result.unsent": {
   "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
@@ -21490,7 +21501,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:197"
+  "at": "assets/submit.js:200"
  },
  "submit.rule": {
   "text": "Everything is required except the links. Questions: info@entrosana.com, or call ",
@@ -21512,7 +21523,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:153"
+  "at": "assets/submit.js:156"
  },
  "submit.sending": {
   "text": "Sending…",
@@ -21523,7 +21534,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:185"
+  "at": "assets/submit.js:188"
  },
  "submit.sent": {
   "text": "Sent",
@@ -21534,7 +21545,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:205"
+  "at": "assets/submit.js:208"
  },
  "submit.summary.help": {
   "text": "A few lines are enough. Nothing has to be finished; we work it out with you.",
@@ -21611,7 +21622,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:206"
+  "at": "assets/submit.js:209"
  },
  "theme.acct.aria": {
   "text": "Your account: {name}",

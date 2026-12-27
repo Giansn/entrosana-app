@@ -50,6 +50,15 @@ test("vorschlag ohne konto: das formular fragt nach dem alter wie das anmeldefor
   assert.equal(m.posts.length, 0); assert.equal(m.alert[0].textContent, "Please confirm this first."); assert.notEqual(m.p.focused(), m.box); assert.match(m.p.text(), /fields need attention\./);
 });
 
+// T22: unter welcher Lizenz ein Vorschlag erscheint, stand nur im Kleingedruckten der Leiste, auf /contribute, in den Leitlinien und der Doku.
+test("vorschlag: direkt über dem knopf steht, unter welcher lizenz er erscheint, in normaler schrift und ohne neues feld", async () => {
+  for (const store of [{}, { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", email: "anna@example.org", name: "Anna Meier" }) }]) {
+    const { p, f } = await form({ store }), line = p.withText(/^If your proposal is published, it appears under the licence AGPL-3\.0 and under your name: .* no personal data of children\.$/, "p"); assert.equal(line.length, 1);
+    const send = p.withText(/^Send to the platform$/, "button")[0], rows = [...f.children], at = rows.indexOf(line[0]); assert.ok(at >= 0 && rows[at + 1] === send.parentNode, "der Satz steht nicht direkt über dem Knopf");
+    assert.doesNotMatch(line[0].className, /\b(?:help|fine|quiet|submit__rule)\b/); assert.equal(send.getAttribute("aria-describedby"), line[0].id); assert.equal(line[0].querySelectorAll("input").length, 0);
+  }
+});
+
 test("vorschlag mit konto: wer angemeldet ist, wird nicht noch einmal gefragt; sagt der dienst, es sei niemand angemeldet, kommt die frage", async () => {
   const store = { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", email: "anna@example.org", name: "Anna Meier" }) };
   let k = await form({ store, answer: (r) => [202, { ok: true, id: 7, status: "confirmed", mail: null, trail_ok: null }] });

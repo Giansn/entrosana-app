@@ -149,8 +149,11 @@
   choice.appendChild(keepWrap); choice.appendChild(keepHelp); choice.appendChild(priv); g3.appendChild(choice); form.appendChild(g3);
 
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
+  // T22 (2026-12-27): unter welcher Lizenz ein Vorschlag erscheint, stand nur im Kleingedruckten der Leiste und auf anderen Seiten.
+  // Eigener Absatz direkt über dem Knopf, in normaler Schrift. Der Knopf nennt ihn, damit ihn auch hört, wer von Feld zu Feld geht.
+  var licence = el("p", "submit__licence", t("submit.licence", "If your proposal is published, it appears under the licence AGPL-3.0 and under your name: others may use it, change it and pass it on under the same licence. Send only what you hold the rights to, and no personal data of children.")); licence.id = "submit-licence"; form.appendChild(licence);
   var actions = el("div", "actions");
-  var go = el("button", "btn", t("submit.send", "Send to the platform")); go.type = "submit"; actions.appendChild(go);
+  var go = el("button", "btn", t("submit.send", "Send to the platform")); go.type = "submit"; go.setAttribute("aria-describedby", licence.id); actions.appendChild(go);
   if (p && hub) { var dl = el("button", "btn btn--ghost", t("submit.download", "Download the file instead")); dl.type = "button"; actions.appendChild(dl);
     dl.addEventListener("click", function () { hub.download(seed.replace("/", "-") + ".md", hub.markdown(p)); }); }
   form.appendChild(actions);
