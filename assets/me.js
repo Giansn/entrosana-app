@@ -581,6 +581,27 @@
     var upBtn = el("button", "btn btn--ghost", I18N.t("me.files.upload", "Upload a file")); upBtn.type = "button"; upBtn.addEventListener("click", function () { fileIn2.click(); });
     var fout = live(); fact.appendChild(upBtn); fact.appendChild(fileIn2); sd.appendChild(fact);
     var upForm = el("form", "edit-panel"); upForm.hidden = true; upForm.noValidate = true; sd.appendChild(upForm); sd.appendChild(fout);
+    // Eine Datei, die der Dienst nur diesem Konto gibt, braucht dessen Anmeldung, und die schickt ein Verweis nicht mit (sie
+    // steht in einer Kopfzeile, nicht in einem Cookie): ein Klick auf die eigene private Datei zeigte «no such file»
+    // (2026-12-27). Darum holt die Seite sie und reicht sie weiter, wie den Export. Der Knopf «Edit» in derselben Zeile
+    // hat seinen Klick schon für sich genommen (defaultPrevented).
+    function ownFile(a, f) {
+      var busy = false;
+      function take(ev) {
+        if (ev.defaultPrevented || ev.button > 1) return;
+        ev.preventDefault(); if (busy) return; busy = true;
+        var no = function (error) { note(fout, "warn", I18N.t("me.files.notFetched", "«{name}» was not downloaded: {error}.", { name: f.name, error: error })); };
+        note(fout, "idle", I18N.t("me.files.fetching", "Downloading «{name}» ({size})…", { name: f.name, size: fmt(f.size) }));
+        fetch(a.href, { headers: headers() }).then(function (r) {
+          if (r.status !== 200) return r.json().then(function (j) { no(why({ s: r.status, j: j })); });
+          return r.blob().then(function (b) {
+            var s = document.createElement("a"); s.href = URL.createObjectURL(b); s.download = f.name; document.body.appendChild(s); s.click(); s.remove();
+            setTimeout(function () { URL.revokeObjectURL(s.href); }, 60000); fout.textContent = "";
+          });
+        }).catch(function () { no(I18N.t("me.files.brokeOff", "it did not arrive in full; try again")); }).then(function () { busy = false; });
+      }
+      a.addEventListener("click", take); a.addEventListener("auxclick", take);   // auxclick: die mittlere Taste
+    }
     function paintFiles() {
       api("/api/me/files").then(function (r) {
         if (r.s !== 200) { quota.textContent = ""; return; }
@@ -594,6 +615,7 @@
         items.forEach(function (f) {
           var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), f.public ? I18N.t("me.files.onPage", "public") : I18N.t("me.files.private", "private"), f.public);
           var m = rr.querySelector(".row2__m"); var ed = el("button", "btn btn--ghost btn--sm", I18N.t("me.action.edit", "Edit")); ed.type = "button"; m.appendChild(ed); fl.appendChild(rr);
+          if (!f.public) ownFile(rr, f);
           ed.addEventListener("click", function (ev) {
             ev.preventDefault(); var open = rr.nextSibling; if (open && open.classList && open.classList.contains("edit-panel")) { open.remove(); return; }
             var p = el("form", "edit-panel"); p.noValidate = true;

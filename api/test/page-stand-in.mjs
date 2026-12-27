@@ -126,7 +126,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     if (!prepared) unanswered.push(method + " " + path);
     return Promise.resolve(prepared ? prepared(req) : [599, { error: "page-stand-in: keine Antwort vorbereitet" }]).then(([status, answer]) => {
       const copy = () => JSON.parse(JSON.stringify(answer));
-      return { status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)) };
+      return { status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)), blob: () => Promise.resolve({ parts: [typeof answer === "string" ? answer : JSON.stringify(answer)] }) };
     });
   };
   // Die gestellte Uhr: Zeitgeber der Seite stehen in einer Liste, bis advance() sie ruft.
