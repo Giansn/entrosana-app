@@ -338,16 +338,20 @@
     } catch (e) { return false; }
   }
   function say(msg, kind) {
-    var bar = document.getElementById("say") || (function () {
-      var n = el("div", "saybar"); n.id = "say";
-      document.body.appendChild(n); return n;
-    })();
+    var bar = sayBar();
     bar.className = "saybar note note--" + (kind || "idle");
     bar.textContent = msg;
-    bar.hidden = false;
     clearTimeout(bar._t);
-    bar._t = setTimeout(function () { bar.hidden = true; }, 4000);
+    bar._t = setTimeout(function () { bar.className = "saybar"; bar.textContent = ""; }, 4000);
   }
+  // Die Zeile steht leer und unsichtbar da, seit die Seite geladen ist: ein Vorleseprogramm sagt nur an, was in einem
+  // Bereich mit role="status" neu ist, nicht einen Bereich, der eben erst entstand (2026-12-27, Durchsicht der Leiste).
+  function sayBar() {
+    var n = document.getElementById("say");
+    if (!n) { n = el("div", "saybar"); n.id = "say"; n.setAttribute("role", "status"); document.body.appendChild(n); }
+    return n;
+  }
+  sayBar();
 
   // ---------------------------------------------------------------- Leiste
   function paintRail() {
@@ -1657,7 +1661,12 @@
     host.textContent = "";
     var when = new URLSearchParams(location.search).get("when");
     var rows = state.records.slice().reverse();
-    if (when === "today") rows = rows.filter(function (r) { return isToday(r.t); });
+    if (when === "today") {
+      rows = rows.filter(function (r) { return isToday(r.t); });
+      // «Today» ist dieselbe Seite mit einem Filter: der aktive Eintrag der Leiste folgt ihm.
+      var every = document.querySelector('.rail__fold a[href="/records"]'), today = document.querySelector('.rail__fold a[href="/records?when=today"]');
+      if (every && today) { every.classList.remove("is-active"); every.removeAttribute("aria-current"); today.classList.add("is-active"); today.setAttribute("aria-current", "page"); }
+    }
     if (!rows.length) {
       host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("app.trail.empty", "Empty") + '</span>' +
         "<h4>" + I.t("app.trail.emptyTitle", "Nothing recorded yet.") + "</h4><p>" + I.t("app.trail.emptyHint", "Each page you open and each step you take leaves a record.") + "</p>" +

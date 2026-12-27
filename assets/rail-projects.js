@@ -127,6 +127,7 @@
       if (!vonHand) return;
       vonHand = false;
       try { localStorage.setItem("entrosana-rail:records", fold.open ? "open" : "closed"); } catch (e) { /* dito */ }
+      if (fold.open) fold.scrollIntoView({ block: "nearest" });   // in einem niedrigen Fenster öffnete sie sich unter dem Rand der Leiste
     });
   }
 
