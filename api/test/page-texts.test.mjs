@@ -34,6 +34,8 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "submit.email.help": "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address.",
     "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
     "page.start.noYouCanLook": "No. You can look around, propose a module or send a request without one. An account adds space for your files and, if you switch it on, your own public page.",
+    "page.start.itIsKeptIn": "It rests on a server in Switzerland; the privacy statement lists who else handles it on the way. You can download it or delete your account at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
+    "status.erase.intro": "Erase your account: your address and name, your contributions, the confirmation records and this device's access are removed. Lines of the permanent record stay under your account number, without name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
     "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
     "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
     "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
@@ -58,7 +60,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   // Was auf keiner Seite mehr steht.
   const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
     /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
-    /the team answers\./, /The request goes to info@entrosana\.com/];
+    /the team answers\./, /The request goes to info@entrosana\.com/, /kept in Switzerland and the EU/, /Erase everything the platform holds/];
   for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
   // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
   for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }

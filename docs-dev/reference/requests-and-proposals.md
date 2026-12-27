@@ -46,13 +46,13 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line, without a link, a web address or an e-mail address; the work is published under it |
+| `name` | 2 to 120 characters on one line, refused when it is clearly a link or an e-mail address (the rule for an account's name); the work is published under it |
 | `email` | an address |
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |
 | `summary` | 1 to 4000 |
-| `trail` | the record trail as Markdown, up to 12000, optional |
-| `records` and `chain` | the record trail as data, verified before publication, optional |
+| `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older, or that you send it on behalf of a younger learner as their teacher or parent. Without it the answer is 400 |
+| `trail`, `records`, `chain` | ignored since 1 November 2026: a proposal carries no record trail, the trail stays in your browser (a `trail` longer than 12000 characters is still refused) |
 | `files` | up to 10 entries `{"label", "url"}`, label up to 120, url up to 500 |
 | `attribution` | `keep` or `remove`: whether the module keeps your name if you erase your account |
 | `website` | leave empty |

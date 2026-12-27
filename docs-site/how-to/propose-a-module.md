@@ -12,7 +12,7 @@ From an idea to a proposal the team can read. No account is needed to send one; 
 ## Steps
 
 1. Open [the proposal form](https://entrosana.app/contribute/submit).
-2. Fill in your name and e-mail address, the title, the area, the summary, and the links. You may attach the record trail of the project you worked in; it is verified before publication.
+2. Fill in your name and e-mail address, the title, the area, the summary, and the links. If nobody is signed in on the device, the form asks what the sign-in form asks: that you are 13 or older, or register on behalf of a younger learner as their teacher or parent. The record trail of your project stays in your browser; nothing of it goes with a proposal.
 3. Press **Send**.
 4. If you are not signed in, a confirmation link goes to your address. Open it within an hour; the proposal counts once you do, and the link confirms this one proposal only. Signed in, it counts at once.
 5. Every decision reaches you by mail, with its reason. The status page of the proposal shows the same once you are signed in; the confirmation link itself does not sign a device in.

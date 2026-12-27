@@ -11817,18 +11817,6 @@
   "ctx": "meta",
   "at": "request.html:13"
  },
- "page.request.contributionStatusEntrosana": {
-  "text": "Contribution status | entrosana",
-  "src": "8f843e08",
-  "where": [
-   "request.html"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "attr:content",
-  "ctx": "meta",
-  "at": "request.html:18"
- },
  "page.request.desc": {
   "text": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
   "src": "fb02f140",
@@ -11852,18 +11840,6 @@
   "how": "text",
   "ctx": "title",
   "at": "request.html:6"
- },
- "page.request.whereYourContributionTo": {
-  "text": "Where your contribution to the entrosana platform stands, and the reason for every decision.",
-  "src": "99e12a5a",
-  "where": [
-   "request.html"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "attr:content",
-  "ctx": "meta",
-  "at": "request.html:19"
  },
  "page.review.desc": {
   "text": "The review queue of the owner and the reviewers. Every decision needs a reason; it goes to the person by mail and into the chain.",
@@ -12490,8 +12466,8 @@
   "at": "start.html:86"
  },
  "page.start.itIsKeptIn": {
-  "text": "It is kept in Switzerland and the EU. You can download it or delete your account at any time.",
-  "src": "09fc7f36",
+  "text": "It rests on a server in Switzerland; the privacy statement lists who else handles it on the way. You can download it or delete your account at any time.",
+  "src": "252d2296",
   "where": [
    "start.html"
   ],
@@ -20292,8 +20268,8 @@
   "at": "assets/status.js:151"
  },
  "status.erase.intro": {
-  "text": "Erase everything the platform holds about this address: your contributions, the confirmation records, this device's access. ",
-  "src": "a4af6565",
+  "text": "Erase your account: your address and name, your contributions, the confirmation records and this device's access are removed. Lines of the permanent record stay under your account number, without name or address. ",
+  "src": "757efb05",
   "where": [
    "assets/status.js"
   ],

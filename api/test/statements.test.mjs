@@ -40,7 +40,12 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
     assert.ok(text.includes("| Visit log of the web server | " + VISIT_LOG + "; path and referring page without the query since 27 December 2026 | 52 days |") && text.includes("| Error log of the web server |"), name + ": die Zeilen zu Besuchs- und Fehlerprotokoll fehlen");
     assert.doesNotMatch(text, /without a fixed limit/, name);
   }
-  for (const [name, text] of both("concepts/record-trail.md")) assert.ok(text.includes("It holds no names, addresses or texts of the people who use the platform"), name);
+  // Dritte Runde (2026-12-27): der Satz gilt für Zeilen seit dem 1.11.2026; ältere halten auch Titel, Begründungen und
+  // Dienstnamen (auf der Kopie der Live-Kette geprüft: 237 von 244 Zeilen sind älter).
+  for (const [name, text] of [...both("concepts/record-trail.md"), ...both("privacy/retention.md")]) {
+    assert.ok(text.includes("since 1 November 2026 hold no names, addresses or texts of the people who use the platform"), name);
+    assert.ok(/[Oo]lder lines can also hold the title of a proposal, the reason given for a decision or the name of a watched service/.test(text), name);
+  }
   const where = JSON.parse(read("assets", "i18n", "en.json"))["me.info.where"].text;
   assert.ok(where.includes("your data rests on " + HOSTING + "."), "Kontoseite: der Satz zum Ort der Daten fehlt");
   assert.ok(where.includes("Claude, a large language model (LLM) run by Anthropic (USA)"), "Kontoseite: «a large language model (LLM)» fehlt");
