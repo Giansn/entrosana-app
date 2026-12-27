@@ -8437,7 +8437,8 @@
   "text": "Please confirm this first.",
   "src": "b0efebdf",
   "where": [
-   "assets/me.js"
+   "assets/me.js",
+   "assets/submit.js"
   ],
   "part": "shell",
   "bundle": "ui",
@@ -8998,7 +8999,8 @@
   "text": "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent.",
   "src": "19222dd0",
   "where": [
-   "assets/me.js"
+   "assets/me.js",
+   "assets/submit.js"
   ],
   "part": "shell",
   "bundle": "ui",
@@ -20873,7 +20875,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:173"
+  "at": "assets/submit.js:192"
+ },
+ "submit.age.help": {
+  "text": "Required: opening the confirmation link creates your account. The platform stores no age; it only asks.",
+  "src": "a9e3956d",
+  "where": [
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/submit.js:112"
  },
  "submit.area.label": {
   "text": "Area",
@@ -20884,7 +20897,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:111"
+  "at": "assets/submit.js:128"
  },
  "submit.area.natureBased": {
   "text": "nature-based",
@@ -20939,7 +20952,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:141"
+  "at": "assets/submit.js:158"
  },
  "submit.check.fails.one": {
   "text": "One field needs attention.",
@@ -20950,7 +20963,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/submit.js:154"
+  "at": "assets/submit.js:172"
  },
  "submit.check.fails.other": {
   "text": "{count} fields need attention.",
@@ -20961,7 +20974,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/submit.js:154"
+  "at": "assets/submit.js:172"
  },
  "submit.check.name": {
   "text": "Your name, at least two characters.",
@@ -20972,7 +20985,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:140"
+  "at": "assets/submit.js:157"
  },
  "submit.check.prompts": {
   "text": "The prompts are still empty. Write after the colons.",
@@ -20983,7 +20996,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:145"
+  "at": "assets/submit.js:163"
  },
  "submit.check.summary": {
   "text": "A few lines about your idea, so we know where to start.",
@@ -20994,7 +21007,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:144"
+  "at": "assets/submit.js:162"
  },
  "submit.check.title": {
   "text": "A title, at least three characters.",
@@ -21005,7 +21018,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:142"
+  "at": "assets/submit.js:160"
  },
  "submit.download": {
   "text": "Download the file instead",
@@ -21016,7 +21029,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:131"
+  "at": "assets/submit.js:148"
  },
  "submit.email.help": {
   "text": "Only for the confirmation link and our answer.",
@@ -21104,7 +21117,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:115"
+  "at": "assets/submit.js:132"
  },
  "submit.group.proposal": {
   "text": "The proposal",
@@ -21115,7 +21128,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:104"
+  "at": "assets/submit.js:121"
  },
  "submit.group.who": {
   "text": "Who you are",
@@ -21137,7 +21150,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:123"
+  "at": "assets/submit.js:140"
  },
  "submit.keep.label": {
   "text": "Keep an admitted module published under my name even if I erase my data later.",
@@ -21148,7 +21161,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:122"
+  "at": "assets/submit.js:139"
  },
  "submit.links.help": {
   "text": "One per line, https only; files stay where you host them. A word before the link names it.",
@@ -21159,7 +21172,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:117"
+  "at": "assets/submit.js:134"
  },
  "submit.links.label": {
   "text": "Links to your files",
@@ -21170,7 +21183,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:117"
+  "at": "assets/submit.js:134"
  },
  "submit.links.placeholder": {
   "text": "Slides https://…",
@@ -21181,7 +21194,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:116"
+  "at": "assets/submit.js:133"
  },
  "submit.mail.instead": {
   "text": "Mail it instead",
@@ -21192,7 +21205,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:189"
+  "at": "assets/submit.js:211"
  },
  "submit.mail.subject": {
   "text": "Proposal: {title}",
@@ -21203,7 +21216,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:189"
+  "at": "assets/submit.js:211"
  },
  "submit.name.help": {
   "text": "Admitted modules are published under this name.",
@@ -21236,7 +21249,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:188"
+  "at": "assets/submit.js:210"
  },
  "submit.offline.withFile": {
   "text": "The platform's server is not reachable right now. Your file is safe on this device.",
@@ -21247,7 +21260,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:188"
+  "at": "assets/submit.js:210"
  },
  "submit.prefilled": {
   "text": "Prefilled from your file «{title}» on this device.",
@@ -21269,7 +21282,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:124"
+  "at": "assets/submit.js:141"
  },
  "submit.privacy.link": {
   "text": "privacy on entrosana.com",
@@ -21280,7 +21293,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:125"
+  "at": "assets/submit.js:142"
  },
  "submit.result.confirmed": {
   "text": "Received and confirmed as contribution #{id}.",
@@ -21291,7 +21304,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:177"
+  "at": "assets/submit.js:196"
  },
  "submit.result.failed": {
   "text": "Not sent ({code}). Nothing was stored.",
@@ -21302,7 +21315,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:184"
+  "at": "assets/submit.js:206"
  },
  "submit.result.follow": {
   "text": "Follow its status",
@@ -21313,7 +21326,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:179"
+  "at": "assets/submit.js:198"
  },
  "submit.result.invalid": {
   "text": "Not sent: {error}.",
@@ -21324,7 +21337,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:183"
+  "at": "assets/submit.js:205"
  },
  "submit.result.invalidInput": {
   "text": "Not sent: invalid input.",
@@ -21335,7 +21348,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:183"
+  "at": "assets/submit.js:205"
  },
  "submit.result.received": {
   "text": "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.",
@@ -21346,7 +21359,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:178"
+  "at": "assets/submit.js:197"
  },
  "submit.result.tooMany": {
   "text": "Too many attempts from here; try again in an hour.",
@@ -21357,7 +21370,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:182"
+  "at": "assets/submit.js:201"
  },
  "submit.result.unsent": {
   "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again in a few minutes with «Send again», or write to info@entrosana.com.",
@@ -21368,7 +21381,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:172"
+  "at": "assets/submit.js:191"
  },
  "submit.rule": {
   "text": "Everything is required except the links. Questions: info@entrosana.com, or call ",
@@ -21390,7 +21403,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:130"
+  "at": "assets/submit.js:147"
  },
  "submit.sending": {
   "text": "Sending…",
@@ -21401,7 +21414,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:160"
+  "at": "assets/submit.js:179"
  },
  "submit.sent": {
   "text": "Sent",
@@ -21412,7 +21425,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:180"
+  "at": "assets/submit.js:199"
  },
  "submit.summary.help": {
   "text": "A few lines are enough. Nothing has to be finished; we work it out with you.",
@@ -21423,7 +21436,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:112"
+  "at": "assets/submit.js:129"
  },
  "submit.summary.label": {
   "text": "Proposal",
@@ -21434,7 +21447,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:112"
+  "at": "assets/submit.js:129"
  },
  "submit.summary.placeholder": {
   "text": "Who is it for?\nWhat should they take away?\nIs there something already? A link helps.\nWhere could we help? Review, time, hosting, or someone who knows the subject.",
@@ -21445,7 +21458,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:109"
+  "at": "assets/submit.js:126"
  },
  "submit.title": {
   "text": "Propose a module",
@@ -21467,7 +21480,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:110"
+  "at": "assets/submit.js:127"
  },
  "submit.titleField.label": {
   "text": "Title",
@@ -21478,7 +21491,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:110"
+  "at": "assets/submit.js:127"
  },
  "submit.toast.sent": {
   "text": "Sent to the platform.",
@@ -21489,7 +21502,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:181"
+  "at": "assets/submit.js:200"
  },
  "theme.acct.aria": {
   "text": "Your account: {name}",
