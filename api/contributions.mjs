@@ -43,17 +43,26 @@ const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1
 //   b) U+200D in einer Emoji-Folge: zwischen zwei Bildzeichen (Extended_Pictographic); hinter dem linken dürfen
 //      U+FE0F und ein Hautton (U+1F3FB bis U+1F3FF) stehen.
 //   c) U+FE0F direkt hinter einem Bildzeichen.
+//   d) U+200C und U+200D direkt hinter dem Vokaltilger (Virama) einer dieser Schriften, was auch folgt: ein Buchstabe,
+//      ein Leerschlag, ein Satzzeichen, das Ende (zweiter Nachtrag, F3). So endet die ältere, noch verbreitete
+//      Schreibung eines Schlusslauts in Malayalam («ജോണ്‍», John) und Bengalisch; unter a) ging das Bindezeichen dort
+//      verloren, und der Name zeigte einen sichtbaren Vokaltilger. Es ist die Regel der IDNA für diese beiden Zeichen
+//      (CONTEXTJ: erlaubt hinter einem Virama). Nur die Vokaltilger aus VIRAMAS, kein anderes Zeichen.
 // Alles andere aus INVISIBLE geht heraus wie bisher: ein Bindezeichen neben einem lateinischen, griechischen oder
 // kyrillischen Buchstaben, neben einer Ziffer, einem Leerschlag oder Satzzeichen, am Anfang oder Ende, zwischen zwei
-// Schriften, neben einem zweiten Bindezeichen; U+FE0F hinter einem Buchstaben; alle Richtungszeichen und Füllzeichen.
+// Schriften, neben einem zweiten Bindezeichen (jeweils ausser direkt hinter einem Vokaltilger); U+FE0F hinter einem
+// Buchstaben; alle Richtungszeichen und Füllzeichen.
 // Tastenzeichen («1» mit U+FE0F und U+20E3) und Flaggen aus Kennzeichen-Folgen (U+E0000 ff.) bleiben nicht erhalten.
 // Geurteilt wird, wenn alles Übrige fort ist, und über alle drei zugleich: was visible() ergibt, lässt es stehen.
 // Die Regel für E-Mail-Adressen (EMAIL oben, is_address() im Mailskript) nimmt weiterhin keines dieser Zeichen.
 const JOINER_SCRIPTS = "Arab Syrc Mong Nkoo Deva Beng Guru Gujr Orya Taml Telu Knda Mlym Sinh Mymr Khmr Tibt".split(" ");
+// Vokaltilger (Unicode: Kombinationsklasse 9) dieser Schriften: Devanagari 094D, Bengalisch 09CD, Gurmukhi 0A4D, Gujarati 0ACD, Oriya 0B4D, Tamil 0BCD, Telugu 0C4D, Kannada 0CCD, Malayalam 0D3B 0D3C 0D4D, Singhalesisch 0DCA, Tibetisch 0F84, Birmanisch 1039 103A, Khmer 17D2.
+const VIRAMAS = "\\u094d\\u09cd\\u0a4d\\u0acd\\u0b4d\\u0bcd\\u0c4d\\u0ccd\\u0d3b\\u0d3c\\u0d4d\\u0dca\\u0f84\\u1039\\u103a\\u17d2";
 const STAYS = (() => {
   const own = (s) => `(?=[\\p{L}\\p{M}])\\p{sc=${s}}`, any = (s) => `(?=[\\p{L}\\p{M}])\\p{scx=${s}}`;   // ein Buchstabe oder Zeichen der Schrift selbst; eines, das zu ihr gehört
   return new RegExp([
     ...JOINER_SCRIPTS.flatMap((s) => [`(?<=${own(s)})[\\u200c\\u200d](?=${any(s)})`, `(?<=${any(s)})[\\u200c\\u200d](?=${own(s)})`]),
+    `(?<=[${VIRAMAS}])[\\u200c\\u200d]`,
     "(?<=\\p{Extended_Pictographic}(?:\\ufe0f|[\\u{1f3fb}-\\u{1f3ff}]){0,2})\\u200d(?=\\p{Extended_Pictographic})",
     "(?<=\\p{Extended_Pictographic})\\ufe0f",
   ].join("|"), "uy");
