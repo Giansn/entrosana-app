@@ -173,6 +173,45 @@ def _tailnet_owner(ip: str) -> bool:
     return ok
 
 
+def src_ok(ip: str) -> bool:
+    """Von wo eine Konsole Anfragen annimmt: von dieser Maschine, und aus dem privaten Netz (100.64.0.0/10) nur von
+    Geräten des eigenen Kontos (tailscale whois, siehe _tailnet_owner). Eine Funktion für beide Konsolen (dritte Runde,
+    P7): bis dahin liess die zweite jede Adresse aus 100.64.0.0/10 bis zu ihrem Anmeldeformular."""
+    if ip in ("127.0.0.1", "::1"):
+        return True
+    try:
+        return ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10") and _tailnet_owner(ip)
+    except ValueError:
+        return False
+
+
+# Das Cookie «eaa» (dritte Runde, P7). Bis dahin trug es den Zugangsschlüssel selbst. Ein Cookie kennt keinen Port: der
+# Browser schickt es jedem Dienst, der unter demselben Namen auf einem anderen Port läuft, und der hatte damit den
+# Schlüssel, der beide Konsolen öffnet. Jetzt steht darin ein aus dem Schlüssel gerechneter Wert; den Schlüssel selbst
+# trägt nur noch das Anmeldeformular. Beide Konsolen rechnen gleich: eine Anmeldung gilt wie bisher für beide.
+def cookie_value(token: str) -> str:
+    return hmac.new(token.encode("utf-8"), b"entrosana console cookie v1", "sha256").hexdigest()
+
+
+def cookie_header(token: str) -> str:
+    return f"eaa={cookie_value(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000"
+
+
+def cookie_state(header, token) -> str:
+    """Was der Kopf «Cookie» einer Anfrage trägt: «ok» den gerechneten Wert; «alt» noch den Schlüssel selbst (ein
+    Cookie von vor der dritten Runde: das gilt als Anmeldung mit dem Schlüssel, und die Antwort ersetzt es, damit der
+    Schlüssel aus dem Browser verschwindet); sonst «»."""
+    if not token:
+        return ""
+    # Als Bytes verglichen: compare_digest() wirft bei Text mit Zeichen ausserhalb von ASCII, und was im Kopf steht, wählt der Absender.
+    values = [v.strip().encode("utf-8", "replace") for v in re.findall(r"(?:^|;)\s*eaa=([^;]*)", header or "")]
+    if any(hmac.compare_digest(v, cookie_value(token).encode("ascii")) for v in values):
+        return "ok"
+    if any(hmac.compare_digest(v, token.encode("utf-8")) for v in values):
+        return "alt"
+    return ""
+
+
 def backup(p: Path) -> str:
     BACKUPS.mkdir(parents=True, exist_ok=True)
     ts = time.strftime("%Y%m%d-%H%M%S")
@@ -2575,13 +2614,7 @@ class H(BaseHTTPRequestHandler):
         super().end_headers()
 
     def _src_ok(self):
-        ip = self.client_address[0]
-        if ip in ("127.0.0.1", "::1"):
-            return True
-        try:
-            return ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10") and _tailnet_owner(ip)
-        except ValueError:
-            return False
+        return src_ok(self.client_address[0])
 
     def _own_host(self):
         """Die Konsole antwortet nur unter ihrer eigenen Adresse: ein fremder Name, der auf sie zeigt (DNS-Rebinding), bekommt 403."""
@@ -2599,6 +2632,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("Referrer-Policy", "no-referrer")
+        if getattr(self, "_cookie_alt", False) and "Set-Cookie" not in (extra or {}):
+            self.send_header("Set-Cookie", cookie_header(TOKEN))   # ein Cookie mit dem Schlüssel selbst: ersetzen, siehe cookie_state()
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -2611,9 +2646,7 @@ class H(BaseHTTPRequestHandler):
     def _authed(self):
         if TAILNET_OPEN and self._src_ok():   # Entscheid des Eigentümers, 2026-09-08: im Tailnet reicht das Tailnet
             return True
-        c = self.headers.get("Cookie", "")
-        m = re.search(r"eaa=([^;]+)", c)
-        return bool(m and TOKEN and hmac.compare_digest(m.group(1), TOKEN))
+        return cookie_state(self.headers.get("Cookie", ""), TOKEN) != ""
 
     def do_GET(self):
         if not self._src_ok():
@@ -2622,13 +2655,12 @@ class H(BaseHTTPRequestHandler):
         if not self._own_host():
             self._send(403, host_refused(self, "Host", self.headers.get("Host")), "text/plain; charset=utf-8")
             return
+        self._cookie_alt = cookie_state(self.headers.get("Cookie", ""), TOKEN) == "alt"
         u = urlparse(self.path)
         if u.path == "/login":
             key = parse_qs(u.query).get("key", [""])[0]
-            if TOKEN and hmac.compare_digest(key, TOKEN):
-                self._send(302, "", extra={
-                    "Set-Cookie": f"eaa={TOKEN}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000",
-                    "Location": "/"})
+            if TOKEN and hmac.compare_digest(key.encode("utf-8"), TOKEN.encode("utf-8")):
+                self._send(302, "", extra={"Set-Cookie": cookie_header(TOKEN), "Location": "/"})
             else:
                 self._send(200, page("entrosana.app admin · login",
                     "<h1>Zugang</h1>"

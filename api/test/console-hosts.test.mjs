@@ -48,12 +48,15 @@ async function console_(script, env, ready) {
 // calls.log und scheitert. So zeigt ein Test, ob eine Anfrage die Konsole arbeiten liess, und keine Probe fasst ein
 // echtes Repository oder den Dienstverwalter dieser Maschine an. Dazu ein Proxy, den es nicht gibt: was die Konsole
 // von sich aus holen wollte (stand() fragt die Live-Seite), käme nicht von dieser Maschine weg.
-function stubs(home) {
+function stubs(home, answers = {}) {
   mkdirSync(join(home, "bin"), { recursive: true });
-  for (const name of ["git", "systemctl", "tailscale"]) { const f = join(home, "bin", name); writeFileSync(f, `#!/bin/sh\necho "${name} $*" >> "$HOME/calls.log"\nexit 1\n`); chmodSync(f, 0o755); }
+  for (const name of ["git", "systemctl", "tailscale"]) { const f = join(home, "bin", name); writeFileSync(f, `#!/bin/sh\necho "${name} $*" >> "$HOME/calls.log"\n${answers[name] || "exit 1"}\n`); chmodSync(f, 0o755); }
   return { PATH: join(home, "bin") + ":" + process.env.PATH, http_proxy: "http://127.0.0.1:9", https_proxy: "http://127.0.0.1:9", HTTP_PROXY: "http://127.0.0.1:9", HTTPS_PROXY: "http://127.0.0.1:9", no_proxy: "", NO_PROXY: "" };
 }
 const calls = (c, name) => (existsSync(join(c.home, "calls.log")) ? readFileSync(join(c.home, "calls.log"), "utf8").split("\n") : []).filter((l) => l.startsWith(name + " "));
+const keyOf = (c) => readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
+// Anmelden mit dem Schlüssel, wie das Formular der Konsole es tut; zurück kommt «eaa=<wert>» für den Kopf Cookie.
+const signIn = async (c) => ((await c.call("GET", "/login?key=" + keyOf(c))).h["set-cookie"] || [""])[0].split(";")[0];
 const status = async (c, hosts, path = "/login") => { const out = {}; for (const h of hosts) out[h] = (await c.call("GET", path, { host: h })).s; return out; };
 const all = (hosts, code) => Object.fromEntries(hosts.map((h) => [h, code]));
 
@@ -92,8 +95,8 @@ test("konsole :8397: dieselben prüfungen von Host, Origin und Content-Type wie 
       { [own]: 200, [`localhost:${P}`]: 200, [`entrosana-admin:${P}`]: 200, [`Entrosana-Admin.:${P}`]: 200, [`evil.example:${P}`]: 403 });
     const refused = await c.call("GET", "/healthz", { host: `evil.example:${P}` });
     assert.match(refused.t, /evil\.example/); assert.match(refused.t, /ADMIN_HOSTS/); assert.match(c.log(), /403 .*evil\.example/);
-    // Schreiben, mit dem Schlüssel der Konsole als Cookie (im Tailnet verlangt diese Konsole ihn immer).
-    const cookie = "eaa=" + readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
+    // Schreiben, angemeldet mit dem Schlüssel der Konsole (diese Konsole verlangt die Anmeldung immer).
+    const cookie = await signIn(c);
     const post = (o) => c.call("POST", "/api/gibt-es-nicht", { cookie, body: {}, ...o });
     assert.equal((await post({ origin: `http://${own}`, type: "application/json" })).s, 404, "eigene Seite und JSON: bis zum Pfad");
     assert.equal((await post({ origin: `http://entrosana-admin:${P}`, host: `entrosana-admin:${P}`, type: "application/json" })).s, 404);
@@ -115,8 +118,7 @@ test("beide konsolen: jede antwort verbietet den rahmen einer fremden seite, den
   for (const [script, ready] of [["admin-app.py", /admin auf/], ["admin-modules-ux.py", /UX page editor/]]) {
     const c = await console_(script, (p, home) => { writeFileSync(join(home, "entrosana-app", "start.html"), "<!DOCTYPE html><html lang=\"en\"><head><title>Start</title></head><body><h1>Start</h1><p>Ein Satz.</p></body></html>\n"); return { HOST: "127.0.0.1" }; }, ready);
     try {
-      const P = c.port, own = `127.0.0.1:${P}`, key = readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
-      const cookie = ((await c.call("GET", "/login?key=" + key)).h["set-cookie"] || [""])[0].split(";")[0];
+      const P = c.port, own = `127.0.0.1:${P}`, key = keyOf(c), cookie = await signIn(c);
       const answers = {
         "die Anmeldeseite (200)": [200, await c.call("GET", "/login")],
         "die Vorschau, die der Editor einrahmt (200)": [200, await c.call("GET", "/preview/start.html", { cookie })],
@@ -171,6 +173,74 @@ test("konsole :8396: /api/stand antwortet nur ihrer eigenen seite und nimmt höc
     const page = await c.call("GET", "/sync"); assert.equal(page.s, 200);
     assert.match(page.t, /fetch\('\/api\/stand\?'\+q,\{cache:'no-store',headers:\{'X-Console':'1'\}\}\)/, "die Seite der Konsole ruft /api/stand ohne ihren Kopf");
   } finally { await c.stop(); }
+});
+
+// Dritte Runde (P7): das Cookie «eaa» trug den Zugangsschlüssel selbst. Ein Cookie kennt keinen Port: der Browser
+// schickt es jedem Dienst, der unter demselben Namen auf einem anderen Port läuft, und der hatte damit den Schlüssel,
+// der beide Konsolen öffnet und sich nicht zurückziehen lässt, ohne die Datei zu ersetzen. Jetzt steht im Cookie ein
+// aus dem Schlüssel gerechneter Wert (HMAC-SHA-256), in beiden Konsolen derselbe, damit eine Anmeldung wie bisher für
+// beide gilt. Ein Cookie von vorher, das noch den Schlüssel trägt, gilt als Anmeldung mit dem Schlüssel (das ist es) und
+// wird mit der ersten Antwort ersetzt: danach liegt der Schlüssel in keinem Browser mehr.
+test("beide konsolen: im cookie steht ein aus dem schlüssel gerechneter wert, nie der schlüssel; ein altes cookie wird ersetzt", { skip }, async () => {
+  const values = [];
+  for (const [script, ready] of [["admin-app.py", /admin auf/], ["admin-modules-ux.py", /UX page editor/]]) {
+    const c = await console_(script, () => ({ HOST: "127.0.0.1" }), ready);
+    try {
+      const key = keyOf(c), login = await c.call("GET", "/login?key=" + key);
+      assert.equal(login.s, 302); assert.equal((login.h["set-cookie"] || []).length, 1, script + ": genau ein Cookie nach der Anmeldung");
+      const set = login.h["set-cookie"][0], value = (/^eaa=([^;]+)/.exec(set) || [])[1];
+      assert.ok(!set.includes(key), script + ": das Cookie trägt den Zugangsschlüssel selbst");
+      assert.match(value, /^[0-9a-f]{64}$/, script + ": kein gerechneter Wert"); assert.match(set, /; HttpOnly/); assert.match(set, /; SameSite=Strict/);
+      values.push([key, value]);
+      // Ein Cookie von vor der dritten Runde (der Schlüssel selbst): die Antwort ersetzt es durch den gerechneten Wert.
+      const old = await c.call("GET", "/gibt-es-nicht", { cookie: "eaa=" + key });
+      assert.equal(old.s, 404, script + ": das alte Cookie sperrt aus");
+      assert.equal((old.h["set-cookie"] || [])[0], set, script + ": das alte Cookie mit dem Schlüssel wird nicht ersetzt");
+      // Mit dem gerechneten Wert kommt nichts Neues zurück.
+      assert.equal((await c.call("GET", "/gibt-es-nicht", { cookie: "eaa=" + value })).h["set-cookie"], undefined);
+      if (script === "admin-modules-ux.py") {   // diese Konsole verlangt die Anmeldung immer
+        const where = async (cookie) => { const r = await c.call("GET", "/gibt-es-nicht", { cookie }); return r.s === 302 ? r.h.location : r.s; };
+        assert.equal(await where("eaa=" + value), 404, "der gerechnete Wert meldet nicht an");
+        assert.equal(await where("andere=1; eaa=" + value + "; nochwas=2"), 404);
+        for (const wrong of [undefined, "eaa=falsch", "eaa=" + value.slice(0, 63), "eaa=" + value + "0", "xeaa=" + value, "eaa=" + key.split("").reverse().join(""), "eaa=", "eaa=\u00e9\u00fc"]) assert.equal(await where(wrong), "/login", String(wrong));
+        // Zeichen ausserhalb von ASCII im Cookie oder im Schlüssel: abgewiesen wie jeder falsche Wert (vorher brach die Verbindung ohne Antwort ab).
+        assert.equal((await c.call("GET", "/login?key=%C3%A9%C3%BC")).s, 200, "ein Schlüssel mit Umlauten: das Formular, kein Abbruch");
+        assert.equal((await c.call("POST", "/api/gibt-es-nicht", { cookie: "eaa=falsch", origin: `http://127.0.0.1:${c.port}`, type: "application/json", body: {} })).s, 403);
+      }
+    } finally { await c.stop(); }
+  }
+  // Jede Konsole hier hat ihren eigenen Schlüssel (eigener Ordner): andere Schlüssel, andere Werte.
+  assert.notEqual(values[0][0], values[1][0]); assert.notEqual(values[0][1], values[1][1]);
+});
+
+// Dritte Runde (P7): die zweite Konsole liess jede Adresse aus 100.64.0.0/10 bis zum Anmeldeformular, die erste nur
+// Geräte des eigenen Kontos (tailscale whois: der Anmeldename stimmt, das Gerät trägt keine Marke). Jetzt ist es eine
+// Funktion für beide. Hier ohne Netz geprüft: beide Dateien werden geladen, wie die zweite die erste lädt, und für
+// Herkunftsadressen befragt; «tailscale» ist ein Stellvertreter, der je Adresse antwortet und jeden Aufruf festhält.
+test("beide konsolen: dieselbe prüfung der herkunft, im privaten netz nur geräte des eigenen kontos", { skip }, () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-src-"));
+  try {
+    const env = { ...process.env, HOME: home, PYTHONDONTWRITEBYTECODE: "1", ADMIN_TAILNET_LOGINS: "owner@example", ...stubs(home, { tailscale: `case "$3" in
+  100.64.0.1|100.127.255.254) echo '{"UserProfile":{"LoginName":"owner@example"},"Node":{}}';;
+  100.64.0.2) echo '{"UserProfile":{"LoginName":"guest@example"},"Node":{}}';;
+  100.64.0.3) echo '{"UserProfile":{"LoginName":"owner@example"},"Node":{"Tags":["tag:server"]}}';;
+  *) exit 1;;
+esac` }) };
+    const ips = ["127.0.0.1", "::1", "100.64.0.1", "100.127.255.254", "100.64.0.2", "100.64.0.3", "100.64.0.4", "100.128.0.1", "100.63.255.255", "192.168.1.5", "10.0.0.1", "203.0.113.7", "::ffff:100.64.0.1", "fd7a:115c:a1e0::1", "kein-ip"];
+    const r = spawnSync("python3", ["-c", `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("ux", sys.argv[1]); ux = importlib.util.module_from_spec(spec); spec.loader.exec_module(ux)
+class Von:
+    def __init__(self, ip): self.client_address = (ip, 50000)
+print(json.dumps({ip: [ux.aa.H._src_ok(Von(ip)), ux.H._src_ok(Von(ip))] for ip in json.loads(sys.argv[2])}))
+`, join(ROOT, "admin-modules-ux.py"), JSON.stringify(ips)], { env, encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    const yes = [true, true], no = [false, false];   // [erste Konsole, zweite Konsole]
+    assert.deepEqual(JSON.parse(r.stdout), { "127.0.0.1": yes, "::1": yes, "100.64.0.1": yes, "100.127.255.254": yes, "100.64.0.2": no, "100.64.0.3": no, "100.64.0.4": no,
+      "100.128.0.1": no, "100.63.255.255": no, "192.168.1.5": no, "10.0.0.1": no, "203.0.113.7": no, "::ffff:100.64.0.1": no, "fd7a:115c:a1e0::1": no, "kein-ip": no });
+    // Gefragt wird tailscale nur für Adressen aus 100.64.0.0/10, und je Adresse einmal (die Antwort gilt fünf Minuten).
+    assert.deepEqual(readFileSync(join(home, "calls.log"), "utf8").trim().split("\n").sort(), ["100.127.255.254", "100.64.0.1", "100.64.0.2", "100.64.0.3", "100.64.0.4"].map((ip) => "tailscale whois --json " + ip));
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("beide konsolen: ohne HOST in der umgebung lauschen sie auf 127.0.0.1, nicht auf einer privaten adresse", () => {
