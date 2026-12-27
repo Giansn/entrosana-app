@@ -23,7 +23,7 @@ import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState } from "./services.mjs";
-import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha } from "./auth.mjs";
+import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
 
@@ -152,7 +152,7 @@ routes.set("GET /api/me", (ctx) => {
     ui_lang: a.ui_lang || null,   // Sprache der Oberfläche (i18n, 2026-12-01); null heisst Englisch
     public_page: !!a.public_page,   // die öffentliche Seite: aus, bis die Person sie einschaltet (027)
     profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] },
-    avatar: a.avatar ? (a.avatar_updated || "1") : null,
+    avatar: a.avatar ? pictureKeyOf(a.id) : null,   // der Schlüssel des Bildes (siehe pictureKey unten); die Seiten hängen ihn als ?v= an
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
 });
 
@@ -1043,7 +1043,7 @@ routes.set("POST /api/me/avatar", async (ctx) => {
   const now = new Date().toISOString();
   db.prepare("UPDATE actors SET avatar = ?, avatar_type = ?, avatar_updated = ? WHERE id = ?").run(buf, kind[0], now, ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `picture set (${kind[0]}, ${buf.length} B)` });
-  send(ctx.res, 200, { ok: true, avatar: now });
+  send(ctx.res, 200, { ok: true, avatar: pictureKey(buf) });
 });
 routes.set("DELETE /api/me/avatar", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
@@ -1051,13 +1051,24 @@ routes.set("DELETE /api/me/avatar", (ctx) => {
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "picture removed" });
   send(ctx.res, 200, { ok: true, avatar: null });
 });
+// Das Bild gehört zur öffentlichen Seite (2026-12-27, Audit Fund 10, der Punkt «Bilder»): für alle gibt es es nur,
+// solange die Person ihre Seite eingeschaltet hat. Sonst liefert die Adresse es nur mit dem Schlüssel des Bildes
+// (?v=…), und den erfährt nur das Konto selbst (GET /api/me, die Antwort auf das Hochladen). Vorher gab die Adresse
+// jedes Bild jedem, der die Nummer des Kontos kannte oder durchzählte, auch von Konten ohne Namen und ohne Seite.
+// Der Schlüssel ist aus dem Bild gerechnet: wer ihn kennt, hat das Bild schon gesehen; nichts ist zu speichern und
+// nichts zu erneuern. Die Seiten hängen ?v= seit jeher an (damit ein neues Bild sofort erscheint) und bleiben, wie sie sind.
+const pictureKey = (bytes) => sha(bytes).slice(0, 32);
+const pictureKeyOf = (id) => { const r = db.prepare("SELECT avatar FROM actors WHERE id = ?").get(id); return r && r.avatar ? pictureKey(r.avatar) : null; };
 patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
   GET: (ctx, [id]) => {
-    const r = db.prepare("SELECT avatar, avatar_type, avatar_updated FROM actors WHERE id = ? AND email IS NOT NULL").get(Number(id));
+    const r = db.prepare("SELECT avatar, avatar_type, avatar_updated, name, confirmed, public_page FROM actors WHERE id = ? AND email IS NOT NULL").get(Number(id));
     if (!r || !r.avatar) throw new HttpError(404, "no picture");
+    const open = !!(r.public_page && r.confirmed && r.name);
+    if (!open && !same(ctx.query.get("v") || "", pictureKey(r.avatar))) throw new HttpError(404, "no picture");
     const etag = `"${Buffer.from(r.avatar_updated || "").toString("base64url")}"`;
-    if (ctx.req.headers["if-none-match"] === etag) { ctx.res.writeHead(304, { ETag: etag, "X-Robots-Tag": NOINDEX }); return ctx.res.end(); }
-    ctx.res.writeHead(200, { "Content-Type": r.avatar_type, "Content-Length": r.avatar.length, "Cache-Control": "public, max-age=300", ETag: etag, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX });
+    const cache = open ? "public, max-age=300" : "private, max-age=300";   // ohne Seite hält kein gemeinsamer Zwischenspeicher das Bild
+    if (ctx.req.headers["if-none-match"] === etag) { ctx.res.writeHead(304, { ETag: etag, "Cache-Control": cache, "X-Robots-Tag": NOINDEX }); return ctx.res.end(); }
+    ctx.res.writeHead(200, { "Content-Type": r.avatar_type, "Content-Length": r.avatar.length, "Cache-Control": cache, ETag: etag, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX });
     ctx.res.end(Buffer.from(r.avatar));
   },
 }]);

@@ -40,7 +40,9 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 
 ## Picture
 
-`POST /api/me/avatar` with the image bytes as the body and its `Content-Type`; the platform stores a 256 × 256 version. `DELETE /api/me/avatar` removes it. `GET /api/avatars/<id>` is public and answers 404 when there is none.
+`POST /api/me/avatar` with `{"data": "…"}`: the image as base64 or as a `data:` URL, a JPEG, PNG or WebP of at most 180 KB (the account page scales a picture to 256 × 256 before sending it). The answer carries `avatar`, the key of the picture, and so does `GET /api/me`. `DELETE /api/me/avatar` removes it.
+
+`GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key.
 
 ## Public profiles, public
 

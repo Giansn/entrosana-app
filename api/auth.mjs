@@ -20,7 +20,7 @@ export function serviceToken() {
   }
   return readFileSync(TOKEN_FILE, "utf8").trim();
 }
-function same(a, b) {
+export function same(a, b) {
   const x = Buffer.from(String(a)), y = Buffer.from(String(b));
   return x.length === y.length && timingSafeEqual(x, y);
 }

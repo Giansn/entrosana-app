@@ -59,9 +59,10 @@ test("dienst: jede antwort unter /api/ trägt noindex, auch öffentliche dateien
     // Ein Profilbild (kleinstes PNG), frisch und als 304.
     const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
     r = await fetch(base + "/api/me/avatar", { method: "POST", headers: { ...auth, "Content-Type": "application/json" }, body: JSON.stringify({ data: png }) });
-    assert.equal(r.status, 200);
-    r = await fetch(`${base}/api/avatars/${me}`); await r.arrayBuffer();
+    assert.equal(r.status, 200); const key = (await r.json()).avatar;   // ohne öffentliche Seite kommt das Bild nur mit seinem Schlüssel (picture.test.mjs)
+    r = await fetch(`${base}/api/avatars/${me}?v=${key}`); await r.arrayBuffer();
     assert.equal(r.status, 200); assert.equal(r.headers.get("x-robots-tag"), "noindex");
-    assert.deepEqual(await robots(`/api/avatars/${me}`, { headers: { "If-None-Match": r.headers.get("etag") } }), [304, "noindex"]);
+    assert.deepEqual(await robots(`/api/avatars/${me}?v=${key}`, { headers: { "If-None-Match": r.headers.get("etag") } }), [304, "noindex"]);
+    assert.deepEqual(await robots(`/api/avatars/${me}`), [404, "noindex"]);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
