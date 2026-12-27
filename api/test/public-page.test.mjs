@@ -182,9 +182,10 @@ test("kontoseite: der schalter speichert sofort und für sich, sagt es, und spri
   assert.deepEqual(sent, [{ public_page: true }, { public_page: false }], "schnelles Umschalten: der zweite Stand wurde nicht gespeichert");
   assert.equal(me.public_page, false); assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Saved: your public page is off\./);
   sent.length = 0;
-  // Scheitert das Speichern, steht der Schalter wieder, wo er war, und die Seite sagt es.
+  // Scheitert das Speichern, liest die Seite nach, zeigt, was gespeichert ist, und sagt es (dritte Runde; vorher «The
+  // switch is back where it was.», ohne nachzusehen: die Fälle dazu stehen in public-page-switch.test.mjs).
   fail = true; v.box.checked = true; v.box.fire("change"); await p.settle(); v = now();
-  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Not saved.*The switch is back where it was\./);
+  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Not saved: internal error\. Your public page is off\./);
   // «Save profile» schickt den Schalter nicht mehr mit.
   fail = false; sent.length = 0;
   p.withText(/^Save profile$/, "button")[0].closest("form").fire("submit"); await p.settle();
