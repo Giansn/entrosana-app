@@ -14,7 +14,7 @@ Your list of services, the checks the entrosana platform runs, and the heartbeat
  "places": ["via tunnel", "cloudflared", "LAN", "tailnet", "container only", "oneshot", "cloud", "on site"], "intervals": [5, 15, 60, 240, 1440], "max": 30}
 ```
 
-`state` is `ok`, `warn`, `off` or `wait`; `target_hint` is the origin of a checked address, never the full address. For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
+`state` is `ok`, `warn`, `off` or `wait`; `target_hint` is the origin of a checked address, never the full address. The team reads the full address of every account's services through `GET /api/services` (see [Team endpoints](/reference/team-endpoints)). For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
 
 ## Add
 

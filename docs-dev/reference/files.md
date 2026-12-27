@@ -38,8 +38,10 @@ Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name, 411 w
 | `PATCH /api/me/files/<id>` | `public` true or false, `label` up to 60, `name` keeping the same ending |
 | `DELETE /api/me/files/<id>` | removes it; answers `used` and `quota` |
 
+An upload, a change that changes something (`now public`, `now private`, `label changed`, `renamed`) and a deletion each write a line into the record trail, with the file's number and without its name, title or content.
+
 ## Read, public for public files
 
-`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. A private file answers 404 to everyone but its owner, who may read it with a token. Public files are cached at the edge for five minutes; private ones never.
+`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. A private file answers 404 to everyone but its owner, who may read it with a token; the platform's team gets 404 as well. Public files are cached at the edge for five minutes; private ones never.
 
 > **Note:** Every file is mirrored into the encrypted backup per file. A deleted file leaves the backups after 14 days.

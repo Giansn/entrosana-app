@@ -25,7 +25,7 @@ The platform checks from its server in Switzerland. Addresses inside private net
 
 ## Who sees what
 
-Only you see your list. Addresses stay on the server; the list shows name, category and result. The owner also sees the services of the platform's own machine in the same list, read from the machine every ten minutes.
+You see your list, and so does the platform's team: the owner and the reviewers can read every account's services with the full address a check goes to, so leave passwords and keys out of an address. Nobody else sees them. The list is not public, and what it answers to you shows name, category and result. The owner also sees the services of the platform's own machine in the same list, read from the machine every ten minutes.
 
 ## Limits
 

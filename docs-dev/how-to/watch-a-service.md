@@ -21,3 +21,5 @@ Let the entrosana platform open something of yours on a rhythm and tell you whet
 **check now** runs the check at once, up to 60 times an hour. **remove** deletes the entry.
 
 > **Note:** Private addresses are refused unless you are the owner of the platform. Use a heartbeat for machines inside your network, see [Report with a heartbeat](/how-to/report-with-a-heartbeat).
+
+> **Note:** The platform's team can see the address you enter. Leave passwords and keys out of it.

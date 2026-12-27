@@ -975,6 +975,9 @@ patterns.push([/^\/api\/me\/files$/, {
       db.prepare("UPDATE files SET size = ?, sha256 = ? WHERE id = ?").run(got.size, got.sha256, id);
     } catch (e) { db.prepare("DELETE FROM files WHERE id = ?").run(id); throw e.status ? new HttpError(e.status, e.message) : e; }
     const item = listFiles(db, ctx.actor.id).find(f => f.id === Number(id));
+    // Kette (2026-12-27, Audit Fund 11): Hochladen, Ändern und Löschen einer Datei sind Zeilen mit der Nummer der Datei,
+    // wie die Docs es sagen; bis dahin wurde keine geschrieben. Ohne Namen und Titel: die Kette bleibt pseudonym.
+    auditAppend(db, { kind: "file.add", actor_id: ctx.actor.id, resource: "file:" + id, text: `file added (${chk.ext}, ${item.size} B, ${item.public ? "public" : "private"})` });
     send(ctx.res, 201, { ok: true, item, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
   },
 }]);
@@ -982,27 +985,32 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
   PATCH: async (ctx, [id]) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
-    const body = await readJson(ctx.req); const sets = [], vals = [];
-    if (body.public !== undefined) { sets.push("public = ?"); vals.push(body.public ? 1 : 0); }
+    const body = await readJson(ctx.req); const sets = [], vals = [], changed = [];
+    if (body.public !== undefined) { const v = body.public ? 1 : 0; sets.push("public = ?"); vals.push(v); if (v !== row.public) changed.push(v ? "now public" : "now private"); }
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
-    if (body.label !== undefined) { sets.push("label = ?"); vals.push(String(body.label || "").replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60)); }
-    if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); }
+    if (body.label !== undefined) { const l = String(body.label || "").replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
+    if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }
     if (sets.length) db.prepare("UPDATE files SET " + sets.join(", ") + " WHERE id = ?").run(...vals, row.id);
+    if (changed.length) auditAppend(db, { kind: "file.change", actor_id: ctx.actor.id, resource: "file:" + row.id, text: changed.join(", ") });
     send(ctx.res, 200, { ok: true, item: listFiles(db, ctx.actor.id).find(f => f.id === row.id) });
   },
   DELETE: (ctx, [id]) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
-    removeFile(db, FILES_ROOT, row); send(ctx.res, 200, { ok: true, deleted: row.id, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
+    removeFile(db, FILES_ROOT, row);
+    auditAppend(db, { kind: "file.delete", actor_id: ctx.actor.id, resource: "file:" + row.id, text: "file deleted" });
+    send(ctx.res, 200, { ok: true, deleted: row.id, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
   },
 }]);
-// Ausliefern: öffentliche Dateien für alle, private nur für das Konto und das Team.
+// Ausliefern: öffentliche Dateien für alle, private nur für das Konto, dem sie gehören. Bis 2026-12-27 las sie auch
+// das Team (jedes Konto mit der Rolle reviewer oder owner und die Dienstmarke der Konsole), während die Docs
+// «a private one only you» sagten (Audit Fund 11; Entscheid: privat heisst privat).
 // Als Anhang; PDF und Bilder mit ?inline=1 im Rahmen (Vorschau auf der Profilseite).
 // Immer nosniff, Typ aus der Zulassungsliste und nie aus dem Upload.
 patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,200})$/, {
   GET: (ctx, [actorId, id]) => {
     const row = fileRow(db, Number(actorId), id);
-    const mine = ctx.actor && (ctx.actor.id === Number(actorId) || isTeam(ctx.actor));
+    const mine = ctx.actor && ctx.actor.id === Number(actorId);
     if (!row || (!row.public && !mine)) throw new HttpError(404, "no such file");
     const path = pathFor(FILES_ROOT, row);
     const inline = new URL(ctx.req.url || "/", "http://x").searchParams.get("inline") === "1";
