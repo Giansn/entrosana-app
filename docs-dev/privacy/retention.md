@@ -15,7 +15,8 @@ Everything the entrosana platform stores has a deletion rule. The record chain i
 | Services | name, kind, the address to check, results | until you remove them |
 | Sign-in and confirmation links | the address the link was sent to, a hash of the link, its purpose and expiry, the name typed into the form if there was one, and for a proposal's link the number of the proposal | 20 minutes for sign-in, one hour for a confirmation, seven days for an invitation; removed seven days after use or expiry |
 | Request log of the platform | IP address, path, status, duration, account number when signed in | 14 days |
-| Visit log of the web server | time, host, IP address, method, address, status, size, referring page, browser identification, country code and duration | 52 days |
+| Visit log of the web server | time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration; path and referring page without the query since 27 December 2026 | 52 days |
+| Error log of the web server | time, IP address and the full address of a request that ended in a server error | 52 days |
 | Record chain | account numbers, times, kinds, short texts, and a truncated hash of an address where a link or an invitation was sent; no names, addresses or texts of the people who use the platform (lines from the platform's setup in September 2026 name the operator's own address) | permanently |
 | Backups | the nightly copy of the database, encrypted (AES-256), on our own computers in Switzerland and one copy at Proton Drive (Proton AG, Switzerland), which cannot read it; uploaded files are mirrored encrypted the same way | the newest 14 backups are kept; older ones are deleted; a deleted file leaves the mirror after 14 days |
 

@@ -8,7 +8,7 @@ On a virtual server in Switzerland that we rent from Infomaniak Network SA (Gene
 
 ## Visiting the pages
 
-The web server writes a visit log: time, host, IP address, method, address, status, size, referring page, browser identification, country code and duration. A report counts visits from this log; it uses no script and no cookie. The log is rotated daily and kept for 52 days. The platform also keeps a request log with IP address, path, status, duration and, if you are signed in, your account number; it is deleted after 14 days. The pages set no cookies of their own; Cloudflare can set a security cookie when it challenges a request it considers suspicious.
+The web server writes a visit log: time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration. Since 27 December 2026 the path and the referring page are written without the query, the part of an address after a «?»: no search text and no key from a link goes into the log. Lines written before that day can still hold one until they are deleted. A report counts visits from this log; it uses no script and no cookie. The log is rotated daily and kept for 52 days. If a request ends in a server error, the web server's error log keeps its full address, for the same 52 days. The platform also keeps a request log with IP address, path, status, duration and, if you are signed in, your account number; it is deleted after 14 days. The pages set no cookies of their own; Cloudflare can set a security cookie when it challenges a request it considers suspicious.
 
 ## What is public
 

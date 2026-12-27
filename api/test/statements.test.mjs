@@ -23,18 +23,21 @@ test("richtlinien: ein mensch aus dem team entscheidet über jeden vorschlag; ni
 // Kontoseite sagen dasselbe wie die verbindliche Erklärung auf entrosana.com (Stand 27.12.2026): wo die Daten liegen,
 // wie viele Sicherungen bleiben, was das Besuchsprotokoll des Webservers festhält, und «large language model (LLM)».
 const HOSTING = "a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland)";
-const VISIT_LOG = "time, host, IP address, method, address, status, size, referring page, browser identification, country code and duration";
+const VISIT_LOG = "time, host, IP address, method, path, status, size, referring page, browser identification, country code and duration";
+// Dritte Runde: seit dem 27.12.2026 schreibt der Webserver Pfad und verweisende Seite ohne den Abfrageteil (nginx, 00-log-path.conf).
+const NO_QUERY = "Since 27 December 2026 the path and the referring page are written without the query";
 test("datenschutz: die seiten der plattform sagen, was die verbindliche erklärung sagt", () => {
   for (const [name, text] of both("privacy/summary.md")) {
     assert.ok(text.includes("On " + HOSTING + "."), name + ": der Satz zum Ort der Daten fehlt");
     assert.ok(text.includes("Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on)"), name + ": Infomaniak fehlt unter den Empfängern");
     assert.ok(text.includes(VISIT_LOG) && /kept for 52 days/.test(text), name + ": das Besuchsprotokoll fehlt");
+    assert.ok(text.includes(NO_QUERY) && /error log keeps its full address/.test(text), name + ": es fehlt, dass das Besuchsprotokoll keinen Abfrageteil mehr hält, oder der Satz zum Fehlerprotokoll");
     assert.equal(/language model/.exec(text).index, text.indexOf("a large language model (LLM)") + "a large ".length, name + ": die erste Nennung ist nicht «a large language model (LLM)»");
     assert.doesNotMatch(text, /(?<!large )language model|No analytics|one encrypted backup copy at Proton Drive \(Proton AG, Switzerland\)\. Processing/, name);
   }
   for (const [name, text] of both("privacy/retention.md")) {
     assert.ok(text.includes("the newest 14 backups are kept; older ones are deleted"), name + ": die Regel für die Sicherungen fehlt");
-    assert.ok(text.includes("| " + VISIT_LOG + " | 52 days |"), name + ": die Zeile zum Besuchsprotokoll fehlt");
+    assert.ok(text.includes("| Visit log of the web server | " + VISIT_LOG + "; path and referring page without the query since 27 December 2026 | 52 days |") && text.includes("| Error log of the web server |"), name + ": die Zeilen zu Besuchs- und Fehlerprotokoll fehlen");
     assert.doesNotMatch(text, /without a fixed limit/, name);
   }
   for (const [name, text] of both("concepts/record-trail.md")) assert.ok(text.includes("It holds no names, addresses or texts of the people who use the platform"), name);
