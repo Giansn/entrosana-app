@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
-import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, ended } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const NOW = new Date().toISOString();
 
@@ -35,6 +35,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
   for (const [slug, a] of [["fremd", other], ["fremd", me]]) db.prepare("INSERT INTO module_contributors(slug,actor_id,added) VALUES (?,?,?)").run(slug, a, NOW);
   for (const [slug, a] of [["fremd", me], ["fremd", other], ["anderes", me]]) db.prepare("INSERT INTO points(slug,actor_id,created) VALUES (?,?,?)").run(slug, a, NOW);
   const { token } = issueToken(db, me);
+  db.prepare("UPDATE actors SET org = 'Schule', role = 'Lehrperson', about = 'Zeile', website = 'https://x.ch/', ui_lang = 'de', public_page = 1, confirmed = ?, dormant_notice = ? WHERE id = ?").run(NOW, NOW, me);   // jedes Feld gefüllt
   db.close();
 
   const port = await freePort();
@@ -53,7 +54,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
 
     const d = await fetch(`http://127.0.0.1:${port}/api/me`, { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });
     assert.equal(d.status, 200);
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }   // sonst schreibt er noch in den Ordner, der gleich weggeräumt wird (ENOTEMPTY)
 
   ({ db } = open(join(dir, "hub.sqlite")));
   assert.equal(db.prepare("SELECT COUNT(*) n FROM points WHERE actor_id = ?").get(me).n, 0);
@@ -63,6 +64,9 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
   assert.equal(db.prepare("SELECT COUNT(*) n FROM files WHERE actor_id = ?").get(me).n, 0);
   const a = db.prepare("SELECT email, name, bio, place, contact_email, avatar FROM actors WHERE id = ?").get(me);
   assert.deepEqual({ ...a }, { email: null, name: "(erased)", bio: null, place: null, contact_email: null, avatar: null });
+  // privacy/retention.md, Zeile «Account»: es bleiben die Nummer und die Zeiten von Anmeldung, Bestätigung und Hinweis (2026-12-27).
+  const left = db.prepare("SELECT * FROM actors WHERE id = ?").get(me);
+  assert.deepEqual(Object.keys(left).filter((k) => left[k] !== null && left[k] !== 0).sort(), ["confirmed", "created", "dormant_notice", "id", "kind", "name"], "nach dem Löschen bleibt mehr, als die Datenschutzseite sagt");
   db.close();
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
@@ -78,7 +82,7 @@ test("ein vorschlag speichert keine spur, auch wenn eine alte seite sie mitschic
     const r = await fetch(`http://127.0.0.1:${port}/api/contributions`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     assert.equal(r.status, 202);
     assert.equal((await r.json()).trail_ok, null);
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }
   const { db } = open(join(dir, "hub.sqlite"));
   const c = db.prepare("SELECT trail_md, trail_json, trail_ok FROM contributions").get();
   assert.equal(c.trail_md, ""); assert.equal(c.trail_json, "[]"); assert.equal(c.trail_ok, null);
@@ -125,7 +129,7 @@ test("kontaktformular: brief an info@ mit antwort-an, nichts gespeichert, honigf
     for (let i = 0; i < 3; i++) assert.equal((await post(ok)).status, 200);          // fünf je Stunde, die sechste wird abgewiesen
     r = await post(ok);
     assert.equal(r.status, 429); assert.equal(mails().length, 5);
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }
   const { db } = open(join(dir, "hub.sqlite"));
   assert.equal(db.prepare("SELECT COUNT(*) n FROM requests").get().n, 0);           // nichts gespeichert
   const lines = db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").all();
@@ -148,7 +152,7 @@ test("kontaktformular: eigene stundengrenze über alle absender, damit es die br
     assert.equal((await post(2)).status, 200);
     const r = await post(3);
     assert.equal(r.status, 429); assert.deepEqual(await r.json(), { error: "mail cap reached; try again later" });
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }
   assert.equal(readFileSync(out, "utf8").split("\n").filter(Boolean).length, 2);
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
@@ -164,7 +168,7 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
     const r = await fetch(`http://127.0.0.1:${port}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Anna Muster", email: "anna@example.org", interest: "Hub · co-created learning" }) });
     assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: "sending failed" });
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }
   const { db } = open(join(dir, "hub.sqlite"));
   assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: SMTPDataError 554");
   db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });

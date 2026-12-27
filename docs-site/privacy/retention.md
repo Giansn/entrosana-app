@@ -4,7 +4,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 
 | What | Stored | For how long |
 |---|---|---|
-| Account | e-mail address, time of registration, a hashed token per signed-in device | until you erase it; a device token 30 days; unconfirmed addresses 7 days |
+| Account | e-mail address, time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |
 | Profile | what you add: name, organisation, role, line, biography, place, contact, website, languages, picture | until you change or erase it |
 | Journal | your entries, public or private | until you delete them or the account |
 | Portfolio, links, works and papers | the address of your portfolio, what you list for your public page, which sections it shows in which order, and whether it presents a person or an organisation | until you change or erase it |
@@ -29,7 +29,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 
 Erasing your account removes your proposals as well, except published modules you chose to keep.
 
-What is kept in your browser: your projects, the board's record trail, your sign-in token with your name, e-mail address and standing, the numbers of the proposals you sent from it, a copy of the page texts in your language, and your settings: theme, language, which parts of a menu or a list are open, and the area you last opened on the Modules page. The token goes with each request while you are signed in; the rest stays there. The record trail lists the pages you opened and what you changed in projects, with the wording of your tasks and notes. It stays in the browser after you sign out, and the next person who signs in there can see it; clearing the browser's site data removes it.
+What is kept in your browser: your projects, the board's record trail, your sign-in token with your name, e-mail address and standing, the numbers of the proposals you sent from it, a copy of the page texts in your language, and your settings: theme, language, which parts of a menu or a list are open, the area you last opened on the Modules page, and how many services you watch. The token goes with each request while you are signed in; the rest stays there. If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account or discard them; anyone who signs in with this browser sees them. The record trail lists the pages and projects you opened and the steps you ticked, moved or reopened, with their wording. It stays in the browser after you sign out, and the next person who signs in there can see it; clearing the browser's site data removes it.
 
 ## Dormant accounts
 

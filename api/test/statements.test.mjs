@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { open } from "../db.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
@@ -83,4 +84,29 @@ test("changelog: einträge für den 26. und 27. dezember 2026, in beiden doku-or
       assert.match(d27, re, name + " (27.12.)");
     assert.doesNotMatch(d26 + d27, /\bAI\b|\bthe app\b|\bthe Hub\b|\bHub\b/, name);
   }
+});
+
+// Sechste Runde (2026-12-27, abends): drei Stellen, an denen die Datenschutzseiten weniger genau waren als die verbindliche
+// Erklärung. Woran die Sätze hängen, steht darunter: ändert sich das, fällt der Test, und beide Texte gehören nachgeführt
+// (die Erklärung liegt auf entrosana.com). Was nach dem Löschen eines Kontos bleibt, prüft http.test.mjs; was die Kontenliste
+// des Teams zeigt, prüft hold.test.mjs.
+test("datenschutz: konto, browser und kontenliste stehen so da, wie der code es hält", () => {
+  for (const [name, text] of both("privacy/retention.md")) for (const part of [
+    "| Account | e-mail address, time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |",
+    "the area you last opened on the Modules page, and how many services you watch.",
+    "If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account or discard them; anyone who signs in with this browser sees them.",
+    "The record trail lists the pages and projects you opened and the steps you ticked, moved or reopened, with their wording.",
+  ]) assert.ok(text.includes(part), name + ": es fehlt «" + part + "»");
+  for (const rel of ["privacy/summary.md", "get-started/set-up-your-profile.md"]) for (const [name, text] of both(rel)) {
+    assert.ok(text.includes("the team's list of accounts shows your address, what you filled in (without the address of your portfolio, your links and your works) and counts, for example of devices, proposals and files."), name + ": was die Kontenliste des Teams zeigt, fehlt oder steht anders da");
+  }
+  // Je Gerät: die Zeit der Anmeldung (created) und der letzten Nutzung (last_used), sonst nichts über das Gerät.
+  const { db } = open(":memory:");
+  assert.deepEqual(db.prepare("PRAGMA table_info(actor_tokens)").all().map((c) => c.name), ["id", "actor_id", "token_hash", "created", "expires", "last_used"]);
+  db.close();
+  // Die Arten von Zeilen, die im Browser entstehen: geöffnete Seiten und Projekte, abgehakte, verschobene und wieder geöffnete Schritte.
+  const scripts = readdirSync(join(ROOT, "assets")).filter((f) => f.endsWith(".js"));
+  const kinds = scripts.flatMap((f) => [...read("assets", f).matchAll(/\brecord\((?:"(\w+)"|(\w+)), /g)].map((m) => f + " " + (m[1] || m[2]))).sort();
+  assert.deepEqual(kinds, ["app.js kind", "app.js open", "app.js view", "project.js kind", "project.js open", "submit.js done"], "die Aufzeichnung im Browser hält eine neue Art von Zeile");
+  assert.equal([...read("assets", "project.js").matchAll(/(?<![\w.])note\((?!kind)/g)].length, 1, "das Brett schreibt an einer zweiten Stelle eine Zeile");
 });

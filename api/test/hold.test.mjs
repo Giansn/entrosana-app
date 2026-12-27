@@ -156,6 +156,9 @@ test("zurückgehalten: kein lesender aufruf des dienstes gibt etwas davon heraus
     assert.deepEqual(await leaks(s.team.token), ["/api/actors"]);
     const row = parsed(await s.get("/api/actors", s.team.token)).items.find((x) => x.id === s.held.id);
     assert.deepEqual([row.page_kind, row.public_page, row.hold.reason, Object.keys(row.hold)], ["organisation", true, REASON, ["since", "reason"]]);
+    // privacy/summary.md: Adresse, was eingetragen ist, ohne Portfolio, Links und Werke, dazu Anzahlen (2026-12-27).
+    assert.deepEqual([row.email, row.profile.bio, row.profile.website, row.files, row.contributions, typeof row.devices], ["schule@example.org", "geheimwort bio", "https://geheimwort.example.org/web", 2, 1, "number"]);
+    assert.doesNotMatch(JSON.stringify(row), /example\.org\/(portfolio|link)|geheimwort (link|werk|zusammenfassung)/, "die Kontenliste zeigt mehr, als die Datenschutzseite sagt");
     assert.equal((await s.get("/api/actors", s.visitor.token)).status, 403);
   } finally { await s.down(); s.clean(); }
 });

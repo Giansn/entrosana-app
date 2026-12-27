@@ -11,7 +11,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { UI_LANGS, uiLang, parseUiLang } from "../i18n.mjs";
 
-import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, ended } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVER = join(ROOT, "api", "server.mjs");
 
@@ -60,7 +60,7 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
     await patch({ ui_lang: "es" });
     const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });
     assert.equal(d.status, 200);
-  } finally { child.kill(); }
+  } finally { child.kill(); await ended(child); }
   ({ db } = open(join(dir, "hub.sqlite")));
   assert.equal(db.prepare("SELECT ui_lang FROM actors WHERE id = ?").get(me).ui_lang, null);   // geht mit der Löschung
   db.close();
