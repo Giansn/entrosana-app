@@ -6,7 +6,7 @@
 // bloss abgesichert. Neue Seite heisst: neuer Eintrag in ROUTES.
 import { createServer } from "node:http";
 import { readFileSync, statSync, existsSync, readdirSync } from "node:fs";
-import { manifest as docsManifest, sitePage, siteIndex, siteStamp } from "./docs-render.mjs";
+import { manifest as docsManifest, sitePage, siteIndex, siteStamp, docPath } from "./docs-render.mjs";
 import { apply as applyI18n, lookupOf, langUrlOf, hreflangLinks, sitemapXml } from "./i18n-html.mjs";
 import { LOCALES } from "./api/i18n.mjs";
 import { createHash } from "node:crypto";
@@ -417,7 +417,9 @@ function sendSite(req, res, proto, cacheKey, known, build, type = HTML, lang = "
   const headers = { "Content-Type": type, "Content-Length": e.body.length, "Cache-Control": "no-cache", "ETag": e.etag,
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP, "Permissions-Policy": PERMISSIONS };
   if (type === HTML) headers["Content-Language"] = lang;
-  if (!INDEXABLE) headers["X-Robots-Tag"] = "noindex, nofollow";
+  // Atrium zeigt die Docs noch einmal, in Entwicklung: es bleibt auch dann draussen, wenn die Plattform und die Docs in
+  // Suchmaschinen stehen. Sonst fände jemand zuerst die Fassung, die noch nicht gilt.
+  if (!INDEXABLE || cacheKey.startsWith("atrium")) headers["X-Robots-Tag"] = "noindex, nofollow";
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : e.body);
@@ -513,6 +515,10 @@ createServer((req, res) => {
       .end(`Contact: mailto:info@entrosana.com\nExpires: 2027-12-27T00:00:00.000Z\nPreferred-Languages: en, de\nCanonical: https://${own}/.well-known/security.txt\n`);
     return;
   }
+  if (host === DOCS_HOST && path === "/sitemap.xml" && INDEXABLE) {   // die Docs haben ihre eigene Liste: jede Seite aus docs-site/pages.json
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" }).end(sitemapXml(DOCS_HOST, docsManifest(ROOT, "docs-site").flat.map((p) => p.key), LANGS_ON, (h, key, l) => "https://" + h + docPath(key, l)));
+    return;
+  }
   if (host === DOCS_HOST && !path.startsWith("/assets/") && path !== "/robots.txt") { serveDocs(req, res, path, proto); return; }
   if (host === ATRIUM_HOST && !path.startsWith("/assets/") && path !== "/robots.txt") { serveAtrium(req, res, path, proto); return; }
 
@@ -522,8 +528,9 @@ createServer((req, res) => {
   if (path === "/robots.txt") {
     // Auch bei noindex bleibt das Crawlen erlaubt: wer nicht laden darf, sieht
     // den noindex-Kopf nicht und darf die URL trotzdem in den Index nehmen.
-    const body = INDEXABLE
-      ? `User-agent: *\nAllow: /\n\nSitemap: https://${CANON}/sitemap.xml\n`
+    const own = host === DOCS_HOST ? DOCS_HOST : host === ATRIUM_HOST ? "" : CANON;   // jeder Name nennt seine eigene Liste, Atrium keine
+    const body = INDEXABLE && own
+      ? `User-agent: *\nAllow: /\n\nSitemap: https://${own}/sitemap.xml\n`
       : `User-agent: *\nAllow: /\n`;
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end(body);
     return;

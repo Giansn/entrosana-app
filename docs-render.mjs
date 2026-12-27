@@ -110,6 +110,8 @@ export function pageFile(root, dir, key, lang) {
 // und {{langs}} (Umschalter, leer bei einer Sprache).
 // opts: dir, base ("" oder "/docs"), extra (Rail-Einträge vor den Gruppen), lang, langs (eingeschaltete Sprachen),
 // dict (lookup(key, englisch) der Oberfläche für lang), host (für hreflang), hub ("https://entrosana.app").
+// Der Pfad einer Seite auf ihrem Host: das Präfix (Atrium: /docs), die Sprache als erstes Stück, die erste Seite ohne Namen.
+export const docPath = (key, lang = "en", base = "") => { const pre = base + (lang === "en" ? "" : "/" + lang); return key === "index" ? pre || "/" : pre + "/" + key; };
 export function sitePage(root, key, shell, opts = {}) {
   const dir = opts.dir || "docs-site", base = opts.base || "", lang = /^[a-z]{2}$/.test(opts.lang || "") ? opts.lang : "en";
   const langs = opts.langs || ["en"];
@@ -133,7 +135,7 @@ export function sitePage(root, key, shell, opts = {}) {
     const r = render(readFileSync(file, "utf8"), { link });
     // Seite noch nicht übersetzt: Hülle in der Sprache, der Text englisch, mit lang="en" und einem Satz dazu.
     if (lang !== "en" && got === "en") r.html = `<p class="note note--idle">${esc(t("docs.untranslated", "This page is not translated yet; it is shown in English."))}</p>\n` + r.html;
-    const hrefOf = (k, l = lang) => { const p2 = l === "en" ? "" : "/" + l; return k === "index" ? (base + p2 || "/") : base + p2 + "/" + k; };
+    const hrefOf = (k, l = lang) => docPath(k, l, base);
     const navMan = opts.navDir ? manifest(root, opts.navDir) : man;   // navDir: Rail aus einem anderen Verzeichnis (Landung des Atriums zeigt die Docs)
     const navDir = opts.navDir || dir;
     const lab = (d, it) => t(navKey(d, it.key) + ".label", it.label);

@@ -216,10 +216,10 @@ export function hreflangLinks(canon, path, langs) {
     `\n<link rel="alternate" hreflang="x-default" href="${escAttr(langUrlOf(canon, path, "en"))}">\n`;
 }
 // sitemap.xml; mit mehr als einer Sprache je Adresse jede Fassung mit allen Alternativen (xhtml:link).
-export function sitemapXml(canon, list, langs) {
+export function sitemapXml(canon, list, langs, urlOf = langUrlOf) {   // urlOf: die Docs tragen die Sprache im Pfad, nicht in der Abfrage
   const many = langs && langs.length > 1, use = many ? langs : ["en"];
-  const alt = (p) => !many ? "" : use.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${escAttr(langUrlOf(canon, p, l))}"/>`).join("") +
-    `<xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(langUrlOf(canon, p, "en"))}"/>`;
-  const urls = list.flatMap((p) => use.map((l) => `  <url><loc>${escAttr(langUrlOf(canon, p, l))}</loc>${alt(p)}</url>`)).join("\n");
+  const alt = (p) => !many ? "" : use.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${escAttr(urlOf(canon, p, l))}"/>`).join("") +
+    `<xhtml:link rel="alternate" hreflang="x-default" href="${escAttr(urlOf(canon, p, "en"))}"/>`;
+  const urls = list.flatMap((p) => use.map((l) => `  <url><loc>${escAttr(urlOf(canon, p, l))}</loc>${alt(p)}</url>`)).join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${many ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ""}>\n${urls}\n</urlset>\n`;
 }

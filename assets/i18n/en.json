@@ -5406,7 +5406,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:173"
+  "at": "docs-render.mjs:175"
  },
  "docs.nav.changelog.desc": {
   "text": "What changed on the platform, by date.",
@@ -6067,7 +6067,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:154"
+  "at": "docs-render.mjs:156"
  },
  "docs.onThisPage": {
   "text": "On this page",
@@ -6078,7 +6078,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:149"
+  "at": "docs-render.mjs:151"
  },
  "docs.prevNext": {
   "text": "Previous and next",
@@ -6089,7 +6089,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:154"
+  "at": "docs-render.mjs:156"
  },
  "docs.previous": {
   "text": "Previous",
@@ -6100,7 +6100,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:154"
+  "at": "docs-render.mjs:156"
  },
  "docs.search.none": {
   "text": "Nothing found.",
@@ -6124,7 +6124,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.btn.btn--ghost",
-  "at": "docs-site/shell.html:48"
+  "at": "docs-site/shell.html:52"
  },
  "docs.shell.crumb": {
   "text": "Docs",
@@ -6136,7 +6136,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.crumb",
-  "at": "docs-site/shell.html:46"
+  "at": "docs-site/shell.html:50"
  },
  "docs.shell.openHub": {
   "text": "Open the platform",
@@ -6149,7 +6149,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.rail__item",
-  "at": "docs-site/shell.html:31"
+  "at": "docs-site/shell.html:35"
  },
  "docs.shell.search": {
   "text": "Search the docs",
@@ -6162,7 +6162,7 @@
   "bundle": "ui",
   "how": "attr:placeholder",
   "ctx": "input",
-  "at": "docs-site/shell.html:47"
+  "at": "docs-site/shell.html:51"
  },
  "docs.shell.theHub": {
   "text": "The platform",
@@ -6175,7 +6175,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "div.rail__group",
-  "at": "docs-site/shell.html:30"
+  "at": "docs-site/shell.html:34"
  },
  "docs.untranslated": {
   "text": "This page is not translated yet; it is shown in English.",
@@ -6186,7 +6186,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:135"
+  "at": "docs-render.mjs:137"
  },
  "lang.hint.dismiss": {
   "text": "Dismiss",
