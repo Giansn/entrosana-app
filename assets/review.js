@@ -51,8 +51,7 @@
 
   // Warum etwas nicht ging, als Satz (2026-12-27, Durchsicht der Barrierefreiheit): hier stand «no actor» oder «HTTP 502».
   function why(r) {
-    var w = r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment");
-    w = String(w); return w.charAt(0).toUpperCase() + w.slice(1) + (/[.!?]$/.test(w) ? "" : ".");
+    return I.sentence(r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"));
   }
   // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
   // seither nichts anderes hat; sonst stand, wer mit der Tastatur arbeitet, wieder oben auf der Seite.
@@ -132,7 +131,7 @@
       if (c.status === "admitted" || c.status === "reviewing") {
         var fails = c.checks || [];
         out.appendChild(el("span", "eyebrow", t("review.gate.eyebrow", "Before publication")));
-        out.appendChild(el("p", "note " + (fails.length ? "note--warn" : "note--ok"), fails.length ? t("review.gate.closed", "The gate is closed: {fails}", { fails: fails.join("; ") }) : t("review.gate.open", "All checks pass: name, standing, area, title, proposal, file links.")));
+        out.appendChild(el("p", "note " + (fails.length ? "note--warn" : "note--ok"), fails.length ? t("review.gate.closed", "The gate is closed: {fails}", { fails: fails.map(function (x, i) { return I.said({ error: x, say: (c.checks_say || [])[i] }); }).join("; ") }) : t("review.gate.open", "All checks pass: name, standing, area, title, proposal, file links.")));
         if (fails.some(function (x) { return /not approved as contributor/.test(x); })) { var ap = el("p", "fine"); ap.appendChild(document.createTextNode(t("review.gate.collector.before", "The person is a collector. Approve them under "))); var apa = el("a", null, t("review.gate.collector.link", "Applications")); apa.href = "/review?tab=applications"; ap.appendChild(apa); ap.appendChild(document.createTextNode(t("review.gate.collector.after", " if they applied."))); out.appendChild(ap); }
       }
       // Veröffentlichen und Zurücknehmen sind seit 2026-09-10 allein Sache des Eigentümers; Prüfende sehen diese Wege nicht.

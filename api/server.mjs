@@ -398,6 +398,11 @@ routes.set("GET /api/verify", (ctx) => {
       db.prepare("UPDATE actors SET confirmed = ?, name = ? WHERE id = ?").run(nowIso, row.name || null, actor.id);
       actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(actor.id);
     }
+    // Ein Konto ohne Sprache nimmt die der Seite, auf der der Verweis aufgeht (2026-12-28, Fund von COM). Vorher bekam eine nur, wer
+    // angemeldet den Umschalter drückte: wer sich auf Deutsch registrierte, erhielt jeden späteren Brief auf Englisch. Die Seite schickt sie
+    // nur, wenn sie nicht englisch ist; ein Konto, das eine Sprache hat, behält sie.
+    const pageLang = parseUiLang(ctx.query.get("ui_lang"));
+    if (!actor.ui_lang && pageLang && pageLang !== "en") { db.prepare("UPDATE actors SET ui_lang = ? WHERE id = ?").run(pageLang, actor.id); actor.ui_lang = pageLang; }
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
   if (purpose === "login") limits.back(signinBox(row.email));   // ein benutzter Link zählt nicht mehr (F3): wer sich an vier Geräten anmeldet, bekommt vier
@@ -464,7 +469,7 @@ function publicRow(c, full) {
   if (full) {
     Object.assign(r, { summary: c.summary, files: JSON.parse(c.files_json || "[]"), trail: c.trail_md,
                        records: JSON.parse(c.trail_json || "[]"), actor_id: c.actor_id, decided_by: c.decided_by });
-    if (c.status === "admitted" || c.status === "reviewing") { const sub = db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id); if (sub) sub.roles = rolesOf(db, sub.id); r.checks = publishChecks(c, sub); }   // mit Rollen, sonst meldet das Tor fälschlich «not approved»
+    if (c.status === "admitted" || c.status === "reviewing") { const sub = db.prepare("SELECT * FROM actors WHERE id = ?").get(c.actor_id); if (sub) sub.roles = rolesOf(db, sub.id); r.checks = publishChecks(c, sub); r.checks_say = r.checks.map((x) => say(x)); }   // mit Rollen, sonst meldet das Tor fälschlich «not approved»
   }
   return r;
 }
@@ -1275,7 +1280,7 @@ patterns.push([/^\/api\/me\/files$/, {
     // Eingabe (2026-12-27, vierte Runde, N10): bis dahin warf decodeURIComponent() ungefangen, und die Antwort war 500.
     let typed; try { typed = decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")); } catch { ctx.req.resume(); throw new HttpError(400, "the file name could not be read"); }
     const name = safeName(typed);
-    const size = Number(ctx.req.headers["content-length"] || 0);
+    const size = Number(ctx.req.headers["content-length"] ?? NaN);   // ohne Angabe NaN, «0» ist eine leere Datei (checkUpload)
     const count = db.prepare("SELECT COUNT(*) AS n FROM files WHERE actor_id = ?").get(ctx.actor.id).n;
     const chk = checkUpload({ name, size, used: usedBytes(db, ctx.actor.id), count });
     if (!chk.ok) { ctx.req.resume(); throw new HttpError(chk.status, chk.error); }

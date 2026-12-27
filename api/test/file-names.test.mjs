@@ -29,6 +29,18 @@ test("hochladen: eine kaputte kodierung im namen ist eine falsche eingabe (400),
   } finally { await s.down(); s.clean(); }
 });
 
+// 2026-12-28 (Fund von COM): eine leere Datei bekam dieselbe Antwort wie eine ohne Längenangabe, «content-length is needed».
+test("hochladen: eine leere datei ist leer (400); ohne angabe der länge fehlt die länge (411)", async () => {
+  const s = await up({ prepare: (db, { account }) => ({ anna: account("anna@example.org", "Anna Meier") }) });
+  try {
+    const empty = await put(s, s.anna, "leer.txt", { body: "" });
+    assert.deepEqual([empty.s, empty.j, empty.say], [400, { error: "the file is empty" }, { key: "msg.file.empty", text: "the file is empty" }]);
+    const open = await fetch(s.base + "/api/me/files", { method: "PUT", duplex: "half", body: new Blob(["hallo"]).stream(), headers: { Authorization: "Bearer " + s.anna.token, "X-File-Name": "ohne.txt", "Content-Type": "text/plain" } });
+    assert.deepEqual([open.status, (await open.json()).error], [411, "content-length is needed"]);
+    assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM files").get().n), 0);
+  } finally { await s.down(); s.clean(); }
+});
+
 // Zeichen, die man nicht sieht oder die die Schreibrichtung umkehren: Marken (LRM, RLM, ALM), Einbettungen und
 // Überschreibungen (U+202A bis U+202E), Isolate (U+2066 bis U+2069), Breite null, weiches Trennzeichen, BOM.
 const { safeName, safeLabel } = files;

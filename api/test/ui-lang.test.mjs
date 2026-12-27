@@ -11,7 +11,8 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { UI_LANGS, uiLang, parseUiLang } from "../i18n.mjs";
 
-import { freePort, ended } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { page } from "./page-stand-in.mjs";
+import { freePort, ended, up } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SERVER = join(ROOT, "api", "server.mjs");
 
@@ -65,4 +66,32 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
   assert.equal(db.prepare("SELECT ui_lang FROM actors WHERE id = ?").get(me).ui_lang, null);   // geht mit der Löschung
   db.close();
   rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
+
+// 2026-12-28 (Fund von COM): eine Sprache bekam ein Konto nur, wenn jemand angemeldet den Umschalter drückte. Wer sich auf einer deutschen Seite
+// registrierte, bekam den ersten Brief auf Deutsch und jeden späteren auf Englisch.
+test("ui_lang: ein konto ohne sprache nimmt bei der anmeldung die der seite; eines mit sprache behält sie", async () => {
+  const s = await up({ prepare: (db, { account }) => { account("alt@example.org", "Alt"); const eng = account("eng@example.org", "Eng"); db.prepare("UPDATE actors SET ui_lang = 'en' WHERE id = ?").run(eng.id); } });
+  try {
+    const signIn = async (email, more = "") => {
+      assert.equal((await s.call("POST", "/api/verify/request", { email, purpose: "login", age_ok: true })).s, 202);
+      assert.equal((await s.call("GET", "/api/verify?token=" + await s.link(email) + more)).s, 200);
+      return s.read((db) => db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email).ui_lang);
+    };
+    assert.equal(await signIn("neu@example.org", "&ui_lang=de"), "de");                       // ein neues Konto
+    assert.equal(await signIn("alt@example.org", "&ui_lang=de"), "de");                       // eines von früher, ohne Sprache
+    assert.equal(await signIn("alt@example.org", "&ui_lang=es"), "de");                       // hat eine: sie bleibt
+    assert.equal(await signIn("eng@example.org", "&ui_lang=de"), "en");                       // Englisch gewählt ist auch eine Wahl
+    for (const more of ["", "&ui_lang=en", "&ui_lang=xx", "&ui_lang="]) assert.equal(await signIn("leer@example.org", more), null, more);   // nichts gewählt: weiter leer
+  } finally { await s.down(); s.clean(); }
+});
+test("ui_lang: die seite schickt ihre sprache mit dem verweis aus dem brief, wenn sie nicht englisch ist", async () => {
+  const asked = async (script, host, words) => {
+    let url = null; const p = await page({ script, hosts: [host], search: "?verify=abc", words, api: { "GET /api/verify": (r) => { url = r.url; return [410, { error: "link invalid or expired", reason: "used" }]; } } });
+    assert.deepEqual(p.errors, []); return url;
+  };
+  for (const [script, host] of [["assets/me.js", "me"], ["assets/status.js", "status"]]) {
+    assert.equal(await asked(script, host, null), "/api/verify?token=abc", script);
+    assert.equal(await asked(script, host, {}), "/api/verify?token=abc&ui_lang=de", script);
+  }
 });

@@ -957,7 +957,7 @@
   function redeem(linkToken, ageOk) {
     host.textContent = ""; target = host;
     var sec = block(t("me.verify.eyebrow", "Signing in"), t("me.verify.title", "One moment…"), null);
-    api("/api/verify?token=" + encodeURIComponent(linkToken) + (ageOk ? "&age_ok=1" : "")).then(function (r) {
+    api("/api/verify?token=" + encodeURIComponent(linkToken) + (ageOk ? "&age_ok=1" : "") + (I.lang !== "en" ? "&ui_lang=" + I.lang : "")).then(function (r) {
       // Der Verweis steht nach der ersten Antwort nie mehr in der Adresse. Auch nicht, solange eine Einladung noch nach
       // dem Alter fragt (dritte Runde, P11): dort ist er noch nicht verbraucht, und in der Adresse bliebe er bis zu sieben
       // Tage im Verlauf des Browsers und reiste als Referer mit jeder Anfrage der Seite. Die Seite behält ihn selbst

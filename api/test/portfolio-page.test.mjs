@@ -382,6 +382,6 @@ test("kontoseite: eine absage des dienstes steht auf einer deutschen seite deuts
   const no = { error: "link 1: the address must begin with https://", say: { key: "msg.link.https", text: "{what} must begin with https://", vars: { what: { key: "msg.at.linkAddress", text: "link {n}: the address", vars: { n: 1 } } } } };
   const a = await account({ portfolio: { links: [{ label: "Blog", url: "https://blog.example.org/" }] }, words, put: () => [400, no] });
   const url = a.inputs("pfo__row--link")[1]; a.type(url, "https://blog.example.org/neu"); a.forms()[0].fire("submit"); await a.p.settle();
-  assert.equal(url.getAttribute("aria-invalid"), "true"); assert.equal(url.closest(".field").querySelector(".help").textContent, "Link 1, Adresse: muss mit https:// beginnen");
+  assert.equal(url.getAttribute("aria-invalid"), "true"); assert.equal(url.closest(".field").querySelector(".help").textContent, "Link 1, Adresse: muss mit https:// beginnen.");
   assert.match(a.p.text(), /Nicht gespeichert: Link 1, Adresse: muss mit https:\/\/ beginnen\./); assert.doesNotMatch(a.p.text(), /must begin/);
 });

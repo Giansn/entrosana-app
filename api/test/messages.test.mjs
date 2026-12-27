@@ -8,6 +8,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MESSAGES, PROGRAMS, INSIDE, say, shape } from "../messages.mjs";
 import { up } from "./api-stand-in.mjs";
+import { page } from "./page-stand-in.mjs";
 
 const API = join(dirname(fileURLToPath(import.meta.url)), ".."), PAGES = join(API, "..", "assets");
 const FILES = ["applications", "contributions", "files", "gate", "hold", "journal", "portfolio", "server", "services"];
@@ -189,4 +190,24 @@ test("T9: keine seite zeigt den text für programme; sie fragt I18N.said()", () 
     assert.deepEqual(s.match(/.{0,60}\b(?:j|x\.j|r\.j)\.error\b.{0,40}/g) || [], [], f); shown += (s.match(/\bsaid\(/g) || []).length;
   }
   assert.ok(shown >= 15, `nur ${shown} Stellen fragen said()`);
+});
+
+// Was dem Veröffentlichen im Weg steht, kommt mit dem Vorschlag als Liste (checks); die Sätze dazu stehen daneben (checks_say, Fund von COM).
+test("T9: die prüfungen vor dem veröffentlichen stehen auf /review in der sprache der seite; welcher satz den hinweis auf die bewerbungen gibt, entscheidet der text für programme", async () => {
+  const s = await up({ prepare: (db, { account, now }) => {
+    const olga = account("olga@example.org", "Olga", { role: "owner" }), ben = account("ben@example.org", null);
+    const id = Number(db.prepare("INSERT INTO contributions(kind,status,actor_id,title,area,summary,created,confirmed,attribution) VALUES ('module','reviewing',?,'Modul','social','Zu kurz.',?,?,'keep')").run(ben.id, now, now).lastInsertRowid);
+    return { olga, id };
+  } });
+  let item; try { item = (await s.call("GET", "/api/contributions/" + s.id, undefined, s.olga.token)).j.item; } finally { await s.down(); s.clean(); }
+  assert.ok(item.checks.includes("submitter not approved as contributor"), item.checks.join("; ")); assert.equal(item.checks_say.length, item.checks.length);
+  assert.ok(item.checks_say.every((m) => m && m.key.startsWith("msg.publish.")), JSON.stringify(item.checks_say));
+  const show = async (words) => {
+    const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search: "?c=" + s.id, words, globals: { __account: { paint() {} } },
+      store: { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 864e5).toISOString(), id: 1, standing: "owner" }) }, api: { ["GET /api/contributions/" + s.id]: () => [200, { ok: true, item }] } });
+    assert.deepEqual(p.errors, []); return p.text();
+  };
+  assert.match(await show(null), /The gate is closed: the person who sent it has no name; the person who sent it has no contributor standing/);
+  const de = await show({ "review.gate.closed": "Noch nicht in Ordnung: {fails}", "msg.publish.noStanding": "die Person ist keine Beitragende", "review.gate.collector.link": "Bewerbungen" });
+  assert.match(de, /Noch nicht in Ordnung: .*die Person ist keine Beitragende/); assert.doesNotMatch(de, /submitter not approved/); assert.match(de, /Bewerbungen/);
 });

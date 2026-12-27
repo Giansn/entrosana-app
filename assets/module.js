@@ -73,7 +73,7 @@
       var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
-        .then(function (r) { unlock(); if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = why(r); } })
+        .then(function (r) { unlock(); if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = I.sentence(why(r)); } })
         .catch(function () { unlock(); msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
     });
     c.appendChild(form);
@@ -83,7 +83,7 @@
     (m.contributors || []).forEach(function (p) {
       var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
       if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
-        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); }).catch(offline);
+        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
       }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
       cl.appendChild(li);
     });
@@ -95,7 +95,7 @@
     function offline() { cmsg.textContent = t("module.unreachable", "The platform's server is not reachable."); }
     addb.addEventListener("click", function () {
       var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";
-      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = why(r); }).catch(offline);
+      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
     });
     addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf);
     c.appendChild(el("p", "fine", t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: m.by || "" }) + " " + tn("module.card.points", m.points, "{count} point given so far.", "{count} points given so far.")));

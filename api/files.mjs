@@ -63,7 +63,8 @@ export function checkUpload({ name, size, used, count }) {
   if (!n) return { ok: false, status: 400, error: "a file name is needed" };
   const ext = extOf(n);
   if (!TYPES[ext]) return { ok: false, status: 415, error: "this kind of file is not accepted (" + Object.keys(TYPES).join(", ") + ")" };
-  if (!Number.isFinite(size) || size <= 0) return { ok: false, status: 411, error: "content-length is needed" };
+  if (!Number.isFinite(size) || size < 0) return { ok: false, status: 411, error: "content-length is needed" };
+  if (!size) return { ok: false, status: 400, error: "the file is empty" };   // vorher dieselbe Antwort wie ohne Länge (2026-12-28, Fund von COM)
   if (size > MAX_FILE) return { ok: false, status: 413, error: "a file may have up to 50 MB" };
   if (used + size > QUOTA) return { ok: false, status: 413, error: "this would exceed the 400 MB of your account (" + fmt(used) + " used)" };
   if (count >= MAX_FILES) return { ok: false, status: 409, error: "up to " + MAX_FILES + " files per account" };

@@ -29,7 +29,7 @@ curl -X PUT https://entrosana.app/api/me/files -H "Authorization: Bearer $T" \
   --data-binary @worksheet-a.pdf
 ```
 
-Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name or with one that cannot be decoded, 411 without a length, 413 over 50 MB or over the quota, 415 for an ending that is not accepted (the answer names the accepted ones), 409 at 200 files, 429 after 60 uploads or 120 changes of the account in an hour. If fewer bytes arrive than announced, the file is discarded and the answer is 400.
+Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name, with one that cannot be decoded or for an empty file, 411 without a length, 413 over 50 MB or over the quota, 415 for an ending that is not accepted (the answer names the accepted ones), 409 at 200 files, 429 after 60 uploads or 120 changes of the account in an hour. If fewer bytes arrive than announced, the file is discarded and the answer is 400.
 
 ## Change and delete
 

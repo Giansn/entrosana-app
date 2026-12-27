@@ -72,7 +72,7 @@ export const MESSAGES = {
   "msg.proposal.tooMany": ["too many proposals this hour; try again later"],
   "msg.proposal.delete": ["a proposal that is admitted or published cannot be deleted", "only unpublished, undecided or closed contributions can be deleted"],
   "msg.proposal.step": ["this step is no longer possible; reload the page", "no transition {from} → {to}"],
-  "msg.proposal.secondReader": ["somebody else has to read it too: you admitted it yourself", "second reading required: the same actor admitted this contribution"],
+  "msg.proposal.secondReader": ["it takes a second person: whoever admits a proposal cannot also publish it", "second reading required: the same actor admitted this contribution"],
 
   // ── Veröffentlichen und zurücknehmen (nur das Team)
   "msg.publish.blocked": ["it cannot be published yet: {why}", "publication blocked: {why}"],
@@ -160,6 +160,7 @@ export const MESSAGES = {
   // ── Dateien
   "msg.file.noName": ["the file has no name", "a file name is needed"],
   "msg.file.nameUnread": ["the file name could not be read"],
+  "msg.file.empty": ["the file is empty"],
   "msg.file.kind": ["this kind of file is not accepted ({list})"],
   "msg.file.size": ["a file may have up to 50 MB"],
   "msg.file.quota": ["this would exceed the 400 MB of your account ({used} used)"],
@@ -216,7 +217,7 @@ export const MESSAGES = {
   "msg.state.tool": ["{name} · 1 tool · {ms} ms"],
   "msg.state.tools": ["{name} · {n} tools · {ms} ms"],
   "msg.state.toolsUnlisted": ["{name} · tools not listed · {ms} ms"],
-  "msg.state.portClosed": ["port closed: {code}", "closed: {code}"],
+  "msg.state.portClosed": ["port does not answer: {code}", "closed: {code}"],
   "msg.state.portOpen": ["port open · {ms} ms"],
   "msg.state.noCertificate": ["no certificate"],
   // Ein Tag steht für sich: «vor 1 Tag», «vor 3 Tagen». Das genauere Muster gilt (say() unten).

@@ -183,7 +183,7 @@
   I.ready(function () {
   if (q.get("verify")) {
     var sec = block(t("status.verify.eyebrow", "Confirmation"), t("status.verify.title", "Confirming your address…"), null);
-    api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
+    api("/api/verify?token=" + encodeURIComponent(q.get("verify")) + (I.lang && I.lang !== "en" ? "&ui_lang=" + I.lang : "")).then(function (r) {
       if (r.s >= 500 || r.s === 429) return later(sec);
       sec.querySelector("h1").textContent = r.s === 200 ? t("status.verify.ok", "Address confirmed.") : t("status.verify.bad", "This link does not work.");
       if (r.s === 200) {
