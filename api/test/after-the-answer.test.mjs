@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { open } from "../db.mjs";
-import { up, waitFor } from "./api-stand-in.mjs";
+import { SERVER, up, waitFor } from "./api-stand-in.mjs";
 
 const REQUEST = { name: "Eva Muster", kind: "other", text: "Eine Anfrage mit genug Worten." };
 
@@ -40,6 +40,33 @@ test("ein brief, der während einer schreibsperre zurückkommt, beendet den dien
     await s.letter("eva2@example.net"); assert.ok(s.alive());
     assert.equal(s.log().filter((l) => l.ev === "error").length, 1);
   } finally { await s.down(); s.clean(); }
+});
+
+// Sechste Prüfung, F7: ist der Topf leer und die Datenbank gesperrt, versuchte jede Absage die Zeile «mail.capped» von neuem und hielt
+// den ganzen Dienst fünf Sekunden auf; sechs Anfragen zusammen zwölf. Jetzt wartet die erste, und die nächste Minute versucht es niemand.
+test("absagen während einer schreibsperre: eine wartet auf die zeile, die anderen antworten gleich", async () => {
+  const s = await up({ env: { SIGNIN_CAP: "1" } });
+  try {
+    const ask = (n) => s.call("POST", "/api/verify/request", { email: `a${n}@example.org`, purpose: "login", age_ok: true });
+    assert.equal((await ask(0)).s, 202);
+    const { db } = open(join(s.dir, "hub.sqlite")); db.exec("BEGIN IMMEDIATE");
+    try {
+      assert.equal((await ask(1)).s, 429); const t = Date.now();
+      for (let i = 2; i <= 6; i++) assert.equal((await ask(i)).s, 429);
+      assert.ok(Date.now() - t < 4000, `fünf weitere Absagen brauchten ${Date.now() - t} ms`);
+    } finally { db.exec("ROLLBACK"); db.close(); }
+    assert.deepEqual(s.log().filter((l) => l.ev === "error").map((l) => [l.where, l.err]), [["mail.capped", "database is locked"]]);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Sechste Prüfung, F8: das Netz für unbehandelte Würfe schreibt die Stellen des Stapels dazu. Von der Meldung bleiben höchstens 300
+// Zeichen, auch dort: sie kann zitieren, was jemand geschrieben hat.
+test("protokoll: von einer meldung bleiben 300 zeichen, vom stapel nur die stellen im code", () => {
+  const src = readFileSync(SERVER, "utf8"), from = src.indexOf("const report = (where) =>"), said = [];
+  const report = new Function("log", src.slice(from, src.indexOf("const later =", from)) + "return report;")((l) => said.push(l));
+  const e = new Error("bad text: " + "Anna schreibt. ".repeat(60) + "\nzweite Zeile von Anna"); report("unhandled")(e); report("limiter")(e); report("unhandled")("nur ein Wort");
+  const [first, ...at] = said[0].err.split("\n"); assert.equal(first, e.message.slice(0, 300)); assert.ok(at.length > 0 && at.every((l) => /^\s+at /.test(l)), said[0].err); assert.ok(said[0].err.length <= 1500);
+  assert.equal(said[1].err, e.message.slice(0, 300)); assert.equal(said[2].err, "nur ein Wort");
 });
 
 // Die Grenze für offene Dateien dieses einen Prozesses, über prlimit (util-linux) und /proc: wo es eines davon nicht

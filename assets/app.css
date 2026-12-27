@@ -450,6 +450,7 @@ p{ margin:0 0 var(--pad-para) }
 .skel--w70{ width:70% } .skel--w45{ width:45% } .skel--w90{ width:90% }
 
 .empty{ text-align:left; padding:1.4rem var(--pad-card) }
+.empty h1, .empty h2{ margin:0 0 .3rem; font-size:var(--step-1); font-weight:600 }
 .empty h4{ margin:.5rem 0 .3rem; font-size:var(--step-1); font-weight:600 }
 .empty p{ color:var(--muted); margin:0 0 .9rem }
 
@@ -1191,7 +1192,7 @@ html{ scrollbar-gutter:stable }
    offen ist, und trägt deshalb die Farbe des Erledigten. Löschen ist nie ein
    Vorschlag: es steht nur im Dreipunktmenü und dort in --warn. */
 .ov__card--fertig{ border-top-color:var(--done) }
-.ov__titel{ min-width:0; flex:1 1 auto }
+.ov__titel{ min-width:0; flex:1 1 auto; overflow-wrap:anywhere }
 .ov__menu{ position:relative; margin-left:auto; align-self:flex-start }
 .ov__more, .top__more{
   font:inherit; line-height:1; cursor:pointer; letter-spacing:0;
@@ -1205,7 +1206,7 @@ html{ scrollbar-gutter:stable }
   font-family:var(--font-mono); font-size:.76rem; line-height:1; cursor:pointer;
   padding:.4rem .6rem; border-radius:var(--radius);
   background:color-mix(in srgb, var(--done) 14%, transparent);
-  color:var(--done); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);
+  color:var(--ink); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);   /* Grün auf Grün stand bei 3.5:1 (2026-12-27) */
 }
 .ov__arch:hover{ background:color-mix(in srgb, var(--done) 22%, transparent) }
 .top__menu{ position:relative; display:flex; align-items:center }
@@ -1231,8 +1232,8 @@ html{ scrollbar-gutter:stable }
   background:none; color:var(--ink-2);
 }
 .menu__item:hover{ background:color-mix(in srgb, var(--seal) 10%, transparent); color:var(--ink) }
-.menu__item--warn{ color:var(--warn) }
-.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent); color:var(--warn) }
+.menu__item--warn, .menu__item--warn:hover{ color:color-mix(in srgb, var(--warn) 70%, var(--ink)) }   /* 3.95:1 im Dunkeln, bevor --ink dazukam (2026-12-27) */
+.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent) }
 
 /* Die Rückfrage vor dem Löschen. */
 .dlg{
@@ -1304,6 +1305,7 @@ html{ scrollbar-gutter:stable }
   background:none; border:0; color:var(--muted); border-radius:var(--radius);
 }
 .rail__chev::before{ content:"▸"; display:block; transition:transform .22s ease }
+.rail__chev::before{ content:"▸" / "" }
 .rail__chev:hover{ color:var(--seal) }
 .rail__chev[aria-expanded="true"]::before{ transform:rotate(90deg) }
 .rail__proj{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .22s ease }
@@ -1434,6 +1436,7 @@ html{ scrollbar-gutter:stable }
 .grp > summary::-webkit-details-marker{ display:none }
 .grp > summary::before{
   content:"›"; font-size:1.1rem; line-height:1; color:var(--muted);
+  content:"›" / "";   /* nicht vorlesen; die Zeile darüber gilt, wo ein Browser das nicht kennt */
   transition:transform .16s ease; transform-origin:50% 55%;
 }
 .grp[open] > summary::before{ transform:rotate(90deg) }
@@ -2472,6 +2475,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .rail__sec > summary{ list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding-right:.4rem }
 .rail__sec > summary::-webkit-details-marker{ display:none }
 .rail__sum::after{ content:"›"; color:var(--muted); transform:rotate(90deg); transition:transform .15s; font-size:1rem; line-height:1 }
+.rail__sum::after{ content:"›" / "" }
 .rail__sec:not([open]) > .rail__sum::after{ transform:none }
 .rail__item--plain{ padding-left:1.1rem; font-size:.92rem }
 .docsearch{ position:relative; flex:1 1 12rem; max-width:22rem; margin-left:.4rem }
@@ -2745,6 +2749,8 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
    Projektseite setzt project.css für .iconbtn wieder eine Schriftgrösse und ein Raster, und der Schalter für hell und
    dunkel zeigte dort das Zeichen zweimal, gezeichnet und als Schrift untereinander. */
 .search__g, .palette__g, [data-theme-toggle], button.iconbtn[data-theme-toggle]{ font-size:0; line-height:0 }
+button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radius:999px; color:var(--muted) }   /* dort war er ohne Rahmen, farbig und am Handy 24 statt 44 Pixel gross */
+@media (max-width:760px){ .top button.iconbtn[data-theme-toggle]{ width:2.75rem; height:2.75rem } }
 [data-theme-toggle], button.iconbtn[data-theme-toggle]{ display:inline-flex; align-items:center; justify-content:center }   /* im Raster von .iconbtn bekäme das leere Zeichen eine eigene Zeile, die Zeichnung sässe zu hoch */
 .search__g::before, .palette__g::before, [data-theme-toggle]::before{
   content:""; display:block; width:1.05rem; height:1.05rem; background:currentColor;

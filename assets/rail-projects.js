@@ -54,20 +54,13 @@
       // anderen Seiten derselbe Regelsatz aus app.css.
       var a = document.createElement("a");
       a.className = "navitem" + (id === s.active ? " is-on" : "");
-      a.href = "/project";
+      a.href = "/project?p=" + encodeURIComponent(id);
       a.appendChild(document.createElement("span")).className = "pdot";
       var nm = document.createElement("span"); nm.className = "navitem__t"; nm.textContent = p.name || t("rail.projectUntitled", "Untitled"); a.appendChild(nm);   // Ellipse statt abgeschnittenem Zähler (2026-09-09)
       var cnt = document.createElement("span");
       cnt.className = "cnt";
       cnt.textContent = done + "/" + tasks.length;
       a.appendChild(cnt);
-      a.addEventListener("click", function () {
-        // Das angeklickte Projekt aktiv setzen, damit /project es öffnet.
-        try {
-          var cur = read(PROJ);
-          if (cur) { cur.active = id; localStorage.setItem(PROJ, JSON.stringify(cur)); }
-        } catch (e) { /* Speicher gesperrt */ }
-      });
       box.appendChild(a);
     });
   }
@@ -77,6 +70,10 @@
   var erste = document.getElementById("projects");
   if (erste && !erste.children.length) male();
   window.__rail = male;
+  // «Zurück» zeigt eine aufbewahrte Seite, und ein zweiter Reiter ändert die Projekte (2026-12-27); auf /project zeichnet project.js.
+  function wieder() { var m = document.getElementById("main"); if (!m || !("project" in m.dataset)) male(); }
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) wieder(); });
+  window.addEventListener("storage", function (ev) { if (ev.key === PROJ || ev.key === null) wieder(); });
 
   // Die Zähler der Aufzeichnungskette kommen weiterhin aus dem Hub-Speicher.
   function set(id, value) {

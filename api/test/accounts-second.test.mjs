@@ -178,8 +178,9 @@ test("anmeldung: fünf fremde formulare unter einer adresse sperren der person d
     assert.equal((await s.call("POST", "/api/requests", { email: "opfer@example.org", name: "Irgendwer", kind: "other", text: "Die sechste Anfrage in dieser Stunde." })).s, 429);
     // Die Person selbst kommt trotzdem an ihren Anmeldeverweis …
     assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 202);
-    // … und die Anmeldung hat ihre eigene Grenze: drei Verweise in 20 Minuten je Postfach, auch mit «+etikett».
-    for (let i = 0; i < 2; i++) assert.equal((await s.call("POST", "/api/verify/request", { email: `opfer+${i}@example.org`, purpose: "login", age_ok: true })).s, 202, "Verweis " + (i + 2));
+    // … und die Anmeldung hat ihre eigene Grenze: drei Verweise in 20 Minuten je Adresse; «+etikett» zählt daneben für sich (F1).
+    for (let i = 0; i < 3; i++) assert.equal((await s.call("POST", "/api/verify/request", { email: `opfer+${i}@example.org`, purpose: "login", age_ok: true })).s, 202, "Verweis mit Etikett " + (i + 1));
+    for (let i = 0; i < 2; i++) assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 202, "Verweis " + (i + 2));
     assert.equal((await s.call("POST", "/api/verify/request", { email: "opfer@example.org", purpose: "login", age_ok: true })).s, 429);
   } finally { await s.down(); s.clean(); }
 });

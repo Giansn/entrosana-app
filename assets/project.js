@@ -83,35 +83,11 @@
     });
   }
 
-  // Das Beispiel beim ersten Besuch, in der Sprache der Seite. Die Texte beschreiben die Karte, auf der sie stehen.
-  function seed() {
-    var doing = laneName("in_progress");
-    var p = {
-      id: "demo", name: t("project.demo.name", "Demo project"), color: "#2BD4E8", view: "board", sort: "manual", showDone: true, sections: [],
-      tasks: [
-        taskObj({ id: "a", content: t("project.demo.move", "Move this card to {lane}", { lane: doing }),
-          description: t("project.demo.moveNote", "Drag it there, or choose the column in its list."),
-          priority: 4, section_id: "pending", order: 0 }),
-        taskObj({ id: "a2", content: t("project.demo.prio", "Give this card a priority"),
-          description: t("project.demo.prioNote", "Click p2. p1 is the highest, p4 the lowest."),
-          priority: 3, section_id: "pending", order: 1 }),
-        taskObj({ id: "b", content: t("project.demo.details", "Someone is working on this"),
-          description: t("project.demo.detailsNote", "A short description stays on the card."),
-          instructions: t("project.demo.detailsLong", "Longer instructions go here, step by step. They do not crowd the board."),
-          priority: 3, section_id: "in_progress", order: 0 }),
-        taskObj({ id: "c", content: t("project.demo.audit", "Ready for a second person"),
-          description: t("project.demo.auditNote", "Someone who did not do the work looks at it before it is done."),
-          priority: 2, section_id: "audit", order: 0, due: { date: today(), string: "today", is_recurring: false } }),
-        taskObj({ id: "d", content: t("project.demo.done", "Already finished"),
-          description: t("project.demo.doneNote", "Click the circle to reopen it."), priority: 1, section_id: "done", order: 0, checked: true })
-      ]
-    };
-    ensureLanes(p);
-    return { active: "demo", projects: { demo: p } };
-  }
-
+  function none() { return { active: null, projects: {} }; }
+  // Nur eigene Einträge: «?p=constructor» wäre sonst auch ein Projekt.
+  function has(projects, id) { return Object.prototype.hasOwnProperty.call(projects, id); }
   function migrate(raw) {
-    if (!raw || !raw.projects) return seed();
+    if (!raw || !raw.projects) return none();
     Object.keys(raw.projects).forEach(function (id) {
       var p = raw.projects[id];
       if (!p || typeof p !== "object") { delete raw.projects[id]; return; }
@@ -135,7 +111,7 @@
         t.checked = t.section_id === "done";
       });
     });
-    if (!raw.projects[raw.active]) raw.active = Object.keys(raw.projects).filter(function (id) { return !raw.projects[id].is_archived; })[0] || Object.keys(raw.projects)[0] || null;
+    if (!has(raw.projects, raw.active)) raw.active = Object.keys(raw.projects).filter(function (id) { return !raw.projects[id].is_archived; })[0] || Object.keys(raw.projects)[0] || null;
     return raw;
   }
 
@@ -144,27 +120,28 @@
      - Gespeichert wird nur das Projekt, das hier offen ist, in den Stand, der gerade gilt. Vorher schrieb jeder Reiter
        seinen ganzen Stand, und was im anderen dazugekommen war, war weg.
      - Nimmt der Browser nichts an (voll oder gesperrt), steht das über dem Brett. Vorher sah die Karte gespeichert aus.
-     - Was sich nicht lesen lässt, wird beiseitegelegt und nicht mit dem Beispiel überschrieben. */
+     - Was sich nicht lesen lässt, wird beiseitegelegt und nicht überschrieben. */
   var seen = null, unsaved = false, locked = false;
   function load() {
     var raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { return seed(); }
+    try { raw = localStorage.getItem(KEY); } catch (e) { return none(); }
     seen = raw;
     if (raw) {
       try { return migrate(JSON.parse(raw)); } catch (e) {
         try { localStorage.setItem(KEY + ":unreadable", raw); } catch (e2) { locked = true; }
-        return seed();
+        return none();
       }
     }
     try {
       var old = localStorage.getItem("entrosana-todo-demo:v2") || localStorage.getItem("entrosana-todo-demo:v1");
       if (old) return migrate(JSON.parse(old));
     } catch (e) {}
-    return seed();
+    return none();
   }
   var changes = -1;                                     // das erste Speichern beim Laden zählt nicht als Änderung
   function save() {
     var p = project(); changes++;
+    if (p) p.updated_at = new Date().toISOString();       // der Arbeitsplatz bietet das zuletzt gebrauchte Projekt an
     try {
       if (locked) throw new Error("locked");
       var raw = localStorage.getItem(KEY), now = null;
@@ -197,9 +174,9 @@
   window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) refresh(); });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
-  window.addEventListener("beforeunload", function (ev) { if (unsaved && changes > 0) ev.preventDefault(); });
+  window.addEventListener("beforeunload", function (ev) { if ((unsaved && changes > 0) || (typedIn && typedIn())) ev.preventDefault(); });
 
-  var state = { active: null, projects: {} };            // gelesen wird, sobald das Wörterbuch feststeht (unten): das Beispiel entsteht in der Sprache der Seite
+  var state = none();                                   // gelesen wird, sobald das Wörterbuch feststeht (unten)
 
   function project() { return state.projects[state.active] || null; }
   // Hat ein anderer Reiter gespeichert, sind Projekt und Karten neue Objekte: ein offenes Fenster sucht seines über die Kennung.
@@ -282,7 +259,6 @@
     back.setAttribute("aria-modal", "true");
     back.setAttribute("aria-label", frage);
     var box = el("div", "modal modal--ask");
-    box.addEventListener("click", function (ev) { ev.stopPropagation(); });
 
     var head = el("div", "modal__head");
     head.appendChild(el("h2", "modal__title", frage));
@@ -313,42 +289,48 @@
       weiter(v);
     }
     back.appendChild(box);
-    close = openModal(back);
-    x.addEventListener("click", close);
+    close = openModal(back, x);
     cancel.addEventListener("click", close);
-    back.addEventListener("click", close);
     ok.addEventListener("click", submit);
     setTimeout(function () { inp.focus(); inp.select(); }, 0);
   }
 
+  // Von Anfang an auf der Seite: Vorleser melden nur, was in einem Feld erscheint, das sie schon kennen.
+  var said = document.body.appendChild(el("div", "toast")); said.id = "toast"; said.setAttribute("role", "status");
   function toast(msg) {
-    var n = document.getElementById("toast");
-    if (!n) {
-      n = document.createElement("div");
-      n.id = "toast"; n.className = "toast"; document.body.appendChild(n);
-    }
+    var n = said;
     n.textContent = msg;
     n.classList.add("on");
     clearTimeout(n._t);
     n._t = setTimeout(function () { n.classList.remove("on"); }, 2000);
   }
 
-  /* Beide Fenster (ask, openDetails) gleich (2026-12-27): Escape schliesst, Tab bleibt im Fenster, danach steht der
-     Fokus wieder dort, wo er war. Gibt die Funktion zurück, die das Fenster schliesst. */
-  function openModal(back) {
-    var from = document.activeElement, k = from && from.dataset ? from.dataset.k : null;
+  /* Beide Fenster (ask, openDetails) gleich (2026-12-27): Escape, ✕ und ein Klick daneben schliessen, Tab bleibt im
+     Fenster, danach steht der Fokus wieder dort, wo er war. typed sagt, ob etwas Getipptes noch nicht gespeichert ist:
+     dann fragt das Fenster nach, bevor es zugeht, und der Browser, bevor die Seite weg ist. Vorher war der Text weg.
+     Gibt die Funktion zurück, die ohne Nachfrage schliesst (Speichern, Abbrechen). */
+  var typedIn = null;
+  function openModal(back, x, typed) {
+    var from = document.activeElement, k = from && from.dataset ? from.dataset.k : null, pressed = null;
+    function leave() { if (!typed || !typed() || confirm(t("project.modal.discard", "Discard what you typed?"))) close(); }
     function onKey(ev) {
-      if (ev.key === "Escape") { close(); return; }
+      if (ev.key === "Escape") { leave(); return; }
       if (ev.key !== "Tab") return;
       var f = back.querySelectorAll("button,input,select,textarea"), first = f[0], last = f[f.length - 1], at = document.activeElement;
       if (!back.contains(at) || (!ev.shiftKey && at === last)) { ev.preventDefault(); first.focus(); }
       else if (ev.shiftKey && at === first) { ev.preventDefault(); last.focus(); }
     }
     function close() {
+      typedIn = null;
       document.removeEventListener("keydown", onKey);
       back.remove();
       var m = byKey(k) || (from && from.isConnected ? from : null); if (m) m.focus({ preventScroll: true });
     }
+    // Der Klick muss neben dem Fenster beginnen und enden: wer Text markiert und dabei hinausfährt, will nicht schliessen.
+    back.addEventListener("pointerdown", function (ev) { pressed = ev.target; });
+    back.addEventListener("click", function (ev) { if (ev.target === back && pressed === back) leave(); });
+    x.addEventListener("click", leave);
+    typedIn = typed || null;
     document.body.appendChild(back);
     document.addEventListener("keydown", onKey);
     return close;
@@ -368,7 +350,6 @@
     backdrop.setAttribute("aria-label", t("project.details.aria", "Task details"));
 
     var box = el("div", "modal");
-    box.addEventListener("click", function (ev) { ev.stopPropagation(); });
 
     // Der Titel steht einmal da und wird an Ort bearbeitet, wie auf der Karte. Vorher stand er als Überschrift und
     // darunter noch einmal in einem Feld, das lange Titel abschnitt.
@@ -457,8 +438,9 @@
     box.appendChild(foot);
 
     backdrop.appendChild(box);
-    closeDetails = openModal(backdrop); fitTitles(titleIn);
-    [x, cancel, backdrop].forEach(function (n) { n.addEventListener("click", closeDetails); });
+    var fields = [titleIn, descIn, instIn, dueIn].concat(posIn || []), opened = fields.map(function (f) { return f.value; });
+    closeDetails = openModal(backdrop, x, function () { return fields.some(function (f, i) { return f.value !== opened[i]; }); });
+    fitTitles(titleIn); cancel.addEventListener("click", closeDetails);
     setTimeout(function () { descIn.focus(); }, 0);
   }
   function el(tag, cls, text) {
@@ -491,34 +473,6 @@
     });
   }
 
-  /* ---------- parse ---------- */
-  function parseQuick(raw, p) {
-    var text = raw;
-    var out = { content: "", priority: 1, labels: [], section_id: null, due: null };
-    text = text.replace(/\b(pending|in.?progress|doing|audit|review|done)\b/i, function (m) {
-      var k = m.toLowerCase().replace(/\s+/g, "");
-      if (k === "pending") out.section_id = "pending";
-      else if (k === "inprogress" || k === "doing") out.section_id = "in_progress";
-      else if (k === "audit" || k === "review") out.section_id = "audit";
-      else if (k === "done") out.section_id = "done";
-      return " ";
-    });
-    text = text.replace(/\bp([1-4])\b/i, function (_, n) { out.priority = 5 - (+n); return " "; });
-    text = text.replace(/@([^\s@#]+)/g, function (_, l) { out.labels.push(l); return " "; });
-    text = text.replace(/\b(\d{4}-\d{2}-\d{2})\b/, function (_, d) {
-      out.due = { date: d, string: d, is_recurring: false }; return " ";
-    });
-    if (!out.due) text = text.replace(/\b(today|tomorrow)\b/i, function (_, w) {
-      var d = new Date();
-      if (w.toLowerCase() === "tomorrow") d.setDate(d.getDate() + 1);
-      var iso = d.toISOString().slice(0, 10);
-      out.due = { date: iso, string: w.toLowerCase(), is_recurring: false };
-      return " ";
-    });
-    out.content = text.replace(/\s+/g, " ").trim();
-    return out;
-  }
-
   /* ---------- paint ----------
      Jede Änderung zeichnet das Brett neu. Damit Fokus und Ausschnitt das überstehen (2026-12-27: der Fokus fiel auf die
      Seite zurück, das Brett sprang zur ersten Spalte), trägt jedes Bedienelement in data-k einen Namen, der gleich
@@ -544,8 +498,28 @@
       if (text && m.dataset.k === k && m.setSelectionRange) m.setSelectionRange(text.a, text.b);
     };
   }
+  // Die Adresse nennt das gezeigte Projekt (2026-12-27): neu laden, merken und weitergeben zeigt dasselbe.
+  function address() {
+    var q = new URLSearchParams(location.search);
+    q.delete("new"); if (project()) q.set("p", state.active); else q.delete("p");
+    var s = q.toString(); s = s ? "?" + s : "";
+    if (s !== location.search) history.replaceState(null, "", location.pathname + s + location.hash);
+  }
+  /* Noch kein Projekt (2026-12-27). Vorher stand beim ersten Besuch ein Beispiel da, das niemand angelegt hatte, und nach
+     dem Löschen des letzten nur «No project.» */
+  function noProject() {
+    var view = el("div", "view"), card = el("div", "card empty"), b = el("button", "btn", t("overview.empty.new", "New project")), aside = null;
+    try { aside = localStorage.getItem(KEY + ":unreadable"); } catch (e) {}
+    card.appendChild(el("h1", null, t("overview.empty.title", "No projects yet.")));
+    card.appendChild(el("p", null, t("overview.empty.text", "Open a checklist from Tools, Modules or Contribute, or start your own.")));
+    if (aside) card.appendChild(el("p", null, t("project.unreadable", "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com if you need them.")));
+    b.type = "button"; b.addEventListener("click", newProject); card.appendChild(b);
+    view.appendChild(card);
+    return view;
+  }
   function paint() {
     var main = document.getElementById("main"), back = place(main);
+    address();
     painting = true;
     paintNav();
     main.textContent = "";
@@ -553,7 +527,7 @@
     var p = project();
     main.dataset.project = p ? state.active : "";   // project-head.js: das Menü «⋯» gilt dem gezeigten Projekt, nicht dem zuletzt gespeicherten
     if (!p) {
-      main.appendChild(el("div", "view", t("project.empty", "No project.")));
+      main.appendChild(noProject());
       return;
     }
     ensureLanes(p);
@@ -704,7 +678,7 @@
   }
 
   // «+ Add» ist in beiden Ansichten dasselbe Fenster (2026-12-27); die Liste hatte ein eigenes kleines Formular, das beim
-  // Neuzeichnen samt Text verschwand. Mit Rang, Label und Termin in einer Zeile geht es in der Zeile unter dem Brett.
+  // Neuzeichnen samt Text verschwand. Mehrere hintereinander gehen schneller in der Zeile unter dem Brett.
   function addButton(p, laneId, cls, label) {
     var b = el("button", cls, label); b.type = "button";
     b.addEventListener("click", function () {
@@ -834,13 +808,13 @@
       row.appendChild(descPrev);
     }
 
-    // Fälligkeit und Etiketten: nur wenn es welche gibt, sonst kostet es keine Zeile.
-    if ((task.due && task.due.date) || (task.labels || []).length) {
+    // Fälligkeit (nur solange die Karte offen ist) und Etiketten: nur wenn es welche gibt, sonst kostet es keine Zeile.
+    var due = laneOf(task) !== "done" && task.due && task.due.date;
+    if (due || (task.labels || []).length) {
       var info = el("div", "task__info");
-      if (task.due && task.due.date) {
-        var done = laneOf(task) === "done", d = dueWord(task.due.date);
-        var pd = el("span", "pill " + (done ? "pill--due" : d.over ? "pill--over" : d.today ? "pill--today" : "pill--due"), d.text);
-        pd.title = t("project.due.title", "Due {date}", { date: I.date(task.due.date, "day", task.due.date) }); info.appendChild(pd);
+      if (due) {
+        var d = dueWord(due), pd = el("span", "pill " + (d.over ? "pill--over" : d.today ? "pill--today" : "pill--due"), d.text);
+        pd.title = t("project.due.title", "Due {date}", { date: I.date(due, "day", due) }); info.appendChild(pd);
       }
       (task.labels || []).forEach(function (l) {
         info.appendChild(el("span", "pill pill--lbl", l));
@@ -1044,19 +1018,19 @@
     });
   }
 
+  // Was getippt wird, ist der Titel (2026-12-27). Vorher nahm die Zeile Wörter für Bahn, Rang, Etikett und Termin heraus:
+  // aus «Get the review done» wurde «Get the done», aus «Write to anna@school.ch» wurde «Write to anna».
   function addBar(p) {
     var wrap = el("div", "addbar");
     var inp = el("input", "addbar__input");
     inp.type = "text";
-    inp.placeholder = t("project.addbar.placeholder", "Add task…  pending | doing | audit | done · @label · p1 · today");
+    inp.placeholder = t("project.addbar.placeholder", "Add a task and press Enter"); inp.setAttribute("aria-label", inp.placeholder);
     inp.addEventListener("keydown", function (ev) {
-      if (ev.key !== "Enter" || !inp.value.trim()) return;
-      var q = parseQuick(inp.value, p);
-      if (!q.content) return;
-      var sec = q.section_id || "pending";
+      var title = inp.value.trim();
+      if (ev.key !== "Enter" || !title) return;
       inp.value = "";                                   // sonst nähme das Zeichnen den Text mit ins neue Feld
-      addTask(p, { content: q.content, priority: q.priority, labels: q.labels, due: q.due, section_id: sec });
-      toast(t("project.toast.addedTo", "Added → {lane}", { lane: laneName(sec) }));
+      addTask(p, { content: title, section_id: "pending" });
+      toast(t("project.toast.addedTo", "Added → {lane}", { lane: laneName("pending") }));
     });
     wrap.appendChild(key(inp, "addbar"));
 
@@ -1066,19 +1040,20 @@
   }
 
   /* chrome */
-  var addBtn = document.getElementById("btn-add-project");
-  if (addBtn) addBtn.addEventListener("click", function () {
+  function newProject() {
     ask(t("project.ask.projectName", "Project name"), t("project.ask.newProject", "New project"), function (name) {
-      var id = uid("p");
+      var id = uid("p"), now = new Date().toISOString();
       var pr = {
         id: id, name: name, color: "#299438", view: "board", sort: "manual",
-        showDone: true, sections: [], tasks: []
+        showDone: true, sections: [], tasks: [], created_at: now, updated_at: now
       };
       ensureLanes(pr);
       state.projects[id] = pr;
       state.active = id; save(); paint();
     });
-  });
+  }
+  var addBtn = document.getElementById("btn-add-project");
+  if (addBtn) addBtn.addEventListener("click", newProject);
 
   I.ready(function () { state = load(); save(); });
   /* Öffnen aus einer Checkliste (2026-09-09): /project?p=<seed>. Die Saat aus
@@ -1090,7 +1065,7 @@
      die englischen Schritte zu Karten; für en sofort, wie vorher. */
   I.ready(function openFromQuery() {
     var pid = new URLSearchParams(location.search).get("p"); if (!pid) return;
-    if (state.projects[pid]) { if (state.active !== pid) { state.active = pid; save(); } return; }
+    if (has(state.projects, pid)) { if (state.active !== pid) { state.active = pid; save(); } return; }
     var seed = (window.__seeds || {})[pid], hubP = null;
     try { hubP = window.__hub && window.__hub.state().projects[pid]; } catch (e) {}
     var steps = hubP && hubP.steps ? hubP.steps.filter(function (s) { return !s.parent_id; }).map(function (s) { return { t: s.content || s.t || "", n: s.note || s.description || "", done: !!(s.checked || s.done) }; })
@@ -1104,5 +1079,6 @@
   });
 
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.
-  I.ready(function () { paint(); watchWidth(); });
+  // /project?new=1 (2026-12-27): «+» und «New project» auf den anderen Seiten fragen gleich nach dem Namen. Vorher ging das zuletzt offene Projekt auf.
+  I.ready(function () { var fresh = new URLSearchParams(location.search).has("new"); paint(); watchWidth(); if (fresh) newProject(); });
 })();

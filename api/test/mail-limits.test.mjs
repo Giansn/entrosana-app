@@ -1,7 +1,8 @@
 // mail-limits.test.mjs — Adressen und Stundengrenzen der Mails (Audit 2026-12-27, Fund 5).
 //   1. Eine Adresse ist EIN Postfach: Zeichen, mit denen ein Mailprogramm aus einer Zeichenfolge mehrere Empfänger
 //      oder einen anderen liest («a,opfer@x.ch», «a(x)@x.ch», «a:opfer@x.ch»), werden abgewiesen, im Dienst und in
-//      tools/mail-send.py. «box+zusatz@» zählt für die Stundengrenze als «box@».
+//      tools/mail-send.py. Bei den Formularen zählt «box+zusatz@» als «box@»; bei der Anmeldung zählen die Adressen mit
+//      «+zusatz» zusammen und «box@» für sich (sechste Prüfung, F1).
 //   2. Anmeldelinks haben ihren eigenen Zähler: die Formulare ohne Konto können sie nicht mehr aufbrauchen, und
 //      der Hinweis «neues Gerät» hängt an keiner Grenze mehr.
 //   3. Seit der vierten Runde (N1c): ist ein Topf leer, wird die Anfrage, die ihren Brief braucht, mit 429 abgewiesen,
@@ -50,14 +51,36 @@ test("adresse: die formulare ohne konto weisen solche adressen ab, und nichts ge
   } finally { await s.down(); }
 });
 
-test("adresse: «box+zusatz@» teilt die stundengrenze mit «box@»", async () => {
+test("adresse: «box+zusatz@» teilen sich drei anmeldelinks, und «box@» hat seine eigenen", async () => {
   const s = await up();
   try {
     for (let i = 1; i <= 3; i++) assert.equal((await signIn(s, `box+${i}@example.org`)).status, 202, "anfrage " + i);
     assert.equal((await signIn(s, "box+6@example.org")).status, 429);
-    assert.equal((await signIn(s, "box@example.org")).status, 429);
+    // Drei fremde Anfragen mit «+zusatz» sperren die Person nicht aus: an ihre eigene Adresse kam noch kein Link.
+    for (let i = 1; i <= 3; i++) assert.equal((await signIn(s, "box@example.org")).status, 202, "eigene anfrage " + i);
+    const r = await signIn(s, "box@example.org"); assert.equal(r.status, 429); assert.equal((await r.json()).reason, "address");
     assert.equal((await signIn(s, "andere@example.org")).status, 202);            // ein anderes Postfach ist nicht betroffen
-    assert.equal(s.mails().length, 4);
+    assert.deepEqual(s.mails().map((m) => m.to).sort(), ["andere@example.org", "box+1@example.org", "box+2@example.org", "box+3@example.org", "box@example.org", "box@example.org", "box@example.org"]);
+    // Die Formulare zählen weiter je Postfach, mit und ohne «+zusatz» zusammen.
+    for (let i = 1; i <= 5; i++) assert.equal((await propose(s, i % 2 ? `kasten+${i}@example.org` : "kasten@example.org")).status, 202, "vorschlag " + i);
+    assert.equal((await propose(s, "kasten@example.org")).status, 429);
+  } finally { await s.down(); }
+});
+
+// Sechste Prüfung, F3: nach drei Briefen, die der Mailserver nicht nahm, hiess es «three sign-in links went to this address; open the
+// newest one», und nach drei Anmeldungen an drei Geräten ebenso. Es zählt nur, was noch als guter Link im Postfach liegt.
+test("anmeldelinks: was nicht hinausging und was schon benutzt ist, zählt nicht", async () => {
+  const s = await up({ MAIL_FAIL_ON: "kaputt@example.org" });
+  try {
+    for (let i = 1; i <= 5; i++) assert.equal((await signIn(s, "kaputt@example.org")).status, 502, "gescheitert " + i);
+    for (let i = 1; i <= 5; i++) {
+      assert.equal((await signIn(s, "vera@example.org")).status, 202, "gerät " + i);
+      const token = /verify=([A-Za-z0-9_-]{20,})/.exec(s.mails().at(-1).text)[1];
+      assert.equal((await fetch(s.base + "/api/verify?token=" + token)).status, 200);
+      assert.equal((await fetch(s.base + "/api/verify?token=" + token)).status, 410);   // ein zweites Öffnen gibt nichts zurück
+    }
+    for (let i = 1; i <= 3; i++) assert.equal((await signIn(s, "vera@example.org")).status, 202, "ungeöffnet " + i);
+    assert.equal((await signIn(s, "vera@example.org")).status, 429);
   } finally { await s.down(); }
 });
 

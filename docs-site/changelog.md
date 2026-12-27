@@ -19,8 +19,9 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - The notice about a new sign-in shows only the first part of an IPv6 address, as it did for IPv4.
 - An account counts as active for 24 months after its last sign-in. Your data export holds record lines from your own account's time only.
 - Corrected sentences: the confirmation link for a proposal is valid for one hour; the team can see the invitations you send and the services you watch; only the team can verify the platform's record, and its lines from before 1 November 2026 can hold the title of a proposal, the reason for a decision or the name of a watched service; a link to a file you made private can still answer for about five minutes; «Download my data» gives what is stored with your account.
-- An account can make 120 changes an hour (the team 1200); the next one is refused. Signing out, making something private, deleting it and erasing your account always work. People behind one IPv6 connection share the limits of the forms and of the search, as people behind one IPv4 address do.
-- A class can sign in together: from one connection five sign-in links an hour go out, and up to 30 more from a share that all connections have together. At most three links go to one address within 20 minutes, so nobody can use up another person's sign-in for an hour.
+- An account can make 120 changes an hour (the team 1200); the next one is refused. Signing out, making something private, deleting it, withdrawing a proposal and erasing your account always work. People behind one IPv6 connection share the limits of the forms and of the search, as people behind one IPv4 address do.
+- A class can sign in together: from one connection five sign-in links an hour go out, and up to 30 more from a share that all connections have together. At most three links go to one address within 20 minutes, and each stays good for that time, so somebody who asks in your name does not lock you out.
+- At most 40 files are downloaded at the same time. A download that is cancelled no longer keeps its file open on the server.
 - When the platform's mails of the hour are used up, a sign-in request or a proposal without an account is refused at once, instead of being taken in without its letter.
 - «Download my data» starts at once, also for a long record, and saves a file only if the data arrived in full; a refusal is shown on the page.
 - A file's name and title are stored without invisible characters and without characters that reverse the reading direction; the joining characters of Persian, Arabic and Indic spelling and of emoji stay.
@@ -34,6 +35,10 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - On a phone, a swipe across the board scrolls it and no longer moves the card under your finger; hold a card to move it.
 - With the keyboard, the focus stays where you were after each change, and Enter on «Cancel» no longer deletes the project. Escape brings a title back as it was.
 - A card you tick, reopen or move is an entry in the record trail again.
+- What you type under «Add a task» is the title, word for word. Before, words such as «done», «today» or an address after an @ were taken out of it.
+- Closing a card's window asks first when something you typed is not saved.
+- A link to a project opens that project, also from the search and in a new tab. **+** and **New project** ask for a name right away, and nobody gets an example project they did not ask for.
+- The Projects page says where your projects are: in this browser only, not in an account.
 - The start page says where your data rests: on a server in Switzerland; the privacy statement names the other companies that process it.
 - The guidelines say it in one sentence: a person on our team decides on every proposal; we publish nothing that violates human rights.
 - The privacy pages follow the privacy statement of 27 December 2026: where your data rests, how long backups are kept, and what the web server's visit log holds.

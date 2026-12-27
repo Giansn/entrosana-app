@@ -101,13 +101,14 @@
     // Enter gehört dem Knopf, der den Fokus hat (2026-12-27): vorher löste es immer «weiter» aus, auch auf «Cancel», und das Projekt war gelöscht.
     function aufTaste(ev) {
       if (ev.key === "Escape") { zu(); return; }
+      if (ev.key === "Enter" && ev.repeat) { ev.preventDefault(); return; }   // die Taste ist noch vom Menü her gedrückt: das ist keine Antwort
       if (ev.key === "Tab") { ev.preventDefault(); (document.activeElement === ok ? ab : ok).focus(); }
     }
     ab.addEventListener("click", zu);
     back.addEventListener("click", zu);
     ok.addEventListener("click", function () { zu(); o.weiter(); });
     document.addEventListener("keydown", aufTaste);
-    ok.focus();
+    (o.gefahr ? ab : ok).focus();                       // wird etwas gelöscht, ist «Abbrechen» die Vorgabe
   }
 
   window.__dlg = { menu: menu, frage: frage };
