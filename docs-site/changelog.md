@@ -26,6 +26,10 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - On a phone, a swipe across the board scrolls it and no longer moves the card under your finger; hold a card to move it.
 - With the keyboard, the focus stays where you were after each change, and Enter on «Cancel» no longer deletes the project. Escape brings a title back as it was.
 - A card you tick, reopen or move is an entry in the record trail again.
+- What you type under «Add a task» is the title, word for word. Before, words such as «done», «today» or an address after an @ were taken out of it.
+- Closing a card's window asks first when something you typed is not saved.
+- A link to a project opens that project, also from the search and in a new tab. **+** and **New project** ask for a name right away, and nobody gets an example project they did not ask for.
+- The Projects page says where your projects are: in this browser only, not in an account.
 - The start page says where your data rests: on a server in Switzerland; the privacy statement names the other companies that process it.
 - The guidelines say it in one sentence: a person on our team decides on every proposal; we publish nothing that violates human rights.
 - The privacy pages follow the privacy statement of 27 December 2026: where your data rests, how long backups are kept, and what the web server's visit log holds.

@@ -91,7 +91,7 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 
 // Eine Seite: script (ein Pfad ab der Wurzel des Repos oder mehrere, in dieser Reihenfolge; statt eines Pfads auch
 // { name, text }: ein Stück eines Skripts, wenn das ganze hier nicht läuft), ready (ruft danach, was sich für
-// «DOMContentLoaded» angemeldet hat; ohne ready geschieht das nie), search (der Teil der
+// «DOMContentLoaded» angemeldet hat; ohne ready geschieht das nie), path (der Pfad), search (der Teil der
 // Adresse ab «?»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
 // store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
 // api ("GET /api/…" → (anfrage) => [status, antwort]; statt des Paars auch ein Promise darauf: eine Antwort, die erst
@@ -99,7 +99,7 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // clock (true: setTimeout der Seite läuft nicht von selbst; advance(ms) stellt die Uhr vor und ruft, was fällig ist).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
-export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
+export async function page({ script, search = "", path = "/", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
   const body = new El("body"), html = new El("html"); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
@@ -112,7 +112,7 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  const location = { search, hash: "", href: "https://entrosana.app/" + search, reload() {} };
+  const location = { search, hash: "", pathname: path, href: "https://entrosana.app/" + search, reload() {} };
   const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
