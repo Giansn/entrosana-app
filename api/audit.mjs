@@ -8,7 +8,21 @@ export function payload(r) {
 }
 const sha = s => createHash("sha256").update(s).digest("hex");
 
+// Die Kette nimmt nie eine Adresse auf (2026-12-27, zweite Runde, D2). Sie ist dauerhaft und lässt sich nicht kürzen,
+// und die Datenschutzerklärung sagt, dass in ihr keine Adresse der Menschen steht, die die Plattform benutzen. Was wie
+// eine E-Mail-Adresse aussieht, wird darum hier, an der einen Stelle, durch die jede Zeile geht, zu «<address>»: in
+// text und in resource. Gemeint ist jedes Wort mit einem @ zwischen zwei Teilen, auch «"anna meier"@example.org»,
+// «anna@[192.0.2.1]», ein kodiertes Wort («=?utf-8?q?…?=@…») und «root@localhost». Ein Wort endet an Leerraum und an
+// den Zeichen < > ( ) [ ] \ , ; : " (die in einer Adresse nur in Anführungszeichen stehen dürfen); alles andere, auch
+// ' { } | und `, gehört dazu, damit von «o'brien@…» oder «a{b}@…» nichts stehen bleibt. Ein Satzzeichen am Ende bleibt
+// stehen. Der Rückblick am Anfang lässt den Abgleich nur am Beginn eines Wortes ansetzen: so bleibt die Arbeit an
+// einer langen Zeile linear. Gespeicherte Zeilen bleiben, wie sie sind: ihr Hash hängt an ihrem Wortlaut.
+const SEP = "\\s<>()\\[\\]\\\\,;:\"";
+const ADDRESS = new RegExp(`(?:"[^"\\n]{0,64}"|(?<![^${SEP}@])[^${SEP}@]+)(?:@(?:\\[[^\\]\\s]{1,45}\\]|[^${SEP}@]*[^${SEP}@.!?]))+`, "g");
+export const noAddress = (s) => (typeof s === "string" ? s.replace(ADDRESS, "<address>") : s);
+
 export function append(db, { kind, actor_id = null, resource = null, text }) {
+  text = noAddress(text); resource = noAddress(resource);
   db.exec("BEGIN IMMEDIATE");
   try {
     const last = db.prepare("SELECT hash FROM audit ORDER BY seq DESC LIMIT 1").get();

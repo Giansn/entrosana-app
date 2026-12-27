@@ -27,7 +27,8 @@ async function up(prepare = () => ({}), env = {}) {
   const extra = prepare(db, { account, now }) || {}; db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   // MAIL_FAIL_ON: ein Brief, in dem dieses Wort vorkommt, scheitert (wie ein Mailserver, der ihn nicht annimmt).
-  writeFileSync(stub, 'import os, sys\nd = sys.stdin.read()\nif os.environ.get("MAIL_FAIL_ON") and os.environ["MAIL_FAIL_ON"] in d:\n    sys.exit(1)\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(d.replace("\\n", " ") + "\\n")\n');
+  // MAIL_FAIL_SAYS: was er dabei auf stderr schreibt; «{to}» wird der Empfänger.
+  writeFileSync(stub, 'import json, os, sys\nd = sys.stdin.read()\nif os.environ.get("MAIL_FAIL_ON") and os.environ["MAIL_FAIL_ON"] in d:\n    sys.stderr.write(os.environ.get("MAIL_FAIL_SAYS", "").replace("{to}", json.loads(d).get("to", "")))\n    sys.exit(1)\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(d.replace("\\n", " ") + "\\n")\n');
   const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", ...(typeof env === "function" ? env(dir) : env) } });
   for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
@@ -324,4 +325,22 @@ test("seite /contribute/submit: geht die bestätigungsmail nicht hinaus, bleibt 
   assert.equal(posts.length, 2); assert.equal(posts[1].title, "Honest records");
   assert.match(p.text(), /Received as #8\. We sent a link to anna@example\.org/);
   assert.equal(button.disabled, true); assert.equal(button.textContent, "Sent"); assert.deepEqual(kept(), [8]);
+});
+
+// D2 (und Fund 14 der Prüfung): scheitert ein Brief, steht der Wortlaut des Fehlers in der Kette, und ein Mailserver
+// nennt darin gern den Empfänger. Die Zeile trägt ihn nicht: die Adresse geht schon aus dem Fehlertext, bevor er auf
+// 200 Zeichen gekürzt wird (sonst bliebe «victim@» stehen, wenn der Schnitt nach dem @ fällt).
+test("kette: scheitert ein brief, nennt die zeile den empfänger nicht, auch wenn der fehlertext mitten in der adresse endet", async () => {
+  // «send failure: » sind 14 Zeichen; mit 178 Füllzeichen und einem Leerschlag endet «victim@» genau bei Zeichen 200.
+  const s = await up(() => ({}), { MAIL_FAIL_ON: "victim@example.org", MAIL_FAIL_SAYS: "send failure: " + "p".repeat(178) + " {to} was refused (550)" });
+  try {
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "victim@example.org", purpose: "login", age_ok: true })).s, 502);   // der Brief scheitert: der Aufruf sagt es
+    await s.settle();
+  } finally { await s.down(); }
+  const db = s.db();
+  const lines = db.prepare("SELECT text, resource FROM audit ORDER BY seq").all();
+  const failed = lines.filter(l => /mail failed/.test(l.text));
+  assert.equal(failed.length, 1, JSON.stringify(lines)); assert.match(failed[0].text, /^verification mail failed: send failure: p{178} <addr/);
+  for (const l of lines) assert.doesNotMatch(l.text + " " + (l.resource || ""), /victim|@/, l.text);
+  db.close(); s.clean();
 });

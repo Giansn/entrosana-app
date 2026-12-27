@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { openApplication, decideApplication } from "../applications.mjs";
 import { rolesOf } from "../policy.mjs";
-import { verify } from "../audit.mjs";
+import { verify, append } from "../audit.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -61,6 +61,43 @@ test("kette: admin cli (grant, token, revoke) schreibt die kontonummer, nicht di
     assert.ok(rows.filter(r => ["actor", "grant", "token.cli", "revoke"].includes(r.kind)).every(r => r.resource === "actor:" + id));
     assert.ok(rows.every(r => !/neu|example/.test(r.text)), "adressbestandteil in der kette");
     assert.equal(verify(db).ok, true);
+    db.close();
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Zweite Runde (D2): die Kette nimmt nie eine Adresse auf. Sie ist dauerhaft und lässt sich nicht kürzen, und die
+// Datenschutzerklärung sagt, dass in ihr keine Adresse der Menschen steht, die die Plattform benutzen. Was wie eine
+// E-Mail-Adresse aussieht, wird beim Schreiben zu «<address>», in text und in resource, an der einen Stelle, durch die
+// jede Zeile geht. Gespeicherte Zeilen bleiben, wie sie sind.
+test("kette: was wie eine adresse aussieht, wird beim schreiben zu «<address>», in text und in resource", () => {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-chain-"));
+  try {
+    const { db } = open(join(dir, "hub.sqlite"));
+    // Eine Zeile von früher, mit Adresse: sie bleibt, und die Kette rechnet weiter richtig.
+    const old = append(db, { kind: "setup", text: "ohne adresse" });
+    const cases = [
+      ["send failure: {'victim@example.org': (550, b'5.1.1 user unknown')}", "send failure: <address>: (550, b'5.1.1 user unknown')}"],
+      ["refused: <Bob@Example.ORG>, =?utf-8?q?victim?=@example.org and a@b@example.org.", "refused: <<address>>, <address> and <address>."],
+      ["\"anna meier\"@example.org, anna@[192.0.2.1], müller@bücher.ch, root@localhost!", "<address>, <address>, <address>, <address>!"],
+      ["to=anna+tag@mail.schule.sg.ch\nnext line: o'brien@example.org", "<address>\nnext line: <address>"],
+      ["a{b}@example.org a|b@example.org a`b@example.org 'c@example.org'", "<address> <address> <address> <address>"],
+      // ohne Adresse bleibt jede Zeile, wie sie ist
+      ["role owner granted to actor 3", "role owner granted to actor 3"], ["verification mail sent (login)", "verification mail sent (login)"], ["no @ here, and @alone neither", "no @ here, and @alone neither"],
+    ];
+    for (const [text, want] of cases) {
+      const r = append(db, { kind: "probe", actor_id: null, resource: null, text });
+      assert.equal(r.text, want); assert.equal(db.prepare("SELECT text FROM audit ORDER BY seq DESC LIMIT 1").get().text, want);
+    }
+    assert.equal(append(db, { kind: "probe", resource: "mail:anna@example.org", text: "x" }).resource, "mail:<address>");
+    assert.equal(append(db, { kind: "probe", resource: "email:3f2a9c0b1d2e", text: "x" }).resource, "email:3f2a9c0b1d2e");
+    assert.equal(append(db, { kind: "probe", resource: null, text: "x" }).resource, null);
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM audit WHERE text LIKE '%@%.%' OR resource LIKE '%@%'").get().n, 0);
+    assert.deepEqual(verify(db), { ok: true, n: 1 + cases.length + 3 });           // der Hash steht über dem Wortlaut, der gespeichert ist
+    assert.equal(db.prepare("SELECT text FROM audit WHERE seq = 1").get().text, old.text);
+    // Lange Zeilen kosten keine Rechenzeit, die mit dem Quadrat der Länge wächst.
+    const t0 = process.hrtime.bigint();
+    for (const long of ["p".repeat(200000), "a@" + ".".repeat(200000), "@".repeat(100000), ("x".repeat(60) + " ").repeat(3000) + "anna@example.org"]) assert.doesNotMatch(append(db, { kind: "probe", text: long }).text, /anna@/);
+    const ms = Number(process.hrtime.bigint() - t0) / 1e6; assert.ok(ms < 1500, "das Schreiben langer Zeilen dauerte " + Math.round(ms) + " ms");
     db.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

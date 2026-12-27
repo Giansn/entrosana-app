@@ -13,7 +13,7 @@ import { spawn } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
-import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
+import { append as auditAppend, verify as auditVerify, noAddress } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
@@ -117,8 +117,12 @@ function mail(to, subject, text, replyTo) {
     const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
     let err = "";
     p.stderr.on("data", d => err += d);
-    p.on("error", e => resolve({ ok: false, code: -1, err: String(e && e.message || e).slice(0, 200) }));
-    p.on("close", code => resolve({ ok: code === 0, code, err: err.trim().slice(0, 200) }));
+    // Der Fehlertext steht danach in der Kette («… mail failed: …»), und ein Mailserver nennt darin gern den Empfänger
+    // (Audit Fund 14; zweite Runde, D2). Die Adresse geht hier heraus, bevor gekürzt wird: fiele der Schnitt hinter
+    // das @, bliebe sonst «name@» stehen, das die Kette nicht mehr als Adresse erkennt.
+    const said = (x) => noAddress(String(x).trim().slice(0, 4000)).slice(0, 200);
+    p.on("error", e => resolve({ ok: false, code: -1, err: said(e && e.message || e) }));
+    p.on("close", code => resolve({ ok: code === 0, code, err: said(err) }));
     p.stdin.on("error", () => {});
     p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
   });
