@@ -6,7 +6,7 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { DatabaseSync } from "node:sqlite";
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +23,24 @@ export async function waitFor(fn, what = "die Bedingung", ms = 30000) {
   const end = Date.now() + ms;
   for (;;) { const v = await fn(); if (v) return v; if (Date.now() > end) throw new Error(`nach ${ms} ms nicht eingetreten: ${what}`); await sleep(20); }
 }
+// Kein Brief dieses Tests ist mehr unterwegs: statt einer festen Pause nach einer Anfrage, deren Briefe erst nach der
+// Antwort hinausgehen. needle: der Ordner des Tests; der Mailbefehl liegt darin, und sein Prozess trägt den Ordner in
+// seiner Befehlszeile (gesucht in /proc). Der Dienst startet den Befehl, bevor er antwortet; ist kein solcher Prozess
+// mehr da, hat der Dienst ihn abgeholt, und nach zwei weiteren Antworten hat er auch geschrieben, was er beim Ende
+// eines Briefs schreibt. Ohne /proc bleibt eine Pause.
+export async function quiet(base, needle, ms = 30000) {
+  const running = () => {
+    let pids; try { pids = readdirSync("/proc").filter((p) => /^\d+$/.test(p)); } catch { return null; }
+    return pids.some((p) => { try { return readFileSync(`/proc/${p}/cmdline`, "utf8").includes(needle); } catch { return false; } });
+  };
+  if (running() === null) await sleep(500); else await waitFor(() => !running(), "kein Brief ist mehr unterwegs", ms);
+  for (let i = 0; i < 2; i++) await fetch(base + "/api/healthz").then((r) => r.text(), () => {});
+}
+// Das Ende eines Prozesses abwarten, mit einer Frist: statt einer festen Pause nach kill().
+export const ended = (child, ms = 5000) => new Promise((done) => {
+  if (child.exitCode !== null || child.signalCode !== null) return done();
+  const timer = setTimeout(done, ms); child.once("exit", () => { clearTimeout(timer); done(); });
+});
 // Der Mailbefehl der Tests. MAIL_OUT: dorthin eine Zeile JSON je Brief. MAIL_HOLD: solange es diese Datei gibt, wartet
 // der Befehl (ein Brief, der unterwegs ist). MAIL_FAIL_ON: ein Brief, in dem dieses Wort vorkommt, scheitert, mit
 // MAIL_FAIL_SAYS auf stderr.
@@ -88,7 +106,7 @@ export async function up({ prepare = () => ({}), env = {} } = {}) {
     const letter = (to, test = () => true, what = "ein Brief an " + to) => waitFor(() => mails().filter((m) => m.to === to && test(m)).at(-1), what);
     const line = (kind, test = () => true) => waitFor(() => lines().filter((l) => l.kind === kind && test(l)).at(-1), "eine Zeile «" + kind + "» in der Kette");
     const link = async (to) => /verify=([A-Za-z0-9_-]{20,})/.exec((await letter(to, (m) => /verify=/.test(m.text))).text)[1];
-    const down = async () => { if (exit) return; child.kill(); let t; await Promise.race([exited, new Promise((r) => { t = setTimeout(r, 5000); })]); clearTimeout(t); };
-    return { ...extra, dir, base, port, child, exited, alive: () => !exit, said: () => said, call, raw, catalogue, mails, log, lines, read, letter, line, link, down, clean };
+    const down = async () => { if (exit) return; child.kill(); await ended(child); };
+    return { ...extra, dir, base, port, child, exited, alive: () => !exit, said: () => said, call, raw, catalogue, mails, log, lines, read, letter, line, link, quiet: () => quiet(base, dir), down, clean };
   } catch (e) { if (child) child.kill(); clean(); throw e; }
 }

@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { open, migrate } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { oldShape } from "./old-shape.mjs";
+import { quiet, ended, freePort } from "./api-stand-in.mjs";
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 
@@ -79,7 +80,7 @@ async function up(seed) {
   const { db } = open(join(dir, "hub.sqlite")); const seeded = seed ? seed(db) : {}; db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;   // ein freier Port vom System, kein gewürfelter (vierte Runde)
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"),
     MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org" } });
   for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
@@ -90,9 +91,9 @@ async function up(seed) {
     return { s: r.status, j: await r.json().catch(() => ({})) };
   };
   const mails = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
-  const settle = () => new Promise(r => setTimeout(r, 250));                                  // Mails, die der Dienst nebenher verschickt
+  const settle = () => quiet(base, dir);                                                      // Mails, die der Dienst nebenher verschickt: bis keine mehr unterwegs ist (vorher 250 ms)
   const link = (to, n = -1) => /verify=([A-Za-z0-9_-]{20,})/.exec(mails().filter(m => m.to === to && /verify=/.test(m.text)).at(n).text)[1];
-  const down = async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); };
+  const down = async () => { child.kill(); await ended(child); };
   const reopen = () => open(join(dir, "hub.sqlite")).db;
   const clean = () => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   return { call, mails, settle, link, down, reopen, clean, seeded };
