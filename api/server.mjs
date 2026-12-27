@@ -1047,8 +1047,12 @@ const METHODS = new Set(["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE"]);
 
 createServer(async (req, res) => {
   const t0 = process.hrtime.bigint();
-  const url = new URL(req.url || "/", "http://x");
-  const path = url.pathname;
+  // Nur die Pfadform («/…») wird gelesen. «//…» und «/\…» nähme new URL() als fremden Rechner mit einem anderen
+  // Pfad, und «//[» wirft: bis 2026-12-27 stand der Aufruf ungeschützt vor dem try, der Wurf beendete als
+  // unbehandelte Ablehnung den ganzen Dienst (Audit, Fund 7). Solche Ziele bekommen unten 400.
+  let url = null;
+  if (/^\/(?![\/\\])/.test(req.url || "")) { try { url = new URL(req.url, "http://x"); } catch { url = null; } }
+  const path = url ? url.pathname : String(req.url || "").slice(0, 200);
   const local = req.socket.remoteAddress === "127.0.0.1" || req.socket.remoteAddress === "::ffff:127.0.0.1";
   const ip = local ? String(req.headers["cf-connecting-ip"] || "127.0.0.1") : req.socket.remoteAddress;
   let actorId = null;
@@ -1056,6 +1060,7 @@ createServer(async (req, res) => {
     log({ m: req.method, p: path, s: res.statusCode, ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e5) / 10, ip, a: actorId });
   });
   try {
+    if (!url) return send(res, 400, { error: "bad request target" });
     if (!METHODS.has(req.method)) return send(res, 405, { error: "method not allowed" }, { Allow: "GET, HEAD, POST, PATCH, PUT, DELETE" });
     const method = req.method === "HEAD" ? "GET" : req.method;
     let handler = routes.get(`${method} ${path}`), params = [];
