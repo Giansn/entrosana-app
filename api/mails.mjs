@@ -12,6 +12,7 @@
 // einer anderen Sprache ?lang=xx, damit die Seite in der Sprache der Mail aufgeht.
 // INBOX_MAILS: Meldungen an das eigene Postfach (Team, info@), nur Englisch.
 import { readFileSync, statSync } from "node:fs";
+import { isIPv4, isIPv6 } from "node:net";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uiLang, LOCALES } from "./i18n.mjs";
@@ -105,6 +106,27 @@ function whenIn(when, lang) {
   const d = new Date(String(when).replace(" ", "T") + ":00Z");
   if (isNaN(d.getTime())) return when;
   try { return new Intl.DateTimeFormat(LOCALES[lang] || lang, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(d); } catch { return when; }
+}
+// Die grobe Herkunft im Hinweis «neues Gerät» (2026-12-27, dritte Runde, E11): von einer IPv4-Adresse die ersten zwei
+// Teile («203.0.x.x»), von einer IPv6-Adresse die ersten drei Gruppen in derselben Schreibweise («2001:db8:85a3:x:x:x:x:x»).
+// Bis dahin kürzte der Dienst nur IPv4, und eine IPv6-Adresse stand ganz im Brief, während die Datenschutzseite «coarse
+// origin» sagt. Eine IPv4-Adresse in IPv6-Schreibweise («::ffff:203.0.113.9») zählt als IPv4. Was keine Adresse ist,
+// ergibt «» (der Brief sagt dann «unknown»): hier steht nie, was jemand in einen Kopf der Anfrage geschrieben hat.
+export function coarseOrigin(ip) {
+  let s = String(ip == null ? "" : ip).trim().toLowerCase();
+  if (s.includes("%")) s = s.slice(0, s.indexOf("%"));                                  // ohne Zone («fe80::1%eth0»)
+  if (isIPv6(s)) {
+    // die letzten 32 Bit in Punktschreibweise («::ffff:203.0.113.9», «64:ff9b::203.0.113.9») als zwei Gruppen
+    s = s.replace(/(\d+)\.(\d+)\.(\d+)\.(\d+)$/, (_, a, b, c, d) => ((Number(a) << 8) | Number(b)).toString(16) + ":" + ((Number(c) << 8) | Number(d)).toString(16));
+    const [head, tail] = s.split("::"), h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+    const g = (tail === undefined ? h : [...h, ...Array(8 - h.length - t.length).fill("0"), ...t]).map((x) => parseInt(x, 16));
+    if (g.length !== 8 || g.some((x) => !(x >= 0 && x <= 0xffff))) return "";
+    if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) s = `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;   // IPv4 in IPv6-Schreibweise
+    else return g.slice(0, 3).map((x) => x.toString(16)).join(":") + ":x:x:x:x:x";
+  }
+  if (!isIPv4(s)) return "";
+  const p = s.split(".");
+  return `${Number(p[0])}.${Number(p[1])}.x.x`;
 }
 // Briefe an Personen grüssen ohne Namen, immer (2026-12-27, zweite Runde, B5). Ein Name ist Text, den irgendwer in
 // ein Formular getippt hat: als Name eines Vorschlags, einer Anfrage oder, wenn die Person den Verweis öffnete, als

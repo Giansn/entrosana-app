@@ -480,3 +480,32 @@ runpy.run_path(os.environ["REAL_MAIL"], run_name="__main__")
   const { compose } = await import("../mails.mjs");
   for (const lang of ["en", "de", "es"]) { const m = compose("invite", lang, { inviter: "Gabi Muster", inviterEmail: PRIVATE, email: PRIVATE, message: "", link: "https://entrosana.app/me?verify=T" }); assert.ok(!(m.subject + m.text).includes("heim.example") && !/\{email\}/.test(m.text), lang); }
 });
+
+// Dritte Runde (E11): der Hinweis «ein neues Gerät hat sich angemeldet» nennt eine grobe Herkunft. Von einer
+// IPv4-Adresse blieben die ersten zwei Teile («203.0.x.x»), eine IPv6-Adresse stand ganz im Brief. Jetzt bleiben von
+// ihr die ersten drei Gruppen, in derselben Schreibweise; was keine Adresse ist, steht gar nicht im Brief.
+test("neues gerät: der hinweis nennt eine grobe herkunft, bei ipv4 und bei ipv6", async () => {
+  const s = await up((db, { account }) => ({ a: account("anna@example.org", "Anna Meier"), b: account("bruno@example.org", "Bruno Keller") }));
+  try {
+    // Ein bestehendes Konto meldet ein weiteres Gerät an; die Adresse des Geräts, das den Verweis öffnet, ist die Herkunft.
+    const notice = async (email, from) => {
+      assert.equal((await s.call("POST", "/api/verify/request", { email, purpose: "login", age_ok: true })).s, 202);
+      assert.equal((await s.call("GET", "/api/verify?token=" + s.link(email), undefined, undefined, from)).s, 200); await s.settle();
+      return s.mails().filter(m => m.to === email && /new device signed in/.test(m.subject)).at(-1).text;
+    };
+    const FULL = "2001:db8:85a3:8d3:1319:8a2e:370:7348";
+    const v6 = await notice("anna@example.org", FULL);
+    assert.match(v6, /\nFrom: 2001:db8:85a3:x:x:x:x:x\n/, v6); assert.ok(!v6.includes("8d3") && !v6.includes("7348"), "die IPv6-Adresse steht ganz im Brief");
+    assert.match(await notice("anna@example.org", "203.0.113.77"), /\nFrom: 203\.0\.x\.x\n/);
+    assert.match(await notice("bruno@example.org", "2a02:1210:4c3d:9a00::1"), /\nFrom: 2a02:1210:4c3d:x:x:x:x:x\n/);
+    assert.match(await notice("bruno@example.org", "::ffff:203.0.113.9"), /\nFrom: 203\.0\.x\.x\n/);
+    for (const m of s.mails()) assert.ok(!/8d3:1319|9a00|113\.77|113\.9/.test(m.subject + m.text), m.text);
+  } finally { await s.down(); s.clean(); }
+  // Die Kürzung für sich, mit den Schreibweisen einer IPv6-Adresse und mit dem, was keine Adresse ist.
+  const { coarseOrigin } = await import("../mails.mjs");
+  for (const [ip, want] of [["203.0.113.77", "203.0.x.x"], ["2001:db8:85a3:8d3:1319:8a2e:370:7348", "2001:db8:85a3:x:x:x:x:x"], ["2001:0DB8:0000:0000:0000:8A2E:0370:7348", "2001:db8:0:x:x:x:x:x"],
+    ["2001:db8::8a2e:370:7348", "2001:db8:0:x:x:x:x:x"], ["2a02:1210:4c3d:9a00::1", "2a02:1210:4c3d:x:x:x:x:x"], ["::1", "0:0:0:x:x:x:x:x"], ["fe80::1ff:fe23:4567:890a%eth0", "fe80:0:0:x:x:x:x:x"],
+    ["::ffff:203.0.113.9", "203.0.x.x"], ["::ffff:cb00:7109", "203.0.x.x"], ["64:ff9b::203.0.113.9", "64:ff9b:0:x:x:x:x:x"], ["127.0.0.1", "127.0.x.x"],
+    ["", ""], [null, ""], ["not an address", ""], ["203.0.113", ""], ["203.0.113.999", ""], ["2001:db8:::1", ""], ["2001:db8:85a3:8d3:1319:8a2e:370:7348:1", ""], ["<b>203.0.113.7</b>", ""], ["203.0.113.7, 198.51.100.1", ""]])
+    assert.equal(coarseOrigin(ip), want, JSON.stringify(ip));
+});

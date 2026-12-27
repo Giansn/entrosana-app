@@ -24,7 +24,7 @@ import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicP
 import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
-import { compose, inbox } from "./mails.mjs";
+import { compose, inbox, coarseOrigin } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
 import { readTarget } from "./target.mjs";
 
@@ -297,8 +297,8 @@ routes.set("GET /api/verify", (ctx) => {
   // An keiner Stundengrenze mehr (2026-12-27, Audit Fund 5): wer die gemeinsame Grenze aufbrauchte, schaltete damit auch
   // diesen Hinweis ab. Er antwortet auf genau einen Verweis, und jeder Verweis ist schon gezählt worden.
   if (session && existed && actor.email) {
-    const origin = String(ctx.ip || "").replace(/^(\d+\.\d+)\.\d+\.\d+$/, "$1.x.x");
-    const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: origin, site: PUBLIC });
+    // Die Herkunft grob, bei IPv4 und bei IPv6 (dritte Runde, E11; coarseOrigin in mails.mjs).
+    const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: coarseOrigin(ctx.ip), site: PUBLIC });
     mail(actor.email, m.subject, m.text)
       .then(r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }
