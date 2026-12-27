@@ -95,6 +95,7 @@ test("aufzeichnung: der arbeitsplatz hat keinen abschnitt mehr dazu, konto und s
   // Prüfen und herunterladen bleiben: die beiden Handlungen der Gruppe sagen ihr Ergebnis in der Meldezeile.
   assert.ok(app.includes('act === "verify"') && app.includes('act === "export"') && app.includes("entrosana-record-trail.md"));
   const EN = JSON.parse(read("assets", "i18n", "en.json"));
+  assert.ok(!/the record\b/i.test(read("assets", "search.js") + EN["search.page.workspaceLine"].text), "die Suche verspricht die Aufzeichnung noch auf dem Arbeitsplatz");
   for (const k of Object.keys(EN)) assert.ok(!/^(app\.chain\.|page\.workspace\.(theRecord|thisBrowserLogsEach|nothingRecordedYet)$|search\.page\.records|me\.docs\.trail$)/.test(k), "en.json: " + k + " steht noch da");
 });
 

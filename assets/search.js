@@ -13,7 +13,7 @@
   // Suche; Login ist der Knopf dazu (2026-10-31). /start steht drin, seit / dorthin führt.
   // [Titel, Pfad, Zeile, englischer Titel, englische Zeile]; erst beim Öffnen gebaut, wenn das Wörterbuch da ist.
   function pages() {
-    return [[I.t("search.page.workspace", "Workspace"), "/workspace", I.t("search.page.workspaceLine", "Your projects and the record"), "Workspace", "Your projects and the record"],
+    return [[I.t("search.page.workspace", "Workspace"), "/workspace", I.t("search.page.workspaceLine", "Your projects"), "Workspace", "Your projects"],
       [I.t("search.page.modules", "Modules"), "/modules", I.t("search.page.modulesLine", "Lessons for schools"), "Modules", "Lessons for schools"],
       [I.t("search.page.tools", "Tools"), "/tools", I.t("search.page.toolsLine", "What actually runs"), "Tools", "What actually runs"],
       [I.t("search.page.contribute", "Contribute"), "/contribute", I.t("search.page.contributeLine", "Ways in, rules, checklists"), "Contribute", "Ways in, rules, checklists"],

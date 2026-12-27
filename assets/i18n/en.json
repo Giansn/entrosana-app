@@ -17135,8 +17135,8 @@
   "at": "assets/search.js:16"
  },
  "search.page.workspaceLine": {
-  "text": "Your projects and the record",
-  "src": "ca54b853",
+  "text": "Your projects",
+  "src": "1ec4a724",
   "where": [
    "assets/search.js"
   ],
