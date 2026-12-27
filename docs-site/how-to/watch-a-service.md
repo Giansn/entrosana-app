@@ -23,3 +23,5 @@ Let the entrosana platform open something of yours on a rhythm and tell you whet
 > **Note:** Private addresses are refused unless you are the owner of the platform. Use a heartbeat for machines inside your network, see [Report with a heartbeat](/how-to/report-with-a-heartbeat).
 
 > **Note:** The platform's team can see the address you enter. Leave passwords and keys out of it.
+
+> **Note:** A certificate or `https://` check shows as unreachable if the server offers only the old Diffie-Hellman key exchange over finite fields (DHE); the platform does not use that key exchange for checks.

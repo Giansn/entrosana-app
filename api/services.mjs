@@ -8,7 +8,7 @@
    lassen: e14 ist sonst ein Sprungbrett in fremde Netze. Aufgelöst wird vor jeder Prüfung
    (vetTarget), und verbunden wird genau zu den Adressen, die dabei geprüft wurden. */
 import { Socket, isIP, BlockList } from "node:net";
-import { connect as tlsConnect } from "node:tls";
+import { connect as tlsConnect, DEFAULT_CIPHERS } from "node:tls";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, Resolver } from "node:dns/promises";
@@ -171,6 +171,12 @@ export const pinned = (v) => (host, opts, cb) => {
 // genau einmal. TLS (secure: die Optionen für tls.connect) wird erst über die stehende Verbindung gelegt; so entsteht
 // auch die verschlüsselte nie in einem Aufruf, der zugleich verbindet. Die Frist (signal) schliesst die Verbindung.
 // lookup nur für Tests.
+// Kein Schlüsseltausch nach Diffie-Hellman über endliche Körper (2026-12-27, dritte Runde, S5). Unter TLS 1.2 wählt
+// dort die Gegenstelle den Modulus, bis 10 000 Bit: ein solcher Handschlag kostete diesen Prozess 0,7 Sekunden
+// Rechenzeit am Stück, und eine Prüfung über https macht bis zu 18 davon. Darum keine DHE-Verfahren (!kDHE) und,
+// für TLS 1.3, nur Gruppen auf elliptischen Kurven (sonst liesse sich dort ffdhe2048 oder ffdhe3072 aushandeln).
+// Eine Gegenstelle, die nur diesen alten Schlüsseltausch anbietet, gilt damit als nicht erreichbar.
+const TLS_KEY_EXCHANGE = { ciphers: DEFAULT_CIPHERS + ":!kDHE", ecdhCurve: "X25519:P-256:X448:P-384:P-521" };
 const QUIET = () => {};
 export function connectVetted(v, host, port, signal, secure, cb, lookup = pinned(v)) {
   let told = false; const tell = (e, s) => { if (told) return; told = true; cb(e, s); };
@@ -182,7 +188,7 @@ export function connectVetted(v, host, port, signal, secure, cb, lookup = pinned
   signal.addEventListener("abort", stop, { once: true });
   raw.once("connect", () => {
     if (!secure) return tell(null, raw);
-    let s; try { s = tlsConnect({ ...secure, socket: raw }); } catch (e) { raw.destroy(); return tell(e); }
+    let s; try { s = tlsConnect({ ...secure, ...TLS_KEY_EXCHANGE, socket: raw }); } catch (e) { raw.destroy(); return tell(e); }
     s.on("error", QUIET);
     tell(null, s);
   });

@@ -11,6 +11,7 @@ import { spawn } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as svc from "../services.mjs";
+import { tlsStandIn } from "./tls-stand-in.mjs";
 
 const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "services.mjs")).href;
 // Ein Programm in einem eigenen Prozess: was es ausgibt, und wie es endete.
@@ -77,4 +78,34 @@ test("prüfung: die frist schliesst auch eine verbindung, die noch nicht steht",
   let asked = 0; const gone = new AbortController(); gone.abort();
   assert.equal(await new Promise((done) => svc.connectVetted(v, "zu-spaet.test", 9, gone.signal, null, (e) => done(e && e.message), () => { asked++; })), "closed before it was connected");
   assert.equal(asked, 0);
+});
+
+// Dritte Runde (S5): unter TLS 1.2 mit Diffie-Hellman über endliche Körper wählt die Gegenstelle den Modulus, bis
+// 10 000 Bit. Ein solcher Handschlag kostete den Dienst 0,7 Sekunden Rechenzeit am Stück, und eine Prüfung über https
+// macht bis zu 18 davon. Prüfungen bieten diesen Schlüsseltausch darum nicht mehr an, auch nicht in der Form von
+// TLS 1.3 (die Gruppen ffdhe…). Eine Gegenstelle, die nur ihn kann, gilt als nicht erreichbar.
+test("prüfung: kein schlüsseltausch nach diffie-hellman über endliche körper", async () => {
+  const old12 = await tlsStandIn({ maxVersion: "TLSv1.2", ciphers: "DHE-RSA-AES128-GCM-SHA256", dhparam: "auto" });   // nur DHE
+  const old13 = await tlsStandIn({ minVersion: "TLSv1.3", ecdhCurve: "ffdhe2048" });                                 // TLS 1.3, nur eine ffdhe-Gruppe
+  const usual12 = await tlsStandIn({ maxVersion: "TLSv1.2" }), usual13 = await tlsStandIn({});
+  const run = (kind, port) => svc.runCheck({ kind, target: kind === "tls" ? `127.0.0.1:${port}` : `https://127.0.0.1:${port}/` }, { owner: true, timeout: 3000 });
+  try {
+    // Was die Prüfung meldet, und was die Gegenstelle dazu sagt: sie fand in keinem der drei Versuche etwas Gemeinsames.
+    const seen = {};
+    for (const [label, s] of [["nur DHE (TLS 1.2)", old12], ["nur ffdhe2048 (TLS 1.3)", old13]]) {
+      for (const kind of ["tls", "url", "mcp"]) seen[`${label}, ${kind}`] = (await run(kind, s.port)).status.replace(/ERR_SSL_\S*HANDSHAKE_FAILURE|EPROTO/, "kein Handschlag");
+      await new Promise((r) => setTimeout(r, 50));
+      seen[`${label}: nichts Gemeinsames, sagt die Gegenstelle`] = s.seen.refused.filter((code) => /NO_SHARED_CIPHER|NO_SUITABLE_KEY_SHARE/.test(code)).length;
+    }
+    const none = "unreachable: kein Handschlag";
+    assert.deepEqual(seen, { "nur DHE (TLS 1.2), tls": none, "nur DHE (TLS 1.2), url": none, "nur DHE (TLS 1.2), mcp": none, "nur DHE (TLS 1.2): nichts Gemeinsames, sagt die Gegenstelle": 3,
+      "nur ffdhe2048 (TLS 1.3), tls": none, "nur ffdhe2048 (TLS 1.3), url": none, "nur ffdhe2048 (TLS 1.3), mcp": none, "nur ffdhe2048 (TLS 1.3): nichts Gemeinsames, sagt die Gegenstelle": 3 });
+    // Gewöhnliche Gegenstellen (Kurven, TLS 1.2 und 1.3) werden geprüft wie bisher: das Zertifikat wird gelesen, und
+    // url: kommt bis zu der Frage, ob man ihm traut.
+    for (const s of [usual12, usual13]) {
+      const out = await run("tls", s.port);
+      assert.deepEqual([out.state, out.status.replace(/\d+ d left/, "N d left")], ["warn", "certificate not trusted · N d left"]);
+      assert.equal((await run("url", s.port)).status, "unreachable: DEPTH_ZERO_SELF_SIGNED_CERT");
+    }
+  } finally { for (const s of [old12, old13, usual12, usual13]) await s.close(); }
 });
