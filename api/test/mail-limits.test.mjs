@@ -128,7 +128,8 @@ runpy.run_path(os.environ["REAL"], run_name="__main__")
     assert.deepEqual(sent(), [["anna@example.org"], ["Anna.Meier@Example.ORG"], ["anna+schule@example.org"], ["o'brien@example.org"]]);   // genau die geprüfte Adresse, eine je Brief
     assert.match(readFileSync(join(ROOT, "tools", "mail-send.py"), "utf8"), /send_message\(m, to_addrs=\[to\]\)/);
     // Zweite Runde (C10): ein Steuerzeichen im Betreff hielt den Brief auf («Header values may not contain linefeed»).
-    for (const subject of ["Request from Mal\u001clory", "Title with\ra return", "NEL\u0085here", "NUL\u0000here"]) { const r = send("team@example.org", subject); assert.equal(r.stdout.trim(), "sent", JSON.stringify(subject) + " → " + r.stderr.trim()); }
+    // Python liest auch U+2028 und U+2029 als Zeilenende (str.splitlines), nicht nur die Steuerzeichen.
+    for (const subject of ["Request from Mal\u001clory", "Title with\ra return", "NEL\u0085here", "NUL\u0000here", "LS\u2028here", "PS\u2029here", "VT\u000bhere"]) { const r = send("team@example.org", subject); assert.equal(r.stdout.trim(), "sent", JSON.stringify(subject) + " → " + r.stderr.trim()); }
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
