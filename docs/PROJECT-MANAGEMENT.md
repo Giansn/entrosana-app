@@ -257,7 +257,7 @@ Open any project on `/project?p=…` (or create own):
 |------|----------------|
 | `assets/app.js` | behaviour, model, DnD, quick-add |
 | `assets/app.css` | layout of steps, grips, drop marks |
-| `assets/seeds.js` / `tools/build.py` | default Hub checklists only |
+| `assets/seeds.js` | default Hub checklists only |
 | `project.html` | chrome only (crumb, export); logic stays in app.js |
 | `docs/PROJECT-MANAGEMENT.md` | this contract (update when behaviour changes) |
 | `docs/handoff-design.md` | visual system / deploy, not PM logic |
