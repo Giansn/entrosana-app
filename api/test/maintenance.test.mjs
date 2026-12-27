@@ -111,3 +111,28 @@ test("ruhende konten: ohne brief kein vermerk und keine frist; der nächste durc
   assert.equal(db.prepare("SELECT dormant_notice FROM actors WHERE id = ?").get(back).dormant_notice, null); assert.equal(lines(), 1);
   db.close();
 });
+
+// Dritte Runde (E8, R2-10): Kontonummern werden wieder vergeben (SQLite gibt die höchste Nummer neu aus, sobald ihr
+// Konto gelöscht ist), und die Kette vergisst nichts. Der Export eines Kontos mit einer wiederverwendeten Nummer
+// enthielt darum die Zeilen des früheren Kontos; dasselbe gilt für die Nummer eines gelöschten Vorschlags.
+test("export: nur zeilen aus der eigenen zeit; die eines früheren kontos mit derselben nummer bleiben draussen", () => {
+  const { db } = open(":memory:");
+  let n = 0; const line = (t, kind, actorId, resource, text) => db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('',?,?,?,?,?,?)").run("h" + (++n), t, kind, actorId, resource, text);
+  // Das frühere Konto mit einem Vorschlag: beides ist längst gelöscht, die Zeilen stehen noch.
+  const first = Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','frueher@x.ch','Früher','2026-09-01T08:00:00.000Z')").run().lastInsertRowid);
+  const oldC = Number(db.prepare("INSERT INTO contributions(kind,status,actor_id,title,area,summary,created) VALUES ('module','rejected',?,?,?,?,?)").run(first, "alt", "other", "x", "2026-09-02T08:00:00.000Z").lastInsertRowid);
+  line("2026-09-01T08:05:00.000Z", "verify.ok", first, "actor:" + first, "email confirmed");
+  line("2026-09-01T09:00:00.000Z", "profile.update", first, "actor:" + first, "profile fields set: name");
+  line("2026-09-02T08:00:00.000Z", "contribution.confirmed", first, "contribution:" + oldC, "module contribution (other)");
+  line("2026-09-03T08:00:00.000Z", "contribution.rejected", 99, "contribution:" + oldC, "rejected");
+  db.prepare("DELETE FROM contributions WHERE id = ?").run(oldC); db.prepare("DELETE FROM actors WHERE id = ?").run(first);
+  // Das Konto, das die Nummer erbt, mit einem Vorschlag, der die Nummer des gelöschten erbt.
+  const me = Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','ich@x.ch','Ich','2026-12-01T10:00:00.000Z')").run().lastInsertRowid);
+  const myC = Number(db.prepare("INSERT INTO contributions(kind,status,actor_id,title,area,summary,created) VALUES ('module','confirmed',?,?,?,?,?)").run(me, "meins", "other", "x", "2026-12-02T10:00:00.000Z").lastInsertRowid);
+  assert.equal(me, first, "die Nummer des Kontos wurde nicht wieder vergeben"); assert.equal(myC, oldC, "die Nummer des Vorschlags wurde nicht wieder vergeben");
+  line("2026-12-01T10:05:00.000Z", "verify.ok", me, "actor:" + me, "email confirmed");
+  line("2026-12-02T10:00:00.000Z", "contribution.confirmed", me, "contribution:" + myC, "module contribution (other)");
+  const ex = exportActor(db, { id: me, kind: "email", email: "ich@x.ch", name: "Ich", created: "2026-12-01T10:00:00.000Z", roles: new Set() });
+  assert.deepEqual(ex.audit.map(l => l.t + " " + l.kind), ["2026-12-01T10:05:00.000Z verify.ok", "2026-12-02T10:00:00.000Z contribution.confirmed"]);
+  db.close();
+});

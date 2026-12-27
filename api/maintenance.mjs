@@ -92,9 +92,16 @@ export function exportActor(db, actor) {
   const contributions = db.prepare("SELECT * FROM contributions WHERE actor_id = ? ORDER BY id").all(actor.id)
     .map(c => ({ ...c, files: JSON.parse(c.files_json || "[]"), records: JSON.parse(c.trail_json || "[]"), files_json: undefined, trail_json: undefined }));
   const ids = contributions.map(c => "contribution:" + c.id);
-  const audit = ids.length
+  // Nur Zeilen aus der eigenen Zeit (2026-12-27, dritte Runde, E8): Nummern werden wieder vergeben, die Kette vergisst
+  // nichts. Ohne die Bedingung enthielt der Export eines Kontos mit wiederverwendeter Nummer die Zeilen des früheren
+  // Kontos, und zu einem Vorschlag mit wiederverwendeter Nummer die des früheren Vorschlags. Eine Zeile zum Konto zählt
+  // ab dessen Entstehen, eine zu einem Vorschlag ab dessen Entstehen (dieselbe Bedingung wie in 025 und im Aufräumen).
+  const since = new Map(contributions.map(c => ["contribution:" + c.id, c.created]));
+  since.set("actor:" + actor.id, (db.prepare("SELECT created FROM actors WHERE id = ?").get(actor.id) || actor).created);
+  const audit = (ids.length
     ? db.prepare(`SELECT seq, t, kind, actor_id, resource, text FROM audit WHERE resource IN (${ids.map(() => "?").join(",")}) OR resource = ? ORDER BY seq`).all(...ids, "actor:" + actor.id)
-    : db.prepare("SELECT seq, t, kind, actor_id, resource, text FROM audit WHERE resource = ? ORDER BY seq").all("actor:" + actor.id);
+    : db.prepare("SELECT seq, t, kind, actor_id, resource, text FROM audit WHERE resource = ? ORDER BY seq").all("actor:" + actor.id))
+    .filter(l => l.t >= (since.get(l.resource) || ""));
   const tokens = db.prepare("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?").all(actor.id);
   const applications = db.prepare("SELECT id, text, created, decided, outcome, reason FROM applications WHERE actor_id = ? ORDER BY id").all(actor.id);
   const requests = actor.email ? db.prepare("SELECT id, name, org, kind, text, created FROM requests WHERE email = ? ORDER BY id").all(actor.email) : [];
