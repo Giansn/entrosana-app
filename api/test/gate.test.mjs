@@ -147,3 +147,22 @@ test("in prüfung nehmen: ohne grund und ohne brief; ein mitgeschickter grund bl
     assert.deepEqual(s.mails().map((m) => [m.to, m.subject]), [["anna@example.org", `entrosana platform: your contribution #${s.c.open} was rejected`]], "zu «in Prüfung nehmen» ging ein Brief hinaus");
   } finally { await end(s); }
 });
+
+// Gefunden beim Ansehen der Prüfseite (2026-12-27): «admit and publish», seit dem 9. September ein Schritt und die erste Wahl des
+// Eigentümers, wurde immer mit «no admission on record» abgewiesen, und jeder Vorschlag in Prüfung zeigte ein geschlossenes Tor.
+test("annehmen und veröffentlichen in einem schritt geht; ohne annahme bleibt das tor für «admitted» zu, und alle anderen prüfungen gelten", async () => {
+  const s = await lab();
+  try {
+    const patch = (id, body) => s.call("PATCH", "/api/contributions/" + id, body, s.olga.token), checks = async (id) => (await s.call("GET", "/api/contributions/" + id, undefined, s.olga.token)).j.item.checks;
+    s.read((db) => db.prepare("UPDATE contributions SET status = 'confirmed', reason = NULL, decided = NULL, decided_by = NULL WHERE id = ?").run(s.c.open));
+    assert.equal((await patch(s.c.open, { status: "reviewing" })).s, 200); assert.deepEqual(await checks(s.c.open), []);
+    const r = await patch(s.c.open, { status: "published", reason: "Passt gut." }); assert.equal(r.s, 200, JSON.stringify(r.j)); assert.deepEqual([r.j.item.status, r.j.item.slug, r.j.item.decided_by, r.j.second_reading], ["published", "offen", s.olga.id, false]);
+    assert.ok(s.catalogue().includes('"offen"')); assert.match((await s.letter("anna@example.org")).text, /Passt gut\./);
+    assert.deepEqual(s.lines().filter((l) => l.resource === "contribution:" + s.c.open && /admitted|publish/.test(l.kind)).map((l) => [l.kind, l.actor_id]), [["contribution.admitted", s.olga.id], ["publish", s.olga.id]]);
+    // Ein angenommener Beitrag ohne Annahme in den Büchern geht weiter nicht hinaus, und die übrigen Prüfungen gelten auch im einen Schritt.
+    s.read((db) => { db.prepare("UPDATE contributions SET status = 'admitted', decided_by = NULL WHERE id = ?").run(s.c.own); });
+    assert.deepEqual(await checks(s.c.own), ["no admission on record"]); assert.equal((await patch(s.c.own, { status: "published", reason: "Passt gut." })).s, 409);
+    s.read((db) => { db.prepare("UPDATE contributions SET status = 'reviewing', summary = 'Kurz.' WHERE id = ?").run(s.c.own); });
+    const no = await patch(s.c.own, { status: "published", reason: "Passt gut." }); assert.deepEqual([no.s, no.j.error], [409, "publication blocked: proposal shorter than 40 characters"]);
+  } finally { await end(s); }
+});

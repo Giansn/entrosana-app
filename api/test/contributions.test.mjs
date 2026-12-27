@@ -56,6 +56,7 @@ test("veröffentlichung: prüfungen benennen jeden mangel", () => {
   assert.equal(bad.length, 5);
   assert.ok(bad.some(x => /not approved/.test(x)) && bad.some(x => /no name/.test(x)) && bad.some(x => /trail/.test(x)) && bad.some(x => /40/.test(x)) && bad.some(x => /https/.test(x)));
   assert.deepEqual(publishChecks({ ...ok, decided_by: null }, { name: "Anna", roles: new Set(["owner"]) }), ["no admission on record"]);
+  assert.deepEqual(publishChecks({ ...ok, status: "reviewing", decided_by: null }, { name: "Anna", roles: new Set(["owner"]) }), []);   // annehmen und veröffentlichen in einem Schritt
 });
 
 test("attribution: keep nur ausdrücklich, sonst remove", () => {

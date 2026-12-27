@@ -361,7 +361,9 @@ export function publishChecks(c, actor) {
   if (!actor || !actor.name || String(actor.name).trim().length < 2) f.push("submitter has no name to publish under");
   const roles = actor && actor.roles ? (actor.roles instanceof Set ? actor.roles : new Set(actor.roles)) : new Set();
   if (!(roles.has("contributor") || roles.has("reviewer") || roles.has("owner"))) f.push("submitter not approved as contributor");
-  if (!c.decided_by) f.push("no admission on record");
+  // Aus «reviewing» ist das Veröffentlichen selbst die Annahme (Entscheid des Eigentümers, 2026-09-09: ein Schritt). Bis 2026-12-27
+  // verlangte die Prüfung sie auch dort schon vorher: «admit and publish» wurde jedes Mal abgewiesen, nur der Umweg über «admit» ging.
+  if (!c.decided_by && c.status !== "reviewing") f.push("no admission on record");
   if (c.trail_ok === 0) f.push("record trail did not verify");
   if (!AREAS.includes(c.area)) f.push("area invalid");
   if (String(c.title || "").trim().length < 3) f.push("title missing");
