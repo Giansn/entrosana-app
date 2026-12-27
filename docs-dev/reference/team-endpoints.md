@@ -70,4 +70,4 @@ The owner takes a published module back in the review page, in the console, or o
 node api/admin.mjs unpublish 12
 ```
 
-All three do the same. The module leaves the catalogue with all later changes to its page, its points and its list of contributors, the proposal returns to *admitted* as it was sent, and the reason goes to the submitter by mail, word for word. On the machine the command reads the reason from standard input, as `hold` does. If the catalogue file cannot be changed, nothing happens and no letter goes out. An original entry of the catalogue is not taken back this way.
+All three do the same. The module leaves the catalogue. Its page with all later changes to the text, its points and its list of contributors go with it, the proposal returns to *admitted* as it was sent, and the reason goes to the submitter by mail, word for word. On the machine the command reads the reason from standard input, as `hold` does. If the catalogue file cannot be changed, nothing happens and no letter goes out. An original entry of the catalogue is not taken back this way.

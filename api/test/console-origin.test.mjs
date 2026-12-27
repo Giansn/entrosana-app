@@ -102,7 +102,7 @@ def api(method, path, body=None):
     if method == "PATCH": sent.append([path, body]); return 200, {"ok": True}
     return 200, ({"ok": True, "n": 3} if "verify" in path else {"ok": True, "item": dict(now), "items": [dict(now)]})
 aa.api_call = api
-for name, more in {"new": {}, "open": {"status": "reviewing"}, "taken": {"status": "admitted", "decided_by": 3}, "old": {"status": "reviewing", "trail_ok": 1, "trail": "# Datei", "records": [{"i": 1, "t": "2026-10-01T10:00:00Z", "kind": "step", "text": "Erledigt", "h": "abc"}]}, "bad": {"trail_ok": 0}}.items():
+for name, more in {"new": {}, "open": {"status": "reviewing"}, "taken": {"status": "admitted", "decided_by": 3}, "old": {"status": "reviewing", "trail_ok": 1, "trail": "# Datei", "records": [{"i": 1, "t": "2026-10-01T10:00:00Z", "kind": "step", "text": "Erledigt", "h": "abc"}]}, "bad": {"trail_ok": 0}, "out": {"status": "published", "slug": "garten"}}.items():
     now.clear(); now.update(base); now.update(more); pages[name] = [str(aa.contrib_detail(7)), str(aa.contrib_list())]
 for d in ({"status": "reviewing"}, {"status": "reviewing", "reason": "egal"}, {"status": "admitted", "reason": " Passt gut. "}): aa.contrib_decide(7, d)
 no = []
@@ -117,6 +117,8 @@ print(json.dumps({"pages": pages, "sent": sent, "no": no}))
     assert.match(pages.open[0], /<h2>Entscheiden<\/h2>[^]*<select id='next'[^]*<textarea id='reason'[^]*id='decide'>Entscheiden<\/button>/);
     // Bei mehreren Wegen ist zuerst keiner gewählt: sonst veröffentlicht «Entscheiden» mit dem Text einer Ablehnung (zweite Durchsicht).
     assert.match(pages.open[0], /<select id='next'[^>]*><option value=''>Entscheid wählen<\/option><option value='published'>/); assert.match(pages.taken[0], /<select id='next'[^>]*><option value='published'>veröffentlichen<\/option><\/select>/);
+    // T21: vor dem Zurücknehmen steht da, was mit dem Modul verloren geht, und nur dort.
+    for (const n of Object.keys(pages)) assert.equal(/Mit dem Modul gehen seine Seite mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden\./.test(pages[n][0]), n === "out", n);
     // Das Skript der Seite läuft mit und ohne das Feld (die Klammern stimmen, und ohne Feld fragt es nicht danach).
     for (const [name, field, chosen, says] of [["new", null, "reviewing", "…"], ["open", { value: "ab", focus() {} }, "rejected", "Begründung fehlt."], ["open", { value: "Der Ablauf fehlt.", focus() {} }, "", "Zuerst einen Entscheid wählen."], ["open", { value: "Der Ablauf fehlt.", focus() {} }, "rejected", "…"]]) {
       const posts = [], nodes = { next: { value: chosen, focus() {} }, reason: field, msg: {}, decide: { addEventListener: (_, fn) => { nodes.go = fn; } } };

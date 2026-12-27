@@ -22,13 +22,13 @@ window.__seeds = {
    },
    {
     "t": "Get the worksheet",
-    "n": "One table: every text, where it appears, how long it may be.",
-    "i": "The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are."
+    "n": "One table with all texts of the pages and mails: where each one stands and, where space is tight, how long it may be.",
+    "i": "The team sends it in reply to your request. Write only in the column «translation»; everything else stays as it is."
    },
    {
     "t": "Settle the key terms first",
-    "n": "Module, contributor, track, record trail: one word each, kept everywhere.",
-    "i": "The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet."
+    "n": "Module, contributor, area, record trail: one word each, kept everywhere.",
+    "i": "The glossary with the German and Spanish choices comes with the worksheet. Decide the form of address once (formal or informal) and tell the team which one you chose."
    },
    {
     "t": "Translate the screens and the mails",
@@ -37,8 +37,8 @@ window.__seeds = {
    },
    {
     "t": "Translate the docs",
-    "n": "Getting started first, then How-to, then the rest.",
-    "i": "Keep the headings, so the «On this page» line works. API calls and field names stay in English; only the prose changes."
+    "n": "Get started first, then How to, then the rest.",
+    "i": "Translate the headings too, but keep each one in its place: the «On this page» line is built from them. API calls and field names stay in English."
    },
    {
     "t": "Have a native reader check it",
@@ -47,7 +47,7 @@ window.__seeds = {
    },
    {
     "t": "Send it back and check the test version",
-    "n": "Reply to the same request with the filled worksheet.",
+    "n": "Reply to the team's mail with the filled worksheet attached.",
     "i": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com."
    }
   ]
@@ -73,28 +73,28 @@ window.__seeds = {
     "i": "The area decides the tab the module appears under on the Modules page."
    },
    {
-    "t": "Write the title and the summary",
-    "n": "A title of 3 to 160 characters, a summary of up to 4000.",
-    "i": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from the summary."
+    "t": "Write the title and the text",
+    "n": "A title of 3 to 160 characters, a text of up to 4000.",
+    "i": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from your text."
    },
    {
     "t": "Collect the files",
     "n": "Worksheets, slides, photos of the setup, as links.",
-    "i": "Files are linked, not uploaded. Under Keep files your account on the platform gives you a public link per file. Nothing personal about children, no faces of pupils."
+    "i": "In the proposal you link your files instead of attaching them. You can keep them on your account page, under Documents; anyone with the link can open what you make public. Nothing personal about children, no faces of pupils."
    },
    {
     "t": "Let someone else run it",
     "n": "A colleague follows the material as written.",
-    "i": "What they had to ask you is what the material is missing. Add it to the summary or the files."
+    "i": "What they had to ask you is what the material is missing. Add it to the text or the files."
    },
    {
     "t": "Send the proposal",
-    "n": "On entrosana.app/contribute/submit.",
-    "i": "Everything you send is published under the AGPL-3.0, under your name; send only what you hold the rights to. The status page shows every decision with its reason."
+    "n": "On entrosana.app/contribute/submit; the text goes into the field «Proposal».",
+    "i": "What is published is under the AGPL-3.0 and under your name; send only what you hold the rights to. The status page shows where your proposal stands and the reason for the last decision."
    },
    {
     "t": "Apply as contributor",
-    "n": "Publishing needs contributor standing.",
+    "n": "For your module to be published, you need contributor standing.",
     "i": "Apply on your account page. Once the module is published you edit it yourself and can add further contributors."
    }
   ]
@@ -167,14 +167,14 @@ window.__seeds = {
    },
    {
     "t": "Tell entrosana where you stand",
-    "n": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person answers. This checklist stays in your browser; we do not see it."
+    "n": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it."
    }
   ]
  },
  "tools/001": {
   "section": "tools",
   "title": "Prepare a payroll run",
-  "who": "for payroll runs, contracts, and attestations",
+  "who": "for payroll runs",
   "steps": [
    {
     "t": "List everyone the run covers",
@@ -306,7 +306,7 @@ window.__seeds = {
  "modules/002": {
   "section": "modules",
   "title": "Teach how a machine actually works",
-  "who": "code · computing · data features",
+  "who": "code · computing · data",
   "steps": [
    {
     "t": "Choose one machine the group already uses",

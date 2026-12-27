@@ -71,7 +71,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     // Die Kette beweist nichts, sie zeigt eine spätere Änderung (T19; pages.json in beiden Ordnern).
     "docs.nav.concepts.record-trail.desc": "How a later change shows.", "dev.nav.concepts.record-trail.desc": "How a later change shows.",
     // Das Werkzeug liest seine eigene Kopie und nennt Quelle und Verweis; es prüft nicht auf be.lehrplan.ch (T14).
-    "page.tools.gettingAnOverviewOf": "Getting an overview of 2,000+ competencies can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
+    "page.tools.gettingAnOverviewOf": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
     "page.tools.weAimToProvide": "We aim to provide solutions for your specific use case of automations and API calls. Public and local large language models (LLM) are planned.",
     // Ein Rückweg schickt einen Brief mit dem Grund (api/gate.mjs); die Kette nennt nie einen Grund, bei einer Rolle gibt es keinen.
     "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
@@ -122,14 +122,21 @@ test("katalog: kein veröffentlichtes modul nennt eine ungeprüfte aufzeichnung 
   const list = readCatalogue(join(ROOT, "assets", "catalogue.js")).modules.list.filter((e) => e.track === "contributed"); assert.ok(list.length >= 2);
   for (const e of list) { assert.doesNotMatch(JSON.stringify(e.facts || []), /not verified|not yet/i, e.slug); assert.ok((e.facts || []).length >= 3, e.slug); }
 });
+// Das offene Repository heisst seit dem 13. Dezember 2026 «tools»; GitHub leitet den alten Namen nur weiter, solange ihn niemand neu vergibt.
+test("verweise: keine seite nennt den alten namen des offenen repositorys", () => {
+  for (const [f, n] of [["index.html", 1], ["contribute.html", 1], ["assets/catalogue.js", 1]]) { const t = readFileSync(join(ROOT, f), "utf8"); assert.doesNotMatch(t, /github\.com\/entrosana\/hub\b/, f); assert.equal(t.split("https://github.com/entrosana/tools").length - 1, n, f); }
+});
 test("prüfseite: «take into review» fragt nach keinem grund; jeder entscheid verlangt ihn und sagt, dass er per brief geht", async () => {
   const sent = [], open = async (status) => { const p = await review("?c=7", { "GET /api/contributions/7": () => [200, { ok: true, item: { ...PROPOSAL, status } }], "PATCH /api/contributions/7": (r) => { sent.push(r.body); return [200, { ok: true }]; } });
-    const form = p.body.querySelector(".rev__form"); return { p, step: form.querySelector("select"), field: form.querySelector("textarea"), button: form.querySelector("button"), says: () => form.querySelector("p").textContent }; };
+    const form = p.body.querySelector(".rev__form"); return { p, step: form.querySelector("select"), field: form.querySelector("textarea"), button: form.querySelector("button"), says: () => form.querySelectorAll("p").pop().textContent, notes: form.querySelectorAll("p").slice(0, -1) }; };
   const a = await open("confirmed"); assert.deepEqual([a.step, a.field, a.button.textContent], [null, null, "take into review"]);
   a.button.click(); await a.p.settle(); assert.deepEqual(sent.splice(0), [{ status: "reviewing" }]);
   for (const [status, steps] of [["reviewing", ["published", "admitted", "rejected"]], ["admitted", ["published"]], ["published", ["admitted"]]]) {
     const v = await open(status); assert.deepEqual(v.step.querySelectorAll("option").map((o) => o.value), steps.length > 1 ? ["", ...steps] : steps); assert.equal(v.button.textContent, "Decide");
     assert.equal(v.field.placeholder, "Reason, at least three characters; it goes to the person by mail.");
+    // T21: was mit einem zurückgenommenen Modul verloren geht, steht vor dem Klick da, nur bei diesem Schritt, und die Wahl nennt es auch vorgelesen.
+    assert.deepEqual(v.notes.map((n) => n.textContent), status === "published" ? ["Its page with all later changes to the text, its points and its list of contributors go with it."] : [], status);
+    assert.equal(v.step.getAttribute("aria-describedby"), v.notes.length ? v.notes[0].id : null); assert.ok(!v.notes.length || v.notes[0].id);
     for (const step of steps) { v.step.value = step; v.field.value = " ab "; v.button.click(); await v.p.settle(); assert.deepEqual([sent.length, v.says()], [0, "Reason missing."], step);
       v.field.value = " Passt gut. "; v.button.click(); await v.p.settle(); assert.deepEqual(sent.splice(0), [{ status: step, reason: "Passt gut." }]); }
   }

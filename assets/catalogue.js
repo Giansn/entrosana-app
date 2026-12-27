@@ -14,7 +14,7 @@ window.__catalogue = {
   // Ein Gleis, weil alle drei denselben Zustand haben: gebaut wird auf Anfrage.
   // Die Gebietsnamen sind die von entrosana.com/modules, die Absaetze auch.
   "tracks": [
-   {"id":"available", "name":"Available now", "short":"self-implementation"},
+   {"id":"available", "name":"Available now", "short":"run it yourself"},
    {"id":"onrequest", "name":"On request",    "short":"on request"},
    {"id":"contributed", "name":"Contributed", "short":"contributed"}
   ],
@@ -35,7 +35,7 @@ window.__catalogue = {
     "facts":[
      ["What you need from us","Nothing. No account, no request"],
      ["Reference models","Maslow's hierarchy, the World Economic Forum's system-value framework"],
-     ["Preparation","None: the prompts and pauses are written into the slides"]
+     ["Preparation","Little: the prompts and pauses are in the slides; you adapt the language to your class"]
     ],
     "downloads":[
      {"lang":"English", "files":[["Slides","https://entrosana.com/wp-content/uploads/2026/08/value-system-slides-en.pdf"],
@@ -44,7 +44,7 @@ window.__catalogue = {
                                  ["Arbeitsblatt","https://entrosana.com/wp-content/uploads/2026/08/value-system-worksheet-de.pdf"]]}
     ],
     "gets":[
-     "A session a teacher can run as it is",
+     "A session a teacher can run without us",
      "Yours to adapt: read it, run it with your class, change it"
     ]
    },
@@ -62,7 +62,7 @@ window.__catalogue = {
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
      ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
      ["Curriculum references","Checked against the source, not trusted"],
-     ["Cost","A priced proposal, per module"]
+     ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
      "The module delivered with its full record",
@@ -83,7 +83,7 @@ window.__catalogue = {
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
      ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
      ["Curriculum references","Checked against the source, not trusted"],
-     ["Cost","A priced proposal, per module"]
+     ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
      "The module delivered with its full record",
@@ -96,15 +96,15 @@ window.__catalogue = {
     "track":"onrequest",
     "area":"technical",
     "title":"Technical",
-    "who":"code · computing · data features  · digital tools ",
+    "who":"code · computing · data · digital tools",
     "lede":"How software, data and machines actually work, and how they can be used productively. Taught in different depths and from different approaches. Always with the question in mind: how can I learn with the technology? Instead of replacing learning with technology.",
     "meta":"on request",
     "about":"Composed by engineers who teach and scoped to practical needs. ",
     "facts":[
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
      ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
-     ["Curriculum references","Checked against the source, not trusted. The Lehrplan 21 citation tool is in development"],
-     ["Cost","A priced proposal, per module"]
+     ["Curriculum references","Checked against the source, not trusted. The Lehrplan 21 citation tool is under Tools"],
+     ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
      "The module delivered with its full record",
@@ -168,19 +168,19 @@ window.__catalogue = {
     "track":"running",
     "state":"running",
     "title":"Lehrplan 21:  citation and navigation",
-    "lede":"Resolves a competence code to its exact wording, and checks a finished document against the curriculum.",
+    "lede":"Resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
     "meta":"published",
     "about":"Two things go wrong routinely when the Lehrplan 21 is quoted: the competency code is misremembered, and the wording is paraphrased and then presented as a quotation. Both are invisible in the finished text. The tool looks up the exact competency and the exact wording of each level, and writes the citation the way the official Zitierhilfe asks for it, permalink included.",
-    "note":"The other direction works too: hand «pruefe» a .docx or .md file and it checks every code and every quotation in it against the curriculum, then reports the ones that do not hold. Over MCP a model does this while it writes, instead of a person doing it afterwards.",
+    "note":"The other direction works too: hand «pruefe» a .docx or .md file and it checks every code in it, and every quotation between « and », against the curriculum, then reports the ones that do not hold. Over MCP a model can do this while it writes, instead of a person doing it afterwards.",
     "facts":[
      ["What it reads","be.lehrplan.ch, Bern cantonal edition"],
      ["Built with","Python 3.7 or newer, standard library only"],
      ["Dependencies","None — no SDK, no virtual environment"],
      ["How it is used","On the command line, and as an MCP server for large language models"],
-     ["Curriculum content","None is shipped: the index is built on your own machine on first use, about 474 pages in roughly eight minutes. Afterwards it works offline"],
+     ["Curriculum content","None is shipped: you build the index once yourself, on your own machine, from about 474 pages in roughly eight minutes. Afterwards it works offline"],
      ["Licence","AGPL-3.0, full text in the repository"]
     ],
-    "repo":"https://github.com/entrosana/hub/tree/main/lp21-mcp"
+    "repo":"https://github.com/entrosana/tools/tree/main/lp21-mcp"
    },
    {
     "slug":"lehrplan21-stand-in",
@@ -188,7 +188,7 @@ window.__catalogue = {
     "state":"running",
     "title":"Lehrplan 21 data interface: stand-in",
     "lede":"Lets the import be built before access to the official interface is granted.",
-    "meta":"until the official interface opens",
+    "meta":"until we have access to the official interface",
     "about":"A stand-in for the official data interface, with fixed test data and an acceptance script that says plainly whether the import still matches.",
     "facts":[
      ["What it replaces","The official Lehrplan 21 data interface"],
@@ -206,8 +206,8 @@ window.__catalogue = {
     "lede":"Hand one routine to a machine without losing the trail behind it.",
     "meta":"",
     "facts":[
-     ["Who it is for","Administrative responsibilities and process efficiency"],
-     ["What it leaves","A sealed record for every step you tick"]
+     ["What it is for","Administrative responsibilities and process efficiency"],
+     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
     ]
    },
    {
@@ -218,8 +218,8 @@ window.__catalogue = {
     "lede":"The month closed in a fixed order, including the people who joined or left mid-month.",
     "meta":"",
     "facts":[
-     ["Who it is for","Payroll runs, contracts, and attestations"],
-     ["What it leaves","A sealed record for every step you tick"]
+     ["What it is for","Payroll runs"],
+     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
     ]
    },
    {
@@ -230,8 +230,8 @@ window.__catalogue = {
     "lede":"A question put in a way that the answer can be checked afterwards.",
     "meta":"",
     "facts":[
-     ["Who it is for","Second opinions that show their work"],
-     ["What it leaves","A sealed record for every step you tick"]
+     ["What it is for","Second opinions that show their work"],
+     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
     ]
    }
   ]
@@ -260,8 +260,8 @@ window.__catalogue = {
      "title":"Work out a module",
      "lede":"Turn a lesson that worked into a module others can run, and propose it for the catalogue.",
      "meta":"",
-     "about":"A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with a proposal on entrosana.app/contribute/submit.",
-     "facts":[["Who it is for", "Teachers, social workers and anyone who runs lessons or projects with learners"], ["What it leaves", "A proposal with a summary and linked files, published under your name"], ["Where it goes", "entrosana.app/contribute/submit; questions to info@entrosana.com"]]
+     "about":"A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with your proposal on entrosana.app/contribute/submit and your application as contributor.",
+     "facts":[["Who it is for", "Teachers, social workers and anyone who runs lessons or projects with learners"], ["What it leaves", "A proposal with a title, a text and linked files; if it is published, then under your name"], ["Where it goes", "entrosana.app/contribute/submit; questions to info@entrosana.com"]]
     },
     {
      "slug":"prepare-a-request",

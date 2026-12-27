@@ -2230,6 +2230,7 @@ def contrib_detail(cid):
         else:
             form += ("<h2>Entscheiden</h2>"
                 "<p class='note'>Ohne Begründung geht nichts hinaus: die Verwaltung schickt es nicht ab, und der Dienst würde es abweisen.</p>"
+                + ("<p class='note'>Mit dem Modul gehen seine Seite mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden.</p>" if c["status"] == "published" else "") +
                 f"<div class='decide'><select id='next' aria-label='Nächster Schritt'>{opts}</select>"
                 "<textarea id='reason' rows='4' aria-label='Begründung' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
                 "<div class='bar'><button class='btn' id='decide'>Entscheiden</button> <span id='msg' class='mono'></span></div>")

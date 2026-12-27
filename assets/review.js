@@ -150,7 +150,13 @@
           steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
           sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
           reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.rows = 4; reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail.");
-          form.appendChild(sel); form.appendChild(reason);
+          form.appendChild(sel);
+          // Was mit dem Modul verloren geht, stand erst im Brief danach (2026-12-27, T21): die späteren Änderungen am Text gibt es nur in seinem Eintrag.
+          if (c.status === "published") {
+            var loses = el("p", "fine", t("review.decide.takeBackLoses", "Its page with all later changes to the text, its points and its list of contributors go with it."));
+            loses.id = "rev-loses"; sel.setAttribute("aria-describedby", loses.id); form.appendChild(loses);
+          }
+          form.appendChild(reason);
         }
         var btn = el("button", "btn", plain ? steps[0][1] : t("review.decide.button", "Decide")); btn.type = "button"; var msg = status(el("p", "fine", ""));
         btn.addEventListener("click", function () {

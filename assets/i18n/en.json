@@ -1209,8 +1209,8 @@
   "how": "content"
  },
  "cat.contribute.work-out-a-module.about": {
-  "text": "A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with a proposal on entrosana.app/contribute/submit.",
-  "src": "80404b1e",
+  "text": "A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with your proposal on entrosana.app/contribute/submit and your application as contributor.",
+  "src": "df986f11",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1249,8 +1249,8 @@
   "how": "content"
  },
  "cat.contribute.work-out-a-module.facts.1.1": {
-  "text": "A proposal with a summary and linked files, published under your name",
-  "src": "2302db3c",
+  "text": "A proposal with a title, a text and linked files; if it is published, then under your name",
+  "src": "8cc3ce84",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1379,8 +1379,8 @@
   "how": "content"
  },
  "cat.modules.nature-based.facts.3.1": {
-  "text": "A priced proposal, per module",
-  "src": "e87e04d2",
+  "text": "We agree on the price together, according to your income",
+  "src": "cbf776b5",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1529,8 +1529,8 @@
   "how": "content"
  },
  "cat.modules.social.facts.3.1": {
-  "text": "A priced proposal, per module",
-  "src": "e87e04d2",
+  "text": "We agree on the price together, according to your income",
+  "src": "cbf776b5",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1659,8 +1659,8 @@
   "how": "content"
  },
  "cat.modules.technical.facts.2.1": {
-  "text": "Checked against the source, not trusted. The Lehrplan 21 citation tool is in development",
-  "src": "a00a0c7c",
+  "text": "Checked against the source, not trusted. The Lehrplan 21 citation tool is under Tools",
+  "src": "96bd1587",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1679,8 +1679,8 @@
   "how": "content"
  },
  "cat.modules.technical.facts.3.1": {
-  "text": "A priced proposal, per module",
-  "src": "e87e04d2",
+  "text": "We agree on the price together, according to your income",
+  "src": "cbf776b5",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1739,8 +1739,8 @@
   "how": "content"
  },
  "cat.modules.technical.who": {
-  "text": "code · computing · data features · digital tools",
-  "src": "33c4586f",
+  "text": "code · computing · data · digital tools",
+  "src": "7e06ea14",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1769,8 +1769,8 @@
   "how": "content"
  },
  "cat.modules.tracks.available.short": {
-  "text": "self-implementation",
-  "src": "906f3ae4",
+  "text": "run it yourself",
+  "src": "cf440308",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1939,8 +1939,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.facts.2.1": {
-  "text": "None: the prompts and pauses are written into the slides",
-  "src": "94574879",
+  "text": "Little: the prompts and pauses are in the slides; you adapt the language to your class",
+  "src": "239bdb8e",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1949,8 +1949,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.gets.0": {
-  "text": "A session a teacher can run as it is",
-  "src": "615ed311",
+  "text": "A session a teacher can run without us",
+  "src": "5efeeea2",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2019,8 +2019,8 @@
   "how": "content"
  },
  "cat.tools.auditable-back-office.facts.0.0": {
-  "text": "Who it is for",
-  "src": "c30a51cf",
+  "text": "What it is for",
+  "src": "7f5984ef",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2049,8 +2049,8 @@
   "how": "content"
  },
  "cat.tools.auditable-back-office.facts.1.1": {
-  "text": "A sealed record for every step you tick",
-  "src": "13ee6c4b",
+  "text": "When you are signed in: a sealed record for every step you tick",
+  "src": "42788b83",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2179,8 +2179,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-citation.facts.4.1": {
-  "text": "None is shipped: the index is built on your own machine on first use, about 474 pages in roughly eight minutes. Afterwards it works offline",
-  "src": "7bec21ee",
+  "text": "None is shipped: you build the index once yourself, on your own machine, from about 474 pages in roughly eight minutes. Afterwards it works offline",
+  "src": "d36de191",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2209,8 +2209,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-citation.lede": {
-  "text": "Resolves a competence code to its exact wording, and checks a finished document against the curriculum.",
-  "src": "3b8d48de",
+  "text": "Resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
+  "src": "89d09064",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2229,8 +2229,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-citation.note": {
-  "text": "The other direction works too: hand «pruefe» a .docx or .md file and it checks every code and every quotation in it against the curriculum, then reports the ones that do not hold. Over MCP a model does this while it writes, instead of a person doing it afterwards.",
-  "src": "fc7bbe6b",
+  "text": "The other direction works too: hand «pruefe» a .docx or .md file and it checks every code in it, and every quotation between « and », against the curriculum, then reports the ones that do not hold. Over MCP a model can do this while it writes, instead of a person doing it afterwards.",
+  "src": "973916a4",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2349,8 +2349,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-stand-in.meta": {
-  "text": "until the official interface opens",
-  "src": "c6cc32b3",
+  "text": "until we have access to the official interface",
+  "src": "2dd9f91d",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2379,8 +2379,8 @@
   "how": "content"
  },
  "cat.tools.payroll-run.facts.0.0": {
-  "text": "Who it is for",
-  "src": "c30a51cf",
+  "text": "What it is for",
+  "src": "7f5984ef",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2389,8 +2389,8 @@
   "how": "content"
  },
  "cat.tools.payroll-run.facts.0.1": {
-  "text": "Payroll runs, contracts, and attestations",
-  "src": "00e43357",
+  "text": "Payroll runs",
+  "src": "a772d07c",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2409,8 +2409,8 @@
   "how": "content"
  },
  "cat.tools.payroll-run.facts.1.1": {
-  "text": "A sealed record for every step you tick",
-  "src": "13ee6c4b",
+  "text": "When you are signed in: a sealed record for every step you tick",
+  "src": "42788b83",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2439,8 +2439,8 @@
   "how": "content"
  },
  "cat.tools.second-opinion.facts.0.0": {
-  "text": "Who it is for",
-  "src": "c30a51cf",
+  "text": "What it is for",
+  "src": "7f5984ef",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2469,8 +2469,8 @@
   "how": "content"
  },
  "cat.tools.second-opinion.facts.1.1": {
-  "text": "A sealed record for every step you tick",
-  "src": "13ee6c4b",
+  "text": "When you are signed in: a sealed record for every step you tick",
+  "src": "42788b83",
   "where": [
    "assets/catalogue.js"
   ],
@@ -5253,8 +5253,8 @@
   "how": "mail"
  },
  "mail.takenBack.effect": {
-  "text": "Its page with all later changes, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
-  "src": "a09a49a1",
+  "text": "Its page with all later changes to the text, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
+  "src": "11f51056",
   "where": [
    "api/mails.mjs"
   ],
@@ -12729,8 +12729,8 @@
   "at": "tools.html:7"
  },
  "page.tools.gettingAnOverviewOf": {
-  "text": "Getting an overview of 2,000+ competencies can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
-  "src": "0bcf2a62",
+  "text": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
+  "src": "7c29d114",
   "where": [
    "tools.html"
   ],
@@ -15774,7 +15774,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:187"
+  "at": "assets/review.js:193"
  },
  "review.apps.approved": {
   "text": "approved",
@@ -15785,7 +15785,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:204"
+  "at": "assets/review.js:210"
  },
  "review.apps.decided": {
   "text": "Decided ({n})",
@@ -15796,7 +15796,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:199"
+  "at": "assets/review.js:205"
  },
  "review.apps.decline": {
   "text": "decline",
@@ -15807,7 +15807,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:187"
+  "at": "assets/review.js:193"
  },
  "review.apps.declined": {
   "text": "declined",
@@ -15818,7 +15818,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:204"
+  "at": "assets/review.js:210"
  },
  "review.apps.open": {
   "text": "Open ({n})",
@@ -15829,7 +15829,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:179"
+  "at": "assets/review.js:185"
  },
  "review.apps.placeholder": {
   "text": "Reason, at least three characters",
@@ -15840,7 +15840,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:185"
+  "at": "assets/review.js:191"
  },
  "review.apps.sub": {
   "text": "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail.",
@@ -15851,7 +15851,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:175"
+  "at": "assets/review.js:181"
  },
  "review.apps.title": {
   "text": "Applications",
@@ -15862,7 +15862,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:175"
+  "at": "assets/review.js:181"
  },
  "review.closed.sub": {
   "text": "Your account is not a reviewer. The queue stays closed to it.",
@@ -15895,7 +15895,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:155"
+  "at": "assets/review.js:161"
  },
  "review.decide.choose": {
   "text": "Choose a decision",
@@ -15917,7 +15917,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:161"
+  "at": "assets/review.js:167"
  },
  "review.decide.eyebrow": {
   "text": "Decide",
@@ -15973,6 +15973,17 @@
   "bundle": "ui",
   "how": "t()",
   "at": "assets/review.js:152"
+ },
+ "review.decide.takeBackLoses": {
+  "text": "Its page with all later changes to the text, its points and its list of contributors go with it.",
+  "src": "1d1634f3",
+  "where": [
+   "assets/review.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/review.js:156"
  },
  "review.detail.actor": {
   "text": "actor {id}",
@@ -16467,7 +16478,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/review.js:218"
+  "at": "assets/review.js:224"
  },
  "review.members.count.other": {
   "text": "{count} accounts",
@@ -16478,7 +16489,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/review.js:218"
+  "at": "assets/review.js:224"
  },
  "review.members.counts": {
   "text": "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted",
@@ -16489,7 +16500,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:233"
+  "at": "assets/review.js:239"
  },
  "review.members.hold": {
   "text": "Out of public view since {date}: {reason}",
@@ -16500,7 +16511,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:230"
+  "at": "assets/review.js:236"
  },
  "review.members.noName": {
   "text": "(no name yet)",
@@ -16511,7 +16522,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:224"
+  "at": "assets/review.js:230"
  },
  "review.members.noPage": {
   "text": "no public page",
@@ -16522,7 +16533,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:234"
+  "at": "assets/review.js:240"
  },
  "review.members.onHold": {
   "text": "on hold",
@@ -16533,7 +16544,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:234"
+  "at": "assets/review.js:240"
  },
  "review.members.organisation": {
   "text": "organisation",
@@ -16544,7 +16555,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:226"
+  "at": "assets/review.js:232"
  },
  "review.members.profile": {
   "text": "Profile",
@@ -16555,7 +16566,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:234"
+  "at": "assets/review.js:240"
  },
  "review.members.roles": {
   "text": "roles: {roles}",
@@ -16566,7 +16577,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:232"
+  "at": "assets/review.js:238"
  },
  "review.members.since": {
   "text": "since {date}",
@@ -16577,7 +16588,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:222"
+  "at": "assets/review.js:228"
  },
  "review.members.sub": {
   "text": "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server.",
@@ -16588,7 +16599,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:214"
+  "at": "assets/review.js:220"
  },
  "review.members.title": {
   "text": "Members",
@@ -16599,7 +16610,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:214"
+  "at": "assets/review.js:220"
  },
  "review.nav.applications": {
   "text": "Applications",
@@ -16731,7 +16742,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:161"
+  "at": "assets/review.js:167"
  },
  "review.records.hash": {
   "text": "hash",
@@ -16819,7 +16830,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:212"
+  "at": "assets/review.js:218"
  },
  "review.standing.contributor": {
   "text": "contributor",
@@ -16830,7 +16841,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:212"
+  "at": "assets/review.js:218"
  },
  "review.standing.owner": {
   "text": "owner",
@@ -16841,7 +16852,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:212"
+  "at": "assets/review.js:218"
  },
  "review.standing.reviewer": {
   "text": "reviewer",
@@ -16852,7 +16863,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:212"
+  "at": "assets/review.js:218"
  },
  "review.state.admitted": {
   "text": "admitted, not published",
@@ -17435,8 +17446,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.1.i": {
-  "text": "The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are.",
-  "src": "b2f9662b",
+  "text": "The team sends it in reply to your request. Write only in the column «translation»; everything else stays as it is.",
+  "src": "314936f1",
   "where": [
    "assets/seeds.js"
   ],
@@ -17445,8 +17456,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.1.n": {
-  "text": "One table: every text, where it appears, how long it may be.",
-  "src": "57b64afe",
+  "text": "One table with all texts of the pages and mails: where each one stands and, where space is tight, how long it may be.",
+  "src": "ba39d787",
   "where": [
    "assets/seeds.js"
   ],
@@ -17465,8 +17476,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.2.i": {
-  "text": "The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet.",
-  "src": "d308ec15",
+  "text": "The glossary with the German and Spanish choices comes with the worksheet. Decide the form of address once (formal or informal) and tell the team which one you chose.",
+  "src": "651ea060",
   "where": [
    "assets/seeds.js"
   ],
@@ -17475,8 +17486,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.2.n": {
-  "text": "Module, contributor, track, record trail: one word each, kept everywhere.",
-  "src": "c40bf48b",
+  "text": "Module, contributor, area, record trail: one word each, kept everywhere.",
+  "src": "706b701d",
   "where": [
    "assets/seeds.js"
   ],
@@ -17525,8 +17536,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.4.i": {
-  "text": "Keep the headings, so the «On this page» line works. API calls and field names stay in English; only the prose changes.",
-  "src": "a475773f",
+  "text": "Translate the headings too, but keep each one in its place: the «On this page» line is built from them. API calls and field names stay in English.",
+  "src": "ad2b82e1",
   "where": [
    "assets/seeds.js"
   ],
@@ -17535,8 +17546,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.4.n": {
-  "text": "Getting started first, then How-to, then the rest.",
-  "src": "e999b71d",
+  "text": "Get started first, then How to, then the rest.",
+  "src": "810b2346",
   "where": [
    "assets/seeds.js"
   ],
@@ -17595,8 +17606,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.6.n": {
-  "text": "Reply to the same request with the filled worksheet.",
-  "src": "fb09995b",
+  "text": "Reply to the team's mail with the filled worksheet attached.",
+  "src": "9b3071f6",
   "where": [
    "assets/seeds.js"
   ],
@@ -17725,8 +17736,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.3.i": {
-  "text": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from the summary.",
-  "src": "a33acbe3",
+  "text": "Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from your text.",
+  "src": "62730814",
   "where": [
    "assets/seeds.js"
   ],
@@ -17735,8 +17746,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.3.n": {
-  "text": "A title of 3 to 160 characters, a summary of up to 4000.",
-  "src": "949ab84a",
+  "text": "A title of 3 to 160 characters, a text of up to 4000.",
+  "src": "55093b7d",
   "where": [
    "assets/seeds.js"
   ],
@@ -17745,8 +17756,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.3.t": {
-  "text": "Write the title and the summary",
-  "src": "df749973",
+  "text": "Write the title and the text",
+  "src": "466e181e",
   "where": [
    "assets/seeds.js"
   ],
@@ -17755,8 +17766,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.4.i": {
-  "text": "Files are linked, not uploaded. Under Keep files your account on the platform gives you a public link per file. Nothing personal about children, no faces of pupils.",
-  "src": "fde3e83b",
+  "text": "In the proposal you link your files instead of attaching them. You can keep them on your account page, under Documents; anyone with the link can open what you make public. Nothing personal about children, no faces of pupils.",
+  "src": "a96b4446",
   "where": [
    "assets/seeds.js"
   ],
@@ -17785,8 +17796,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.5.i": {
-  "text": "What they had to ask you is what the material is missing. Add it to the summary or the files.",
-  "src": "0b10fc20",
+  "text": "What they had to ask you is what the material is missing. Add it to the text or the files.",
+  "src": "10bd4d55",
   "where": [
    "assets/seeds.js"
   ],
@@ -17815,8 +17826,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.6.i": {
-  "text": "Everything you send is published under the AGPL-3.0, under your name; send only what you hold the rights to. The status page shows every decision with its reason.",
-  "src": "3817c7bb",
+  "text": "What is published is under the AGPL-3.0 and under your name; send only what you hold the rights to. The status page shows where your proposal stands and the reason for the last decision.",
+  "src": "20ad1be8",
   "where": [
    "assets/seeds.js"
   ],
@@ -17825,8 +17836,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.6.n": {
-  "text": "On entrosana.app/contribute/submit.",
-  "src": "7845d2f5",
+  "text": "On entrosana.app/contribute/submit; the text goes into the field «Proposal».",
+  "src": "20b3ddf1",
   "where": [
    "assets/seeds.js"
   ],
@@ -17855,8 +17866,8 @@
   "how": "content"
  },
  "seed.hub.005.steps.7.n": {
-  "text": "Publishing needs contributor standing.",
-  "src": "526c752e",
+  "text": "For your module to be published, you need contributor standing.",
+  "src": "313c8d97",
   "where": [
    "assets/seeds.js"
   ],
@@ -18545,8 +18556,8 @@
   "how": "content"
  },
  "seed.modules.002.who": {
-  "text": "code · computing · data features",
-  "src": "8de96079",
+  "text": "code · computing · data",
+  "src": "66120d7a",
   "where": [
    "assets/seeds.js"
   ],
@@ -18675,8 +18686,8 @@
   "how": "content"
  },
  "seed.tools.000.steps.6.n": {
-  "text": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person answers. This checklist stays in your browser; we do not see it.",
-  "src": "c9517392",
+  "text": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it.",
+  "src": "1b69341a",
   "where": [
    "assets/seeds.js"
   ],
@@ -18845,8 +18856,8 @@
   "how": "content"
  },
  "seed.tools.001.who": {
-  "text": "for payroll runs, contracts, and attestations",
-  "src": "9911ab84",
+  "text": "for payroll runs",
+  "src": "f5774f15",
   "where": [
    "assets/seeds.js"
   ],

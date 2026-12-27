@@ -42,7 +42,7 @@ export const MAIL_EN = {
   // Ein veröffentlichtes Modul ist zurückgenommen (gate.mjs). Der Grund steht unter mail.application.reason, der Titel unter mail.decision.title.
   "mail.takenBack.subject": "entrosana platform: the module from your contribution #{id} was taken back",
   "mail.takenBack.body": "the module from your contribution #{id} was taken back: it is no longer in the catalogue.",
-  "mail.takenBack.effect": "Its page with all later changes, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
+  "mail.takenBack.effect": "Its page with all later changes to the text, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
   // Bestätigungsverweis
   "mail.verify.subject.contribution": "entrosana platform: confirm your contribution",
   "mail.verify.subject.login": "entrosana platform: your sign-in link",

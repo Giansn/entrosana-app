@@ -59,7 +59,7 @@ test("zurücknehmen: die prüfseite und die maschine tun dasselbe, bis auf das w
     // Der Brief: einer, an die Person, mit dem Grund; im Betreff die Nummer, nicht der Titel; ohne eigene Antwortadresse wie jeder Entscheid.
     assert.equal(a.mails.length, 1); const { to, subject, text, ...rest } = a.mails[0]; assert.deepEqual([to, Object.keys(rest)], ["anna@example.org", []]);
     assert.equal(subject, `entrosana platform: the module from your contribution #${net.c.garten} was taken back`);
-    assert.equal(text, `Hello,\n\nthe module from your contribution #${net.c.garten} was taken back: it is no longer in the catalogue.\n\nIts title:\nGarten\n\nReason given by the team:\n${REASON}\n\nIts page with all later changes, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.\n\nIts status page: https://entrosana.app/contribute/status?id=${net.c.garten}\n\nentrosana`);
+    assert.equal(text, `Hello,\n\nthe module from your contribution #${net.c.garten} was taken back: it is no longer in the catalogue.\n\nIts title:\nGarten\n\nReason given by the team:\n${REASON}\n\nIts page with all later changes to the text, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.\n\nIts status page: https://entrosana.app/contribute/status?id=${net.c.garten}\n\nentrosana`);
     assert.ok(m.out.includes(text), "der Befehl zeigt nicht, was er verschickt hat");
     // Die Kette: wer im Netz, der Eigentümer auf der Maschine; nie der Grund.
     const of = "contribution:" + net.c.garten;
