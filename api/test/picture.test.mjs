@@ -14,6 +14,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { page } from "./page-stand-in.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 // Zwei verschiedene Bytefolgen mit PNG-Kopf (der Dienst prüft den Kopf, nicht das Bild), damit ein neues Bild einen
 // neuen Schlüssel haben kann.
@@ -26,7 +27,7 @@ test("bild: ohne öffentliche seite nur mit dem schlüssel, den das konto erfäh
   const add = (email, name, role) => { const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, name, now, now).lastInsertRowid); if (role) db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?,?,?)").run(id, role, now); return { id, token: issueToken(db, id).token }; };
   const me = add("ich@example.org", "Ida Ich"), nameless = add("ohne-namen@example.org", null), reviewer = add("pruefend@example.org", "P", "reviewer"), owner = add("eigentum@example.org", "E", "owner");
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
   const bearer = (a) => ({ Authorization: "Bearer " + a.token });
   const json = async (method, path, a, body) => { const r = await fetch(base + path, { method, headers: { ...bearer(a), "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }); return { s: r.status, j: await r.json().catch(() => ({})) }; };

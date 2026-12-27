@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const NOW = new Date().toISOString();
 
@@ -36,7 +37,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
   const { token } = issueToken(db, me);
   db.close();
 
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port);
   try {
     const auth = { Authorization: "Bearer " + token };
@@ -69,7 +70,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
 test("ein vorschlag speichert keine spur, auch wenn eine alte seite sie mitschickt (2026-11-01)", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-http-"));
   open(join(dir, "hub.sqlite")).db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port);
   try {
     const body = { email: "neu@x.ch", name: "Neu", title: "A module", area: "social", summary: "What it does.", files: [], age_ok: true,
@@ -90,7 +91,7 @@ test("kontaktformular: brief an info@ mit antwort-an, nichts gespeichert, honigf
   open(join(dir, "hub.sqlite")).db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port, { MAIL_SEND: stub, MAIL_OUT: out, INFO_INBOX: "info@example.org" });
   const url = `http://127.0.0.1:${port}/api/contact`;
   const post = body => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -137,7 +138,7 @@ test("kontaktformular: eigene stundengrenze über alle absender, damit es die br
   open(join(dir, "hub.sqlite")).db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port, { MAIL_SEND: stub, MAIL_OUT: out, CONTACT_CAP: "2" });
   // jede Anfrage aus einem anderen Netz und mit anderer Adresse: nur die Gesamtgrenze kann greifen
   const post = i => fetch(`http://127.0.0.1:${port}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": `203.0.113.${i}` },
@@ -157,7 +158,7 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
   open(join(dir, "hub.sqlite")).db.close();
   const stub = join(dir, "mail-fail.py");
   writeFileSync(stub, 'import sys\nsys.stdin.read()\nprint("SMTPDataError 554", file=sys.stderr)\nsys.exit(1)\n');
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port, { MAIL_SEND: stub });
   try {
     const r = await fetch(`http://127.0.0.1:${port}/api/contact`, { method: "POST", headers: { "Content-Type": "application/json" },

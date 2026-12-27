@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 import { open, migrate } from "../db.mjs";
 import { oldShape } from "./old-shape.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 test("migration 024: die tabelle requests nimmt report und contribute, die alten zeilen bleiben, wie sie waren", () => {
   const db = oldShape(23);
@@ -40,7 +41,7 @@ test("anfrage: eine meldung zu einem modul wird angenommen, gespeichert und geht
   open(join(dir, "hub.sqlite")).db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"),
     MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", INFO_INBOX: "info@example.org" } });
   let ip = 0;

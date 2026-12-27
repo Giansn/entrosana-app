@@ -17,6 +17,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const HERE = dirname(fileURLToPath(import.meta.url));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -45,7 +46,7 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     ownerToken = issueToken(db, owner).token;
     db.close();
   }
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = spawn(process.execPath, [server], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
     DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, CATALOGUE: join(dir, "catalogue.js"),
     CATALOGUE_BACKUPS: join(dir, "bak"), INBOX: "inbox@example.org", INFO_INBOX: "info@example.org" } });

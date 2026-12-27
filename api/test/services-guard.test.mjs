@@ -18,6 +18,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { guardTarget, vetTarget, runCheck } from "../services.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const listen = (srv, host = "127.0.0.1") => new Promise((ok, bad) => { srv.once("error", bad); srv.listen(0, host, () => ok(srv.address().port)); });
 const stop = (...srvs) => { for (const s of srvs) { s.closeAllConnections(); s.close(); } };
@@ -153,7 +154,7 @@ test("dienst: «check now» fragt den zielschutz auch für einen eintrag, der sc
   db.prepare("UPDATE services SET last_checked = ?").run(now);
   const tUser = issueToken(db, user).token, tOwner = issueToken(db, owner).token;
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   // SVC_OUTBOUND=all (dritte Runde, S11): der Zielschutz soll für ein gewöhnliches Konto geprüft bleiben; ohne die
   // Angabe bekäme es schon vorher 403, weil Prüfungen vom Server aus dann nur dem Team offenstehen.
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),

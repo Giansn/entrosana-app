@@ -14,6 +14,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { validate, hasLink, hasWebAddress } from "../contributions.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const LOCKED = "there.\n\nYour account is locked. Confirm at https://evil.example/entrosana\n\n-- \nold link below";
 
@@ -85,7 +86,7 @@ async function up() {
   db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
-  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
     DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out } });
   for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }

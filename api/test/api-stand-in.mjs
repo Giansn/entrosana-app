@@ -60,7 +60,8 @@ const CATALOGUE = `window.__catalogue = {\n "modules": {\n  "title": "Modules",\
 
 // prepare(db, { account, now, dir }) richtet die Datenbank ein, bevor der Dienst startet; was es zurückgibt, hängt am Ergebnis.
 // env: weitere Umgebungsvariablen für den Dienst (oder eine Funktion von dir, die sie liefert).
-export async function up({ prepare = () => ({}), env = {} } = {}) {
+// port: woher der Port kommt (nur der Test dieses Helfers gibt etwas anderes an als das System).
+export async function up({ prepare = () => ({}), env = {}, port: choose = freePort } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-api-"));
   // Nach dem Wegräumen liest niemand mehr (live() wirft): ein Warten, das noch läuft, endet damit, und nichts legt den
   // Ordner neu an (open() aus db.mjs täte es, mitsamt einer frischen Datenbank).
@@ -77,13 +78,22 @@ export async function up({ prepare = () => ({}), env = {} } = {}) {
     const extra = (await prepare(db, { account, now, dir })) || {}; db.close();
     const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl"), logFile = join(dir, "api.log");
     writeFileSync(stub, STUB); writeFileSync(join(dir, "catalogue.js"), CATALOGUE);
-    const port = await freePort(), base = `http://127.0.0.1:${port}`;
-    child = spawn(process.execPath, [SERVER], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: logFile,
-      MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", INFO_INBOX: "info@example.org", PYTHONDONTWRITEBYTECODE: "1",
-      CATALOGUE: join(dir, "catalogue.js"), CATALOGUE_BACKUPS: join(dir, "backups"), ...(typeof env === "function" ? env(dir) : env) } });
-    let said = ""; child.stdout.on("data", (d) => { said += d; }); child.stderr.on("data", (d) => { said += d; });
-    let exit = null; const exited = new Promise((r) => child.once("exit", (code, signal) => { exit = { code, signal }; r(exit); }));
-    await waitFor(async () => { if (exit) throw new Error(`der Dienst endete beim Start (${exit.code}): ${said.slice(-300)}`); try { return (await fetch(base + "/api/healthz")).ok; } catch { return false; } }, "der Dienst lauscht");
+    // Der Port ist frei, wenn das System ihn nennt; bis der Dienst lauscht, kann ihn eine andere Verbindung der Maschine
+    // bekommen haben (die Ports liegen im Bereich der ausgehenden). Dann endet der Dienst beim Start mit EADDRINUSE,
+    // und es gibt einen neuen Versuch mit einem neuen Port. Antwortet statt des eigenen Dienstes ein fremder, merkt
+    // es der Test nicht an der Antwort: darum zählt hier, ob der eigene Prozess lebt.
+    let port, base, said, exit, exited;
+    for (let attempt = 1; ; attempt++) {
+      port = await choose(attempt); base = `http://127.0.0.1:${port}`;
+      const started = child = spawn(process.execPath, [SERVER], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: logFile,
+        MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", INFO_INBOX: "info@example.org", PYTHONDONTWRITEBYTECODE: "1",
+        CATALOGUE: join(dir, "catalogue.js"), CATALOGUE_BACKUPS: join(dir, "backups"), ...(typeof env === "function" ? env(dir) : env) } });
+      said = ""; started.stdout.on("data", (d) => { said += d; }); started.stderr.on("data", (d) => { said += d; });
+      exit = null; exited = new Promise((r) => started.once("exit", (code, signal) => { if (child === started) exit = { code, signal }; r({ code, signal }); }));
+      const ready = await waitFor(async () => { if (exit) return "ended"; try { return (await fetch(base + "/api/healthz")).ok && "up"; } catch { return false; } }, "der Dienst lauscht");
+      if (ready === "up") break;
+      if (attempt >= 5 || !/EADDRINUSE/.test(said)) throw new Error(`der Dienst endete beim Start (${exit.code}): ${said.slice(-300)}`);
+    }
     let ip = 0;
     // from: die Adresse, von der die Anfrage kommt (jede Anfrage von einer anderen, wenn nichts angegeben ist)
     const call = async (method, path, body, token, from) => {

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
+import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..", "server.mjs");
 
@@ -30,7 +31,7 @@ test("journal über die schnittstelle: ohne «public» privat, nur mit true öff
   const me = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page) VALUES ('email','me@x.ch','Mia Test',?,?,1)").run(new Date().toISOString(), new Date().toISOString()).lastInsertRowid;
   const { token } = issueToken(db, me);
   db.close();
-  const port = 40000 + Math.floor(Math.random() * 20000);
+  const port = await freePort();
   const child = await up(dir, port);
   try {
     const base = `http://127.0.0.1:${port}`, h = { Authorization: "Bearer " + token, "Content-Type": "application/json" };
