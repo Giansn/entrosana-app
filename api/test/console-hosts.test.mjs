@@ -7,11 +7,14 @@
 // Adresse, kein Name: ein umgebogener Name bleibt draussen), Schreibweise und Punkt am Ende zählen nicht, und das
 // 403 sagt, welcher Name abgewiesen wurde und wie er zu erlauben ist.
 // D5: die zweite Konsole (admin-modules-ux.py, :8397) prüfte nichts davon.
+// Dritte Runde (2026-12-27, nach der zweiten Prüfung; die einzelnen Punkte stehen bei ihren Tests weiter unten):
+// der Rahmen einer fremden Seite, /api/stand, das Cookie, die Herkunft, und an der Regel selbst: ein Eintrag ohne Port
+// heisst der Name mit dem Port der Konsole, 0.0.0.0 und :: gelten nie, ein kaputter Port bekommt 400.
 // Echte Konsolen (python3) in einem eigenen HOME auf 127.0.0.1; rohe Anfragen über node:http, um Host und Origin zu setzen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { createServer } from "node:net";
+import { createServer, connect } from "node:net";
 import { request } from "node:http";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -54,6 +57,17 @@ function stubs(home, answers = {}) {
   return { PATH: join(home, "bin") + ":" + process.env.PATH, http_proxy: "http://127.0.0.1:9", https_proxy: "http://127.0.0.1:9", HTTP_PROXY: "http://127.0.0.1:9", HTTPS_PROXY: "http://127.0.0.1:9", no_proxy: "", NO_PROXY: "" };
 }
 const calls = (c, name) => (existsSync(join(c.home, "calls.log")) ? readFileSync(join(c.home, "calls.log"), "utf8").split("\n") : []).filter((l) => l.startsWith(name + " "));
+// Eine rohe Anfrage: für Köpfe, die node:http nicht schickt (Steuerzeichen, eine Fortsetzungszeile). Zurück kommen
+// Status und Rumpf, oder Status 0, wenn die Konsole die Verbindung ohne Antwort schliesst.
+const raw = (c, lines) => new Promise((ok, bad) => {
+  const s = connect(c.port, "127.0.0.1"); let buf = Buffer.alloc(0);
+  s.on("data", (d) => { buf = Buffer.concat([buf, d]); }); s.on("error", bad);
+  s.on("close", () => { const cut = buf.indexOf("\r\n\r\n"); ok({ s: Number((/^HTTP\/1\.\d (\d{3})/.exec(buf.toString("latin1")) || [0, 0])[1]), t: cut < 0 ? "" : buf.subarray(cut + 4).toString("utf8") }); });
+  s.end(Buffer.from(lines.join("\r\n") + "\r\n\r\n", "latin1"));
+});
+// Warten, bis das Protokoll der Konsole (stderr) n Zeilen mehr hat als vorher; zurück kommen die neuen Zeilen.
+const logged = async (c, before, n) => { for (let i = 0; i < 100; i++) { const now = c.log().split("\n").filter(Boolean); if (now.length >= before + n) return now.slice(before); await new Promise((r) => setTimeout(r, 20)); } return c.log().split("\n").filter(Boolean).slice(before); };
+const logLines = (c) => c.log().split("\n").filter(Boolean).length;
 const keyOf = (c) => readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
 // Anmelden mit dem Schlüssel, wie das Formular der Konsole es tut; zurück kommt «eaa=<wert>» für den Kopf Cookie.
 const signIn = async (c) => ((await c.call("GET", "/login?key=" + keyOf(c))).h["set-cookie"] || [""])[0].split(";")[0];
@@ -61,11 +75,14 @@ const status = async (c, hosts, path = "/login") => { const out = {}; for (const
 const all = (hosts, code) => Object.fromEntries(hosts.map((h) => [h, code]));
 
 test("konsole :8396: sie antwortet unter ihrer adresse, ihren namen und der adresse der verbindung, und sagt, was sie abweist", { skip }, async () => {
-  let c = await console_("admin-app.py", (p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `Entrosana-Admin:${p}, https://admin.example.ts.net/ , kurz` }), /admin auf/);
+  // Dritte Runde: ein Eintrag ohne Port («https://admin.example.ts.net/», «kurz») heisst der Name mit dem Port der
+  // Konsole. Wer die Konsole hinter einem Dienst auf 443 betreibt, schreibt den Port hin («proxy.example.ts.net:443»);
+  // dann, und nur dann, gilt der Name auch ohne Port im Host-Kopf, weil ein Browser 80 und 443 weglässt.
+  let c = await console_("admin-app.py", (p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `Entrosana-Admin:${p}, https://admin.example.ts.net/ , kurz, proxy.example.ts.net:443` }), /admin auf/);
   try {
     const P = c.port;
-    const yes = [`127.0.0.1:${P}`, `localhost:${P}`, `LOCALHOST:${P}`, `entrosana-admin:${P}`, `ENTROSANA-ADMIN:${P}`, `entrosana-admin.:${P}`, "admin.example.ts.net", `admin.example.ts.net:${P}`, "Admin.Example.TS.net.", `kurz:${P}`, "kurz"];
-    const no = [`evil.example:${P}`, `entrosana-admin:${P + 1}`, `127.0.0.2:${P}`, `entrosana-admin.evil.example:${P}`, `localhost.evil.example:${P}`];
+    const yes = [`127.0.0.1:${P}`, `localhost:${P}`, `LOCALHOST:${P}`, `entrosana-admin:${P}`, `ENTROSANA-ADMIN:${P}`, `entrosana-admin.:${P}`, `admin.example.ts.net:${P}`, `Admin.Example.TS.net.:${P}`, `kurz:${P}`, "proxy.example.ts.net", "Proxy.Example.TS.net.", "proxy.example.ts.net:443"];
+    const no = [`evil.example:${P}`, `entrosana-admin:${P + 1}`, `127.0.0.2:${P}`, `entrosana-admin.evil.example:${P}`, `localhost.evil.example:${P}`, `proxy.example.ts.net:${P}`];
     assert.deepEqual(await status(c, yes), all(yes, 200));
     assert.deepEqual(await status(c, no), all(no, 403));
     // Das 403 nennt den abgewiesenen Namen und den Weg, ihn zu erlauben; im Protokoll steht eine Zeile dazu.
@@ -74,7 +91,7 @@ test("konsole :8396: sie antwortet unter ihrer adresse, ihren namen und der adre
     assert.match(c.log(), new RegExp(`403 .*evil\\.example:${P}`));
     // Schreiben: der Origin folgt denselben Regeln. Eigene Herkunft kommt bis zum Inhalt (400: kein Text), fremde nicht.
     const write = (origin, host) => c.call("POST", "/api/catalogue", { host, origin, type: "application/json", body: { slug: "x", values: { title: 7 } } });
-    for (const [host, origin] of [[`localhost:${P}`, `http://localhost:${P}`], [`entrosana-admin:${P}`, `http://Entrosana-Admin:${P}`], ["admin.example.ts.net", "https://admin.example.ts.net"]]) assert.equal((await write(origin, host)).s, 400, origin);
+    for (const [host, origin] of [[`localhost:${P}`, `http://localhost:${P}`], [`entrosana-admin:${P}`, `http://Entrosana-Admin:${P}`], [`admin.example.ts.net:${P}`, `http://admin.example.ts.net:${P}`], ["proxy.example.ts.net", "https://proxy.example.ts.net"], ["proxy.example.ts.net", "https://proxy.example.ts.net:443"]]) assert.equal((await write(origin, host)).s, 400, origin);
     const foreign = await write(`http://evil.example:${P}`, `127.0.0.1:${P}`);
     assert.equal(foreign.s, 403); assert.match(foreign.t, /evil\.example/); assert.match(foreign.t, /ADMIN_HOSTS/);
     assert.equal((await write(undefined, `127.0.0.1:${P}`)).s, 403, "ohne Origin");
@@ -85,6 +102,163 @@ test("konsole :8396: sie antwortet unter ihrer adresse, ihren namen und der adre
     const P = c.port;
     assert.deepEqual(await status(c, [`127.0.0.1:${P}`, `localhost:${P}`, `evil.example:${P}`, `192.0.2.7:${P}`]), { [`127.0.0.1:${P}`]: 200, [`localhost:${P}`]: 200, [`evil.example:${P}`]: 403, [`192.0.2.7:${P}`]: 403 });
   } finally { await c.stop(); }
+});
+
+// Beide Konsolen mit denselben Fällen. gate: was ein Schreibaufruf bekommt, der an Host, Origin und Content-Type
+// vorbeikommt (die erste weist den Inhalt ab: 400; die zweite kennt den Pfad nicht: 404).
+const BOTH = [
+  { script: "admin-app.py", ready: /admin auf/, page: "/login", gate: 400, write: (c, o) => c.call("POST", "/api/catalogue", { type: "application/json", body: { slug: "x", values: { title: 7 } }, ...o }) },
+  { script: "admin-modules-ux.py", ready: /UX page editor/, page: "/healthz", gate: 404, write: (c, o) => c.call("POST", "/api/gibt-es-nicht", { type: "application/json", body: {}, cookie: c.cookie, ...o }) },
+];
+const both = async (env, fn) => { for (const k of BOTH) { const c = await console_(k.script, env, k.ready); try { c.cookie = await signIn(c); await fn(c, k); } finally { await c.stop(); } } };
+
+// Dritte Runde (P10): zwei Fallen in der Regel.
+// 1. Ein Eintrag in ADMIN_HOSTS ohne Port galt ohne Port und mit dem eigenen. Ohne Port heisst für einen Browser Port 80
+//    oder 443: «Origin: http://name» und «https://name» kamen durch, also jeder andere Dienst, der unter diesem Namen
+//    auf 80 oder 443 läuft, konnte schreiben. Jetzt heisst ein Eintrag ohne Port: dieser Name mit dem Port der Konsole,
+//    für Host und Origin. Beim Origin sagt das Schema den Port, wenn keiner dasteht (http 80, https 443).
+// 2. Auf 0.0.0.0 gestartet nahm die Konsole «0.0.0.0:port» als Host und Origin an. Unter 0.0.0.0 und :: ruft niemand
+//    eine Konsole auf: sie gelten nie, auch nicht als Eintrag in ADMIN_HOSTS.
+test("beide konsolen: ein eintrag ohne port heisst der name mit dem port der konsole; 0.0.0.0 und :: gelten nie", { skip }, async () => {
+  await both((p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `kurz, voll.example.ts.net, mit.example.ts.net:${p}, vorn.example.ts.net:443` }), async (c, k) => {
+    const P = c.port, own = `127.0.0.1:${P}`, what = (x) => `${k.script}: ${x}`;
+    const yes = [`kurz:${P}`, `voll.example.ts.net:${P}`, `mit.example.ts.net:${P}`, "vorn.example.ts.net", "vorn.example.ts.net:443"];
+    const no = ["kurz", "kurz:80", "kurz:443", "voll.example.ts.net", "voll.example.ts.net:443", "mit.example.ts.net", `vorn.example.ts.net:${P}`, "vorn.example.ts.net:80"];
+    assert.deepEqual(await status(c, yes, k.page), all(yes, 200), what("Host")); assert.deepEqual(await status(c, no, k.page), all(no, 403), what("Host"));
+    const writes = async (origins) => { const out = {}; for (const o of origins) out[o] = (await k.write(c, { origin: o })).s; return out; };
+    const mine = [`http://kurz:${P}`, `http://voll.example.ts.net:${P}`, `http://mit.example.ts.net:${P}`, "https://vorn.example.ts.net", "https://vorn.example.ts.net:443", `http://${own}`, `http://localhost:${P}`];
+    const theirs = ["http://kurz", "https://kurz", "http://kurz:80", "https://kurz:443", "http://voll.example.ts.net", "https://voll.example.ts.net", "http://mit.example.ts.net", "https://mit.example.ts.net",
+      "http://vorn.example.ts.net", "http://vorn.example.ts.net:80", `https://vorn.example.ts.net:${P}`, `http://kurz:${P + 1}`];
+    assert.deepEqual(await writes(mine), all(mine, k.gate), what("Origin")); assert.deepEqual(await writes(theirs), all(theirs, 403), what("Origin"));
+  });
+  // Auf allen Schnittstellen gestartet, und 0.0.0.0 und :: sogar als Namen eingetragen.
+  await both((p) => ({ HOST: "0.0.0.0", ADMIN_HOSTS: `0.0.0.0:${p}, [::]:${p}, 0.0.0.0, [::]` }), async (c, k) => {
+    const P = c.port, what = (x) => `${k.script}: ${x}`;
+    const no = [`0.0.0.0:${P}`, "0.0.0.0", `[::]:${P}`, "[::]", `[::ffff:0.0.0.0]:${P}`, `[0:0:0:0:0:0:0:0]:${P}`, `0.0.0.0.:${P}`];
+    assert.deepEqual(await status(c, no, k.page), all(no, 403), what("Host")); assert.equal((await c.call("GET", k.page)).s, 200);
+    for (const o of [`http://0.0.0.0:${P}`, "http://0.0.0.0", `http://[::]:${P}`, `https://0.0.0.0:${P}`]) assert.equal((await k.write(c, { origin: o })).s, 403, what(o));
+    assert.equal((await k.write(c, { origin: `http://127.0.0.1:${P}` })).s, k.gate, what("die Adresse der Verbindung"));
+  });
+});
+
+// Dritte Runde (Nachträge der Prüfung): ein Port, der keiner ist, liess die Konsole die Verbindung ohne Antwort
+// schliessen und eine Fehlerspur schreiben («x:²»: für Python eine Ziffer, für int() keine Zahl; 5000 Ziffern: zu lang
+// für int()). Jetzt 400 mit einem Satz. Und ein abgewiesener Wert behielt < > & " ': in JSON und reinem Text harmlos,
+// aber eine Seite der ersten Konsole setzte den Fehlertext als HTML ein (fehlerZeigen). Jetzt trägt der gezeigte Wert
+// keines dieser Zeichen, und die Seite setzt Fehlertext als Text ein.
+test("beide konsolen: ein kaputter port im Host-Kopf bekommt 400 statt eines abbruchs, und ein abgewiesener wert trägt nichts, was in HTML etwas bedeutet", { skip }, async () => {
+  await both((p, home) => { writeFileSync(join(home, "entrosana-app", "start.html"), "<!DOCTYPE html><html lang=\"en\"><head><title>Start</title></head><body><h1>Start</h1><p>Ein Satz.</p></body></html>\n"); return { HOST: "127.0.0.1" }; }, async (c, k) => {
+    const P = c.port, own = `127.0.0.1:${P}`, what = (x) => `${k.script}: ${x}`;
+    const broken = [`127.0.0.1:\u00b2`, `127.0.0.1:\u00b2\u00b3`, "127.0.0.1:" + "1".repeat(5000), "[::1]:\u00b2", "127.0.0.1:99999", "127.0.0.1:65536", "127.0.0.1:", "127.0.0.1:abc", `127.0.0.1:${P}x`, "127.0.0.1:-1", "127.0.0.1:+80", "127.0.0.1:1e3", "[::1]:", `[::1]:${P}x`];
+    for (const host of broken) {
+      const r = await c.call("GET", k.page, { host });
+      assert.equal(r.s, 400, what(JSON.stringify(host.slice(0, 30)))); assert.match(r.t, /Port/); assert.match(r.h["content-type"], /^text\/plain/);
+    }
+    for (const host of [broken[0], broken[2]]) { const r = await k.write(c, { host, origin: `http://${own}` }); assert.equal(r.s, 400, what("POST " + host.slice(0, 30))); assert.match(JSON.parse(r.t).error, /Port/); }
+    // Ein Origin mit einem kaputten Port ist eine fremde Herkunft, kein Abbruch.
+    for (const origin of [`http://127.0.0.1:\u00b2`, "http://127.0.0.1:" + "1".repeat(5000), "http://127.0.0.1:99999"]) assert.equal((await k.write(c, { origin })).s, 403, what(origin.slice(0, 40)));
+    // Der höchste Port, den es gibt, ist ein Port: abgewiesen als fremd (403), nicht als kaputt.
+    assert.equal((await c.call("GET", k.page, { host: "127.0.0.1:65535" })).s, 403);
+    // Was in HTML etwas bedeutet, steht in keiner Abweisung: der gezeigte Wert (zwischen « und ») trägt keines der fünf
+    // Zeichen, und im ganzen Satz steht keine spitze Klammer.
+    const clean = (text, why) => { const shown = (/«([^»]*)»/.exec(text) || [])[1]; assert.ok(shown, why + ": kein Wert im Satz"); assert.doesNotMatch(shown, /[<>&"']/, why); assert.doesNotMatch(text, /[<>]/, why); };
+    for (const host of [`<img src=x onerror=alert(1)>:${P}`, `"><script>alert(1)</script>`, `a&amp;b'c:${P}`]) {
+      const r = await c.call("GET", k.page, { host }); assert.equal(r.s, 403, what(host)); clean(r.t, what(host));
+      const w = await k.write(c, { host, origin: `http://${own}` }); assert.equal(w.s, 403); clean(JSON.parse(w.t).error, what("POST " + host));
+      const o = await k.write(c, { origin: "http://" + host }); assert.equal(o.s, 403); clean(JSON.parse(o.t).error, what("Origin " + host));
+    }
+    assert.equal((await c.call("GET", k.page)).s, 200, what("die Konsole antwortet danach noch"));
+    if (k.script === "admin-app.py") {   // die Seite, die Fehlertext als HTML einsetzte
+      const page = (await c.call("GET", "/page/start.html")).t, fn = (/function fehlerZeigen\(t,nochmal\)\{[\s\S]*?\n\}/.exec(page) || [""])[0];
+      assert.ok(fn, "fehlerZeigen() steht nicht auf der Seite"); assert.doesNotMatch(fn, /innerHTML/, "fehlerZeigen() setzt den Fehlertext als HTML ein"); assert.match(fn, /createTextNode\(/);
+    }
+  });
+});
+
+// Dritte Runde (P9): die Prüfung schwächte die Regel an sechs Stellen ab, und die Tests der zweiten Runde bemerkten eine.
+// Die fünf anderen, hier mit den Fällen aus der Anfragenliste der Prüfung, an echten Konsolen:
+//   1. ein eingetragener Name gilt auch als Ende eines längeren Namens;
+//   2. die Adresse der Verbindung gilt mit jedem Port (das öffnete D5 wieder: der Nachbarport ist die andere Konsole);
+//   3. «localhost» gilt auf jeder Schnittstelle (im Test ohne Netz weiter unten: dafür muss eine Verbindung auf einer
+//      anderen Adresse als Loopback ankommen);
+//   4. «Origin: null» gilt (ein Rahmen ohne Herkunft, eine Datei, eine Umleitung);
+//   5. der abgewiesene Wert steht roh im Protokoll (Steuerzeichen und Zeilenenden: gefälschte Zeilen im Journal).
+test("beide konsolen: fünf abschwächungen der regel fallen auf", { skip }, async () => {
+  await both((p) => ({ HOST: "127.0.0.1", ADMIN_HOSTS: `entrosana-admin:${p},entrosana-admin.example.ts.net:${p}` }), async (c, k) => {
+    const P = c.port, own = `127.0.0.1:${P}`, what = (x) => `${k.script}: ${x}`;
+    // 1. Namen, die einen eingetragenen enthalten.
+    const longer = [`evil-entrosana-admin:${P}`, `x.entrosana-admin:${P}`, `xentrosana-admin:${P}`, `entrosana-adminx:${P}`, `entrosana-admin.evil.example:${P}`, `x.entrosana-admin.example.ts.net:${P}`, `evil-entrosana-admin.example.ts.net:${P}`, `entrosana-admin.example.ts.net.evil.example:${P}`, `evil.example/entrosana-admin:${P}`, `evil.example@entrosana-admin:${P}`];
+    assert.deepEqual(await status(c, longer, k.page), all(longer, 403), what("ein längerer Name"));
+    for (const h of longer.slice(0, 4)) assert.equal((await k.write(c, { origin: "http://" + h })).s, 403, what("Origin " + h));
+    // 2. Die Adresse der Verbindung und «localhost» nur mit dem Port der Konsole.
+    const ports = ["127.0.0.1", "127.0.0.1:80", `127.0.0.1:${P + 1}`, `127.0.0.1:${P - 1}`, "localhost", `localhost:${P + 1}`, `entrosana-admin:${P + 1}`, "entrosana-admin", `[::ffff:127.0.0.1]:${P + 1}`];
+    assert.deepEqual(await status(c, ports, k.page), all(ports, 403), what("ein anderer Port"));
+    for (const o of [`http://127.0.0.1:${P + 1}`, "http://127.0.0.1", "http://127.0.0.1:80", `http://localhost:${P + 1}`, "http://localhost", `http://entrosana-admin:${P + 1}`, `https://127.0.0.1:${P + 1}`]) assert.equal((await k.write(c, { origin: o })).s, 403, what("Origin " + o));
+    // 4. Keine Herkunft und jede Herkunft, die nicht genau «http(s)://name:port» ist.
+    for (const o of ["null", "NULL", "Null", undefined, " ", `http://${own}/`, `http://${own}/x`, `http://${own}?x`, `http://${own}#x`, `http://${own}, http://evil.example`, `http://evil.example, http://${own}`, `http://${own} http://evil.example`,
+      `ftp://${own}`, `file://${own}`, `ws://${own}`, `//${own}`, own, `http:/${own}`, `http:${own}`, `chrome-extension://${own}`, `http://evil.example@${own}`, `http://${own}@evil.example`, `http://${own}.evil.example`]) assert.equal((await k.write(c, { origin: o })).s, 403, what("Origin " + JSON.stringify(o)));
+    assert.equal((await k.write(c, { origin: `http://${own}` })).s, k.gate, what("die eigene Seite schreibt"));
+    assert.equal((await k.write(c, { origin: `HTTP://LOCALHOST:${P}` })).s, k.gate);
+    // 5. Das Protokoll: je Abweisung eine Zeile, nur druckbares ASCII, was auch immer im Kopf stand.
+    const hostile = [`evil\x1b[2K\x1b[1A.example:${P}`, `evil\x07\x08\x7f.example:${P}`, `evil\x9b31m.example:${P}`, `evil\u00e4\u00f6.example:${P}`, `evil.example\t200 gefaelscht:${P}`, `<evil>&"'.example:${P}`,
+      `evil.example:${P}\r\n 2026-12-27 00:00:00 200 gefaelscht`];
+    for (const host of hostile) {
+      const before = logLines(c), r = await raw(c, [`GET ${k.page} HTTP/1.1`, `Host: ${host}`, "Connection: close"]);
+      assert.ok(r.s === 403 || r.s === 400, what("Status " + r.s + " für " + JSON.stringify(host))); assert.doesNotMatch(r.t, /[\x00-\x1f\x7f-\x9f]/, what("die Antwort trägt Steuerzeichen"));
+      const lines = await logged(c, before, 1);
+      assert.equal(lines.length, 1, what("eine Zeile je Abweisung, es sind " + lines.length + ": " + JSON.stringify(lines)));
+      assert.match(lines[0], /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d 40[03] Host abgewiesen: [\x21-\x7e]{1,120} von 127\.0\.0\.1$/, what("die Zeile im Protokoll"));
+      assert.doesNotMatch(lines[0], /[<>&"']/, what("die Zeile im Protokoll"));
+    }
+    // Auch der Origin steht sauber im Protokoll.
+    const before = logLines(c); await k.write(c, { origin: "http://evil.example/\u00e4<b>" });
+    assert.match((await logged(c, before, 1))[0], /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d 403 Origin abgewiesen: [\x21-\x7e]{1,120} von 127\.0\.0\.1$/);
+  });
+});
+
+// Die Regel selbst, ohne Netz: was ein Test über Loopback nicht herstellen kann, ist eine Verbindung, die auf einer
+// anderen Adresse ankommt. Die Funktionen der Konsolen bekommen die Adresse der Verbindung als Wert; hier werden sie
+// damit befragt (beide Dateien geladen, wie die zweite die erste lädt). Abschwächung 3 («localhost» auf jeder
+// Schnittstelle) und 2 (jeder Port) fallen hier auf, und der Start auf «::».
+test("regel der konsolen: «localhost» nur auf loopback, die adresse der verbindung nur mit ihrem port, :: und 0.0.0.0 nie", { skip }, () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-rule-"));
+  try {
+    const P = 8396, lan = ["192.0.2.7", P], loop = ["127.0.0.1", P], loop6 = ["::1", P, 0, 0], lan6 = ["2001:db8::7", P, 0, 0], mapped = ["::ffff:192.0.2.7", P, 0, 0];
+    // [HOST beim Start, ADMIN_HOSTS, Adresse der Verbindung, Wert, erwartet]
+    const hosts = [
+      ["0.0.0.0", "", lan, `192.0.2.7:${P}`, true], ["0.0.0.0", "", lan, `localhost:${P}`, false], ["0.0.0.0", "", lan, `LOCALHOST.:${P}`, false], ["0.0.0.0", "", lan, `127.0.0.1:${P}`, false],
+      ["0.0.0.0", "", lan, "192.0.2.7", false], ["0.0.0.0", "", lan, `192.0.2.7:${P + 1}`, false], ["0.0.0.0", "", lan, "192.0.2.7:80", false], ["0.0.0.0", "", lan, `192.0.2.8:${P}`, false],
+      ["0.0.0.0", "", lan, `0.0.0.0:${P}`, false], ["0.0.0.0", `0.0.0.0:${P}`, lan, `0.0.0.0:${P}`, false], ["0.0.0.0", "", lan, `[::ffff:192.0.2.7]:${P}`, true],
+      ["0.0.0.0", "", loop, `localhost:${P}`, true], ["0.0.0.0", "", loop, `127.0.0.1:${P}`, true], ["0.0.0.0", "", loop, `[::ffff:127.0.0.1]:${P}`, true], ["0.0.0.0", "", loop, `localhost:${P + 1}`, false], ["0.0.0.0", "", loop, "localhost", false],
+      ["::", "", loop6, `[::1]:${P}`, true], ["::", "", loop6, `localhost:${P}`, true], ["::", "", loop6, `[::]:${P}`, false], ["::", `[::]:${P}`, loop6, `[::]:${P}`, false], ["::", "", loop6, "[::1]", false], ["::", "", loop6, `[::1]:${P + 1}`, false],
+      ["::", "", lan6, `[2001:db8::7]:${P}`, true], ["::", "", lan6, `[2001:DB8:0:0:0:0:0:7]:${P}`, true], ["::", "", lan6, `localhost:${P}`, false], ["::", "", lan6, `[2001:db8::8]:${P}`, false],
+      ["::", "", mapped, `192.0.2.7:${P}`, true], ["::", "", mapped, `localhost:${P}`, false],
+      ["192.0.2.7", "", lan, `192.0.2.7:${P}`, true], ["192.0.2.7", "", lan, `localhost:${P}`, false], ["192.0.2.7", "name", lan, `name:${P}`, true], ["192.0.2.7", "name", lan, "name", false], ["192.0.2.7", "name", lan, `x.name:${P}`, false], ["192.0.2.7", "name", lan, `xname:${P}`, false],
+      ["192.0.2.7", "name:443", lan, "name", true], ["192.0.2.7", "name:80", lan, "name", true], ["192.0.2.7", "name:8443", lan, "name", false], ["192.0.2.7", "name:abc", lan, `name:${P}`, false], ["192.0.2.7", "name:99999", lan, "name:99999", false],
+    ];
+    const origins = [
+      ["192.0.2.7", "name", lan, `http://name:${P}`, true], ["192.0.2.7", "name", lan, `https://name:${P}`, true], ["192.0.2.7", "name", lan, "http://name", false], ["192.0.2.7", "name", lan, "https://name", false],
+      ["192.0.2.7", "name:443", lan, "https://name", true], ["192.0.2.7", "name:443", lan, "https://name:443", true], ["192.0.2.7", "name:443", lan, "http://name", false], ["192.0.2.7", "name:80", lan, "http://name", true], ["192.0.2.7", "name:80", lan, "https://name", false],
+      ["192.0.2.7", "", lan, "null", false], ["192.0.2.7", "", lan, "", false], ["192.0.2.7", "", lan, null, false], ["192.0.2.7", "", lan, `http://192.0.2.7:${P}`, true], ["192.0.2.7", "", lan, `http://192.0.2.7:${P}/`, false], ["192.0.2.7", "", lan, `http://192.0.2.7:${P + 1}`, false],
+      ["0.0.0.0", "", lan, `http://localhost:${P}`, false], ["0.0.0.0", "", loop, `http://localhost:${P}`, true], ["0.0.0.0", "", lan, `http://0.0.0.0:${P}`, false], ["::", "", loop6, `http://[::]:${P}`, false], ["::", "", loop6, `http://[::1]:${P}`, true],
+    ];
+    const r = spawnSync("python3", ["-c", `
+import importlib.util, json, sys
+spec = importlib.util.spec_from_file_location("ux", sys.argv[1]); ux = importlib.util.module_from_spec(spec); spec.loader.exec_module(ux)
+aa, P = ux.aa, int(sys.argv[2])
+hosts, origins = json.loads(sys.stdin.read())
+print(json.dumps({"hosts": [aa.host_allowed(v, aa.own_hosts(h, P, extra), tuple(sock)) for h, extra, sock, v, _ in hosts],
+                  "origins": [aa.origin_allowed(v, aa.own_hosts(h, P, extra), tuple(sock)) for h, extra, sock, v, _ in origins],
+                  "own": aa.own_hosts("0.0.0.0", P, "0.0.0.0:%d, [::]:%d, Name, https://Voll.Example./, mit:1234, kaputt:abc, zu:99999" % (P, P))}))
+`, join(ROOT, "admin-modules-ux.py"), String(P)], { env: { ...process.env, HOME: home, PYTHONDONTWRITEBYTECODE: "1" }, input: JSON.stringify([hosts, origins]), encoding: "utf8" });
+    assert.equal(r.status, 0, r.stderr);
+    const got = JSON.parse(r.stdout);
+    hosts.forEach(([h, extra, sock, v, want], i) => assert.equal(got.hosts[i], want, `Host «${v}», gestartet auf ${h}${extra ? " mit ADMIN_HOSTS=" + extra : ""}, Verbindung auf ${sock[0]}`));
+    origins.forEach(([h, extra, sock, v, want], i) => assert.equal(got.origins[i], want, `Origin «${v}», gestartet auf ${h}${extra ? " mit ADMIN_HOSTS=" + extra : ""}, Verbindung auf ${sock[0]}`));
+    // Unter welchen Namen eine Konsole antwortet: 0.0.0.0 und :: nie, ein Eintrag ohne Port mit dem eigenen, einer mit kaputtem Port gar nicht.
+    assert.deepEqual(got.own, [["name", P], ["voll.example", P], ["mit", 1234]]);
+    assert.match(r.stderr, /ADMIN_HOSTS.*kaputt:abc/); assert.match(r.stderr, /ADMIN_HOSTS.*zu:99999/); assert.match(r.stderr, /ADMIN_HOSTS.*0\.0\.0\.0/);
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 
 test("konsole :8397: dieselben prüfungen von Host, Origin und Content-Type wie die erste", { skip }, async () => {
