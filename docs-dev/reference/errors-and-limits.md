@@ -23,9 +23,10 @@ Counted in memory per hour, not stored.
 
 | What | Limit |
 |---|---|
-| sign-in and confirmation links | 5 an hour per address, 5 per origin |
+| sign-in and confirmation links | 5 an hour per address, 5 per origin; `you+tag@…` counts as `you@…` |
 | proposals | 5 an hour per address, 5 per origin |
-| mails in total | 60 an hour; beyond it, links and notifications wait |
+| sign-in links in total | 60 an hour, counted on their own, so the other forms cannot use them up |
+| all other mails in total | 60 an hour; beyond it, confirmations and notifications wait. The notice about a new device is not counted |
 | searches | 1200 an hour per origin |
 | journal entries | 60 an hour per account |
 | points | 120 changes an hour per account |

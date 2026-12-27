@@ -40,7 +40,11 @@ const REQUEST_KINDS = ["module", "track", "tool", "service", "report", "contribu
 const MAIL = process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py");
 const BODY_CAP = 256 * 1024;  // Kette eines Geräts als Hashes passt hinein
 const RATE = { limit: 5, windowMs: 3600e3 };   // docs/contributions.md, Entscheid 5
-const MAIL_CAP = 60;                            // Briefe je Stunde insgesamt, gegen Verstärkung
+const MAIL_CAP = Number(process.env.MAIL_CAP || 60);       // Briefe je Stunde ohne die Anmeldelinks, gegen Verstärkung
+// Anmeldelinks zählen für sich (2026-12-27, Audit Fund 5). Vorher teilten sie die 60 Briefe mit den Formularen ohne
+// Konto (Vorschlag, Anfrage, Kontakt) und den Einladungen: sechzig solche Anfragen in einer Stunde, und niemand kam
+// mehr hinein, denn die Anmeldung geht nur per Mail.
+const SIGNIN_CAP = Number(process.env.SIGNIN_CAP || 60);
 const CONTACT_CAP = Number(process.env.CONTACT_CAP || 20);   // davon höchstens so viele vom Formular auf entrosana.com: die Anmeldung behält ihren Anteil
 const FOUR_EYES = process.env.FOUR_EYES === "strict";   // strict: veröffentlichen darf nicht, wer angenommen hat
 
@@ -92,6 +96,9 @@ function limited(key, limit = RATE.limit) {
   if (arr.length >= limit) { hits.set(key, arr); return true; }
   arr.push(now); hits.set(key, arr); return false;
 }
+// Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
+// «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
+const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }, 600e3).unref();
 
 // replyTo (2026-11-16): nur das Kontaktformular setzt es, damit «Antworten» im Postfach zur anfragenden Person führt.
@@ -143,12 +150,13 @@ routes.set("GET /api/me", (ctx) => {
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
 // die Kette, nur ein Kürzel ihres Hashes.
 async function startVerification(email, name, purpose, pageLang = null) {
-  if (limited("mail:global", MAIL_CAP)) {
-    auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `global mail cap ${MAIL_CAP}/h reached, verification not sent` });
+  const login = purpose === "login";
+  const [capKey, cap] = login ? ["mail:signin", SIGNIN_CAP] : ["mail:global", MAIL_CAP];   // Anmeldelinks: eigener Zähler
+  if (limited(capKey, cap)) {
+    auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${login ? "sign-in" : "global"} mail cap ${cap}/h reached, verification not sent` });
     return { ok: false, code: 429, err: "mail cap" };
   }
   const token = newToken(), now = new Date();
-  const login = purpose === "login";
   // 2026-09-10 (OWASP): Anmeldelinks 20 Minuten; Bestätigungen zu Vorschlägen bleiben eine Stunde, die Person liest sie später.
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name) VALUES (?,?,?,?,?)")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null);
@@ -172,7 +180,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   const purpose = body.purpose === "login" ? "login" : "address";
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (purpose === "login" && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
-  if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
+  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });
@@ -221,7 +229,9 @@ routes.set("GET /api/verify", (ctx) => {
   }
   const t = issueToken(db, actor.id);
   // Hinweis (2026-09-10): ein bestehendes Konto erfährt jede neue Anmeldung per Mail, mit dem Weg zum Abmelden.
-  if (existed && actor.email && !limited("mail:global", MAIL_CAP)) {
+  // An keiner Stundengrenze mehr (2026-12-27, Audit Fund 5): wer die gemeinsame Grenze aufbrauchte, schaltete damit auch
+  // diesen Hinweis ab. Er antwortet auf genau einen Verweis, und jeder Verweis ist schon gezählt worden.
+  if (existed && actor.email) {
     const origin = String(ctx.ip || "").replace(/^(\d+\.\d+)\.\d+\.\d+$/, "$1.x.x");
     const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: origin, site: PUBLIC });
     mail(actor.email, m.subject, m.text)
@@ -276,7 +286,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
-  if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
+  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   const actor = actorForEmail(email, name);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
@@ -524,7 +534,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (db.prepare("SELECT 1 FROM actors WHERE email = ?").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
-  if (limited("invite:" + ctx.actor.id, 10) || limited("email:" + email)) throw new HttpError(429, "too many invitations; try again later");
+  if (limited("invite:" + ctx.actor.id, 10) || limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
   if (limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires) VALUES (?,?,?,?)")
@@ -785,7 +795,7 @@ routes.set("POST /api/requests", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (text.length < 10) throw new HttpError(400, "text too short");
-  if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
+  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
@@ -815,7 +825,7 @@ routes.set("POST /api/contact", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (!interest) throw new HttpError(400, "interest missing");
-  if (limited("ip:" + ctx.ip) || limited("email:" + email)) throw new HttpError(429, "too many requests");
+  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   if (limited("mail:contact", CONTACT_CAP) || limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
   const im = inbox("contact", { name, email, org, interest, msg });
   const r = await mail(INFO, im.subject, im.text, email);

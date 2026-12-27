@@ -5,7 +5,11 @@ const sha = s => createHash("sha256").update(s).digest("hex");
 
 export const AREAS = ["social", "nature-based", "technical", "other"];
 export const OPEN = ["received", "confirmed", "reviewing"];
-export const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,189}\.[A-Za-z]{2,}$/;
+// Eine Adresse ist EIN Postfach (2026-12-27, Audit Fund 5): kein Leerraum und keines der Zeichen , ; : < > " ( ) [ ] \\.
+// Mit ihnen liest ein Mailprogramm aus einer Zeichenfolge mehrere Empfänger oder einen anderen («a,opfer@x.ch»,
+// «a(x)@x.ch», «a:opfer@x.ch»), während Konto und Stundengrenze an der ganzen Zeichenfolge hängen. Dieselbe Regel
+// steht in tools/mail-send.py; api/test/mail-limits.test.mjs prüft beide mit denselben Beispielen.
+export const EMAIL = /^[^@\s,;:<>"()\[\]\\]{1,64}@[^@\s,;:<>"()\[\]\\]{1,189}\.[A-Za-z]{2,}$/;
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);

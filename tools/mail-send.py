@@ -22,14 +22,17 @@ user, pw = cfg.get("SMTP_USER"), cfg.get("SMTP_PASS")
 if not user or not pw:
     print("unconfigured: SMTP_USER/SMTP_PASS missing", file=sys.stderr); sys.exit(2)
 
-ADDR = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,189}\.[A-Za-z]{2,}$")
+# Dieselbe Regel wie EMAIL in api/contributions.mjs (2026-12-27, Audit Fund 5): ein Postfach, also kein Leerraum und
+# keines der Zeichen , ; : < > " ( ) [ ] \ , aus denen smtplib mehrere Empfänger oder einen anderen läse. fullmatch,
+# weil «$» in Python auch vor einem abschliessenden Zeilenende passt.
+ADDR = re.compile(r"[^@\s,;:<>\"()\[\]\\]{1,64}@[^@\s,;:<>\"()\[\]\\]{1,189}\.[A-Za-z]{2,}")
 try:
     data = json.loads(sys.stdin.read(32768))
     to = str(data.get("to", ""))[:254]
     subject = str(data.get("subject", ""))[:200].replace("\n", " ")
     text = str(data.get("text", ""))[:8000]
     reply_to = str(data.get("reply_to") or "").strip()[:254]
-    if not ADDR.match(to) or not subject or not text or (reply_to and not ADDR.match(reply_to)):
+    if not ADDR.fullmatch(to) or not subject or not text or (reply_to and not ADDR.fullmatch(reply_to)):
         print("bad input", file=sys.stderr); sys.exit(1)
     m = EmailMessage()
     m["From"] = user

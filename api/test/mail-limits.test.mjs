@@ -1,0 +1,124 @@
+// mail-limits.test.mjs — Adressen und Stundengrenzen der Mails (Audit 2026-12-27, Fund 5).
+//   1. Eine Adresse ist EIN Postfach: Zeichen, mit denen ein Mailprogramm aus einer Zeichenfolge mehrere Empfänger
+//      oder einen anderen liest («a,opfer@x.ch», «a(x)@x.ch», «a:opfer@x.ch»), werden abgewiesen, im Dienst und in
+//      tools/mail-send.py. «box+zusatz@» zählt für die Stundengrenze als «box@».
+//   2. Anmeldelinks haben ihren eigenen Zähler: die Formulare ohne Konto können sie nicht mehr aufbrauchen, und
+//      der Hinweis «neues Gerät» hängt an keiner Grenze mehr.
+// Echter server.mjs mit einem Platzhalter statt der Mail; kleine Grenzen über MAIL_CAP und SIGNIN_CAP.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { EMAIL } from "../contributions.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const SERVER = join(ROOT, "api", "server.mjs");
+const BAD = ["a,opfer@example.org", "a;opfer@example.org", "a:opfer@example.org", "a(x)@example.org", "(x)opfer@example.org", "\"a\"@example.org",
+             "a<opfer@example.org", "a>b@example.org", "a\\@example.org", "a@[1.2.3.4].org", "a b@example.org", "a@exa mple.org", "a@b@example.org", "a@example"];
+const GOOD = ["anna@example.org", "anna.muster+liste@example.org", "o'brien@example.org", "a_b-c@sub.example.ch"];
+
+async function up(env = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-mail-"));
+  const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
+  writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
+  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
+    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out, ...env } });
+  for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
+  let ip = 0;
+  // Jede Anfrage aus einem anderen Netz, damit nur die Grenze greift, um die es geht.
+  const post = (path, body, headers = {}) => fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": `203.0.113.${++ip}`, ...headers }, body: JSON.stringify(body) });
+  const mails = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
+  const down = async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); };
+  return { base, post, mails, down };
+}
+const signIn = (s, email) => s.post("/api/verify/request", { email, purpose: "login", age_ok: true });
+const propose = (s, email) => s.post("/api/contributions", { email, name: "Anna", title: "A module", area: "social", summary: "What it does." });
+
+test("adresse: ein postfach, keine zeichen, aus denen ein mailprogramm einen anderen empfänger liest", () => {
+  for (const a of BAD) assert.equal(EMAIL.test(a), false, a);
+  for (const a of GOOD) assert.equal(EMAIL.test(a), true, a);
+});
+
+test("adresse: die formulare ohne konto weisen solche adressen ab, und nichts geht hinaus", async () => {
+  const s = await up();
+  try {
+    for (const a of ["a,opfer@example.org", "a(x)@example.org", "a:opfer@example.org", "\"a\"@example.org"]) {
+      assert.equal((await signIn(s, a)).status, 400, "verify " + a);
+      assert.equal((await propose(s, a)).status, 400, "contributions " + a);
+      assert.equal((await s.post("/api/requests", { name: "Anna", email: a, kind: "module", text: "We need a module." })).status, 400, "requests " + a);
+      assert.equal((await s.post("/api/contact", { name: "Anna", email: a, interest: "x" })).status, 400, "contact " + a);
+    }
+    assert.equal(s.mails().length, 0);
+  } finally { await s.down(); }
+});
+
+test("adresse: «box+zusatz@» teilt die stundengrenze mit «box@»", async () => {
+  const s = await up();
+  try {
+    for (let i = 1; i <= 5; i++) assert.equal((await signIn(s, `box+${i}@example.org`)).status, 202, "anfrage " + i);
+    assert.equal((await signIn(s, "box+6@example.org")).status, 429);
+    assert.equal((await signIn(s, "box@example.org")).status, 429);
+    assert.equal((await signIn(s, "andere@example.org")).status, 202);            // ein anderes Postfach ist nicht betroffen
+    assert.equal(s.mails().length, 6);
+  } finally { await s.down(); }
+});
+
+const py = spawnSync("python3", ["--version"]);
+test("mail-send.py: dieselbe regel für empfänger und antwort-an, ohne verbindung nach draussen", { skip: py.status !== 0 && "python3 fehlt" }, () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-mailsend-"));
+  try {
+    mkdirSync(join(home, ".config"), { recursive: true });
+    // Ein Ort, an dem niemand lauscht: was die Prüfung besteht, scheitert erst beim Verbinden («send failure»).
+    writeFileSync(join(home, ".config", "entrosana-smtp.env"), "SMTP_HOST=127.0.0.1\nSMTP_PORT=9\nSMTP_USER=noreply@example.org\nSMTP_PASS=x\n");
+    const send = (data) => spawnSync("python3", [join(ROOT, "tools", "mail-send.py")], { input: JSON.stringify(data), env: { ...process.env, HOME: home }, encoding: "utf8" });
+    for (const a of BAD) {
+      const r = send({ to: a, subject: "s", text: "t" });
+      assert.equal(r.status, 1, a); assert.match(r.stderr, /^bad input/, JSON.stringify(a) + " → " + r.stderr.trim());
+      const q = send({ to: "anna@example.org", subject: "s", text: "t", reply_to: a });
+      assert.equal(q.status, 1, a); assert.match(q.stderr, /^bad input/, "reply_to " + JSON.stringify(a) + " → " + q.stderr.trim());
+    }
+    // «$» passte in Python auch vor einem Zeilenende am Schluss: der Empfänger wird nicht gekürzt, also zählt es hier.
+    assert.match(send({ to: "anna@example.org\n", subject: "s", text: "t" }).stderr, /^bad input/);
+    for (const a of GOOD) assert.match(send({ to: a, subject: "s", text: "t", reply_to: a }).stderr, /^send failure/, a);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
+test("grenzen: die formulare ohne konto brauchen die anmeldelinks nicht auf", async () => {
+  const s = await up({ MAIL_CAP: "3", SIGNIN_CAP: "2" });
+  try {
+    for (let i = 1; i <= 3; i++) assert.equal((await (await propose(s, `p${i}@example.org`)).json()).mail, true, "vorschlag " + i);
+    assert.equal((await (await propose(s, "p4@example.org")).json()).mail, false);      // die gemeinsame Grenze ist erreicht
+    assert.equal((await signIn(s, "anna@example.org")).status, 202);                    // die Anmeldung geht trotzdem
+    assert.equal((await signIn(s, "bea@example.org")).status, 202);
+    const r = await signIn(s, "cleo@example.org");                                      // ihre eigene Grenze gilt
+    assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: "mail failed" });
+    assert.deepEqual(s.mails().map(m => m.subject.replace("entrosana platform: ", "")),
+      ["confirm your contribution", "confirm your contribution", "confirm your contribution", "your sign-in link", "your sign-in link"]);
+  } finally { await s.down(); }
+});
+
+test("grenzen: sind die anmeldelinks aufgebraucht, gehen die anderen mails weiter", async () => {
+  const s = await up({ MAIL_CAP: "3", SIGNIN_CAP: "1" });
+  try {
+    assert.equal((await signIn(s, "anna@example.org")).status, 202);
+    assert.equal((await signIn(s, "bea@example.org")).status, 502);
+    assert.equal((await (await propose(s, "p1@example.org")).json()).mail, true);
+  } finally { await s.down(); }
+});
+
+test("grenzen: der hinweis «neues gerät» kommt auch, wenn die gemeinsame grenze erreicht ist", async () => {
+  const s = await up({ MAIL_CAP: "1", SIGNIN_CAP: "5" });
+  try {
+    const link = async () => { assert.equal((await signIn(s, "anna@example.org")).status, 202); return /verify=([A-Za-z0-9_-]{20,})/.exec(s.mails().at(-1).text)[1]; };
+    assert.equal((await fetch(s.base + "/api/verify?token=" + await link())).status, 200);   // erstes Mal: das Konto entsteht
+    assert.equal((await (await propose(s, "p1@example.org")).json()).mail, true);
+    assert.equal((await (await propose(s, "p2@example.org")).json()).mail, false);           // gemeinsame Grenze erreicht
+    assert.equal((await fetch(s.base + "/api/verify?token=" + await link())).status, 200);   // zweites Gerät am bestehenden Konto
+    for (let i = 0; i < 100 && !s.mails().some(m => /new device signed in/.test(m.subject)); i++) await new Promise(r => setTimeout(r, 25));
+    assert.equal(s.mails().filter(m => m.to === "anna@example.org" && /new device signed in/.test(m.subject)).length, 1);
+  } finally { await s.down(); }
+});

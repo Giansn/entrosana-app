@@ -16,7 +16,7 @@ curl -X POST https://entrosana.app/api/verify/request \
 {"ok": true, "sent": true}
 ```
 
-The answer is 202 whether or not the address exists. `purpose` is `login` for a sign-in link (20 minutes) or `address` for a plain confirmation (one hour). `age_ok: true` is required for `login`; it is not stored. Optional `name` sets the name of a new account. Five requests an hour per address and per origin.
+The answer is 202 whether or not the address exists. `purpose` is `login` for a sign-in link (20 minutes) or `address` for a plain confirmation (one hour). `age_ok: true` is required for `login`; it is not stored. Optional `name` sets the name of a new account. Five requests an hour per address and per origin. An address is one mailbox: spaces and the characters `, ; : < > " ( ) [ ] \` are refused with 400, and `you+tag@example.org` counts as `you@example.org` for the limit.
 
 **2. Open the link.** It ends on `/me?verify=<token>`. The page calls:
 
