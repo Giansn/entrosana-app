@@ -1162,12 +1162,16 @@ p{ margin:0 0 var(--pad-para) }
    noch eine Stufe über den Werten oben; Geräte mit dunkler Systemeinstellung sehen
    die Werte oben unverändert. Nur die Töne, nicht die Akzente. Dunkel ist der
    Zustand ohne Attribut, darum :not([data-theme="light"]); --schimmer folgt --paper.
-   Denselben Satz trägt project-shell.css für /project. */
+   Denselben Satz trägt project-shell.css für /project.
+   2026-12-27 (vierte Runde, dritte Prüfung N5): die Warnfarbe geht mit. Sie ist auch Schrift («Danger zone»,
+   «Erase my data», der Knopf «p1», jede Fehlerzeile), und auf der helleren Karte #333842 stand der Wert von oben nur
+   noch mit 3.95:1, verlangt sind 4.5:1. Mit #DF9186 sind es 4.78:1 auf der Karte und 5.54:1 auf dem Grund; der
+   Farbton bleibt, wie bei --muted und --ink-2. */
 @media (prefers-color-scheme: light){
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --muted:#A4ACBA; --ink-2:#CDD1D8;
+    --muted:#A4ACBA; --ink-2:#CDD1D8; --warn:#DF9186;
   }
 }
 
@@ -2152,9 +2156,12 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .sumrow__n{ margin-left:auto; font-family:var(--font-mono); font-size:.8rem; color:var(--muted) }
 .sumrow__go{ font-family:var(--font-mono); font-size:.8rem; color:var(--seal) }
 
+/* Der Kasten trug eine Tönung in der Warnfarbe (9 %), und auf ihr stand die Schrift in derselben Farbe: 4.04:1 in der
+   helleren dunklen Fassung, 4.03:1 in der hellen (2026-12-27, vierte Runde, dritte Prüfung N5; verlangt sind 4.5:1).
+   Jede Tönung nimmt der Warnfarbe Abstand zu ihrem Grund. Der Rahmen in der Warnfarbe bleibt, die Tönung nicht. */
 .danger{
   border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line)); border-radius:var(--radius);
-  background:color-mix(in srgb,var(--warn) 9%,transparent); padding:var(--pad-card); margin:1.6rem 0 2rem;
+  padding:var(--pad-card); margin:1.6rem 0 2rem;
 }
 .danger .h3{ color:var(--warn) }
 .danger__row{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.75rem 0; border-bottom:1px solid color-mix(in srgb,var(--warn) 22%,transparent) }
