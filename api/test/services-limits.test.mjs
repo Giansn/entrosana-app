@@ -159,3 +159,31 @@ test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue
     assert.deepEqual((await Promise.all(checks)).map(x => x.s).sort(), [200, 200, 200, 200, 200, 200, 429]);
   } finally { for (const c of held) c.destroy(); hold.close(); await s.stop(); await dns.close(); }
 });
+
+// Zusatz der zweiten Runde: auch die Arbeit an einer Antwort ist begrenzt, nicht nur ihr Speicher. Jedes Stück und
+// jede Zwischenantwort (1xx) geht einzeln durch Nodes HTTP-Leser. Eine Antwort in Ein-Byte-Stücken kostete je Prüfung
+// rund eine Sekunde Rechenzeit, ein endloser Strom von «100 Continue» die ganze Frist von acht Sekunden, und so lange
+// tut der Dienst wenig anderes. Gezählt werden darum die Stücke (16384) und die Zwischenantworten (8).
+const mcpAnswer = '{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"demo"},"tools":[]}}';
+const inPieces = (n) => createServer((c) => { c.on("error", () => {}); let got = "";
+  const head = (d) => { got += d.toString("latin1"); if (!got.includes("\r\n\r\n")) return; c.off("data", head);
+    // n Stücke zu je einem Leerzeichen, dann die Antwort in einem Stück, dann das Ende
+    c.end("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n" + "1\r\n \r\n".repeat(n) + mcpAnswer.length.toString(16) + "\r\n" + mcpAnswer + "\r\n0\r\n\r\n"); };
+  c.on("data", head); });
+const withInterim = (n) => createServer((c) => { c.on("error", () => {}); c.once("data", () => c.end("HTTP/1.1 100 Continue\r\n\r\n".repeat(n) + "HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")); });
+// Zwischenantworten ohne Ende, so schnell die Prüfung liest.
+const endlessInterim = () => createServer((c) => { c.on("error", () => {}); const piece = Buffer.from("HTTP/1.1 100 Continue\r\n\r\n".repeat(2000));
+  c.once("data", () => { const pump = () => { while (!c.destroyed) { if (!c.write(piece)) return c.once("drain", pump); } }; pump(); }); });
+
+test("prüfung: stücke und zwischenantworten sind gezählt; was darüber hinausgeht, wird nicht mehr gelesen", async () => {
+  const few = inPieces(2000), many = inPieces(20000), three = withInterim(3), endless = endlessInterim();
+  const [pFew, pMany, pThree, pEndless] = [await listen(few), await listen(many), await listen(three), await listen(endless)];
+  // Frist 1,5 s: ohne die Zählung endet die letzte Prüfung erst mit ihr («no answer within 8 s»), mit ihr sofort.
+  const run = (kind, port) => within(4000, runCheck({ kind, target: `http://127.0.0.1:${port}/` }, { owner: true, timeout: 1500 }));
+  try {
+    assert.match((await run("mcp", pFew)).status, /^demo · /);                                   // kleinteilig, aber im Rahmen: gelesen
+    assert.equal((await run("mcp", pMany)).status, "not an MCP endpoint (200)");                // nach 16384 Stücken ist Schluss
+    assert.match((await run("url", pThree)).status, /^204 · /);                                  // ein paar Zwischenantworten sind normal
+    for (const kind of ["url", "mcp"]) { const out = await run(kind, pEndless); assert.deepEqual([out.state, out.status], ["off", "unreachable: too many interim answers"], kind); }
+  } finally { for (const s of [few, many, three, endless]) s.close(); }
+});

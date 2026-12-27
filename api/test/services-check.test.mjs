@@ -89,7 +89,7 @@ test("mcp-prüfung: eine antwort in ein-byte-stücken kostet den dienst keinen s
     const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/` });
     const grown = (process.resourceUsage().maxRSS - before) / 1024;
     assert.equal(out.state, "off"); assert.match(out.status, /not an MCP endpoint \(200\)/);
-    assert.ok(wire >= 6 * MB, `die Gegenstelle hat nur ${Math.round(wire / 1024)} KB gesendet: die Obergrenze von 1 MB Nutzlast wurde nicht erreicht`);
+    assert.ok(wire > 16384 * 6, `die Gegenstelle hat nur ${Math.round(wire / 1024)} KB gesendet: die Prüfung las weniger als ihre 16384 Stücke`);
     assert.ok(grown < 64, `der Höchststand an Speicher stieg um ${Math.round(grown)} MB`);
   } finally { srv.close(); }
 });

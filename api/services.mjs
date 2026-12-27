@@ -26,6 +26,12 @@ const TIMEOUT = 8000;
 // seinem Speicher (MemoryMax=256M). Eine Antwort auf initialize oder tools/list ist viel kleiner; ist sie doch
 // einmal grösser, endet sie hier mitten im Text und zählt als «tools not listed».
 const MAX_BODY = 1024 * 1024;
+// Und höchstens so viel Arbeit (2026-12-27, zweite Runde, Zusatz): jedes Stück einer Antwort und jede Zwischenantwort
+// (1xx) geht einzeln durch Nodes HTTP-Leser. 1 MB in Ein-Byte-Stücken kostete je Prüfung rund eine Sekunde
+// Rechenzeit, ein endloser Strom von «100 Continue» die ganze Frist, und so lange tut der Dienst wenig anderes.
+// Eine ehrliche Antwort kommt in einigen hundert Stücken und mit höchstens ein, zwei Zwischenantworten.
+const MAX_PIECES = 16384;
+const MAX_INTERIM = 8;
 
 export function parseCheck(check) {
   const s = String(check || "").trim();
@@ -151,17 +157,19 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
       // wurde jedes Stück einzeln aufbewahrt und nur die Summe der Bytes gezählt: eine Antwort in Ein-Byte-Stücken
       // (chunked) hielt für 1 MB Nutzlast eine Million Stücke fest, und ein einziges «check now» brachte den Prozess
       // auf rund 490 MB (MemoryMax=256M). Die Stücke selbst sind jetzt nach dem Kopieren frei.
-      let buf = Buffer.allocUnsafe(Math.min(max, 16384)), size = 0;
+      let buf = Buffer.allocUnsafe(Math.min(max, 16384)), size = 0, pieces = 0;
       const done = () => resolve({ status: res.statusCode, headers: res.headers, body: buf.subarray(0, size), text: buf.toString("utf8", 0, size) });
       if (!max) { res.destroy(); return done(); }
       res.on("data", (c) => {
         if (size + c.length > buf.length && buf.length < max) { const grown = Buffer.allocUnsafe(Math.min(max, Math.max(buf.length * 2, size + c.length))); buf.copy(grown, 0, 0, size); buf = grown; }
         size += c.copy(buf, size);                                  // copy() nimmt nur, was noch hineinpasst
-        if (size >= max) { res.destroy(); done(); }                 // der Rest wird nie abgeholt
+        if (size >= max || ++pieces >= MAX_PIECES) { res.destroy(); done(); }   // der Rest wird nie abgeholt
       });
       res.on("end", done); res.on("error", reject);
     });
     req.on("error", reject);
+    let interim = 0;
+    req.on("information", () => { if (++interim > MAX_INTERIM) req.destroy(new Error("too many interim answers")); });
     // Auf «101 Switching Protocols» gibt Node weder eine Antwort noch einen Fehler heraus, es schliesst nur die
     // Verbindung (2026-12-27, zweite Runde, A2): ohne diese Zeile blieb die Prüfung für immer offen. Ist die Antwort
     // schon da, ändert der Aufruf nichts mehr.
