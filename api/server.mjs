@@ -13,7 +13,7 @@ import { spawn } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
-import { append as auditAppend, verify as auditVerify, noAddress } from "./audit.mjs";
+import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
@@ -111,18 +111,28 @@ function limited(key, limit = RATE.limit) {
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
 setInterval(() => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }, 600e3).unref();
 
+// Die Form dessen, was vom Mailskript über einen Fehler in Kette und Protokoll darf: ein Klassenname, dahinter höchstens
+// die Zahl des Mailservers. Ein grosser Anfangsbuchstabe: Adressen kommen hier nur klein geschrieben an.
+const MAIL_FAILURE = /^[A-Z][A-Za-z0-9_]{0,60}(?: [1-5][0-9]{2})?$/;
 // replyTo (2026-11-16): nur das Kontaktformular setzt es, damit «Antworten» im Postfach zur anfragenden Person führt.
 function mail(to, subject, text, replyTo) {
   return new Promise((resolve) => {
     const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
     let err = "";
-    p.stderr.on("data", d => err += d);
-    // Der Fehlertext steht danach in der Kette («… mail failed: …»), und ein Mailserver nennt darin gern den Empfänger
-    // (Audit Fund 14; zweite Runde, D2). Die Adresse geht hier heraus, bevor gekürzt wird: fiele der Schnitt hinter
-    // das @, bliebe sonst «name@» stehen, das die Kette nicht mehr als Adresse erkennt.
-    const said = (x) => noAddress(String(x).trim().slice(0, 4000)).slice(0, 200);
-    p.on("error", e => resolve({ ok: false, code: -1, err: said(e && e.message || e) }));
-    p.on("close", code => resolve({ ok: code === 0, code, err: said(err) }));
+    p.stderr.on("data", d => { if (err.length < 4000) err += d; });
+    // Ein gescheiterter Brief hinterlässt nur seine Art (2026-12-27, dritte Runde, E4). Das Mailskript nennt bei einem
+    // Fehler eine Zeile: die Klasse des Fehlers und, wo der Mailserver eine Zahl nannte, diese («SMTPRecipientsRefused
+    // 550»). Nur genau diese Form kommt in die Kette («… mail failed: …») und ins Protokoll; alles andere wird «send
+    // failure». Vorher stand hier der Wortlaut des Mailservers, um Adressen bereinigt (zweite Runde, D2): ein Empfänger
+    // mit Buchstaben ausserhalb von ASCII kommt von Python aber als «\x..» zurück, und Stücke davon blieben stehen.
+    const done = (code, said) => {
+      const line = String(said == null ? "" : said).replace(/\r?\n$/, "");
+      const err = line === "" ? "" : MAIL_FAILURE.test(line) ? line : "send failure";
+      if (code !== 0) log({ ev: "mail.failed", code, err: err || String(code) });
+      resolve({ ok: code === 0, code, err });
+    };
+    p.on("error", e => done(-1, e && e.code));
+    p.on("close", code => done(code, err));
     p.stdin.on("error", () => {});
     p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
   });

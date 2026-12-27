@@ -156,7 +156,7 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
   const dir = mkdtempSync(join(tmpdir(), "entrosana-http-"));
   open(join(dir, "hub.sqlite")).db.close();
   const stub = join(dir, "mail-fail.py");
-  writeFileSync(stub, 'import sys\nsys.stdin.read()\nprint("send failure: test", file=sys.stderr)\nsys.exit(1)\n');
+  writeFileSync(stub, 'import sys\nsys.stdin.read()\nprint("SMTPDataError 554", file=sys.stderr)\nsys.exit(1)\n');
   const port = 40000 + Math.floor(Math.random() * 20000);
   const child = await up(dir, port, { MAIL_SEND: stub });
   try {
@@ -165,6 +165,6 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
     assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: "sending failed" });
   } finally { child.kill(); }
   const { db } = open(join(dir, "hub.sqlite"));
-  assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: send failure: test");
+  assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: SMTPDataError 554");
   db.close(); rmSync(dir, { recursive: true, force: true });
 });

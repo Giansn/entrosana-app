@@ -6,13 +6,17 @@
 # over from contact-send.py, the sender of the old site server on e14.
 # Credentials: ~/.config/entrosana-smtp.env (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS).
 # exit codes: 0 sent · 2 unconfigured · 1 send failure or bad input
+# On failure it prints ONE line on stderr and nothing else (third round, 2026-12-27, item E4): the class of the failure
+# and, where the mail server named one, its code: «SMTPRecipientsRefused 550», «TimeoutError», «BadInput»,
+# «Unconfigured». Nothing of the server's text and nothing of the recipient: the API writes this line into the
+# permanent record, and a mail server likes to repeat the address in its answer, in spellings no mask recognises.
 import json, os, re, smtplib, sys
 from email.message import EmailMessage
 from pathlib import Path
 
 ENV = Path.home() / ".config" / "entrosana-smtp.env"
 if not ENV.exists():
-    print("unconfigured: missing ~/.config/entrosana-smtp.env", file=sys.stderr); sys.exit(2)
+    print("Unconfigured", file=sys.stderr); sys.exit(2)   # ~/.config/entrosana-smtp.env fehlt
 cfg = {}
 for line in ENV.read_text().splitlines():
     line = line.strip()
@@ -20,13 +24,25 @@ for line in ENV.read_text().splitlines():
         k, v = line.split("=", 1); cfg[k.strip()] = v.strip()
 user, pw = cfg.get("SMTP_USER"), cfg.get("SMTP_PASS")
 if not user or not pw:
-    print("unconfigured: SMTP_USER/SMTP_PASS missing", file=sys.stderr); sys.exit(2)
+    print("Unconfigured", file=sys.stderr); sys.exit(2)   # SMTP_USER oder SMTP_PASS fehlt
 
 # Dieselbe Regel wie EMAIL in api/contributions.mjs (2026-12-27, Audit Fund 5): ein Postfach, also kein Leerraum und
 # keines der Zeichen , ; : < > " ( ) [ ] \ , aus denen smtplib mehrere Empfänger oder einen anderen läse. fullmatch,
 # weil «$» in Python auch vor einem abschliessenden Zeilenende passt.
 # Zweite Runde (C3): auch kein «=?» (ein kodiertes Wort nach RFC 2047, das Python beim Lesen des Kopfes entschlüsselt)
 # und keine Steuer- oder unsichtbaren Zeichen. Und der Umschlag trägt unten genau diese eine geprüfte Adresse.
+def failure(e):
+    """Die eine Zeile zu einem Fehler: der Name seiner Klasse und, wo der Mailserver eine Zahl nannte, diese."""
+    code = None
+    if isinstance(e, smtplib.SMTPRecipientsRefused):
+        codes = sorted({v[0] for v in e.recipients.values() if isinstance(v, tuple) and v and isinstance(v[0], int)})
+        code = codes[0] if codes else None
+    elif isinstance(e, smtplib.SMTPResponseException):
+        code = e.smtp_code
+    name = re.sub(r"[^A-Za-z0-9_]", "", type(e).__name__)[:60] or "Error"
+    return name + (" %d" % code if isinstance(code, int) and 100 <= code <= 599 else "")
+
+
 _NO = r"@\s,;:<>\"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff"
 ADDR = re.compile(r"(?!.*=\?)[^" + _NO + r"]{1,64}@[^" + _NO + r"]{1,189}\.[A-Za-z]{2,}")
 try:
@@ -38,7 +54,7 @@ try:
     text = str(data.get("text", ""))[:8000]
     reply_to = str(data.get("reply_to") or "").strip()[:254]
     if not ADDR.fullmatch(to) or not subject or not text or (reply_to and not ADDR.fullmatch(reply_to)):
-        print("bad input", file=sys.stderr); sys.exit(1)
+        print("BadInput", file=sys.stderr); sys.exit(1)
     m = EmailMessage()
     m["From"] = user
     m["To"] = to
@@ -51,4 +67,4 @@ try:
         s.starttls(); s.login(user, pw); s.send_message(m, to_addrs=[to])
     print("sent")
 except Exception as e:
-    print(f"send failure: {e}", file=sys.stderr); sys.exit(1)
+    print(failure(e), file=sys.stderr); sys.exit(1)

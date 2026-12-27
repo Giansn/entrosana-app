@@ -354,6 +354,8 @@ test("seite /contribute/submit: geht die bestätigungsmail nicht hinaus, bleibt 
 // 200 Zeichen gekürzt wird (sonst bliebe «victim@» stehen, wenn der Schnitt nach dem @ fällt).
 test("kette: scheitert ein brief, nennt die zeile den empfänger nicht, auch wenn der fehlertext mitten in der adresse endet", async () => {
   // «send failure: » sind 14 Zeichen; mit 178 Füllzeichen und einem Leerschlag endet «victim@» genau bei Zeichen 200.
+  // Seit der dritten Runde (E4) kommt vom Wortlaut eines Mailbefehls gar nichts mehr in die Kette: was nicht genau die
+  // Form «Klasse Zahl» hat, wird «send failure».
   const s = await up(() => ({}), { MAIL_FAIL_ON: "victim@example.org", MAIL_FAIL_SAYS: "send failure: " + "p".repeat(178) + " {to} was refused (550)" });
   try {
     assert.equal((await s.call("POST", "/api/verify/request", { email: "victim@example.org", purpose: "login", age_ok: true })).s, 502);   // der Brief scheitert: der Aufruf sagt es
@@ -362,7 +364,7 @@ test("kette: scheitert ein brief, nennt die zeile den empfänger nicht, auch wen
   const db = s.db();
   const lines = db.prepare("SELECT text, resource FROM audit ORDER BY seq").all();
   const failed = lines.filter(l => /mail failed/.test(l.text));
-  assert.equal(failed.length, 1, JSON.stringify(lines)); assert.match(failed[0].text, /^verification mail failed: send failure: p{178} <addr/);
+  assert.equal(failed.length, 1, JSON.stringify(lines)); assert.equal(failed[0].text, "verification mail failed: send failure");
   for (const l of lines) assert.doesNotMatch(l.text + " " + (l.resource || ""), /victim|@/, l.text);
   db.close(); s.clean();
 });

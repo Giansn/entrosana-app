@@ -72,18 +72,19 @@ test("mail-send.py: dieselbe regel für empfänger und antwort-an, ohne verbindu
   const home = mkdtempSync(join(tmpdir(), "entrosana-mailsend-"));
   try {
     mkdirSync(join(home, ".config"), { recursive: true });
-    // Ein Ort, an dem niemand lauscht: was die Prüfung besteht, scheitert erst beim Verbinden («send failure»).
+    // Ein Ort, an dem niemand lauscht: was die Prüfung besteht, scheitert erst beim Verbinden. Seit der dritten Runde (E4)
+    // nennt das Skript dann nur die Klasse des Fehlers, und «BadInput», wo es selbst abweist.
     writeFileSync(join(home, ".config", "entrosana-smtp.env"), "SMTP_HOST=127.0.0.1\nSMTP_PORT=9\nSMTP_USER=noreply@example.org\nSMTP_PASS=x\n");
     const send = (data) => spawnSync("python3", [join(ROOT, "tools", "mail-send.py")], { input: JSON.stringify(data), env: { ...process.env, HOME: home }, encoding: "utf8" });
     for (const a of BAD) {
       const r = send({ to: a, subject: "s", text: "t" });
-      assert.equal(r.status, 1, a); assert.match(r.stderr, /^bad input/, JSON.stringify(a) + " → " + r.stderr.trim());
+      assert.equal(r.status, 1, a); assert.equal(r.stderr, "BadInput\n", JSON.stringify(a) + " → " + r.stderr.trim());
       const q = send({ to: "anna@example.org", subject: "s", text: "t", reply_to: a });
-      assert.equal(q.status, 1, a); assert.match(q.stderr, /^bad input/, "reply_to " + JSON.stringify(a) + " → " + q.stderr.trim());
+      assert.equal(q.status, 1, a); assert.equal(q.stderr, "BadInput\n", "reply_to " + JSON.stringify(a) + " → " + q.stderr.trim());
     }
     // «$» passte in Python auch vor einem Zeilenende am Schluss: der Empfänger wird nicht gekürzt, also zählt es hier.
-    assert.match(send({ to: "anna@example.org\n", subject: "s", text: "t" }).stderr, /^bad input/);
-    for (const a of GOOD) assert.match(send({ to: a, subject: "s", text: "t", reply_to: a }).stderr, /^send failure/, a);
+    assert.equal(send({ to: "anna@example.org\n", subject: "s", text: "t" }).stderr, "BadInput\n");
+    for (const a of GOOD) assert.match(send({ to: a, subject: "s", text: "t", reply_to: a }).stderr, /^(ConnectionRefusedError|TimeoutError|OSError)\n$/, a);
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
@@ -122,7 +123,7 @@ runpy.run_path(os.environ["REAL"], run_name="__main__")
 `);
     const send = (to, subject = "s") => spawnSync("python3", [wrap], { input: JSON.stringify({ to, subject, text: "t" }), env: { ...process.env, HOME: home, SENT: out, REAL: join(ROOT, "tools", "mail-send.py"), PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8" });
     const sent = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l).to) : [];
-    for (const a of ALIAS) { const r = send(a); assert.equal(r.status, 1, JSON.stringify(a)); assert.match(r.stderr, /^bad input/, JSON.stringify(a) + " → " + r.stderr.trim()); }
+    for (const a of ALIAS) { const r = send(a); assert.equal(r.status, 1, JSON.stringify(a)); assert.equal(r.stderr, "BadInput\n", JSON.stringify(a) + " → " + r.stderr.trim()); }
     assert.deepEqual(sent(), [], "an eine verkleidete Adresse wurde zugestellt");
     for (const a of ["anna@example.org", "Anna.Meier@Example.ORG", "anna+schule@example.org", "o'brien@example.org"]) assert.equal(send(a).stdout.trim(), "sent", a);
     assert.deepEqual(sent(), [["anna@example.org"], ["Anna.Meier@Example.ORG"], ["anna+schule@example.org"], ["o'brien@example.org"]]);   // genau die geprüfte Adresse, eine je Brief
