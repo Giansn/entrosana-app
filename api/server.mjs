@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress, line, lines } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -604,7 +604,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (hasLink(ctx.actor.name)) throw new HttpError(409, "your name contains a link, a web address or an e-mail address; change it first, the invitation carries it");
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
-  const message = String(body.message || "").trim().slice(0, 500);
+  const message = lines(body.message, 500);   // ohne unsichtbare Zeichen und Steuerzeichen, mit seinen Zeilen (dritte Runde, E10)
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (put a space after a full stop)");
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");

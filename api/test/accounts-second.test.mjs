@@ -368,3 +368,33 @@ test("kette: scheitert ein brief, nennt die zeile den empfänger nicht, auch wen
   for (const l of lines) assert.doesNotMatch(l.text + " " + (l.resource || ""), /victim|@/, l.text);
   db.close(); s.clean();
 });
+
+// Dritte Runde (E10, R2-12): die Regel für Web-Adressen las Namen und Worte ohne unsichtbare Zeichen und
+// Richtungszeichen, gespeichert und verschickt wurden sie aber mit ihnen. Jetzt gehen diese Zeichen heraus, bevor
+// geprüft und bevor gespeichert wird: gespeichert ist, was geprüft wurde. Die Worte einer Einladung behalten ihre Zeilen.
+test("unsichtbare zeichen und richtungszeichen sind aus namen, titeln und den worten einer einladung fort, bevor geprüft und gespeichert wird", async () => {
+  const { line, lines } = await import("../contributions.mjs");
+  assert.equal(line("An\u00adna\u200b  Mei\ufe0fer\u2066\u2069 \u202eX\u{e0041}", 120), "Anna Meier X");
+  assert.equal(lines("Hallo\u200b Anna,\r\nkomm\u00ad doch\u2028auch.\tBis  bald\u0007!\r\rGruss \n\n\n\n Zoë\u2067", 500), "Hallo Anna,\nkomm doch\nauch. Bis bald !\n\nGruss\n\nZoë");
+  assert.equal(lines("x".repeat(600), 500).length, 500); assert.equal(lines(null, 500), ""); assert.equal(lines("  \n \u200b \n ", 500), "");
+  const s = await up((db, { account }) => ({ me: account("gastgeber@example.org", "Gabi Gastgeber") }));
+  try {
+    const patched = await s.call("PATCH", "/api/me", { name: "Ga\u00adbi\u200b Gast\ufe0fgeber\u2066" }, s.me.token);
+    assert.equal(patched.s, 200); assert.equal(patched.j.name, "Gabi Gastgeber");
+    assert.equal((await s.call("POST", "/api/contributions", { email: "gastgeber@example.org", name: "Gabi Gastgeber", title: "Ehr\u00adliche\u200b Auf\u2066zeichnungen", area: "social", summary: "What it does." }, s.me.token)).s, 202);
+    const invited = await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "Hallo\u200b Anna,\r\nkomm\u00ad doch\u2028auch.\tBis bald\u2067" }, s.me.token);
+    assert.equal(invited.s, 200, JSON.stringify(invited.j)); assert.equal(invited.j.item.message, "Hallo Anna,\nkomm doch\nauch. Bis bald");
+    // Was ohne die unsichtbaren Zeichen eine Web-Adresse ist, wird abgewiesen: geprüft wird, was gespeichert würde.
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel2@example.org", message: "Schau auf evil-example\u00ad.com/login" }, s.me.token)).s, 400);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "evil-example\u2066.com/login" }, s.me.token)).s, 400);
+    await s.settle();
+    const letter = s.mails().find(m => m.to === "ziel@example.org");
+    assert.ok(letter.text.includes("Hallo Anna,\nkomm doch\nauch. Bis bald"), JSON.stringify(letter.text));
+    for (const m of s.mails()) assert.doesNotMatch(m.subject + m.text, /[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff]/u, m.subject);
+  } finally { await s.down(); }
+  const db = s.db();
+  assert.equal(db.prepare("SELECT name FROM actors WHERE id = ?").get(s.me.id).name, "Gabi Gastgeber");
+  assert.equal(db.prepare("SELECT title FROM contributions").get().title, "Ehrliche Aufzeichnungen");
+  assert.equal(db.prepare("SELECT message FROM invites").get().message, "Hallo Anna,\nkomm doch\nauch. Bis bald");
+  db.close(); s.clean();
+});

@@ -30,7 +30,16 @@ const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1
 // einem Brief im Betreff oder in einer Zeile steht (Namen, Titel). Vorher wurde nur Leerraum zusammengezogen: «\u001c»
 // in einem Namen oder «\r» in einem Titel blieb stehen, und der Brief an das Team scheiterte an «Header values may not
 // contain linefeed» (Python liest diese Zeichen als Zeilenende).
-export const line = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+// Dritte Runde (E10): vorher gehen die unsichtbaren Zeichen und die Richtungszeichen heraus (visible). Die Regel für
+// Web-Adressen las Namen und Worte schon ohne sie, gespeichert und verschickt wurden sie aber mit ihnen: jetzt ist
+// gespeichert, was geprüft wurde. Ein Helfer für alles: Namen und Titel (line), die Worte einer Einladung (lines).
+const HIDDEN = new RegExp(`[${INVISIBLE}]`, "gu");
+export const visible = (v) => String(v == null ? "" : v).replace(HIDDEN, "");
+export const line = (v, max) => visible(v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+// Mehrere Zeilen (die Worte einer Einladung): dasselbe, aber die Zeilenumbrüche bleiben, einheitlich als «\n»; höchstens
+// eine Leerzeile hintereinander, kein Leerraum an den Zeilenenden.
+export const lines = (v, max) => visible(v).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
+  .replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
 // Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4): beides steht
 // in Briefen der Plattform an Adressen, die den Text nicht bestellt haben, der Name der einladenden Person sogar im
 // Betreff. Abgewiesen wird, was ein Mailprogramm von selbst anklickbar macht: ein Schema («https://», «mailto:»),
