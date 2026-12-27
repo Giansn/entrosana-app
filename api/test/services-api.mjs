@@ -23,8 +23,8 @@ export const freePort = () => new Promise((ok, bad) => { const s = createServer(
 //                                        name, state, status } (checked: null heisst sofort fällig)
 // env: weitere Umgebungsvariablen für den Dienst (SVC_DNS, SVC_OUTBOUND, …).
 // Zurück: was prepare lieferte, dazu call(konto, methode, pfad, rumpf) → { s, j } (konto null: ohne Zeichen),
-// rows(sql, …) liest die Datenbank, log() das Anfrageprotokoll des Dienstes, said() was er auf stderr schrieb,
-// started (wann er gestartet wurde, ms) und stop().
+// rows(sql, …) liest die Datenbank, log() das Anfrageprotokoll des Dienstes, said() was er auf stderr schrieb (ohne
+// Nodes eigene Warnzeilen, etwa zu node:sqlite), started (wann er gestartet wurde, ms) und stop().
 export async function api({ env = {}, prepare }) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-svcapi-"));
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
@@ -46,6 +46,6 @@ export async function api({ env = {}, prepare }) {
   const call = async (a, method, path, body) => { const r = await fetch(base + path, { method, headers: { ...(a ? { Authorization: "Bearer " + a.token } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
   const rows = (sql, ...args) => { const ro = new DatabaseSync(join(dir, "hub.sqlite"), { readOnly: true }); try { return ro.prepare(sql).all(...args); } finally { ro.close(); } };
   const read = (file) => { try { return readFileSync(file, "utf8"); } catch { return ""; } };
-  return { ...extra, base, started, call, rows, log: () => read(join(dir, "api.log")), said: () => read(errFile), alive: () => child.exitCode === null,
+  return { ...extra, base, started, call, rows, log: () => read(join(dir, "api.log")), said: () => read(errFile).split("\n").filter((line) => line && !/^\(node:\d+\) |^\(Use `node /.test(line)).join("\n"), alive: () => child.exitCode === null,
     stop: async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
 }

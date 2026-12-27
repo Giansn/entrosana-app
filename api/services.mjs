@@ -16,6 +16,18 @@ import os from "node:os";
 import { gunzipSync } from "node:zlib";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
+// Wem die Prüfungen offenstehen, die vom Server aus verbinden (url, mcp, tcp, tls), sagt SVC_OUTBOUND (2026-12-27,
+// dritte Runde, S11; Entscheid des Eigentümers, nachdem dieser Teil zweimal durch die unabhängige Prüfung gefallen
+// war): «all» öffnet sie jedem Konto, alles andere dem Team allein (Eigentümer und Prüfende), auch keine Angabe.
+// Das Lebenszeichen (webhook) verbindet nicht vom Server aus und bleibt für jedes Konto. Gelesen wird beim Start;
+// eine Angabe, die weder «all» noch «team» ist, öffnet nichts und wird in einer Zeile auf stderr genannt.
+export const OUTBOUND_KINDS = KINDS.filter((k) => k !== "webhook");
+export function outboundForAll(value, warn = (line) => console.error(line)) {
+  const v = String(value == null ? "" : value).trim();
+  if (v && v !== "all" && v !== "team") warn(`SVC_OUTBOUND: ${JSON.stringify(v.slice(0, 40))} is neither "all" nor "team"; checks that connect from the server stay with the team`);
+  return v === "all";
+}
+export const TEAM_ONLY = "checks that connect from our server are for the team at present; a heartbeat works for every account";
 export const GROUPS = ["Public", "LAN and tailnet", "Data", "Jobs"];
 export const PLACES = ["via tunnel", "cloudflared", "LAN", "tailnet", "container only", "oneshot", "cloud", "on site"];
 export const INTERVALS = [5, 15, 60, 240, 1440];
@@ -57,20 +69,22 @@ export function parseCheck(check) {
   if (!m || !KINDS.includes(m[1])) return { error: "check must start with url:, mcp:, tcp:, tls: or webhook:" };
   const kind = m[1], rest = m[2].trim();
   if (kind === "webhook") return { kind, target: null };
+  // Ein Fehler nennt die Art mit, sobald sie feststeht (dritte Runde, S11): wer sie nicht anlegen darf, bekommt die
+  // Antwort darauf, nicht einen Hinweis zur Schreibweise des Ziels.
   if (kind === "url" || kind === "mcp") {
-    let u; try { u = new URL(rest); } catch { return { error: "give a full address, https://…" }; }
-    if (!/^https?:$/.test(u.protocol)) return { error: "only http or https" };
-    if (u.username || u.password) return { error: "no credentials in the address" };
+    let u; try { u = new URL(rest); } catch { return { kind, error: "give a full address, https://…" }; }
+    if (!/^https?:$/.test(u.protocol)) return { kind, error: "only http or https" };
+    if (u.username || u.password) return { kind, error: "no credentials in the address" };
     return { kind, target: u.toString(), host: u.hostname };
   }
   if (kind === "tcp") {
     const t = /^\[?([a-z0-9.\-:]+)\]?:(\d{1,5})$/i.exec(rest);
-    if (!t || Number(t[2]) < 1 || Number(t[2]) > 65535) return { error: "tcp needs host:port" };
+    if (!t || Number(t[2]) < 1 || Number(t[2]) > 65535) return { kind, error: "tcp needs host:port" };
     return { kind, target: `${t[1]}:${t[2]}`, host: t[1], port: Number(t[2]) };
   }
   if (kind === "tls") {
     const t = /^([a-z0-9.\-]+)(?::(\d{1,5}))?$/i.exec(rest);
-    if (!t) return { error: "tls needs a host name" };
+    if (!t) return { kind, error: "tls needs a host name" };
     return { kind, target: t[2] ? `${t[1]}:${t[2]}` : t[1], host: t[1], port: t[2] ? Number(t[2]) : 443 };
   }
   return { error: "unknown check" };

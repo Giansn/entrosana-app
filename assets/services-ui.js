@@ -35,15 +35,20 @@
       var li = el("li"); li.appendChild(el("b", null, k[0])); li.appendChild(document.createTextNode(k[1])); ul.appendChild(li);
     });
     h.appendChild(ul);
+    // Prüfungen, die vom Server aus verbinden, stehen vorerst dem Team offen (2026-12-27, dritte Runde, S11). Mit Konto
+    // sagt es die Schnittstelle (data.outbound); ohne Konto steht hier, was für ein neues Konto gilt.
+    var teamOnly = signedIn ? !mayOutbound() : true;
+    if (teamOnly) h.appendChild(el("p", null, I.t("services.info.teamOnly", "At present the first way, a check that connects from our server, is for the platform's team. The second, the heartbeat, works for every account.")));
 
     h.appendChild(el("p", "hint__t", I.t("services.info.setupTitle", "How to set one up")));
     var ol = el("ol", "measure");
     [[I.t("services.info.step1", "Press «+ Add a service»."), ""],
      [I.t("services.info.step2", "Give it a name."), " " + I.t("services.info.step2Text", "That is the only thing you must fill in.")],
-     [I.t("services.info.step3", "Choose the direction:"), " " + I.t("services.info.step3Text", "«The platform checks my service» or «My service reports to the platform».")],
-     [I.t("services.info.step4", "If the platform checks it:"), " " + I.t("services.info.step4Text", "pick the kind of check (address, MCP, port or certificate) and type the address of your service.")],
+     [I.t("services.info.step3", "Choose the direction:"), " " + I.t("services.info.step3Text", "«The platform checks my service» or «My service reports to the platform»."), "outbound"],
+     [I.t("services.info.step4", "If the platform checks it:"), " " + I.t("services.info.step4Text", "pick the kind of check (address, MCP, port or certificate) and type the address of your service."), "outbound"],
      [I.t("services.info.step5", "If it reports to the platform:"), " " + I.t("services.info.step5Text", "press «Add and get the address». The platform shows the secret address once, with a ready-made command line. Copy it into the job or the machine, so it calls the address each time it runs. Lost it? «new address» in the row makes a new one.")],
      [I.t("services.info.step6", "Optional:"), " " + I.t("services.info.step6Text", "a short description, a category, where it sits, and how often. Category and place only sort the list. «How often» is how often the platform checks, or how often a report must arrive.")]].forEach(function (k) {
+      if (k[2] === "outbound" && signedIn && teamOnly) return;   // das Formular dieses Kontos kennt die Wahl nicht
       var li = el("li"); li.appendChild(el("b", null, k[0]));
       if (k[1]) li.appendChild(document.createTextNode(k[1]));
       ol.appendChild(li);
@@ -139,9 +144,14 @@
         var c1 = el("td", "svc__n"); c1.appendChild(document.createTextNode(r.name)); if (r.target_hint) { c1.appendChild(document.createElement("br")); c1.appendChild(el("span", "fine", r.target_hint)); } tr.appendChild(c1);
         tr.appendChild(el("td", "svc__w", r.what || "")); tr.appendChild(el("td", "svc__p", r.place));
         var c4 = el("td", "svc__p"); c4.appendChild(el("span", "origin origin--own", kindWord(r.kind) || r.kind)); c4.appendChild(document.createElement("br")); c4.appendChild(el("span", "fine", r.interval >= 60 ? I.t("services.row.everyHours", "every {n} h", { n: I.num(r.interval / 60) }) : I.t("services.row.everyMinutes", "every {n} min", { n: I.num(r.interval) }))); tr.appendChild(c4);
-        var c5 = el("td", "svc__s num " + (r.state === "ok" ? "ok" : (r.state === "warn" || r.state === "off") ? "warn" : "")); c5.appendChild(document.createTextNode(r.status || "")); c5.appendChild(document.createElement("br")); c5.appendChild(el("span", "fine", r.kind === "webhook" ? (r.beat ? I.t("services.row.lastBeat", "last {when}", { when: when(r.beat) }) : "") : (r.checked ? I.t("services.row.checked", "checked {when}", { when: when(r.checked) }) : ""))); tr.appendChild(c5);
+        var c5 = el("td", "svc__s num " + (r.state === "ok" ? "ok" : (r.state === "warn" || r.state === "off") ? "warn" : ""));
+        // paused: der Server prüft diesen Eintrag zurzeit nicht (S11). Dann steht hier ein Satz, kein altes Ergebnis.
+        if (r.paused) c5.appendChild(document.createTextNode(I.t("services.row.paused", "Not checked at present: checks that connect from our server are for the team.")));
+        else { c5.appendChild(document.createTextNode(r.status || "")); c5.appendChild(document.createElement("br")); c5.appendChild(el("span", "fine", r.kind === "webhook" ? (r.beat ? I.t("services.row.lastBeat", "last {when}", { when: when(r.beat) }) : "") : (r.checked ? I.t("services.row.checked", "checked {when}", { when: when(r.checked) }) : ""))); }
+        tr.appendChild(c5);
         var c6 = el("td", "num");
-        if (r.kind !== "webhook") { var chk = el("button", "rowact", I.t("services.row.checkNow", "check now")); chk.type = "button"; chk.addEventListener("click", function () { chk.textContent = "…"; api("/api/me/services/" + r.id + "/check", { method: "POST" }).then(function (x) { if (x.s === 200) load(); else chk.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(chk); }
+        if (r.paused) { /* kein «check now»: die Prüfung stünde diesem Konto nicht offen */ }
+        else if (r.kind !== "webhook") { var chk = el("button", "rowact", I.t("services.row.checkNow", "check now")); chk.type = "button"; chk.addEventListener("click", function () { chk.textContent = "…"; api("/api/me/services/" + r.id + "/check", { method: "POST" }).then(function (x) { if (x.s === 200) load(); else chk.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(chk); }
         else { var rot = el("button", "rowact", I.t("services.row.newAddress", "new address")); rot.type = "button"; rot.addEventListener("click", function () { if (!confirm(I.t("services.row.renewConfirm", "Renew the secret address? The old one stops working."))) return; api("/api/me/services/" + r.id + "/rotate", { method: "POST" }).then(function (x) { if (x.s === 200) showHook(r.name, x.j.hook_url); else rot.textContent = x.j.error || I.t("services.row.failed", "failed"); }); }); c6.appendChild(rot); }
         var rm = el("button", "rowact rowact--danger", I.t("services.row.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () { if (!confirm(I.t("services.row.removeConfirm", "Remove «{name}» from your list?", { name: r.name }))) return; api("/api/me/services/" + r.id, { method: "DELETE" }).then(load); }); c6.appendChild(rm);
         tr.appendChild(c6); tb.appendChild(tr);
@@ -212,6 +222,25 @@
     return { hub: I.t("services.dir.hub", "You give the platform an address of yours; the platform opens it on the interval and tells you whether it answers."),
              mine: I.t("services.dir.mine", "The platform gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.") }[d];
   }
+  // Was dieses Konto anlegen darf, sagt die Schnittstelle (kinds, outbound; 2026-12-27, dritte Runde, S11): die Arten
+  // stehen mit ihren Texten in der Seite, zur Wahl stehen davon nur die, die die Antwort nennt. Nennt sie keine, die
+  // vom Server aus prüft, gibt es nur das Lebenszeichen, und unter dem Formular steht ein Satz dazu.
+  function mayOutbound() { return !(data && data.outbound === false); }
+  function show(n, on) { n.hidden = !on; n.style.display = on ? "" : "none"; }
+  var kindOptions = dlg ? Array.prototype.slice.call(dlg.querySelectorAll("#svc-kind option")) : [];
+  function hubKinds() { var kinds = data && data.kinds; return kindOptions.filter(function (o) { return mayOutbound() && (!kinds || kinds.indexOf(o.getAttribute("value")) >= 0); }); }
+  function applyKinds() {
+    if (!dlg) return;
+    var sel = dlg.querySelector("#svc-kind"), was = sel.value, allowed = hubKinds();
+    sel.textContent = ""; allowed.forEach(function (o) { sel.appendChild(o); });
+    if (allowed.length) sel.value = allowed.some(function (o) { return o.getAttribute("value") === was; }) ? was : allowed[0].getAttribute("value");
+    show(dlg.querySelector("#svc-dir [data-dir='hub']"), allowed.length > 0);
+    var note = dlg.querySelector(".svc__team"); if (note) note.remove();
+    if (!allowed.length) {
+      dlg.querySelector(".actions").before(el("p", "note note--idle svc__team", I.t("services.teamOnly", "Checks that connect from our server are for the team at present. A heartbeat works for every account: your service calls the address shown here.")));
+      if (dirNow() === "hub") setDir("mine");
+    }
+  }
   function dirNow() { var on = dlg.querySelector("#svc-dir .is-on"); return on ? on.getAttribute("data-dir") : "hub"; }
   function kindNow() { return dirNow() === "mine" ? "webhook" : dlg.querySelector("#svc-kind").value; }
   function setDir(d) {
@@ -250,7 +279,8 @@
     ["#svc-name", "#svc-what", "#svc-target"].forEach(function (id) { dlg.querySelector(id).value = ""; dlg.querySelector(id).closest(".field").className = "field"; });
     var msg = dlg.querySelector(".svc__msg"); if (msg) msg.remove();
     dlg.classList.remove("is-hook"); var hv = dlg.querySelector(".svc__hookview"); if (hv) hv.remove();
-    setDir(read(K_DIR, "hub") === "mine" ? "mine" : "hub"); dlg.showModal();
+    applyKinds();
+    setDir(read(K_DIR, "hub") === "mine" || !hubKinds().length ? "mine" : "hub"); dlg.showModal();
   }
   if (dlg) {
     var d0 = data || {};
@@ -283,6 +313,7 @@
       if (r.s === 401) { tk = null; paint(); return; }
       data = r.s === 200 ? r.j : { items: [] };
       if (dlg && data.groups) { fill("#svc-group", data.groups, dlg.querySelector("#svc-group").value || "Public"); fill("#svc-where", data.places, dlg.querySelector("#svc-where").value || "via tunnel"); }
+      applyKinds();
       paint();
     }).catch(function () { UI.textContent = ""; UI.appendChild(el("p", "note note--warn", I.t("services.unreachable", "The platform's server is not reachable right now."))); });
   }

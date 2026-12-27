@@ -22,7 +22,7 @@ import { standingOf, currentApplication, openApplication, listApplications, deci
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
-import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate } from "./services.mjs";
+import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
@@ -621,12 +621,20 @@ routes.set("POST /api/me/invites", async (ctx) => {
 });
 
 // ── Eigene Dienste (2026-09-10): je Konto eine Liste, geprüft von e14 oder selbst gemeldet.
-const svcRow = (r) => {
-  const hb = r.kind === "webhook" ? heartbeatState(r) : null;
+// Prüfungen, die vom Server aus verbinden, stehen vorerst dem Team allein offen (2026-12-27, dritte Runde, S11;
+// services.mjs, outboundForAll): Eigentümer und Prüfende, oder alle Konten mit SVC_OUTBOUND=all. Wem sie nicht
+// offenstehen, der legt keine an, ändert und prüft keine (403), und die Prüfuhr lässt seine Einträge aus; das
+// Lebenszeichen bleibt für jedes Konto. Die Liste sagt es je Eintrag (paused), statt ein altes Ergebnis zu zeigen.
+const SVC_OUTBOUND_ALL = outboundForAll(process.env.SVC_OUTBOUND);
+const svcOutbound = (roles) => SVC_OUTBOUND_ALL || roles.has("owner") || roles.has("reviewer");
+// open: stehen dem Konto des Eintrags die Prüfungen vom Server aus offen? Ohne Angabe wird es für den Eintrag
+// nachgesehen (so in der Liste des Teams, GET /api/services, die Einträge aller Konten zeigt).
+const svcRow = (r, open = svcOutbound(rolesOf(db, r.actor_id))) => {
+  const hb = r.kind === "webhook" ? heartbeatState(r) : null, paused = !hb && !open;
   return { id: r.id, name: r.name, what: r.what || "", group: r.grp, place: r.place, kind: r.kind, interval: r.interval_min,
            target_hint: r.kind === "webhook" ? null : (r.target || "").replace(/^(https?:\/\/[^/]+).*$/, "$1").slice(0, 80),
-           state: hb ? hb.state : (r.last_state || "wait"), status: hb ? hb.status : (r.last_status || "not checked yet"),
-           checked: r.last_checked, ms: r.last_ms, beat: r.last_beat, created: r.created };
+           state: hb ? hb.state : paused ? "wait" : (r.last_state || "wait"), status: hb ? hb.status : paused ? "not checked at present" : (r.last_status || "not checked yet"),
+           checked: r.last_checked, ms: r.last_ms, beat: r.last_beat, created: r.created, paused };
 };
 const svcOf = (ctx, id) => {
   const r = db.prepare("SELECT * FROM services WHERE id = ? AND actor_id = ?").get(Number(id), ctx.actor.id);
@@ -636,10 +644,10 @@ const svcOf = (ctx, id) => {
 // Der Eintrag, wie ihn eine Antwort zeigt, frisch gelesen (2026-12-27, dritte Runde, S9). Zwischen dem ersten Lesen
 // und der Antwort liegt ein Warten (die Prüfung, der Rumpf der Anfrage); wurde der Eintrag in dieser Zeit gelöscht,
 // gab es bisher keinen mehr zu zeigen, und die Antwort war 500. Jetzt 404 wie für jeden Eintrag, den es nicht gibt.
-const svcItem = (id) => {
+const svcItem = (id, roles) => {
   const r = db.prepare("SELECT * FROM services WHERE id = ?").get(id);
   if (!r) throw new HttpError(404, "service not found");
-  return svcRow(r);
+  return svcRow(r, svcOutbound(roles));
 };
 // Höchstens sechs Prüfungen zugleich, für alle Konten zusammen (2026-12-27, zweite Runde, A4): «check now» bekommt
 // darüber 429, ein neuer Eintrag wartet auf die Prüfuhr, und die Prüfuhr wartet (wait), bis ein Platz frei wird.
@@ -647,6 +655,10 @@ const svcItem = (id) => {
 const svcGate = gate();
 async function svcCheckAndStore(r, wait = false) {
   if (r.kind === "webhook") return true;
+  // Hier führt jeder Weg zu einer Prüfung durch (neuer Eintrag, «check now», Prüfuhr): steht sie dem Konto des
+  // Eintrags nicht offen, wird nichts geprüft und nichts verbunden, wer immer gefragt hat (dritte Runde, S11).
+  // Dann null; «check now» antwortet darauf 403.
+  if (!svcOutbound(rolesOf(db, r.actor_id))) return null;
   if (!await svcGate.enter(wait)) return false;
   try { await svcCheckNow(r); } finally { svcGate.leave(); }
   return true;
@@ -673,8 +685,11 @@ function machineSnapshot() {
 routes.set("GET /api/me/services", (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   const rows = db.prepare("SELECT * FROM services WHERE actor_id = ? ORDER BY grp, name").all(ctx.actor.id);
-  send(ctx.res, 200, { items: rows.map(svcRow), team: isTeam(ctx.actor), machine: ctx.actor.roles.has("owner") ? machineSnapshot() : null,
-    kinds: SVC_KINDS, groups: SVC_GROUPS, places: SVC_PLACES, intervals: SVC_INTERVALS, max: SVC_MAX });
+  // kinds: was dieses Konto anlegen darf; outbound: ob ihm die Prüfungen vom Server aus offenstehen. Das Formular der
+  // Seite richtet sich danach (dritte Runde, S11).
+  const open = svcOutbound(ctx.actor.roles);
+  send(ctx.res, 200, { items: rows.map((r) => svcRow(r, open)), team: isTeam(ctx.actor), machine: ctx.actor.roles.has("owner") ? machineSnapshot() : null,
+    kinds: open ? SVC_KINDS : ["webhook"], outbound: open, groups: SVC_GROUPS, places: SVC_PLACES, intervals: SVC_INTERVALS, max: SVC_MAX });
 });
 routes.set("POST /api/me/services", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
@@ -682,8 +697,13 @@ routes.set("POST /api/me/services", async (ctx) => {
   // aus, und wer anlegt und wieder löscht, hatte davon bisher beliebig viele.
   if (limited("svc-add:" + ctx.actor.id, SVC_MAX)) throw new HttpError(429, "too many new services this hour");
   const body = await readJson(ctx.req);
+  // Erst die Frage, ob das Konto diese Art überhaupt anlegen darf (dritte Runde, S11), vor jeder Namensauflösung:
+  // für ein Konto ausserhalb des Teams geht wegen eines solchen Eintrags nichts vom Server hinaus, auch keine Frage
+  // an einen Nameserver.
+  const p = parseCheck(body.check);
+  if (p.kind && p.kind !== "webhook" && !svcOutbound(ctx.actor.roles)) throw new HttpError(403, SVC_TEAM_ONLY);
   const name = str(body.name, 80); if (name.length < 2) throw new HttpError(400, "name too short");
-  const p = parseCheck(body.check); if (p.error) throw new HttpError(400, p.error);
+  if (p.error) throw new HttpError(400, p.error);
   const owner = ctx.actor.roles.has("owner");
   if (p.host) { const g = await guardTarget(p.host, owner); if (g) throw new HttpError(400, g); }
   // Zählen und Eintragen ohne ein await dazwischen (2026-12-27, zweite Runde, A4). Vorher wurde gezählt, dann auf den
@@ -702,21 +722,23 @@ routes.set("POST /api/me/services", async (ctx) => {
   auditAppend(db, { kind: "service.add", actor_id: ctx.actor.id, resource: "service:" + id, text: `${p.kind} service added` });   // Kette pseudonym (2026-10-31): kein Dienstname (Freitext) in der Kette
   const r = db.prepare("SELECT * FROM services WHERE id = ?").get(id);
   await svcCheckAndStore(r);
-  const out = { ok: true, item: svcItem(id) };
+  const out = { ok: true, item: svcItem(id, ctx.actor.roles) };
   if (hook) out.hook_url = `${PUBLIC}/api/hooks/${hook}`;   // nur dieses eine Mal im Klartext
   send(ctx.res, 200, out);
 });
 patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
   PATCH: async (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-    const r = svcOf(ctx, id); const body = await readJson(ctx.req);
+    const r = svcOf(ctx, id);
+    if (r.kind !== "webhook" && !svcOutbound(ctx.actor.roles)) throw new HttpError(403, SVC_TEAM_ONLY);   // entfernen darf das Konto ihn weiterhin
+    const body = await readJson(ctx.req);
     const name = body.name !== undefined ? str(body.name, 80) : r.name; if (name.length < 2) throw new HttpError(400, "name too short");
     const what = body.what !== undefined ? (str(body.what, 160) || null) : r.what;
     const grp = body.group !== undefined && SVC_GROUPS.includes(body.group) ? body.group : r.grp;
     const place = body.place !== undefined && SVC_PLACES.includes(body.place) ? body.place : r.place;
     const interval = body.interval !== undefined && SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : r.interval_min;
     db.prepare("UPDATE services SET name = ?, what = ?, grp = ?, place = ?, interval_min = ?, updated = ? WHERE id = ?").run(name, what, grp, place, interval, new Date().toISOString(), r.id);
-    send(ctx.res, 200, { ok: true, item: svcItem(r.id) });
+    send(ctx.res, 200, { ok: true, item: svcItem(r.id, ctx.actor.roles) });
   },
   DELETE: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
@@ -730,9 +752,10 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/check$/, {
   POST: async (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     if (limited("svc-check:" + ctx.actor.id, 60)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
-    const r = svcOf(ctx, id);
-    if (!await svcCheckAndStore(r)) throw new HttpError(429, "six checks are running already; try again in a moment");
-    send(ctx.res, 200, { ok: true, item: svcItem(r.id) });
+    const r = svcOf(ctx, id), ran = await svcCheckAndStore(r);
+    if (ran === null) throw new HttpError(403, SVC_TEAM_ONLY);
+    if (!ran) throw new HttpError(429, "six checks are running already; try again in a moment");
+    send(ctx.res, 200, { ok: true, item: svcItem(r.id, ctx.actor.roles) });
   },
 }]);
 patterns.push([/^\/api\/me\/services\/(\d{1,12})\/rotate$/, {
@@ -759,13 +782,16 @@ function hookBeat(ctx, tok, body) {
 }
 // Prüfuhr: jede Minute, was fällig ist; höchstens drei zugleich, und nur, wo unter den sechs ein Platz frei ist
 // (sie wartet darauf). Läuft die vorige Runde noch, fällt diese aus: sonst nähmen zwei Runden dieselben Einträge.
+// Einträge von Konten, denen die Prüfungen vom Server aus nicht offenstehen, kommen gar nicht in die Runde (dritte
+// Runde, S11): sie blieben sonst für immer fällig und nähmen den Einträgen des Teams die dreissig Plätze einer Runde.
+const SVC_DUE = `SELECT * FROM services WHERE kind != 'webhook'${SVC_OUTBOUND_ALL ? "" : " AND actor_id IN (SELECT actor_id FROM roles WHERE role IN ('owner', 'reviewer'))"} ORDER BY last_checked`;
 let svcTicking = false;
 async function svcTick() {
   if (svcTicking) return;
   svcTicking = true;
   try {
     const now = Date.now();
-    const due = db.prepare("SELECT * FROM services WHERE kind != 'webhook' ORDER BY last_checked").all()
+    const due = db.prepare(SVC_DUE).all()
       .filter(r => !r.last_checked || now - Date.parse(r.last_checked) >= r.interval_min * 60e3).slice(0, 30);
     for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(r => svcCheckAndStore(r, true).catch(() => {})));
   } catch (e) { console.error("service check failed:", e.message); }

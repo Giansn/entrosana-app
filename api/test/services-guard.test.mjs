@@ -154,8 +154,10 @@ test("dienst: «check now» fragt den zielschutz auch für einen eintrag, der sc
   const tUser = issueToken(db, user).token, tOwner = issueToken(db, owner).token;
   db.close();
   const port = 40000 + Math.floor(Math.random() * 20000);
+  // SVC_OUTBOUND=all (dritte Runde, S11): der Zielschutz soll für ein gewöhnliches Konto geprüft bleiben; ohne die
+  // Angabe bekäme es schon vorher 403, weil Prüfungen vom Server aus dann nur dem Team offenstehen.
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
-    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
+    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true", SVC_OUTBOUND: "all" } });
   const base = `http://127.0.0.1:${port}`;
   const checkNow = async (id, token) => { const r = await fetch(`${base}/api/me/services/${id}/check`, { method: "POST", headers: { Authorization: "Bearer " + token } }); assert.equal(r.status, 200); return (await r.json()).item; };
   try {

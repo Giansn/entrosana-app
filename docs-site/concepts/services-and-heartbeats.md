@@ -4,7 +4,7 @@ You have things that must keep running: a school server, a shared folder, a back
 
 ## Two directions
 
-**The platform checks your service.** You give the platform an address of yours and it tries it on a fixed rhythm. Four kinds:
+**The platform checks your service.** You give the platform an address of yours and it tries it on a fixed rhythm. At present this direction is for the platform's team, the owner and the reviewers; the other direction, the heartbeat, works for every account. Four kinds:
 
 | Kind | What you give | What the platform does |
 |---|---|---|
@@ -29,4 +29,4 @@ You see your list, and so does the platform's team: the owner and the reviewers 
 
 ## Limits
 
-Up to 30 services per account. A heartbeat address accepts 600 calls an hour, «check now» runs 60 times an hour.
+Up to 30 services per account. A heartbeat address accepts 600 calls an hour. «check now» runs 60 times an hour, for an account the checks are open to.

@@ -170,7 +170,9 @@ test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue
   // öffentlich nennt, danach privat: der Zielschutz beim Anlegen lässt ihn durch, jede spätere Prüfung weist ihn ab,
   // und nichts verlässt die Maschine.
   dns = await dnsStandIn((name, family, n) => family === 6 ? [] : n === 1 ? ["93.184.216.34"] : ["10.0.0.7"], { delay: 120 });
-  s = await api({ env: { SVC_DNS: dns.server }, prepare: ({ account, service }) => {
+  // SVC_OUTBOUND=all (dritte Runde, S11): das gewöhnliche Konto dieses Tests legt Prüfungen an, die vom Server aus
+  // verbinden; ohne die Angabe stünden sie nur dem Team offen, und die Grenzen hier blieben für solche Konten ungeprüft.
+  s = await api({ env: { SVC_DNS: dns.server, SVC_OUTBOUND: "all" }, prepare: ({ account, service }) => {
     const owner = account("eigentum@example.org", "owner"), user = account("nutzerin@example.org");
     const mine = Array.from({ length: 7 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/h${i}`));
     for (let i = 0; i < 28; i++) service(user, "tcp", "192.0.2.1:9");                 // 28 von 30 Einträgen sind schon da
@@ -265,12 +267,19 @@ test("dienst: nach jeder prüfung ist ihr platz wieder frei, auch nach einer ges
 
 // Die Prüfuhr läuft zum ersten Mal 20 Sekunden nach dem Start des Dienstes; so lange dauert dieser Test. Kurz davor
 // belegt «check now» alle sechs Plätze mit Prüfungen, die an einer Gegenstelle hängen. Neun Einträge sind fällig.
-test("dienst: die prüfuhr wartet, bis ein platz frei ist, und prüft dann alle fälligen einträge", async () => {
-  const h = holding(), a = answering(); let s = null;
+// Dazu (S11): vierzig fällige Einträge eines gewöhnlichen Kontos. Ihm stehen Prüfungen vom Server aus nicht offen, die
+// Prüfuhr lässt sie aus, und sie nehmen den Einträgen des Teams auch keinen der dreissig Plätze einer Runde. Ein
+// zweiter Dienst läuft daneben mit SVC_OUTBOUND=all: dort prüft die Prüfuhr auch die Einträge des gewöhnlichen Kontos.
+test("dienst: die prüfuhr wartet, bis ein platz frei ist, prüft dann alle fälligen einträge des teams und lässt die anderer konten aus", async () => {
+  const h = holding(), a = answering(); let s = null, open = null;
   try {
     const [holdPort, okPort] = [await listen(h.srv), await listen(a.srv)];
-    s = await api({ prepare: ({ account, service }) => { const owner = account("eigentum@example.org", "owner");
-      return { owner, hang: Array.from({ length: 6 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/${i}`)), due: Array.from({ length: 9 }, (_, i) => service(owner, "url", `http://127.0.0.1:${okPort}/${i}`, { checked: null })) }; } });
+    const user = (account, service, n) => { const u = account("nutzerin@example.org"); return Array.from({ length: n }, () => service(u, "tcp", `127.0.0.1:${okPort}`, { checked: null })); };
+    [s, open] = await Promise.all([
+      // Die vierzig stehen vor den neun in der Tabelle: kämen sie in die Runde der Prüfuhr, füllten sie deren dreissig Plätze allein.
+      api({ prepare: ({ account, service }) => { const others = user(account, service, 40), owner = account("eigentum@example.org", "owner");
+        return { owner, others, hang: Array.from({ length: 6 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/${i}`)), due: Array.from({ length: 9 }, (_, i) => service(owner, "url", `http://127.0.0.1:${okPort}/${i}`, { checked: null })) }; } }),
+      api({ env: { SVC_OUTBOUND: "all" }, prepare: ({ account, service }) => ({ others: user(account, service, 3) }) }) ]);
     const at = (ms) => new Promise(r => setTimeout(r, Math.max(0, s.started + ms - Date.now())));
     const checked = () => s.rows("SELECT COUNT(*) n FROM services WHERE last_state IS NOT NULL AND id IN (" + s.due.join(",") + ")")[0].n;
     await at(17000);
@@ -284,7 +293,12 @@ test("dienst: die prüfuhr wartet, bis ein platz frei ist, und prüft dann alle 
     assert.ok(a.seen.every((t) => t >= released)); assert.equal(a.seen.length, 9);
     assert.deepEqual(s.rows("SELECT DISTINCT last_state FROM services WHERE id IN (" + s.due.join(",") + ")").map((r) => r.last_state), ["ok"]);
     assert.deepEqual((await Promise.all(hanging)).map((r) => r.s), Array(6).fill(200));
-  } finally { h.release(); h.srv.close(); a.srv.close(); if (s) await s.stop(); }
+    // Die vierzig Einträge des gewöhnlichen Kontos hat die Prüfuhr nicht angefasst ...
+    assert.deepEqual(s.rows("SELECT COUNT(*) n, COUNT(last_checked) checked, COUNT(last_state) states FROM services WHERE id IN (" + s.others.join(",") + ")").map((r) => [r.n, r.checked, r.states]), [[40, 0, 0]]);
+    // ... und mit SVC_OUTBOUND=all hat sie sie geprüft: der Zielschutz weist 127.0.0.1 für ein fremdes Konto ab, verbunden wurde nie.
+    assert.ok(await until(() => open.rows("SELECT COUNT(last_state) n FROM services")[0].n === 3, 4000));
+    assert.deepEqual(open.rows("SELECT DISTINCT last_state, last_status FROM services").map((r) => [r.last_state, r.last_status]), [["off", "private address: only the owner may watch it from here"]]);
+  } finally { h.release(); h.srv.close(); a.srv.close(); if (s) await s.stop(); if (open) await open.stop(); }
 });
 
 // Zusatz der zweiten Runde: auch die Arbeit an einer Antwort ist begrenzt, nicht nur ihr Speicher. Jedes Stück und
