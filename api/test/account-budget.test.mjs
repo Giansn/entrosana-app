@@ -100,7 +100,8 @@ test("ist der topf leer, antwortet jeder aufruf, der eine zeile schriebe, 429, u
   try {
     await empty(s, s.voll);
     const before = everything(s);
-    for (const [name, , call] of table(s, s.voll, s.karl)) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
+    // Löschen nimmt etwas zurück und geht auch bei leerem Topf (der Test darunter); alles andere wird abgewiesen.
+    for (const [name, , call] of table(s, s.voll, s.karl).filter(([n]) => !/^DELETE \/api\/me\/(journal|files)\/:id$/.test(n))) { const r = await call(); assert.deepEqual([r.s, r.j], [429, CHANGES], name); }
     assert.equal(everything(s), before, "ein abgewiesener Aufruf hat etwas geschrieben oder geändert");
     assert.deepEqual(kinds(mine(s, s.voll.id)), { "profile.update": 120 });
     // Dieselben Aufrufe eines Kontos mit vollem Topf gehen durch, jeder mit seiner Zeile: die Tabelle prüft, was sie nennt.
@@ -111,6 +112,31 @@ test("ist der topf leer, antwortet jeder aufruf, der eine zeile schriebe, 429, u
     // Eine eigene Grenze der Route gilt daneben weiter, mit ihrer eigenen Absage (hier: 60 neue Journaleinträge).
     assert.deepEqual(await many(70, () => s.call("POST", "/api/me/journal", { text: "Noch einer" }, s.frei.token)), { 201: 59, 429: 11 });
     assert.deepEqual((await s.call("POST", "/api/me/journal", { text: "Noch einer" }, s.frei.token)).j, { error: "too many entries this hour" });
+  } finally { await s.down(); s.clean(); }
+});
+
+// Befund R1 der fünften Prüfung: mit einer fremden Sitzung liess sich eine Seite einschalten, eine Datei und ein Eintrag öffentlich
+// machen und der Topf leeren; die Person konnte danach eine Stunde lang nichts davon zurücknehmen.
+test("etwas zurücknehmen geht auch bei leerem topf, und nur das", async () => {
+  const s = await up({ prepare: (db, { account, now }) => ({ x: person(db, account, now, "xenia@example.org", "Xenia Xanten") }) });
+  try {
+    const { x } = s, go = (m, path, body) => s.call(m, path, body, x.token);
+    for (const [m, path, body] of [["PATCH", "/api/me", { public_page: true }], ["PATCH", "/api/me/journal/" + x.j[0], { public: true }], ["PATCH", "/api/me/files/" + x.f[0], { public: true }], ["POST", "/api/me/avatar", { data: PNG }]])
+      assert.equal((await go(m, path, body)).s, 200, path);
+    await empty(s, x, 116);
+    const n = mine(s, x.id).length;
+    // Wer zurücknimmt und zugleich etwas anderes ändert, oder wieder einschaltet, wird abgewiesen, und nichts ändert sich.
+    for (const [m, path, body] of [["PATCH", "/api/me", { public_page: false, about: "neu" }], ["PATCH", "/api/me/journal/" + x.j[0], { public: false, text: "neu" }], ["PATCH", "/api/me/files/" + x.f[0], { public: false, label: "neu" }]])
+      assert.deepEqual((await go(m, path, body)).j, CHANGES, path);
+    assert.equal(mine(s, x.id).length, n);
+    for (const [m, path, body] of [["PATCH", "/api/me", { public_page: false }], ["PATCH", "/api/me/journal/" + x.j[0], { public: false }], ["DELETE", "/api/me/journal/" + x.j[1]],
+      ["PATCH", "/api/me/files/" + x.f[0], { public: false }], ["DELETE", "/api/me/files/" + x.f[1]], ["DELETE", "/api/me/avatar"]])
+      assert.equal((await go(m, path, body)).s, 200, m + " " + path);
+    assert.equal(mine(s, x.id).length, n + 6, "jede Rücknahme hat ihre Zeile");
+    // Zweimal dasselbe ist keine Rücknahme mehr; wieder einschalten auch nicht. So bleibt die Zahl der Zeilen am Topf hängen.
+    for (const [m, path, body] of [["PATCH", "/api/me", { public_page: false }], ["PATCH", "/api/me", { public_page: true }], ["PATCH", "/api/me/journal/" + x.j[0], { public: true }], ["PATCH", "/api/me/files/" + x.f[0], { public: true }], ["DELETE", "/api/me/avatar"]])
+      assert.equal((await go(m, path, body)).s, 429, m + " " + path);
+    assert.equal(mine(s, x.id).length, n + 6);
   } finally { await s.down(); s.clean(); }
 });
 

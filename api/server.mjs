@@ -169,6 +169,9 @@ function spend(ctx, own = null) {
   const full = limits.take(own ? [[key, limit], budget(ctx.actor)] : [budget(ctx.actor)]);
   if (full) throw new HttpError(429, own && full === key ? refusal : TOO_MANY_CHANGES);
 }
+// Etwas zurücknehmen (privat stellen, löschen, die Seite ausschalten) zählt, solange Platz ist, und wird nie abgewiesen: jeder
+// solche Aufruf braucht etwas, das ein gezählter Aufruf öffentlich gemacht oder angelegt hat, ihre Zahl hängt also am Topf.
+const spendUndo = (ctx) => { limits.take([budget(ctx.actor)]); };
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
@@ -972,7 +975,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
   if (!sets.length) throw new HttpError(400, "nothing to change");
-  spend(ctx);
+  if (sets.length === 1 && body.public_page === false && ctx.actor.public_page) spendUndo(ctx); else spend(ctx);
   db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
   auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
@@ -1169,8 +1172,9 @@ routes.set("POST /api/me/journal", async (ctx) => {
   send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public)) });
 });
 patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
-  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); spend(ctx); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
-  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); spend(ctx); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
+  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req), e = db.prepare("SELECT text, public FROM journal WHERE id = ? AND actor_id = ?").get(Number(id), ctx.actor.id);
+    if (e && e.public && body.public === false && (body.text === undefined || String(body.text).trim() === e.text)) spendUndo(ctx); else spend(ctx); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
+  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); if (db.prepare("SELECT 1 FROM journal WHERE id = ? AND actor_id = ?").get(Number(id), ctx.actor.id)) spendUndo(ctx); else spend(ctx); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
 }]);
 patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
   GET: (ctx, [id]) => { const p = publicProfile(db, id); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
@@ -1221,7 +1225,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
     if (body.label !== undefined) { const l = safeLabel(body.label); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
     if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }
-    if (changed.length) spend(ctx);   // nur was etwas ändert, schreibt eine Zeile
+    if (changed.join() === "now private") spendUndo(ctx); else if (changed.length) spend(ctx);   // nur was etwas ändert, schreibt eine Zeile
     if (sets.length) db.prepare("UPDATE files SET " + sets.join(", ") + " WHERE id = ?").run(...vals, row.id);
     if (changed.length) auditAppend(db, { kind: "file.change", actor_id: ctx.actor.id, resource: "file:" + row.id, text: changed.join(", ") });
     send(ctx.res, 200, { ok: true, item: listFiles(db, ctx.actor.id).find(f => f.id === row.id) });
@@ -1229,7 +1233,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
   DELETE: (ctx, [id]) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
-    spend(ctx);
+    spendUndo(ctx);
     removeFile(db, FILES_ROOT, row);
     auditAppend(db, { kind: "file.delete", actor_id: ctx.actor.id, resource: "file:" + row.id, text: "file deleted" });
     send(ctx.res, 200, { ok: true, deleted: row.id, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
@@ -1290,7 +1294,7 @@ routes.set("POST /api/me/avatar", async (ctx) => {
 });
 routes.set("DELETE /api/me/avatar", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
-  spend(ctx);
+  if (ctx.actor.avatar) spendUndo(ctx); else spend(ctx);
   db.prepare("UPDATE actors SET avatar = NULL, avatar_type = NULL, avatar_updated = NULL WHERE id = ?").run(ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "picture removed" });
   send(ctx.res, 200, { ok: true, avatar: null });
