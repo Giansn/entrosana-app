@@ -47,7 +47,9 @@ class El {
   // fire("submit") ruft, was die Seite mit addEventListener angehängt hat; mehr «Ereignis» gibt es hier nicht.
   fire(type, extra = {}) { const ev = { type, target: this, currentTarget: this, preventDefault() {}, stopPropagation() {}, ...extra }; for (const fn of this.listeners[type] || []) fn.call(this, ev); return ev; }
   click() { this.fire("click"); }
-  focus() { El.active = this; } blur() { if (El.active === this) El.active = null; } select() {} scrollIntoView() {}
+  dispatchEvent(ev) { this.fire(ev.type); return true; }
+  focus() { El.active = this; } blur() { if (El.active === this) { El.active = null; this.fire("blur"); } } select() {} scrollIntoView() {}
+  get isConnected() { let x = this; while (x.parentNode) x = x.parentNode; return x.tag === "html"; }
   contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
   matches(sel) { return sel.split(",").some(s => compound(this, s.trim())); }
   closest(sel) { for (let x = this; x; x = x.parentNode) if (x.nodeType === 1 && x.matches(sel)) return x; return null; }
@@ -73,7 +75,8 @@ function compound(n, sel) {
     if (p[0] === "#") { if (n.id !== p.slice(1)) return false; continue; }
     const a = /^\[([\w-]+)(?:=["']?([^"'\]]*)["']?)?\]$/.exec(p);
     if (!a) throw new Error("page-stand-in: Selektor nicht unterstützt: " + p);
-    const v = n.getAttribute(a[1]);
+    let v = n.getAttribute(a[1]);
+    if (v == null && a[1].startsWith("data-")) v = n.dataset[a[1].slice(5).replace(/-(\w)/g, (_, c) => c.toUpperCase())] ?? null;   // dataset und Attribut sind im Browser dasselbe
     if (v == null || (a[2] !== undefined && v !== a[2])) return false;
   }
   return true;
@@ -131,7 +134,7 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
   const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
   const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
-  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers });
+  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
@@ -142,9 +145,9 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     for (;;) { due.sort((a, b) => a.at - b.at || a.id - b.id); if (!due.length || due[0].at > end) break; const x = due.shift(); now = x.at; try { x.fn(); } catch (e) { errors.push(e.message); } await settle(); }
     now = end; await settle();
   };
-  const fireWindow = (type) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type }); } catch (e) { errors.push(e.message); } } };
+  const fireWindow = (type, extra = {}) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type, preventDefault() {}, ...extra }); } catch (e) { errors.push(e.message); } } };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, focused: () => El.active,
+  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, focused: () => El.active, window, document,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };

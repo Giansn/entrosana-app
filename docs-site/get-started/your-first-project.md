@@ -10,7 +10,7 @@ Three projects are proposed to every new board once, the ways into the platform:
 - **Work out a module**, 8 steps.
 - **Prepare a request**, 6 steps.
 
-Each step is a card with a title, a note and instructions. Open a card to read the instructions, tick it when done, give it a due date, or move it between lanes. The rail counts done and open cards per project.
+Each step is a card with a title and a note. The circle marks it as done. The list on the card moves it to another lane, and so does dragging it; on a phone, hold the card until it lifts. **Details** opens the rest: instructions, due date, the card's place in its lane, and deleting it. The rail counts done and open cards per project.
 
 ## Start from a checklist
 
@@ -22,6 +22,6 @@ Every tool and module in the catalogue carries a checklist. On its page, **Open 
 
 ## Where the board lives
 
-In your browser's local storage, under the platform's origin. Clearing site data removes it, and another browser does not see it. **Export trail**, under **Record trail** in the rail, downloads the record trail as a Markdown file; the board itself stays in the browser.
+In your browser's local storage, under the platform's origin. Clearing site data removes it, and another browser does not see it. Whoever uses the same browser does see it, also after you have signed out: on a shared computer, delete the project when you are done. When the browser stores nothing, because its storage is full or switched off, the board says so. **Export trail**, under **Record trail** in the rail, downloads the record trail as a Markdown file; the board itself stays in the browser.
 
-> **Tip:** Open **Record trail** in the rail: **All records** and **Today** list the pages and checklists you opened, with a hash per entry. **Verify chain** checks that nothing was altered.
+> **Tip:** Open **Record trail** in the rail: **All records** and **Today** list your steps and the pages you opened, with a hash per entry. **Verify chain** checks that nothing was altered.

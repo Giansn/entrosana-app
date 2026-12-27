@@ -1670,7 +1670,6 @@ html{ scrollbar-gutter:stable }
 .rail:hover{ scrollbar-color:var(--line-ui) transparent }
 @media (max-width:759.98px){
   .rail{ position:relative; top:auto; height:auto; overflow:hidden }
-  .rail:not(.is-open) .nav__filters{ display:none }
 }
 
 /* ---------- Einreichen: eine Spalte, drei Gruppen (2026-09-08) ----------

@@ -24,17 +24,7 @@
 }
 .navitem .cnt{ margin-left:auto; font-family:var(--font-mono); font-size:.72rem; color:var(--muted) }
 .navitem .swatch{ width:.55rem; height:.55rem; border-radius:50%; flex:none }
-#projects, #filters{ display:flex; flex-direction:column; gap:.1rem }
-
-/* Der Kopf der Ansicht wird zur schwebenden Pille wie überall im Hub. */
-.view__head{
-  position:sticky; top:.85rem; z-index:5; min-height:62px;
-  margin:.85rem 0 1.2rem; padding:0 1.1rem;
-  border:1px solid var(--line); border-radius:999px;
-  background:color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter:blur(12px);
-  box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 16%, transparent);
-}
+#projects{ display:flex; flex-direction:column; gap:.1rem }
 
 /* ---------- Feinschliff ---------- */
 
@@ -46,6 +36,7 @@
 
 /* Vier Bahnen passen bei 1440 px nebeneinander, ohne Querlauf. */
 .col{ flex:1 1 0; min-width:14rem }
+@media (max-width:77.99rem){ .col{ min-width:15.75rem } }   /* hier läuft das Brett ohnehin quer: dann lieber so breit, dass die Zeile der Karte Platz hat */
 
 /* Der Spaltenkopf bleibt stehen, wenn die Spalte scrollt. */
 .col__h{
@@ -64,19 +55,12 @@
 }
 
 /* Etwas dichter, wie §7 es für eine Arbeitsfläche vorsieht. */
-.task{ padding-block:.6rem }
-.task__content{ padding-bottom:.3rem }
-.col{ padding:.6rem .6rem .5rem }
+.col{ padding:.5rem .4rem .4rem }
 
 /* Der Fokus ist überall sichtbar, nicht nur bei den Feldern. */
 .task:focus-within{ background:color-mix(in srgb, var(--seal) 5%, transparent); border-radius:var(--radius) }
 button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible,
 .navitem:focus-visible{ outline:2px solid var(--seal); outline-offset:2px; border-radius:3px }
-
-/* Griff und Handlungen sind auf dem Zeigergerät ruhig, auf Tastatur sichtbar. */
-.task__actions{ opacity:0 }
-.task:hover .task__actions, .task:focus-within .task__actions{ opacity:1 }
-@media (hover:none){ .task__actions{ opacity:.7 } }
 
 /* Ziehen wird deutlicher: die Zielspalte hebt sich ab. */
 .col__body.is-over, .col.is-over{
@@ -93,7 +77,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 /* ---------- Ruhige Bewegung ---------- */
 html{ scroll-behavior:smooth }
-.task, .col, .col__body, .check, .prio, .grip, .navitem, .btn, .ghost, .chipbtn,
+.task, .col, .col__body, .check, .prio, .grip, .navitem, .btn, .ghost,
 .iconbtn, .col__add, .task__actions, .act, .lane, .modal{
   transition:background-color .16s ease, border-color .16s ease, color .16s ease,
              box-shadow .16s ease, opacity .16s ease, transform .16s ease;
@@ -111,13 +95,6 @@ html{ scroll-behavior:smooth }
 @keyframes e-fade{ from{ opacity:0 } to{ opacity:1 } }
 @keyframes e-rise{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
 
-/* Der Kopf sitzt mittig und behält seine Höhe. */
-.view__head{
-  display:flex; align-items:center; gap:1rem;
-  min-height:62px; height:62px; padding-block:0;
-}
-.view__title{ margin:0; display:flex; align-items:center; gap:.4rem }
-.view__tools{ margin-left:auto; display:flex; align-items:center; gap:.5rem }
 
 @media (prefers-reduced-motion:reduce){
   html{ scroll-behavior:auto }
@@ -176,25 +153,9 @@ body{
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --e-muted:#A4ACBA; --muted:#A4ACBA; --ink-2:#CDD1D8;
+    --e-muted:#A4ACBA; --muted:#A4ACBA; --ink-2:#CDD1D8; --warn:#DF9186;   /* --warn wie in app.css: 4.78:1 auf der helleren Karte (2026-12-27) */
   }
 }
-
-/* ---------- Die Kopfzeile spricht dieselbe Sprache wie überall ----------
-   Auf den anderen Unterseiten steht dort .crumb: Mono, klein, ruhig. Der
-   Projektname wird genauso gesetzt, damit keine Seite aus der Reihe fällt. */
-.view__title{ display:flex; align-items:center; gap:.35rem; margin:0 }
-.view__hash{
-  font-family:var(--font-mono); font-size:.82rem; color:var(--seal);
-  font-weight:400; opacity:.9;
-}
-.view__title input{
-  font-family:var(--font-mono); font-size:.82rem; font-weight:600;
-  color:var(--ink); background:transparent; border:0; padding:.15rem .25rem;
-  border-radius:var(--radius); min-width:10rem; width:auto;
-}
-.view__title input:hover{ background:color-mix(in srgb, var(--seal) 8%, transparent) }
-.view__title input:focus{ outline:none; background:var(--field-bg); box-shadow:0 0 0 1px var(--seal) }
 
 /* Die Werkzeuge rechts sehen aus wie die Leiste der anderen Seiten. */
 .view__tools .seg{
@@ -221,32 +182,12 @@ body{
 .main{ min-width:0; max-width:100%; overflow-x:hidden; padding-right:1.5rem }
 .view{ min-width:0; max-width:100% }
 .board{ max-width:100%; overflow-x:auto; scrollbar-gutter:stable }
-.view__head{ margin-right:0 }
-
-/* Suchfeld in der Pille, gleiche Form wie auf den anderen Unterseiten. */
-.view__head .search{
-  margin-left:auto; display:flex; align-items:center; gap:.5rem;
-  border:1px solid var(--line-ui); border-radius:var(--radius);
-  background:var(--field-bg); padding:.35rem .7rem; min-width:17rem;
-  color:var(--muted); font-family:var(--font-mono); font-size:.8rem;
-}
-.view__head .search kbd{
-  margin-left:auto; border:1px solid var(--line); border-radius:3px;
-  padding:.05rem .3rem; font-size:.7rem; color:var(--muted);
-}
-.view__head .iconbtn{
-  width:2rem; height:2rem; border-radius:999px; border:1px solid var(--line-ui);
-  background:none; color:var(--muted); display:grid; place-items:center; cursor:pointer;
-}
-.view__head .iconbtn:hover{ color:var(--seal); border-color:var(--seal) }
-.view__head .view__tools{ margin-left:0 }
 
 /* ---------- Einzüge wörtlich wie .top auf den anderen Unterseiten ----------
    Dort steht margin-inline:1rem 1.5rem, gerechnet ab der Spaltenkante. Damit
    die Pille auf /project an derselben Stelle beginnt und endet, wandert das
    seitliche Polster von .main an die Pille und an das Brett. */
 .main{ padding-inline:0 }
-.view__head{ margin:.85rem 1.5rem 1.2rem 1rem }
 .view{ padding-inline:1rem 1.5rem }
 .addbar{ margin-inline:0 }
 /* Korrektur: .view darf nicht polstern, sonst zählt der Einzug doppelt.
@@ -279,7 +220,7 @@ body{
 .board{ width:auto }
 /* .view hat keine Aussenabstände, dort gilt die Grenze weiter: ohne sie war es so breit wie die vier Bahnen, und von
    760 bis 1231 px rollte das Fenster statt des Bretts (2026-12-26). */
-.view{ max-width:100% }
+.view{ max-width:100%; width:100% }   /* auch die Liste nimmt die ganze Breite: Titel und Schalter stehen in beiden Ansichten am selben Ort */
 
 /* Die Eingabeleiste steht unter dem Brett, nicht darüber. Sie klebte am
    unteren Rand und legte sich dabei über die Spalten. */
@@ -289,26 +230,21 @@ body{
   background:color-mix(in srgb, var(--card-bg) 70%, transparent);
 }
 
-/* ---------- Anordnung in der Pille wie auf den anderen Unterseiten ----------
-   Dort steht links der Name und rechts aussen Suche und Themenschalter. Hier
-   drückte die Suche mit margin-left:auto nach rechts, danach schoben die
-   Werkzeuge sie wieder nach innen. Der Abstand gehört hinter den Namen. */
-.view__title{ margin-right:auto }
-.view__head .search{ margin-left:0 }
-.view__head .view__tools{ margin-left:0 }
-/* Das Rautenzeichen kommt auf keiner anderen Seite vor. */
-.view__hash{ display:none }
-
-/* ---------- Eine Kopfzeile für alle Seiten ----------
-   Die Pille ist jetzt die echte .top aus app.css. Die Kopfzeile der Kopie wird
-   ausgeblendet, ihre Werkzeuge hängen in der Pille. Alles, was ich vorher zur
-   Nachahmung geschrieben habe, entfällt damit. */
+/* ---------- Kopfzeile und Projektzeile (2026-12-27) ----------
+   Oben steht dieselbe .top wie auf jeder anderen Seite, ohne eigene Regeln. Name und Werkzeuge des Projekts hingen
+   vorher in ihr: war der Name etwas länger, brach sie in zwei Reihen um, am Telefon in drei. Jetzt haben sie ihre eigene
+   Zeile über dem Brett: der Name (Titel der Seite, direkt zu ändern) mit «⋯», rechts Ansicht, Reihenfolge, Erledigtes. */
 .mainwrap{ min-width:0; display:flex; flex-direction:column; min-height:100dvh }
-.view__head{ display:none !important }
-header.top .view__tools{ display:flex; align-items:center; gap:.5rem; margin-left:.5rem; flex-wrap:wrap }
-/* 2026-10-31: auf dem Schreibtisch liefen die Werkzeuge aus der 62-px-Pille; jetzt wächst sie und bricht um. */
-header.top{ height:auto; min-height:62px; flex-wrap:wrap; padding-block:.4rem; border-radius:31px }
-header.top .crumb{ min-width:0 }
+.top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.view__head{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .6rem; margin:1rem 1.5rem .8rem 1rem }
+.view__title{ flex:1 1 12rem; min-width:0; margin:0; font-size:var(--step-1); line-height:1.25 }
+.view__title input{
+  font:inherit; color:var(--ink); background:transparent; border:0; border-radius:var(--radius);
+  width:100%; min-width:0; padding:.25rem .4rem; text-overflow:ellipsis;
+}
+.view__title input:hover{ background:color-mix(in srgb, var(--seal) 8%, transparent) }
+.view__title input:focus{ outline:none; background:var(--field-bg); box-shadow:0 0 0 1px var(--seal) }
+.view__tools{ display:flex; align-items:center; gap:.5rem }
 
 /* Erledigt in Grün, in Bahn, Punkt und Kreis. */
 .sec__badge[data-lane="done"], .col__badge--done{ background:var(--done) !important }
@@ -390,21 +326,17 @@ header.top .crumb{ min-width:0 }
 .prio--4{ border-color:var(--line); color:var(--muted) }
 .prio:hover{ filter:none; border-color:var(--seal); color:var(--seal) }
 
+.task .prio{ min-width:1.75rem; height:1.5rem }
+
 /* Der Kreis kehrt zur Fassung von app.css zurück. */
 .check{ border-color:var(--line-ui); background:var(--field-bg) }
 .check:hover{ border-color:var(--seal); background:var(--field-bg) }
 .check.on::after{ color:var(--btn-fg) }
 
-/* Das Dropdown je Karte wird zum Mono-Chip statt zur Formularstrecke. */
-.col .move-sel{ width:auto; max-width:100% }
-.move-sel{ font-family:var(--font-mono); font-size:.72rem; background:var(--field-bg); color:var(--ink-2) }
+/* Die Spaltenwahl je Karte: ein kleiner Chip in der Schrift des Textes; in der Mono-Schrift passte «To be audited» nicht in die Zeile. */
+.move-sel{ font-family:var(--font); background:var(--field-bg); color:var(--ink-2) }
+.move-sel, .view__tools select{ align-items:center }   /* sonst steht das Wort oben im höheren Feld */
 .move-sel:hover, .move-sel:focus{ border-color:var(--seal); color:var(--seal) }
-
-/* Zeilenhandlungen ruhen auch im Brett, bis Zeiger oder Fokus sie ruft. */
-.task__actions{ background:color-mix(in srgb, var(--card-bg) 92%, transparent) }
-.col .task__actions{ opacity:0 }
-.col .task:hover .task__actions, .col .task:focus-within .task__actions{ opacity:1 }
-@media (hover:none){ .col .task__actions{ opacity:.7 } }
 
 /* Weiss auf Farbfläche gehört nicht zum Haus: dunkle Schrift wie auf .btn. */
 .btn-primary{ color:var(--btn-fg) }
@@ -428,54 +360,34 @@ header.top .crumb{ min-width:0 }
   .col{ flex:0 0 min(86vw, 20rem); min-width:0; max-height:none; scroll-snap-align:start }
   .view > .lanes, .view > .sec, .view > .section{ margin-inline:.6rem }
   .addbar{ margin:.75rem .6rem 1rem }
-  /* #filters trägt in dieser Datei display:flex per ID, das schlägt jede Klassenregel. */
-  .rail:not(.is-open) #filters, .rail:not(.is-open) .nav__filters{ display:none }
-  header.top{ height:auto; min-height:62px; flex-wrap:wrap; padding-block:.5rem; border-radius:26px }
-  header.top .crumb{ margin-right:auto; min-width:0 }
-  header.top .view__tools{ flex:1 1 100%; flex-wrap:wrap; gap:.4rem; margin-left:0 }
-  header.top .view__tools select{ min-width:0 }
-  /* Karten (2026-09-09): der Text nutzt die Breite bis zum Rand. Die Knöpfe ↑↓ⓘ✕ liegen nicht mehr
-     als Spalte rechts über dem Text, sondern als Zeile unter der Karte; der Griff wird schmaler. */
-  .task, .col .task{ padding:.6rem .5rem .45rem .4rem; flex-wrap:wrap; gap:.4rem }
-  .task__rail{ width:1.9rem; gap:.35rem }
-  .task__body{ flex:1 1 0; min-width:0 }
-  .task__actions{ position:static; flex-direction:row; flex:1 1 100%; justify-content:flex-end; gap:.15rem;
-    opacity:.75; background:transparent; margin-top:-.15rem }
-  .task__actions button{ min-width:2.2rem; min-height:2rem }
-  .task__content{ font-size:1rem }
-  /* Kopfzeile (2026-09-09): Pfad, Suche und Thema in einer Reihe, die Werkzeuge darunter, «⋯» am Ende der Reihe. */
-  header.top{ display:flex; align-items:center; gap:.45rem }
-  header.top .crumb{ flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:0 }   /* Basis 0: der Pfad zwingt nichts in die nächste Reihe */
-  header.top .view__tools{ gap:.35rem }
-  header.top .view__tools > *{ min-width:0 }
-  header.top .view__tools select{ flex:1 1 6rem; min-width:6rem }
-  header.top .search, header.top .iconbtn{ flex:none }
-  header.top .iconbtn{ width:2.75rem; height:2.75rem }
-  header.top .view__tools button, header.top .view__tools select, header.top .view__tools .ghost{ min-height:2.6rem }
-  header.top .top__more{ margin-left:auto; width:2.75rem; height:2.75rem }
+  .top .crumb{ flex:1 1 0 }   /* Grundmass 0: ein langer Name wird gekürzt und schiebt nichts in eine zweite Reihe */
+  .view__head{ margin:.8rem .6rem .6rem }
+  .view__title{ flex:1 1 0 }
+  .view__tools{ flex:1 1 100%; gap:.4rem }
+  .view__tools select{ flex:1 1 6rem; min-width:0 }
+  .view__tools .seg button, .view__tools select, .view__tools .ghost{ min-height:2.75rem }
   .lanebar{ flex-wrap:wrap; overflow:visible }
   .lanebar__b{ min-height:2.6rem }
-  /* Kartenknöpfe: Priorität, Spaltenwahl, Leistenchips der Eingabezeile in Fingerhöhe. */
-  .task .prio{ min-width:2.4rem; min-height:2.4rem }
-  .move-sel{ min-height:2.4rem; font-size:.8rem }
-  .chipbtn{ min-height:2.4rem; padding-inline:.7rem }
 }
 
 /* ---------- Berührung (2026-09-08) ----------
-   Der Griff ist das Ziel für den Finger: touch-action none, damit der Browser
-   nicht rollt, sobald man ihn hält. Die Karte lässt senkrechtes Rollen zu
-   (pan-y); quer wischen gehört ihr. Ziele nach Material mindestens 44 px. */
+   Der Griff ist das Ziel für den Finger: touch-action none, damit der Browser nicht rollt, sobald man ihn hält. Die
+   Karte selbst lässt beide Richtungen rollen; aufgehoben wird sie dort durch langes Drücken. Ziele mindestens 44 px. */
 .task .grip{ touch-action:none }
-.task{ touch-action:pan-y }
 .task--ghost{
   position:fixed; z-index:60; pointer-events:none; opacity:.94; margin:0;
   box-shadow:0 14px 34px rgba(0,0,0,.35); transform:rotate(1.5deg); background:var(--card-bg);
 }
-@media (hover:none){
-  .task .grip{ min-width:2.75rem; min-height:2.75rem; display:grid; place-items:center; font-size:1.35rem; opacity:1; color:var(--seal) }
-  .task__actions{ opacity:1 }
-  .task__actions button, .task .pill, .task .check{ min-width:2.5rem; min-height:2.5rem }
-  .task .prio{ width:1.6rem; height:1.6rem; font-size:.72rem }
+/* Die Zeile der Karte in Fingerhöhe (2026-12-27: eine Regel für Handy und Berührung, vorher zwei, die sich widersprachen).
+   Der Kreis bleibt so gross, wie er aussieht; sein Ziel reicht unsichtbar darüber hinaus. */
+@media (max-width:759.98px), (hover:none){
+  .task .prio, .task .pill--detail, .task .move-sel, .task .grip{ min-height:2.75rem }
+  .task .grip{ min-width:2.75rem } .task .prio{ min-width:2.25rem }
+  .task .prio, .task .pill--detail, .task .move-sel{ font-size:.8rem }
+  .task .pill--detail{ padding-inline:.5rem }
+  .task .move-sel{ padding-inline:.4rem }
+  .task .grip{ font-size:1.35rem; opacity:1; color:var(--seal) }
+  .task .check::before{ content:""; position:absolute; inset:-.75rem }
   .col__add{ min-height:2.75rem }
 }
 
@@ -492,6 +404,13 @@ header.top .crumb{ min-width:0 }
   .lanebar__n{ color:var(--muted) }
   .lanebar__b.is-on .lanebar__n{ color:var(--seal) }
 }
+
+/* Fenster «Details» (2026-12-27): Löschen steht links unten, abgesetzt von Abbrechen und Speichern. */
+.btn-cancel--del{ margin-right:auto; color:var(--warn) }
+.btn-cancel--del:hover{ color:var(--warn); border-color:var(--warn) }
+.modal__input--pos{ width:auto; align-self:flex-start; min-width:9rem }
+/* Der Browser speichert nichts: das steht über dem Brett, bis es wieder geht. */
+.unsaved{ margin:1rem 1.5rem 0 1rem; color:var(--warn) }
 
 /* Fälligkeit (2026-09-09): Datumsfeld im Modal, Pillen nach Zustand. */
 .modal__row{ display:flex; gap:.5rem; align-items:center }

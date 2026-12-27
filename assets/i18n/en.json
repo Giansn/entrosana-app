@@ -67,7 +67,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1902"
+  "at": "assets/app.js:1912"
  },
  "account.notSignedIn": {
   "text": "Not signed in",
@@ -106,7 +106,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1886"
+  "at": "assets/app.js:1896"
  },
  "account.signOut": {
   "text": "Sign out",
@@ -117,7 +117,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1893"
+  "at": "assets/app.js:1903"
  },
  "account.signedIn": {
   "text": "Signed in",
@@ -128,7 +128,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1873"
+  "at": "assets/app.js:1883"
  },
  "account.signedInLower": {
   "text": "signed in",
@@ -139,7 +139,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1864"
+  "at": "assets/app.js:1874"
  },
  "account.standing.collector": {
   "text": "collector",
@@ -150,7 +150,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1863"
+  "at": "assets/app.js:1873"
  },
  "account.standing.contributor": {
   "text": "contributor",
@@ -161,7 +161,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1863"
+  "at": "assets/app.js:1873"
  },
  "account.standing.owner": {
   "text": "owner",
@@ -172,7 +172,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1864"
+  "at": "assets/app.js:1874"
  },
  "account.standing.reviewer": {
   "text": "team",
@@ -183,7 +183,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1864"
+  "at": "assets/app.js:1874"
  },
  "account.yourAccount": {
   "text": "Your account: {name}",
@@ -194,7 +194,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1882"
+  "at": "assets/app.js:1892"
  },
  "app.back.workspace": {
   "text": "Back to the workspace",
@@ -205,7 +205,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:491"
+  "at": "assets/app.js:501"
  },
  "app.board.add": {
   "text": "+ Add",
@@ -216,7 +216,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1285"
+  "at": "assets/app.js:1295"
  },
  "app.board.dropHere": {
   "text": "Drop here",
@@ -227,7 +227,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1283"
+  "at": "assets/app.js:1293"
  },
  "app.card.checkDone": {
   "text": "Mark done (moves to Done)",
@@ -238,7 +238,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1201"
+  "at": "assets/app.js:1211"
  },
  "app.card.checkReopen": {
   "text": "Done — click to reopen",
@@ -249,7 +249,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1201"
+  "at": "assets/app.js:1211"
  },
  "app.card.dragTitle": {
   "text": "Drag to another column",
@@ -260,7 +260,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1187"
+  "at": "assets/app.js:1197"
  },
  "app.card.hasInstructions": {
   "text": "has instructions",
@@ -271,7 +271,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1226"
+  "at": "assets/app.js:1236"
  },
  "app.card.markDone": {
   "text": "Mark done",
@@ -282,7 +282,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1202"
+  "at": "assets/app.js:1212"
  },
  "app.card.markNotDone": {
   "text": "Mark not done",
@@ -293,7 +293,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1202"
+  "at": "assets/app.js:1212"
  },
  "app.card.openDetails": {
   "text": "Open details",
@@ -304,7 +304,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1212"
+  "at": "assets/app.js:1222"
  },
  "app.card.prioAria": {
   "text": "Priority p{p}, click to change",
@@ -315,7 +315,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1195"
+  "at": "assets/app.js:1205"
  },
  "app.card.prioTitle": {
   "text": "Priority — click to cycle p1 (highest) to p4 (lowest)",
@@ -326,7 +326,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1194"
+  "at": "assets/app.js:1204"
  },
  "app.card.subCount": {
   "text": "{done}/{total} sub",
@@ -337,7 +337,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1225"
+  "at": "assets/app.js:1235"
  },
  "app.details.aria": {
   "text": "Task details",
@@ -348,7 +348,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:777"
+  "at": "assets/app.js:787"
  },
  "app.details.cancel": {
   "text": "Cancel",
@@ -359,7 +359,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:827"
+  "at": "assets/app.js:837"
  },
  "app.details.close": {
   "text": "Close",
@@ -370,7 +370,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:785"
+  "at": "assets/app.js:795"
  },
  "app.details.decided": {
   "text": "What was actually decided",
@@ -381,7 +381,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:821"
+  "at": "assets/app.js:831"
  },
  "app.details.description": {
   "text": "Description (shown on the card)",
@@ -392,7 +392,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:800"
+  "at": "assets/app.js:810"
  },
  "app.details.descriptionPlaceholder": {
   "text": "Short summary visible on the board card…",
@@ -403,7 +403,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:803"
+  "at": "assets/app.js:813"
  },
  "app.details.instructions": {
   "text": "Detailed instructions",
@@ -414,7 +414,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:806"
+  "at": "assets/app.js:816"
  },
  "app.details.instructionsPlaceholder": {
   "text": "Step-by-step instructions, checklist, links, notes for whoever does the work…",
@@ -425,7 +425,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:809"
+  "at": "assets/app.js:819"
  },
  "app.details.lane": {
   "text": "Lane",
@@ -436,7 +436,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:812"
+  "at": "assets/app.js:822"
  },
  "app.details.metaDue": {
   "text": " · due {due}",
@@ -447,7 +447,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:792"
+  "at": "assets/app.js:802"
  },
  "app.details.metaPriority": {
   "text": " · priority p{p}",
@@ -458,7 +458,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:791"
+  "at": "assets/app.js:801"
  },
  "app.details.needsTitle": {
   "text": "A task needs a title.",
@@ -469,7 +469,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:834"
+  "at": "assets/app.js:844"
  },
  "app.details.recorded": {
   "text": "Details recorded.",
@@ -480,7 +480,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:852"
+  "at": "assets/app.js:862"
  },
  "app.details.save": {
   "text": "Save",
@@ -491,7 +491,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:830"
+  "at": "assets/app.js:840"
  },
  "app.details.title": {
   "text": "Title",
@@ -502,7 +502,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:795"
+  "at": "assets/app.js:805"
  },
  "app.details.unchanged": {
   "text": "Nothing changed.",
@@ -513,7 +513,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:848"
+  "at": "assets/app.js:858"
  },
  "app.details.untitled": {
   "text": "Task",
@@ -524,7 +524,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:783"
+  "at": "assets/app.js:793"
  },
  "app.due.today": {
   "text": "today",
@@ -568,7 +568,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1410"
+  "at": "assets/app.js:1420"
  },
  "app.edit.recorded": {
   "text": "Change recorded.",
@@ -579,7 +579,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1422"
+  "at": "assets/app.js:1432"
  },
  "app.export.nothingHere": {
   "text": "Nothing to export here.",
@@ -590,7 +590,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1798"
+  "at": "assets/app.js:1808"
  },
  "app.export.nothingYet": {
   "text": "Nothing to export yet.",
@@ -601,7 +601,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1790"
+  "at": "assets/app.js:1800"
  },
  "app.export.projectDone": {
   "text": "Project exported.",
@@ -612,7 +612,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1799"
+  "at": "assets/app.js:1809"
  },
  "app.export.refused": {
   "text": "The browser refused the download.",
@@ -623,7 +623,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1792"
+  "at": "assets/app.js:1802"
  },
  "app.export.templateDone": {
   "text": "Template exported. It imports into Todoist as it is.",
@@ -634,7 +634,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1808"
+  "at": "assets/app.js:1818"
  },
  "app.export.trailDone": {
   "text": "Trail exported.",
@@ -645,7 +645,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1791"
+  "at": "assets/app.js:1801"
  },
  "app.import.done.one": {
   "text": "{n} tasks imported.",
@@ -656,7 +656,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:536"
+  "at": "assets/app.js:546"
  },
  "app.import.done.other": {
   "text": "{n} tasks imported.",
@@ -667,7 +667,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:536"
+  "at": "assets/app.js:546"
  },
  "app.import.nothing": {
   "text": "Nothing in that file looked like a task.",
@@ -678,7 +678,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:533"
+  "at": "assets/app.js:543"
  },
  "app.indent.nested": {
   "text": "Nested under “{task}”.",
@@ -689,7 +689,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:999"
+  "at": "assets/app.js:1009"
  },
  "app.indent.nothingAbove": {
   "text": "Nothing above to nest under.",
@@ -700,7 +700,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:993"
+  "at": "assets/app.js:1003"
  },
  "app.lane.audit": {
   "text": "To be audited",
@@ -711,7 +711,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:882"
+  "at": "assets/app.js:892"
  },
  "app.lane.done": {
   "text": "Done",
@@ -722,7 +722,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:883"
+  "at": "assets/app.js:893"
  },
  "app.lane.inProgress": {
   "text": "In progress",
@@ -733,7 +733,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:881"
+  "at": "assets/app.js:891"
  },
  "app.lane.movedTo": {
   "text": "Moved to {lane}.",
@@ -744,7 +744,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:930"
+  "at": "assets/app.js:940"
  },
  "app.lane.pending": {
   "text": "Pending",
@@ -755,7 +755,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:883"
+  "at": "assets/app.js:893"
  },
  "app.move.bitNested": {
   "text": "nested",
@@ -766,7 +766,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:639"
+  "at": "assets/app.js:649"
  },
  "app.move.bitSection": {
   "text": "section {name}",
@@ -777,7 +777,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:635"
+  "at": "assets/app.js:645"
  },
  "app.move.bitUnnested": {
   "text": "unnested",
@@ -788,7 +788,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:639"
+  "at": "assets/app.js:649"
  },
  "app.move.moved": {
   "text": "Moved ({what}).",
@@ -799,7 +799,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:644"
+  "at": "assets/app.js:654"
  },
  "app.move.order": {
   "text": "Order recorded.",
@@ -810,7 +810,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:644"
+  "at": "assets/app.js:654"
  },
  "app.outdent.atTop": {
   "text": "Already at the top level.",
@@ -821,7 +821,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1003"
+  "at": "assets/app.js:1013"
  },
  "app.outdent.done": {
   "text": "Moved to top level of the section.",
@@ -832,7 +832,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1010"
+  "at": "assets/app.js:1020"
  },
  "app.priority.set": {
   "text": "Priority p{p}.",
@@ -843,7 +843,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:979"
+  "at": "assets/app.js:989"
  },
  "app.project.exportMarkdown": {
   "text": "Markdown",
@@ -854,7 +854,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:513"
+  "at": "assets/app.js:523"
  },
  "app.project.exportTemplate": {
   "text": "Template",
@@ -865,7 +865,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:514"
+  "at": "assets/app.js:524"
  },
  "app.project.import": {
   "text": "Import",
@@ -876,7 +876,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:515"
+  "at": "assets/app.js:525"
  },
  "app.project.importTitle": {
   "text": "Import a Todoist template",
@@ -887,7 +887,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:515"
+  "at": "assets/app.js:525"
  },
  "app.project.metaOwn.one": {
   "text": "your own file · opened {time} · {n} records",
@@ -898,7 +898,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:521"
+  "at": "assets/app.js:531"
  },
  "app.project.metaOwn.other": {
   "text": "your own file · opened {time} · {n} records",
@@ -909,7 +909,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:521"
+  "at": "assets/app.js:531"
  },
  "app.project.metaSeed.one": {
   "text": "seed {seed} · opened {time} · {n} records",
@@ -920,7 +920,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:522"
+  "at": "assets/app.js:532"
  },
  "app.project.metaSeed.other": {
   "text": "seed {seed} · opened {time} · {n} records",
@@ -931,7 +931,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:522"
+  "at": "assets/app.js:532"
  },
  "app.project.noSteps": {
   "text": "No steps yet.",
@@ -942,7 +942,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:545"
+  "at": "assets/app.js:555"
  },
  "app.project.noStepsHint": {
   "text": "Add the first one below. Each step you finish writes a record, exactly as in a platform file.",
@@ -953,7 +953,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:546"
+  "at": "assets/app.js:556"
  },
  "app.project.noSuchFile": {
   "text": "No such file.",
@@ -964,7 +964,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:490"
+  "at": "assets/app.js:500"
  },
  "app.project.noSuchFileHint": {
   "text": "The three sections list every platform file, and your own ones are in the rail.",
@@ -975,7 +975,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:490"
+  "at": "assets/app.js:500"
  },
  "app.project.notFound": {
   "text": "Not found",
@@ -986,7 +986,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:489"
+  "at": "assets/app.js:499"
  },
  "app.project.reset": {
   "text": "Reset to seed",
@@ -997,7 +997,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:517"
+  "at": "assets/app.js:527"
  },
  "app.project.untitled": {
   "text": "Untitled",
@@ -1008,7 +1008,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:267"
+  "at": "assets/app.js:277"
  },
  "app.project.yourProjects": {
   "text": "Your projects",
@@ -1019,7 +1019,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:502"
+  "at": "assets/app.js:512"
  },
  "app.quick.hint": {
   "text": "Enter adds it. p1 is the highest rank and p4 the lowest, @ is a label, # a section, and a weekday, a date or “every week” sets the due day.",
@@ -1030,7 +1030,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1438"
+  "at": "assets/app.js:1448"
  },
  "app.quick.placeholder": {
   "text": "Add a task…  #Section  @label  p1  today  every week  ·  “> ” makes a sub-task",
@@ -1041,7 +1041,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1430"
+  "at": "assets/app.js:1440"
  },
  "app.reset.confirm": {
   "text": "Reset this file to the state every visitor starts from? The records stay.",
@@ -1052,7 +1052,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1815"
+  "at": "assets/app.js:1825"
  },
  "app.seal.impossible": {
   "text": "No seal possible here (needs HTTPS) — this action left no record.",
@@ -1063,7 +1063,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:189"
+  "at": "assets/app.js:199"
  },
  "app.seal.label": {
   "text": "seal",
@@ -1074,7 +1074,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1094"
+  "at": "assets/app.js:1104"
  },
  "app.seal.recomputed.one": {
   "text": "recomputed from {n} tasks",
@@ -1085,7 +1085,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1096"
+  "at": "assets/app.js:1106"
  },
  "app.seal.recomputed.other": {
   "text": "recomputed from {n} tasks",
@@ -1096,7 +1096,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1096"
+  "at": "assets/app.js:1106"
  },
  "app.seal.unavailable": {
   "text": "unavailable — needs https",
@@ -1107,7 +1107,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1098"
+  "at": "assets/app.js:1108"
  },
  "app.section.addPlaceholder": {
   "text": "Task in {section}…  @label  p1  today",
@@ -1118,7 +1118,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1147"
+  "at": "assets/app.js:1157"
  },
  "app.section.addTitle": {
   "text": "Add a task in {section}",
@@ -1129,7 +1129,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1142"
+  "at": "assets/app.js:1152"
  },
  "app.section.dragTitle": {
   "text": "Drag section",
@@ -1140,7 +1140,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1130"
+  "at": "assets/app.js:1140"
  },
  "app.section.emptyList": {
   "text": "Drop tasks here, or move a task into this lane",
@@ -1151,7 +1151,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1163"
+  "at": "assets/app.js:1173"
  },
  "app.section.none": {
   "text": "No section",
@@ -1162,7 +1162,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1134"
+  "at": "assets/app.js:1144"
  },
  "app.section.noneLower": {
   "text": "no section",
@@ -1173,7 +1173,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:571"
+  "at": "assets/app.js:581"
  },
  "app.section.openCount": {
   "text": "{n} open",
@@ -1184,7 +1184,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1136"
+  "at": "assets/app.js:1146"
  },
  "app.section.orderRecorded": {
   "text": "Section order recorded.",
@@ -1195,7 +1195,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:758"
+  "at": "assets/app.js:768"
  },
  "app.seed.meta.one": {
   "text": "{n} steps · {id}",
@@ -1206,7 +1206,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1748"
+  "at": "assets/app.js:1758"
  },
  "app.seed.meta.other": {
   "text": "{n} steps · {id}",
@@ -1217,7 +1217,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1748"
+  "at": "assets/app.js:1758"
  },
  "app.seed.metaOpen.one": {
   "text": "{n} steps · {id} · already open",
@@ -1228,7 +1228,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1747"
+  "at": "assets/app.js:1757"
  },
  "app.seed.metaOpen.other": {
   "text": "{n} steps · {id} · already open",
@@ -1239,7 +1239,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1747"
+  "at": "assets/app.js:1757"
  },
  "app.services.colService": {
   "text": "service",
@@ -1250,7 +1250,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1699"
+  "at": "assets/app.js:1709"
  },
  "app.services.colState": {
   "text": "state",
@@ -1261,7 +1261,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1701"
+  "at": "assets/app.js:1711"
  },
  "app.services.colWhat": {
   "text": "what it serves",
@@ -1272,7 +1272,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1699"
+  "at": "assets/app.js:1709"
  },
  "app.services.colWhere": {
   "text": "where",
@@ -1283,7 +1283,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1700"
+  "at": "assets/app.js:1710"
  },
  "app.services.meta.one": {
   "text": "{host} · read {read} · {n} services",
@@ -1294,7 +1294,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1732"
+  "at": "assets/app.js:1742"
  },
  "app.services.meta.other": {
   "text": "{host} · read {read} · {n} services",
@@ -1305,7 +1305,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1732"
+  "at": "assets/app.js:1742"
  },
  "app.services.noSnapshot": {
   "text": "No snapshot",
@@ -1316,7 +1316,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1692"
+  "at": "assets/app.js:1702"
  },
  "app.services.nothingRead": {
   "text": "Nothing has been read yet.",
@@ -1327,7 +1327,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1693"
+  "at": "assets/app.js:1703"
  },
  "app.services.runSnapshot": {
   "text": "Run <span class=\"mono\">tools/services-snapshot.sh</span> on e14.",
@@ -1338,7 +1338,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1694"
+  "at": "assets/app.js:1704"
  },
  "app.sort.setManual": {
   "text": "Sort set to manual so the new order sticks.",
@@ -1349,7 +1349,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:583"
+  "at": "assets/app.js:593"
  },
  "app.task.added": {
   "text": "Task added.",
@@ -1360,7 +1360,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1463"
+  "at": "assets/app.js:1473"
  },
  "app.task.delete": {
   "text": "Delete",
@@ -1371,7 +1371,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1251"
+  "at": "assets/app.js:1261"
  },
  "app.task.deleteConfirm": {
   "text": "Delete “{task}”?",
@@ -1382,7 +1382,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1252"
+  "at": "assets/app.js:1262"
  },
  "app.task.deleted": {
   "text": "Task deleted.",
@@ -1393,7 +1393,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1018"
+  "at": "assets/app.js:1028"
  },
  "app.task.details": {
   "text": "Details",
@@ -1404,7 +1404,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1248"
+  "at": "assets/app.js:1258"
  },
  "app.task.doneAria": {
   "text": "Done: {task}",
@@ -1415,7 +1415,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1319"
+  "at": "assets/app.js:1329"
  },
  "app.task.dragHandle": {
   "text": "Drag handle",
@@ -1426,7 +1426,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1188"
+  "at": "assets/app.js:1198"
  },
  "app.task.dragTitle": {
   "text": "Drag to reorder · drop on right half to nest",
@@ -1437,7 +1437,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1312"
+  "at": "assets/app.js:1322"
  },
  "app.task.edit": {
   "text": "Edit (quick syntax)",
@@ -1448,7 +1448,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1363"
+  "at": "assets/app.js:1373"
  },
  "app.task.indent": {
   "text": "Indent — nest under task above",
@@ -1459,7 +1459,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1367"
+  "at": "assets/app.js:1377"
  },
  "app.task.laneTitle": {
   "text": "Move to another lane",
@@ -1470,7 +1470,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1235"
+  "at": "assets/app.js:1245"
  },
  "app.task.moveDown": {
   "text": "Move down",
@@ -1481,7 +1481,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1250"
+  "at": "assets/app.js:1260"
  },
  "app.task.moveUp": {
   "text": "Move up",
@@ -1492,7 +1492,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1249"
+  "at": "assets/app.js:1259"
  },
  "app.task.noRecord": {
   "text": "no record yet",
@@ -1503,7 +1503,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1357"
+  "at": "assets/app.js:1367"
  },
  "app.task.notePlaceholder": {
   "text": "add what you actually decided",
@@ -1514,7 +1514,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1391"
+  "at": "assets/app.js:1401"
  },
  "app.task.noteRecorded": {
   "text": "Note recorded.",
@@ -1525,7 +1525,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1397"
+  "at": "assets/app.js:1407"
  },
  "app.task.outdent": {
   "text": "Outdent — leave parent",
@@ -1536,7 +1536,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1368"
+  "at": "assets/app.js:1378"
  },
  "app.task.prioAria": {
   "text": "Priority p{p}",
@@ -1547,7 +1547,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1330"
+  "at": "assets/app.js:1340"
  },
  "app.task.prioPrompt": {
   "text": "Priority p1 (highest) … p4 (lowest)",
@@ -1558,7 +1558,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1336"
+  "at": "assets/app.js:1346"
  },
  "app.task.prioTitle": {
   "text": "Priority: click to cycle p1 (highest) → p4 (lowest)",
@@ -1569,7 +1569,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1329"
+  "at": "assets/app.js:1339"
  },
  "app.task.undoAria": {
   "text": "Undo: {task}",
@@ -1580,7 +1580,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1319"
+  "at": "assets/app.js:1329"
  },
  "app.toggle.done": {
   "text": "Record written.",
@@ -1591,7 +1591,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1487"
+  "at": "assets/app.js:1497"
  },
  "app.toggle.next": {
   "text": "Recorded. Next occurrence {date}.",
@@ -1602,7 +1602,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1486"
+  "at": "assets/app.js:1496"
  },
  "app.toggle.reopened": {
   "text": "Record written, step reopened.",
@@ -1613,7 +1613,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1487"
+  "at": "assets/app.js:1497"
  },
  "app.toolbar.hideDone": {
   "text": "hide done",
@@ -1624,7 +1624,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1069"
+  "at": "assets/app.js:1079"
  },
  "app.toolbar.hintManual": {
   "text": "Drag ⠿ to reorder. Drop on the right half of a row to nest. Click p to cycle priority.",
@@ -1635,7 +1635,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1067"
+  "at": "assets/app.js:1077"
  },
  "app.toolbar.hintSorted": {
   "text": "Dragging a task switches sort to manual so the new order is kept.",
@@ -1646,7 +1646,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1068"
+  "at": "assets/app.js:1078"
  },
  "app.toolbar.rename": {
   "text": "rename",
@@ -1657,7 +1657,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1072"
+  "at": "assets/app.js:1082"
  },
  "app.toolbar.renamePrompt": {
   "text": "Project name?",
@@ -1668,7 +1668,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1073"
+  "at": "assets/app.js:1083"
  },
  "app.toolbar.showDone": {
   "text": "show done",
@@ -1679,7 +1679,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1069"
+  "at": "assets/app.js:1079"
  },
  "app.toolbar.sort": {
   "text": "sort",
@@ -1690,7 +1690,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1055"
+  "at": "assets/app.js:1065"
  },
  "app.toolbar.sortDue": {
   "text": "due date",
@@ -1701,7 +1701,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1057"
+  "at": "assets/app.js:1067"
  },
  "app.toolbar.sortManual": {
   "text": "manual",
@@ -1712,7 +1712,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1057"
+  "at": "assets/app.js:1067"
  },
  "app.toolbar.sortPriority": {
   "text": "priority",
@@ -1723,7 +1723,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1057"
+  "at": "assets/app.js:1067"
  },
  "app.toolbar.viewBoard": {
   "text": "board",
@@ -1734,7 +1734,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1048"
+  "at": "assets/app.js:1058"
  },
  "app.toolbar.viewList": {
   "text": "list",
@@ -1745,7 +1745,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1048"
+  "at": "assets/app.js:1058"
  },
  "app.trail.broken": {
   "text": "chain broken · a line does not match its predecessor",
@@ -1756,7 +1756,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1681"
+  "at": "assets/app.js:1691"
  },
  "app.trail.cannotVerify": {
   "text": "cannot verify here — seals need HTTPS",
@@ -1767,7 +1767,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1678"
+  "at": "assets/app.js:1688"
  },
  "app.trail.colKind": {
   "text": "kind",
@@ -1778,7 +1778,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1660"
+  "at": "assets/app.js:1670"
  },
  "app.trail.colSeal": {
   "text": "seal",
@@ -1789,7 +1789,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1660"
+  "at": "assets/app.js:1670"
  },
  "app.trail.colTime": {
   "text": "time",
@@ -1800,7 +1800,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1659"
+  "at": "assets/app.js:1669"
  },
  "app.trail.colWhat": {
   "text": "what happened",
@@ -1811,7 +1811,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1659"
+  "at": "assets/app.js:1669"
  },
  "app.trail.empty": {
   "text": "Empty",
@@ -1822,7 +1822,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1652"
+  "at": "assets/app.js:1662"
  },
  "app.trail.emptyHint": {
   "text": "Each page you open and each step you take leaves a record.",
@@ -1833,7 +1833,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1653"
+  "at": "assets/app.js:1663"
  },
  "app.trail.emptyTitle": {
   "text": "Nothing recorded yet.",
@@ -1844,7 +1844,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1653"
+  "at": "assets/app.js:1663"
  },
  "app.trail.verified.one": {
   "text": "chain verified · {n} records",
@@ -1855,7 +1855,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1680"
+  "at": "assets/app.js:1690"
  },
  "app.trail.verified.other": {
   "text": "chain verified · {n} records",
@@ -1866,7 +1866,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1680"
+  "at": "assets/app.js:1690"
  },
  "app.verify.broken": {
   "text": "Chain broken: a line does not match its predecessor.",
@@ -1877,7 +1877,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1785"
+  "at": "assets/app.js:1795"
  },
  "app.verify.cannot": {
   "text": "Cannot verify here — seals need HTTPS.",
@@ -1888,7 +1888,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1783"
+  "at": "assets/app.js:1793"
  },
  "app.verify.nothing": {
   "text": "Nothing to verify yet.",
@@ -1899,7 +1899,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:1781"
+  "at": "assets/app.js:1791"
  },
  "app.verify.ok.one": {
   "text": "Chain verified, {n} records match.",
@@ -1910,7 +1910,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:1784"
+  "at": "assets/app.js:1794"
  },
  "app.verify.ok.other": {
   "text": "Chain verified, {n} records match.",
@@ -1921,7 +1921,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:1784"
+  "at": "assets/app.js:1794"
  },
  "app.workspace.manyOpen": {
   "text": "{n} projects open.",
@@ -1932,7 +1932,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:447"
+  "at": "assets/app.js:457"
  },
  "app.workspace.oneOpen": {
   "text": "One project open.",
@@ -1943,7 +1943,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:445"
+  "at": "assets/app.js:455"
  },
  "app.workspace.open": {
   "text": "Open",
@@ -1954,7 +1954,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:427"
+  "at": "assets/app.js:437"
  },
  "app.workspace.openProject": {
   "text": "Open project",
@@ -1965,7 +1965,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:460"
+  "at": "assets/app.js:470"
  },
  "app.workspace.resumeFinished": {
   "text": "{done}/{total} done · finished",
@@ -1976,7 +1976,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:465"
+  "at": "assets/app.js:475"
  },
  "app.workspace.resumeNext": {
   "text": "{done}/{total} done · next: {next}",
@@ -1987,7 +1987,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:464"
+  "at": "assets/app.js:474"
  },
  "app.workspace.suggestMeta.one": {
   "text": "{n} steps",
@@ -1998,7 +1998,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:431"
+  "at": "assets/app.js:441"
  },
  "app.workspace.suggestMeta.other": {
   "text": "{n} steps",
@@ -2009,7 +2009,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:431"
+  "at": "assets/app.js:441"
  },
  "app.workspace.suggestMetaFirst.one": {
   "text": "{n} steps · first: {first}",
@@ -2020,7 +2020,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:430"
+  "at": "assets/app.js:440"
  },
  "app.workspace.suggestMetaFirst.other": {
   "text": "{n} steps · first: {first}",
@@ -2031,7 +2031,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:430"
+  "at": "assets/app.js:440"
  },
  "app.workspace.suggestTitle": {
   "text": "Projects you can join",
@@ -2042,7 +2042,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:422"
+  "at": "assets/app.js:432"
  },
  "atrium.nav.group.atrium": {
   "text": "Atrium",
@@ -4183,8 +4183,8 @@
   "part": "shell",
   "bundle": "ui",
   "how": "text",
-  "ctx": "span.crumb",
-  "at": "project.html:91"
+  "ctx": "a.crumb__up",
+  "at": "project.html:89"
  },
  "detail.about.eyebrow": {
   "text": "What it is",
@@ -5307,7 +5307,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/dialog.js:82"
+  "at": "assets/dialog.js:86"
  },
  "dialog.ok": {
   "text": "OK",
@@ -5318,7 +5318,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/dialog.js:84"
+  "at": "assets/dialog.js:88"
  },
  "docs.callout.note": {
   "text": "Note",
@@ -11552,7 +11552,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "project.html:91"
+  "at": "project.html:89"
  },
  "page.project.title": {
   "text": "Project | entrosana",
@@ -13425,27 +13425,16 @@
   "how": "t()",
   "at": "assets/profile.js:174"
  },
- "project.addbar.addIn": {
-  "text": "Add in {lane}",
-  "src": "8e939fbb",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:1096"
- },
  "project.addbar.hint": {
-  "text": "Board columns: Pending → In progress → To be audited → Done. Drag cards between columns. Square p# = priority (click). Circle = done. Dropdown = move.",
-  "src": "8b15e46b",
+  "text": "The circle marks a task as done, p1 to p4 is its priority. Drag a card to move it.",
+  "src": "b2c92534",
   "where": [
    "assets/project.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1109"
+  "at": "assets/project.js:1064"
  },
  "project.addbar.placeholder": {
   "text": "Add task…  pending | doing | audit | done · @label · p1 · today",
@@ -13456,7 +13445,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1073"
+  "at": "assets/project.js:1051"
  },
  "project.ask.create": {
   "text": "Create",
@@ -13467,7 +13456,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:254"
+  "at": "assets/project.js:302"
  },
  "project.ask.newProject": {
   "text": "New project",
@@ -13478,7 +13467,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1116"
+  "at": "assets/project.js:1071"
  },
  "project.ask.projectName": {
   "text": "Project name",
@@ -13489,7 +13478,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1116"
+  "at": "assets/project.js:1071"
  },
  "project.ask.taskIn": {
   "text": "Task in {lane}",
@@ -13500,7 +13489,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:679"
+  "at": "assets/project.js:711"
  },
  "project.column.add": {
   "text": "+ Add",
@@ -13511,7 +13500,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:676"
+  "at": "assets/project.js:763"
  },
  "project.column.empty": {
   "text": "Drop here",
@@ -13522,7 +13511,139 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:675"
+  "at": "assets/project.js:762"
+ },
+ "project.demo.audit": {
+  "text": "Ready for a second person",
+  "src": "e8efad59",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:102"
+ },
+ "project.demo.auditNote": {
+  "text": "Someone who did not do the work looks at it before it is done.",
+  "src": "b3d32ff0",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:103"
+ },
+ "project.demo.details": {
+  "text": "Someone is working on this",
+  "src": "89379579",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:98"
+ },
+ "project.demo.detailsLong": {
+  "text": "Longer instructions go here, step by step. They do not crowd the board.",
+  "src": "3156264e",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:100"
+ },
+ "project.demo.detailsNote": {
+  "text": "A short description stays on the card.",
+  "src": "ea2aa00c",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:99"
+ },
+ "project.demo.done": {
+  "text": "Already finished",
+  "src": "cf73bf53",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:105"
+ },
+ "project.demo.doneNote": {
+  "text": "Click the circle to reopen it.",
+  "src": "c259136f",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:106"
+ },
+ "project.demo.move": {
+  "text": "Move this card to {lane}",
+  "src": "fd1d03b7",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:92"
+ },
+ "project.demo.moveNote": {
+  "text": "Drag it there, or choose the column in its list.",
+  "src": "2b85b212",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:93"
+ },
+ "project.demo.name": {
+  "text": "Demo project",
+  "src": "f9473a43",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:90"
+ },
+ "project.demo.prio": {
+  "text": "Give this card a priority",
+  "src": "ecb0a1cb",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:95"
+ },
+ "project.demo.prioNote": {
+  "text": "Click p2. p1 is the highest, p4 the lowest.",
+  "src": "fef2a7e2",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:96"
  },
  "project.details.aria": {
   "text": "Task details",
@@ -13533,7 +13654,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:304"
+  "at": "assets/project.js:368"
  },
  "project.details.description": {
   "text": "Description (on card)",
@@ -13544,7 +13665,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:331"
+  "at": "assets/project.js:397"
  },
  "project.details.descriptionPlaceholder": {
   "text": "Short summary visible on the board card…",
@@ -13555,7 +13676,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:335"
+  "at": "assets/project.js:396"
  },
  "project.details.due": {
   "text": "Due date",
@@ -13566,7 +13687,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:347"
+  "at": "assets/project.js:411"
  },
  "project.details.dueClear": {
   "text": "Clear",
@@ -13577,7 +13698,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:350"
+  "at": "assets/project.js:409"
  },
  "project.details.instructions": {
   "text": "Detailed instructions",
@@ -13588,7 +13709,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:339"
+  "at": "assets/project.js:404"
  },
  "project.details.instructionsPlaceholder": {
   "text": "Step-by-step instructions, checklist, links, notes for the person doing the work…",
@@ -13599,7 +13720,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:343"
+  "at": "assets/project.js:403"
  },
  "project.details.meta": {
   "text": "{lane} · priority p{p}",
@@ -13610,7 +13731,29 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:319"
+  "at": "assets/project.js:390"
+ },
+ "project.details.position": {
+  "text": "Position in {lane}",
+  "src": "4462eff5",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:422"
+ },
+ "project.details.positionOf": {
+  "text": "{n} of {count}",
+  "src": "4f3fa493",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:418"
  },
  "project.details.save": {
   "text": "Save",
@@ -13621,29 +13764,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:357"
- },
- "project.details.title": {
-  "text": "Title",
-  "src": "24d471a9",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:323"
- },
- "project.details.untitled": {
-  "text": "Task",
-  "src": "76ef3d8c",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:310"
+  "at": "assets/project.js:436"
  },
  "project.due.inDays.one": {
   "text": "due in {count} day",
@@ -13654,7 +13775,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/project.js:42"
+  "at": "assets/project.js:43"
  },
  "project.due.inDays.other": {
   "text": "due in {count} days",
@@ -13665,7 +13786,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/project.js:42"
+  "at": "assets/project.js:43"
  },
  "project.due.on": {
   "text": "due {date}",
@@ -13676,7 +13797,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:42"
+  "at": "assets/project.js:43"
  },
  "project.due.overdue.one": {
   "text": "{count} day overdue",
@@ -13687,7 +13808,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/project.js:41"
+  "at": "assets/project.js:42"
  },
  "project.due.overdue.other": {
   "text": "{count} days overdue",
@@ -13698,7 +13819,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/project.js:41"
+  "at": "assets/project.js:42"
  },
  "project.due.title": {
   "text": "Due {date}",
@@ -13709,7 +13830,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:861"
+  "at": "assets/project.js:843"
  },
  "project.due.today": {
   "text": "due today",
@@ -13720,7 +13841,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:38"
+  "at": "assets/project.js:39"
  },
  "project.due.tomorrow": {
   "text": "due tomorrow",
@@ -13731,7 +13852,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:39"
+  "at": "assets/project.js:40"
  },
  "project.empty": {
   "text": "No project.",
@@ -13742,29 +13863,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:436"
- },
- "project.inlineAdd.add": {
-  "text": "Add task",
-  "src": "1812b769",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:603"
- },
- "project.inlineAdd.placeholder": {
-  "text": "Task name · Enter to add · Esc cancel",
-  "src": "931ce49c",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:601"
+  "at": "assets/project.js:556"
  },
  "project.lane.audit": {
   "text": "To be audited",
@@ -13775,7 +13874,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:29"
+  "at": "assets/project.js:30"
  },
  "project.lane.done": {
   "text": "Done",
@@ -13786,7 +13885,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:30"
+  "at": "assets/project.js:31"
  },
  "project.lane.inProgress": {
   "text": "In progress",
@@ -13797,7 +13896,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:28"
+  "at": "assets/project.js:29"
  },
  "project.lane.pending": {
   "text": "Pending",
@@ -13808,7 +13907,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:31"
+  "at": "assets/project.js:32"
  },
  "project.modal.cancel": {
   "text": "Cancel",
@@ -13819,7 +13918,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:252"
+  "at": "assets/project.js:300"
  },
  "project.modal.close": {
   "text": "Close",
@@ -13830,7 +13929,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:243"
+  "at": "assets/project.js:290"
+ },
+ "project.name.label": {
+  "text": "Project name",
+  "src": "0bbe9ce1",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:618"
  },
  "project.section.addTask": {
   "text": "+ Add task",
@@ -13841,7 +13951,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:583"
+  "at": "assets/project.js:698"
  },
  "project.section.collapse": {
   "text": "Collapse section",
@@ -13852,7 +13962,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:560"
+  "at": "assets/project.js:672"
  },
  "project.section.empty": {
   "text": "Drop tasks here · or add below",
@@ -13863,7 +13973,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:573"
+  "at": "assets/project.js:688"
  },
  "project.sort.due": {
   "text": "Due date",
@@ -13874,7 +13984,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:523"
+  "at": "assets/project.js:636"
  },
  "project.sort.label": {
   "text": "Sort order",
@@ -13885,7 +13995,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:522"
+  "at": "assets/project.js:635"
  },
  "project.sort.manual": {
   "text": "Manual order",
@@ -13896,7 +14006,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:523"
+  "at": "assets/project.js:636"
  },
  "project.sort.priority": {
   "text": "Priority",
@@ -13907,18 +14017,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:523"
- },
- "project.task.addDetails": {
-  "text": "+ Details",
-  "src": "506e9b64",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:849"
+  "at": "assets/project.js:636"
  },
  "project.task.checkDone": {
   "text": "Mark done (moves to Done column)",
@@ -13929,7 +14028,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:753"
+  "at": "assets/project.js:807"
  },
  "project.task.checkReopen": {
   "text": "Done — click to reopen",
@@ -13940,20 +14039,9 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:753"
+  "at": "assets/project.js:807"
  },
  "project.task.delete": {
-  "text": "Delete",
-  "src": "5797ea6a",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:886"
- },
- "project.task.deleteAria": {
   "text": "Delete task",
   "src": "52c04d23",
   "where": [
@@ -13962,7 +14050,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:887"
+  "at": "assets/project.js:426"
  },
  "project.task.deleteConfirm": {
   "text": "Delete “{name}”?",
@@ -13973,7 +14061,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:889"
+  "at": "assets/project.js:429"
  },
  "project.task.descTitle": {
   "text": "Open Details for full instructions",
@@ -13984,7 +14072,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:817"
+  "at": "assets/project.js:829"
  },
  "project.task.details": {
   "text": "Details",
@@ -13995,51 +14083,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:849"
- },
- "project.task.details2Title": {
-  "text": "Details & instructions",
-  "src": "d41a15b0",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:879"
+  "at": "assets/project.js:885"
  },
  "project.task.detailsTitle": {
-  "text": "Description & detailed instructions",
-  "src": "c1953a1a",
+  "text": "Description, instructions, due date, position, delete",
+  "src": "ee90a63a",
   "where": [
    "assets/project.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:851"
- },
- "project.task.dragAria": {
-  "text": "Drag handle",
-  "src": "eccf7737",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:701"
- },
- "project.task.dragTitle": {
-  "text": "Drag to another column",
-  "src": "c1b8021b",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:699"
+  "at": "assets/project.js:887"
  },
  "project.task.markDone": {
   "text": "Mark done",
@@ -14050,7 +14105,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:754"
+  "at": "assets/project.js:808"
  },
  "project.task.markNotDone": {
   "text": "Mark not done",
@@ -14061,18 +14116,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:754"
- },
- "project.task.moveDown": {
-  "text": "Move down",
-  "src": "2b87faa8",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:875"
+  "at": "assets/project.js:808"
  },
  "project.task.moveTo": {
   "text": "Move to column",
@@ -14083,29 +14127,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:828"
- },
- "project.task.moveUp": {
-  "text": "Move up",
-  "src": "e6379e41",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:871"
- },
- "project.task.openDetails": {
-  "text": "Open details",
-  "src": "ca7387ab",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:880"
+  "at": "assets/project.js:866"
  },
  "project.task.prioAria": {
   "text": "Priority p{n}, click to change",
@@ -14116,7 +14138,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:743"
+  "at": "assets/project.js:857"
  },
  "project.task.prioTitle": {
   "text": "Priority — click for p1 red → p2 orange → p3 blue → p4 grey",
@@ -14127,7 +14149,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:742"
+  "at": "assets/project.js:856"
  },
  "project.task.titleAria": {
   "text": "Task title",
@@ -14138,7 +14160,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:767"
+  "at": "assets/project.js:379"
  },
  "project.task.titlePlaceholder": {
   "text": "Task title",
@@ -14149,18 +14171,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:327"
- },
- "project.toast.added": {
-  "text": "Added",
-  "src": "b35c3185",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:616"
+  "at": "assets/project.js:378"
  },
  "project.toast.addedTo": {
   "text": "Added → {lane}",
@@ -14171,7 +14182,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:1084"
+  "at": "assets/project.js:1059"
  },
  "project.toast.detailsSaved": {
   "text": "Details saved",
@@ -14182,29 +14193,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:369"
- },
- "project.toast.firstLane": {
-  "text": "Already in the first lane",
-  "src": "76196657",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:939"
- },
- "project.toast.lastLane": {
-  "text": "Already in the last lane",
-  "src": "70465f33",
-  "where": [
-   "assets/project.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/project.js:939"
+  "at": "assets/project.js:453"
  },
  "project.toast.priority": {
   "text": "Priority p{n}",
@@ -14215,7 +14204,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:206"
+  "at": "assets/project.js:244"
+ },
+ "project.toast.removedElsewhere": {
+  "text": "This project was removed in another tab",
+  "src": "a7b27e34",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:194"
  },
  "project.toast.sortManual": {
   "text": "Sort → manual",
@@ -14226,7 +14226,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:703"
+  "at": "assets/project.js:778"
+ },
+ "project.toast.taskGone": {
+  "text": "This task was deleted in another tab",
+  "src": "991b9ae5",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:441"
  },
  "project.toast.titleEmpty": {
   "text": "Title can’t be empty",
@@ -14237,7 +14248,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:361"
+  "at": "assets/project.js:440"
+ },
+ "project.unsaved": {
+  "text": "This browser is not storing your changes: its storage is full or switched off. What you change here will be gone when you leave or reload this page.",
+  "src": "fef6c6d5",
+  "where": [
+   "assets/project.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/project.js:182"
  },
  "project.view.board": {
   "text": "Board",
@@ -14248,7 +14270,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:513"
+  "at": "assets/project.js:625"
  },
  "project.view.hideDone": {
   "text": "Hide done",
@@ -14259,7 +14281,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:531"
+  "at": "assets/project.js:644"
  },
  "project.view.list": {
   "text": "List",
@@ -14270,7 +14292,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:513"
+  "at": "assets/project.js:625"
  },
  "project.view.showDone": {
   "text": "Show done",
@@ -14281,7 +14303,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project.js:531"
+  "at": "assets/project.js:644"
  },
  "projectHead.delete.button": {
   "text": "Delete",
@@ -14292,7 +14314,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:123"
+  "at": "assets/project-head.js:116"
  },
  "projectHead.delete.text": {
   "text": "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead.",
@@ -14303,7 +14325,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:122"
+  "at": "assets/project-head.js:115"
  },
  "projectHead.delete.title": {
   "text": "Delete “{name}”?",
@@ -14314,7 +14336,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:121"
+  "at": "assets/project-head.js:114"
  },
  "projectHead.menu.archive": {
   "text": "Archive project",
@@ -14325,7 +14347,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:107"
+  "at": "assets/project-head.js:100"
  },
  "projectHead.menu.archiveDone": {
   "text": "Archive · everything done",
@@ -14336,7 +14358,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:107"
+  "at": "assets/project-head.js:100"
  },
  "projectHead.menu.delete": {
   "text": "Delete project",
@@ -14347,7 +14369,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:119"
+  "at": "assets/project-head.js:112"
  },
  "projectHead.menu.doneTitle": {
   "text": "Everything is done — you can archive this project",
@@ -14358,7 +14380,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:88"
+  "at": "assets/project-head.js:81"
  },
  "projectHead.menu.restore": {
   "text": "Restore from archive",
@@ -14369,7 +14391,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:96"
+  "at": "assets/project-head.js:89"
  },
  "projectHead.menu.title": {
   "text": "Archive or delete this project",
@@ -14380,7 +14402,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:89"
+  "at": "assets/project-head.js:82"
  },
  "projectHead.untitled": {
   "text": "Untitled",
@@ -14391,7 +14413,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/project-head.js:78"
+  "at": "assets/project-head.js:71"
  },
  "propose.cancel": {
   "text": "Cancel",
@@ -14849,18 +14871,6 @@
   "ctx": "a",
   "at": "contribute.html:76"
  },
- "rail.group.lanes": {
-  "text": "Lanes",
-  "src": "9c722a74",
-  "where": [
-   "project.html"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "text",
-  "ctx": "div.rail__group",
-  "at": "project.html:57"
- },
  "rail.group.records": {
   "text": "Record trail",
   "src": "77b00ff8",
@@ -15056,7 +15066,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:349"
+  "at": "assets/app.js:359"
  },
  "rail.projectsToggle": {
   "text": "Show or hide project list",
