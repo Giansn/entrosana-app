@@ -103,4 +103,13 @@ test("«zurück» nach dem abmelden: eine aufbewahrte seite lädt neu, sonst kei
   };
   assert.equal(await kept(null), 1, "abgemeldet"); assert.equal(await kept("jemand-anders"), 1, "jemand anders angemeldet");
   assert.equal(await kept("tok"), 0, "dieselbe Anmeldung: getippter Text bleibt"); assert.equal(await kept(null, false), 0, "keine aufbewahrte Seite");
+  // Die Anmeldung geht weg, bevor die Seite verlassen wird: durch einen Klick auf der Seite («überall abmelden»), oder in einem anderen Tab.
+  const gone = async ({ clicked, stored = true }) => {
+    const s = store(); if (!stored) delete s[KEY];
+    const p = await page({ script: { name: "assets/theme.js (Zurück)", text: theme.slice(from) }, store: s }); let n = 0; p.window.location.reload = () => { n++; };
+    if (clicked) for (const fn of p.document.listeners.click || []) fn({ type: "click" });
+    delete p.storage[KEY]; p.fireWindow("pagehide"); p.fireWindow("pageshow", { persisted: true }); assert.deepEqual(p.errors, []); return [n, p.document.documentElement.hidden === true];
+  };
+  assert.deepEqual(await gone({ clicked: true }), [1, true], "«überall abmelden», dann «Zurück»"); assert.deepEqual(await gone({ clicked: false }), [1, true], "in einem anderen Tab abgemeldet");
+  assert.deepEqual(await gone({ clicked: true, stored: false }), [0, false], "wer nie angemeldet war, behält die Seite und den getippten Text");
 });

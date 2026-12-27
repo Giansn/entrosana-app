@@ -94,9 +94,11 @@ document.addEventListener("DOMContentLoaded", function () {
 // gezeichnet bereit. War sie angemeldet und ist inzwischen abgemeldet worden (oder jemand anders angemeldet), zeigte sie Namen,
 // Adresse und Journal der vorigen Person, auf einem geteilten Schulrechner der nächsten. Dann lädt sie neu. Dieses Skript, weil
 // jede Seite es lädt. Ist die Anmeldung dieselbe, geschieht nichts: getippter Text bleibt stehen.
+// Gemerkt wird die letzte Anmeldung, die diese Seite kannte, schon beim Klick: «überall abmelden» löscht sie, bevor die
+// Seite verlassen wird, und dann wäre beim Verlassen niemand mehr da. Bis die neue Seite steht, ist die alte unsichtbar.
 (function () {
   function who() { try { return (JSON.parse(localStorage.getItem("entrosana-app:token") || "null") || {}).token || ""; } catch (e) { return ""; } }
-  var was = who();
-  window.addEventListener("pagehide", function () { was = who(); });
-  window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) location.reload(); });
+  var was = who(), note = function () { was = who() || was; };
+  document.addEventListener("click", note, true); window.addEventListener("pagehide", note);
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) { document.documentElement.hidden = true; location.reload(); } });
 })();
