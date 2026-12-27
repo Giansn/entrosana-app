@@ -1048,10 +1048,15 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
 // Als Anhang; PDF und Bilder mit ?inline=1 im Rahmen (Vorschau auf der Profilseite).
 // Immer nosniff, Typ aus der Zulassungsliste und nie aus dem Upload.
 patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,200})$/, {
-  GET: (ctx, [actorId, id]) => {
+  GET: (ctx, [actorId, id, name]) => {
     const row = fileRow(db, Number(actorId), id);
     const mine = ctx.actor && ctx.actor.id === Number(actorId);
     if (!row || (!row.public && !mine)) throw new HttpError(404, "no such file");
+    // Der Name in der Adresse muss der Name der Datei sein (2026-12-27, zweite Runde, C14). Vorher wurde er nicht
+    // angesehen: /api/files/3/3/x.pdf antwortete unter jedem Namen, und öffentliche Dateien liessen sich durch Zählen
+    // finden. Die Verweise, die die Plattform zeigt (file.url, der Export), tragen den Namen schon immer.
+    let asked = null; try { asked = decodeURIComponent(name); } catch { asked = null; }
+    if (asked !== row.name) throw new HttpError(404, "no such file");
     const path = pathFor(FILES_ROOT, row);
     const inline = new URL(ctx.req.url || "/", "http://x").searchParams.get("inline") === "1";
     ctx.res.writeHead(200, { "Content-Type": row.type, "Content-Length": row.size, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX,

@@ -53,15 +53,19 @@ export function slugify(name) {
     .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80);
 }
+// Mitgezählt werden nur Konten, deren öffentliche Seite eingeschaltet ist (2026-12-27, zweite Runde, C7). Vorher
+// zählte jedes bestätigte Konto mit Namen: ein zweites Konto desselben Namens bekam «name_<nummer>» und las daran ab,
+// dass es ein erstes gibt, auch wenn dessen Seite aus ist. Der Preis: schaltet das frühere Konto seine Seite ein oder
+// aus, wechselt die Adresse des späteren zwischen «name» und «name_<nummer>»; /p/<nummer> bleibt immer gleich.
 export function slugOf(db, actor) {
   const base = slugify(actor.name); if (!base) return null;
-  const earlier = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND name IS NOT NULL AND id < ?").all(actor.id)
+  const earlier = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1 AND name IS NOT NULL AND id < ?").all(actor.id)
     .some(a => slugify(a.name) === base);
   return earlier ? base + "_" + actor.id : base;
 }
 export function publicProfileBySlug(db, slug) {
   slug = String(slug || "").toLowerCase().replace(/-/g, "_");
-  const rows = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND name IS NOT NULL").all();
+  const rows = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1 AND name IS NOT NULL").all();
   const hit = rows.find(a => slugOf(db, a) === slug);
   return hit ? publicProfile(db, hit.id) : null;
 }

@@ -7,7 +7,7 @@ Each account holds up to 400 MB on the entrosana platform's server: up to 200 fi
 `GET /api/me/files`
 
 ```json
-{"ok": true, "items": [{"id": 3, "name": "worksheet-a.pdf", "label": "Worksheet A", "ext": "pdf", "type": "application/pdf", "size": 184220, "public": true, "created": "…", "url": "/api/files/4/3/worksheet-a.pdf"}],
+{"ok": true, "items": [{"id": 3, "name": "worksheet-a.pdf", "label": "Worksheet A", "type": "application/pdf", "size": 184220, "public": true, "created": "…", "sha256": "…", "url": "/api/files/4/3/worksheet-a.pdf"}],
  "used": 184220, "quota": 419430400, "max_file": 52428800, "where": "on the platform's server in Switzerland"}
 ```
 
@@ -42,6 +42,6 @@ An upload, a change that changes something (`now public`, `now private`, `label 
 
 ## Read, public for public files
 
-`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. A private file answers 404 to everyone but its owner, who may read it with a token; the platform's team gets 404 as well. Public files are cached at the edge for five minutes; private ones never.
+`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. `<name>` must be the file's name, URL-encoded, as `url` in the list gives it; any other name answers 404, so a file cannot be found by counting numbers. A private file answers 404 to everyone but its owner, who may read it with a token; the platform's team gets 404 as well. Public files are cached at the edge for five minutes; private ones never.
 
 > **Note:** Every file is mirrored into the encrypted backup per file. A deleted file leaves the backups after 14 days.

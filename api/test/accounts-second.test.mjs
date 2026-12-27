@@ -285,3 +285,16 @@ test("entscheide: der brief geht auch hinaus, wenn die stundengrenze der übrige
   assert.deepEqual(db.prepare("SELECT text FROM audit WHERE kind = 'decision.mail' ORDER BY seq").all().map(r => r.text.replace(/failed: .*/, "failed: …")), ["rejected: decision mail sent", "decision mail failed: …"]);
   db.close(); s.clean();
 });
+
+// C7: die Adresse einer Seite wird aus dem Namen gerechnet, und ein zweites Konto mit demselben Namen bekam die Nummer
+// angehängt («bruno_privat_5»), auch wenn das erste seine Seite gar nicht eingeschaltet hat: so verriet der eigene
+// Name ein Konto, das nicht öffentlich ist. Es zählen nur Konten mit eingeschalteter Seite.
+test("adresse der seite: ein gleichnamiges konto ohne öffentliche seite zählt nicht mit", async () => {
+  const s = await up((db, { account }) => ({ hidden: account("bruno@example.org", "Bruno Privat"), second: account("bruno2@example.org", "Bruno Privat", { page: 1 }), third: account("bruno3@example.org", "Bruno Privat", { page: 1 }) }));
+  try {
+    assert.equal((await s.call("GET", "/api/me", undefined, s.second.token)).j.slug, "bruno_privat");
+    assert.equal((await s.call("GET", "/api/me", undefined, s.third.token)).j.slug, "bruno_privat_" + s.third.id);     // unter den öffentlichen bleibt es eindeutig
+    assert.equal((await s.call("GET", "/api/profiles/slug/bruno_privat")).j.profile.id, s.second.id);
+    assert.equal((await s.call("GET", "/api/profiles/slug/bruno_privat_" + s.second.id)).s, 404);
+  } finally { await s.down(); s.clean(); }
+});
