@@ -51,3 +51,21 @@ test("docs und atrium: hinter /de/ und /es/ bleibt die weiterleitung auf dem eig
     }
   } finally { p.kill(); }
 });
+
+// Zweite Runde (A6): die Weiterleitung auf den kanonischen Namen hängte das Anfrageziel an, wie es kam. Ein Ziel,
+// das nicht mit «/» beginnt («le://x/»), ergab «Location: https://entrosana.apple://x/»: einen anderen Rechner.
+test("kanonischer name: die weiterleitung von www und von http bleibt auf dem eigenen rechner, was immer als ziel kommt", async () => {
+  const { p, port } = await start({ I18N_ENABLED: "" });
+  try {
+    const seen = {};
+    for (const target of ["le://x/", "evil://x/", "http://fremd.example/x", "*", ".fremd.example/", "@fremd.example/"]) {
+      const [status, location] = await head(port, target, "www.entrosana.app");
+      seen[target] = status;
+      if (status === 400) continue;                                    // manche Ziele weist schon Nodes HTTP-Leser ab
+      assert.equal(status, 301, target);
+      assert.equal(new URL(location).host, "entrosana.app", target + " führt nach " + location);
+    }
+    assert.equal(seen["le://x/"], 301, "das Ziel «le://x/» kam nicht bis zur Weiterleitung: der Test prüfte nichts");
+    assert.deepEqual(await head(port, "/modules?area=social", "www.entrosana.app"), [301, "https://entrosana.app/modules?area=social"]);   // der gewöhnliche Fall, wie bisher
+  } finally { p.kill(); }
+});

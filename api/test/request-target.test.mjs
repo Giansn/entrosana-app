@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readTarget } from "../target.mjs";
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 
@@ -46,4 +47,16 @@ test("anfrageziel: «//[» und verwandte bekommen 400, und der dienst läuft wei
     assert.equal(child.exitCode, null, "der Dienst hat sich beendet");
     assert.equal((await fetch(`http://127.0.0.1:${port}/api/healthz`)).status, 200);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+// Zweite Runde (A6): new URL() streicht Tabulator und Zeilenenden, bevor es liest. «/<Tab>/x/api/me» bestand die
+// Prüfung auf die Pfadform (es beginnt mit genau einem «/») und wurde dann als «//x/api/me» gelesen: Rechner x, Pfad
+// /api/me. Heute weist schon Nodes HTTP-Leser ein solches Ziel ab; die Prüfung des Dienstes verlässt sich nicht mehr darauf.
+test("anfrageziel: gelesen wird nur die pfadform, ohne tabulator und zeilenende", () => {
+  for (const t of ["/\t/x/api/me", "/\t\t//x/api/healthz", "/api/hea\tlthz", "/\n/x/api/me", "/\r/x", "//[", "//x/api/me", "/\\x/api/me", "http://x/api/me", "*", "", null, undefined]) {
+    assert.equal(readTarget(t), null, JSON.stringify(t));
+  }
+  const u = readTarget("/api/contributions/7?status=open&x=//[");
+  assert.equal(u.pathname, "/api/contributions/7"); assert.equal(u.searchParams.get("status"), "open"); assert.equal(u.host, "x");
+  assert.equal(readTarget("/").pathname, "/");
 });

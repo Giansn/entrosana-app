@@ -486,7 +486,9 @@ createServer((req, res) => {
   const host = String(fwdHost || req.headers.host || "").split(":")[0].toLowerCase();
   const proto = String(req.headers["x-forwarded-proto"] || "").toLowerCase();
   if (host === "www." + CANON || (host === CANON && proto === "http")) {
-    res.writeHead(301, { "Location": "https://" + CANON + req.url, "Content-Length": 0 }).end();
+    // Das Ziel wird nur angehängt, wenn es ein Pfad ist (2026-12-27, zweite Runde, A6): «le://x/» ergab sonst
+    // «https://entrosana.apple://x/», einen anderen Rechner. Alles andere führt auf die Startadresse.
+    res.writeHead(301, { "Location": "https://" + CANON + (String(req.url || "").startsWith("/") ? req.url : "/"), "Content-Length": 0 }).end();
     return;
   }
 

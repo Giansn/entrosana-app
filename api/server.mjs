@@ -26,6 +26,7 @@ import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVA
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
+import { readTarget } from "./target.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4324);
@@ -1156,8 +1157,8 @@ createServer(async (req, res) => {
   // Nur die Pfadform («/…») wird gelesen. «//…» und «/\…» nähme new URL() als fremden Rechner mit einem anderen
   // Pfad, und «//[» wirft: bis 2026-12-27 stand der Aufruf ungeschützt vor dem try, der Wurf beendete als
   // unbehandelte Ablehnung den ganzen Dienst (Audit, Fund 7). Solche Ziele bekommen unten 400.
-  let url = null;
-  if (/^\/(?![\/\\])/.test(req.url || "")) { try { url = new URL(req.url, "http://x"); } catch { url = null; } }
+  // Seit der zweiten Runde (A6) in target.mjs, dort auch ohne Tabulator und Zeilenende.
+  const url = readTarget(req.url);
   const path = url ? url.pathname : String(req.url || "").slice(0, 200);
   const local = req.socket.remoteAddress === "127.0.0.1" || req.socket.remoteAddress === "::ffff:127.0.0.1";
   const ip = local ? String(req.headers["cf-connecting-ip"] || "127.0.0.1") : req.socket.remoteAddress;
