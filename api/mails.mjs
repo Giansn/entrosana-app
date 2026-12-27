@@ -16,6 +16,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uiLang, LOCALES } from "./i18n.mjs";
 import { hashOf } from "../i18n-html.mjs";
+import { line } from "./contributions.mjs";
 
 const CONSOLE = "http://100.115.236.97:8396";   // die Konsole im Tailnet, nur in Meldungen an das Team
 const DICT_DIR = process.env.MAIL_I18N_DIR || join(dirname(fileURLToPath(import.meta.url)), "i18n");   // MAIL_I18N_DIR nur für Tests
@@ -25,14 +26,15 @@ export const MAIL_EN = {
   "mail.signature": "entrosana",
   "mail.unknown": "unknown",
   // Entscheid über einen Beitrag
-  "mail.decision.subject.admitted": "entrosana platform: your contribution «{title}» was admitted",
-  "mail.decision.subject.rejected": "entrosana platform: your contribution «{title}» was rejected",
-  "mail.decision.subject.published": "entrosana platform: your contribution «{title}» was published",
-  "mail.decision.subject.other": "entrosana platform: your contribution «{title}» was {what}",
-  "mail.decision.body.admitted": "your contribution #{id} «{title}» was admitted — it waits for publication.",
-  "mail.decision.body.rejected": "your contribution #{id} «{title}» was rejected.",
-  "mail.decision.body.published": "your contribution #{id} «{title}» was published.",
-  "mail.decision.body.other": "your contribution #{id} «{title}» was {what}.",
+  "mail.decision.subject.admitted": "entrosana platform: your contribution #{id} was admitted",
+  "mail.decision.subject.rejected": "entrosana platform: your contribution #{id} was rejected",
+  "mail.decision.subject.published": "entrosana platform: your contribution #{id} was published",
+  "mail.decision.subject.other": "entrosana platform: your contribution #{id} was {what}",
+  "mail.decision.body.admitted": "your contribution #{id} was admitted — it waits for publication.",
+  "mail.decision.body.rejected": "your contribution #{id} was rejected.",
+  "mail.decision.body.published": "your contribution #{id} was published.",
+  "mail.decision.body.other": "your contribution #{id} was {what}.",
+  "mail.decision.title": "Its title:\n{title}",
   "mail.decision.reason": "Reason given by the reviewer:\n{reason}",
   "mail.decision.listed": "It is listed as a draft under your name at {url}",
   "mail.decision.status": "Its status page: {url}",
@@ -114,12 +116,16 @@ const join2 = (...parts) => parts.filter((x) => x !== null && x !== undefined &&
 // Die Vorlagen: (Werte, m = Baustein in der Sprache, lang) → { subject, text }.
 const templates = {
   // Entscheid über einen Beitrag. what: admitted | rejected | published; url nur bei published.
+  // Der Betreff nennt den Vorschlag mit seiner Nummer, nicht mit dem Titel (2026-12-27, dritte Runde, E6). Den Titel
+  // tippt, wer einreicht, und er steht unter keiner Regel für Web-Adressen: bestätigte jemand den Vorschlag eines
+  // Fremden unter der eigenen Adresse, kam der Entscheid mit dessen Worten im Betreff, und ein langer Titel schob «was
+  // rejected» hinaus. Der Titel steht im Text auf einer eigenen Zeile, als eine Zeile gelesen (line()).
   decision: ({ name, id, title, what, reason, url, site }, m, lang) => {
-    const known = ["admitted", "rejected", "published"].includes(what);
+    const known = ["admitted", "rejected", "published"].includes(what), one = line(title, 160);
     return {
-      subject: known ? m("mail.decision.subject." + what, { title }) : m("mail.decision.subject.other", { title, what }),
-      text: join2(hello(m, name), known ? m("mail.decision.body." + what, { id, title }) : m("mail.decision.body.other", { id, title, what }),
-        m("mail.decision.reason", { reason }), url ? m("mail.decision.listed", { url: withLang(url, lang) }) : null,
+      subject: known ? m("mail.decision.subject." + what, { id }) : m("mail.decision.subject.other", { id, what }),
+      text: join2(hello(m, name), known ? m("mail.decision.body." + what, { id }) : m("mail.decision.body.other", { id, what }),
+        one ? m("mail.decision.title", { title: one }) : null, m("mail.decision.reason", { reason }), url ? m("mail.decision.listed", { url: withLang(url, lang) }) : null,
         m("mail.decision.status", { url: withLang(`${site}/contribute/status?id=${id}`, lang) }), m("mail.signature")),
     };
   },

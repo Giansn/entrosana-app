@@ -6446,8 +6446,8 @@
   "how": "mail"
  },
  "mail.decision.body.admitted": {
-  "text": "your contribution #{id} «{title}» was admitted — it waits for publication.",
-  "src": "55ca0287",
+  "text": "your contribution #{id} was admitted — it waits for publication.",
+  "src": "7f76020f",
   "where": [
    "api/mails.mjs"
   ],
@@ -6456,8 +6456,8 @@
   "how": "mail"
  },
  "mail.decision.body.other": {
-  "text": "your contribution #{id} «{title}» was {what}.",
-  "src": "3918f727",
+  "text": "your contribution #{id} was {what}.",
+  "src": "36a1d94f",
   "where": [
    "api/mails.mjs"
   ],
@@ -6466,8 +6466,8 @@
   "how": "mail"
  },
  "mail.decision.body.published": {
-  "text": "your contribution #{id} «{title}» was published.",
-  "src": "5d776671",
+  "text": "your contribution #{id} was published.",
+  "src": "3d764e29",
   "where": [
    "api/mails.mjs"
   ],
@@ -6476,8 +6476,8 @@
   "how": "mail"
  },
  "mail.decision.body.rejected": {
-  "text": "your contribution #{id} «{title}» was rejected.",
-  "src": "56de5347",
+  "text": "your contribution #{id} was rejected.",
+  "src": "01f1508f",
   "where": [
    "api/mails.mjs"
   ],
@@ -6516,8 +6516,8 @@
   "how": "mail"
  },
  "mail.decision.subject.admitted": {
-  "text": "entrosana platform: your contribution «{title}» was admitted",
-  "src": "1988488d",
+  "text": "entrosana platform: your contribution #{id} was admitted",
+  "src": "e4039abf",
   "where": [
    "api/mails.mjs"
   ],
@@ -6526,8 +6526,8 @@
   "how": "mail"
  },
  "mail.decision.subject.other": {
-  "text": "entrosana platform: your contribution «{title}» was {what}",
-  "src": "314f80d9",
+  "text": "entrosana platform: your contribution #{id} was {what}",
+  "src": "46c820cb",
   "where": [
    "api/mails.mjs"
   ],
@@ -6536,8 +6536,8 @@
   "how": "mail"
  },
  "mail.decision.subject.published": {
-  "text": "entrosana platform: your contribution «{title}» was published",
-  "src": "81e2c7c7",
+  "text": "entrosana platform: your contribution #{id} was published",
+  "src": "18ea3acd",
   "where": [
    "api/mails.mjs"
   ],
@@ -6546,8 +6546,18 @@
   "how": "mail"
  },
  "mail.decision.subject.rejected": {
-  "text": "entrosana platform: your contribution «{title}» was rejected",
-  "src": "15a96c0d",
+  "text": "entrosana platform: your contribution #{id} was rejected",
+  "src": "06af2ecb",
+  "where": [
+   "api/mails.mjs"
+  ],
+  "part": "mails",
+  "bundle": "mail",
+  "how": "mail"
+ },
+ "mail.decision.title": {
+  "text": "Its title:\n{title}",
+  "src": "52cae8f1",
   "where": [
    "api/mails.mjs"
   ],

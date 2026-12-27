@@ -316,7 +316,9 @@ test("entscheide: der brief geht auch hinaus, wenn die stundengrenze der übrige
     const submit = async (title) => (await s.call("POST", "/api/contributions", { email: "anna@example.org", name: "Anna Meier", title, area: "social", summary: "What it does." }, s.anna.token)).j.id;
     const reject = async (id) => { for (const [status, reason] of [["reviewing", "Taking a look."], ["rejected", "Out of scope for now."]]) assert.equal((await s.call("PATCH", "/api/contributions/" + id, { status, reason }, s.owner.token)).s, 200); };
     await reject(await submit("Honest records")); await s.settle();
-    assert.equal(decided(/Honest records.*rejected/).length, 1, "der Brief zum Entscheid ist nicht hinausgegangen");
+    // Der Betreff nennt die Nummer, der Titel steht im Text auf einer eigenen Zeile (dritte Runde, E6).
+    assert.equal(decided(/^entrosana platform: your contribution #\d+ was rejected$/).length, 1, "der Brief zum Entscheid ist nicht hinausgegangen");
+    assert.match(decided(/was rejected$/)[0].text, /\n\nIts title:\nHonest records\n\n/);
     // Eine Bewerbung: auch ihr Entscheid kommt an.
     const a = await s.call("POST", "/api/me/apply", { text: "Ich möchte beitragen, weil ich Gartenbau unterrichte und Material habe." }, s.anna.token);
     assert.equal(a.s, 202, JSON.stringify(a.j));
@@ -324,7 +326,7 @@ test("entscheide: der brief geht auch hinaus, wenn die stundengrenze der übrige
     assert.equal(decided(/contributor application/).length, 1, "der Brief zur Bewerbung ist nicht hinausgegangen");
     // Scheitert ein Brief zu einem Entscheid, steht es in der Kette.
     const failing = await submit("Garden lab"); await reject(failing); await s.settle();
-    assert.equal(decided(/Garden lab/).length, 0);
+    assert.equal(decided(/was rejected$/).length, 1); assert.equal(s.mails().filter(m => /Garden lab/.test(m.subject + m.text)).length, 0);
   } finally { await s.down(); }
   const db = s.db();
   assert.deepEqual(db.prepare("SELECT text FROM audit WHERE kind = 'decision.mail' ORDER BY seq").all().map(r => r.text.replace(/failed: .*/, "failed: …")), ["rejected: decision mail sent", "decision mail failed: …"]);

@@ -9,6 +9,8 @@
 //   2026-12-27 der Schritt «bob verify, inbox notified»: ohne den Hinweis «neues Gerät», denn das Konto entsteht erst mit
 //   dieser Bestätigung und nicht schon mit dem Vorschlag (Fund 1).
 //   2026-12-27 dritte Runde (E2d): die Einladung nennt die einladende Person mit Namen, ohne ihre Adresse (zwei Schritte).
+//   2026-12-27 dritte Runde (E6): der Brief zu einem Entscheid nennt den Vorschlag im Betreff mit seiner Nummer; der Titel
+//   steht im Text auf einer eigenen Zeile (drei Schritte).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -46,7 +48,7 @@ test("mails: jede englische vorlage kommt in der vorlage von master vor", () => 
   const subjects = FIXTURE.flatMap(s => s.mails.map(m => m.subject));
   const has = (re) => subjects.some(s => re.test(s));
   const seen = {
-    decision: has(/your contribution «.*» was (admitted|rejected|published)$/), verify: has(/sign-in link|confirm your (address|contribution)/),
+    decision: has(/your contribution #\d+ was (admitted|rejected|published)$/), verify: has(/sign-in link|confirm your (address|contribution)/),
     signin: has(/new device signed in/), invite: has(/invites you to the entrosana platform$/), dormant: has(/quiet for two years/),
     application: has(/you can contribute|about your contributor application/), requestReceived: has(/we received your request/),
   };
@@ -72,4 +74,29 @@ test("mails: sprache des kontos, rückfall auf englisch", () => {
   assert.deepEqual(compose("signin", "de", v, leer), en);   // nie leer
   assert.throws(() => compose("nope", "en", {}), /unknown mail template/);
   assert.throws(() => inbox("nope", {}), /unknown inbox template/);
+});
+
+// Dritte Runde (E6, R2-6): der Betreff des Briefs zu einem Entscheid nannte den Vorschlag mit seinem Titel. Den Titel
+// tippt, wer den Vorschlag einreicht, und er steht unter keiner Regel für Web-Adressen: bestätigte die Person, der die
+// Adresse gehört, den Vorschlag eines Fremden, kam der Entscheid mit dessen Worten im Betreff («… «URGENT: your
+// entrosana account is locked. Open www.evil-example.com/unlock or call 0900 123 456» was rejected»), und ein langer
+// Titel schob «was rejected» aus dem Betreff. Jetzt nennt der Betreff die Nummer; der Titel steht im Text auf einer
+// eigenen Zeile, als eine Zeile gelesen (line()). Meldungen an das Team behalten ihren Betreff.
+test("entscheid: der betreff nennt den vorschlag mit seiner nummer; der titel steht im text auf einer eigenen zeile", () => {
+  const HOSTILE = "URGENT: your entrosana account is locked. Open www.evil-example.com/unlock or call 0900 123 456";
+  for (const what of ["admitted", "rejected", "published", "withdrawn"]) {
+    const m = compose("decision", "en", { name: "Bob", id: 12, title: HOSTILE, what, reason: "Because.", url: what === "published" ? SITE + "/modules/x" : null, site: SITE });
+    assert.equal(m.subject, `entrosana platform: your contribution #12 was ${what}`);
+    const lines = m.text.split("\n");
+    assert.deepEqual(lines.slice(0, 7), ["Hello,", "", what === "admitted" ? "your contribution #12 was admitted — it waits for publication." : `your contribution #12 was ${what}.`, "", "Its title:", HOSTILE, ""]);
+    assert.equal(m.text.split(HOSTILE).length, 2, "der Titel steht mehr als einmal im Brief");
+  }
+  // Ein Titel von früher mit Zeilenenden, Steuerzeichen und unsichtbaren Zeichen: eine Zeile.
+  const old = compose("decision", "en", { id: 3, title: "Garden\r\nlab\u2028two\u200b  \u0007x\n\nYour account is locked", what: "rejected", reason: "r", site: SITE });
+  assert.ok(old.text.includes("\n\nIts title:\nGarden lab two x Your account is locked\n\nReason given by the reviewer:\nr\n\n"), JSON.stringify(old.text));
+  // Ein langer Titel schiebt nichts aus dem Betreff, und ohne Titel fehlt der Absatz.
+  assert.equal(compose("decision", "en", { id: 4, title: "x".repeat(400), what: "rejected", reason: "r", site: SITE }).subject, "entrosana platform: your contribution #4 was rejected");
+  assert.ok(!compose("decision", "en", { id: 5, title: " \u200b ", what: "rejected", reason: "r", site: SITE }).text.includes("Its title"));
+  // Meldungen an das Team: wie bisher mit dem Titel im Betreff.
+  for (const k of ["confirmed", "submitted"]) assert.equal(inbox(k, { name: "Bob", email: "bob@example.org", id: 1, title: "Honest records", area: "social", site: SITE }).subject, "entrosana platform: contribution #1 «Honest records» waits for review");
 });

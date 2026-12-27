@@ -89,8 +89,8 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana platform: your contribution «Honest records» was admitted",
-    "text": "Hello,\n\nyour contribution #1 «Honest records» was admitted — it waits for publication.\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "subject": "entrosana platform: your contribution #1 was admitted",
+    "text": "Hello,\n\nyour contribution #1 was admitted — it waits for publication.\n\nIts title:\nHonest records\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -104,8 +104,8 @@
   "mails": [
    {
     "to": "anna@example.org",
-    "subject": "entrosana platform: your contribution «Garden lab» was rejected",
-    "text": "Hello,\n\nyour contribution #2 «Garden lab» was rejected.\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
+    "subject": "entrosana platform: your contribution #2 was rejected",
+    "text": "Hello,\n\nyour contribution #2 was rejected.\n\nIts title:\nGarden lab\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -115,8 +115,8 @@
   "mails": [
    {
     "to": "bob@example.org",
-    "subject": "entrosana platform: your contribution «Honest records» was published",
-    "text": "Hello,\n\nyour contribution #1 «Honest records» was published.\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "subject": "entrosana platform: your contribution #1 was published",
+    "text": "Hello,\n\nyour contribution #1 was published.\n\nIts title:\nHonest records\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
   ]
