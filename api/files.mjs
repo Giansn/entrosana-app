@@ -10,6 +10,7 @@
 import { createWriteStream, mkdirSync, unlinkSync, rmSync, existsSync, renameSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
+import { line } from "./contributions.mjs";
 
 export const QUOTA = 400 * 1024 * 1024;      // je Konto
 export const MAX_FILE = 50 * 1024 * 1024;    // je Datei
@@ -40,12 +41,19 @@ export function disposition(row, inline) {
 }
 
 // Dateiname: nur das Blatt, keine Pfade, keine Steuerzeichen, höchstens 120 Zeichen.
+// Seit der vierten Runde (2026-12-27, N8) durch dieselbe Reinigung wie Namen und Titel (line() aus contributions.mjs):
+// unsichtbare Zeichen und Zeichen, die die Schreibrichtung umkehren, werden nicht gespeichert. Bis dahin ging
+// «rechts<U+202E>fdp.zip» durch, und ein Bildschirm zeigt das als «rechtspiz.pdf»: an einer öffentlichen Datei sah
+// eine Art von Datei aus wie eine andere. Die Bindezeichen bleiben, wo sie zur Schreibung gehören (persisch, indische
+// Schriften, zusammengesetzte Bildzeichen), wie in Namen. Eine Datei, die schon gespeichert ist, behält ihren Namen:
+// gereinigt wird, was hochgeladen oder neu benannt wird, und die Adresse einer Datei nennt immer den gespeicherten.
 export function safeName(name) {
-  let n = String(name || "").split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f]/g, "").trim();
-  n = n.replace(/\s+/g, " ").slice(0, 120);
+  const n = line(String(name == null ? "" : name).split(/[\\/]/).pop().replace(/[\x00-\x1f\x7f]/g, ""), 120);
   if (!n || n === "." || n === "..") return "";
   return n;
 }
+// Der Titel einer Datei auf der öffentlichen Seite: eine Zeile, höchstens 60 Zeichen, dieselbe Reinigung.
+export const safeLabel = (label) => line(label, 60);
 export function extOf(name) { const m = /\.([a-z0-9]{1,8})$/i.exec(name); return m ? m[1].toLowerCase() : ""; }
 
 // Vorprüfung vor dem ersten Byte. Grössen aus Content-Length, das Zählen beim

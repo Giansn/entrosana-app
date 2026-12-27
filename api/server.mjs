@@ -21,7 +21,7 @@ import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs"
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
-import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
+import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox, coarseOrigin } from "./mails.mjs";
@@ -1189,9 +1189,10 @@ patterns.push([/^\/api\/me\/files$/, {
     const chk = checkUpload({ name, size, used: usedBytes(db, ctx.actor.id), count });
     if (!chk.ok) { ctx.req.resume(); throw new HttpError(chk.status, chk.error); }
     const now = new Date().toISOString();
-    // Titel beim Hochladen (2026-09-11): X-File-Label, URL-kodiert, höchstens 60 Zeichen, ohne Steuerzeichen.
+    // Titel beim Hochladen (2026-09-11): X-File-Label, URL-kodiert, höchstens 60 Zeichen, ohne Steuerzeichen und seit
+    // der vierten Runde (N8) ohne unsichtbare und richtungsumkehrende Zeichen (safeLabel in files.mjs).
     let label = ""; try { label = decodeURIComponent(String(ctx.req.headers["x-file-label"] || "")); } catch { label = ""; }
-    label = label.replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+    label = safeLabel(label);
     const id = db.prepare("INSERT INTO files(actor_id, name, ext, type, size, sha256, public, created, label) VALUES (?,?,?,?,?,?,?,?,?)")
       .run(ctx.actor.id, chk.name, chk.ext, chk.type, size, "", String(ctx.req.headers["x-public"] || "") === "1" ? 1 : 0, now, label).lastInsertRowid;
     const row = { id, actor_id: ctx.actor.id, ext: chk.ext };
@@ -1214,7 +1215,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
     const body = await readJson(ctx.req); const sets = [], vals = [], changed = [];
     if (body.public !== undefined) { const v = body.public ? 1 : 0; sets.push("public = ?"); vals.push(v); if (v !== row.public) changed.push(v ? "now public" : "now private"); }
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
-    if (body.label !== undefined) { const l = String(body.label || "").replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
+    if (body.label !== undefined) { const l = safeLabel(body.label); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
     if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }
     if (changed.length) spend(ctx);   // nur was etwas ändert, schreibt eine Zeile
     if (sets.length) db.prepare("UPDATE files SET " + sets.join(", ") + " WHERE id = ?").run(...vals, row.id);
