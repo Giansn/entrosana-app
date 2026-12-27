@@ -65,7 +65,8 @@
       if (m.contributors.length) {
         m.contributors.forEach(function (p, i) {
           if (i) c.appendChild(document.createTextNode(", "));
-          var a = document.createElement("a"); a.href = "/p/" + p.id; a.textContent = p.name || I.t("cards.contact.account", "account {id}", { id: p.id }); c.appendChild(a);
+          // Ein Verweis nur, wo es die Seite gibt (page aus /api/modules/meta, 2026-12-27): sie ist die Wahl der Person.
+          var a = document.createElement(p.page ? "a" : "span"); if (p.page) a.href = "/p/" + p.id; a.textContent = p.name || I.t("cards.contact.account", "account {id}", { id: p.id }); c.appendChild(a);
         });
       } else {
         c.appendChild(document.createTextNode(e.by || "entrosana"));

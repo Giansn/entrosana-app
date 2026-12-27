@@ -1,0 +1,200 @@
+// public-page.test.mjs — die öffentliche Seite ist für neue Konten aus, bis die Person sie einschaltet
+// (Audit 2026-12-27, Fund 10; Entscheid: neue Konten wählen selbst, bestehende behalten ihre Seite). Vorher hatte
+// jedes Konto mit einem Namen eine öffentliche Seite, stand in der Personensuche, und ohne Namen ging weder eine
+// Bewerbung noch eine Einladung: wer die Plattform benutzen wollte, wurde öffentlich. 027 bringt actors.public_page;
+// /api/profiles, die Suche und die Karten der Module richten sich danach, und serve.mjs gibt eine Profilseite nur
+// dann für Suchmaschinen frei, wenn sie eingeschaltet ist.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { open, migrate } from "../db.mjs";
+import { issueToken } from "../auth.mjs";
+import { oldShape } from "./old-shape.mjs";
+import { page } from "./page-stand-in.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const NOW = new Date().toISOString();
+
+test("migration 027: wer heute eine seite hat, behält sie; alle anderen und alle neuen beginnen ohne", () => {
+  const db = oldShape(26);
+  const add = (kind, email, name, confirmed) => Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES (?,?,?,?,?)").run(kind, email, name, NOW, confirmed).lastInsertRowid);
+  const named = add("email", "anna@example.org", "Anna Meier", NOW);          // bestätigt und benannt: hat heute eine Seite
+  const unnamed = add("email", "still@example.org", null, NOW);               // bestätigt, ohne Namen: hat keine
+  const placeholder = add("email", "platz@example.org", null, null);          // nie bestätigt
+  const erased = add("email", null, "(erased)", NOW);                         // gelöschtes Konto
+  const service = add("service", null, "probe", null);
+  assert.ok(migrate(db).applied >= 1);
+  const page = (id) => db.prepare("SELECT public_page FROM actors WHERE id = ?").get(id).public_page;
+  assert.deepEqual([named, unnamed, placeholder, erased, service].map(page), [1, 0, 0, 0, 0]);
+  assert.equal(page(add("email", "neu@example.org", "Neu Dabei", NOW)), 0);   // die Vorgabe für alles, was danach entsteht
+  assert.throws(() => db.prepare("UPDATE actors SET public_page = 2 WHERE id = ?").run(named), /CHECK constraint failed/);
+  db.close();
+});
+
+test("neues konto: keine seite und kein treffer, bis es sie einschaltet; ausschalten nimmt beides wieder weg", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-page-"));
+  const { db } = open(join(dir, "hub.sqlite"));
+  // Ein Konto von vor dem Entscheid (seine Seite bleibt) und zwei Beitragende eines Moduls, eine mit, einer ohne Seite.
+  const ins = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page,about) VALUES ('email',?,?,?,?,?,?)");
+  const old = Number(ins.run("frueher@example.org", "Frieda Früher", NOW, NOW, 1, "seit dem Anfang dabei").lastInsertRowid);
+  const quiet = Number(ins.run("leise@example.org", "Leo Leise", NOW, NOW, 0, null).lastInsertRowid);
+  for (const a of [old, quiet]) db.prepare("INSERT INTO module_contributors(slug, actor_id, added) VALUES ('ein-modul', ?, ?)").run(a, NOW);
+  db.close();
+  const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
+  writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
+  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [join(ROOT, "api", "server.mjs")], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: stub, MAIL_OUT: out } });
+  let ip = 0;
+  const call = async (method, path, body, token) => {
+    const h = { "CF-Connecting-IP": `203.0.113.${++ip}` }; if (body !== undefined) h["Content-Type"] = "application/json"; if (token) h.Authorization = "Bearer " + token;
+    const r = await fetch(base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { s: r.status, j: await r.json().catch(() => ({})) };
+  };
+  try {
+    for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw new Error("server did not start"); await new Promise(r => setTimeout(r, 50)); } }
+    // Registrieren mit Namen, wie das Anmeldeformular es schickt.
+    await call("POST", "/api/verify/request", { email: "nina@example.org", purpose: "login", age_ok: true, name: "Nina Neu" });
+    const link = /verify=([A-Za-z0-9_-]{20,})/.exec(JSON.parse(readFileSync(out, "utf8").trim().split("\n").at(-1)).text)[1];
+    let r = await call("GET", "/api/verify?token=" + link);
+    const nina = r.j.token, id = r.j.actor.id;
+    r = await call("GET", "/api/me", undefined, nina); assert.equal(r.j.name, "Nina Neu"); assert.equal(r.j.public_page, false);
+    await call("PATCH", "/api/me", { about: "unterrichtet Gartenbau", org: "Schule am Hang" }, nina);
+    assert.equal((await call("POST", "/api/me/journal", { text: "Erste Stunde im Garten, öffentlich gemeint.", public: true }, nina)).s, 201);
+    assert.equal((await call("GET", "/api/profiles/" + id)).s, 404);
+    assert.equal((await call("GET", "/api/profiles/slug/nina_neu")).s, 404);
+    for (const q of ["Nina", "Gartenbau", "am Hang"]) assert.deepEqual((await call("GET", "/api/search?q=" + encodeURIComponent(q))).j.people, [], q);
+    assert.deepEqual((await call("GET", "/api/search?q=Garten")).j.journal, []);
+    // Einschalten.
+    assert.equal((await call("PATCH", "/api/me", { public_page: "yes" }, nina)).s, 400);
+    r = await call("PATCH", "/api/me", { public_page: true }, nina); assert.equal(r.s, 200); assert.equal(r.j.public_page, true);
+    assert.equal((await call("GET", "/api/me", undefined, nina)).j.public_page, true);
+    assert.equal((await call("GET", "/api/profiles/" + id)).j.profile.name, "Nina Neu");
+    assert.equal((await call("GET", "/api/profiles/slug/nina_neu")).j.profile.id, id);
+    assert.deepEqual((await call("GET", "/api/search?q=Gartenbau")).j.people.map(p => p.name), ["Nina Neu"]);
+    assert.equal((await call("GET", "/api/search?q=Garten")).j.journal.length, 1);
+    assert.equal((await (await fetch(base + "/api/me/export", { headers: { Authorization: "Bearer " + nina } })).json()).actor.public_page, true);
+    // Ausschalten.
+    r = await call("PATCH", "/api/me", { public_page: false }, nina); assert.equal(r.j.public_page, false);
+    assert.equal((await call("GET", "/api/profiles/" + id)).s, 404);
+    assert.deepEqual((await call("GET", "/api/search?q=Nina")).j.people, []);
+    // Das Konto von früher ist da wie zuvor, und die Karte eines Moduls verweist nur, wo es eine Seite gibt.
+    assert.equal((await call("GET", "/api/profiles/" + old)).j.profile.name, "Frieda Früher");
+    assert.deepEqual((await call("GET", "/api/search?q=Anfang")).j.people.map(p => p.name), ["Frieda Früher"]);
+    assert.deepEqual((await call("GET", "/api/modules/meta")).j.items["ein-modul"].contributors, [{ id: old, name: "Frieda Früher", page: true }, { id: quiet, name: "Leo Leise", page: false }]);
+  } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+// serve.mjs kennt die Konten nicht: es fragt den Dienst, bevor es eine Profilseite für Suchmaschinen freigibt.
+const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
+async function serve(env) {
+  const probe = createServer(); const port = await listen(probe); await new Promise(r => probe.close(r));
+  const p = spawn(process.execPath, [join(ROOT, "serve.mjs")], { env: { ...process.env, PORT: String(port), HOST: "127.0.0.1", I18N_ENABLED: "", ...env }, stdio: ["ignore", "pipe", "pipe"] });
+  await new Promise((ok, bad) => {
+    let out = ""; const late = setTimeout(() => bad(new Error("serve.mjs did not start")), 30000);
+    p.stdout.on("data", (d) => { out += d; if (/serving/.test(out)) { clearTimeout(late); ok(); } });
+    p.on("exit", (c) => { clearTimeout(late); bad(new Error("serve.mjs exited " + c)); });
+  });
+  const robots = async (path, headers = {}) => { const r = await fetch(`http://127.0.0.1:${port}${path}`, { headers }); await r.arrayBuffer(); return [r.status, r.headers.get("x-robots-tag"), r.headers.get("etag")]; };
+  return { p, robots };
+}
+
+test("suchmaschinen: eine profilseite ist nur freigegeben, wenn der dienst sie als eingeschaltet meldet", async () => {
+  const asked = [];
+  const api = createServer((req, res) => { asked.push(req.url); const on = ["/api/profiles/1", "/api/profiles/slug/anna_meier"].includes(req.url); res.writeHead(on ? 200 : 404, { "Content-Type": "application/json" }); res.end(on ? '{"ok":true,"profile":{}}' : '{"error":"no public profile"}'); });
+  const apiPort = await listen(api);
+  const NO = "noindex, nofollow";
+  let s = null;
+  try {
+  // 1. Wie veröffentlicht (INDEXABLE aus): alles noindex, und niemand fragt den Dienst.
+  s = await serve({ API_ORIGIN: `http://127.0.0.1:${apiPort}` });
+  try {
+    for (const path of ["/p/1", "/p/2", "/start"]) assert.equal((await s.robots(path))[1], NO, path);
+    assert.deepEqual(asked, []);
+  } finally { s.p.kill(); }
+  // 2. Testbau mit INDEXABLE_TEST=1: die Seiten sind freigegeben, private Routen nie, Profile nur eingeschaltet.
+  s = await serve({ INDEXABLE_TEST: "1", API_ORIGIN: `http://127.0.0.1:${apiPort}` });
+  try {
+    assert.deepEqual((await s.robots("/start")).slice(0, 2), [200, null]);
+    assert.deepEqual((await s.robots("/me")).slice(0, 2), [200, NO]);
+    const on = await s.robots("/p/1"), off = await s.robots("/p/2");
+    assert.deepEqual(on.slice(0, 2), [200, null]); assert.deepEqual(off.slice(0, 2), [200, NO]);
+    assert.deepEqual((await s.robots("/contributors/anna_meier")).slice(0, 2), [200, null]);
+    assert.deepEqual((await s.robots("/contributors/niemand")).slice(0, 2), [200, NO]);
+    assert.deepEqual(asked, ["/api/profiles/1", "/api/profiles/2", "/api/profiles/slug/anna_meier", "/api/profiles/slug/niemand"]);
+    // Der Stand steckt im ETag: wer mit dem ETag der freigegebenen Fassung nachfragt, bekommt nach dem Ausschalten die ganze Antwort mit noindex.
+    assert.notEqual(on[2], off[2]);
+    assert.deepEqual((await s.robots("/p/1", { "If-None-Match": on[2] })).slice(0, 2), [304, null]);
+    assert.deepEqual((await s.robots("/p/2", { "If-None-Match": on[2] })).slice(0, 2), [200, NO]);
+    assert.equal(asked.length, 4, "die Antwort des Dienstes wird eine Minute gehalten");
+  } finally { s.p.kill(); }
+  api.closeAllConnections(); await new Promise(r => api.close(r));
+  // 3. Antwortet der Dienst nicht, bleibt die Profilseite draussen.
+  s = await serve({ INDEXABLE_TEST: "1", API_ORIGIN: `http://127.0.0.1:${apiPort}` });
+  try { assert.deepEqual((await s.robots("/p/1")).slice(0, 2), [200, NO]); assert.deepEqual((await s.robots("/start")).slice(0, 2), [200, null]); } finally { s.p.kill(); }
+  } finally { if (s) s.p.kill(); api.closeAllConnections(); api.close(); }   // auch wenn oben etwas nicht stimmt: nichts offen lassen
+});
+
+// Die Seiten: der Schalter im Reiter «Profile», und ein Verweis auf eine Profilseite nur, wo es eine gibt. Die Skripte
+// selbst laufen gegen vorbereitete Antworten des Dienstes (page-stand-in.mjs).
+const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
+const signedIn = (standing) => ({ [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing }) });
+const none = { ok: true, items: [] };
+
+test("kontoseite: der schalter steht im reiter Profile, ist für ein neues konto aus und geht mit dem speichern hinaus", async () => {
+  const me = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
+    profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
+  const sent = [];
+  const p = await page({ script: "assets/me.js", hosts: ["me"], store: signedIn("collector"), api: {
+    "GET /api/me": () => [200, me],
+    "PATCH /api/me": (r) => { sent.push(r.body); me.public_page = r.body.public_page; return [200, { ok: true, name: me.name, public_page: me.public_page }]; },
+    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
+    "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
+  // Was die Seite gerade zeigt: der Schalter, sein Formular, der Knopf zur öffentlichen Seite.
+  const now = () => { const label = p.withText(/^Show my public page$/, "span"); assert.equal(label.length, 1, "genau ein Schalter");
+    return { box: label[0].parentNode.querySelector("input"), form: label[0].closest("form"), view: p.withText(/^View public page/, "a").map(a => a.href) }; };
+  assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
+  let v = now();
+  assert.equal(v.box.type, "checkbox"); assert.equal(v.box.checked, false); assert.ok(v.form, "der Schalter steht im Formular des Profils");
+  assert.deepEqual(v.view, []);                                                        // keine Seite, kein Knopf dahin
+  assert.match(p.text(), /Off: nobody else can open your profile, and the search does not find you\./);
+  // Speichern, ohne den Schalter zu berühren, schaltet nichts ein.
+  v.form.fire("submit"); await p.settle(); v = now();
+  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
+  // Einschalten und speichern: die Seite zeichnet neu, mit dem Knopf zur öffentlichen Seite.
+  v.box.checked = true; v.form.fire("submit"); await p.settle(); v = now();
+  assert.equal(v.box.checked, true); assert.deepEqual(v.view, ["/contributors/anna_meier"]);
+  // Und wieder aus.
+  v.box.checked = false; v.form.fire("submit"); await p.settle(); v = now();
+  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
+  assert.deepEqual(sent.map(b => [b.name, b.public_page]), [["Anna Meier", false], ["Anna Meier", true], ["Anna Meier", false]]);
+  assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
+});
+
+test("karten der module und liste des teams: ein name ist nur dort ein verweis, wo es eine öffentliche seite gibt", async () => {
+  // /modules: die Zeile der Beitragenden unter einer Karte.
+  const catalogue = { modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "self-implementation" }],
+    list: [{ slug: "ein-modul", by: "Frieda Früher", track: "available", area: "social", updated: "2026-09-09", state: "development", title: "Ein Modul", who: "social · 9 slides", lede: "Worum es geht.", meta: "open to build on it" }] } };
+  let p = await page({ script: "assets/cards.js", globals: { __catalogue: catalogue },
+    prepare: (body, make) => { body.appendChild(make("div", { "data-area-tabs": "" })); body.appendChild(make("div", { "data-area-panel": "" })); },
+    api: { "GET /api/modules/meta": () => [200, { items: { "ein-modul": { contributors: [{ id: 4, name: "Frieda Früher", page: true }, { id: 9, name: "Leo Leise", page: false }], points: 3 } } }] } });
+  assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
+  const who = (re) => p.withText(re).map(n => [n.tag, n.href || null]);
+  assert.match(p.all(n => n.className === "mcard__contact")[0].textContent, /^Contributors: Frieda Früher, Leo Leise/);
+  assert.deepEqual(who(/^Frieda Früher$/), [["a", "/p/4"]]); assert.deepEqual(who(/^Leo Leise$/), [["span", null]]);
+  // /review?tab=members: Name und Knopf «Profile».
+  const row = { kind: "email", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", profile: {} };
+  p = await page({ script: "assets/review.js", hosts: ["review"], search: "?tab=members", store: signedIn("owner"), api: { "GET /api/actors": () => [200, { ok: true, items: [
+    { ...row, id: 4, email: "frieda@example.org", name: "Frieda Früher", public_page: true },
+    { ...row, id: 9, email: "leo@example.org", name: "Leo Leise", public_page: false },
+    { ...row, id: 11, email: "ohne@example.org", name: null, public_page: true }] }] } });
+  assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
+  const who2 = (re) => p.withText(re).map(n => [n.tag, n.href || null]);
+  assert.deepEqual(who2(/^Frieda Früher$/), [["a", "/p/4"]]); assert.deepEqual(who2(/^Leo Leise$/), [["span", null]]); assert.deepEqual(who2(/^\(no name yet\)$/), [["span", null]]);
+  assert.deepEqual(who2(/^Profile$/), [["a", "/p/4"]]);
+  assert.equal(p.withText(/^no public page$/, "span").length, 2);
+});

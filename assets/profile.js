@@ -60,7 +60,7 @@
 
   if (!id && !slug) { block(t("profile.eyebrow", "Profile"), t("profile.none.title", "No such profile"), t("profile.none.sub", "The address needs a number, like /p/2, or a name, like /contributors/anna_meier.")); return; }
   fetch(slug ? "/api/profiles/slug/" + slug : "/api/profiles/" + id).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (r) {
-    if (r.s !== 200) { block(t("profile.eyebrow", "Profile"), t("profile.notPublic.title", "No public profile here"), t("profile.notPublic.sub", "Either the number is wrong, or the person has not set a name yet.")); return; }
+    if (r.s !== 200) { block(t("profile.eyebrow", "Profile"), t("profile.notPublic.title", "No public profile here"), t("profile.notPublic.sub", "Either the address is wrong, or the person has not switched their public page on.")); return; }
     var p = r.j.profile, pr = p.profile || {};
     document.title = p.name + " | entrosana";
     if (p.slug) {

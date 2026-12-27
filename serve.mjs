@@ -32,7 +32,9 @@ const ATRIUM_HOST = process.env.ATRIUM_HOST || "atrium.entrosana.com";
 // der Hub öffentlich gefunden werden soll — mehr ist nicht zu tun, robots.txt
 // und sitemap.xml richten sich danach. Routen mit private: true (was auf dem
 // Gerät liegt, Konto, Team) behalten den noindex-Kopf auch dann.
-const INDEXABLE = false;
+// Testbau: INDEXABLE_TEST=1 in der Umgebung (wie I18N_ENABLED unten), damit api/test/public-page.test.mjs den
+// eingeschalteten Zustand prüfen kann. Der Schalter für die Veröffentlichung bleibt das «false» in dieser Zeile.
+const INDEXABLE = false || process.env.INDEXABLE_TEST === "1";
 // Sprachen der Oberfläche (i18n, 2026-12-01). Die eine Stelle, an der eine Sprache veröffentlicht wird:
 // erst wenn sie hier steht, bekommt jede Seite sie als data-i18n-on (assets/i18n.js zeigt dann den
 // Umschalter), gibt es /de/… auf den Docs, ?lang=de mit Übersetzung schon im HTML, hreflang und
@@ -346,6 +348,23 @@ function missing(entry) {
 // /p/<id> und /contributors/<name>: das öffentliche Profil, alleinstehend ohne
 // Leiste und Kopfleiste (2026-09-10).
 const PROFILE = { file: "contributor.html", type: HTML };
+// Ob eine Profilseite in einen Suchindex darf (2026-12-27, Audit Fund 10; Entscheid: die öffentliche Seite ist die
+// Wahl der Person, und bis sie eingeschaltet ist, bleibt ihre Adresse aus dem Index). Die Hülle ist für alle
+// Profile dieselbe Datei, und welches Konto seine Seite eingeschaltet hat, weiss nur der Dienst: serve.mjs fragt ihn
+// auf derselben Maschine (API_ORIGIN), merkt sich die Antwort eine Minute und sagt im Zweifel nein (Dienst weg, keine
+// Antwort in 1,5 s). Gefragt wird nur, wenn INDEXABLE an ist; vorher trägt ohnehin jede Seite noindex. Vor diesem
+// Schritt wäre mit dem Schalter jede Profiladresse freigegeben gewesen, auch die einer Nummer ohne Seite.
+// Der Speicher ist begrenzt, denn die Pfade wählt der Besucher.
+const API_ORIGIN = process.env.API_ORIGIN || "http://127.0.0.1:4324";
+const profileSeen = new Map();
+function profileListed(path) {
+  const hit = profileSeen.get(path), now = Date.now();
+  if (hit && now - hit.t < 60e3) return Promise.resolve(hit.on);
+  const ask = path.startsWith("/p/") ? "/api/profiles/" + path.slice(3) : "/api/profiles/slug/" + path.slice("/contributors/".length);
+  return fetch(API_ORIGIN + ask, { signal: AbortSignal.timeout(1500) })
+    .then((r) => { if (r.body) r.body.cancel().catch(() => {}); return r.status === 200; }, () => false)
+    .then((on) => { if (profileSeen.size >= 2000) profileSeen.clear(); profileSeen.set(path, { on, t: now }); return on; });
+}
 const FILES = () => [...ROUTES.values(), DETAIL, PROFILE];
 // Erst die Assets, dann die Seiten: die Seiten brauchen die Hashes der Assets.
 for (const route of FILES()) if (route.type !== HTML) load(route);
@@ -515,32 +534,46 @@ createServer((req, res) => {
   // Mit der Länder-Erkennung hängt das HTML auch an Accept-Language und dem Land (data-i18n-suggest).
   const vary = isHtml && SUGGEST && LANGS_ON.length > 1 ? { "Vary": "Accept-Language, CF-IPCountry" } : {};
 
-  if (status === 200 && req.headers["if-none-match"] === entry.etag) {
-    res.writeHead(304, Object.assign({ ETag: entry.etag, "Cache-Control": "no-cache" }, vary)).end();
+  // Die Antwort, sobald feststeht, ob sie aus dem Suchindex bleiben soll. Bei einer Profilseite hängt das am Konto
+  // (profileListed oben) und steckt darum auch im ETag: wer mit dem ETag der freigegebenen Fassung nachfragt, bekommt
+  // nach dem Ausschalten die ganze Antwort mit noindex und nicht 304.
+  const answer = (noindex) => {
+    const etag = INDEXABLE && route === PROFILE ? entry.etag.replace(/"$/, noindex ? '-n"' : '-i"') : entry.etag;
+    if (status === 200 && req.headers["if-none-match"] === etag) {
+      res.writeHead(304, Object.assign({ ETag: etag, "Cache-Control": "no-cache" }, vary)).end();
+      return;
+    }
+    const headers = {
+      "Content-Type": entry.type,
+      "Content-Length": entry.body.length,
+      // no-cache statt no-store: der Browser darf behalten, muss aber mit dem
+      // ETag nachfragen. Änderungen erscheinen weiterhin sofort, Unverändertes
+      // kommt als 304 ohne Rumpf zurück statt jedes Mal ganz.
+      "Cache-Control": "no-cache",
+      "ETag": etag,
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Content-Security-Policy": CSP,
+      "Permissions-Policy": PERMISSIONS,
+    };
+    // Sprache der Antwort. Kein Vary nötig: die Sprache steht in der Adresse (?lang=), nie in einem Kopf der
+    // Anfrage; was im Browser gemerkt ist, setzt i18n.js dort um.
+    if (isHtml) headers["Content-Language"] = lang;
+    Object.assign(headers, vary);
+    if (noindex) headers["X-Robots-Tag"] = "noindex, nofollow";
+    // Die .app-Zone ist ohnehin HSTS-vorgeladen; die Kopfzeile macht es explizit.
+    if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
+    res.writeHead(status, headers);
+    res.end(req.method === "HEAD" ? undefined : entry.body);
+  };
+  if (INDEXABLE && route === PROFILE) {
+    profileListed(path).then((on) => answer(!on)).catch((e) => {
+      console.error("request failed:", req.url, e.message);
+      if (!res.headersSent) res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" }).end("internal error\n");
+    });
     return;
   }
-  const headers = {
-    "Content-Type": entry.type,
-    "Content-Length": entry.body.length,
-    // no-cache statt no-store: der Browser darf behalten, muss aber mit dem
-    // ETag nachfragen. Änderungen erscheinen weiterhin sofort, Unverändertes
-    // kommt als 304 ohne Rumpf zurück statt jedes Mal ganz.
-    "Cache-Control": "no-cache",
-    "ETag": entry.etag,
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Content-Security-Policy": CSP,
-    "Permissions-Policy": PERMISSIONS,
-  };
-  // Sprache der Antwort. Kein Vary nötig: die Sprache steht in der Adresse (?lang=), nie in einem Kopf der
-  // Anfrage; was im Browser gemerkt ist, setzt i18n.js dort um.
-  if (isHtml) headers["Content-Language"] = lang;
-  Object.assign(headers, vary);
-  if (!INDEXABLE || (route && route.private)) headers["X-Robots-Tag"] = "noindex, nofollow";
-  // Die .app-Zone ist ohnehin HSTS-vorgeladen; die Kopfzeile macht es explizit.
-  if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
-  res.writeHead(status, headers);
-  res.end(req.method === "HEAD" ? undefined : entry.body);
+  answer(!INDEXABLE || !!(route && route.private));
   } catch (e) {
     console.error("request failed:", req.url, e.message);
     if (!res.headersSent) res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" }).end("internal error\n");

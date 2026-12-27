@@ -27,7 +27,7 @@ async function up(dir, port) {
 test("journal über die schnittstelle: ohne «public» privat, nur mit true öffentlich; das öffentliche profil zeigt nur das gewollte", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-journal-"));
   const { db } = open(join(dir, "hub.sqlite"));
-  const me = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','me@x.ch','Mia Test',?,?)").run(new Date().toISOString(), new Date().toISOString()).lastInsertRowid;
+  const me = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page) VALUES ('email','me@x.ch','Mia Test',?,?,1)").run(new Date().toISOString(), new Date().toISOString()).lastInsertRowid;
   const { token } = issueToken(db, me);
   db.close();
   const port = 40000 + Math.floor(Math.random() * 20000);

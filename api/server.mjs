@@ -150,6 +150,7 @@ routes.set("GET /api/me", (ctx) => {
   const a = ctx.actor, app = a.kind === "email" ? currentApplication(db, a.id) : null;
   send(ctx.res, 200, { id: a.id, kind: a.kind, email: a.email, name: a.name, created: a.created, roles: [...a.roles], standing: standingOf(a.roles), slug: slugOf(db, a),
     ui_lang: a.ui_lang || null,   // Sprache der Oberfläche (i18n, 2026-12-01); null heisst Englisch
+    public_page: !!a.public_page,   // die öffentliche Seite: aus, bis die Person sie einschaltet (027)
     profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] },
     avatar: a.avatar ? (a.avatar_updated || "1") : null,
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
@@ -530,8 +531,9 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors\/(\d{1,12})
 // Beitragende und Punkte je Modul, für die Karten der Modulseite (öffentlich, ohne Konto).
 routes.set("GET /api/modules/meta", (ctx) => {
   const items = {};
-  for (const r of db.prepare("SELECT m.slug, a.id, a.name FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added").all()) {
-    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push({ id: r.id, name: r.name || "" });
+  // page: ob es zu dieser Person eine öffentliche Seite gibt (027); die Karte verweist nur dann auf /p/<nummer>.
+  for (const r of db.prepare("SELECT m.slug, a.id, a.name, a.email, a.confirmed, a.public_page FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added").all()) {
+    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push({ id: r.id, name: r.name || "", page: !!(r.public_page && r.confirmed && r.email && r.name) });
   }
   for (const r of db.prepare("SELECT slug, COUNT(*) n FROM points GROUP BY slug").all()) (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).points = r.n;
   send(ctx.res, 200, { items });
@@ -748,6 +750,9 @@ routes.set("PATCH /api/me", async (ctx) => {
   // Öffentliche Kontaktadresse: frei wählbar, darf leer sein, muss aber eine Adresse sein. Die Anmeldeadresse bleibt davon unberührt.
   if (body.contact !== undefined) { const c = str(body.contact, 254); if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new HttpError(400, "contact must be an e-mail address"); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
   if (body.website !== undefined) { const w = str(body.website, 200); if (w && !/^https:\/\/[^\s]+$/.test(w)) throw new HttpError(400, "website must be an https link"); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }
+  // Die öffentliche Seite (027, 2026-12-27, Audit Fund 10): true schaltet sie ein, false aus. Sie ist die Wahl der Person;
+  // ein Name allein macht niemanden mehr öffentlich. Nur true oder false, damit kein Versehen sie einschaltet.
+  if (body.public_page !== undefined) { if (typeof body.public_page !== "boolean") throw new HttpError(400, "public_page must be true or false"); sets.push("public_page = ?"); vals.push(body.public_page ? 1 : 0); changed.push(body.public_page ? "public page on" : "public page off"); }
   // Sprache der Oberfläche (i18n, 2026-12-01): en, de oder es; leer oder null löscht die Wahl.
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
@@ -755,7 +760,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
   auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
-  send(ctx.res, 200, { ok: true, name: a.name, ui_lang: a.ui_lang || null, profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] } });
+  send(ctx.res, 200, { ok: true, name: a.name, ui_lang: a.ui_lang || null, public_page: !!a.public_page, profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] } });
 });
 
 // Abmelden: nur die vorgelegte Marke wird gelöscht, andere Geräte bleiben angemeldet.
@@ -895,7 +900,7 @@ routes.set("GET /api/actors", (ctx) => {
   send(ctx.res, 200, { ok: true, items: rows.map(r => { const roles = rolesOf(db, r.id); return { id: r.id, kind: r.kind, email: r.email, name: r.name, created: r.created, roles: [...roles], standing: r.kind === "email" ? standingOf(roles) : r.kind,
     profile: { org: r.org || "", role: r.role || "", about: r.about || "", bio: r.bio || "", place: r.place || "", contact: r.contact_email || "", website: r.website || "", langs: r.langs ? String(r.langs).split(",").filter(Boolean) : [] },
     contributions: r.contributions, open_applications: r.open_applications, devices: r.devices, invites_sent: r.invites_sent, invites_accepted: r.invites_accepted,
-    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null }; }), quota: QUOTA, max_file: MAX_FILE });
+    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null, public_page: !!r.public_page }; }), quota: QUOTA, max_file: MAX_FILE });
 });
 // Alle Dienste aller Konten fürs Team (2026-09-10), dazu der Schnappschuss der Maschine: die Konsole :8396 zeigt beides.
 routes.set("GET /api/services", (ctx) => {
@@ -1086,7 +1091,7 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     if (actor.email) db.prepare("UPDATE invites SET email = '(erased)' WHERE email = ?").run(actor.email);   // erhaltene: Adresse weg
     // Name bleibt nur, wenn ein Modul unter ihm stehen bleibt; die Adresse geht immer.
     removeAll(db, FILES_ROOT, actor.id);   // Dateien des Kontos, Zeilen und Ordner (2026-09-10)
-    db.prepare("UPDATE actors SET email = NULL, name = ?, org_id = NULL, org = NULL, role = NULL, about = NULL, bio = NULL, place = NULL, contact_email = NULL, website = NULL, langs = NULL, ui_lang = NULL, avatar = NULL, avatar_type = NULL, avatar_updated = NULL WHERE id = ?").run(kept ? actor.name : "(erased)", actor.id);
+    db.prepare("UPDATE actors SET email = NULL, name = ?, org_id = NULL, org = NULL, role = NULL, about = NULL, bio = NULL, place = NULL, contact_email = NULL, website = NULL, langs = NULL, ui_lang = NULL, public_page = 0, avatar = NULL, avatar_type = NULL, avatar_updated = NULL WHERE id = ?").run(kept ? actor.name : "(erased)", actor.id);
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
   auditAppend(db, { kind: "erase", actor_id: actor.id, resource: "actor:" + actor.id, text: `${why}; ${kept} module(s) kept under the name, ${unpublished} unpublished, ${deleted} contribution(s) deleted` });

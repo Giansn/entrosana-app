@@ -4,7 +4,7 @@ import { open } from "../db.mjs";
 import { addEntry, updateEntry, deleteEntry, listJournal, publicProfile, searchPublic } from "../journal.mjs";
 test("journal: eigene einträge, öffentliches profil zeigt nur öffentliche, suche findet öffentliches", () => {
   const { db } = open(":memory:"); const now = new Date().toISOString();
-  const a = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,org,role) VALUES ('email','j@x.ch','Jana Test',?,?,'Schule am See','teacher')").run(now, now).lastInsertRowid;
+  const a = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page,org,role) VALUES ('email','j@x.ch','Jana Test',?,?,1,'Schule am See','teacher')").run(now, now).lastInsertRowid;
   const b = db.prepare("INSERT INTO actors(kind,email,created) VALUES ('email','noname@x.ch',?)").run(now).lastInsertRowid;
   const actor = { id: a, kind: "email" };
   assert.throws(() => addEntry(db, actor, "", true), /1 to 2000/);
@@ -18,6 +18,10 @@ test("journal: eigene einträge, öffentliches profil zeigt nur öffentliche, su
   // Benannt, aber nie bestätigt (2026-12-27, Audit Fund 1): kein Profil, kein Treffer.
   const c = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','fremd@x.ch','Jana Fremd',?)").run(now).lastInsertRowid;
   assert.equal(publicProfile(db, c), null); assert.deepEqual(searchPublic(db, "Fremd").people, []);
+  // Bestätigt und benannt, aber die Seite nicht eingeschaltet (2026-12-27, Fund 10): ebenso; auch ein öffentlicher Eintrag bleibt dann ungefunden.
+  const d = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','leise@x.ch','Jana Leise',?,?)").run(now, now).lastInsertRowid;
+  addEntry(db, { id: d, kind: "email" }, "Leiser Eintrag, öffentlich gemeint.", true);
+  assert.equal(publicProfile(db, d), null); assert.deepEqual(searchPublic(db, "Leise").people, []); assert.deepEqual(searchPublic(db, "Leiser Eintrag").journal, []);
   updateEntry(db, actor, e2.id, { public: true }); assert.equal(publicProfile(db, a).journal.length, 2);
   assert.throws(() => updateEntry(db, { id: b }, e1.id, { text: "hijack" }), /not found/);
   const s = searchPublic(db, "value-system"); assert.equal(s.journal.length, 1); assert.equal(s.journal[0].href, "/p/" + a + "#j" + e1.id);
@@ -25,12 +29,12 @@ test("journal: eigene einträge, öffentliches profil zeigt nur öffentliche, su
   assert.equal(searchPublic(db, "am See").people[0].line, "teacher · Schule am See");
   deleteEntry(db, actor, e2.id); assert.equal(listJournal(db, a).length, 1);
   assert.throws(() => deleteEntry(db, actor, e2.id), /not found/);
-  assert.equal(db.prepare("SELECT COUNT(*) n FROM audit WHERE kind LIKE 'journal.%'").get().n, 4);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM audit WHERE kind LIKE 'journal.%'").get().n, 5);   // vier von Jana Test, einer von Jana Leise
   db.close();
 });
 test("journal: ein eintrag ist privat, solange er nicht ausdrücklich öffentlich gesetzt wird; bestehende behalten ihren stand", () => {
   const { db } = open(":memory:"); const now = new Date().toISOString();
-  const a = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','p@x.ch','Pia Test',?,?)").run(now, now).lastInsertRowid;
+  const a = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page) VALUES ('email','p@x.ch','Pia Test',?,?,1)").run(now, now).lastInsertRowid;
   const actor = { id: a, kind: "email" };
   for (const v of [undefined, null, false, 0, "", "1", "true", "yes", {}, []]) assert.equal(addEntry(db, actor, "ohne ausdrückliches ja", v).public, 0, "wert: " + JSON.stringify(v));
   assert.equal(addEntry(db, actor, "nur der text").public, 0);

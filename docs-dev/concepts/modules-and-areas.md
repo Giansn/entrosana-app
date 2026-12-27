@@ -30,7 +30,7 @@ A newly published module starts as *still in development*. Its contributors chan
 - Facts: up to twelve label and value pairs, for example age group, duration, group size.
 - Links: up to eight lines of what you get, each a file or a page.
 - State, area and the date of the last update.
-- The contributors, each linked to their public page.
+- The contributors, each linked to their public page where they have switched one on.
 - A point button and a report form.
 
 ## Points and reports

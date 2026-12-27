@@ -8,7 +8,7 @@ Everything about the signed-in account, its public page, journal, applications a
 
 ```json
 {"id": 4, "kind": "email", "email": "you@example.org", "name": "Dominik Plumettaz", "created": "2026-09-10T09:24:59.000Z",
- "roles": ["contributor"], "standing": "contributor", "slug": "dominik-plumettaz",
+ "roles": ["contributor"], "standing": "contributor", "slug": "dominik-plumettaz", "public_page": false,
  "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
 ```
 
@@ -29,6 +29,7 @@ Everything about the signed-in account, its public page, journal, applications a
 | `contact` | an e-mail address for the public page |
 | `website` | an `https://` link |
 | `langs` | an array of language codes from the entrosana platform's list |
+| `public_page` | `true` or `false`: whether your public page exists. Off for a new account until you send `true`; anything but a boolean answers 400 |
 
 ```bash
 curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
@@ -51,7 +52,7 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
   "modules": [{"title": "…", "slug": "…", "published": "…"}], "journal": [{"id": 1, "text": "…", "created": "…", "updated": null}]}}
 ```
 
-Only accounts with a name have a public profile; the sign-in address is never included.
+A profile is public only while the account has switched its page on (`public_page`) and has a name; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
 
 ## Journal
 

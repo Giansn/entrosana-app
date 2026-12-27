@@ -21,10 +21,12 @@ Change any of them under **Profile** on [your account page](https://entrosana.ap
 
 ## Your public page
 
-Every account with a name has a public page at `/p/<number>`, also reachable under `/contributors/<name>`. It shows the fields above, your standing, the date you joined, your published modules and the journal entries you mark public.
+Your public page is off until you switch it on: **Show my public page** is the first switch under **Profile** on your account page. While it is off, nobody else can open your profile and the search does not find you, whatever you fill in. Switched on, and once you have a name, the page is at `/p/<number>`, also reachable under `/contributors/<name>`. It shows the fields above, your standing, the date you joined, your published modules, and the journal entries and files you mark public. You can switch it off again at any time.
+
+Accounts that had a public page before this switch existed kept it; their switch is on. Three things do not depend on the switch: a published module carries your name, a file you mark public keeps its link, and your picture stays reachable under `/api/avatars/<number>`.
 
 ## Journal
 
-Short entries, up to 2000 characters each, public or private as you choose per entry. A new entry is private until you switch it to public. Public entries appear on your page and in the entrosana platform's search; private ones are yours alone. You can change or delete any entry later.
+Short entries, up to 2000 characters each, public or private as you choose per entry. A new entry is private until you switch it to public. Public entries appear on your page and in the entrosana platform's search while your public page is switched on; private ones are yours alone. You can change or delete any entry later.
 
 > **Note:** The picture is stored with your account and goes with it. Removing it takes one click under Profile.

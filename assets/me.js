@@ -227,7 +227,8 @@
     var q1 = el("a", "btn btn--ghost", I18N.t("me.id.publicPage", "View public page ↗")); q1.href = me.slug ? "/contributors/" + me.slug : "/p/" + me.id; q1.target = "_blank"; q1.rel = "noopener";
     var q2 = el("a", "btn btn--ghost", I18N.t("me.id.invite", "Invite someone")); q2.href = "#invite"; q2.addEventListener("click", function (ev) { ev.preventDefault(); show("invite"); });
     var q3 = el("a", "btn btn--ghost", I18N.t("me.id.account", "Account and devices")); q3.href = "#account"; q3.addEventListener("click", function (ev) { ev.preventDefault(); show("account"); });
-    btns.appendChild(q1); btns.appendChild(q2); btns.appendChild(q3);
+    if (me.public_page && me.name) btns.appendChild(q1);   // die Seite gibt es nur eingeschaltet und mit Namen (2026-12-27)
+    btns.appendChild(q2); btns.appendChild(q3);
 
     // Bearbeiten: Name, Organisation, Rolle, Ort, eine Zeile, Biographie, Website, Sprachen, Bild.
     // Seit 2026-12-26 der Reiter «Profile» rechts: vorher klappte das Formular in der schmalen linken Spalte unter den
@@ -253,7 +254,12 @@
     var picker = langPicker(pr.langs || [], 12);
     var fL = field(I18N.t("me.edit.langs", "Languages"), picker.input, I18N.tn("me.edit.langsHelp", LANGS.length, "Type a name; Enter adds it. Up to 12, from {n} languages.", "Type a name; Enter adds it. Up to 12, from {n} languages.", { n: LANGS.length }), true);
     fL.insertBefore(picker.el, fL.querySelector(".help")); picker.el.insertBefore(picker.input, picker.el.querySelector(".langpick__list"));
-    var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
+    // Öffentliche Seite (2026-12-27, Audit Fund 10): aus, bis die Person sie hier einschaltet. Vorher hatte jedes Konto mit
+    // einem Namen eine; Konten von früher behalten ihre und schalten sie hier aus.
+    var pageT = toggle(I18N.t("me.edit.publicPage", "Show my public page"), me.public_page);
+    var fPg = el("div", "field"); fPg.appendChild(pageT);
+    fPg.appendChild(el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody else can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way.", { id: me.id })));
+    var fs1 = el("fieldset"); [fPg, fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
     nf.appendChild(na); var nout = live(); nf.appendChild(nout);
     nf.addEventListener("submit", function (ev) {
@@ -262,7 +268,7 @@
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
       nb.disabled = true; note(nout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
+      api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value(), public_page: pageT.input.checked }) })
         .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
         .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });

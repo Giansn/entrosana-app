@@ -100,7 +100,10 @@ test("vorschlag ohne konto: keine seite, kein name, kein treffer in der suche, b
     assert.equal(me.actor.name, "Bob Zweit");
     const mine = async () => (await s.call("GET", "/api/contributions", undefined, me.token)).j.items.map(c => [c.title, c.status]).sort();
     assert.deepEqual(await mine(), [["First", "received"], ["Second", "confirmed"]]);
-    assert.equal((await s.call("GET", "/api/profiles/" + me.actor.id)).j.profile.name, "Bob Zweit");   // bestätigt und benannt: jetzt gibt es die Seite
+    // Bestätigt und benannt: eine öffentliche Seite gibt es trotzdem erst, wenn er sie einschaltet (027).
+    assert.equal((await s.call("GET", "/api/profiles/" + me.actor.id)).s, 404);
+    await s.call("PATCH", "/api/me", { public_page: true }, me.token);
+    assert.equal((await s.call("GET", "/api/profiles/" + me.actor.id)).j.profile.name, "Bob Zweit");
     // Der Verweis zum ersten, später geöffnet: bestätigt den ersten und ändert den Namen nicht mehr.
     r = await s.call("GET", "/api/verify?token=" + toFirst);
     assert.equal(r.j.confirmed, 1); assert.equal(r.j.proposal.title, "First");
@@ -147,7 +150,9 @@ test("bestehendes konto: ein fremder vorschlag benennt es nicht, und die eigene 
     assert.deepEqual((await s.call("GET", "/api/search?q=Stranger")).j.people, []);
     await s.call("PATCH", "/api/me", { name: "Stilla Still" }, token);
     assert.equal((await s.call("POST", "/api/me/invites", { email: "alt@schule.example" }, token)).s, 200);
-    // Mit eigenem Namen ist ihre Seite da; wer mit ihrem Konto angemeldet einen Vorschlag schickt, ist sofort bestätigt.
+    // Mit eigenem Namen und eingeschalteter Seite ist sie da; wer mit ihrem Konto angemeldet einen Vorschlag schickt, ist sofort bestätigt.
+    assert.equal((await s.call("GET", "/api/profiles/" + quiet)).s, 404);
+    await s.call("PATCH", "/api/me", { public_page: true }, token);
     assert.equal((await s.call("GET", "/api/profiles/" + quiet)).j.profile.name, "Stilla Still");
     r = await s.call("POST", "/api/contributions", proposal("still@schule.example", "Egal"), token);
     assert.equal(r.j.status, "confirmed");
