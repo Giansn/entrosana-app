@@ -1323,7 +1323,7 @@ routes.set("GET /api/me/export", async (ctx) => {
   spend(ctx);
   auditAppend(db, { kind: "export", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "self-service export" });
   // Stück um Stück, mit begrenztem Speicher (vierte Runde, N2): dasselbe JSON wie zuvor für den, der es ganz liest.
-  await sendPieces(ctx, exportPieces(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
+  await sendPieces(ctx, exportPieces(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-export-${ctx.actor.id}.json"` });
 });
 
 // Löschen der eigenen Daten. Veröffentlichte Module bleiben nur, wenn die Person

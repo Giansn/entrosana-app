@@ -200,7 +200,7 @@
         .then(function (r) {
           btn.disabled = false;
           if (r.s === 202) { if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }
-          else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "Too many attempts from here; try again in an hour."));
+          else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "Too many sign-in requests this hour, from here or in total; try again in an hour."));
           else note(where, "warn", t("me.sent.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
         })
         .catch(function () { btn.disabled = false; note(where, "idle", t("me.unreachable", "The platform's server is not reachable right now.")); });
@@ -738,19 +738,27 @@
     var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download what is stored with your account. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to."));
     var da = el("div", "actions");
     var ex = el("a", "btn btn--ghost", I18N.t("me.data.download", "Download my data")); ex.href = "/api/me/export";
+    // Erst die Antwort ansehen, dann speichern (2026-12-27): bis dahin landete jede Antwort in der Datei, auch eine Absage
+    // («too many changes this hour», abgelaufene Anmeldung), und wer nicht hineinsah, hielt sie für seine Daten. Bricht
+    // die Antwort mitten im Export ab, ist sie kein JSON; auch dann wird nichts gespeichert.
+    var exOut = el("div"); exOut.setAttribute("role", "status");
+    var exNo = function (why) { note(exOut, "warn", I18N.t("me.data.notDownloaded", "Nothing was downloaded: {error}.", { error: why })); };
     ex.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      fetch("/api/me/export", { headers: headers() }).then(function (r) { return r.json(); }).then(function (j) {
-        var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));
-        a.download = "entrosana-hub-export.json"; document.body.appendChild(a); a.click(); a.remove();
-      });
+      ev.preventDefault(); exOut.textContent = "";
+      fetch("/api/me/export", { headers: headers() }).then(function (r) {
+        return r.json().then(function (j) {
+          if (r.status !== 200) return exNo(why({ s: r.status, j: j }));
+          var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));
+          a.download = "entrosana-export.json"; document.body.appendChild(a); a.click(); a.remove();
+        });
+      }).catch(function () { exNo(I18N.t("me.data.brokeOff", "the platform's answer did not arrive in full; try again")); });
     });
     var so2 = el("button", "btn btn--ghost", I18N.t("me.data.signOut", "Sign out on this device")); so2.type = "button";
     so2.addEventListener("click", function () {
       var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
       api("/api/me/token", { method: "DELETE" }).then(done, done);
     });
-    da.appendChild(ex); sec3.appendChild(da); dva.insertBefore(so2, dva.firstChild);
+    da.appendChild(ex); sec3.appendChild(da); sec3.appendChild(exOut); dva.insertBefore(so2, dva.firstChild);
 
     // Aufklärung: was der Record Trail ist und wer was sieht; Einzelheiten in der Datenschutzerklärung. Seit 2026-12-26
     // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.

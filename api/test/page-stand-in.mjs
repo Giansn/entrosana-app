@@ -133,7 +133,7 @@ export async function page({ script, search = "", hash = "", hosts = [], prepare
   const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
   const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
-  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers });
+  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.

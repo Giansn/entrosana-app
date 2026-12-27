@@ -43,7 +43,7 @@ test("ein konto mit 400 000 zeilen bekommt seinen ganzen export; der speicher bl
     const asked = JSON.parse(said).filter(([t]) => t >= t0 && t <= t1); const waits = asked.map(([, w]) => w), during = waits.length;
     assert.ok(asked.every(([, , ok]) => ok));
     assert.equal(res.status, 200);
-    assert.equal(res.headers.get("content-disposition"), `attachment; filename="entrosana-hub-export-${s.wera.id}.json"`);
+    assert.equal(res.headers.get("content-disposition"), `attachment; filename="entrosana-export-${s.wera.id}.json"`);
     assert.equal(res.headers.get("content-type"), "application/json; charset=utf-8"); assert.equal(res.headers.get("cache-control"), "no-store");
     // Ganz und gültig: jede der 400 000 Zeilen, dazu die Zeile dieses Exports, in der Folge der Kette; nichts aus der Zeit davor, nichts von anderen.
     const out = JSON.parse(text);

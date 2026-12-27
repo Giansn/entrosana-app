@@ -19,14 +19,17 @@ Every error is a status code and a body `{"error": "…"}` with the reason in pl
 
 ## Rate limits
 
-Counted in memory per hour, not stored.
+Counted in memory per hour, not stored; a restart of the platform empties them. An origin is an IPv4 address, or the first 64 bits of an IPv6 address: the rest belongs to the same connection. Beyond a limit the answer is 429, and the refused call stores and changes nothing.
 
 | What | Limit |
 |---|---|
-| sign-in links | 5 an hour per address, counted apart from the other forms under that address; 5 per origin; `you+tag@…` counts as `you@…` |
-| proposals | 5 an hour per address, 5 per origin |
-| sign-in links in total | 60 an hour, counted on their own, so the other forms cannot use them up |
-| all other mails in total | 60 an hour. Beyond it nothing is sent later: a proposal is stored and its answer says `"mail": false` (send it again later, or signed in, or write to info@entrosana.com); an invitation and the contact form answer 429; a request is stored, but neither its receipt nor the notice to the team goes out (the team still finds it in its list); the notices to the team about a new application or a confirmed proposal are left out the same way (both stand on the team's review page); the notice to a dormant account waits for the next run, six hours later, and its three months count only from a notice that went out. Letters about a decision and the notice about a new device are not counted and always go out |
+| all forms without an account | 5 an hour per origin: sign-in links, proposals, requests and the contact form together |
+| sign-in links | 5 an hour per address, counted apart from the other forms under that address; `you+tag@…` counts as `you@…` |
+| proposals, requests, contact form and invitations | 5 an hour per address, counted together |
+| sign-in links in total | 60 an hour, counted on their own, so the other forms cannot use them up; beyond them a sign-in request answers 429 |
+| stored requests in total | 200 an hour |
+| changes of an account | 120 an hour, 1200 for the team: every call that writes a line into the platform's record, such as saving the profile, a picture, a journal entry, a file, a service, a module, or the data export; beyond it the answer is «too many changes this hour; try again later». Signing out, on this device or on others, and erasing the account are not counted and always work |
+| all other mails in total | 60 an hour. Beyond it nothing is sent later: a proposal without a session for its address, an invitation and the contact form answer 429 and store nothing (send the proposal again later, or signed in, or write to info@entrosana.com); a request is stored, but neither its receipt nor the notice to the team goes out (the team still finds it in its list); the notices to the team about a new application or a confirmed proposal are left out the same way (both stand on the team's review page); the notice to a dormant account waits for the next run, six hours later, and its three months count only from a notice that went out. Letters about a decision and the notice about a new device are not counted and always go out |
 | invitations | 10 attempts an hour per account, refused ones included |
 | searches | 1200 an hour per origin |
 | journal entries | 60 an hour per account |

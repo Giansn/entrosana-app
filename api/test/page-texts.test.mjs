@@ -112,7 +112,7 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   for (const [name, t] of both("how-to/keep-files.md")) assert.ok(t.includes("a copy that a browser or the delivery network fetched while the file was public can still be served for about five minutes after that."), name);
   for (const [name, t] of both("reference/files.md")) assert.ok(t.includes("So the link to a file that was just made private, renamed or deleted can still answer for about five minutes."), name);
   for (const [name, t] of [...both("how-to/export-or-erase.md"), ...both("reference/accounts-and-profiles.md")]) { assert.ok(t.includes("what is stored with your account: account, profile, journal,"), name); assert.doesNotMatch(t, /everything the platform holds about you/, name); }
-  for (const [name, t] of [...both("reference/errors-and-limits.md"), ...both("reference/requests-and-proposals.md")]) { assert.doesNotMatch(t, /in a few minutes/, name); assert.match(t, /send it again later/, name); }
+  for (const [name, t] of [...both("reference/errors-and-limits.md"), ...both("reference/requests-and-proposals.md")]) { assert.doesNotMatch(t, /in a few minutes/, name); assert.match(t, /send (it|the proposal) again later/, name); }
   // Die Kette rechnet nur das Team nach (GET /api/audit/verify verlangt das Recht «decide»: reviewer und owner): so steht
   // es auf der Kontoseite, und so in den Docs (vorher «anyone can verify», «Anyone may call it», und der Aufruf stand
   // unter «Public, no token»).
