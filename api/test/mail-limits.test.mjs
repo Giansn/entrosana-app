@@ -84,6 +84,16 @@ test("anmeldelinks: was nicht hinausging und was schon benutzt ist, zählt nicht
   } finally { await s.down(); }
 });
 
+// Nachprüfung, S3: fällt die Mail kurz aus, brauchten die vergeblichen Versuche die sechzig Briefe der Stunde auf, und danach kam bis zu
+// einer Stunde lang niemand mehr hinein.
+test("anmeldelinks: vergebliche briefe brauchen die sechzig der stunde nicht auf", async () => {
+  const s = await up({ MAIL_FAIL_ON: "kaputt@example.org" });
+  try {
+    for (let i = 1; i <= 65; i++) assert.equal((await signIn(s, "kaputt@example.org")).status, 502, "gescheitert " + i);
+    assert.equal((await signIn(s, "vera@example.org")).status, 202);
+  } finally { await s.down(); }
+});
+
 const py = spawnSync("python3", ["--version"]);
 test("mail-send.py: dieselbe regel für empfänger und antwort-an, ohne verbindung nach draussen", { skip: py.status !== 0 && "python3 fehlt" }, () => {
   const home = mkdtempSync(join(tmpdir(), "entrosana-mailsend-"));

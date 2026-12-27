@@ -339,7 +339,9 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (full) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   // Was nicht hinausging, zählt nicht für die Adresse (sechste Prüfung, F3): sonst hiess es nach drei Fehlern «open the newest one».
-  if (!r.ok) { limits.back(box); throw new HttpError(502, "mail failed"); }
+  // Auch nicht für die sechzig der Stunde (Nachprüfung, S3): nach einem Ausfall der Mail wären sonst alle bis zu einer Stunde ausgesperrt.
+  // Für den Anschluss zählt es weiter; einer allein kommt so auf höchstens 35 Versuche.
+  if (!r.ok) { limits.back(box); limits.back("mail:signin"); throw new HttpError(502, "mail failed"); }
   send(ctx.res, 202, { ok: true, sent: true });
 });
 
@@ -1297,7 +1299,11 @@ patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,1080})$/, {
     if (ctx.req.method === "HEAD") return ctx.res.end();
     // pipeline() schliesst die Datei auch, wenn die Leserin abbricht; pipe() liess sie offen, bei jedem Abbruch eine mehr. Ins Protokoll nur,
     // was die Datei selbst betrifft (sie fehlt auf der Platte), nicht der Abbruch.
-    downloads++; pipeline(createReadStream(path), ctx.res, (e) => { downloads--; if (e && e.path) report("download")(e); });
+    // Der Platz hängt an der Datei, und die Datei an der Leitung (Nachprüfung, S1): schickt jemand viele Anfragen in einem Zug und legt auf,
+    // meldet Node das Ende der Antworten, die noch anstanden, nicht; pipeline() rief dann nie zurück, und die Plätze blieben belegt.
+    const file = createReadStream(path), line = ctx.req.socket, stop = () => file.destroy();
+    downloads++; line.once("close", stop); file.once("close", () => { downloads--; line.off("close", stop); });
+    pipeline(file, ctx.res, (e) => { if (e && e.path) report("download")(e); });
   },
 }]);
 // /contributors/<name>: dieselbe Antwort, aufgelöst über den aus dem Namen gerechneten Slug.

@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readlinkSync } from "node:fs";
 import { request } from "node:http";
+import { connect } from "node:net";
 import { up, waitFor } from "./api-stand-in.mjs";
 
 const MB = 1024 * 1024, SIZE = 20 * MB;
@@ -36,5 +37,27 @@ test("downloads: vierzig zugleich, der nächste hört wann wieder; wer abbricht,
     await waitFor(() => held(s, "/files/") === 0, "nach zweihundert Abbrüchen ist nichts offen", 10000);
     const whole = await fetch(s.base + path); assert.equal(whole.status, 200); assert.equal((await whole.arrayBuffer()).byteLength, SIZE);
     await waitFor(() => held(s, "/files/") === 0, "auch der ganze Download schliesst seine Datei", 10000); assert.ok(s.alive());
+  } finally { await s.down(); s.clean(); }
+});
+
+// Nachprüfung, S1: wer 45 Anfragen in einem Zug auf eine Leitung legte und auflegte, belegte alle Plätze, bis der Dienst neu startete.
+// Node meldet das Ende der Antworten nicht, die beim Auflegen noch anstanden.
+test("downloads: viele anfragen in einem zug, dann aufgelegt: alle plätze und dateien sind wieder frei", { skip: process.platform !== "linux" && "liest /proc" }, async () => {
+  const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Autorin", { page: 1 }) }) });
+  try {
+    const put = await s.raw("PUT", "/api/me/files", { token: s.anna.token, body: Buffer.concat([Buffer.from("%PDF-1.4\n"), Buffer.alloc(SIZE - 9, 32)]), headers: { "Content-Type": "application/pdf", "X-File-Name": "zug.pdf" } });
+    assert.equal(put.s, 201, JSON.stringify(put.j));
+    const id = put.j.item.id; assert.equal((await s.call("PATCH", "/api/me/files/" + id, { public: true }, s.anna.token)).s, 200);
+    const path = `/api/files/${s.anna.id}/${id}/zug.pdf`, u = new URL(s.base);
+    for (let i = 1; i <= 2; i++) {
+      const line = connect({ host: u.hostname, port: Number(u.port) }); line.on("error", () => {});
+      line.write(`GET ${path} HTTP/1.1\r\nHost: ${u.host}\r\nCF-Connecting-IP: 203.0.113.9\r\n\r\n`.repeat(45));
+      await waitFor(() => held(s, "/files/") === 40, "vierzig Dateien sind offen, Zug " + i, 10000);
+      line.destroy();
+      await waitFor(() => held(s, "/files/") === 0, "aufgelegt: keine Datei bleibt offen, Zug " + i, 10000);
+    }
+    const open = await Promise.all(Array.from({ length: 40 }, () => slow(s, path)));
+    assert.deepEqual([...new Set(open.map((x) => x.s))], [200]); for (const x of open) x.end();
+    await waitFor(() => held(s, "/files/") === 0, "danach ist nichts offen", 10000); assert.ok(s.alive());
   } finally { await s.down(); s.clean(); }
 });
