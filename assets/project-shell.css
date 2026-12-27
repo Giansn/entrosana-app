@@ -141,7 +141,7 @@ body{
   --paper:#21252C; --paper-2:#272C34;
   --card-bg:#2A2F39; --field-bg:#242932;
   --line:#39404C; --line-2:#434B58; --line-ui:#78808F;
-  --e-muted:#9CA4B2; --warn:#DC7A6E;
+  --e-muted:#AFB5C1; --warn:#E7A59C;
   --bg:var(--paper); --bg-2:var(--card-bg); --bg-3:var(--paper-2);
   --bg-hover:color-mix(in srgb, var(--seal) 8%, var(--card-bg));
   --bg-active:color-mix(in srgb, var(--seal) 15%, var(--card-bg));
@@ -153,7 +153,7 @@ body{
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --e-muted:#A4ACBA; --muted:#A4ACBA; --ink-2:#CDD1D8; --warn:#DF9186;   /* --warn wie in app.css: 4.78:1 auf der helleren Karte (2026-12-27) */
+    --e-muted:#BBC1CB; --muted:#BBC1CB; --ink-2:#CDD1D8; --warn:#E9B4AD;   /* wie in app.css (2026-12-27) */
   }
 }
 
@@ -166,7 +166,7 @@ body{
   background:none; border:0; padding:.25rem .7rem; cursor:pointer;
 }
 .view__tools .seg button.is-on{
-  background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--seal);
+  background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--ink);   /* 2026-12-27: das Siegel hatte auf seiner eigenen Tönung 3.54:1 bis 3.88:1 */
 }
 .view__tools select, .view__tools .ghost{
   font-family:var(--font-mono); font-size:.78rem; color:var(--ink-2);
@@ -249,7 +249,7 @@ body{
 /* Erledigt in Grün, in Bahn, Punkt und Kreis. */
 .sec__badge[data-lane="done"], .col__badge--done{ background:var(--done) !important }
 .check.on{ background:var(--done) !important; border-color:var(--done) !important }
-.pill--done{ color:var(--done); border-color:color-mix(in srgb, var(--done) 45%, var(--line)) }
+.pill--done{ color:var(--done-text); border-color:color-mix(in srgb, var(--done) 45%, var(--line)) }
 .navitem .swatch[data-lane="done"]{ background:var(--done) }
 
 /* Das Eingabefenster der Seite, gleiche Form wie das Details-Fenster. */
@@ -400,9 +400,9 @@ body{
     border:1px solid var(--line-ui); border-radius:999px; background:none; color:var(--ink-2);
     font-family:var(--font-mono); font-size:.8rem; cursor:pointer;
   }
-  .lanebar__b.is-on{ border-color:var(--seal); color:var(--seal); background:color-mix(in srgb, var(--seal) 12%, transparent) }
+  .lanebar__b.is-on{ border-color:var(--seal); color:var(--ink); background:color-mix(in srgb, var(--seal) 12%, transparent) }
   .lanebar__n{ color:var(--muted) }
-  .lanebar__b.is-on .lanebar__n{ color:var(--seal) }
+  .lanebar__b.is-on .lanebar__n{ color:var(--ink) }
 }
 
 /* Fenster «Details» (2026-12-27): Löschen steht links unten, abgesetzt von Abbrechen und Speichern. */

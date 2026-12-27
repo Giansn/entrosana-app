@@ -27,7 +27,7 @@
   --p2:var(--seal);
   --p3:var(--line-ui);
   --p4:var(--e-muted);
-  --due:var(--verify);
+  --due:var(--verify-text);
   --due-over:var(--warn);
   --font:Calibri, Carlito, "Segoe UI", system-ui, -apple-system, sans-serif;
   --mono:"Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -40,7 +40,7 @@
   color-scheme:light;
   /* Grund, Linien, Siegel und Schatten kommen aus app.css (2026-12-27): hier standen ältere Werte, und die Projektseite war im Hellen fast weiss
      statt im Ton der Plattform. Die --e-Namen sind die dieser Datei, mit denselben Werten wie dort. */
-  --e-ink:#16181d; --e-ink-2:#3A3F49; --e-muted:#5C6067; --e-line:#A8C4C9;
+  --e-ink:#16181d; --e-ink-2:#3A3F49; --e-muted:#5A5E65; --e-line:#A8C4C9;
 }
 :root[data-theme="light"]{
   --bg:#fff; --bg-2:#fafafa; --bg-3:#f5f5f5;
@@ -182,7 +182,7 @@ button{ cursor:pointer }
 }
 .task__content:focus{ outline:none }
 .task__content:not(:focus){ pointer-events:none }   /* die Karte lässt sich auch am Titel ziehen (project.js, row "click") */
-.task__content::placeholder{ color:var(--muted); opacity:.7 }
+.task__content::placeholder{ color:var(--muted) }
 
 .task__info{ display:flex; flex-wrap:wrap; gap:.3rem }
 /* Eine Zeile. Wo der Name der Spalte keinen Platz hat (schmales Fenster, längere Sprache), rückt der Rest in eine zweite,
@@ -608,7 +608,7 @@ body{
 .ghost:hover{ border-color:var(--seal); color:var(--seal) }
 .iconbtn{ border-color:var(--line-ui); color:var(--seal) }
 .seg{ border-color:var(--line) }
-.seg .is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--seal) }
+.seg .is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--ink) }
 :focus-visible{ outline:2px solid var(--seal); outline-offset:2px }
 
 select, input, textarea{
@@ -635,7 +635,7 @@ select, input, textarea{
 .pill--pending    { color:var(--e-muted); border-color:var(--line-ui) }
 .pill--in_progress{ color:var(--seal);    border-color:color-mix(in srgb, var(--seal) 45%, var(--line)) }
 .pill--audit      { color:var(--seal-2);  border-color:color-mix(in srgb, var(--seal-2) 45%, var(--line)) }
-.pill--done       { color:var(--verify);  border-color:color-mix(in srgb, var(--verify) 45%, var(--line)) }
+.pill--done       { color:var(--verify-text);  border-color:color-mix(in srgb, var(--verify) 45%, var(--line)) }
 
 /* Die helle Fassung dieser Demo lief auf eigenen Grauwerten. Hier gilt wieder
    die Palette aus §3, damit beide Auftritte dieselbe helle Fassung zeigen. */

@@ -234,7 +234,7 @@ p{ margin:0 0 var(--pad-para) }
 }
 .crumb{ font-family:var(--font-mono); font-size:.82rem; color:var(--muted) }
 .crumb b{ color:var(--ink); font-weight:600 }
-.crumb i{ font-style:normal; padding:0 .45rem; opacity:.5 }
+.crumb i{ font-style:normal; padding:0 .45rem }
 .search{
   margin-left:auto; display:flex; align-items:center; gap:.5rem;
   border:1px solid var(--line-ui); border-radius:var(--radius); background:var(--field-bg);
@@ -350,7 +350,7 @@ p{ margin:0 0 var(--pad-para) }
 .svc__w{ color:var(--ink-2) }
 .svc__p{ font-family:var(--font-mono); font-size:.8rem; color:var(--seal) }
 .svc__s{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted) }
-.svc__s.ok{ color:var(--verify) }
+.svc__s.ok{ color:var(--verify-text) }
 .svc__s.warn{ color:var(--warn) }
 .svc__grp td{
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.16em;
@@ -398,7 +398,7 @@ p{ margin:0 0 var(--pad-para) }
 .step.done .step__t{ color:var(--muted) }
 .step__n{ display:block; color:var(--muted); font-size:.82rem; margin-top:.1rem }
 .step__r{ font-family:var(--font-mono); font-size:.76rem; text-align:right; color:var(--muted) }
-.step__r.has{ color:var(--verify) }
+.step__r.has{ color:var(--verify-text) }
 .step__note{
   grid-column:3/-1; margin-top:.5rem; border:1px solid var(--line); border-radius:3px;
   background:var(--field-bg); padding:.45rem .6rem; color:var(--ink-2); font-size:.86rem;
@@ -442,7 +442,7 @@ p{ margin:0 0 var(--pad-para) }
 
 /* ---------- §6 Fehlende Bauteile ---------- */
 .note{ font-family:var(--font-mono); font-size:var(--step--1); display:flex; align-items:center; gap:.5rem }
-.note--ok{ color:var(--verify) }
+.note--ok{ color:var(--verify-text) }
 .note--warn{ color:var(--warn) }
 .note--idle{ color:var(--muted) }
 
@@ -763,7 +763,7 @@ p{ margin:0 0 var(--pad-para) }
 .bar__b:hover{ border-color:var(--seal); color:var(--seal) }
 .seg{ display:inline-flex; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden }
 .seg .bar__b{ border:0; border-radius:0; padding:.2rem .7rem }
-.seg .bar__b.is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--seal) }
+.seg .bar__b.is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--ink) }
 .bar__sel{ display:inline-flex; align-items:center; gap:.35rem }
 .bar__sel select{
   font:inherit; font-size:var(--step--1); color:var(--ink-2); background:var(--field-bg);
@@ -831,7 +831,7 @@ p{ margin:0 0 var(--pad-para) }
 }
 .sec__body.is-over .sec__empty,
 .col.is-over .sec__empty{
-  border-color:var(--seal); color:var(--seal);
+  border-color:var(--seal); color:var(--ink);
   background:color-mix(in srgb, var(--seal) 8%, transparent);
 }
 .sec__h--loose{ opacity:.85 }
@@ -1048,7 +1048,7 @@ p{ margin:0 0 var(--pad-para) }
   font:inherit; font-family:var(--font-mono); font-size:.78rem;
   text-align:left; padding:.45rem .4rem; border-radius:var(--radius); margin-top:.15rem;
 }
-.col__add:hover{ color:var(--seal); background:color-mix(in srgb, var(--seal) 8%, transparent) }
+.col__add:hover{ color:var(--ink); background:color-mix(in srgb, var(--seal) 8%, transparent) }
 .col__addin{
   width:100%; font:inherit; font-size:.88rem; color:var(--ink);
   background:var(--field-bg); border:1px solid var(--seal);
@@ -1126,8 +1126,14 @@ p{ margin:0 0 var(--pad-para) }
    Gemessen gegen --card-bg #2A2F39: --muted stand bei 4.46:1 (AA verlangt
    4.5:1 für Fliesstext), --warn bei 3.76:1, --line-ui als Komponentenrand
    bei 2.69:1 (Soll 3:1). Drei Töne angehoben, der Farbcharakter bleibt;
-   die helle Fassung erfüllt AA bereits und bleibt unangetastet. */
-:root{ --muted:#9CA4B2; --warn:#DC7A6E }
+   die helle Fassung erfüllt AA bereits und bleibt unangetastet.
+   2026-12-27 (Durchsicht der Barrierefreiheit): gerechnet war das gegen die Karte und den Grundton. Der Schimmer
+   steht aber fest im Fenster, und der Text rollt darüber. Am hellsten ist er gleich unter der Kopfleiste: #314A53,
+   auf Geräten mit heller Systemeinstellung #3A525A, in der hellen Fassung #C6DFE2 (dort der dunkelste Ort). Da
+   hatte --muted noch 3.74:1, --warn 3.3:1. Jetzt erreicht jede Schriftfarbe auch dort 4.5:1.
+   --verify und --done bleiben, was sie sind: Flächen, Punkte und der Schimmer selbst. Als Schrift gelten
+   --verify-text, --done-text und --dev-text. api/test/contrast.test.mjs rechnet alle nach. */
+:root{ --muted:#AFB5C1; --warn:#E7A59C; --verify-text:#5BC7B2; --done-text:#6AC791; --dev-text:#D9B340 }
 
 /* ---------- Heller Arbeitsplatz ----------
    Eigentümer 2026-09-11, wie auf entrosana.com: auf Rechnern mit heller
@@ -1139,13 +1145,13 @@ p{ margin:0 0 var(--pad-para) }
    Denselben Satz trägt project-shell.css für /project.
    2026-12-27 (vierte Runde, dritte Prüfung N5): die Warnfarbe geht mit. Sie ist auch Schrift («Danger zone»,
    «Erase my data», der Knopf «p1», jede Fehlerzeile), und auf der helleren Karte #333842 stand der Wert von oben nur
-   noch mit 3.95:1, verlangt sind 4.5:1. Mit #DF9186 sind es 4.78:1 auf der Karte und 5.54:1 auf dem Grund; der
-   Farbton bleibt, wie bei --muted und --ink-2. */
+   noch mit 3.95:1, verlangt sind 4.5:1. Der Farbton bleibt, wie bei --muted und --ink-2. Die Werte stammen aus der
+   Durchsicht darüber: 4.5:1 auch dort, wo der Schimmer am hellsten ist. */
 @media (prefers-color-scheme: light){
   :root:not([data-theme="light"]){
     --paper:#2A2E35; --paper-2:#30353D; --card-bg:#333842; --field-bg:#2D323B;
     --line:#434A56; --line-2:#4D5562; --line-ui:#828A99;
-    --muted:#A4ACBA; --ink-2:#CDD1D8; --warn:#DF9186;
+    --muted:#BBC1CB; --ink-2:#CDD1D8; --warn:#E9B4AD; --verify-text:#76D0BF; --done-text:#84D1A5; --dev-text:#E2C262;
   }
 }
 
@@ -1444,7 +1450,7 @@ html{ scrollbar-gutter:stable }
 .grp__n{ font-weight:600 }
 .grp__c{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted) }
 .grp__s{ margin-left:auto; font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted) }
-.grp__s.ok{ color:var(--verify) }
+.grp__s.ok{ color:var(--verify-text) }
 .grp__s.warn{ color:var(--warn) }
 .grp__body{ border-top:1px solid var(--line); padding:0 }
 .grp .tbl th{ padding-top:.6em }
@@ -1455,7 +1461,7 @@ html{ scrollbar-gutter:stable }
   border:1px solid var(--line); border-radius:999px; padding:.08rem .45rem; white-space:nowrap;
 }
 .origin--module{ color:var(--seal); border-color:color-mix(in srgb, var(--seal) 40%, var(--line)) }
-.origin--own{ color:var(--verify); border-color:color-mix(in srgb, var(--verify) 40%, var(--line)) }
+.origin--own{ color:var(--verify-text); border-color:color-mix(in srgb, var(--verify) 40%, var(--line)) }
 
 .rowact{ white-space:nowrap; background:none; border:0; padding:.2rem .35rem; cursor:pointer; color:var(--muted); font:inherit; font-size:.9rem }
 .rowact:hover{ color:var(--ink) }
@@ -1641,7 +1647,7 @@ html{ scrollbar-gutter:stable }
   /* Auf dem getönten Grund verfehlten die alten Werte die Lesbarkeitsschwelle:
      --muted lag bei 3.82:1, --seal bei 4.37:1 (Soll 4.5:1). Eine Stufe tiefer,
      der Farbcharakter bleibt. Gemessen gegen Grund und gegen die weisse Karte. */
-  --muted:#5C6067; --seal:#066675;
+  --muted:#5A5E65; --seal:#066675; --warn:#A9372C; --verify-text:#0B6B5C; --done-text:#176D39; --dev-text:#7A5700;
   --shadow-1:0 1px 2px rgba(16,32,36,.07),0 4px 10px rgba(16,32,36,.10);
   --shadow-2:0 3px 6px rgba(16,32,36,.09),0 12px 28px rgba(16,32,36,.13),0 28px 56px rgba(16,32,36,.08);
 }
@@ -1795,7 +1801,7 @@ html{ scrollbar-gutter:stable }
   border:1px solid var(--line-ui); border-radius:999px; background:none; color:var(--ink);
   font-size:var(--step--1); padding:.25rem .7rem; cursor:pointer; text-align:left;
 }
-.langpick__opt:hover, .langpick__opt.is-hi{ border-color:var(--seal); color:var(--seal); background:color-mix(in srgb, var(--seal) 10%, transparent) }
+.langpick__opt:hover, .langpick__opt.is-hi{ border-color:var(--seal); color:var(--ink); background:color-mix(in srgb, var(--seal) 10%, transparent) }
 .langpick__none{ font-size:var(--step--1); color:var(--muted) }
 .me__list{ list-style:none; margin:0; padding:0; display:grid; gap:.1rem }
 .me__row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; padding:.5rem 0; border-top:1px solid var(--line) }
@@ -1865,7 +1871,7 @@ html{ scrollbar-gutter:stable }
 .me__day + .me__row{ border-top:0 }
 
 /* Zustände der Karten (2026-09-09): development bernstein, idea grau; finished bleibt note--ok. */
-.note--dev{ color:#C9A227 } .note--dev .led{ background:#C9A227; box-shadow:0 0 6px rgba(201,162,39,.55) }
+.note--dev{ color:var(--dev-text) } .note--dev .led{ background:#C9A227; box-shadow:0 0 6px rgba(201,162,39,.55) }
 .note--idea{ color:var(--muted) } .note--idea .led{ background:var(--muted); box-shadow:none }
 
 /* Schlange (/review), eigene Module (/me/modules), Punkte (2026-09-09). */
@@ -1879,8 +1885,9 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 /* 2026-09-09: in den Kästen dieselbe Schrift wie im Rest der Seite (Calibri/Carlito), keine Mono-Spalten. */
 .rev, .rev .fine, .rev__id{ font-family:var(--font-sans) }
 .rev__id{ color:var(--muted) } .rev__id > span:first-child{ color:var(--seal); font-weight:600 }
-/* Abgeschlossene Kästen (2026-09-09): grüne Marke «done», leicht zurückgenommen. */
-.rev--done{ opacity:.78 } .rev--done:hover{ opacity:1 }
+/* Abgeschlossene Kästen (2026-09-09): grüne Marke «done», leicht zurückgenommen. Seit 2026-12-27 liegen sie flach, ohne
+   Karte und Schatten: die Deckkraft von 78 % nahm auch der Schrift den Kontrast (3.28:1 bis 3.88:1). */
+.rev--done{ background:none; box-shadow:none }
 .rev__done{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase }
 .rev__t{ font-weight:600; margin:0 } .rev__t a{ color:inherit }
 .rev__pre{ white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.55; margin:.4rem 0 1rem }
@@ -1942,7 +1949,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 }
 
 /* Helles Thema (2026-09-10): Bernstein und aktive Chips mit ausreichendem Kontrast. */
-:root[data-theme="light"] .note--dev{ color:#7E5A00 }
 :root[data-theme="light"] .note--dev .led{ background:#7E5A00; box-shadow:none }
 :root[data-theme="light"] .chip--on{ color:#fff }
 
@@ -1957,7 +1963,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .svc__dir{ display:inline-flex; flex-wrap:wrap; max-width:100%; margin:.1rem 0 }
 .svc__dir .bar__b{ font:inherit; font-size:var(--step--1); cursor:pointer; background:none; color:var(--ink-2); border:0; border-radius:0; padding:.45rem .8rem }
 .svc__dir .bar__b + .bar__b{ border-left:1px solid var(--line) }
-.svc__dir .bar__b.is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--seal) }
+.svc__dir .bar__b.is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--ink) }
 .svc__dir .bar__b:focus-visible{ outline:2px solid var(--seal); outline-offset:-2px }
 #svc-kind-field[hidden]{ display:none }
 .svc__snap{ margin-top:2.2rem; padding-top:1.2rem; border-top:1px solid var(--line) }
@@ -1972,7 +1978,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .tabpanel--wide{ max-width:none }
 .tabs--areas .tabs__b{ display:inline-flex; align-items:center; gap:.45rem }
 .tabs__n{ font-family:var(--font-mono); font-size:.72rem; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:.05rem .45rem }
-.tabs__b.is-on .tabs__n{ color:var(--seal); border-color:color-mix(in srgb, var(--seal) 40%, var(--line)) }
+.tabs__b.is-on .tabs__n{ color:var(--ink); border-color:color-mix(in srgb, var(--seal) 40%, var(--line)) }
 @media (max-width:760px){ .tabs--areas{ overflow-x:auto; flex-wrap:nowrap; scrollbar-width:none; padding-bottom:.2rem } .tabs--areas .tabs__b{ flex:none; min-height:2.6rem } }
 
 /* Edit-Knopf auf der Karte (2026-09-10): liegt über der Kartenfläche, die Karte bleibt ein Link. */
@@ -2267,7 +2273,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .row2__t{ font-size:1.05rem; font-weight:500; grid-column:1; overflow-wrap:anywhere }
 .row2__s{ color:var(--muted); font-size:.9rem; grid-column:1; overflow-wrap:anywhere }
 .row2__m{ grid-column:2; grid-row:1/3; align-self:center; text-align:right; font-family:var(--font-mono); font-size:.78rem; color:var(--muted) }
-.row2__m .ok{ color:var(--verify) }
+.row2__m .ok{ color:var(--verify-text) }
 .pf__edit-form{ margin-top:1rem }
 .pf__edit-form[hidden]{ display:none }
 .acct{ margin-top:3rem; padding-top:2rem; position:relative }
@@ -2494,11 +2500,13 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .doccol{ min-width:0 }
 .doc h2 .anchor, .doc h3 .anchor{ color:inherit; text-decoration:none }
 .doc h2 .anchor:hover::after, .doc h3 .anchor:hover::after{ content:" #"; color:var(--seal); font-weight:400 }
-.callout{ margin:0 0 1.1rem; padding:.7rem 1rem; border:1px solid var(--line); border-left:3px solid var(--seal); border-radius:var(--radius); background:color-mix(in srgb, var(--seal) 6%, transparent) }
+/* Der Kasten trägt die Kartenfarbe, die Art steht am linken Rand und im Wort (2026-12-27): auf der Tönung mit derselben Farbe
+   hatten Wort und Verweise nur 2.94:1 bis 4.39:1. */
+.callout{ margin:0 0 1.1rem; padding:.7rem 1rem; border:1px solid var(--line); border-left:3px solid var(--seal); border-radius:var(--radius); background:color-mix(in srgb, var(--card-bg) 60%, transparent) }
 .callout__k{ display:block; font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:var(--seal); margin:0 0 .25rem }
 .callout p{ margin:0 }
-.callout--warning{ border-left-color:var(--warn); background:color-mix(in srgb, var(--warn) 7%, transparent) } .callout--warning .callout__k{ color:var(--warn) }
-.callout--owner{ border-left-color:var(--verify) } .callout--owner .callout__k{ color:var(--verify) }
+.callout--warning{ border-left-color:var(--warn) } .callout--warning .callout__k{ color:var(--warn) }
+.callout--owner{ border-left-color:var(--verify) } .callout--owner .callout__k{ color:var(--verify-text) }
 .callout--tip{ border-left-color:var(--done, var(--seal)) }
 .code{ position:relative; margin:.4rem 0 1.15rem }
 .code pre{ margin:0 }
@@ -2548,7 +2556,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .lp-stack__s--front{ top:27%; left:0; transform:rotate(1deg) }
 .lp-stack:hover .lp-stack__s--back{ transform:rotate(6deg) translate(2%,-2%) }
 .lp-stack:hover .lp-stack__s--front{ transform:rotate(0) translate(-1%,2%) }
-.lp-stack__cap{ position:absolute; left:0; right:0; bottom:0; font-family:var(--font-mono); font-size:var(--step--1); line-height:1.4 }
+.lp-stack__cap{ position:absolute; left:0; right:0; bottom:0; color:var(--ink-2); font-family:var(--font-mono); font-size:var(--step--1); line-height:1.4 }
 .lp-stack__go{ color:var(--seal); white-space:nowrap }
 .lp-sec{ padding:clamp(2rem,6vh,3.5rem) 0; border-top:1px solid var(--line) }
 .lp-sec__h{ font-family:var(--font-head); font-weight:400; letter-spacing:0; font-size:var(--step-2); margin:0 0 1.4rem }
@@ -2781,8 +2789,14 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 #me .block > .fine{ max-width:72ch }
 #me .block > .fine a{ display:inline-block; padding-block:.2rem }
 
+/* Der Beispieltext in leeren Feldern: ohne eigene Regel zeichnet ihn der Browser in seinem Grau, mit 1.79:1 bis 3.33:1 (2026-12-27). */
+::placeholder{ color:var(--muted); opacity:1 }
+
 /* Verweise in grauem Hinweistext waren nur an der Farbe zu erkennen (WCAG 1.4.1) */
 .help a, .submit__rule a, .fine a{ text-decoration:underline; text-underline-offset:.16em }
+/* Dieselbe Regel für die übrigen Stellen, an denen ein Verweis mitten im Text steht oder aussieht wie Text (2026-12-27): Falten,
+   Vorspann einer Seite, Schluss der Startseite, die Zeile von Atrium, Namen und Titel in der Schlange, «‹ Back to the queue». */
+.fold__body a, .work__sub a, .lp-end__t a:not(.btn), .note--idle a, .rev__t a, a.fine{ text-decoration:underline; text-underline-offset:.16em }
 /* Ebenso im Fliesstext der Docs und in der Zeile der Beitragenden unter einer Modulkarte (2026-12-27, vierte Runde,
    dritte Prüfung N5): das Cyan des Verweises hebt sich vom Text daneben nur 1.17:1 bis 1.27:1 ab, verlangt sind 3:1
    oder ein Zeichen, das nicht Farbe ist. Überschriften, das Inhaltsverzeichnis und «Previous/Next» sind kein

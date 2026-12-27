@@ -64,3 +64,74 @@ test("farben: «Danger zone» steht auf einem grund, auf dem die warnfarbe 4.5:1
     assert.ok(r >= 4.5, `${NAMES[variant]}: --warn ${v["--warn"]} im Kasten «Danger zone» (${Math.round(share * 100)} % Warnfarbe über ${v["--paper"]}) hat ${r.toFixed(2)}:1`);
   }
 });
+
+// ---------------------------------------------------------------- Durchsicht der Barrierefreiheit (2026-12-27, abends)
+// Bis dahin war gegen die Karte und den Grundton gerechnet. Der Schimmer steht aber fest im Fenster, und der Text rollt
+// darüber: gleich unter der Kopfleiste hatte die leise Schrift 3.74:1. Hier wird der Schimmer nachgerechnet, wie er in
+// app.css steht (drei Verläufe über dem Grundton), für fünf Fenstergrössen, und dazu das Korn, das obenauf liegt: es hebt
+// die Farbe um einen festen Betrag, gemessen an gezeichneten Seiten (Chromium, 12 x 12 Punkte gemittelt). So folgt der
+// Test jeder Änderung am Schimmer und an den Grundfarben. Gemessen waren #314A53, #3A525A und #C6DFE2.
+const GRAIN = { dark: [15, 13, 13], lighter: [16, 13, 12], light: [19, 11, 8] };
+const HEAD = 90;   // so weit reicht die Kopfleiste; dahinter rollt der Text nur durch
+const TEXT = ["--ink", "--ink-2", "--muted", "--seal", "--seal-2", "--warn", "--verify-text", "--done-text", "--dev-text"];
+function brightest(v, variant) {
+  const layers = [...v["--schimmer"].matchAll(/radial-gradient\(([\d.]+)% ([\d.]+)% at (-?[\d.]+)% (-?[\d.]+)%, color-mix\(in srgb, var\((--[\w-]+)\) ([\d.]+)%, transparent\), transparent ([\d.]+)%\)/g)]
+    .map((m) => ({ rx: m[1] / 100, ry: m[2] / 100, cx: m[3] / 100, cy: m[4] / 100, colour: rgb(v[m[5]]), share: m[6] / 100, end: m[7] / 100 })).reverse();
+  assert.equal(layers.length, 3, "der Schimmer ist anders gebaut: dieser Test kann ihn nicht mehr nachrechnen");
+  let worst = null;
+  for (const [W, H] of [[1366, 900], [1920, 1080], [820, 1180], [390, 800], [320, 640]]) for (let y = HEAD; y < H; y += 20) for (let x = 0; x < W; x += 20) {
+    let c = rgb(v["--paper"]);
+    for (const l of layers) c = mix(c, l.colour, l.share * Math.max(0, 1 - Math.hypot((x - l.cx * W) / (l.rx * W), (y - l.cy * H) / (l.ry * H)) / l.end));
+    c = c.map((n, i) => Math.min(255, n + GRAIN[variant][i]));
+    if (!worst || (variant === "light" ? lum(c) < lum(worst) : lum(c) > lum(worst))) worst = c;   // hell: dunkle Schrift, also zählt der dunkelste Ort
+  }
+  return worst;
+}
+
+test("farben: jede schriftfarbe hat 4.5:1 auf karte, feld, grundton und dort, wo der schimmer ihr am nächsten kommt", () => {
+  const t = tokens("assets/app.css");
+  for (const variant of ["dark", "lighter", "light"]) {
+    const v = t[variant], grounds = { "der Schimmer": brightest(v, variant), "--paper": rgb(v["--paper"]), "--card-bg": rgb(v["--card-bg"]), "--field-bg": rgb(v["--field-bg"]) };
+    for (const token of TEXT) for (const [name, ground] of Object.entries(grounds)) {
+      const r = ratio(rgb(v[token]), ground);
+      assert.ok(r >= 4.5, `${NAMES[variant]}: ${token} ${v[token]} auf ${name} (${ground.map(Math.round)}) hat ${r.toFixed(2)}:1`);
+    }
+    // Text auf einer gefüllten Fläche: Knöpfe und das Häkchen.
+    for (const fill of ["--seal", "--verify", "--warn"]) { const r = ratio(rgb(v["--btn-fg"]), rgb(v[fill])); assert.ok(r >= 4.5, `${NAMES[variant]}: --btn-fg auf ${fill} hat ${r.toFixed(2)}:1`); }
+  }
+});
+
+test("farben: /project trägt dieselben schriftfarben wie der rest", () => {
+  const app = tokens("assets/app.css"), shell = tokens("assets/project-shell.css"), board = tokens("assets/project.css");
+  for (const variant of ["dark", "lighter"]) for (const [mine, theirs] of [["--e-muted", "--muted"], ["--warn", "--warn"]]) assert.equal(shell[variant][mine], app[variant][theirs], `${NAMES[variant]}: ${mine} in project-shell.css`);
+  assert.equal(board.light["--e-muted"], app.light["--muted"], "hell: --e-muted in project.css");
+  assert.equal(board.dark["--due"], "var(--verify-text)", "«due in 5 days» ist Schrift, keine Fläche");
+});
+
+// Zeichen, keine Schrift: Initialen im Kreis, das «+» und ein Symbol. Für sie gelten 3:1 (WCAG 1.4.11, grosse Schrift 1.4.3).
+const SIGNS = /\.rail__plus:hover|\.iconbtn--info\.is-on|\.rail__avatar|\.hero__av|\.pf__av|\.me__avatar|\.idband__av/;
+test("farben: was fläche ist, wird nicht schrift; gewähltes trägt die tinte; nichts nimmt der schrift die deckkraft", () => {
+  const sets = tokens("assets/app.css");
+  for (const file of ["assets/app.css", "assets/project.css", "assets/project-shell.css"]) {
+    const css = readFileSync(join(ROOT, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const name = `${file}: ${sel.trim().split("\n").pop()}`, colour = /(?<![-\w])color\s*:\s*([^;}]+)/.exec(body)?.[1].trim();
+      assert.ok(!["var(--verify)", "var(--done)", "#C9A227"].includes(colour), `${name}: als Schrift gilt der Ton mit «-text»`);
+      const tint = /background(?:-color)?\s*:\s*color-mix\(in srgb,\s*var\((--[\w-]+)\)\s*([\d.]+)%,\s*transparent/.exec(body);
+      if (tint && tint[1] !== "--ink" && colour?.replace("-text", "") === `var(${tint[1]})`) {
+        assert.match(sel, SIGNS, `${name}: Schrift auf einer Tönung ihrer eigenen Farbe`);
+        for (const variant of ["dark", "lighter", "light"]) { const v = sets[variant], r = ratio(rgb(v[tint[1]]), mix(brightest(v, variant), rgb(v[tint[1]]), tint[2] / 100)); assert.ok(r >= 3, `${NAMES[variant]}, ${name}: das Zeichen hat ${r.toFixed(2)}:1`); }
+      }
+      if (/::placeholder|^\s*\.crumb i\s*$|\.rev--done(?!\w)/.test(sel)) assert.doesNotMatch(body, /opacity\s*:\s*(?!1\b)/, `${name}: Deckkraft nimmt der Schrift den Kontrast`);
+      if (/\.callout/.test(sel)) assert.doesNotMatch(body, /background\s*:[^;]*var\(--(seal|warn|verify|done)\)/, `${name}: der Kasten steht auf der Kartenfarbe`);
+    }
+  }
+  assert.match(readFileSync(join(ROOT, "assets/app.css"), "utf8"), /^::placeholder\{ color:var\(--muted\); opacity:1 \}$/m, "ohne eigene Regel zeichnet der Browser den Beispieltext in seinem Grau");
+});
+
+// WCAG 1.4.1: ein Verweis im Text ist an mehr zu erkennen als an der Farbe. Die Orte stammen aus der Durchsicht aller Seiten.
+test("verweise: mitten im text sind sie unterstrichen", () => {
+  const css = readFileSync(join(ROOT, "assets/app.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), lined = new Set();
+  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/text-decoration\s*:\s*underline/.test(body)) for (const s of sel.split(",")) lined.add(s.trim());
+  for (const s of [".help a", ".submit__rule a", ".fine a", ".fold__body a", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
+});
