@@ -1,6 +1,6 @@
 # entrosana platform docs
 
-The platform is the working side of entrosana: where modules for schools are proposed, reviewed, published and kept alive, where you watch the things that must keep running for your work, and where every decision leaves a line in a chain anyone can verify. These docs explain it in plain words, from the first sign-in to the API.
+The platform is the working side of entrosana: where modules for schools are proposed, reviewed, published and kept alive, where you watch the things that must keep running for your work, and where every decision leaves a line in a chain the team can verify. These docs explain it in plain words, from the first sign-in to the API.
 
 ## Where to start
 

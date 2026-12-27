@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -76,5 +77,53 @@ test("dateien: die adresse einer öffentlichen datei braucht ihren namen; durch 
     assert.equal(listed.url, `/api/files/${id}/${file.id}/${encodeURIComponent(file.name)}`); assert.equal(await get(listed.url.split("/").pop()), 200);
     for (const guess of ["x.pdf", "a", "file.pdf", "Arbeitsblatt.pdf", encodeURIComponent(file.name) + "x", "%"]) assert.equal(await get(guess), 404, guess);
     assert.equal(await get("x.pdf", { Authorization: "Bearer " + token }), 404, "auch das eigene Konto braucht den Namen");
+  } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+// Dritte Runde (P8): die Adresse einer Datei trägt ihren Namen, im Verweis kodiert (%E4%B8%AD für ein Zeichen). Die Route
+// mass den kodierten Namen und liess 200 Zeichen zu; ein Name darf aber 120 Zeichen haben (safeName), und ein Zeichen
+// einer anderen Schrift braucht kodiert bis zu neun. Ein chinesischer Name mit 30 Zeichen oder ein russischer mit 51 lud
+// sich hoch (201), stand in der Liste mit seinem Verweis, und der Verweis antwortete allen 404, auch dem eigenen Konto.
+// Jetzt zählt der Name, wie er ist: bis 120 Zeichen in jeder Schrift.
+const freePort = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
+test("dateien: der eigene verweis einer datei geht auch für lange namen in jeder schrift; gemessen wird der name, nicht seine kodierung", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-longname-"));
+  const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
+  const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','ich@example.org','N',?,?)").run(now, now).lastInsertRowid);
+  const token = issueToken(db, id).token; db.close();
+  const port = await freePort(), base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
+  const mine = { Authorization: "Bearer " + token };
+  try {
+    for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw new Error("server did not start"); await new Promise(r => setTimeout(r, 50)); } }
+    const cut = (text, n) => text.repeat(8).slice(0, n - 4) + ".pdf";   // genau n Zeichen, mit der Endung
+    const names = {
+      "chinesisch, 30 Zeichen": cut("学校花园项目工作表关于春天的植物和昆虫观察记录", 30),
+      "russisch, 51 Zeichen": cut("Рабочий лист для школьного сада, наблюдения весной ", 51),
+      "chinesisch, 120 Zeichen (die Grenze)": "园".repeat(116) + ".pdf",
+      "arabisch": "ورقة عمل لحديقة المدرسة ملاحظات الربيع عن النباتات والحشرات.pdf",
+      "Zeichen ausserhalb der Grundebene": "Garten 🌱🌻🐝 Beobachtung " + "🌱".repeat(40) + ".pdf",
+      "deutsch mit Umlauten und Leerzeichen": "Arbeitsblatt für den Schulgarten – Übung 1 (Frühling) & «Käfer».pdf",
+      "kurz": "a.pdf",
+    };
+    assert.equal(names["chinesisch, 30 Zeichen"].length, 30); assert.equal(names["russisch, 51 Zeichen"].length, 51); assert.equal(names["chinesisch, 120 Zeichen (die Grenze)"].length, 120);
+    assert.ok(encodeURIComponent(names["chinesisch, 30 Zeichen"]).length > 200 && encodeURIComponent(names["russisch, 51 Zeichen"]).length > 200);
+    assert.equal(encodeURIComponent(names["chinesisch, 120 Zeichen (die Grenze)"]).length, 116 * 9 + 4);
+    const get = async (path, headers = {}) => { const x = await fetch(base + path, { headers }); await x.arrayBuffer(); return x.status; };
+    for (const [what, name] of Object.entries(names)) {
+      const up = await fetch(base + "/api/me/files", { method: "PUT", headers: { ...mine, "X-File-Name": encodeURIComponent(name), "X-Public": "1", "Content-Type": "application/pdf" }, body: Buffer.from("%PDF-1.4 " + what) });
+      assert.equal(up.status, 201, what); const file = (await up.json()).item;
+      assert.equal(file.name, name, what + ": der Name ist beim Hochladen verändert worden");
+      assert.equal(file.url, `/api/files/${id}/${file.id}/${encodeURIComponent(name)}`);
+      assert.equal(await get(file.url), 200, what + ": der eigene Verweis der Datei antwortet nicht (" + encodeURIComponent(name).length + " Zeichen kodiert)");
+      assert.equal(await get(file.url, mine), 200, what + ": auch dem eigenen Konto nicht");
+      // Privat gestellt: nur noch das Konto; und ein anderer Name bleibt 404, so lang er auch ist.
+      assert.equal((await fetch(`${base}/api/me/files/${file.id}`, { method: "PATCH", headers: { ...mine, "Content-Type": "application/json" }, body: JSON.stringify({ public: false }) })).status, 200);
+      assert.deepEqual([await get(file.url), await get(file.url, mine)], [404, 200], what + ", privat");
+      assert.equal(await get(`/api/files/${id}/${file.id}/${encodeURIComponent(name + "x")}`, mine), 404); assert.equal(await get(`/api/files/${id}/${file.id}/${encodeURIComponent("x" + name)}`, mine), 404);
+    }
+    // Was länger ist als jeder erlaubte Name, findet nichts: 121 Zeichen, und 1081 kodierte.
+    const last = (await (await fetch(base + "/api/me/files", { headers: mine })).json()).items[0];
+    for (const junk of [encodeURIComponent("园".repeat(117) + ".pdf"), "a".repeat(121), "a".repeat(1081), encodeURIComponent("园".repeat(120)) + "a"]) assert.equal(await get(`/api/files/${id}/${last.id}/${junk}`, mine), 404, junk.length + " Zeichen");
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

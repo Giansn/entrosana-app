@@ -42,6 +42,6 @@ An upload, a change that changes something (`now public`, `now private`, `label 
 
 ## Read, public for public files
 
-`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. `<name>` must be the file's name, URL-encoded, as `url` in the list gives it; any other name answers 404, so a file cannot be found by counting numbers. A private file answers 404 to everyone but its owner, who may read it with a token; the platform's team gets 404 as well. Public files are cached at the edge for five minutes; private ones never.
+`GET /api/files/<account>/<file>/<name>` sends the bytes with the stored type and a download name. `<name>` must be the file's name, URL-encoded, as `url` in the list gives it; any other name answers 404, so a file cannot be found by counting numbers. A private file answers 404 to everyone but its owner, who may read it with a token; the platform's team gets 404 as well. Public files are cached at the edge and in browsers for five minutes; private ones never. So the link to a file that was just made private, renamed or deleted can still answer for about five minutes.
 
 > **Note:** Every file is mirrored into the encrypted backup per file. A deleted file leaves the backups after 14 days.

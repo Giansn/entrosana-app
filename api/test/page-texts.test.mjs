@@ -1,0 +1,123 @@
+// page-texts.test.mjs — Sätze der Seiten und der Docs, die nicht stimmten (dritte Runde nach der zweiten Prüfung vom
+// 2026-12-27, Punkt U9; die Funde stehen in beiden Prüfberichten: T10, T12, T18 und die Tabelle am Ende des Berichts
+// über die Seiten). Jeder Satz hier sagt etwas, das der Code tut; die Stelle im Code steht dabei.
+//   - Der Bestätigungsverweis zu einem Vorschlag gilt eine Stunde (api/server.mjs, startVerification), nicht sieben
+//     Tage; sieben Tage sind es, bis ein nie bestätigter Vorschlag gelöscht wird (api/maintenance.mjs, DAYS).
+//   - Die Adresse aus dem Vorschlagsformular steht mit dem Namen auch in der Meldung an das Team (inbox «confirmed»).
+//   - Das Team sieht Einladungen mit Adresse und Text (GET /api/invites) und beobachtete Dienste mit ihrer Adresse
+//     (GET /api/services); die Kette der Plattform rechnet nur das Team nach (GET /api/audit/verify).
+//   - Eine Anfrage geht je nach Art an ein anderes Postfach (POST /api/requests): «report» und «contribute» an
+//     sygnif@entrosana.com, das ein grosses Sprachmodell liest, alles andere an info@entrosana.com.
+//   - Das Bild eines Kontos ohne öffentliche Seite gibt die Adresse nur mit dem Schlüssel des Bildes heraus (GET
+//     /api/avatars/<n>?v=…), nicht «nur an angemeldete Geräte».
+//   - Eine öffentliche Datei darf fünf Minuten zwischengespeichert werden (Cache-Control: public, max-age=300).
+//   - Der Export enthält, was beim Konto liegt (exportActor), nicht «alles».
+// Alle Texte der Seiten stehen in assets/i18n/en.json (tools/i18n-extract.mjs zieht sie aus den Quellen; i18n.test.mjs
+// prüft, dass die Datei dazu passt): darum genügt hier der Blick dorthin, in die Docs und, für die Anfrageseite, auf
+// das Skript im Seitenersatz.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { page } from "./page-stand-in.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
+const EN = JSON.parse(read("assets", "i18n", "en.json")), text = (key) => { assert.ok(EN[key], "der Text «" + key + "» fehlt in en.json"); return EN[key].text; };
+const all = Object.entries(EN).filter(([, v]) => v.bundle === "ui").map(([k, v]) => [k, v.text]);
+const both = (rel) => ["docs-site", "docs-dev"].map((d) => [d + "/" + rel, read(d, rel)]);
+
+test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht, tut der code", () => {
+  const is = {
+    "propose.step.confirm.text": "We mail you a link that is valid for one hour. Open it to confirm; a proposal that is not confirmed is deleted after 7 days.",
+    "submit.email.help": "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address.",
+    "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
+    "page.start.noYouCanLook": "No. You can look around, propose a module or send a request without one. An account adds space for your files and, if you switch it on, your own public page.",
+    "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
+    "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
+    "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+    "request.kind.toInfo": "This goes to info@entrosana.com.",
+    "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; a short confirmation is on its way to {email}.",
+    "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
+    "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+    "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer.",
+    "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
+  };
+  for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
+  // Die Kontoseite: wer die Kette nachrechnen kann, was das Team sieht, und was der Knopf herunterlädt.
+  assert.match(text("me.info.trail"), /The platform keeps a chain of its own for decisions, and the team can verify it\.$/);
+  assert.match(text("me.info.private"), /The team \(owner and reviewers\) sees proposals, applications, requests, accounts, the invitations you send \(address and message\) and the services you watch \(with their address\) to do its work\.$/);
+  assert.match(text("me.data.sub"), /^Download what is stored with your account\. /);
+  // Die Richtlinien: Schulpersonal, und die Fristen mit den Vorschlägen.
+  assert.match(text("page.guidelines.theHubHoldsNo"), /Teachers and other school staff register as adults/);
+  assert.match(text("page.guidelines.signInLinksLast"), /Unconfirmed addresses and proposals that are never confirmed are deleted after 7 days/);
+  assert.match(text("page.guidelines.signInLinksLast"), /A confirmed proposal has no deletion date: an accepted one stays while it is accepted or published, a rejected or withdrawn one until you delete it\./);
+  assert.match(text("page.guidelines.signInLinksLast"), /is erased three months later, unless someone signs in\./);
+  // Was auf keiner Seite mehr steht.
+  const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
+    /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
+    /the team answers\./, /The request goes to info@entrosana\.com/];
+  for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
+  // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
+  for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }
+});
+
+// Die Anfrageseite nannte für jede Art info@entrosana.com. «Report a module or tool» und «Contribute to a module» gehen
+// aber an sygnif@entrosana.com, und das liest ein grosses Sprachmodell: das muss vor dem Senden dastehen, nicht danach.
+test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der gewählten art", async () => {
+  const SYGNIF = /sygnif@entrosana\.com, a mailbox that a large language model \(LLM\) reads/, INFO = /info@entrosana\.com/;
+  for (const [kind, where, other] of [["module", INFO, SYGNIF], ["track", INFO, SYGNIF], ["tool", INFO, SYGNIF], ["service", INFO, SYGNIF], ["other", INFO, SYGNIF], ["report", SYGNIF, INFO], ["contribute", SYGNIF, INFO]]) {
+    const posts = [];
+    const p = await page({ script: "assets/request.js", hosts: ["request"], api: { "POST /api/requests": (r) => { posts.push(r.body); return [202, { ok: true, id: 12 }]; } } });
+    assert.deepEqual(p.errors, []);
+    const form = p.all((n) => n.tag === "form")[0], select = form.querySelector("select"), help = select.parentNode.querySelector(".help");
+    assert.doesNotMatch(p.withText(/^Everything is required/, "p")[0].textContent, /@/, "die Zeile über dem Formular nennt ein Postfach für alle Arten");
+    assert.match(help.textContent, INFO, "vorgewählt ist eine Anfrage für ein Modul: info@");
+    select.value = kind; select.fire("change");
+    assert.match(help.textContent, where, kind + ": unter der Auswahl steht nicht, wohin es geht"); assert.doesNotMatch(help.textContent, other, kind); assert.notEqual(help.hidden, true);
+    const inputs = form.querySelectorAll("input"); inputs.find((i) => i.type === "text").value = "Anna Meier"; inputs.find((i) => i.type === "email").value = "anna@example.org"; form.querySelector("textarea").value = "Ten words about what I need from you.";
+    form.fire("submit"); await p.settle();
+    assert.equal(posts.length, 1); assert.equal(posts[0].kind, kind);
+    const line = p.withText(/^Received as request #12\./, "p")[0].textContent;
+    assert.match(line, where, kind + ": nach dem Senden steht das falsche Postfach"); assert.doesNotMatch(line, other, kind);
+  }
+  // Von der Seite eines Moduls kommt man mit der Art «report»: das Postfach steht sofort da.
+  const p = await page({ script: "assets/request.js", hosts: ["request"], search: "?kind=report&module=ein-modul" });
+  assert.match(p.all((n) => n.tag === "select")[0].parentNode.querySelector(".help").textContent, SYGNIF);
+});
+
+test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was die seiten sagen", () => {
+  for (const rel of ["index.md", "concepts/record-trail.md", "privacy/summary.md", "privacy/retention.md", "get-started/set-up-your-profile.md", "how-to/keep-files.md", "how-to/export-or-erase.md", "reference/files.md", "reference/accounts-and-profiles.md",
+    "reference/errors-and-limits.md", "reference/requests-and-proposals.md", "reference/api-overview.md", "reference/team-endpoints.md"])
+    assert.equal(read("docs-site", rel), read("docs-dev", rel), rel + ": die beiden Ordner weichen ab");
+  for (const [name, t] of both("privacy/summary.md")) {
+    assert.ok(t.includes("while the page is off, the picture's address answers only with its key, and the platform gives that key to your account alone."), name + ": der Satz zum Bild");
+    assert.ok(t.includes("Teachers and other school staff register as adults"), name); assert.ok(t.includes("- Download what is stored with your account, as JSON."), name);
+    assert.doesNotMatch(t, /only your own signed-in devices|Mail to info@entrosana\.com is read by people|Teachers and schools|everything the platform holds/, name);
+  }
+  for (const [name, t] of both("privacy/retention.md")) {
+    assert.ok(t.startsWith("# What is kept, and for how long\n\nMost things the entrosana platform stores have a deletion date; where there is none, the table says so."), name);
+    assert.ok(t.includes("| Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |"), name);
+    assert.ok(t.includes("| Proposals, accepted | the same | no deletion date; kept while the proposal is accepted or its module is in the catalogue |"), name + ": die Zeile für angenommene Vorschläge");
+    assert.ok(t.includes("| Proposals, rejected or withdrawn | the same | no deletion date; you can delete them on the status page |"), name + ": die Zeile für abgelehnte und zurückgezogene");
+    assert.doesNotMatch(t, /Everything the entrosana platform stores has a deletion rule|is the one exception/, name);
+    // Die Tabelle bleibt eine Tabelle: jede Zeile hat drei Spalten.
+    for (const row of t.split("\n").filter((l) => l.startsWith("|"))) assert.equal(row.split("|").length, 5, name + ": " + row.slice(0, 60));
+  }
+  for (const [name, t] of both("get-started/set-up-your-profile.md")) { assert.ok(t.includes("its address answers only with the picture's key, and the platform gives that key to your account alone."), name); assert.doesNotMatch(t, /only your own signed-in devices/, name); }
+  for (const [name, t] of both("how-to/keep-files.md")) assert.ok(t.includes("a copy that a browser or the delivery network fetched while the file was public can still be served for about five minutes after that."), name);
+  for (const [name, t] of both("reference/files.md")) assert.ok(t.includes("So the link to a file that was just made private, renamed or deleted can still answer for about five minutes."), name);
+  for (const [name, t] of [...both("how-to/export-or-erase.md"), ...both("reference/accounts-and-profiles.md")]) { assert.ok(t.includes("what is stored with your account: account, profile, journal,"), name); assert.doesNotMatch(t, /everything the platform holds about you/, name); }
+  for (const [name, t] of [...both("reference/errors-and-limits.md"), ...both("reference/requests-and-proposals.md")]) { assert.doesNotMatch(t, /in a few minutes/, name); assert.match(t, /send it again later/, name); }
+  // Die Kette rechnet nur das Team nach (GET /api/audit/verify verlangt das Recht «decide»: reviewer und owner): so steht
+  // es auf der Kontoseite, und so in den Docs (vorher «anyone can verify», «Anyone may call it», und der Aufruf stand
+  // unter «Public, no token»).
+  for (const [name, t] of both("index.md")) { assert.ok(t.includes("a chain the team can verify."), name); assert.doesNotMatch(t, /anyone can verify/, name); }
+  for (const [name, t] of both("concepts/record-trail.md")) { assert.ok(t.includes("Only the team (reviewers and the owner) may call it."), name); assert.doesNotMatch(t, /Anyone may call it/, name); }
+  for (const [name, t] of both("reference/api-overview.md")) assert.doesNotMatch(t.slice(t.indexOf("## Public, no token")), /audit\/verify/, name + ": der Aufruf steht noch unter «Public, no token»");
+  for (const [name, t] of both("reference/team-endpoints.md")) assert.ok(t.includes("| `GET /api/audit/verify` | the check of the record chain: whether it holds, and how many lines it has |"), name);
+  // Der Kopf, an dem der Satz über die fünf Minuten hängt.
+  assert.match(read("api", "server.mjs"), /"Cache-Control": row\.public \? "public, max-age=300" : "private, no-store"/);
+});

@@ -123,6 +123,26 @@
   function bad(f, msg) { f.classList.add("is-bad"); f.help.hidden = false; f.help.textContent = msg; f.input.setAttribute("aria-invalid", "true"); f.input.focus(); }
   function when(iso) { return iso ? I.date(iso, "day", String(iso).slice(0, 10)) : "—"; }
   function paintRail() { if (window.__account && window.__account.paint) window.__account.paint(); }
+  // Warum etwas nicht ging: der Satz des Dienstes. Ausser bei 401: dann ist die Anmeldung auf diesem Gerät zu Ende
+  // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde).
+  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; reload this page and sign in again") : (r.j.error || r.s); }
+
+  // Der Schalter «Show my public page» (dritte Runde, U5): er sagt nur, was er weiss.
+  // Was im Dienst steht, weiss die Seite aus zwei Quellen: aus der Antwort auf ihr eigenes Speichern und aus
+  // GET /api/me. Kommt die Antwort nicht, kommt sie als Fehler oder kommt sie nicht innert PAGE_WAIT, liest der
+  // Schalter nach und zeigt und sagt, was gespeichert ist: eine verlorene Antwort heisst nicht «nicht gespeichert».
+  // Eine Speicherung ohne Antwort bleibt in pagePending stehen, auch über eine Neuzeichnung hinweg («Save profile»
+  // zeichnet neu). Kommt sie doch noch an, liest der Schalter, der dann gilt, noch einmal nach; der alte handelt nicht
+  // mehr und schickt nichts mehr.
+  var PAGE_WAIT = 10000;   // so lange wartet der Schalter auf die Antwort (ms), dann liest er nach
+  var pageCtl = null;      // der Schalter der Seite, wie sie gerade gezeichnet ist
+  var pagePending = [];    // Speicherungen des Schalters ohne Antwort: { want }
+  var pageFlash = null;    // ein Satz, den der Schalter nach dem nächsten Zeichnen sagt (ein Name macht die Seite öffentlich)
+  // Wer die Seite verlässt, bevor sie weiss, ob die letzte Wahl am Schalter gespeichert ist: die Wahl geht in einer
+  // Anfrage hinaus, die die Seite überlebt. Sonst bliebe gespeichert, was die Person zuletzt nicht mehr wollte (an aus
+  // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: WebKit bricht
+  // beim Verlassen alle Anfragen ab und meldet das der Seite, bevor «pagehide» kommt.
+  window.addEventListener("pagehide", function () { if (pageCtl) pageCtl.leave(); });
 
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
   function signedOut(msg) {
@@ -259,27 +279,116 @@
     // Öffentliche Seite (2026-12-27, Audit Fund 10): aus, bis die Person sie hier einschaltet. Vorher hatte jedes Konto mit
     // einem Namen eine; Konten von früher behalten ihre und schalten sie hier aus.
     // Der Schalter speichert sofort und für sich (zweite Runde, C5). Vorher galt er erst mit «Save profile», neun Felder
-    // weiter unten, und nichts sagte das: wer ausschaltete und die Seite verliess, blieb öffentlich. Scheitert das
-    // Speichern, springt er zurück und sagt es. Er steht darum vor dem Formular, nicht mehr darin.
-    var pageT = toggle(I18N.t("me.edit.publicPage", "Show my public page"), me.public_page);
+    // weiter unten, und nichts sagte das: wer ausschaltete und die Seite verliess, blieb öffentlich. Er steht darum vor
+    // dem Formular, nicht mehr darin.
+    // Dritte Runde: er wird während des Speicherns nicht gesperrt («disabled» nahm ihm in Chromium und Firefox den
+    // Tastaturfokus) und nie ersetzt. Wer in der Zeit noch einmal umschaltet, verliert nichts: sobald die Antwort da
+    // ist, wird gespeichert, was der Schalter dann zeigt. Und er sagt nur, was er weiss, siehe PAGE_WAIT oben.
+    var pageT = toggle(I18N.t("me.edit.publicPage", "Show my public page"), me.public_page), box = pageT.input;
     var fPg = el("div", "field me__page"); fPg.appendChild(pageT);
-    fPg.appendChild(el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })));
+    var pgHelp = el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })
+      + (me.name ? "" : " " + I18N.t("me.edit.publicPageHelpNoName", "Your account has no name yet: the page appears only once you have saved a name below.")));
+    pgHelp.id = "me-page-help"; box.setAttribute("aria-describedby", "me-page-help"); fPg.appendChild(pgHelp);
     var pgOut = live(); fPg.appendChild(pgOut);
-    // Dritte Runde: der Schalter wird während des Speicherns nicht mehr gesperrt. «disabled» nahm ihm in Chromium und
-    // Firefox den Tastaturfokus: wer mit der Tastatur umschaltete, stand danach am Seitenanfang. Wer in der Zeit noch
-    // einmal umschaltet, verliert nichts: sobald die Antwort da ist, wird gespeichert, was der Schalter dann zeigt.
-    var pgSaving = false;
-    function savePage() {
-      var want = pageT.input.checked; pgSaving = true; pageT.input.setAttribute("aria-busy", "true"); note(pgOut, "idle", I18N.t("me.saving", "Saving…"));
-      var back = function (why) { pgSaving = false; pageT.input.removeAttribute("aria-busy"); pageT.input.checked = !!me.public_page; note(pgOut, "warn", I18N.t("me.edit.publicPageFailed", "Not saved: {error}. The switch is back where it was.", { error: why })); };
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: want }) }).then(function (r) {
-        if (r.s !== 200 || r.j.public_page !== want) return back(r.j.error || r.s);
-        pgSaving = false; pageT.input.removeAttribute("aria-busy"); me.public_page = want; viewButton();
-        if (pageT.input.checked !== want) return savePage();
-        note(pgOut, "ok", want ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOff", "Saved: your public page is off."));
-      }).catch(function () { back(I18N.t("me.edit.publicPageUnreachable", "the platform's server is not reachable")); });
+    var ctl = {}, pgBusy = false, pgStale = false, pgCur = null, pgPromised = false;
+    var pgChosen = false;   // der Schalter zeigt, was die Person hier gewählt hat (nicht, was die Seite aus dem Dienst gelesen hat)
+    var pgWish = null;      // ihre letzte Wahl, solange die Seite nicht weiss, was daraus geworden ist; sonst null
+    pageCtl = ctl;                                                    // ab jetzt gilt dieser Schalter; einer von vor dem Zeichnen handelt nicht mehr
+    function pgAlive() { return pageCtl === ctl; }
+    function pgSay(kind, text, promise) { pgPromised = !!promise; note(pgOut, kind, text + (promise || "")); }
+    function pgBusyNow(on) { pgBusy = on; if (on) box.setAttribute("aria-busy", "true"); else box.removeAttribute("aria-busy"); }
+    // Ohne Namen gibt es keine Seite, auch eingeschaltet nicht (publicProfile im Dienst): das steht im Satz.
+    function pgState(on) { return !on ? I18N.t("me.edit.publicPageIsOff", "Your public page is off.") : me.name ? I18N.t("me.edit.publicPageIsOn", "Your public page is on.") : I18N.t("me.edit.publicPageIsOnNoName", "Your public page is switched on; it appears once you have saved a name."); }
+    function pgSaved(on) { return !on ? I18N.t("me.edit.publicPageOff", "Saved: your public page is off.") : me.name ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOnNoName", "Saved. Your public page appears once you have saved a name."); }
+    // Ist noch eine Speicherung unterwegs, die etwas anderes will, als gerade gespeichert ist, kann sich der Stand noch ändern: das sagen.
+    function pgOnTheWay(stored) { return pagePending.some(function (x) { return x.want !== stored; }) ? " " + I18N.t("me.edit.publicPagePending", "An earlier save is still on its way; this line changes if it arrives.") : ""; }
+    var pgEarlier = function () { return I18N.t("me.edit.publicPageEarlier", "An earlier save has arrived."); };
+    // Der Dienst hält stored; want wollte die Speicherung, um die es ging; lead sagt, was mit ihr war.
+    function pgSettled(stored, want, lead) {
+      me.public_page = stored; viewButton();
+      if (stored === want && box.checked !== want) return pgSave();   // angekommen, aber inzwischen umgeschaltet: das gilt und wird gespeichert
+      pgBusyNow(false); pgWish = null;                                // die Seite weiss jetzt, was gespeichert ist, und sagt es
+      if (stored === want) return pgSay("ok", pgSaved(stored), pgOnTheWay(stored));
+      if (box.checked === stored) return pgSay("idle", pgState(stored), pgOnTheWay(stored));   // zurückgeschaltet auf das, was gespeichert ist: nichts ist falsch
+      box.checked = stored; pgChosen = false; pgSay("warn", lead + " " + pgState(stored), pgOnTheWay(stored));
     }
-    pageT.input.addEventListener("change", function () { if (!pgSaving) savePage(); });
+    // Eine ältere Speicherung ist angekommen (eine von vor dem Neuzeichnen, oder eine, auf die nicht länger gewartet
+    // wurde), und der Dienst hält jetzt stored.
+    function pgArrived(stored) {
+      me.public_page = stored; viewButton();
+      // Die ältere Speicherung hat überschrieben, was die Person zuletzt hier gewählt hat: ihre Wahl gilt, sie wird noch einmal gespeichert.
+      if (box.checked !== stored && pgChosen) return pgSave();
+      pgBusyNow(false); pgWish = null;
+      if (box.checked !== stored) { box.checked = stored; return pgSay("warn", pgEarlier() + " " + pgState(stored), pgOnTheWay(stored)); }
+      if (pgPromised) pgSay("idle", pgState(stored), pgOnTheWay(stored));   // die Zeile hatte angekündigt, dass sie sich ändert
+    }
+    // Nachlesen, was gespeichert ist. done(stored) zeigt und sagt es; lead steht vor dem Satz, wenn sich nichts lesen lässt.
+    // Auch das Nachlesen wartet höchstens PAGE_WAIT: sonst stünde «Saving…» ohne Ende da, wenn der Dienst gar nicht antwortet.
+    function pgRead(lead, done) {
+      pgBusyNow(true);
+      var over = false, unknown = function () {
+        if (over || !pgAlive()) return; over = true; clearTimeout(timer);
+        pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false;
+        pgSay("warn", (lead ? lead + " " : "") + I18N.t("me.edit.publicPageUnknown", "The platform could not be asked what is stored; reload this page to see whether your public page is on."));
+      };
+      var timer = setTimeout(unknown, PAGE_WAIT);
+      api("/api/me").then(function (r) {
+        if (over || !pgAlive()) return;
+        if (r.s !== 401 && (r.s !== 200 || typeof r.j.public_page !== "boolean")) return unknown();
+        over = true; clearTimeout(timer);
+        if (r.s === 401) { pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false; pgWish = null; return pgSay("warn", I18N.t("me.edit.publicPageSignedOut", "Your sign-in on this device has ended, so nothing can be saved or read here. Reload this page and sign in again.")); }
+        if (pgStale) { pgStale = false; return pgRead(lead, done); }   // während des Lesens kam eine ältere Speicherung an: noch einmal
+        done(r.j.public_page);
+      }, unknown);
+    }
+    function pgSave() {
+      var x = { want: box.checked, late: false }; pgCur = x; pagePending.push(x);
+      pgBusyNow(true); pgSay("idle", I18N.t("me.saving", "Saving…"));
+      var notSaved = function (error) { return I18N.t("me.edit.publicPageNotSaved", "Not saved: {error}.", { error: error }); };
+      var after = function (x2) { return function (stored) { pgSettled(stored, x2.want, x2.lead); }; };
+      // Keine Antwort innert PAGE_WAIT: nicht länger «Saving…», sondern nachlesen und sagen, was gespeichert ist.
+      var timer = setTimeout(function () {
+        if (!pgAlive() || pgCur !== x) return;
+        x.late = true; pgCur = null; x.lead = I18N.t("me.edit.publicPageNoAnswer", "No answer from the platform within {n} seconds.", { n: PAGE_WAIT / 1000 });
+        pgRead(x.lead, after(x));
+      }, PAGE_WAIT);
+      // Die Antwort ist da, oder die Anfrage ist gescheitert. next() nur, wenn dieser Schalter noch gilt und noch auf sie wartet.
+      var end = function (next) {
+        clearTimeout(timer); pagePending.splice(pagePending.indexOf(x), 1);
+        if (!pgAlive()) { if (pageCtl) pageCtl.arrived(); return; }   // inzwischen neu gezeichnet: der neue Schalter liest nach
+        if (x.late || pgCur !== x) return ctl.arrived();
+        pgCur = null; next();
+      };
+      api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: x.want }) }).then(function (r) {
+        end(function () {
+          if (r.s === 200 && r.j.public_page === x.want) {
+            // Der eigenen Antwort ist nur zu trauen, wenn keine ältere Speicherung mehr unterwegs ist oder eben ankam.
+            if (!pagePending.length && !pgStale) return pgSettled(x.want, x.want, null);
+            // Sonst nachlesen. Hat eine ältere diese hier schon überschrieben, gilt, was die Person eben gewählt hat: noch einmal speichern.
+            pgStale = false; x.lead = pgEarlier();
+            return pgRead(x.lead, function (stored) { if (stored !== x.want && box.checked === x.want) return pgSave(); pgSettled(stored, x.want, x.lead); });
+          }
+          // Ein 200 ohne die erwartete Antwort (etwa die Seite eines Zwischenrechners): gesagt wird das, nicht «200».
+          x.lead = notSaved(r.s === 200 ? I18N.t("me.edit.publicPageOddAnswer", "the platform's answer could not be read") : why(r)); pgRead(x.lead, after(x));
+        });
+      }, function () { end(function () { x.lead = notSaved(I18N.t("me.edit.publicPageUnreachable", "the platform's server is not reachable")); pgRead(x.lead, after(x)); }); });
+    }
+    ctl.arrived = function () {
+      if (pgBusy) { pgStale = true; return; }   // eine Speicherung oder ein Nachlesen läuft: danach wird noch einmal gelesen
+      pgRead(null, pgArrived);
+    };
+    ctl.leave = function () {
+      if (pgWish === null) return;
+      try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: headers(true), body: JSON.stringify({ public_page: pgWish }) }); } catch (e) {}
+    };
+    box.addEventListener("change", function () { if (!pgAlive()) return; pgChosen = true; pgWish = box.checked; if (!pgBusy) pgSave(); });
+    // Nach dem Zeichnen (ein Augenblick später, damit die Zeile als Änderung vorgelesen wird): «Save profile» hat einem
+    // Konto mit eingeschalteter Seite eben den Namen gegeben, also ist die Seite jetzt für alle da; oder eine
+    // Speicherung von vor dem Zeichnen ist noch unterwegs und kann den Stand noch ändern.
+    var pgFirst = pageFlash && me.name && me.public_page ? ["ok", I18N.t("me.edit.publicPageNowPublic", "Saved. With your name saved, your public page is public now: anyone can open it at /p/{id}.", { id: me.id }), ""]
+      : pgOnTheWay(!!me.public_page) ? ["idle", pgState(!!me.public_page), pgOnTheWay(!!me.public_page)] : null;
+    pageFlash = null;
+    if (pgFirst) setTimeout(function () { if (pgAlive() && !pgBusy && !pgOut.textContent) pgSay(pgFirst[0], pgFirst[1], pgFirst[2]); }, 300);
     edit.insertBefore(fPg, nf);
     var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
@@ -291,7 +400,7 @@
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
       nb.disabled = true; note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
-        .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
+        .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
@@ -317,7 +426,7 @@
           var data; try { data = c.toDataURL("image/jpeg", 0.85); } catch (e) { note(pout, "warn", I18N.t("me.pic.convert", "The browser could not convert that image.")); return; }
           note(pout, "idle", I18N.t("me.pic.uploading", "Uploading…"));
           api("/api/me/avatar", { method: "POST", body: JSON.stringify({ data: data, type: "image/jpeg" }) })
-            .then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
+            .then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
             .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         };
         im.onerror = function () { note(pout, "warn", I18N.t("me.pic.formats", "The browser could not read that image. JPEG, PNG or WebP work best.")); };
@@ -423,7 +532,7 @@
       }).catch(function () { jl.textContent = ""; jl.appendChild(el("p", "quiet", I18N.t("me.journal.unreachable", "The platform's server is not reachable; entries wait."))); });
     }
     jf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = jta.value.trim(); if (!v) { bad(fJ, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } jb.disabled = true; note(jout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { jb.disabled = false; if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); }).catch(function () { jb.disabled = false; note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
+      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { jb.disabled = false; if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); }).catch(function () { jb.disabled = false; note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
@@ -488,7 +597,7 @@
         var h = headers(false); h["Content-Type"] = "application/octet-stream"; h["X-File-Name"] = encodeURIComponent(f.name); h["X-File-Label"] = encodeURIComponent(t); if (vis.input.checked) h["X-Public"] = "1";
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
           .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
-          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: r.j.error || r.s })); })
+          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
           .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
       };
       ti.focus(); ti.select();
@@ -519,7 +628,7 @@
           if (!me.name) { note(aout, "warn", I18N.t("me.apply.nameFirst", "Set your name first; approvals and publications carry it.")); edit.hidden = false; nameIn.focus(); return; }
           if (v.length < 20) { bad(fAp, I18N.t("me.apply.tooShort", "A few sentences, at least 20 characters.")); return; }
           ab.disabled = true; note(aout, "idle", I18N.t("me.sending", "Sending…"));
-          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { ab.disabled = false; if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: r.j.error || r.s })); }).catch(function () { ab.disabled = false; note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { ab.disabled = false; if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { ab.disabled = false; note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         });
       }
     } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "Propose a module under /contribute/submit.")));
@@ -568,7 +677,7 @@
       api("/api/me/invites", { method: "POST", body: JSON.stringify({ email: iEmail.value.trim(), message: iMsg.value.trim() }) }).then(function (r) {
         iBtn.disabled = false;
         if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); iEmail.value = ""; iMsg.value = ""; paintInvites(); }
-        else note(iOut, "warn", r.j.error || ("HTTP " + r.s));
+        else note(iOut, "warn", r.s === 401 ? I18N.t("me.invite.notSent", "Not sent: {error}.", { error: why(r) }) : (r.j.error || ("HTTP " + r.s)));
       }).catch(function () { iBtn.disabled = false; note(iOut, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     paintInvites();
@@ -593,12 +702,12 @@
         dvAll.hidden = items.length < 2;
       }).catch(function () { dvl.textContent = ""; });
     }
-    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : (r.j.error || I18N.t("me.devices.failed", "failed")); paintDevices(); }); });
+    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? why(r) : (r.j.error || I18N.t("me.devices.failed", "failed")); paintDevices(); }); });
     dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; api("/api/me/devices?all=1", { method: "DELETE" }).then(function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me"; }); });
     paintDevices();
 
     // Deine Daten: herunterladen; was gespeichert ist und wer es sieht, steht eingeklappt darunter.
-    var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download everything the platform holds about you. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to."));
+    var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download what is stored with your account. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to."));
     var da = el("div", "actions");
     var ex = el("a", "btn btn--ghost", I18N.t("me.data.download", "Download my data")); ex.href = "/api/me/export";
     ex.addEventListener("click", function (ev) {
@@ -619,9 +728,9 @@
     // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.
     var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
     fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
-    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and anyone can verify it."),
+    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and the team can verify it."),
      I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, languages, the date you joined, your published modules, and the journal entries and files you mark public. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name."),
-     I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work."),
+     I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland). Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means the residency of stored data, not the seat of every provider that processes it.")
     ].forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
@@ -643,8 +752,8 @@
   function refresh() {
     api("/api/me").then(function (r) {
       if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
-      else { dropToken(); paintRail(); signedOut(r.s === 401 ? { kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") } : null); }
-    }).catch(function () { host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
+      else { pageFlash = null; dropToken(); paintRail(); signedOut(r.s === 401 ? { kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") } : null); }
+    }).catch(function () { pageFlash = null; host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
   }
 
   // Den Verweis aus der Mail einlösen. ageOk: die Bestätigung des Alters, die eine Einladung braucht (zweite Runde, B2).
@@ -652,9 +761,12 @@
     host.textContent = ""; target = host;
     var sec = block(t("me.verify.eyebrow", "Signing in"), t("me.verify.title", "One moment…"), null);
     api("/api/verify?token=" + encodeURIComponent(linkToken) + (ageOk ? "&age_ok=1" : "")).then(function (r) {
-      // Eine Einladung, die ein Konto anlegt: der Verweis ist noch nicht verbraucht und bleibt in der Adresse, bis die Frage beantwortet ist.
-      if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
+      // Der Verweis steht nach der ersten Antwort nie mehr in der Adresse. Auch nicht, solange eine Einladung noch nach
+      // dem Alter fragt (dritte Runde, P11): dort ist er noch nicht verbraucht, und in der Adresse bliebe er bis zu sieben
+      // Tage im Verlauf des Browsers und reiste als Referer mit jeder Anfrage der Seite. Die Seite behält ihn selbst
+      // (linkToken) und löst ihn mit der Bestätigung ein; wer vorher neu lädt, öffnet den Verweis aus dem Brief noch einmal.
       history.replaceState(null, "", "/me");
+      if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
       if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
       // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
       else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
@@ -673,13 +785,19 @@
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
-    var ae = el("span", "help me__age-err"); ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
-    age.addEventListener("change", function () { if (age.checked) { fA.classList.remove("is-bad"); ae.hidden = true; ae.textContent = ""; } });
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    // Die Fehlerzeile (dritte Runde, P11): «Please confirm this first.» erschien nur sichtbar, niemand hörte es, und der
+    // Fokus blieb auf dem Knopf. Jetzt ist die Zeile von Anfang an da und leer (role=alert: was hineinkommt, wird
+    // angesagt), das Feld verweist auf sie, gilt als ungültig und bekommt den Fokus.
+    var ae = el("span", "help me__age-err"); ae.id = "age-err"; ae.setAttribute("role", "alert"); fA.appendChild(ae); form.appendChild(fA);
+    age.setAttribute("aria-describedby", "age-help age-err");
+    age.addEventListener("change", function () { if (age.checked) { fA.classList.remove("is-bad"); ae.textContent = ""; age.removeAttribute("aria-invalid"); } });
     var actions = el("div", "actions"), go = el("button", "btn", t("me.invited.create", "Create my account")); go.type = "submit"; actions.appendChild(go); form.appendChild(actions);
+    // Der Verweis steht nicht mehr in der Adresse (redeem): wer die Seite neu lädt, braucht den aus dem Brief noch einmal.
+    form.appendChild(el("p", "fine", t("me.invited.keep", "The link from your mail has not been used yet. If you reload or leave this page before you confirm, open the link in the mail again.")));
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      if (!age.checked) { fA.classList.add("is-bad"); ae.hidden = false; ae.textContent = t("me.invited.confirmFirst", "Please confirm this first."); return; }
+      if (!age.checked) { fA.classList.add("is-bad"); ae.textContent = t("me.invited.confirmFirst", "Please confirm this first."); age.setAttribute("aria-invalid", "true"); age.focus(); return; }
       redeem(linkToken, true);
     });
   }

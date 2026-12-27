@@ -17,6 +17,6 @@ Other kinds are refused with the list above. A file keeps its ending; renaming m
 
 ## Links
 
-A public file's link has the form `https://entrosana.app/api/files/<account>/<file>/<name>`. Use it in a proposal or on a module page. It stops working when the file is deleted, renamed or made private: the link carries the file's name, and any other name answers 404. A private file answers 404 to everyone but you.
+A public file's link has the form `https://entrosana.app/api/files/<account>/<file>/<name>`. Use it in a proposal or on a module page. It stops working when the file is deleted, renamed or made private: the link carries the file's name, and any other name answers 404. A private file answers 404 to everyone but you. One delay to know: a copy that a browser or the delivery network fetched while the file was public can still be served for about five minutes after that.
 
 > **Note:** Files count towards the record trail like everything else: upload, change and deletion are lines with the file number, not the content.

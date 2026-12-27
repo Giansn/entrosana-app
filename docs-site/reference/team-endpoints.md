@@ -30,6 +30,7 @@ Publishing is the owner's step alone since 2026-09-10; a reviewer's attempt answ
 | `GET /api/requests`, `?all=1` | open requests; `PATCH /api/requests/<id>` with `{"handled": true}` marks one |
 | `GET /api/services` | every account's services with account and target, plus the machine snapshot |
 | `GET /api/me/modules` | for the team, every published module |
+| `GET /api/audit/verify` | the check of the record chain: whether it holds, and how many lines it has |
 
 ## Roles
 

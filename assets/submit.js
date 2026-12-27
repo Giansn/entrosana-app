@@ -98,8 +98,25 @@
   var email = el("input"); email.type = "email"; email.maxLength = 254; email.autocomplete = "email"; email.inputMode = "email"; email.required = true;
   var tk = token(); if (tk && tk.email) email.value = tk.email; if (tk && tk.name) name.value = tk.name;
   var fName = field(t("submit.name.label", "Your name"), name, t("submit.name.help", "Admitted modules are published under this name."));
-  var fEmail = field(t("submit.email.label", "Your e-mail"), email, t("submit.email.help", "Only for the confirmation link and our answer."));
-  g1.appendChild(fName); g1.appendChild(fEmail); form.appendChild(g1);
+  var fEmail = field(t("submit.email.label", "Your e-mail"), email, t("submit.email.help", "For the confirmation link and our answer; the notice our team gets about your proposal names you and this address."));
+  g1.appendChild(fName); g1.appendChild(fEmail);
+  // Alter (dritte Runde, U8): wer einen Vorschlag ohne Konto schickt und den Verweis aus dem Brief öffnet, hat damit ein
+  // Konto. Das Anmeldeformular und die Einladung fragen vorher nach dem Alter, dieser Weg fragte nicht. Derselbe Satz und
+  // dasselbe Feld wie auf /me; im Formular, wenn auf diesem Gerät niemand angemeldet ist, und «age_ok» geht dann mit. Die
+  // Zeile für den Fehler ist von Anfang an da (role=alert), das Feld verweist auf sie. Nichts davon wird gespeichert.
+  // (Eingehängt statt versteckt: «.field{ display:grid }» in app.css gilt auch für ein Feld mit dem Attribut hidden.)
+  var age = el("input"); age.type = "checkbox"; age.id = "age-ok";
+  var fAge = el("div", "field me__age"), ageLabel = el("label", "toggle"); ageLabel.htmlFor = "age-ok";
+  var ageTrack = el("span", "toggle__track"); ageTrack.appendChild(el("span", "toggle__dot")); ageLabel.appendChild(age); ageLabel.appendChild(ageTrack);
+  ageLabel.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent.")));
+  var ageHelp = el("span", "help", t("submit.age.help", "Required: opening the confirmation link creates your account. The platform stores no age; it only asks.")); ageHelp.id = "age-help";
+  var ageErr = el("span", "help me__age-err"); ageErr.id = "age-err"; ageErr.setAttribute("role", "alert");
+  fAge.appendChild(ageLabel); fAge.appendChild(ageHelp); fAge.appendChild(ageErr); age.setAttribute("aria-describedby", "age-help age-err");
+  fAge.input = age; var ageAsked = !tk; if (ageAsked) g1.appendChild(fAge);
+  function ageGood() { fAge.classList.remove("is-bad"); ageErr.textContent = ""; age.removeAttribute("aria-invalid"); }
+  function ageBad() { fAge.classList.add("is-bad"); ageErr.textContent = t("me.invited.confirmFirst", "Please confirm this first."); age.setAttribute("aria-invalid", "true"); }
+  age.addEventListener("change", function () { if (age.checked) ageGood(); });
+  form.appendChild(g1);
 
   var g2 = group(t("submit.group.proposal", "The proposal"));
   var title = el("input"); title.type = "text"; title.maxLength = 160; title.required = true; title.value = (p ? p.title : "").slice(0, 160);
@@ -139,6 +156,7 @@
     [fName, fEmail, fTitle, fArea, fSummary, fLinks].forEach(good);
     if (name.value.trim().length < 2) { bad(fName, t("submit.check.name", "Your name, at least two characters.")); fails.push(fName); }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { bad(fEmail, t("submit.check.email", "An address we can send the confirmation link to.")); fails.push(fEmail); }
+    ageGood(); if (ageAsked && !age.checked) { ageBad(); fails.push(fAge); }
     if (title.value.trim().length < 3) { bad(fTitle, t("submit.check.title", "A title, at least three characters.")); fails.push(fTitle); }
     var s = summary.value.trim();
     if (!s) { bad(fSummary, t("submit.check.summary", "A few lines about your idea, so we know where to start.")); fails.push(fSummary); }
@@ -156,6 +174,7 @@
     var body = { email: email.value.trim(), name: name.value.trim(), title: title.value.trim(), area: area.value,
                  summary: summary.value.trim(), website: hp.value, files: v.files, attribution: keep.checked ? "keep" : "remove" };
     if (I.lang !== "en") body.ui_lang = I.lang;   // Bestätigungsmail in der Sprache der Seite (ohne Konto)
+    if (ageAsked) body.age_ok = true;             // nur mit dem Häkchen kommt die Seite bis hierher (validate)
     var headers = { "Content-Type": "application/json" }; if (tk) headers["Authorization"] = "Bearer " + tk.token;
     go.disabled = true; say("idle", t("submit.sending", "Sending…"));
     fetch("/api/contributions", { method: "POST", headers: headers, body: JSON.stringify(body) })
@@ -169,7 +188,7 @@
           // again»: vorher blieb er als «Sent» gesperrt, und die Seite schickte zum Anmelden, wonach das Formular leer war.
           var unsent = r.j.status !== "confirmed" && r.j.mail === false;
           if (unsent) {
-            say("warn", t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Try again in a few minutes with «Send again», or write to info@entrosana.com.", { id: r.j.id }));
+            say("warn", t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.", { id: r.j.id }));
             go.textContent = t("submit.again", "Send again");
             return;
           }
@@ -180,6 +199,9 @@
           go.disabled = true; go.textContent = t("submit.sent", "Sent");
           if (hub) hub.say(t("submit.toast.sent", "Sent to the platform."), "ok"); markDone();
         } else if (r.s === 429) say("warn", t("submit.result.tooMany", "Too many attempts from here; try again in an hour."));
+        // Die Seite hielt jemanden für angemeldet (die Marke liegt noch auf dem Gerät), der Dienst nicht mehr, und er
+        // verlangt die Bestätigung des Alters: dann erscheint die Frage jetzt.
+        else if (r.s === 400 && !ageAsked && (r.j.age_required || /13 or older/.test(String(r.j.error || "")))) { ageAsked = true; g1.appendChild(fAge); ageBad(); say("warn", tn("submit.check.fails", 1, "One field needs attention.", "{count} fields need attention.")); age.focus(); }
         else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: r.j.error }) : t("submit.result.invalidInput", "Not sent: invalid input."));
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })

@@ -63,19 +63,39 @@ TAILNET_OPEN = True   # Konsole im Tailnet ohne Schlüssel; _src_ok() lässt nur
 TAILNET_LOGINS = {x.strip() for x in os.environ.get("ADMIN_TAILNET_LOGINS", "Giansn@github").split(",") if x.strip()}
 # Die Adressen, unter denen diese Konsole aufgerufen wird (2026-12-27, Audit Fund 4): HOST:PORT, dazu was in
 # ADMIN_HOSTS steht (mit Komma getrennt, etwa ein MagicDNS-Name mit Port). Host-Kopf und Origin jeder Anfrage müssen
-# eine davon nennen, siehe _own_host() und _own_origin(). Im Tailnet ist die Herkunftsadresse der Ausweis
+# eine davon nennen, siehe host_check() und origin_allowed(). Im Tailnet ist die Herkunftsadresse der Ausweis
 # (TAILNET_OPEN): ohne diese Prüfung handelte jede fremde Seite, die der Eigentümer öffnet, mit seinem Ausweis.
 #
 # Zweite Runde (C2): die Prüfung verlangte den Host-Kopf Zeichen für Zeichen. Kurzer Name, voller Name, localhost, ein
 # Punkt am Ende, Grossbuchstaben oder ein Eintrag mit «https://» davor: 403, und auf 0.0.0.0 gestartet bestand keine
-# Adresse, die ein Browser schickt. So sperrte die Konsole den Eigentümer aus. Jetzt:
-#   - HOST:PORT des Starts und jeder Eintrag aus ADMIN_HOSTS; ein Eintrag ohne Port gilt ohne Port und mit dem eigenen;
+# Adresse, die ein Browser schickt. So sperrte die Konsole den Eigentümer aus. Die Regel, mit dem Stand der dritten
+# Runde (P10):
+#   - HOST:PORT des Starts und jeder Eintrag aus ADMIN_HOSTS. Ein Eintrag ohne Port heisst: dieser Name mit dem Port der
+#     Konsole, für Host und Origin. (Bis zur dritten Runde galt er auch ohne Port, also für die Ports 80 und 443: ein
+#     anderer Dienst unter demselben Namen konnte dann mit «Origin: http://name» schreiben.) Ein Eintrag mit Port
+#     verlangt diesen Port; nennt er 80 oder 443, gilt der Name im Host-Kopf auch ohne Port, weil ein Browser die beiden
+#     weglässt. Beim Origin sagt das Schema den Port, wenn keiner dasteht (http 80, https 443);
 #   - die Adresse, auf der die Verbindung ankam (getsockname), mit ihrem Port, und auf Loopback auch «localhost».
 #     Das ist eine Adresse, kein Name: ein umgebogener Name (DNS-Rebinding) trägt im Host-Kopf den Namen und bleibt draussen;
-#   - Gross- und Kleinschreibung und ein Punkt am Ende zählen nicht; Adressen werden als Adressen verglichen.
+#   - 0.0.0.0 und :: nie, auch nicht als Eintrag: unter «überall» ruft niemand eine Konsole auf;
+#   - Gross- und Kleinschreibung und ein Punkt am Ende zählen nicht; Adressen werden als Adressen verglichen;
+#   - ein Port, der keiner ist («x:²», 5000 Ziffern, «x:99999»), bekommt 400 mit einem Satz. Vorher warf int(), und
+#     die Verbindung endete ohne Antwort.
 # Die zweite Konsole (admin-modules-ux.py) benutzt dieselben Funktionen mit ihrem eigenen HOST und PORT.
+PORT_KAPUTT = -1   # steht für einen Port, der keiner ist; passt auf keinen echten
+
+
+def _port(text):
+    """«8396» → 8396, sonst PORT_KAPUTT. Nur ASCII-Ziffern (str.isdigit() hält auch «²» für eine, int() nicht), höchstens
+    fünf (int() wirft ab 4300 Ziffern), höchstens 65535."""
+    if 1 <= len(text) <= 5 and text.isascii() and text.isdigit() and int(text) <= 65535:
+        return int(text)
+    return PORT_KAPUTT
+
+
 def _hostport(value):
-    """«name», «name:port», «[v6]:port» → (name, port oder None): klein, ohne Punkt am Ende, Adressen in einer Schreibweise."""
+    """«name», «name:port», «[v6]:port» → (name, port): klein, ohne Punkt am Ende, Adressen in einer Schreibweise.
+    port ist None, wenn keiner dasteht, und PORT_KAPUTT, wenn nach dem Doppelpunkt kein Port steht."""
     h = (value or "").strip().lower().rstrip(".")
     port = None
     if h.startswith("["):
@@ -83,14 +103,14 @@ def _hostport(value):
         if end < 0:
             return None, None
         name, rest = h[1:end], h[end + 1:]
-        if rest[:1] == ":" and rest[1:].isdigit():
-            port = int(rest[1:])
+        if rest[:1] == ":":
+            port = _port(rest[1:])
         elif rest:
             return None, None
     else:
         name, sep, p = h.rpartition(":")
-        if sep and p.isdigit() and ":" not in name:
-            port = int(p)
+        if sep and ":" not in name:
+            port = _port(p)
         else:
             name = h
     name = name.rstrip(".")
@@ -104,29 +124,46 @@ def _hostport(value):
     return (name or None), port
 
 
+def _nirgends(name):
+    """0.0.0.0 und :: (in jeder Schreibweise): «alle Schnittstellen», keine Adresse, unter der jemand eine Konsole aufruft."""
+    try:
+        return ipaddress.ip_address(name).is_unspecified
+    except ValueError:
+        return False
+
+
 def own_hosts(host, port, extra):
     """Unter welchen Namen eine Konsole antwortet: HOST:PORT ihres Starts und die Einträge aus ADMIN_HOSTS (mit Komma
-    getrennt; ein «http://» davor und ein «/» dahinter stören nicht)."""
-    out = [(_hostport(f"[{host}]" if ":" in host else host)[0], port)]
+    getrennt; ein «http://» davor und ein «/» dahinter stören nicht), jeder mit seinem Port: ein Eintrag ohne Port
+    bekommt den der Konsole. Was nicht gelten kann (0.0.0.0, ::, ein kaputter Port), steht mit einer Zeile im Protokoll."""
+    out = []
+    name = _hostport(f"[{host}]" if ":" in host else host)[0]
+    if name and not _nirgends(name):
+        out.append((name, port))
     for x in (extra or "").split(","):
+        if not x.strip():
+            continue
         name, p = _hostport(re.sub(r"^https?://", "", x.strip().lower()).split("/")[0])
-        if name:
-            out.append((name, p))
+        if not name or p == PORT_KAPUTT or _nirgends(name):
+            sys.stderr.write(f"ADMIN_HOSTS: der Eintrag «{_shown(x.strip())}» gilt nicht (0.0.0.0, :: oder kein gültiger Port).\n")
+            sys.stderr.flush()
+            continue
+        out.append((name, port if p is None else p))
     return out
 
 
-def host_allowed(value, own, port, sockname):
-    """Ist value («name» oder «name:port» aus dem Host-Kopf oder dem Origin) eine Adresse dieser Konsole?"""
+def host_allowed(value, own, sockname, scheme=None):
+    """Ist value («name» oder «name:port» aus dem Host-Kopf oder dem Origin) eine Adresse dieser Konsole?
+    own kommt von own_hosts(), sockname ist die Adresse, auf der die Verbindung ankam. scheme: beim Origin «http» oder
+    «https»; steht in value kein Port, gilt der des Schemas. Der Host-Kopf hat kein Schema: ohne Port passt er nur auf
+    einen Eintrag, der ausdrücklich 80 oder 443 nennt (oder auf eine Konsole, die selbst auf 80 lauscht)."""
     name, p = _hostport(value)
-    if not name:
+    if not name or p == PORT_KAPUTT or _nirgends(name):
         return False
+    if p is None and scheme:
+        p = {"http": 80, "https": 443}.get(scheme)
     for own_name, own_port in own:
-        if name != own_name:
-            continue
-        if own_port is None:
-            if p is None or p == port:
-                return True
-        elif p == own_port or (p is None and own_port in (80, 443)):
+        if name == own_name and (p == own_port or (p is None and own_port in (80, 443))):
             return True
     try:
         ip = ipaddress.ip_address(sockname[0])
@@ -138,17 +175,52 @@ def host_allowed(value, own, port, sockname):
     return here and (name == ip.compressed or (name == "localhost" and ip.is_loopback))
 
 
-def host_refused(handler, what, value):
-    """Der Satz für ein 403, und eine Zeile im Protokoll: welcher Name abgewiesen wurde und wie er zu erlauben ist."""
-    shown = re.sub(r"[^\x21-\x7e]", "?", str(value or ""))[:120] or "(leer)"
-    sys.stderr.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} 403 {what} abgewiesen: {shown} von {handler.client_address[0]}\n")
+def origin_allowed(value, own, sockname):
+    """Schreiben nur von der eigenen Seite: der Browser schickt bei POST den Origin mit, und der muss die Konsole selbst
+    sein, genau «http://name:port» oder «https://name:port». Kein Origin, «null» (ein Rahmen ohne Herkunft, eine Datei)
+    und alles mit etwas davor oder dahinter gelten nicht."""
+    m = re.match(r"^(https?)://([^/]+)$", (value or "").strip().lower())
+    return bool(m) and host_allowed(m.group(2), own, sockname, m.group(1))
+
+
+def _shown(value):
+    """Ein abgewiesener Wert, wie er gezeigt und protokolliert wird: nur druckbares ASCII (kein Steuerzeichen, kein
+    Zeilenende: eine Zeile im Protokoll bleibt eine Zeile), ohne die Zeichen, die in HTML etwas bedeuten (dritte Runde:
+    was auch immer eine Seite mit dem Satz anstellt, der Wert trägt kein Markup), höchstens 120 Zeichen."""
+    return re.sub(r"[^\x21-\x7e]|[<>&\"']", "?", str(value or ""))[:120] or "(leer)"
+
+
+def host_refused(handler, what, value, code=403):
+    """Der Satz für eine Abweisung, und eine Zeile im Protokoll: welcher Wert abgewiesen wurde und, beim 403, wie er zu erlauben ist."""
+    shown = _shown(value)
+    sys.stderr.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {code} {what} abgewiesen: {shown} von {handler.client_address[0]}\n")
     sys.stderr.flush()
+    if code == 400:
+        return (f"bad request: im {what} «{shown}» steht nach dem Doppelpunkt kein Port (eine Zahl bis 65535). "
+                f"/ The port in this {what} is not a number up to 65535.")
     return (f"forbidden: diese Konsole antwortet nicht unter «{shown}» ({what}). Öffnen Sie sie unter der Adresse, auf der "
             f"sie lauscht, oder tragen Sie den Namen in ADMIN_HOSTS in ihrer Einheit ein (mit Komma getrennt, name:port) "
             f"und starten Sie sie neu. / This console does not answer under this {what}; add the name to ADMIN_HOSTS.")
 
 
+def host_check(handler, own):
+    """None, wenn die Konsole unter dem Host-Kopf dieser Anfrage antwortet. Sonst (Status, Satz): 400 für einen Port, der
+    keiner ist, 403 für einen fremden Namen; beides mit einer Zeile im Protokoll (host_refused)."""
+    value = handler.headers.get("Host")
+    if _hostport(value)[1] == PORT_KAPUTT:
+        return 400, host_refused(handler, "Host", value, 400)
+    if not host_allowed(value, own, handler.connection.getsockname()):
+        return 403, host_refused(handler, "Host", value)
+    return None
+
+
 OWN_HOSTS = own_hosts(HOST, PORT, os.environ.get("ADMIN_HOSTS", ""))
+# Dritte Runde (P1): keine fremde Seite darf eine Konsole in einen Rahmen legen. Ein Klick im Rahmen wäre ein Klick in
+# der Konsole, und er käme von ihrer eigenen Seite: Host, Origin und Content-Type stimmen, die Prüfungen oben lassen ihn
+# durch. Nicht DENY: die Editoren beider Konsolen rahmen ihre eigene Vorschau ein (/preview/…, derselbe Ursprung).
+# Beide Köpfe, weil ältere Browser nur den ersten kennen. Sie hängen an end_headers() und stehen damit auf jeder
+# Antwort, auch auf den Fehlerseiten, die http.server selbst schreibt (501 für eine Methode, die es nicht gibt).
+FRAME_HEADERS = (("X-Frame-Options", "SAMEORIGIN"), ("Content-Security-Policy", "frame-ancestors 'self'"))
 _WHOIS = {}   # ip -> (zeit, erlaubt)
 
 
@@ -165,6 +237,45 @@ def _tailnet_owner(ip: str) -> bool:
         ok = False
     _WHOIS[ip] = (time.time(), ok)
     return ok
+
+
+def src_ok(ip: str) -> bool:
+    """Von wo eine Konsole Anfragen annimmt: von dieser Maschine, und aus dem privaten Netz (100.64.0.0/10) nur von
+    Geräten des eigenen Kontos (tailscale whois, siehe _tailnet_owner). Eine Funktion für beide Konsolen (dritte Runde,
+    P7): bis dahin liess die zweite jede Adresse aus 100.64.0.0/10 bis zu ihrem Anmeldeformular."""
+    if ip in ("127.0.0.1", "::1"):
+        return True
+    try:
+        return ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10") and _tailnet_owner(ip)
+    except ValueError:
+        return False
+
+
+# Das Cookie «eaa» (dritte Runde, P7). Bis dahin trug es den Zugangsschlüssel selbst. Ein Cookie kennt keinen Port: der
+# Browser schickt es jedem Dienst, der unter demselben Namen auf einem anderen Port läuft, und der hatte damit den
+# Schlüssel, der beide Konsolen öffnet. Jetzt steht darin ein aus dem Schlüssel gerechneter Wert; den Schlüssel selbst
+# trägt nur noch das Anmeldeformular. Beide Konsolen rechnen gleich: eine Anmeldung gilt wie bisher für beide.
+def cookie_value(token: str) -> str:
+    return hmac.new(token.encode("utf-8"), b"entrosana console cookie v1", "sha256").hexdigest()
+
+
+def cookie_header(token: str) -> str:
+    return f"eaa={cookie_value(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000"
+
+
+def cookie_state(header, token) -> str:
+    """Was der Kopf «Cookie» einer Anfrage trägt: «ok» den gerechneten Wert; «alt» noch den Schlüssel selbst (ein
+    Cookie von vor der dritten Runde: das gilt als Anmeldung mit dem Schlüssel, und die Antwort ersetzt es, damit der
+    Schlüssel aus dem Browser verschwindet); sonst «»."""
+    if not token:
+        return ""
+    # Als Bytes verglichen: compare_digest() wirft bei Text mit Zeichen ausserhalb von ASCII, und was im Kopf steht, wählt der Absender.
+    values = [v.strip().encode("utf-8", "replace") for v in re.findall(r"(?:^|;)\s*eaa=([^;]*)", header or "")]
+    if any(hmac.compare_digest(v, cookie_value(token).encode("ascii")) for v in values):
+        return "ok"
+    if any(hmac.compare_digest(v, token.encode("utf-8")) for v in values):
+        return "alt"
+    return ""
 
 
 def backup(p: Path) -> str:
@@ -905,6 +1016,14 @@ def _abgleich_stand():
             f"{fehler.get('step')}: {str(fehler.get('text', ''))[:200]}" if fehler else "")
 
 
+# Dritte Runde (P6): GET /api/stand arbeitete für jede Seite, die der Eigentümer im privaten Netz öffnet. Je genannter
+# Datei zwei git-Prozesse, für eine hochgeladene Datei dazu eine Abfrage der Live-Seite, und «datei» beliebig oft.
+# Die Route antwortet jetzt nur mit dem Kopf «X-Console: 1», den der Block «Stand» setzt (STAND_JS, hole()). Eine fremde
+# Seite kann einem GET keinen eigenen Kopf mitgeben, ohne vorher mit OPTIONS zu fragen, und darauf antwortet die Konsole
+# nicht (501). Und sie nimmt höchstens STAND_DATEIEN_MAX Dateien: die Seiten der Konsole nennen eine oder zwei.
+STAND_DATEIEN_MAX = 4
+
+
 def stand(pfade):
     """Stufe der genannten Dateien: gespeichert, veroeffentlicht oder live.
 
@@ -985,7 +1104,7 @@ function zeige(){
   male(2,false);stopp();t.className='lage__t';t.textContent='Live auf entrosana.app. ';
   if(ansehen){var a=document.createElement('a');a.href=ansehen;a.target='_blank';a.rel='noopener';a.textContent='Ansehen';t.appendChild(a);}
 }
-function hole(){return fetch('/api/stand?'+q,{cache:'no-store'}).then(function(r){return r.json()})
+function hole(){return fetch('/api/stand?'+q,{cache:'no-store',headers:{'X-Console':'1'}}).then(function(r){return r.json()})
   .then(function(j){letzter=j;zeige();}).catch(function(e){letzter={ok:false,error:String(e)};zeige();});}
 knopf.addEventListener('click',function(){
   stopp();laeuft=true;seit=Date.now();knopf.hidden=true;male(0,true);sag('Wird veröffentlicht …');
@@ -1476,9 +1595,13 @@ function entwurfAnbieten(wann,neu,uebergangen){
 (function(){var n=FELDER();for(var i=0;i<n.length;i++){n[i].addEventListener('input',entwurfSchreiben);}})();
 window.addEventListener('beforeunload',function(e){if(schmutzig()){entwurfSchreiben();e.preventDefault();e.returnValue='';}});
 // «Nochmal drücken genügt» stimmt nur, wenn die Konsole nicht erreichbar war. Lehnt sie ab, sagt ihr Grund, was zu tun ist.
+// Der Grund ist Text, kein HTML (dritte Runde): er kommt aus der Antwort der Konsole und kann nennen, was jemand geschickt hat.
 function fehlerZeigen(t,nochmal){var f=document.getElementById('fehler');if(!f)return;
-  f.innerHTML='<b>Nicht gespeichert:</b> '+t+'<br>Der Text steht weiterhin in den Feldern und liegt als Entwurf im Browser.'
-    +(nochmal?' Nochmal auf Speichern drücken genügt.':'');f.hidden=false;}
+  var b=document.createElement('b');b.textContent='Nicht gespeichert:';
+  f.textContent='';f.appendChild(b);f.appendChild(document.createTextNode(' '+t));f.appendChild(document.createElement('br'));
+  f.appendChild(document.createTextNode('Der Text steht weiterhin in den Feldern und liegt als Entwurf im Browser.'
+    +(nochmal?' Nochmal auf Speichern drücken genügt.':'')));f.hidden=false;
+}
 function fehlerWeg(){var f=document.getElementById('fehler');if(f)f.hidden=true;}
 """
 
@@ -2555,23 +2678,17 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def _src_ok(self):
-        ip = self.client_address[0]
-        if ip in ("127.0.0.1", "::1"):
-            return True
-        try:
-            return ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10") and _tailnet_owner(ip)
-        except ValueError:
-            return False
+    def end_headers(self):
+        for k, v in FRAME_HEADERS:   # auf jeder Antwort: nur die Konsole selbst rahmt ihre Seiten ein
+            self.send_header(k, v)
+        super().end_headers()
 
-    def _own_host(self):
-        """Die Konsole antwortet nur unter ihrer eigenen Adresse: ein fremder Name, der auf sie zeigt (DNS-Rebinding), bekommt 403."""
-        return host_allowed(self.headers.get("Host"), OWN_HOSTS, PORT, self.connection.getsockname())
+    def _src_ok(self):
+        return src_ok(self.client_address[0])
 
     def _own_origin(self):
-        """Schreiben nur von der eigenen Seite: der Browser schickt bei POST den Origin mit, und der muss die Konsole selbst sein."""
-        m = re.match(r"^https?://([^/]+)$", (self.headers.get("Origin") or "").strip().lower())
-        return bool(m) and host_allowed(m.group(1), OWN_HOSTS, PORT, self.connection.getsockname())
+        """Schreiben nur von der eigenen Seite, siehe origin_allowed()."""
+        return origin_allowed(self.headers.get("Origin"), OWN_HOSTS, self.connection.getsockname())
 
     def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
         data = body if isinstance(body, bytes) else body.encode("utf-8")
@@ -2580,6 +2697,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("Referrer-Policy", "no-referrer")
+        if getattr(self, "_cookie_alt", False) and "Set-Cookie" not in (extra or {}):
+            self.send_header("Set-Cookie", cookie_header(TOKEN))   # ein Cookie mit dem Schlüssel selbst: ersetzen, siehe cookie_state()
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -2592,24 +2711,23 @@ class H(BaseHTTPRequestHandler):
     def _authed(self):
         if TAILNET_OPEN and self._src_ok():   # Entscheid des Eigentümers, 2026-09-08: im Tailnet reicht das Tailnet
             return True
-        c = self.headers.get("Cookie", "")
-        m = re.search(r"eaa=([^;]+)", c)
-        return bool(m and TOKEN and hmac.compare_digest(m.group(1), TOKEN))
+        return cookie_state(self.headers.get("Cookie", ""), TOKEN) != ""
 
     def do_GET(self):
         if not self._src_ok():
             self._send(403, "forbidden", "text/plain")
             return
-        if not self._own_host():
-            self._send(403, host_refused(self, "Host", self.headers.get("Host")), "text/plain; charset=utf-8")
+        # Die Konsole antwortet nur unter ihrer eigenen Adresse: ein fremder Name, der auf sie zeigt (DNS-Rebinding), bekommt 403.
+        no = host_check(self, OWN_HOSTS)
+        if no:
+            self._send(no[0], no[1], "text/plain; charset=utf-8")
             return
+        self._cookie_alt = cookie_state(self.headers.get("Cookie", ""), TOKEN) == "alt"
         u = urlparse(self.path)
         if u.path == "/login":
             key = parse_qs(u.query).get("key", [""])[0]
-            if TOKEN and hmac.compare_digest(key, TOKEN):
-                self._send(302, "", extra={
-                    "Set-Cookie": f"eaa={TOKEN}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000",
-                    "Location": "/"})
+            if TOKEN and hmac.compare_digest(key.encode("utf-8"), TOKEN.encode("utf-8")):
+                self._send(302, "", extra={"Set-Cookie": cookie_header(TOKEN), "Location": "/"})
             else:
                 self._send(200, page("entrosana.app admin · login",
                     "<h1>Zugang</h1>"
@@ -2620,7 +2738,13 @@ class H(BaseHTTPRequestHandler):
             self._send(302, "", extra={"Location": "/login"})
             return
         if u.path == "/api/stand":
+            if self.headers.get("X-Console") != "1":   # nur die eigene Seite, siehe STAND_DATEIEN_MAX
+                self._json({"ok": False, "error": "nur von der Seite der Konsole: bitte die Seite neu laden"}, 403)
+                return
             q = parse_qs(u.query)
+            if len(q.get("datei", [])) > STAND_DATEIEN_MAX:
+                self._json({"ok": False, "error": f"höchstens {STAND_DATEIEN_MAX} Dateien"}, 400)
+                return
             try:
                 self._json({"ok": True, **(stand_alle() if q.get("alles") else stand(q.get("datei", [])))})
             except Exception as e:
@@ -2695,8 +2819,9 @@ class H(BaseHTTPRequestHandler):
         # 2026-12-27 (Audit Fund 4): nur von der eigenen Seite und nur als JSON. Ein Formular einer fremden Seite kann
         # weder den Origin der Konsole tragen noch application/json schicken; vorher wurde beides nicht angesehen und
         # jeder Rumpf als JSON gelesen (auch text/plain, wie ein Formular es schickt).
-        if not self._own_host():
-            self._json({"ok": False, "error": host_refused(self, "Host", self.headers.get("Host"))}, 403)
+        no = host_check(self, OWN_HOSTS)
+        if no:
+            self._json({"ok": False, "error": no[1]}, no[0])
             return
         if not self._own_origin():
             self._json({"ok": False, "error": "fremde Herkunft: Schreiben nur von der Seite der Konsole selbst. " + host_refused(self, "Origin", self.headers.get("Origin"))}, 403)

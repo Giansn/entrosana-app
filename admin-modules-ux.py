@@ -14,7 +14,6 @@ from __future__ import annotations
 import html
 import hmac
 import importlib.util
-import ipaddress
 import json
 import os
 import re
@@ -1246,24 +1245,21 @@ OWN_HOSTS = aa.own_hosts(HOST, PORT, os.environ.get("ADMIN_HOSTS", ""))
 class H(BaseHTTPRequestHandler):
     server_version = "entrosana-ux-admin"
 
-    def _own_host(self):
-        return aa.host_allowed(self.headers.get("Host"), OWN_HOSTS, PORT, self.connection.getsockname())
-
     def _own_origin(self):
-        m = re.match(r"^https?://([^/]+)$", (self.headers.get("Origin") or "").strip().lower())
-        return bool(m) and aa.host_allowed(m.group(1), OWN_HOSTS, PORT, self.connection.getsockname())
+        return aa.origin_allowed(self.headers.get("Origin"), OWN_HOSTS, self.connection.getsockname())
 
     def log_message(self, *a):
         pass
 
+    def end_headers(self):
+        for k, v in aa.FRAME_HEADERS:   # dritte Runde (P1), wie in admin-app.py: nur die Konsole selbst rahmt ihre Seiten ein
+            self.send_header(k, v)
+        super().end_headers()
+
     def _src_ok(self):
-        ip = self.client_address[0]
-        if ip in ("127.0.0.1", "::1"):
-            return True
-        try:
-            return ipaddress.ip_address(ip) in ipaddress.ip_network("100.64.0.0/10")
-        except ValueError:
-            return False
+        # Dritte Runde (P7): dieselbe Funktion wie die erste Konsole. Vorher genügte hier jede Adresse aus 100.64.0.0/10;
+        # jetzt im privaten Netz nur Geräte des eigenen Kontos (tailscale whois).
+        return aa.src_ok(self.client_address[0])
 
     def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
         data = body if isinstance(body, bytes) else body.encode("utf-8")
@@ -1272,6 +1268,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("X-Robots-Tag", "noindex, nofollow")
         self.send_header("Referrer-Policy", "no-referrer")
+        if getattr(self, "_cookie_alt", False) and "Set-Cookie" not in (extra or {}):
+            self.send_header("Set-Cookie", aa.cookie_header(aa.TOKEN))   # ein Cookie mit dem Schlüssel selbst: ersetzen
         for k, v in (extra or {}).items():
             self.send_header(k, v)
         self.end_headers()
@@ -1282,29 +1280,30 @@ class H(BaseHTTPRequestHandler):
         self._send(code, json.dumps(obj), "application/json")
 
     def _authed(self):
-        c = self.headers.get("Cookie", "")
-        m = re.search(r"eaa=([^;]+)", c)
-        return bool(m and aa.TOKEN and hmac.compare_digest(m.group(1), aa.TOKEN))
+        # Dritte Runde (P7): im Cookie steht ein aus dem Schlüssel gerechneter Wert, nicht mehr der Schlüssel (admin-app.py, cookie_state).
+        return aa.cookie_state(self.headers.get("Cookie", ""), aa.TOKEN) != ""
 
     def do_GET(self):
         if not self._src_ok():
             self._send(403, "forbidden", "text/plain")
             return
-        if not self._own_host():
-            self._send(403, aa.host_refused(self, "Host", self.headers.get("Host")), "text/plain; charset=utf-8")
+        no = aa.host_check(self, OWN_HOSTS)   # 403 für einen fremden Namen, 400 für einen Port, der keiner ist
+        if no:
+            self._send(no[0], no[1], "text/plain; charset=utf-8")
             return
+        self._cookie_alt = aa.cookie_state(self.headers.get("Cookie", ""), aa.TOKEN) == "alt"
         u = urlparse(self.path)
         if u.path == "/healthz":
             self._send(200, "ok\n", "text/plain")
             return
         if u.path == "/login":
             key = parse_qs(u.query).get("key", [""])[0]
-            if aa.TOKEN and hmac.compare_digest(key, aa.TOKEN):
+            if aa.TOKEN and hmac.compare_digest(key.encode("utf-8"), aa.TOKEN.encode("utf-8")):
                 self._send(
                     302,
                     "",
                     extra={
-                        "Set-Cookie": f"eaa={aa.TOKEN}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000",
+                        "Set-Cookie": aa.cookie_header(aa.TOKEN),
                         "Location": "/",
                     },
                 )
@@ -1339,8 +1338,9 @@ class H(BaseHTTPRequestHandler):
             self._json({"ok": False, "error": "forbidden"}, 403)
             return
         # Nur von der eigenen Seite und nur als JSON, wie die erste Konsole seit Audit Fund 4.
-        if not self._own_host():
-            self._json({"ok": False, "error": aa.host_refused(self, "Host", self.headers.get("Host"))}, 403)
+        no = aa.host_check(self, OWN_HOSTS)
+        if no:
+            self._json({"ok": False, "error": no[1]}, no[0])
             return
         if not self._own_origin():
             self._json({"ok": False, "error": "foreign origin: writing only from the console's own page. " + aa.host_refused(self, "Origin", self.headers.get("Origin"))}, 403)

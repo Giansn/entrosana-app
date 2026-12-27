@@ -45,7 +45,6 @@ curl https://entrosana.app/api/healthz
 | `GET /api/profiles/<id>`, `GET /api/profiles/slug/<name>` | a public profile |
 | `GET /api/avatars/<id>` | a profile picture, while the account's public page is on |
 | `GET /api/files/<account>/<file>/<name>` | a public file |
-| `GET /api/audit/verify` | the check of the record chain |
 | `GET`, `POST /api/hooks/<key>` | a heartbeat |
 | `POST /api/requests` | a request or a report |
 | `POST /api/contributions` | a proposal |

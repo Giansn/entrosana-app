@@ -123,7 +123,7 @@ test("seite /me: eine einladung fragt nach dem alter und ruft den verweis dann n
     "GET /api/me/services": () => [200, NONE], "GET /api/me/journal": () => [200, NONE], "GET /api/me/files": () => [200, { ...NONE, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, NONE], "GET /api/me/invites": () => [200, NONE], "GET /api/me/devices": () => [200, NONE] } });
   assert.deepEqual(p.errors, []); assert.equal(p.storage[KEY], undefined);
-  assert.deepEqual(p.history.replaced, [], "der Verweis ist noch nicht verbraucht und bleibt in der Adresse");
+  assert.deepEqual(p.history.replaced, ["/me"], "der Verweis ist noch nicht verbraucht, steht aber nicht mehr in der Adresse (dritte Runde, invite-page.test.mjs)");
   assert.match(p.text(), /You were invited/); assert.match(p.text(), /I am 13 or older, or I register on behalf of a younger learner/);
   const form = p.all(n => n.tag === "form")[0], box = form.querySelector("input"); assert.equal(box.type, "checkbox");
   form.fire("submit"); await p.settle();
@@ -360,7 +360,7 @@ test("seite /contribute/submit: geht die bestätigungsmail nicht hinaus, bleibt 
   for (const c of inputs.filter(i => i.type === "checkbox")) c.checked = true;
   form.fire("submit"); await p.settle();
   assert.equal(posts.length, 1, "das Formular wurde nicht abgeschickt: " + p.text().slice(-200));
-  assert.match(p.text(), /Received as #7, but the confirmation mail could not be sent just now\. Try again in a few minutes with «Send again», or write to info@entrosana\.com\./);
+  assert.match(p.text(), /Received as #7, but the confirmation mail could not be sent just now\. Try again later with «Send again», or write to info@entrosana\.com\./);
   assert.doesNotMatch(p.text(), /within 7 days|Sign in on \/me/);
   assert.equal(button.disabled, false); assert.equal(button.textContent, "Send again");
   const kept = () => JSON.parse(p.storage["entrosana-app:submissions"] || "[]");

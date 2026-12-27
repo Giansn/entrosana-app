@@ -80,7 +80,7 @@ A profile is public only while the account has switched its page on (`public_pag
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with everything the platform holds about you: account, profile, journal, applications, proposals with files and records, requests under your address, invitations, services, files, and your lines of the record trail.
+- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, and the lines of the record chain about your account and your proposals.
 - `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide per published proposal whether the module keeps your name; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

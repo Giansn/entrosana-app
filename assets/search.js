@@ -95,7 +95,7 @@
     input = el("input", "palette__in"); input.type = "search"; input.placeholder = I.t("search.placeholder", "Pages, modules, tools, people, journal…"); input.setAttribute("aria-label", I.t("search.label", "Search the platform")); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
     head.appendChild(input); box.appendChild(head);
     list = el("div", "palette__list"); list.id = "palette-list"; list.setAttribute("role", "listbox"); box.appendChild(list);
-    box.appendChild(el("p", "palette__foot", I.t("search.foot", "↑ ↓ move · Enter opens · Esc closes · nothing you type is stored or logged")));
+    box.appendChild(el("p", "palette__foot", I.t("search.foot", "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type")));
     dlg.appendChild(box); document.body.appendChild(dlg);
     input.addEventListener("input", function () { render(input.value); askServer(input.value); });
     input.addEventListener("keydown", function (e) {
