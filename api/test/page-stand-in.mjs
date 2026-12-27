@@ -47,7 +47,7 @@ class El {
   // fire("submit") ruft, was die Seite mit addEventListener angehängt hat; mehr «Ereignis» gibt es hier nicht.
   fire(type, extra = {}) { const ev = { type, target: this, currentTarget: this, preventDefault() {}, stopPropagation() {}, ...extra }; for (const fn of this.listeners[type] || []) fn.call(this, ev); return ev; }
   click() { this.fire("click"); }
-  focus() {} blur() {} select() {} scrollIntoView() {}
+  focus() { El.active = this; } blur() { if (El.active === this) El.active = null; } select() {} scrollIntoView() {}
   contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
   matches(sel) { return sel.split(",").some(s => compound(this, s.trim())); }
   closest(sel) { for (let x = this; x; x = x.parentNode) if (x.nodeType === 1 && x.matches(sel)) return x; return null; }
@@ -91,16 +91,20 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // «DOMContentLoaded» angemeldet hat; ohne ready geschieht das nie), search (der Teil der
 // Adresse ab «?»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
 // store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
-// api ("GET /api/…" → (anfrage) => [status, antwort]).
+// api ("GET /api/…" → (anfrage) => [status, antwort]; statt des Paars auch ein Promise darauf: eine Antwort, die erst
+// kommt, wenn der Test es will; lehnt es ab, ist das für die Seite ein Netzfehler),
+// clock (true: setTimeout der Seite läuft nicht von selbst; advance(ms) stellt die Uhr vor und ruft, was fällig ist).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
-export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false }) {
+// fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
+export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
   const body = new El("body"), html = new El("html"); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
   const calls = [], unanswered = [], errors = [], storage = { ...store };
   const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { storage[k] = String(v); }, removeItem: (k) => { delete storage[k]; } };
+  El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
-    body, documentElement: html, readyState: "complete",
+    body, documentElement: html, readyState: "complete", get activeElement() { return El.active || body; },
     createElement: (t) => new El(t), createTextNode: textNode,
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
@@ -110,26 +114,37 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
     let sent = opts.body; try { sent = JSON.parse(opts.body); } catch { /* kein JSON: bleibt, wie es kam */ }
-    const req = { method, path, url: String(url), headers: opts.headers || {}, body: sent };
+    const req = { method, path, url: String(url), headers: opts.headers || {}, body: sent, keepalive: !!opts.keepalive };
     calls.push(req);
     const prepared = api[method + " " + path];
     if (!prepared) unanswered.push(method + " " + path);
-    const [status, answer] = prepared ? prepared(req) : [599, { error: "page-stand-in: keine Antwort vorbereitet" }];
-    const copy = () => JSON.parse(JSON.stringify(answer));
-    return Promise.resolve({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)) });
+    return Promise.resolve(prepared ? prepared(req) : [599, { error: "page-stand-in: keine Antwort vorbereitet" }]).then(([status, answer]) => {
+      const copy = () => JSON.parse(JSON.stringify(answer));
+      return { status, ok: status >= 200 && status < 300, json: () => Promise.resolve(copy()), text: () => Promise.resolve(JSON.stringify(answer)) };
+    });
   };
+  // Die gestellte Uhr: Zeitgeber der Seite stehen in einer Liste, bis advance() sie ruft.
+  const due = []; let now = 0, lastId = 0;
+  const timers = clock ? { setTimeout: (fn, ms = 0) => { due.push({ id: ++lastId, at: now + Math.max(0, Number(ms) || 0), fn }); return lastId; }, clearTimeout: (id) => { const i = due.findIndex((x) => x.id === id); if (i >= 0) due.splice(i, 1); } } : { setTimeout, clearTimeout };
+  const windowListeners = {};
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
-  const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener() {}, removeEventListener() {}, ...globals };
-  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, setTimeout, clearTimeout });
+  const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
+  const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
   const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
   await settle();
+  const advance = async (ms) => {
+    const end = now + ms;
+    for (;;) { due.sort((a, b) => a.at - b.at || a.id - b.id); if (!due.length || due[0].at > end) break; const x = due.shift(); now = x.at; try { x.fn(); } catch (e) { errors.push(e.message); } await settle(); }
+    now = end; await settle();
+  };
+  const fireWindow = (type) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type }); } catch (e) { errors.push(e.message); } } };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all,
+  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, focused: () => El.active,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };
