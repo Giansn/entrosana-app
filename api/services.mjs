@@ -196,9 +196,13 @@ export async function guardTarget(host, ownerMayUsePrivate, { resolve, timeout =
 // Broadcast-Adresse des eigenen Netzes), war die Verbindung schon zerstört, bevor http, https oder tls ihren
 // «error»-Abnehmer angehängt hatten, und tls.connect() warf gleich selbst. Ein «error» ohne Abnehmer beendet den
 // Prozess: ein einziger Eintrag eines beliebigen Kontos hielt so den ganzen Dienst an, und die Prüfuhr wiederholte es.
+// Und höchstens MAX_ADDRESSES Adressen (dritte Runde, S10): ein Nameserver kann mit Tausenden antworten, und Node
+// versucht sie der Reihe nach. Geprüft sind alle (ist eine privat, gilt der Name nicht); verbunden wird zu den ersten.
+const MAX_ADDRESSES = 8;
 export const pinned = (v) => (host, opts, cb) => {
   if (typeof opts === "function") { cb = opts; opts = {}; }
-  if (opts && opts.all) process.nextTick(cb, null, v.addresses); else process.nextTick(cb, null, v.addresses[0].address, v.addresses[0].family);
+  const list = v.addresses.slice(0, MAX_ADDRESSES);
+  if (opts && opts.all) process.nextTick(cb, null, list); else process.nextTick(cb, null, list[0].address, list[0].family);
 };
 // Jede Verbindung einer Prüfung entsteht hier und nur hier (dritte Runde, S1): tcp:, tls: und die Anfragen von url:
 // und mcp:. Der «error»-Abnehmer hängt an der Verbindung, bevor connect() überhaupt gerufen wird, und bleibt dort:

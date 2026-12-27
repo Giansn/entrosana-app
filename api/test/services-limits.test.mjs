@@ -229,6 +229,64 @@ test("dienst: ein eintrag, der während seiner prüfung gelöscht wird, ist dana
   } finally { release(); hold.close(); if (s) await s.stop(); }
 });
 
+// Dritte Runde (S10): zwei Dinge fielen keinem Test auf. Erstens, wenn der Dienst einen Platz der Schleuse nach einer
+// Prüfung nicht zurückgibt (die Schleuse selbst war geprüft, ihr Gebrauch im Dienst nicht). Zweitens, wenn die Prüfuhr
+// nicht auf einen freien Platz wartet, sondern die fälligen Einträge einfach auslässt.
+// Eine Gegenstelle, die jede Verbindung hält, bis der Test sie loslässt, und eine, die sofort mit 204 antwortet.
+const holding = () => { const held = [], srv = createServer((c) => { c.on("error", () => {}); held.push(c); });
+  return { srv, held, release: () => { for (const c of held.splice(0)) c.end("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"); } }; };
+const answering = () => { const seen = [], srv = createServer((c) => { seen.push(Date.now()); c.on("error", () => {}); c.once("data", () => c.end("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")); }); return { srv, seen }; };
+const until = async (what, ms = 3000) => { for (let i = 0; i < ms / 30 && !what(); i++) await new Promise(r => setTimeout(r, 30)); return what(); };
+
+test("dienst: nach jeder prüfung ist ihr platz wieder frei, auch nach einer gescheiterten und nach einer, deren eintrag mittendrin gelöscht wurde", async () => {
+  const h = holding(), a = answering(); let s = null;
+  try {
+    const [holdPort, okPort] = [await listen(h.srv), await listen(a.srv)];
+    const closed = createServer(); const closedPort = await listen(closed); await new Promise(r => closed.close(r));   // ein Port, an dem nichts lauscht
+    s = await api({ prepare: ({ account, service }) => { const owner = account("eigentum@example.org", "owner");
+      return { owner, good: Array.from({ length: 8 }, (_, i) => service(owner, "url", `http://127.0.0.1:${okPort}/${i}`)), bad: Array.from({ length: 8 }, () => service(owner, "tcp", `127.0.0.1:${closedPort}`)),
+        hang: Array.from({ length: 8 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/${i}`)) }; } });
+    const now = (id) => s.call(s.owner, "POST", `/api/me/services/${id}/check`);
+    // Acht Prüfungen nacheinander, die gelingen, und acht, die scheitern: gäbe der Dienst einen Platz nicht zurück, bekäme die siebte 429.
+    const good = []; for (const id of s.good) { const r = await now(id); good.push(r.s + " " + (r.j.item ? r.j.item.state : r.j.error)); }
+    assert.deepEqual(good, Array(8).fill("200 ok"));
+    const bad = []; for (const id of s.bad) { const r = await now(id); bad.push(r.s + " " + (r.j.item ? r.j.item.state + " " + r.j.item.status : r.j.error)); }
+    assert.deepEqual(bad, Array(8).fill("200 off closed: ECONNREFUSED"));
+    // Eine, deren Eintrag gelöscht wird, während sie hängt.
+    const gone = now(s.hang[7]); assert.ok(await until(() => h.held.length === 1));
+    assert.equal((await s.call(s.owner, "DELETE", `/api/me/services/${s.hang[7]}`)).s, 200); h.release(); assert.equal((await gone).s, 404);
+    // Danach sind es wieder genau sechs Plätze: von sieben zugleich hängen sechs an der Gegenstelle, die siebte bekommt 429.
+    const answers = [], seven = s.hang.slice(0, 7).map((id) => now(id).then((r) => { answers.push(r.s); return r.s; }));
+    assert.ok(await until(() => h.held.length === 6 && answers.length === 1), `an der Gegenstelle hängen ${h.held.length} Prüfungen, beantwortet sind ${JSON.stringify(answers)}`);
+    await new Promise(r => setTimeout(r, 200)); assert.equal(h.held.length, 6); assert.deepEqual(answers, [429]);
+    h.release(); assert.deepEqual((await Promise.all(seven)).sort(), [200, 200, 200, 200, 200, 200, 429]);
+  } finally { h.release(); h.srv.close(); a.srv.close(); if (s) await s.stop(); }
+});
+
+// Die Prüfuhr läuft zum ersten Mal 20 Sekunden nach dem Start des Dienstes; so lange dauert dieser Test. Kurz davor
+// belegt «check now» alle sechs Plätze mit Prüfungen, die an einer Gegenstelle hängen. Neun Einträge sind fällig.
+test("dienst: die prüfuhr wartet, bis ein platz frei ist, und prüft dann alle fälligen einträge", async () => {
+  const h = holding(), a = answering(); let s = null;
+  try {
+    const [holdPort, okPort] = [await listen(h.srv), await listen(a.srv)];
+    s = await api({ prepare: ({ account, service }) => { const owner = account("eigentum@example.org", "owner");
+      return { owner, hang: Array.from({ length: 6 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/${i}`)), due: Array.from({ length: 9 }, (_, i) => service(owner, "url", `http://127.0.0.1:${okPort}/${i}`, { checked: null })) }; } });
+    const at = (ms) => new Promise(r => setTimeout(r, Math.max(0, s.started + ms - Date.now())));
+    const checked = () => s.rows("SELECT COUNT(*) n FROM services WHERE last_state IS NOT NULL AND id IN (" + s.due.join(",") + ")")[0].n;
+    await at(17000);
+    const hanging = s.hang.map((id) => s.call(s.owner, "POST", `/api/me/services/${id}/check`));       // sie hängen bis zum Loslassen, höchstens acht Sekunden
+    assert.ok(await until(() => h.held.length === 6), "die Schleuse wurde nicht voll: " + h.held.length);
+    assert.ok(Date.now() - s.started < 19500, "die Maschine war zu langsam: die Schleuse war erst " + (Date.now() - s.started) + " ms nach dem Start voll");
+    await at(22000);                                                                                  // die Prüfuhr lief bei rund 20 Sekunden an
+    assert.deepEqual([a.seen.length, checked()], [0, 0], "die Prüfuhr hat fällige Einträge geprüft, während alle sechs Plätze belegt waren");
+    const released = Date.now(); h.release();
+    assert.ok(await until(() => checked() === 9, 8000), `nach dem Freiwerden der Plätze sind ${checked()} von 9 fälligen Einträgen geprüft`);
+    assert.ok(a.seen.every((t) => t >= released)); assert.equal(a.seen.length, 9);
+    assert.deepEqual(s.rows("SELECT DISTINCT last_state FROM services WHERE id IN (" + s.due.join(",") + ")").map((r) => r.last_state), ["ok"]);
+    assert.deepEqual((await Promise.all(hanging)).map((r) => r.s), Array(6).fill(200));
+  } finally { h.release(); h.srv.close(); a.srv.close(); if (s) await s.stop(); }
+});
+
 // Zusatz der zweiten Runde: auch die Arbeit an einer Antwort ist begrenzt, nicht nur ihr Speicher. Jedes Stück und
 // jede Zwischenantwort (1xx) geht einzeln durch Nodes HTTP-Leser. Eine Antwort in Ein-Byte-Stücken kostete je Prüfung
 // rund eine Sekunde Rechenzeit, ein endloser Strom von «100 Continue» die ganze Frist von acht Sekunden, und so lange

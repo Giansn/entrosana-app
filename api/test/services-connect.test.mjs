@@ -8,6 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import * as svc from "../services.mjs";
@@ -45,6 +46,26 @@ test("prüfung: die feste auflösung antwortet nie im selben aufruf", async () =
   assert.deepEqual(await ask({ all: true }), { inside: false, answer: [null, v.addresses] });           // Happy Eyeballs fragt mit all
   assert.deepEqual(await ask({}), { inside: false, answer: [null, "192.0.2.1", 4] });
   assert.deepEqual(await ask(), { inside: false, answer: [null, "192.0.2.1", 4] });                      // lookup(host, cb)
+});
+
+// Dritte Runde (S10): ein Nameserver kann mit Tausenden Adressen antworten, und alle gingen an die Verbindung, die
+// sie der Reihe nach versucht. Jetzt sind es höchstens acht. Zwölf Adressen auf 127.0.0.x, nur an der neunten lauscht
+// etwas: wer dort ankommt, hat mehr als acht versucht.
+test("prüfung: höchstens acht adressen eines namens gehen an eine verbindung", async (t) => {
+  const twelve = Array.from({ length: 12 }, (_, i) => ({ address: `127.0.0.${21 + i}`, family: 4 }));
+  const srv = createServer((c) => { c.on("error", () => {}); c.once("data", () => c.end("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")); });
+  try { await new Promise((ok, bad) => { srv.once("error", bad); srv.listen(0, twelve[8].address, ok); }); } catch { return t.skip(twelve[8].address + " lässt sich hier nicht binden"); }
+  const port = srv.address().port, vet = async () => ({ addresses: twelve });
+  try {
+    const seen = {};
+    for (const [kind, target] of [["tcp", `viele.test:${port}`], ["url", `http://viele.test:${port}/`]]) { const out = await svc.runCheck({ kind, target }, { vet, timeout: 5000 }); seen[kind] = out.state + " · " + out.status.replace(/\d+ ms/, "N ms"); }
+    assert.deepEqual(seen, { tcp: "off · closed: ECONNREFUSED", url: "off · unreachable: ECONNREFUSED" });
+    // Mit neun Adressen, die neunte zuerst genannt, kommt die Prüfung an: die Grenze zählt, sie sucht nicht aus.
+    const first = async () => ({ addresses: [twelve[8], ...twelve.slice(0, 8)] });
+    assert.equal((await svc.runCheck({ kind: "tcp", target: `viele.test:${port}` }, { vet: first, timeout: 5000 })).state, "ok");
+    // Die feste Auflösung selbst: acht von zwölf, in der Reihenfolge des Zielschutzes.
+    assert.deepEqual(await new Promise((done) => svc.pinned({ addresses: twelve })("viele.test", { all: true }, (e, list) => done(list))), twelve.slice(0, 8));
+  } finally { srv.close(); }
 });
 
 // Die zweite Sicherung, unabhängig von der ersten: jede Verbindung einer Prüfung entsteht in connectVetted(), und dort
