@@ -271,6 +271,14 @@ test("dienst: nach jeder prüfung ist ihr platz wieder frei, auch nach einer ges
 // Prüfuhr lässt sie aus, und sie nehmen den Einträgen des Teams auch keinen der dreissig Plätze einer Runde. Ein
 // zweiter Dienst läuft daneben mit SVC_OUTBOUND=all: dort prüft die Prüfuhr auch die Einträge des gewöhnlichen Kontos.
 test("dienst: die prüfuhr wartet, bis ein platz frei ist, prüft dann alle fälligen einträge des teams und lässt die anderer konten aus", async () => {
+  // Der Versuch gilt nur, wenn alle sechs Plätze belegt sind, bevor die Prüfuhr anläuft. War die Maschine dafür zu
+  // langsam, sagt er nichts über den Dienst: dann noch einmal, höchstens dreimal.
+  const late = [];
+  for (let turn = 1; turn <= 3; turn++) { const ms = await watchClock(); if (ms === null) return; late.push(ms); }
+  assert.fail("die Maschine war dreimal zu langsam: die Schleuse war erst " + late.join(", ") + " ms nach dem Start voll");
+});
+// Gibt null zurück, wenn der Versuch galt, sonst die Millisekunden, nach denen die Schleuse voll war.
+async function watchClock() {
   const h = holding(), a = answering(); let s = null, open = null;
   try {
     const [holdPort, okPort] = [await listen(h.srv), await listen(a.srv)];
@@ -285,7 +293,7 @@ test("dienst: die prüfuhr wartet, bis ein platz frei ist, prüft dann alle fäl
     await at(17000);
     const hanging = s.hang.map((id) => s.call(s.owner, "POST", `/api/me/services/${id}/check`));       // sie hängen bis zum Loslassen, höchstens acht Sekunden
     assert.ok(await until(() => h.held.length === 6), "die Schleuse wurde nicht voll: " + h.held.length);
-    assert.ok(Date.now() - s.started < 19500, "die Maschine war zu langsam: die Schleuse war erst " + (Date.now() - s.started) + " ms nach dem Start voll");
+    const full = Date.now() - s.started; if (full >= 19500) { h.release(); await Promise.all(hanging); return full; }
     await at(22000);                                                                                  // die Prüfuhr lief bei rund 20 Sekunden an
     assert.deepEqual([a.seen.length, checked()], [0, 0], "die Prüfuhr hat fällige Einträge geprüft, während alle sechs Plätze belegt waren");
     const released = Date.now(); h.release();
@@ -298,8 +306,9 @@ test("dienst: die prüfuhr wartet, bis ein platz frei ist, prüft dann alle fäl
     // ... und mit SVC_OUTBOUND=all hat sie sie geprüft: der Zielschutz weist 127.0.0.1 für ein fremdes Konto ab, verbunden wurde nie.
     assert.ok(await until(() => open.rows("SELECT COUNT(last_state) n FROM services")[0].n === 3, 4000));
     assert.deepEqual(open.rows("SELECT DISTINCT last_state, last_status FROM services").map((r) => [r.last_state, r.last_status]), [["off", "private address: only the owner may watch it from here"]]);
+    return null;
   } finally { h.release(); h.srv.close(); a.srv.close(); if (s) await s.stop(); if (open) await open.stop(); }
-});
+}
 
 // Zusatz der zweiten Runde: auch die Arbeit an einer Antwort ist begrenzt, nicht nur ihr Speicher. Jedes Stück und
 // jede Zwischenantwort (1xx) geht einzeln durch Nodes HTTP-Leser. Eine Antwort in Ein-Byte-Stücken kostete je Prüfung

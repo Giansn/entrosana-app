@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,9 +27,14 @@ test("ist der port vergeben, wenn der dienst startet, nimmt der helfer einen neu
 });
 
 test("scheitert der start aus einem anderen grund, sagt der helfer es und lässt nichts zurück", async () => {
-  const before = readdirSync(tmpdir()).filter((f) => f.startsWith("entrosana-api-")).length;
-  await assert.rejects(up({ env: { PORT: "kein-port" } }), /der Dienst endete beim Start \(1\)/);          // der Dienst kann nicht lauschen
-  assert.equal(readdirSync(tmpdir()).filter((f) => f.startsWith("entrosana-api-")).length, before);
+  // In einem eigenen Ordner gezählt: im gemeinsamen /tmp legen andere Testdateien zur selben Zeit Ordner an und räumen sie weg.
+  const own = mkdtempSync(join(tmpdir(), "entrosana-leer-")), was = process.env.TMPDIR;
+  try {
+    process.env.TMPDIR = own;
+    await assert.rejects(up({ env: { PORT: "kein-port" } }), /der Dienst endete beim Start \(1\)/);        // der Dienst kann nicht lauschen
+    assert.deepEqual(readdirSync(own), []);
+    const s = await up(); try { assert.equal(readdirSync(own).filter((f) => f.startsWith("entrosana-api-")).length, 1); } finally { await s.down(); s.clean(); }   // die Zählung sieht, was der Helfer anlegt
+  } finally { if (was === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = was; rmSync(own, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); }
 });
 
 test("keine testdatei würfelt ihren port, und warten heisst: mit einer frist auf das, was erwartet wird", async () => {

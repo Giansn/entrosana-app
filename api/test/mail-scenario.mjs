@@ -17,7 +17,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
-import { freePort } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, ended } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const HERE = dirname(fileURLToPath(import.meta.url));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -136,7 +136,7 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     // Kontaktformular von entrosana.com.
     await step("contact", 1, () => call("POST", "/api/contact", { name: "Ivo", email: "ivo@example.org", org: "", interest: "Hub · co-created learning", msg: "Hello there." }));
   } finally {
-    child.kill();
+    child.kill(); await ended(child);   // erst wenn der Dienst zu Ende ist, legt niemand mehr eine Datei in den Ordner
     if (!keep) rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
   return steps;
