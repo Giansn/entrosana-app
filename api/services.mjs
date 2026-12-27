@@ -84,10 +84,13 @@ export async function vetTarget(host, ownerMayUsePrivate, resolve = lookup) {
   return { addresses: rs.map(r => ({ address: r.address, family: r.family })) };
 }
 // Beim Anlegen: null oder der Grund der Abweisung. Dem Eigentümer wird hier nichts aufgelöst, wie bisher.
-export async function guardTarget(host, ownerMayUsePrivate) {
+// Auch hier gilt die Frist (2026-12-27, zweite Runde, A3): die Anfrage wartet nicht länger auf einen Namen als eine
+// Prüfung. resolve und timeout nur für Tests.
+export async function guardTarget(host, ownerMayUsePrivate, { resolve, timeout = TIMEOUT } = {}) {
   if (!String(host || "")) return "host missing";
   if (ownerMayUsePrivate) return null;
-  return (await vetTarget(host, false)).error || null;
+  let t; const late = new Promise((r) => { t = setTimeout(r, timeout, { error: "the name does not resolve in time" }); });
+  try { return (await Promise.race([vetTarget(host, false, resolve), late])).error || null; } finally { clearTimeout(t); }
 }
 // lookup() für net, tls und http: gibt nur heraus, was vetTarget() geprüft hat. Mit all (Happy Eyeballs) alle
 // geprüften Adressen, sonst die erste. Steht im Ziel schon eine Adresse, fragt Node gar nicht erst.
@@ -136,16 +139,17 @@ function nextUrl(location, from) {
   try { const u = new URL(location, from); if (!/^https?:$/.test(u.protocol)) return null; u.username = ""; u.password = ""; return u.toString(); } catch { return null; }
 }
 class Refused extends Error {}   // der Zielschutz hat ein Ziel abgewiesen: die Meldung ist der Grund, kein Netzfehler
-const failed = (e, signal, t0) => ({ state: "off", status: e instanceof Refused ? e.message : (e.name === "AbortError" || signal.aborted) ? "no answer within 8 s" : "unreachable: " + String(e.cause?.code || e.code || e.message).slice(0, 60), ms: e instanceof Refused ? 0 : Date.now() - t0 });
+const LATE = "no answer within 8 s";
+const failed = (e, signal, t0) => ({ state: "off", status: e instanceof Refused ? e.message : (e.name === "AbortError" || signal.aborted) ? LATE : "unreachable: " + String(e.cause?.code || e.code || e.message).slice(0, 60), ms: e instanceof Refused ? 0 : Date.now() - t0 });
 
-async function checkUrl(target, vet) {
-  const t0 = Date.now(), w = withTimeout(TIMEOUT);
+async function checkUrl(target, vet, signal) {
+  const t0 = Date.now();
   try {
     let url = target, r;
     for (let hop = 0; ; hop++) {
       const v = await vet(new URL(url).hostname);
       if (v.error) throw new Refused((hop ? "redirect refused: " : "") + v.error);
-      r = await request(url, v, { signal: w.signal, headers: { "User-Agent": "entrosana-hub-check/1 (+https://entrosana.app/services)", Accept: "*/*" } });
+      r = await request(url, v, { signal, headers: { "User-Agent": "entrosana-hub-check/1 (+https://entrosana.app/services)", Accept: "*/*" } });
       if (!REDIRECT.includes(r.status) || !r.headers.location) break;
       if (hop >= MAX_HOPS) return { state: "off", status: "too many redirects", ms: Date.now() - t0 };
       url = nextUrl(r.headers.location, url);
@@ -154,8 +158,7 @@ async function checkUrl(target, vet) {
     const ms = Date.now() - t0;
     if (r.status === 401 || r.status === 403) return { state: "warn", status: `${r.status} · reachable, needs sign-in · ${ms} ms`, ms };
     return r.status < 400 ? { state: "ok", status: `${r.status} · ${ms} ms`, ms } : { state: "off", status: `${r.status} · ${ms} ms`, ms };
-  } catch (e) { return failed(e, w.signal, t0); }
-  finally { w.done(); }
+  } catch (e) { return failed(e, signal, t0); }
 }
 async function rpc(target, body, session, signal, vet) {
   // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; entpackt wird hier ohnehin nichts, und request() liest höchstens MAX_BODY.
@@ -182,32 +185,31 @@ async function rpc(target, body, session, signal, vet) {
   } else { try { msg = JSON.parse(text); } catch {} }
   return { status: r.status, sid, msg };
 }
-async function checkMcp(target, vet) {
-  const t0 = Date.now(), w = withTimeout(TIMEOUT);
+async function checkMcp(target, vet, signal) {
+  const t0 = Date.now();
   try {
-    const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, w.signal, vet);
+    const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, signal, vet);
     if (init.status === 401 || init.status === 403) return { state: "warn", status: `${init.status} · reachable, needs auth · ${Date.now() - t0} ms`, ms: Date.now() - t0 };
     if (init.status >= 400 || !init.msg || !init.msg.result) return { state: "off", status: `not an MCP endpoint (${init.status})`, ms: Date.now() - t0 };
     const name = (init.msg.result.serverInfo && init.msg.result.serverInfo.name) || "server";
-    try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, w.signal, vet); } catch {}
-    const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, w.signal, vet);
+    try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, signal, vet); } catch {}
+    const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, signal, vet);
     const n = tools.msg && tools.msg.result && Array.isArray(tools.msg.result.tools) ? tools.msg.result.tools.length : null;
     const ms = Date.now() - t0;
     return { state: "ok", status: `${name} · ${n == null ? "tools not listed" : n + (n === 1 ? " tool" : " tools")} · ${ms} ms`, ms };
-  } catch (e) { return failed(e, w.signal, t0); }
-  finally { w.done(); }
+  } catch (e) { return failed(e, signal, t0); }
 }
-function checkTcp(host, port, v) {
+function checkTcp(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tcpConnect({ host, port, timeout: TIMEOUT, lookup: pinned(v) });
+    const t0 = Date.now(); const s = tcpConnect({ host, port, lookup: pinned(v) });
     s.once("connect", () => { const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms }); });
-    s.once("timeout", () => { s.destroy(); resolve({ state: "off", status: "no answer within 8 s", ms: Date.now() - t0 }); });
+    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
     s.once("error", (e) => { resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
-function checkTls(host, port, v) {
+function checkTls(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, timeout: TIMEOUT, rejectUnauthorized: false, lookup: pinned(v) });
+    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, rejectUnauthorized: false, lookup: pinned(v) });
     s.once("secureConnect", () => {
       const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
       if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
@@ -217,25 +219,34 @@ function checkTls(host, port, v) {
       if (!trusted) return resolve({ state: "warn", status: `certificate not trusted · ${days} d left`, ms });
       resolve({ state: days <= 14 ? "warn" : "ok", status: `certificate valid ${days} more days · ${ms} ms`, ms });
     });
-    s.once("timeout", () => { s.destroy(); resolve({ state: "off", status: "no answer within 8 s", ms: Date.now() - t0 }); });
+    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
     s.once("error", (e) => { resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
 // Jede Prüfung fragt den Zielschutz selbst, nicht nur das Anlegen (2026-12-27, Audit Fund 2): ein Eintrag von früher
 // oder ein Name, der inzwischen nach innen zeigt, wird für ein Konto ohne Eigentümerrecht «off» mit dem Grund.
 // owner: das Konto des Eintrags ist der Eigentümer. vet nur für Tests (ein gestellter Zielschutz, wie mailFn in dormantSweep).
-export async function runCheck(svc, { owner = false, vet = vetTarget } = {}) {
+// Eine Frist um die ganze Prüfung (2026-12-27, zweite Runde, A3). Vorher galten die acht Sekunden erst ab der
+// Verbindung; der Zielschutz davor (die Namensauflösung) lief ohne Frist, und mit Namen, die langsam auflösen,
+// endete eine Prüfung nach 20 bis 40 Sekunden. Jetzt endet sie mit der Frist, was immer gerade läuft, und eine
+// Antwort des Zielschutzes, die erst danach kommt, verbindet nicht mehr. timeout nur für Tests.
+export async function runCheck(svc, { owner = false, vet = vetTarget, timeout = TIMEOUT } = {}) {
   const p = parseCheck(svc.kind + ":" + (svc.target || ""));
   if (p.error) return { state: "off", status: p.error, ms: 0 };
-  const ask = (host) => vet(host, owner);
-  if (p.kind === "url") return checkUrl(p.target, ask);
-  if (p.kind === "mcp") return checkMcp(p.target, ask);
-  if (p.kind === "tcp" || p.kind === "tls") {
-    const v = await ask(p.host);
-    if (v.error) return { state: "off", status: v.error, ms: 0 };
-    return p.kind === "tcp" ? checkTcp(p.host, p.port, v) : checkTls(p.host, p.port, v);
-  }
-  return { state: "wait", status: "reports itself", ms: 0 };
+  if (p.kind === "webhook") return { state: "wait", status: "reports itself", ms: 0 };
+  const t0 = Date.now(), w = withTimeout(timeout);
+  const late = new Promise((resolve) => w.signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true }));
+  const ask = async (host) => { const v = await vet(host, owner); if (w.signal.aborted) throw Object.assign(new Error("the guard answered after the deadline"), { name: "AbortError" }); return v; };
+  const work = async () => {
+    if (p.kind === "url") return checkUrl(p.target, ask, w.signal);
+    if (p.kind === "mcp") return checkMcp(p.target, ask, w.signal);
+    try {
+      const v = await ask(p.host);
+      if (v.error) return { state: "off", status: v.error, ms: 0 };
+      return await (p.kind === "tcp" ? checkTcp(p.host, p.port, v, w.signal) : checkTls(p.host, p.port, v, w.signal));
+    } catch (e) { return failed(e, w.signal, t0); }
+  };
+  try { return await Promise.race([late, work()]); } finally { w.done(); }
 }
 // Zustand eines Lebenszeichens aus der letzten Meldung und dem Intervall.
 export function heartbeatState(svc, now = Date.now()) {
