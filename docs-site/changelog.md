@@ -4,6 +4,11 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-27
 
+- Your public page can hold more: a large button to your portfolio elsewhere, labelled links, and a list of works and papers. You choose which sections it shows and in which order, all under Profile. Under the title of a work stands the site it leads to.
+- A public page can present an organisation. It carries the tag «organisation» and a line saying that entrosana has not checked that it speaks for the organisation it names.
+- Every public page says at its foot that whoever holds the account writes it, that entrosana does not check it, and where to report it. The team can take what an account shows out of public view. The account holder gets the reason by mail, can object, and can still read, change, download and erase what is in the account; until the team lifts the hold, no invitation goes out in the account's name, and its holder cannot change the text of a published module.
+- Only the team's accounts can carry «entrosana» in their name or show an e-mail address at entrosana. A name in which one word mixes Latin letters with look-alikes of another alphabet is refused.
+- The website in your profile follows the same rule as the links: an `https://` address without a user name or password in it, stored the way a browser reads it. A sign-in or invitation link of the platform is refused in all these fields.
 - Your account page has tabs: My work, Profile, Account and Invite. Each task has one place.
 - Journal entries are private until you make them public; new entries start private.
 - Your public page is your choice. It is off for a new account until you switch it on under Profile, and the switch saves at once. While it is off, nobody outside the platform's team can open your profile, the search does not find you, and your picture is not shown to others. Accounts that had a public page keep it and can switch it off. The switch tells you what is stored: after a failed save, or when no answer comes within ten seconds, the page looks it up and says so. An account without a name is told that its public page appears once a name is saved, and the account page says when your sign-in has ended.
