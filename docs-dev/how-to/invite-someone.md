@@ -1,6 +1,6 @@
 # Invite someone
 
-An invitation is a link that creates a collector account for the address you invite.
+An invitation is a link that creates a collector account for the address you invite. The person who opens it confirms first that they are 13 or older, or that they register on behalf of a younger learner; the account exists only after that.
 
 ## Steps
 

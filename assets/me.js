@@ -622,16 +622,40 @@
     }).catch(function () { host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
   }
 
-  if (q.get("verify")) {
+  // Den Verweis aus der Mail einlösen. ageOk: die Bestätigung des Alters, die eine Einladung braucht (zweite Runde, B2).
+  function redeem(linkToken, ageOk) {
+    host.textContent = ""; target = host;
     var sec = block(t("me.verify.eyebrow", "Signing in"), t("me.verify.title", "One moment…"), null);
-    api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
+    api("/api/verify?token=" + encodeURIComponent(linkToken) + (ageOk ? "&age_ok=1" : "")).then(function (r) {
+      // Eine Einladung, die ein Konto anlegt: der Verweis ist noch nicht verbraucht und bleibt in der Adresse, bis die Frage beantwortet ist.
+      if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
       history.replaceState(null, "", "/me");
       if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
       // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
       else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
       else signedOut({ kind: "warn", text: t("me.verify.bad", "This link does not work: it was already used, or it is older than an hour. Ask for a new one.") });
     }).catch(function () { sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable"); });
-  } else if (token()) refresh();
+  }
+  // Die Frage nach dem Alter vor einem Konto aus einer Einladung, wie im Anmeldeformular. Nichts davon wird gespeichert.
+  function askAge(linkToken) {
+    host.textContent = ""; target = host;
+    var sec = block(t("me.eyebrow", "Your account"), t("me.invited.title", "You were invited"), t("me.invited.sub", "One question before your account is created. The platform stores no age; it only asks."));
+    var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
+    var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
+    la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
+    var hg = el("span", "help"); hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    var ae = el("span", "help me__age-err"); ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
+    age.addEventListener("change", function () { if (age.checked) { fA.classList.remove("is-bad"); ae.hidden = true; ae.textContent = ""; } });
+    var actions = el("div", "actions"), go = el("button", "btn", t("me.invited.create", "Create my account")); go.type = "submit"; actions.appendChild(go); form.appendChild(actions);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!age.checked) { fA.classList.add("is-bad"); ae.hidden = false; ae.textContent = t("me.invited.confirmFirst", "Please confirm this first."); return; }
+      redeem(linkToken, true);
+    });
+  }
+
+  if (q.get("verify")) redeem(q.get("verify"), false);
+  else if (token()) refresh();
   else signedOut(null);
   });
 })();

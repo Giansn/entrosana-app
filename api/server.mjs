@@ -215,15 +215,20 @@ routes.set("GET /api/verify", (ctx) => {
   if (!token) throw new HttpError(400, "token missing");
   const row = db.prepare("SELECT * FROM verifications WHERE token_hash = ?").get(sha(token));
   const nowIso = new Date().toISOString();
-  if (!row || row.used || row.expires <= nowIso) throw new HttpError(410, "link invalid or expired");
+  // reason sagt der Seite, warum ein Verweis nicht mehr geht (zweite Runde, C12): jede Art bekommt dort ihren eigenen Satz.
+  if (!row || row.used || row.expires <= nowIso) return send(ctx.res, 410, { error: "link invalid or expired", reason: !row ? "unknown" : row.used ? "used" : "expired" });
   const purpose = row.purpose || "address";   // eine Zeile ohne Zweck bestätigt nur
   const session = purpose === "login" || purpose === "invite";
   // Eine Einladung ist nichtig, sobald die Adresse ein Konto hat: sie gilt sieben Tage, und wer sich inzwischen selbst
   // registriert hat, soll in seinem Postfach keinen zweiten, lange gültigen Schlüssel zum Konto liegen haben.
   if (purpose === "invite" && db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(row.email)) {
     db.prepare("UPDATE verifications SET used = ? WHERE id = ?").run(nowIso, row.id);
-    throw new HttpError(410, "this invitation is void: the address has an account now; ask for a sign-in link instead");
+    return send(ctx.res, 410, { error: "this invitation is void: the address has an account now; ask for a sign-in link instead", reason: "void" });
   }
+  // Eine Einladung, die hier ankommt, legt ein neues Konto an: dafür braucht es dieselbe Bestätigung des Alters wie im
+  // Anmeldeformular (2026-12-27, zweite Runde, B2; vorher entstand das Konto ohne die Frage). Ohne «age_ok=1» ist der
+  // Verweis nicht verbraucht: /me stellt die Frage und ruft noch einmal. Nichts davon wird gespeichert.
+  if (purpose === "invite" && ctx.query.get("age_ok") !== "1") return send(ctx.res, 409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
   db.exec("BEGIN IMMEDIATE");
   let actor, existed = false;
   try {

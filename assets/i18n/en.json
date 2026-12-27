@@ -8245,6 +8245,61 @@
   "how": "t()",
   "at": "assets/me.js:525"
  },
+ "me.invited.accept": {
+  "text": "By creating the account you accept ",
+  "src": "39d7f674",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:646"
+ },
+ "me.invited.confirmFirst": {
+  "text": "Please confirm this first.",
+  "src": "b0efebdf",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:652"
+ },
+ "me.invited.create": {
+  "text": "Create my account",
+  "src": "82f05daa",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:649"
+ },
+ "me.invited.sub": {
+  "text": "One question before your account is created. The platform stores no age; it only asks.",
+  "src": "e7061fc6",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:642"
+ },
+ "me.invited.title": {
+  "text": "You were invited",
+  "src": "1c3d380a",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:642"
+ },
  "me.journal.add": {
   "text": "Add entry",
   "src": "93a476b0",
@@ -9046,7 +9101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:632"
+  "at": "assets/me.js:636"
  },
  "me.verify.confirmedOnly": {
   "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
@@ -9057,7 +9112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:631"
+  "at": "assets/me.js:635"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -9068,7 +9123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:626"
+  "at": "assets/me.js:628"
  },
  "me.verify.title": {
   "text": "One moment…",
@@ -9079,7 +9134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:626"
+  "at": "assets/me.js:628"
  },
  "module.actor": {
   "text": "actor {id}",

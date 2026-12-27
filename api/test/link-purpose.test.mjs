@@ -75,7 +75,7 @@ test("verweise: eine sitzung geben nur anmeldung und einladung; bestätigungen b
     assert.deepEqual((await s.call("GET", "/api/contributions", undefined, r.j.token)).j.items.map(c => c.status), ["confirmed"]);
     // Einladung an eine neue Adresse: der Verweis legt das Konto an und meldet an.
     assert.equal((await s.call("POST", "/api/me/invites", { email: "neu@example.org" }, s.hostToken)).s, 200);
-    r = await s.call("GET", "/api/verify?token=" + s.link("neu@example.org"));
+    r = await s.call("GET", "/api/verify?token=" + s.link("neu@example.org") + "&age_ok=1");   // seit der zweiten Runde (B2) mit der Bestätigung des Alters
     assert.equal(r.s, 200); assert.ok(r.j.token); assert.equal(r.j.actor.email, "neu@example.org");
   } finally { await s.down(); }
   const db = s.db();

@@ -31,7 +31,7 @@ curl "https://entrosana.app/api/verify?token=<token>"
 
 A link works once. An account exists from the first link that is opened for its address; before that there is no account, no public page and no search result under it. A link that was sent for a proposal confirms that proposal and no other: `confirmed` is 1 then, and 0 for a sign-in link.
 
-What a link does depends on why it was sent. A sign-in link and an invitation link return a token. A confirmation link, for an address or for a proposal, returns `"token": null` and `"actor": null`, and for a proposal `"proposal": {"id", "title"}`; to read the proposal afterwards, sign in. An invitation link answers 410 once its address has an account.
+What a link does depends on why it was sent. A sign-in link and an invitation link return a token. A confirmation link, for an address or for a proposal, returns `"token": null` and `"actor": null`, and for a proposal `"proposal": {"id", "title"}`; to read the proposal afterwards, sign in. An invitation link answers 410 once its address has an account. Before it creates an account it needs the same confirmation as the sign-in form: `GET /api/verify?token=…&age_ok=1`. Without `age_ok=1` the answer is 409 with `"age_required": true` and the link is not used up; the account page then asks and calls again. A 410 carries `reason`: `used`, `expired`, `void` (an invitation whose address has an account) or `unknown`.
 
 **3. Send the token.** On every account call:
 

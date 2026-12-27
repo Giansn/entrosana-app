@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { append } from "../audit.mjs";
+import { page } from "./page-stand-in.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..", "server.mjs");
@@ -74,4 +75,49 @@ test("start des dienstes: wer laut kette bestätigt ist, bekommt confirmed nachg
   assert.ok(confirmed(s.old.id), "das vom älteren Code bestätigte Konto ist nach dem Start nicht bestätigt");
   assert.equal(confirmed(s.heir.id), null);
   db.close(); s.clean();
+});
+
+// B2: ein Einladungsverweis legte ein Konto an und meldete für 30 Tage an, ohne die Frage nach dem Alter, die das
+// Anmeldeformular stellt. Jetzt braucht ein Einladungsverweis, der ein neues Konto anlegt, «age_ok=1»; ohne das
+// antwortet der Dienst 409 und verbraucht den Verweis nicht, und /me fragt und ruft noch einmal.
+test("einladung: der verweis legt ein konto erst an, wenn das alter bestätigt ist, und ist bis dahin nicht verbraucht", async () => {
+  const s = await up((db, { account }) => ({ host: account("gastgeber@example.org", "Gabi Gastgeber") }));
+  try {
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "neu@example.org" }, s.host.token)).s, 200);
+    const t = s.link("neu@example.org");
+    for (const q of ["", "&age_ok=0", "&age_ok=true"]) {
+      const r = await s.call("GET", "/api/verify?token=" + t + q);
+      assert.equal(r.s, 409, q); assert.equal(r.j.age_required, true); assert.equal(r.j.token, undefined);
+    }
+    let db = s.db();
+    assert.equal(db.prepare("SELECT used FROM verifications WHERE email = 'neu@example.org'").get().used, null, "der Verweis wurde verbraucht");
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM actors WHERE email = 'neu@example.org'").get().n, 0, "ein Konto ist schon entstanden");
+    db.close();
+    const r = await s.call("GET", "/api/verify?token=" + t + "&age_ok=1");
+    assert.equal(r.s, 200); assert.ok(r.j.token); assert.equal(r.j.actor.email, "neu@example.org");
+    // Ein Anmeldeverweis fragt beim Öffnen nicht noch einmal: die Frage stand schon im Formular.
+    assert.ok((await s.signIn("andere@example.org")).token);
+  } finally { await s.down(); s.clean(); }
+});
+
+const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), NONE = { ok: true, items: [] };
+test("seite /me: eine einladung fragt nach dem alter und ruft den verweis dann noch einmal, mit der bestätigung", async () => {
+  const asked = [];
+  const p = await page({ script: "assets/me.js", hosts: ["me"], search: "?verify=abc", api: {
+    "GET /api/verify": (req) => { asked.push(req.url); return /[?&]age_ok=1(&|$)/.test(req.url)
+      ? [200, { ok: true, token: "tok", expires: LATER, confirmed: 0, proposal: null, actor: { id: 9, email: "neu@example.org", name: null, standing: "collector" } }]
+      : [409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true }]; },
+    "GET /api/me": () => [200, { id: 9, kind: "email", email: "neu@example.org", name: null, created: "2026-12-27T10:00:00.000Z", roles: [], standing: "collector", slug: null, ui_lang: null, public_page: false,
+      profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
+    "GET /api/me/services": () => [200, NONE], "GET /api/me/journal": () => [200, NONE], "GET /api/me/files": () => [200, { ...NONE, used: 0, quota: 1, max_file: 1 }],
+    "GET /api/contributions": () => [200, NONE], "GET /api/me/invites": () => [200, NONE], "GET /api/me/devices": () => [200, NONE] } });
+  assert.deepEqual(p.errors, []); assert.equal(p.storage[KEY], undefined);
+  assert.deepEqual(p.history.replaced, [], "der Verweis ist noch nicht verbraucht und bleibt in der Adresse");
+  assert.match(p.text(), /You were invited/); assert.match(p.text(), /I am 13 or older, or I register on behalf of a younger learner/);
+  const form = p.all(n => n.tag === "form")[0], box = form.querySelector("input"); assert.equal(box.type, "checkbox");
+  form.fire("submit"); await p.settle();
+  assert.equal(asked.length, 1, "ohne Häkchen wird nicht noch einmal gerufen"); assert.match(p.text(), /Please confirm this first/);
+  box.checked = true; form.fire("submit"); await p.settle();
+  assert.deepEqual(asked, ["/api/verify?token=abc", "/api/verify?token=abc&age_ok=1"]);
+  assert.equal(JSON.parse(p.storage[KEY]).token, "tok"); assert.equal(p.history.replaced[0], "/me");   // jetzt ist der Verweis verbraucht und aus der Adresse
 });
