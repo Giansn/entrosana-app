@@ -33,13 +33,49 @@ const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1
 // Dritte Runde (E10): vorher gehen die unsichtbaren Zeichen und die Richtungszeichen heraus (visible). Die Regel für
 // Web-Adressen las Namen und Worte schon ohne sie, gespeichert und verschickt wurden sie aber mit ihnen: jetzt ist
 // gespeichert, was geprüft wurde. Ein Helfer für alles: Namen und Titel (line), die Worte einer Einladung (lines).
+// Nachtrag (F1): drei dieser Zeichen bleiben stehen, wo sie zur Schreibung gehören. Ein Name, den jemand in der eigenen
+// Schrift richtig schreibt, wird von uns nicht verändert («علی‌رضا», «ශ්‍රී», «👩‍🏫» verloren seit E10 ihr Bindezeichen).
+//   a) U+200C und U+200D zwischen zwei Buchstaben oder Zeichen (\p{L}, \p{M}) derselben Schrift, wenn es eine der
+//      Schriften aus JOINER_SCRIPTS ist: dort tragen die Bindezeichen Rechtschreibung. «Derselben Schrift» nach
+//      Script_Extensions, damit Zeichen wie die arabischen Vokalzeichen mitzählen; mindestens einer der beiden Nachbarn
+//      muss der Schrift selbst gehören (Script), denn allgemeine Zeichen wie das Trema (U+0308) führen Syrisch in
+//      ihrer Liste und stehen auch auf lateinischen Buchstaben.
+//   b) U+200D in einer Emoji-Folge: zwischen zwei Bildzeichen (Extended_Pictographic); hinter dem linken dürfen
+//      U+FE0F und ein Hautton (U+1F3FB bis U+1F3FF) stehen.
+//   c) U+FE0F direkt hinter einem Bildzeichen.
+// Alles andere aus INVISIBLE geht heraus wie bisher: ein Bindezeichen neben einem lateinischen, griechischen oder
+// kyrillischen Buchstaben, neben einer Ziffer, einem Leerschlag oder Satzzeichen, am Anfang oder Ende, zwischen zwei
+// Schriften, neben einem zweiten Bindezeichen; U+FE0F hinter einem Buchstaben; alle Richtungszeichen und Füllzeichen.
+// Tastenzeichen («1» mit U+FE0F und U+20E3) und Flaggen aus Kennzeichen-Folgen (U+E0000 ff.) bleiben nicht erhalten.
+// Geurteilt wird, wenn alles Übrige fort ist, und über alle drei zugleich: was visible() ergibt, lässt es stehen.
+// Die Regel für E-Mail-Adressen (EMAIL oben, is_address() im Mailskript) nimmt weiterhin keines dieser Zeichen.
+const JOINER_SCRIPTS = "Arab Syrc Mong Nkoo Deva Beng Guru Gujr Orya Taml Telu Knda Mlym Sinh Mymr Khmr Tibt".split(" ");
+const STAYS = (() => {
+  const own = (s) => `(?=[\\p{L}\\p{M}])\\p{sc=${s}}`, any = (s) => `(?=[\\p{L}\\p{M}])\\p{scx=${s}}`;   // ein Buchstabe oder Zeichen der Schrift selbst; eines, das zu ihr gehört
+  return new RegExp([
+    ...JOINER_SCRIPTS.flatMap((s) => [`(?<=${own(s)})[\\u200c\\u200d](?=${any(s)})`, `(?<=${any(s)})[\\u200c\\u200d](?=${own(s)})`]),
+    "(?<=\\p{Extended_Pictographic}(?:\\ufe0f|[\\u{1f3fb}-\\u{1f3ff}]){0,2})\\u200d(?=\\p{Extended_Pictographic})",
+    "(?<=\\p{Extended_Pictographic})\\ufe0f",
+  ].join("|"), "uy");
+})();
+const stays = (t, i) => { STAYS.lastIndex = i; return STAYS.test(t); };
 const HIDDEN = new RegExp(`[${INVISIBLE}]`, "gu");
-export const visible = (v) => String(v == null ? "" : v).replace(HIDDEN, "");
-export const line = (v, max) => visible(v).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+export const visible = (v) => String(v == null ? "" : v)
+  .replace(HIDDEN, (c) => (c === "\u200c" || c === "\u200d" || c === "\ufe0f" ? c : ""))
+  .replace(/[\u200c\u200d\ufe0f]/g, (c, i, t) => (stays(t, i) ? c : ""));
+// Ein Schnitt an der Längengrenze kann ein Bindezeichen ans Ende bringen oder ein Zeichen aus zwei Hälften teilen: dann
+// geht die halbe Hälfte heraus und visible() urteilt noch einmal. Gespeichert ist immer ein Ergebnis von visible().
+const whole = (s) => s.replace(/[\ud800-\udbff]$/, "");
+const cut = (s, max) => (s.length > max ? visible(whole(s.slice(0, max))) : s);
+// Gelesen wird von einem Wert höchstens das Achtfache seiner Grenze und 256 Zeichen: mehr wurde schon immer
+// weggeschnitten, und das Urteil über die Bindezeichen kostet je Zeichen mehr als das blosse Entfernen. So bleibt die
+// Arbeit an einem Rumpf von 256 KB kleiner, als sie vor diesem Nachtrag war.
+const head = (v, max) => whole(String(v == null ? "" : v).slice(0, 8 * max + 256));
+export const line = (v, max) => cut(visible(head(v, max)).replace(/[\u0000-\u001f\u007f-\u009f]+/g, " ").replace(/\s+/g, " ").trim(), max);
 // Mehrere Zeilen (die Worte einer Einladung): dasselbe, aber die Zeilenumbrüche bleiben, einheitlich als «\n»; höchstens
 // eine Leerzeile hintereinander, kein Leerraum an den Zeilenenden.
-export const lines = (v, max) => visible(v).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
-  .replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+export const lines = (v, max) => cut(visible(head(v, max)).replace(/\r\n?|[\u0085\u2028\u2029]/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ")
+  .replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim(), max);
 // Web-Adressen in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6; zweite Runde, C4; dritte Runde,
 // E2 und E3, nach dem Vorschlag der zweiten unabhängigen Prüfung). Grundsatz seit der dritten Runde: abgewiesen wird
 // nur, was ein Mailprogramm von selbst anklickbar macht, und nur dort, wo der Text ins Postfach einer dritten Person
@@ -70,11 +106,17 @@ export const lines = (v, max) => visible(v).replace(/\r\n?|[\u0085\u2028\u2029]/
 // Bekannte Grenze: «Evil.Me» ohne Pfad (grosser Anfangsbuchstabe, Endung nicht unter den gängigen) geht durch. Es hat
 // dieselbe Form wie «Tel.Nr» und «Hallo.Es»: jedes Wort aus zwei Buchstaben kann eine Länderendung sein.
 const asRead = (s) => visible(String(s == null ? "" : s).normalize("NFKC")).replace(/[\u3002\uff61]/g, ".");
+// Ein Bindezeichen (U+200C, U+200D), das visible() stehen lässt, steht zwischen zwei Buchstaben derselben Schrift
+// (Nachtrag F1): für die Regel gehört es zum Wort wie ein Buchstabe, damit an ihm kein Wort entzweibricht und nichts
+// durchgeht, was ohne das Zeichen abgewiesen wird («نمونه.ا<U+200C>یران» bleibt ein Wort mit Punkt). Darum steht
+// «\u200c\u200d» unten in den Mengen der Wortzeichen. Eine Ausnahme: im Teil hinter dem «@» einer Adresse, die in einem
+// Text stehen bleiben darf, nicht. Ein Mailprogramm, das am Bindezeichen trennt, läse dahinter eine Web-Adresse; eine
+// solche Adresse gilt im Text nicht als E-Mail-Adresse und wird als Wort mit Punkt beurteilt.
 // Eine E-Mail-Adresse, die für sich steht: nichts von einer Adresse davor; dahinter kein weiterer Teil, kein Pfad,
 // keine Frage, kein Port (sonst ist es die Form «name@rechner/pfad», und die ist eine Web-Adresse).
-const MAILBOX = /(?<![\p{L}\p{M}\p{N}._%+'@\/-])[\p{L}\p{M}\p{N}._%+'-]+@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}{2,}(?![\p{L}\p{M}\p{N}@-]|\.[\p{L}\p{N}]|\/|[?#]\S|:\d)/gu;
+const MAILBOX = /(?<![\p{L}\p{M}\p{N}\u200c\u200d._%+'@\/-])[\p{L}\p{M}\p{N}\u200c\u200d._%+'-]+@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}{2,}(?![\p{L}\p{M}\p{N}\u200c\u200d@-]|\.[\p{L}\p{N}]|\/|[?#]\S|:\d)/gu;
 // Was die Form einer E-Mail-Adresse hat, wo immer es steht: für Namen (ein Name ist keine Adresse).
-const MAILBOX_ANY = /[^\s@<>()\[\],;:"]+@[\p{L}\p{M}\p{N}-]+(?:\.[\p{L}\p{M}\p{N}-]+)*\.\p{L}{2,}/u;
+const MAILBOX_ANY = /[^\s@<>()\[\],;:"]+@[\p{L}\p{M}\p{N}\u200c\u200d-]+(?:\.[\p{L}\p{M}\p{N}\u200c\u200d-]+)*\.\p{L}(?:[\u200c\u200d]?\p{L})+/u;
 const COMMON_ENDINGS = new Set("com net org info biz io co app dev xyz top online site shop store club link click live page blog cloud tech ch li de fr eu uk ca au nl pt dk fi pl cz ru ua cn jp br tv cc ly gd ai gg sh zip mov".split(" "));
 const FILE_ENDINGS = new Set("pdf doc docx xls xlsx ppt pptx txt jpg jpeg png gif odt ods odp csv svg".split(" "));
 // Titel und stehende Abkürzungen, deren Teile ohne Leerschlag aufeinander folgen, klein geschrieben hinter dem Punkt.
@@ -87,11 +129,11 @@ const SCHEME = /(?:^|[^\p{L}\p{N}])(?:mailto|tel|sms|smsto|mms|callto|sip|sips|s
 const SCHEME_PLAIN = /(?:^|[^\p{L}\p{N}])(?:mailto:(?=\S)|(?:tel|sms|callto):(?=\+?\d))/iu;
 const WWW = /(?:^|[^\p{L}\p{N}])www\.(?=[\p{L}\p{N}])/iu;
 // wort.endung mit einem Pfad, einer Frage oder einem Port dahinter, mit jeder Endung; eine IPv4-Adresse ebenso.
-const PATHED = /[^\s.\/@:]\.(?:xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}]+)(?=\/|[?#]\S|:\d)/iu;
+const PATHED = /[^\s.\/@:]\.(?:xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?=\/|[?#]\S|:\d)/iu;
 const IPV4 = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?![0-9]|\.\d)/;                   // keine Telefonnummer («079.123.45.67»)
 const IPV4_PATHED = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?=\/|:\d)/;
 const IPV6 = /\[[0-9a-f:.]*:[0-9a-f:.]*\]/i;
-const DOTTED = /(^|[^\p{L}\p{M}\p{N}-])((?:[\p{L}\p{M}\p{N}-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}]+)(?![\p{L}\p{M}\p{N}-])/giu;
+const DOTTED = /(^|[^\p{L}\p{M}\p{N}\u200c\u200d-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?![\p{L}\p{M}\p{N}\u200c\u200d-])/giu;
 // Das Stück für die Absage: das Wort um die Stelle i (bis zum Leerraum), ohne Satzzeichen am Rand, höchstens 60 Zeichen.
 const clip = (w) => { const x = [...w.replace(/^[("'«‹„“‚<\[]+/u, "").replace(/[)"'»›“”’>\].,;:!?]+$/u, "")]; return x.length > 60 ? x.slice(0, 59).join("") + "…" : x.join(""); };
 // In einem sehr langen Wort beginnt es kurz vor der Stelle (nicht mitten in einem Zeichen aus zwei Hälften).
@@ -102,17 +144,22 @@ const wordAt = (t, i) => {
   return "…" + clip(t.slice(from, b));
 };
 const last = (m) => m.index + m[0].length - 1;
+// Was visible() in einer Emoji-Folge stehen lässt (U+FE0F hinter einem Bildzeichen, U+200D vor einem), gehört zum Bild.
+// Dem Unicode nach ist der Wähler aber ein Zeichen (\p{M}) und zählte in den Mengen oben als Teil eines Wortes:
+// «❤️@example.org» gälte als Adresse, «❤️Dr.med.» nicht mehr als Titel. Die Ausdrücke lesen darum eine gleich lange
+// Fassung (seen), in der an diesen Stellen ein Bildzeichen steht; die Stücke für die Absage kommen aus dem Text selbst.
+const PICTURE_PARTS = /\ufe0f|\u200d(?=\p{Extended_Pictographic})/gu;
 function find(s, strict) {
-  const raw = asRead(s);
+  const raw = asRead(s), seen = raw.replace(PICTURE_PARTS, "\u2764");
   let m;
-  if ((m = SCHEME_SLASHES.exec(raw)) || (m = (strict ? SCHEME : SCHEME_PLAIN).exec(raw))) return { part: wordAt(raw, last(m)), form: "scheme" };
-  if ((m = WWW.exec(raw))) return { part: wordAt(raw, last(m)), form: "www" };
+  if ((m = SCHEME_SLASHES.exec(seen)) || (m = (strict ? SCHEME : SCHEME_PLAIN).exec(seen))) return { part: wordAt(raw, last(m)), form: "scheme" };
+  if ((m = WWW.exec(seen))) return { part: wordAt(raw, last(m)), form: "www" };
   if (!strict) {
-    if ((m = MAILBOX_ANY.exec(raw))) return { part: clip(m[0]), form: "mail" };
-    if ((m = PATHED.exec(raw)) || (m = IPV4_PATHED.exec(raw))) return { part: wordAt(raw, last(m)), form: "path" };
+    if ((m = MAILBOX_ANY.exec(seen))) return { part: clip(raw.slice(m.index, m.index + m[0].length)), form: "mail" };
+    if ((m = PATHED.exec(seen)) || (m = IPV4_PATHED.exec(seen))) return { part: wordAt(raw, last(m)), form: "path" };
     return null;
   }
-  const t = raw.replace(MAILBOX, (a) => " ".repeat(a.length));   // gleich lang: die Stellen in t sind die in raw
+  const t = seen.replace(MAILBOX, (a) => " ".repeat(a.length));   // gleich lang: die Stellen in t sind die in raw
   if ((m = PATHED.exec(t))) return { part: wordAt(raw, last(m)), form: "path" };
   if ((m = IPV4.exec(t))) return { part: wordAt(raw, last(m)), form: "address" };
   if ((m = IPV6.exec(t))) return { part: m[0], form: "address" };
