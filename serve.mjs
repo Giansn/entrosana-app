@@ -493,6 +493,15 @@ createServer((req, res) => {
   }
 
   const path = normalize(req.url);
+  // /.well-known/security.txt (RFC 9116; 2026-12-27, zweite Runde, D6): wohin eine Sicherheitsmeldung geht. Auf allen
+  // drei Rechnernamen der Plattform, jede Antwort mit ihrer eigenen kanonischen Adresse. «Expires» ist vor dem
+  // 27.12.2027 zu erneuern: eine abgelaufene Angabe gilt nach dem RFC als nicht mehr vorhanden.
+  if (path === "/.well-known/security.txt") {
+    const own = host === DOCS_HOST || host === ATRIUM_HOST ? host : CANON;
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff" })
+      .end(`Contact: mailto:info@entrosana.com\nExpires: 2027-12-27T00:00:00.000Z\nPreferred-Languages: en, de\nCanonical: https://${own}/.well-known/security.txt\n`);
+    return;
+  }
   if (host === DOCS_HOST && !path.startsWith("/assets/") && path !== "/robots.txt") { serveDocs(req, res, path, proto); return; }
   if (host === ATRIUM_HOST && !path.startsWith("/assets/") && path !== "/robots.txt") { serveAtrium(req, res, path, proto); return; }
 

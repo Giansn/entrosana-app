@@ -66,3 +66,28 @@ test("dienst: jede antwort unter /api/ trägt noindex, auch öffentliche dateien
     assert.deepEqual(await robots(`/api/avatars/${me}`), [404, "noindex"]);
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
+
+// Zweite Runde (D6): /.well-known/security.txt (RFC 9116) auf den drei Rechnernamen der Plattform: wohin eine
+// Sicherheitsmeldung geht, bis wann die Angabe gilt, und je Rechnername die eigene kanonische Adresse.
+test("security.txt: auf der plattform, den docs und dem atrium, je mit der eigenen kanonischen adresse", async () => {
+  const port = await freePort();
+  const p = spawn(process.execPath, [join(ROOT, "serve.mjs")], { env: { ...process.env, PORT: String(port), HOST: "127.0.0.1", DOCS_HOST: "docs.test", ATRIUM_HOST: "atrium.test", I18N_ENABLED: "" }, stdio: ["ignore", "pipe", "pipe"] });
+  try {
+    await new Promise((ok, bad) => {
+      let out = ""; const late = setTimeout(() => bad(new Error("serve.mjs did not start")), 30000);
+      p.stdout.on("data", (d) => { out += d; if (/serving/.test(out)) { clearTimeout(late); ok(); } });
+      p.on("exit", (c) => { clearTimeout(late); bad(new Error("serve.mjs exited " + c)); });
+    });
+    for (const [host, canonical] of [[null, "entrosana.app"], ["entrosana.app", "entrosana.app"], ["docs.test", "docs.test"], ["atrium.test", "atrium.test"]]) {
+      for (const path of ["/.well-known/security.txt", "/.well-known/security.txt?x=1"]) {
+        const r = await fetch(`http://127.0.0.1:${port}${path}`, { redirect: "manual", headers: host ? { "X-Forwarded-Host": host, "X-Forwarded-Proto": "https" } : {} });
+        assert.equal(r.status, 200, `${host || "ohne Namen"}${path}`);
+        assert.equal(r.headers.get("content-type"), "text/plain; charset=utf-8");
+        assert.equal(await r.text(), `Contact: mailto:info@entrosana.com\nExpires: 2027-12-27T00:00:00.000Z\nPreferred-Languages: en, de\nCanonical: https://${canonical}/.well-known/security.txt\n`);
+      }
+    }
+    // Nur genau diese Adresse: daneben bleibt alles, wie es war.
+    assert.equal((await fetch(`http://127.0.0.1:${port}/.well-known/anderes.txt`, { redirect: "manual" })).status, 404);
+    const head = await fetch(`http://127.0.0.1:${port}/.well-known/security.txt`, { method: "HEAD" }); assert.equal(head.status, 200); assert.equal(await head.text(), "");
+  } finally { p.kill(); }
+});
