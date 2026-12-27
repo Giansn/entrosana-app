@@ -25,7 +25,7 @@ TEXT=(*.html assets/catalogue.js assets/seeds.js assets/catalogue-sizes.js docs-
       api/i18n/*.json docs-site/*/*/*.md docs-dev/*/*/*.md atrium-site/*/*.md)
 changed=$(git status --short --untracked-files=no -- "${TEXT[@]}" 2>/dev/null | wc -l)
 if [ "$changed" -gt 0 ]; then
-  if git add -- "${TEXT[@]}" && git -c user.name=Giansn -c user.email=gianson@pm.me commit -q -m "texte: abgleich $(date '+%Y-%m-%d %H:%M') aus der konsole"; then
+  if git add -- "${TEXT[@]}" && git -c user.name=Giansn -c user.email=189988632+Giansn@users.noreply.github.com commit -q -m "texte: abgleich $(date '+%Y-%m-%d %H:%M') aus der konsole"; then
     log commit true "$changed Datei(en) eingecheckt: $(git log -1 --format=%h)"
   else log commit false "commit fehlgeschlagen"; fi
 fi
