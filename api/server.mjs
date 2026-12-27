@@ -312,7 +312,7 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
 // Die Antwort, wo die Bestätigung des Alters fehlt: der Satz, und daneben das Feld age_required (2026-12-27, vierte
 // Runde, N9). Die Einladung trug es schon (409); jetzt auch der Vorschlag ohne Sitzung und die Anmeldung (400), damit
 // eine Seite das Feld liest und nicht den englischen Satz.
-const AGE_FIRST = Object.freeze({ error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
+const AGE_FIRST = Object.freeze({ error: "confirm that you are 13 or older", age_required: true });
 // Schritt 1: Adresse nennen, Verweis per Mail erhalten. Antwort verrät nicht,
 // ob die Adresse bekannt ist.
 routes.set("POST /api/verify/request", async (ctx) => {

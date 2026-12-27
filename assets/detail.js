@@ -141,7 +141,7 @@
     b4.appendChild(el("span", "eyebrow", I.t("detail.steps.eyebrow", "How it is prepared")));
     var folds = el("div", "folds"), fold = el("details", "fold"), sm = el("summary");
     sm.appendChild(el("b", null, "1. " + seed.steps[0].t));
-    sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step · every tick leaves a record", "{count} steps · every tick leaves a record")));
+    sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step · your ticks stay in this browser", "{count} steps · your ticks stay in this browser")));
     fold.appendChild(sm);
     var ol = el("ol", "steps fold__body");
     seed.steps.forEach(function (s) {
@@ -156,7 +156,7 @@
   // Was bleibt
   if (e.gets && e.gets.length) {
     var b5 = block();
-    b5.appendChild(el("span", "eyebrow", I.t("detail.gets.eyebrow", "What the school ends up with")));
+    b5.appendChild(el("span", "eyebrow", I.t("detail.gets.eyebrow", "What you get")));
     var ul = el("ul", "measure" + (e.draft ? " draft" : ""));
     e.gets.forEach(function (g) { ul.appendChild(el("li", null, g)); });
     b5.appendChild(ul);

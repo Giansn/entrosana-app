@@ -16,7 +16,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address. If there is no account under it yet, opening the link creates one.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -31,7 +31,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address. If there is no account under it yet, opening the link creates one.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -53,7 +53,7 @@
    {
     "to": "bob@example.org",
     "subject": "entrosana platform: confirm your contribution",
-    "text": "Hello,\n\nsomeone (probably you) entered a contribution to the entrosana platform under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) entered a contribution to the entrosana platform under this address. If there is no account under it yet, opening the link creates one.\nOpen this link within one hour to confirm the contribution:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -90,7 +90,7 @@
    {
     "to": "bob@example.org",
     "subject": "entrosana platform: your contribution #1 was admitted",
-    "text": "Hello,\n\nyour contribution #1 was admitted — it waits for publication.\n\nIts title:\nHonest records\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "text": "Hello,\n\nyour contribution #1 was admitted. It can be published once you have contributor standing; if you do not have it yet, apply on your account page.\n\nIts title:\nHonest records\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -171,7 +171,7 @@
    {
     "to": "dora@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address. If there is no account under it yet, opening the link creates one.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]

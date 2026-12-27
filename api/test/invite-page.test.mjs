@@ -28,7 +28,7 @@ async function invited() {
   const p = await page({ script: "assets/me.js", hosts: ["me"], search: "?verify=abc", api: {
     "GET /api/verify": (req) => { asked.push(req.url); return /[?&]age_ok=1(&|$)/.test(req.url)
       ? [200, { ok: true, token: "tok", expires: LATER, confirmed: 0, proposal: null, actor: { id: 9, email: "neu@example.org", name: null, standing: "collector" } }]
-      : [409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true }]; },
+      : [409, { error: "confirm that you are 13 or older", age_required: true }]; },
     "GET /api/me": () => [200, { id: 9, kind: "email", email: "neu@example.org", name: null, created: "2026-12-27T10:00:00.000Z", roles: [], standing: "collector", slug: null, ui_lang: null, public_page: false,
       profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
     "GET /api/me/services": () => [200, NONE], "GET /api/me/journal": () => [200, NONE], "GET /api/me/files": () => [200, { ...NONE, used: 0, quota: 1, max_file: 1 }],

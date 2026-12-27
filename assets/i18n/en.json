@@ -1059,8 +1059,8 @@
   "how": "content"
  },
  "cat.contribute.add-your-language.facts.2.1": {
-  "text": "A worksheet from the team, sent back by reply; questions to info@entrosana.com",
-  "src": "e8a6da99",
+  "text": "A worksheet from the team, sent back by reply; questions through entrosana.app/request",
+  "src": "2c3f032b",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1149,8 +1149,8 @@
   "how": "content"
  },
  "cat.contribute.prepare-a-request.facts.2.1": {
-  "text": "entrosana.app/request or info@entrosana.com; by phone 077 529 73 01",
-  "src": "09373967",
+  "text": "entrosana.app/request; by phone 077 529 73 01",
+  "src": "d35c6b34",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1159,8 +1159,8 @@
   "how": "content"
  },
  "cat.contribute.prepare-a-request.lede": {
-  "text": "Put your school's need into words the entrosana platform can answer: the situation, the goal, what stands in the way.",
-  "src": "da6f1c56",
+  "text": "Put your school's need into words the entrosana platform can answer: the situation, the goal, what stands in the way. For a single module the request form is enough.",
+  "src": "2a47e044",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1269,8 +1269,8 @@
   "how": "content"
  },
  "cat.contribute.work-out-a-module.facts.2.1": {
-  "text": "entrosana.app/contribute/submit; questions to info@entrosana.com",
-  "src": "f253ebe1",
+  "text": "entrosana.app/contribute/submit; questions through entrosana.app/request",
+  "src": "0c7b8493",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1279,8 +1279,8 @@
   "how": "content"
  },
  "cat.contribute.work-out-a-module.lede": {
-  "text": "Turn a lesson that worked into a module others can run, and propose it for the catalogue.",
-  "src": "c9202602",
+  "text": "Turn a lesson that worked into a module others can run, and propose it for the catalogue. For an idea, a few lines in the form are enough.",
+  "src": "024312e1",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1329,8 +1329,8 @@
   "how": "content"
  },
  "cat.modules.nature-based.facts.1.0": {
-  "text": "What stays visible",
-  "src": "137a0cd7",
+  "text": "Open to everyone involved",
+  "src": "a497c98a",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1359,8 +1359,8 @@
   "how": "content"
  },
  "cat.modules.nature-based.facts.2.1": {
-  "text": "Checked against the source, not trusted",
-  "src": "d61bcc43",
+  "text": "We check codes and quotations against the Lehrplan 21 itself",
+  "src": "0ac476f1",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1479,8 +1479,8 @@
   "how": "content"
  },
  "cat.modules.social.facts.1.0": {
-  "text": "What stays visible",
-  "src": "137a0cd7",
+  "text": "Open to everyone involved",
+  "src": "a497c98a",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1509,8 +1509,8 @@
   "how": "content"
  },
  "cat.modules.social.facts.2.1": {
-  "text": "Checked against the source, not trusted",
-  "src": "d61bcc43",
+  "text": "We check codes and quotations against the Lehrplan 21 itself",
+  "src": "0ac476f1",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1629,8 +1629,8 @@
   "how": "content"
  },
  "cat.modules.technical.facts.1.0": {
-  "text": "What stays visible",
-  "src": "137a0cd7",
+  "text": "Open to everyone involved",
+  "src": "a497c98a",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1659,8 +1659,8 @@
   "how": "content"
  },
  "cat.modules.technical.facts.2.1": {
-  "text": "Checked against the source, not trusted. The Lehrplan 21 citation tool is under Tools",
-  "src": "96bd1587",
+  "text": "We check codes and quotations against the Lehrplan 21 itself. The Lehrplan 21 citation tool is under Tools",
+  "src": "1d43cbf9",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1829,8 +1829,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.downloads.0.files.0.0": {
-  "text": "Slides",
-  "src": "9c74c1af",
+  "text": "Slides (PDF)",
+  "src": "e4a75cfa",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1839,8 +1839,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.downloads.0.files.1.0": {
-  "text": "Worksheet",
-  "src": "c7204fe3",
+  "text": "Worksheet (PDF)",
+  "src": "c7a9d19e",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1859,8 +1859,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.downloads.1.files.0.0": {
-  "text": "Folien",
-  "src": "59a7f26e",
+  "text": "Folien (PDF)",
+  "src": "6d57c88f",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1869,8 +1869,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.downloads.1.files.1.0": {
-  "text": "Arbeitsblatt",
-  "src": "f0403764",
+  "text": "Arbeitsblatt (PDF)",
+  "src": "a560f251",
   "where": [
    "assets/catalogue.js"
   ],
@@ -1899,8 +1899,8 @@
   "how": "content"
  },
  "cat.modules.your-value-system.facts.0.1": {
-  "text": "Nothing. No account, no request",
-  "src": "c838c39e",
+  "text": "Nothing. No account, no request, no payment",
+  "src": "943189d7",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2049,8 +2049,8 @@
   "how": "content"
  },
  "cat.tools.auditable-back-office.facts.1.1": {
-  "text": "When you are signed in: a sealed record for every step you tick",
-  "src": "42788b83",
+  "text": "When you are signed in: a record of every step you tick, in this browser only",
+  "src": "480c2f82",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2209,8 +2209,8 @@
   "how": "content"
  },
  "cat.tools.lehrplan21-citation.lede": {
-  "text": "Resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
-  "src": "89d09064",
+  "text": "A program for your own computer. It resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
+  "src": "e06e9a37",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2409,8 +2409,8 @@
   "how": "content"
  },
  "cat.tools.payroll-run.facts.1.1": {
-  "text": "When you are signed in: a sealed record for every step you tick",
-  "src": "42788b83",
+  "text": "When you are signed in: a record of every step you tick, in this browser only",
+  "src": "480c2f82",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2469,8 +2469,8 @@
   "how": "content"
  },
  "cat.tools.second-opinion.facts.1.1": {
-  "text": "When you are signed in: a sealed record for every step you tick",
-  "src": "42788b83",
+  "text": "When you are signed in: a record of every step you tick, in this browser only",
+  "src": "480c2f82",
   "where": [
    "assets/catalogue.js"
   ],
@@ -2889,8 +2889,8 @@
   "at": "assets/detail.js:125"
  },
  "detail.gets.eyebrow": {
-  "text": "What the school ends up with",
-  "src": "2fe54e85",
+  "text": "What you get",
+  "src": "89089e78",
   "where": [
    "assets/detail.js"
   ],
@@ -3186,8 +3186,8 @@
   "at": "assets/detail.js:141"
  },
  "detail.steps.summary.one": {
-  "text": "one step · every tick leaves a record",
-  "src": "b7c0c79e",
+  "text": "one step · your ticks stay in this browser",
+  "src": "9ea146c9",
   "where": [
    "assets/detail.js"
   ],
@@ -3197,8 +3197,8 @@
   "at": "assets/detail.js:144"
  },
  "detail.steps.summary.other": {
-  "text": "{count} steps · every tick leaves a record",
-  "src": "fe59f6ee",
+  "text": "{count} steps · your ticks stay in this browser",
+  "src": "969345f9",
   "where": [
    "assets/detail.js"
   ],
@@ -4873,8 +4873,8 @@
   "how": "mail"
  },
  "mail.decision.body.admitted": {
-  "text": "your contribution #{id} was admitted — it waits for publication.",
-  "src": "7f76020f",
+  "text": "your contribution #{id} was admitted. It can be published once you have contributor standing; if you do not have it yet, apply on your account page.",
+  "src": "9989523c",
   "where": [
    "api/mails.mjs"
   ],
@@ -5293,8 +5293,8 @@
   "how": "mail"
  },
  "mail.verify.body.contribution": {
-  "text": "someone (probably you) entered a contribution to the entrosana platform under this address.\nOpen this link within one hour to confirm it:",
-  "src": "b55decab",
+  "text": "someone (probably you) entered a contribution to the entrosana platform under this address. If there is no account under it yet, opening the link creates one.\nOpen this link within one hour to confirm the contribution:",
+  "src": "b583aa25",
   "where": [
    "api/mails.mjs"
   ],
@@ -5303,8 +5303,8 @@
   "how": "mail"
  },
  "mail.verify.body.login": {
-  "text": "someone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:",
-  "src": "df58ed87",
+  "text": "someone (probably you) asked to sign in to the entrosana platform with this address. If there is no account under it yet, opening the link creates one.\nOpen this link within 20 minutes on the device you want to use to sign in:",
+  "src": "b767f8ad",
   "where": [
    "api/mails.mjs"
   ],
@@ -5397,8 +5397,8 @@
   "at": "assets/me.js:724"
  },
  "me.apply.help": {
-  "text": "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
-  "src": "eb885e2c",
+  "text": "20 to 2000 characters. The team reads it against the rules on the page «Contribute»; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "841f3d27",
   "where": [
    "assets/me.js"
   ],
@@ -5518,8 +5518,8 @@
   "at": "assets/me.js:719"
  },
  "me.contrib.propose": {
-  "text": "Propose a module under /contribute/submit.",
-  "src": "80af4dbb",
+  "text": "You can propose a module on the page «Contribute».",
+  "src": "74baf4e3",
   "where": [
    "assets/me.js"
   ],
@@ -5573,8 +5573,8 @@
   "at": "assets/me.js:865"
  },
  "me.danger.eraseRest": {
-  "text": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. The next page asks about each published module, and nothing is erased before you confirm there.",
-  "src": "cd11c9d7",
+  "text": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. On the next page you decide for each published module whether it stays in the catalogue under your name. Nothing is erased before you confirm there.",
+  "src": "f9e98c89",
   "where": [
    "assets/me.js"
   ],
@@ -5672,8 +5672,8 @@
   "at": "assets/me.js:845"
  },
  "me.data.sub": {
-  "text": "Download what is stored with your account. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to.",
-  "src": "37ba3270",
+  "text": "Download what is stored with your account. Erasing is at the end of this page: your account goes with everything in it, and a published module stays only where you asked for that.",
+  "src": "797e8049",
   "where": [
    "assets/me.js"
   ],
@@ -5859,8 +5859,8 @@
   "at": "assets/me.js:806"
  },
  "me.docs.deviceFile": {
-  "text": "file on this device",
-  "src": "4c04dcb2",
+  "text": "checklist in this browser",
+  "src": "7a45f28a",
   "where": [
    "assets/me.js"
   ],
@@ -5892,8 +5892,8 @@
   "at": "assets/me.js:713"
  },
  "me.docs.sent": {
-  "text": "Proposals you sent, and files on this device:",
-  "src": "9b3ff230",
+  "text": "Proposals you sent, and checklists stored in this browser:",
+  "src": "cbf1805d",
   "where": [
    "assets/me.js"
   ],
@@ -5903,8 +5903,8 @@
   "at": "assets/me.js:708"
  },
  "me.docs.sub": {
-  "text": "Files you keep on the platform, what you sent, and the files on this device.",
-  "src": "08362b80",
+  "text": "Files you keep on the platform, what you sent, and checklists stored in this browser.",
+  "src": "88aff4a4",
   "where": [
    "assets/me.js"
   ],
@@ -6048,8 +6048,8 @@
   "at": "assets/me.js:38"
  },
  "me.edit.langsHelp.one": {
-  "text": "Type a name; Enter adds it. Up to 12, from {n} languages.",
-  "src": "d9b929c1",
+  "text": "Type a name and choose it from the list. Up to 12 languages.",
+  "src": "b5ee9eb3",
   "where": [
    "assets/me.js"
   ],
@@ -6059,8 +6059,8 @@
   "at": "assets/me.js:310"
  },
  "me.edit.langsHelp.other": {
-  "text": "Type a name; Enter adds it. Up to 12, from {n} languages.",
-  "src": "d9b929c1",
+  "text": "Type a name and choose it from the list. Up to 12 languages.",
+  "src": "b5ee9eb3",
   "where": [
    "assets/me.js"
   ],
@@ -6147,8 +6147,8 @@
   "at": "assets/me.js:354"
  },
  "me.edit.publicPageHelp": {
-  "text": "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.",
-  "src": "d00070b9",
+  "text": "Off: nobody outside the platform's team can open your profile, and the platform's search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.",
+  "src": "fad35c34",
   "where": [
    "assets/me.js"
   ],
@@ -6896,8 +6896,8 @@
   "at": "assets/me.js:825"
  },
  "me.info.private": {
-  "text": "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work.",
-  "src": "0c1dd030",
+  "text": "Seen only by you: private journal entries, private files and the record trail in this browser. The platform gives the team no way to open them; whoever runs the server could technically read the entries and files stored there. What the team (owner and reviewers) sees, to do its work: your account with its sign-in e-mail address, your profile (also while your public page is off), proposals before they are published, applications, requests, the invitations you send (address and message) and the services you watch (with their address).",
+  "src": "a1c92277",
   "where": [
    "assets/me.js"
   ],
@@ -6929,8 +6929,8 @@
   "at": "assets/me.js:853"
  },
  "me.info.trail": {
-  "text": "Record trail: every page you open and every step you take in a project on this device is written to a list. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a record of its own for decisions, and the team can verify it.",
-  "src": "72a9959d",
+  "text": "Record trail: a list of the pages and projects you opened in this browser and of the steps you ticked, moved or reopened, with their wording. It is stored only here: we do not see it, and it leaves the device only when you export it. Without an account it is gone as soon as you reload or open another page. Signed in, it stays in this browser even after you sign out, and so do your projects; on a shared computer the next person can see both. «Sign out and clear this browser» deletes them. Separately, the platform keeps a record of its own: who did what and when, under an account number. The privacy statement says what it holds.",
+  "src": "c408c693",
   "where": [
    "assets/me.js"
   ],
@@ -7094,8 +7094,8 @@
   "at": "assets/me.js:773"
  },
  "me.invite.sub": {
-  "text": "Bring a colleague, a parent, another teacher. They get a mail under your name with a link that registers them as a collector, no password. Contributing is approved by the team as always.",
-  "src": "76008d64",
+  "text": "Bring a colleague, a parent, another teacher. They get a mail that shows your name, not your e-mail address. An account is created only if they open the link in it and confirm the age rule. The team decides who becomes a contributor.",
+  "src": "36ceae03",
   "where": [
    "assets/me.js"
   ],
@@ -8869,8 +8869,8 @@
   "at": "assets/me.js:223"
  },
  "me.signIn.age": {
-  "text": "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent.",
-  "src": "19222dd0",
+  "text": "I am 13 or older.",
+  "src": "8114c195",
   "where": [
    "assets/me.js",
    "assets/submit.js"
@@ -8881,8 +8881,8 @@
   "at": "assets/me.js:189"
  },
  "me.signIn.ageHelp": {
-  "text": "Required. The platform stores no age; it only asks. By registering you accept ",
-  "src": "fd164493",
+  "text": "Required. The platform stores no age; it only asks. Younger learners take part through a teacher or a parent, who holds the account. By creating an account you accept ",
+  "src": "896aab7a",
   "where": [
    "assets/me.js"
   ],
@@ -8892,8 +8892,8 @@
   "at": "assets/me.js:190"
  },
  "me.signIn.badAge": {
-  "text": "Tick the box: 13 or older, or registering on behalf of a younger learner.",
-  "src": "dbe2478c",
+  "text": "Tick the box: an account is for people aged 13 or older.",
+  "src": "49176a0e",
   "where": [
    "assets/me.js"
   ],
@@ -8936,8 +8936,8 @@
   "at": "assets/me.js:184"
  },
  "me.signIn.files": {
-  "text": "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public. Up to 50 MB per file.",
-  "src": "204e8f8e",
+  "text": "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: worksheets, slides, concepts, CVs. Each file is private unless you set it public. Up to 50 MB per file.",
+  "src": "26c6881c",
   "where": [
    "assets/me.js"
   ],
@@ -10410,7 +10410,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:147"
+  "at": "contribute.html:146"
  },
  "page.contribute.aModule": {
   "text": "A module",
@@ -10422,11 +10422,11 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:165"
+  "at": "contribute.html:164"
  },
  "page.contribute.aModuleAnApi": {
-  "text": "A module, an API connector or an MCP tool.",
-  "src": "ad06d05c",
+  "text": "A module for lessons; developers can also contribute an API connector or an MCP tool.",
+  "src": "b05633f6",
   "where": [
    "contribute.html"
   ],
@@ -10434,7 +10434,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:160"
+  "at": "contribute.html:159"
  },
  "page.contribute.aReviewWithIts": {
   "text": "A review with its reasons written down, that you can argue with",
@@ -10446,7 +10446,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:196"
+  "at": "contribute.html:192"
  },
  "page.contribute.aReviewWithReasons": {
   "text": "A review with reasons, help, and your name on the work.",
@@ -10458,7 +10458,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:194"
+  "at": "contribute.html:190"
  },
  "page.contribute.aToolAnAssistant": {
   "text": "A tool an assistant can call, on one condition: it answers from a source that can be checked, never from memory. The Lehrplan 21 tool is the shape — a local index of be.lehrplan.ch, so a citation can be verified instead of trusted. Bring the repository, the tool description, and what it refuses to answer.",
@@ -10470,7 +10470,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:184"
+  "at": "contribute.html:180"
  },
  "page.contribute.agpl30Your": {
   "text": "AGPL-3.0, your name on it, no data about children.",
@@ -10482,7 +10482,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:202"
+  "at": "contribute.html:198"
  },
  "page.contribute.allOfItIn": {
   "text": "All of it in one page: <0>the guidelines</0>.",
@@ -10494,7 +10494,7 @@
   "bundle": "ui",
   "how": "rich",
   "ctx": "li",
-  "at": "contribute.html:208"
+  "at": "contribute.html:204"
  },
  "page.contribute.anApiConnector": {
   "text": "An API connector",
@@ -10506,7 +10506,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:174"
+  "at": "contribute.html:170"
  },
  "page.contribute.anEveningAnyoneBilingual": {
   "text": "an evening · anyone bilingual",
@@ -10518,7 +10518,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:139"
+  "at": "contribute.html:138"
  },
  "page.contribute.anEveningDevelopers": {
   "text": "an evening · developers",
@@ -10530,7 +10530,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:143"
+  "at": "contribute.html:142"
  },
  "page.contribute.anMcpTool": {
   "text": "An MCP tool",
@@ -10542,7 +10542,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__t",
-  "at": "contribute.html:183"
+  "at": "contribute.html:179"
  },
  "page.contribute.api": {
   "text": "api",
@@ -10554,7 +10554,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:173"
+  "at": "contribute.html:169"
  },
  "page.contribute.bringAModuleTool": {
   "text": "Bring a module, tool, idea or a careful reading.",
@@ -10578,11 +10578,11 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:146"
+  "at": "contribute.html:145"
  },
  "page.contribute.bringTheMaterialThe": {
-  "text": "Bring the material, the age group, and one sentence on what the learner can do afterwards. Discussion prompts and thinking pauses belong inside the slides, so a teacher can run it without preparation. «Value System» is the shape: 9 slides, a 2-page worksheet, two languages.",
-  "src": "75077f41",
+  "text": "Bring the material, the age group, and one sentence on what the learner can do afterwards. Discussion prompts and thinking pauses belong inside the slides, so a teacher can run it with little preparation. «Value System» is the shape: 9 slides, a 2-page worksheet, two languages.",
+  "src": "f11f9fd5",
   "where": [
    "contribute.html"
   ],
@@ -10590,7 +10590,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:166"
+  "at": "contribute.html:165"
  },
  "page.contribute.buildOrFixSomething": {
   "text": "Build or fix something in the open repository. Small and finished beats large and pending",
@@ -10602,7 +10602,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:142"
+  "at": "contribute.html:141"
  },
  "page.contribute.connectorsAndWorkflowAdapters": {
   "text": "Connectors and workflow adapters against the platforms schools already use, built by API engineers with an educative approach. Say which routine it takes over, what a correct result looks like, and where the record of each call lands. Responsibility stays with the person, not with the connector.",
@@ -10614,7 +10614,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "p.mcard__l",
-  "at": "contribute.html:175"
+  "at": "contribute.html:171"
  },
  "page.contribute.desc": {
   "text": "Make the docs plain in every language, translate the website, work out the requests, or take a place on the runway. How students, parents, teachers, and contributors shape entrosana.",
@@ -10638,7 +10638,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:207"
+  "at": "contribute.html:203"
  },
  "page.contribute.eachProjectIsA": {
   "text": "Each project is a checklist. Open it, read the steps, and tick them off as you go.",
@@ -10653,8 +10653,8 @@
   "at": "contribute.html:115"
  },
  "page.contribute.everythingIsAgpl3": {
-  "text": "Everything is AGPL-3.0, published under your name.",
-  "src": "c82f3d3a",
+  "text": "What you propose is published under AGPL-3.0 and under your name.",
+  "src": "f42fcbb9",
   "where": [
    "contribute.html"
   ],
@@ -10662,7 +10662,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:204"
+  "at": "contribute.html:200"
  },
  "page.contribute.examplesOfHowA": {
   "text": "Examples of how a checklist is built.",
@@ -10674,7 +10674,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:212"
+  "at": "contribute.html:208"
  },
  "page.contribute.goodToKnow": {
   "text": "Good to know",
@@ -10686,7 +10686,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.eyebrow",
-  "at": "contribute.html:157"
+  "at": "contribute.html:156"
  },
  "page.contribute.joinAProject": {
   "text": "Join a project",
@@ -10722,7 +10722,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:182"
+  "at": "contribute.html:178"
  },
  "page.contribute.module": {
   "text": "module",
@@ -10734,7 +10734,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.chip",
-  "at": "contribute.html:164"
+  "at": "contribute.html:163"
  },
  "page.contribute.moreChecklists": {
   "text": "More checklists",
@@ -10746,7 +10746,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:212"
+  "at": "contribute.html:208"
  },
  "page.contribute.neverSendPersonalData": {
   "text": "Never send personal data of children; name the group, not the child.",
@@ -10758,11 +10758,11 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:206"
+  "at": "contribute.html:202"
  },
  "page.contribute.noAccountNeededQuestions": {
-  "text": "You can propose without signing in; opening the confirmation link creates your account. Questions or a request: <0>send a request</0>, write <1>info@entrosana.com</1> or call <2/>.",
-  "src": "15fadeb3",
+  "text": "You can propose without signing in; opening the confirmation link creates your account. Questions or a request: <0>send a request</0> or call <1/>.",
+  "src": "36a23894",
   "where": [
    "contribute.html"
   ],
@@ -10782,7 +10782,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.ask__w",
-  "at": "contribute.html:134"
+  "at": "contribute.html:133"
  },
  "page.contribute.open": {
   "text": "open ›",
@@ -10794,7 +10794,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:170"
+  "at": "contribute.html:166"
  },
  "page.contribute.open2": {
   "text": "open ↗",
@@ -10806,7 +10806,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:179"
+  "at": "contribute.html:175"
  },
  "page.contribute.open3": {
   "text": "open ›",
@@ -10818,7 +10818,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span.mcard__go",
-  "at": "contribute.html:188"
+  "at": "contribute.html:184"
  },
  "page.contribute.openAsks": {
   "text": "Open asks",
@@ -10845,8 +10845,8 @@
   "at": "contribute.html:106"
  },
  "page.contribute.runValueSystemWith": {
-  "text": "Run «Value System» with a class and send back your learners' feedback and review",
-  "src": "1beabee1",
+  "text": "Run «Value System» with a class and tell us what the class says about it, without names",
+  "src": "920a620c",
   "where": [
    "contribute.html"
   ],
@@ -10866,7 +10866,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:197"
+  "at": "contribute.html:193"
  },
  "page.contribute.seeTheShape": {
   "text": "see the shape",
@@ -10878,7 +10878,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:170"
+  "at": "contribute.html:166"
  },
  "page.contribute.seeTheShape2": {
   "text": "see the shape",
@@ -10890,7 +10890,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:188"
+  "at": "contribute.html:184"
  },
  "page.contribute.serviceOnEntrosanaCom": {
   "text": "service, on entrosana.com",
@@ -10902,7 +10902,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "span",
-  "at": "contribute.html:179"
+  "at": "contribute.html:175"
  },
  "page.contribute.studentsAreWelcomeBring": {
   "text": "Students are welcome; bring a teacher or a guardian along.",
@@ -10914,7 +10914,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:205"
+  "at": "contribute.html:201"
  },
  "page.contribute.theHubIsOpen": {
   "text": "The platform is open to students, parents, teachers and outside contributors under AGPL-3.0. You keep your name on what you send, and the trail of it stays checkable.",
@@ -10938,7 +10938,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:202"
+  "at": "contribute.html:198"
  },
  "page.contribute.title": {
   "text": "Contribute: propose, review, take a place | entrosana",
@@ -10962,7 +10962,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "a.ask__t",
-  "at": "contribute.html:137"
+  "at": "contribute.html:136"
  },
  "page.contribute.whatAContributionLooks": {
   "text": "What a contribution looks like",
@@ -10974,7 +10974,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:160"
+  "at": "contribute.html:159"
  },
  "page.contribute.whatWouldActuallyHelp": {
   "text": "What would actually help, with the hour it takes.",
@@ -10998,7 +10998,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "b",
-  "at": "contribute.html:194"
+  "at": "contribute.html:190"
  },
  "page.contribute.yourWorkCarriedOn": {
   "text": "Your work carried on under your name, under AGPL-3.0",
@@ -11010,7 +11010,7 @@
   "bundle": "ui",
   "how": "text",
   "ctx": "li",
-  "at": "contribute.html:198"
+  "at": "contribute.html:194"
  },
  "page.contributor.darkOrLight": {
   "text": "Dark or light",
@@ -11241,8 +11241,8 @@
   "at": "guidelines.html:126"
  },
  "page.guidelines.everythingInTheHub": {
-  "text": "Everything on the platform is AGPL-3.0; what you send in is published under it, under your name. No commercial or religious intent, no personal data of children, nothing you do not hold the rights to.",
-  "src": "e7f81365",
+  "text": "The platform and the modules in its catalogue are under AGPL-3.0; a proposal appears under it, and under your name, once it is published. Your own page, your journal and your other files are not under it. No commercial or religious intent, no personal data of children, nothing you do not hold the rights to.",
+  "src": "6bb44a7b",
   "where": [
    "guidelines.html"
   ],
@@ -11493,8 +11493,8 @@
   "at": "modules.html:7"
  },
  "page.modules.implementThemOnYour": {
-  "text": "Implement them on your own, adapt them to your needs. Contribute or request.<0/>More are coming soon.",
-  "src": "f849d2aa",
+  "text": "Modules are lesson packages. Implement them on your own, adapt them to your needs. Contribute or request.<0/>More are coming soon.",
+  "src": "d375383c",
   "where": [
    "modules.html"
   ],
@@ -11733,8 +11733,8 @@
   "at": "records.html:7"
  },
  "page.records.howLong": {
-  "text": "Without an account this list is gone when you reload; signed in, it stays on this device.",
-  "src": "d7cab960",
+  "text": "The list is stored only in this browser; we do not see it. Without an account it is gone as soon as you reload or open another page; signed in, it stays here even after you sign out. «Sign out and clear this browser» on your account page deletes it.",
+  "src": "b49eb2ba",
   "where": [
    "records.html"
   ],
@@ -11781,8 +11781,8 @@
   "at": "records.html:6"
  },
  "page.records.whatThisDeviceRecorded": {
-  "text": "What this device recorded",
-  "src": "e0e07b43",
+  "text": "Your steps on this device",
+  "src": "6064c26c",
   "where": [
    "records.html"
   ],
@@ -12369,8 +12369,8 @@
   "at": "start.html:93"
  },
  "page.start.entrosanaBringsLessonsInto": {
-  "text": "A first lesson is ready to use today, with slides and a worksheet. More are worked out with schools and families on request, on nature, technology and getting along.",
-  "src": "db7af1d1",
+  "text": "You can try a first lesson today, with slides and a worksheet. More are worked out with schools and families on request, on nature, technology and getting along.",
+  "src": "ef3416f4",
   "where": [
    "start.html"
   ],
@@ -12405,8 +12405,8 @@
   "at": "start.html:112"
  },
  "page.start.forExampleOrganisationalStructures": {
-  "text": "<0>For example</0> Organisational structures and efficiency.",
-  "src": "6ddb0932",
+  "text": "<0>For example</0> a checklist for the payroll run.",
+  "src": "2faaee48",
   "where": [
    "start.html"
   ],
@@ -12429,8 +12429,8 @@
   "at": "start.html:68"
  },
  "page.start.fromTheModuleValue": {
-  "text": "From the module «Value System» · 9 slides and a worksheet, English and German. Available as download or on site performed module. <0>open ›</0>",
-  "src": "2ec9ed06",
+  "text": "From the module «Value System» · 9 slides and a worksheet, English and German. To download, or we hold the lesson at your place. <0>open ›</0>",
+  "src": "a1f74089",
   "where": [
    "start.html"
   ],
@@ -12453,8 +12453,8 @@
   "at": "start.html:86"
  },
  "page.start.itIsKeptIn": {
-  "text": "It rests on a server in Switzerland; the privacy statement names the other companies that process it. You can download what is stored with your account, or erase the account, at any time.",
-  "src": "43ec1b43",
+  "text": "It rests on a server in Switzerland. Companies in the USA are involved as well, for example for delivering the pages and for the encrypted backup; the privacy statement names them all. You can download what is stored with your account, or erase the account, at any time.",
+  "src": "9ed05f7b",
   "where": [
    "start.html"
   ],
@@ -12489,8 +12489,8 @@
   "at": "start.html:38"
  },
  "page.start.moreOnEntrosanaCom": {
-  "text": "More on <0>entrosana.com</0>.",
-  "src": "a19d0544",
+  "text": "Who is behind it, and more: <0>entrosana.com</0>.",
+  "src": "7f500889",
   "where": [
    "start.html"
   ],
@@ -12525,8 +12525,8 @@
   "at": "start.html:80"
  },
  "page.start.readyToUseLearning": {
-  "text": "Ready-to-use learning experiences, adapted to each school and to the age of the children.",
-  "src": "b2b28b35",
+  "text": "Learning experiences, adapted to each school and to the age of the children.",
+  "src": "6a7caad8",
   "where": [
    "start.html"
   ],
@@ -12549,8 +12549,8 @@
   "at": "start.html:37"
  },
  "page.start.structuresProcessesRhythmsAnd": {
-  "text": "Structures, processes, rhythms and automations that save time to focus on the interactive essentials.",
-  "src": "d01e2c27",
+  "text": "Checklists and small programs for the work around teaching.",
+  "src": "d6b7f4c2",
   "where": [
    "start.html"
   ],
@@ -12729,8 +12729,8 @@
   "at": "tools.html:7"
  },
  "page.tools.gettingAnOverviewOf": {
-  "text": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
-  "src": "7c29d114",
+  "text": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool, a program for your own computer, gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
+  "src": "09e8a598",
   "where": [
    "tools.html"
   ],
@@ -12777,8 +12777,8 @@
   "at": "tools.html:6"
  },
  "page.tools.weAimToProvide": {
-  "text": "We aim to provide solutions for your specific use case of automations and API calls. Public and local large language models (LLM) are planned.",
-  "src": "c0c664b6",
+  "text": "We build further tools on request, for a task in your school or organisation.",
+  "src": "b191ede6",
   "where": [
    "tools.html"
   ],
@@ -12789,8 +12789,8 @@
   "at": "tools.html:111"
  },
  "page.workspace.availableNowTheLehrplan": {
-  "text": "Available now: the Lehrplan 21 tool. Open it when you need a competency quoted, with the source beside it.",
-  "src": "34c41f99",
+  "text": "Available now: the Lehrplan 21 tool, a program to install on your computer. It quotes a competency, with the source beside it.",
+  "src": "7b13f1f7",
   "where": [
    "index.html"
   ],
@@ -12957,8 +12957,8 @@
   "at": "index.html:130"
  },
  "page.workspace.thereIsNoPageAt": {
-  "text": "There is no page at this address. This is the workspace; the menu and the search take you further.",
-  "src": "2ba0bd17",
+  "text": "There is no page at this address. The menu and the search take you further.",
+  "src": "b50d7e88",
   "where": [
    "index.html"
   ],
@@ -12969,8 +12969,8 @@
   "at": "index.html:108"
  },
  "page.workspace.threeThingsTheHub": {
-  "text": "Three things the platform needs right now. Open one and tick off the steps as you go.",
-  "src": "158995cd",
+  "text": "Three checklists to begin with. Open one and tick off the steps as you go.",
+  "src": "179778b8",
   "where": [
    "index.html"
   ],
@@ -13093,8 +13093,8 @@
   "at": "assets/profile.js:205"
  },
  "profile.contrib.sub": {
-  "text": "Modules under this name. Each one opens as a lesson you can run.",
-  "src": "504079fe",
+  "text": "Modules published under this name.",
+  "src": "f183f725",
   "where": [
    "assets/profile.js"
   ],
@@ -13632,8 +13632,8 @@
   "at": "assets/profile.js:191"
  },
  "project.addbar.hint": {
-  "text": "The circle marks a task as done, p1 to p4 is its priority. Drag a card to move it.",
-  "src": "b2c92534",
+  "text": "The circle marks a task as done. p1 to p4 is its priority, p1 the most urgent. Drag a card to move it.",
+  "src": "8452c9ba",
   "where": [
    "assets/project.js"
   ],
@@ -15513,8 +15513,8 @@
   "at": "assets/request.js:69"
  },
  "request.kind.module": {
-  "text": "A module for my class or school",
-  "src": "e86e6308",
+  "text": "A module for my class, school or family",
+  "src": "c2ed8c1c",
   "where": [
    "assets/request.js"
   ],
@@ -15557,8 +15557,8 @@
   "at": "assets/request.js:19"
  },
  "request.kind.toInfo": {
-  "text": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
-  "src": "bd4758cb",
+  "text": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days.",
+  "src": "cbdbe8fa",
   "where": [
    "assets/request.js"
   ],
@@ -15843,8 +15843,8 @@
   "at": "assets/review.js:191"
  },
  "review.apps.sub": {
-  "text": "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail.",
-  "src": "ef82c672",
+  "text": "Collectors who ask to become contributors. Every decision needs a reason; it goes to the person by mail.",
+  "src": "2c8bd5fa",
   "where": [
    "assets/review.js"
   ],
@@ -17596,8 +17596,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.6.i": {
-  "text": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com.",
-  "src": "57866857",
+  "text": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions through entrosana.app/request.",
+  "src": "516c7bd9",
   "where": [
    "assets/seeds.js"
   ],
@@ -18066,8 +18066,8 @@
   "how": "content"
  },
  "seed.hub.006.steps.5.n": {
-  "text": "On entrosana.app/request, or to info@entrosana.com.",
-  "src": "65c68c60",
+  "text": "On entrosana.app/request.",
+  "src": "b5677cee",
   "where": [
    "assets/seeds.js"
   ],
@@ -18126,8 +18126,8 @@
   "how": "content"
  },
  "seed.modules.000.steps.1.n": {
-  "text": "Age, size, and anything that changes how the day has to run.",
-  "src": "fc6d54a5",
+  "text": "Age, size, and anything about the group that changes how the day has to run. Nothing about individual children.",
+  "src": "343bc6f6",
   "where": [
    "assets/seeds.js"
   ],
@@ -18226,8 +18226,8 @@
   "how": "content"
  },
  "seed.modules.000.steps.6.n": {
-  "text": "info@entrosana.com, or the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring.",
-  "src": "be858ea1",
+  "text": "On the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring.",
+  "src": "24f3b139",
   "where": [
    "assets/seeds.js"
   ],
@@ -18526,8 +18526,8 @@
   "how": "content"
  },
  "seed.modules.002.steps.5.n": {
-  "text": "info@entrosana.com — say the age group and how long you have. It comes back as something you can repeat without us.",
-  "src": "d4542512",
+  "text": "On the form at entrosana.app/request. Say the age group and how long you have. You get material with which you can repeat the lesson without us.",
+  "src": "8a097110",
   "where": [
    "assets/seeds.js"
   ],
@@ -18686,8 +18686,8 @@
   "how": "content"
  },
  "seed.tools.000.steps.6.n": {
-  "text": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it.",
-  "src": "1b69341a",
+  "text": "Tell us on the form at entrosana.app/request which steps are done and where you are stuck. A person decides what we answer. This checklist stays in your browser; we do not see it.",
+  "src": "54402118",
   "where": [
    "assets/seeds.js"
   ],
@@ -18926,8 +18926,8 @@
   "how": "content"
  },
  "seed.tools.002.steps.3.n": {
-  "text": "Someone in your organisation who was not part of the decision — or entrosana at info@entrosana.com.",
-  "src": "0ee33e53",
+  "text": "Someone in your organisation who was not part of the decision, or entrosana, through the form at entrosana.app/request.",
+  "src": "221f1399",
   "where": [
    "assets/seeds.js"
   ],
@@ -19611,8 +19611,8 @@
   "at": "assets/services-ui.js:209"
  },
  "services.legacy.discardConfirm.one": {
-  "text": "Discard the {n} entries from the earlier page? They exist nowhere else.",
-  "src": "7b660885",
+  "text": "Discard the {n} entry from the earlier page? It exists nowhere else.",
+  "src": "c0f12381",
   "where": [
    "assets/services-ui.js"
   ],
@@ -19666,8 +19666,8 @@
   "at": "assets/services-ui.js:190"
  },
  "services.legacy.signedOut.one": {
-  "text": "{count} entry from the earlier version of this page are still in this browser; sign in and they can be moved to your account.",
-  "src": "fe1bee0b",
+  "text": "{count} entry from the earlier version of this page is still in this browser; sign in and it can be moved to your account.",
+  "src": "fb35bad0",
   "where": [
    "assets/services-ui.js"
   ],
@@ -20227,8 +20227,8 @@
   "at": "assets/status.js:165"
  },
  "status.erase.confirm": {
-  "text": "Erase your data now? This cannot be undone. The chain keeps its lines without your name or address.",
-  "src": "50712f1e",
+  "text": "Erase your data now? This cannot be undone. The platform's record keeps its lines, without your name or address.",
+  "src": "1ed87305",
   "where": [
    "assets/status.js"
   ],
@@ -20282,8 +20282,8 @@
   "at": "assets/status.js:139"
  },
  "status.erase.introPublished": {
-  "text": "For published modules you decide now whether each one stays in the catalogue under your name.",
-  "src": "95d04365",
+  "text": "For published modules you decide now whether each one stays in the catalogue under your name. In the public history of the catalogue at GitHub your name stays either way.",
+  "src": "455fd283",
   "where": [
    "assets/status.js"
   ],
@@ -21262,8 +21262,8 @@
   "at": "assets/submit.js:146"
  },
  "submit.keep.label": {
-  "text": "Keep an admitted module published under my name even if I erase my data later.",
-  "src": "920a2ecc",
+  "text": "If my module is published, keep it in the catalogue under my name even after my account is erased.",
+  "src": "9aa2e32f",
   "where": [
    "assets/submit.js"
   ],
@@ -21284,8 +21284,8 @@
   "at": "assets/submit.js:154"
  },
  "submit.links.help": {
-  "text": "One per line, https only; files stay where you host them. A word before the link names it.",
-  "src": "a72df916",
+  "text": "One link per line; each link begins with https://. The files stay where they are. With an account you can upload a file under «Documents», set it public and use its link here. A word before the link names it.",
+  "src": "d1d0955a",
   "where": [
    "assets/submit.js"
   ],
@@ -21504,8 +21504,8 @@
   "at": "assets/submit.js:200"
  },
  "submit.rule": {
-  "text": "Everything is required except the links. Questions: info@entrosana.com, or call ",
-  "src": "cec15b20",
+  "text": "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, or call ",
+  "src": "3772416b",
   "where": [
    "assets/submit.js"
   ],

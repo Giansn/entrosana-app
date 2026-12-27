@@ -203,7 +203,7 @@
     R.contributions = function () {
       if (p.modules.length) {
         var ps = part(t("profile.contrib.title", "Contributions"), t("profile.contrib.count", "{n} published", { n: p.modules.length }));
-        ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules under this name. Each one opens as a lesson you can run.")));
+        ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules published under this name.")));
         // Dieselbe Karte wie auf /modules: cards.js zeichnet sie, der Katalog liefert
         // den Eintrag per Slug. Fehlt er dort, bleibt eine karge Karte aus dem, was
         // die API weiss (Titel, Slug, Datum).

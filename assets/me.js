@@ -186,8 +186,8 @@
     form.appendChild(fE); form.appendChild(fN);
     // Alter (2026-09-10): Urteilsfähigkeit ab etwa 13; jüngere Lernende bringt eine Lehrperson oder ein Elternteil ein. Nichts davon wird gespeichert.
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
-    la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.signIn.ageHelp", "Required. The platform stores no age; it only asks. By registering you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older."))); fA.appendChild(la);
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.signIn.ageHelp", "Required. The platform stores no age; it only asks. Younger learners take part through a teacher or a parent, who holds the account. By creating an account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
     // Eigene Fehlerzeile statt bad() auf hg: hg trägt den Verweis auf die Richtlinien, der bleiben soll.
     // help und input machen fA zu einem Feld, wie bad() es erwartet (vorher TypeError, keine Meldung).
     var ae = el("span", "help me__age-err"); ae.id = "age-err"; ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
@@ -228,10 +228,10 @@
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { bad(fE, t("me.signIn.badEmail", "An address we can send the link to.")); return; }
-      if (!age.checked) { bad(fA, t("me.signIn.badAge", "Tick the box: 13 or older, or registering on behalf of a younger learner.")); return; }
+      if (!age.checked) { bad(fA, t("me.signIn.badAge", "Tick the box: an account is for people aged 13 or older.")); return; }
       send(go, out);
     });
-    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public. Up to 50 MB per file.")));
+    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: worksheets, slides, concepts, CVs. Each file is private unless you set it public. Up to 50 MB per file.")));
     var p = el("p", "fine");   // nur noch der Datenschutz-Verweis; der Gerätehinweis davor ist weg (Eigentümer 2026-09-11: solche Vorspanne verwirren)
     var a = el("a", null, t("me.signIn.privacy", "How the platform treats your data")); a.href = "https://entrosana.com/privacy/"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(".")); sec.appendChild(p);
   }
@@ -307,7 +307,7 @@
     var fW = field(I18N.t("me.edit.website", "Website"), webIn, I18N.t("me.edit.websiteHelp", "https only."), true);
     var fC = field(I18N.t("me.edit.contact", "Public e-mail"), contactIn, I18N.t("me.edit.contactHelp", "Shown on your public page, for anyone who wants to write to you. Your sign-in address ({email}) stays private and is not affected.", { email: me.email }), true);
     var picker = langPicker(pr.langs || [], 12);
-    var fL = field(I18N.t("me.edit.langs", "Languages"), picker.input, I18N.tn("me.edit.langsHelp", LANGS.length, "Type a name; Enter adds it. Up to 12, from {n} languages.", "Type a name; Enter adds it. Up to 12, from {n} languages.", { n: LANGS.length }), true);
+    var fL = field(I18N.t("me.edit.langs", "Languages"), picker.input, I18N.tn("me.edit.langsHelp", LANGS.length, "Type a name and choose it from the list. Up to 12 languages.", "Type a name and choose it from the list. Up to 12 languages.", { n: LANGS.length }), true);
     fL.insertBefore(picker.el, fL.querySelector(".help")); picker.el.insertBefore(picker.input, picker.el.querySelector(".langpick__list"));
     // Öffentliche Seite (2026-12-27, Audit Fund 10): aus, bis die Person sie hier einschaltet. Vorher hatte jedes Konto mit
     // einem Namen eine; Konten von früher behalten ihre und schalten sie hier aus.
@@ -319,7 +319,7 @@
     // ist, wird gespeichert, was der Schalter dann zeigt. Und er sagt nur, was er weiss, siehe PAGE_WAIT oben.
     var pageT = toggle(I18N.t("me.edit.publicPage", "Show my public page"), me.public_page), box = pageT.input;
     var fPg = el("div", "field me__page"); fPg.appendChild(pageT);
-    var pgHelp = el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })
+    var pgHelp = el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the platform's search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })
       + (me.name ? "" : " " + I18N.t("me.edit.publicPageHelpNoName", "Your account has no name yet: the page appears only once you have saved a name below.")));
     if (held) { pgHelp = holdNote(); box.setAttribute("aria-describedby", "me-hold me-hold-effect"); }   // am Schalter vorgelesen: was ist und was es heisst
     else { pgHelp.id = "me-page-help"; box.setAttribute("aria-describedby", "me-page-help"); }
@@ -609,7 +609,7 @@
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
-    var sd = psect(I18N.t("me.docs.title", "Documents"), null, null, I18N.t("me.docs.sub", "Files you keep on the platform, what you sent, and the files on this device."));
+    var sd = psect(I18N.t("me.docs.title", "Documents"), null, null, I18N.t("me.docs.sub", "Files you keep on the platform, what you sent, and checklists stored in this browser."));
     holdHere(sd);
     // Dateien auf dem Hub (2026-09-10): 400 MB je Konto, 50 MB je Datei, auf dem
     // eigenen Server neben den Konten. Privat, bis man eine Datei öffentlich stellt.
@@ -705,7 +705,7 @@
       ti.focus(); ti.select();
     });
     paintFiles();
-    sd.appendChild(el("p", "quiet", I18N.t("me.docs.sent", "Proposals you sent, and files on this device:")));
+    sd.appendChild(el("p", "quiet", I18N.t("me.docs.sent", "Proposals you sent, and checklists stored in this browser:")));
     var dl2 = el("div", "rowlist"); sd.appendChild(dl2);
     api("/api/contributions?mine=1").then(function (r) {   // «Proposals you sent»: auch beim Team nur eigene
       if (r.s !== 200) throw new Error("no list");
@@ -713,7 +713,7 @@
       if (!items.length) dl2.appendChild(el("p", "quiet", I18N.t("me.docs.none", "No proposals sent from this account yet.")));
       items.forEach(function (c) { var rr = row("/contribute/status?id=" + c.id, c.title, (c.files || []).map(function (f) { return f.label || f.url; }).join(" · "), statusWord(c.status)); dl2.appendChild(rr); });
     }).catch(function () { dl2.appendChild(el("p", "quiet", I18N.t("me.docs.unreachable", "The platform's server is not reachable; the list of proposals waits."))); });
-    projs.filter(function (p) { return p.kind === "file" && hub; }).forEach(function (p) { var rr = row(null, p.title, I18N.t("me.docs.deviceFile", "file on this device"), ""); var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.docs.download", "Download .md")); b.type = "button"; b.addEventListener("click", function () { hub.download(String(p.id).replace("/", "-") + ".md", hub.markdown(p.p)); }); rr.querySelector(".row2__m").appendChild(b); dl2.appendChild(rr); });
+    projs.filter(function (p) { return p.kind === "file" && hub; }).forEach(function (p) { var rr = row(null, p.title, I18N.t("me.docs.deviceFile", "checklist in this browser"), ""); var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.docs.download", "Download .md")); b.type = "button"; b.addEventListener("click", function () { hub.download(String(p.id).replace("/", "-") + ".md", hub.markdown(p.p)); }); rr.querySelector(".row2__m").appendChild(b); dl2.appendChild(rr); });
 
     // Beitragen: Sammler bewerben sich hier; alle anderen sehen ihren Stand in einer Zeile.
     var sc = psect(I18N.t("me.contrib.title", "Contributing"), I18N.t("me.contrib.open", "Open contributions"), "/contribute/status", null);
@@ -724,7 +724,7 @@
         if (app && app.outcome === "declined") sc.appendChild(el("p", "note note--warn", I18N.t("me.apply.declined", "Your application from {date} was declined: {reason} You may apply again.", { date: when(app.created), reason: app.reason || I18N.t("me.apply.noReason", "no reason recorded") })));
         sc.appendChild(el("p", "quiet", I18N.t("me.apply.intro", "Collectors keep projects and records and can send proposals. For an admitted proposal to be published under your name, the team approves you as contributor first.")));
         var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs on the platform.");
-        var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")); af.appendChild(fAp);
+        var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on the page «Contribute»; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")); af.appendChild(fAp);
         var aa = el("div", "actions"), ab = el("button", "btn", I18N.t("me.apply.send", "Send application")); ab.type = "submit"; aa.appendChild(ab); af.appendChild(aa); var aout = live(); af.appendChild(aout); sc.appendChild(af);
         af.addEventListener("submit", function (ev) {
           ev.preventDefault(); var v = ta.value.trim();
@@ -734,7 +734,7 @@
           api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         });
       }
-    } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "Propose a module under /contribute/submit.")));
+    } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "You can propose a module on the page «Contribute».")));
 
 
     // ---------------------------------------------------------------- Review
@@ -759,7 +759,7 @@
     pane = panes.invite;
 
     // Einladen: jedes Konto lädt per Adresse ein; die Mail trägt den Anmeldelink unter dem eigenen Namen.
-    var secI = psect(I18N.t("me.invite.title", "Invite"), null, null, I18N.t("me.invite.sub", "Bring a colleague, a parent, another teacher. They get a mail under your name with a link that registers them as a collector, no password. Contributing is approved by the team as always.")); secI.id = "invite";
+    var secI = psect(I18N.t("me.invite.title", "Invite"), null, null, I18N.t("me.invite.sub", "Bring a colleague, a parent, another teacher. They get a mail that shows your name, not your e-mail address. An account is created only if they open the link in it and confirm the age rule. The team decides who becomes a contributor.")); secI.id = "invite";
     var iform = el("form"); var iEmail = el("input"); iEmail.type = "email"; iEmail.required = true; iEmail.placeholder = I18N.t("me.invite.emailPlaceholder", "their e-mail address"); iEmail.maxLength = 254; iEmail.autocomplete = "off";
     var iMsg = el("textarea"); iMsg.rows = 3; iMsg.maxLength = 500; iMsg.placeholder = I18N.t("me.invite.msgPlaceholder", "A line from you (optional)");
     // field() bindet die Beschriftung an das Feld (2026-12-27); vorher hiessen beide Felder nur nach ihrem Beispieltext.
@@ -822,7 +822,7 @@
     paintDevices();
 
     // Deine Daten: herunterladen; was gespeichert ist und wer es sieht, steht eingeklappt darunter.
-    var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download what is stored with your account. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to."));
+    var sec3 = psect(I18N.t("me.data.title", "Your data"), I18N.t("me.info.privacy", "Privacy statement ↗"), "https://entrosana.com/privacy", I18N.t("me.data.sub", "Download what is stored with your account. Erasing is at the end of this page: your account goes with everything in it, and a published module stays only where you asked for that."));
     var da = el("div", "actions");
     var ex = el("a", "btn btn--ghost", I18N.t("me.data.download", "Download my data")); ex.href = "/api/me/export";
     // Erst die Antwort ansehen, dann speichern (2026-12-27): bis dahin landete jede Antwort in der Datei, auch eine Absage
@@ -851,9 +851,9 @@
     // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.
     var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
     fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
-    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a record of its own for decisions, and the team can verify it."),
+    [I18N.t("me.info.trail", "Record trail: a list of the pages and projects you opened in this browser and of the steps you ticked, moved or reopened, with their wording. It is stored only here: we do not see it, and it leaves the device only when you export it. Without an account it is gone as soon as you reload or open another page. Signed in, it stays in this browser even after you sign out, and so do your projects; on a shared computer the next person can see both. «Sign out and clear this browser» deletes them. Separately, the platform keeps a record of its own: who did what and when, under an account number. The privacy statement says what it holds."),
      I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public. A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name. If the team takes this out of public view, you get the reason by mail."),
-     I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work."),
+     I18N.t("me.info.private", "Seen only by you: private journal entries, private files and the record trail in this browser. The platform gives the team no way to open them; whoever runs the server could technically read the entries and files stored there. What the team (owner and reviewers) sees, to do its work: your account with its sign-in e-mail address, your profile (also while your public page is off), proposals before they are published, applications, requests, the invitations you send (address and message) and the services you watch (with their address)."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it. Copies also lie on our own computers in Switzerland, not all of them encrypted. Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. Notices from our mailboxes can run through Telegram, a provider outside the EEA.")
     ].forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
@@ -862,7 +862,7 @@
     var dz = el("div", "danger"); dz.appendChild(el("p", "h3", I18N.t("me.danger.title", "Danger zone")));
     function dzrow(lead, rest, node) { var r = el("div", "danger__row"); var p2 = el("p"); p2.appendChild(el("b", null, lead)); p2.appendChild(document.createTextNode(" " + rest)); r.appendChild(p2); if (node) r.appendChild(node); dz.appendChild(r); }
     if (me.standing === "owner") dzrow(I18N.t("me.danger.ownerLead", "Erasing is not open to the owner."), I18N.t("me.danger.ownerRest", "Hand ownership over first; every other account, reviewers included, erases itself here."), null);
-    else { var er = el("a", "btn btn--danger", I18N.t("me.danger.erase", "Erase my data")); er.href = "/contribute/status"; dzrow(I18N.t("me.danger.eraseLead", "Erase my data."), I18N.t("me.danger.eraseRest", "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. The next page asks about each published module, and nothing is erased before you confirm there."), er); }
+    else { var er = el("a", "btn btn--danger", I18N.t("me.danger.erase", "Erase my data")); er.href = "/contribute/status"; dzrow(I18N.t("me.danger.eraseLead", "Erase my data."), I18N.t("me.danger.eraseRest", "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. On the next page you decide for each published module whether it stays in the catalogue under your name. Nothing is erased before you confirm there."), er); }
     pane.appendChild(dz);
 
     var want = (location.hash || "").replace("#", "");
@@ -912,7 +912,7 @@
     var sec = block(t("me.eyebrow", "Your account"), t("me.invited.title", "You were invited"), t("me.invited.sub", "One question before your account is created. The platform stores no age; it only asks."));
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
-    la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
+    la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older."))); fA.appendChild(la);
     var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines";
     // In einem neuen Fenster (vierte Runde, dritte Prüfung N1): die Seite hält den Verweis aus dem Brief nur noch im
     // Speicher. Wer den Richtlinien im selben Fenster folgte, fand bei «zurück» das Anmeldeformular und kein Wort mehr

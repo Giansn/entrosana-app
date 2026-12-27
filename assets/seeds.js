@@ -48,7 +48,7 @@ window.__seeds = {
    {
     "t": "Send it back and check the test version",
     "n": "Reply to the team's mail with the filled worksheet attached.",
-    "i": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com."
+    "i": "The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions through entrosana.app/request."
    }
   ]
  },
@@ -131,7 +131,7 @@ window.__seeds = {
    },
    {
     "t": "Send the request",
-    "n": "On entrosana.app/request, or to info@entrosana.com.",
+    "n": "On entrosana.app/request.",
     "i": "Name, e-mail, organisation, the kind, and your text from the steps above. By phone: 077 529 73 01."
    }
   ]
@@ -167,7 +167,7 @@ window.__seeds = {
    },
    {
     "t": "Tell entrosana where you stand",
-    "n": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it."
+    "n": "Tell us on the form at entrosana.app/request which steps are done and where you are stuck. A person decides what we answer. This checklist stays in your browser; we do not see it."
    }
   ]
  },
@@ -221,7 +221,7 @@ window.__seeds = {
    },
    {
     "t": "Choose who gives the opinion",
-    "n": "Someone in your organisation who was not part of the decision — or entrosana at info@entrosana.com."
+    "n": "Someone in your organisation who was not part of the decision, or entrosana, through the form at entrosana.app/request."
    },
    {
     "t": "Set the date the answer is due",
@@ -244,7 +244,7 @@ window.__seeds = {
    },
    {
     "t": "Describe the group",
-    "n": "Age, size, and anything that changes how the day has to run."
+    "n": "Age, size, and anything about the group that changes how the day has to run. Nothing about individual children."
    },
    {
     "t": "Say what they should be able to do afterwards",
@@ -264,7 +264,7 @@ window.__seeds = {
    },
    {
     "t": "Send the plan to entrosana",
-    "n": "info@entrosana.com, or the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring."
+    "n": "On the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring."
    }
   ]
  },
@@ -330,7 +330,7 @@ window.__seeds = {
    },
    {
     "t": "Ask entrosana for the material",
-    "n": "info@entrosana.com — say the age group and how long you have. It comes back as something you can repeat without us."
+    "n": "On the form at entrosana.app/request. Say the age group and how long you have. You get material with which you can repeat the lesson without us."
    }
   ]
  }

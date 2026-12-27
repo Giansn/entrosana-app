@@ -33,15 +33,15 @@ window.__catalogue = {
     "about":"It works through why the weight of a value shifts with age, time of day, place and company, why so much of a value system sits below awareness, and the question underneath both: are we led by our value system, or do we build it. Maslow's hierarchy and the World Economic Forum's system-value framework appear as reference models, not as answers.",
     "note":"It closes with an exercise rather than a summary. Learners build a character, invented or real, and map its complete value system including the parts the character is not aware of. Discussion prompts and thinking pauses are written into the slides, so a teacher can run it without preparation from us.",
     "facts":[
-     ["What you need from us","Nothing. No account, no request"],
+     ["What you need from us","Nothing. No account, no request, no payment"],
      ["Reference models","Maslow's hierarchy, the World Economic Forum's system-value framework"],
      ["Preparation","Little: the prompts and pauses are in the slides; you adapt the language to your class"]
     ],
     "downloads":[
-     {"lang":"English", "files":[["Slides","https://entrosana.com/wp-content/uploads/2026/08/value-system-slides-en.pdf"],
-                                 ["Worksheet","https://entrosana.com/wp-content/uploads/2026/08/value-system-worksheet-en.pdf"]]},
-     {"lang":"Deutsch", "files":[["Folien","https://entrosana.com/wp-content/uploads/2026/08/value-system-slides-de.pdf"],
-                                 ["Arbeitsblatt","https://entrosana.com/wp-content/uploads/2026/08/value-system-worksheet-de.pdf"]]}
+     {"lang":"English", "files":[["Slides (PDF)","https://entrosana.com/wp-content/uploads/2026/08/value-system-slides-en.pdf"],
+                                 ["Worksheet (PDF)","https://entrosana.com/wp-content/uploads/2026/08/value-system-worksheet-en.pdf"]]},
+     {"lang":"Deutsch", "files":[["Folien (PDF)","https://entrosana.com/wp-content/uploads/2026/08/value-system-slides-de.pdf"],
+                                 ["Arbeitsblatt (PDF)","https://entrosana.com/wp-content/uploads/2026/08/value-system-worksheet-de.pdf"]]}
     ],
     "gets":[
      "A session a teacher can run without us",
@@ -60,8 +60,8 @@ window.__catalogue = {
     "about":"Composed by contributors who do this work: social workers, and practitioners who teach. Scoped and built on request, so the depth matches the class instead of a catalogue.",
     "facts":[
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
-     ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
-     ["Curriculum references","Checked against the source, not trusted"],
+     ["Open to everyone involved","The plan, the materials, and what was delivered — to learners, parents and teachers"],
+     ["Curriculum references","We check codes and quotations against the Lehrplan 21 itself"],
      ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
@@ -81,8 +81,8 @@ window.__catalogue = {
     "about":"Composed by nature, humans and contributors with a background with wildlife, crafting, science and art. ",
     "facts":[
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
-     ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
-     ["Curriculum references","Checked against the source, not trusted"],
+     ["Open to everyone involved","The plan, the materials, and what was delivered — to learners, parents and teachers"],
+     ["Curriculum references","We check codes and quotations against the Lehrplan 21 itself"],
      ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
@@ -102,8 +102,8 @@ window.__catalogue = {
     "about":"Composed by engineers who teach and scoped to practical needs. ",
     "facts":[
      ["How it starts","A school or a homeschooling family asks; we scope a priced proposal"],
-     ["What stays visible","The plan, the materials, and what was delivered — to learners, parents and teachers"],
-     ["Curriculum references","Checked against the source, not trusted. The Lehrplan 21 citation tool is under Tools"],
+     ["Open to everyone involved","The plan, the materials, and what was delivered — to learners, parents and teachers"],
+     ["Curriculum references","We check codes and quotations against the Lehrplan 21 itself. The Lehrplan 21 citation tool is under Tools"],
      ["Cost","We agree on the price together, according to your income"]
     ],
     "gets":[
@@ -168,7 +168,7 @@ window.__catalogue = {
     "track":"running",
     "state":"running",
     "title":"Lehrplan 21:  citation and navigation",
-    "lede":"Resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
+    "lede":"A program for your own computer. It resolves a competency code to its exact wording, and checks the codes and quotations in a finished document against the curriculum.",
     "meta":"published",
     "about":"Two things go wrong routinely when the Lehrplan 21 is quoted: the competency code is misremembered, and the wording is paraphrased and then presented as a quotation. Both are invisible in the finished text. The tool looks up the exact competency and the exact wording of each level, and writes the citation the way the official Zitierhilfe asks for it, permalink included.",
     "note":"The other direction works too: hand «pruefe» a .docx or .md file and it checks every code in it, and every quotation between « and », against the curriculum, then reports the ones that do not hold. Over MCP a model can do this while it writes, instead of a person doing it afterwards.",
@@ -207,7 +207,7 @@ window.__catalogue = {
     "meta":"",
     "facts":[
      ["What it is for","Administrative responsibilities and process efficiency"],
-     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
+     ["What it leaves","When you are signed in: a record of every step you tick, in this browser only"]
     ]
    },
    {
@@ -219,7 +219,7 @@ window.__catalogue = {
     "meta":"",
     "facts":[
      ["What it is for","Payroll runs"],
-     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
+     ["What it leaves","When you are signed in: a record of every step you tick, in this browser only"]
     ]
    },
    {
@@ -231,7 +231,7 @@ window.__catalogue = {
     "meta":"",
     "facts":[
      ["What it is for","Second opinions that show their work"],
-     ["What it leaves","When you are signed in: a sealed record for every step you tick"]
+     ["What it leaves","When you are signed in: a record of every step you tick, in this browser only"]
     ]
    }
   ]
@@ -251,27 +251,27 @@ window.__catalogue = {
      "lede":"Bring the entrosana platform into a language you speak: the screens and mails first, then the docs.",
      "meta":"",
      "about":"The platform speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
-     "facts":[["Who it is for", "Anyone who reads and writes a language well and knows schools"], ["What it leaves", "A new language on entrosana.app, checked by a native reader"], ["Where it goes", "A worksheet from the team, sent back by reply; questions to info@entrosana.com"]]
+     "facts":[["Who it is for", "Anyone who reads and writes a language well and knows schools"], ["What it leaves", "A new language on entrosana.app, checked by a native reader"], ["Where it goes", "A worksheet from the team, sent back by reply; questions through entrosana.app/request"]]
     },
     {
      "slug":"work-out-a-module",
      "seed":"hub/005",
      "track":"start",
      "title":"Work out a module",
-     "lede":"Turn a lesson that worked into a module others can run, and propose it for the catalogue.",
+     "lede":"Turn a lesson that worked into a module others can run, and propose it for the catalogue. For an idea, a few lines in the form are enough.",
      "meta":"",
      "about":"A module is teaching material with a page in the catalogue. The checklist starts from something you have done with a group, writes it down so a stranger can run it, has a colleague try it, and ends with your proposal on entrosana.app/contribute/submit and your application as contributor.",
-     "facts":[["Who it is for", "Teachers, social workers and anyone who runs lessons or projects with learners"], ["What it leaves", "A proposal with a title, a text and linked files; if it is published, then under your name"], ["Where it goes", "entrosana.app/contribute/submit; questions to info@entrosana.com"]]
+     "facts":[["Who it is for", "Teachers, social workers and anyone who runs lessons or projects with learners"], ["What it leaves", "A proposal with a title, a text and linked files; if it is published, then under your name"], ["Where it goes", "entrosana.app/contribute/submit; questions through entrosana.app/request"]]
     },
     {
      "slug":"prepare-a-request",
      "seed":"hub/006",
      "track":"start",
      "title":"Prepare a request",
-     "lede":"Put your school's need into words the entrosana platform can answer: the situation, the goal, what stands in the way.",
+     "lede":"Put your school's need into words the entrosana platform can answer: the situation, the goal, what stands in the way. For a single module the request form is enough.",
      "meta":"",
      "about":"A clear request gets a clear answer. The checklist helps a school or organisation describe what it needs before it writes: how things run today, what should change, what blocks it, and who decides. It ends with the request on entrosana.app/request.",
-     "facts":[["Who it is for", "Schools, teams and organisations that need a module, a tool or a service"], ["What it leaves", "A request the team can answer without asking back"], ["Where it goes", "entrosana.app/request or info@entrosana.com; by phone 077 529 73 01"]]
+     "facts":[["Who it is for", "Schools, teams and organisations that need a module, a tool or a service"], ["What it leaves", "A request the team can answer without asking back"], ["Where it goes", "entrosana.app/request; by phone 077 529 73 01"]]
     }
   ]
  }

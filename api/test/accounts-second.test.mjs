@@ -120,14 +120,14 @@ test("seite /me: eine einladung fragt nach dem alter und ruft den verweis dann n
   const p = await page({ script: "assets/me.js", hosts: ["me"], search: "?verify=abc", api: {
     "GET /api/verify": (req) => { asked.push(req.url); return /[?&]age_ok=1(&|$)/.test(req.url)
       ? [200, { ok: true, token: "tok", expires: LATER, confirmed: 0, proposal: null, actor: { id: 9, email: "neu@example.org", name: null, standing: "collector" } }]
-      : [409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true }]; },
+      : [409, { error: "confirm that you are 13 or older", age_required: true }]; },
     "GET /api/me": () => [200, { id: 9, kind: "email", email: "neu@example.org", name: null, created: "2026-12-27T10:00:00.000Z", roles: [], standing: "collector", slug: null, ui_lang: null, public_page: false,
       profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
     "GET /api/me/services": () => [200, NONE], "GET /api/me/journal": () => [200, NONE], "GET /api/me/files": () => [200, { ...NONE, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, NONE], "GET /api/me/invites": () => [200, NONE], "GET /api/me/devices": () => [200, NONE] } });
   assert.deepEqual(p.errors, []); assert.equal(p.storage[KEY], undefined);
   assert.deepEqual(p.history.replaced, ["/me"], "der Verweis ist noch nicht verbraucht, steht aber nicht mehr in der Adresse (dritte Runde, invite-page.test.mjs)");
-  assert.match(p.text(), /You were invited/); assert.match(p.text(), /I am 13 or older, or I register on behalf of a younger learner/);
+  assert.match(p.text(), /You were invited/); assert.match(p.text(), /I am 13 or older\./);
   const form = p.all(n => n.tag === "form")[0], box = form.querySelector("input"); assert.equal(box.type, "checkbox");
   form.fire("submit"); await p.settle();
   assert.equal(asked.length, 1, "ohne Häkchen wird nicht noch einmal gerufen"); assert.match(p.text(), /Please confirm this first/);
@@ -551,7 +551,7 @@ test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nic
 test("vorschlag ohne sitzung: ohne die bestätigung des alters 400, mit ihr 202; angemeldet ändert sich nichts", async () => {
   const s = await up((db, { account }) => ({ anna: account("anna@example.org", "Anna Meier") }));
   const body = (email, extra = {}) => ({ email, name: "Bob Keller", title: "Ein Modul", area: "social", summary: "Was es tut.", ...extra });
-  const AGE = "confirm that you are 13 or older, or register on behalf of a younger learner";
+  const AGE = "confirm that you are 13 or older";
   const count = () => { const db = s.db(); try { return [db.prepare("SELECT COUNT(*) n FROM actors").get().n, db.prepare("SELECT COUNT(*) n FROM contributions").get().n, db.prepare("SELECT COUNT(*) n FROM audit").get().n, s.mails().length]; } finally { db.close(); } };
   try {
     // Ohne: 400, und nichts ist geschehen (kein Platzhalter für die Adresse, kein Vorschlag, keine Zeile, kein Brief).

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { up } from "./api-stand-in.mjs";
 
-const ASK = { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true };
+const ASK = { error: "confirm that you are 13 or older", age_required: true };
 const proposal = (email, more = {}) => ({ email, name: "Anna Meier", title: "Ein Modul", area: "social", summary: "Was es tut.", ...more });
 
 test("ohne die bestätigung des alters: 400 mit dem satz und dem feld age_required, beim vorschlag und bei der anmeldung", async () => {

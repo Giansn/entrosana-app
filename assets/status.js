@@ -137,7 +137,7 @@
     if (tk0 && tk0.standing === "owner") { box.appendChild(el("p", "note note--idle", t("status.erase.owner", "The owner account cannot erase itself. Hand ownership over first; every other account erases itself here."))); sec.appendChild(box); return; }
     var pub = items.filter(function (c) { return c.status === "published"; });
     box.appendChild(el("p", null, t("status.erase.intro", "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ") +
-      (pub.length ? t("status.erase.introPublished", "For published modules you decide now whether each one stays in the catalogue under your name.") : "")));
+      (pub.length ? t("status.erase.introPublished", "For published modules you decide now whether each one stays in the catalogue under your name. In the public history of the catalogue at GitHub your name stays either way.") : "")));
     var choices = {};
     pub.forEach(function (c) {
       var lab = el("label", "toggle"); lab.style.display = "flex"; lab.style.marginTop = ".4rem";
@@ -164,7 +164,7 @@
     box.appendChild(exOut); box.appendChild(ex);
     var b = el("button", "btn btn--danger", t("status.erase.button", "Erase my data")); b.type = "button"; b.style.marginTop = ".8rem";
     b.addEventListener("click", function () {
-      if (!confirm(t("status.erase.confirm", "Erase your data now? This cannot be undone. The chain keeps its lines without your name or address."))) return;
+      if (!confirm(t("status.erase.confirm", "Erase your data now? This cannot be undone. The platform's record keeps its lines, without your name or address."))) return;
       var keep = [], remove = [];
       Object.keys(choices).forEach(function (id) { (choices[id].checked ? keep : remove).push(Number(id)); });
       api("/api/me", { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ keep: keep, remove: remove }) })

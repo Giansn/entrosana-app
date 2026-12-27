@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { page } from "./page-stand-in.mjs";
 
 const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
-const AGE = /^I am 13 or older, or I register on behalf of a younger learner as their teacher or parent\.$/;
+const AGE = /^I am 13 or older\.$/;
 async function form({ store = {}, answer = null } = {}) {
   const posts = []; let n = 6;
   const p = await page({ script: "assets/submit.js", hosts: ["submit"], store, api: {
@@ -69,7 +69,7 @@ test("vorschlag mit konto: wer angemeldet ist, wird nicht noch einmal gefragt; s
   // Die Seite hält jemanden für angemeldet (die Marke liegt noch auf dem Gerät), der Dienst nicht mehr: er weist den
   // Vorschlag ab, weil die Bestätigung fehlt. Dann erscheint die Frage; mit dem Häkchen geht der Vorschlag hinaus.
   k = await form({ store, answer: (r, posts) => r.body.age_ok === true ? [202, { ok: true, id: 9, status: "received", mail: true, trail_ok: null }]
-    : [400, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true }] });
+    : [400, { error: "confirm that you are 13 or older", age_required: true }] });
   assert.equal(k.label.length, 0); k.fill(); await k.send();
   const q = k.ask();
   assert.equal(k.posts.length, 1); assert.equal(q.label.length, 1, "der Dienst verlangt die Bestätigung, aber die Seite zeigt die Frage nicht"); assert.ok(k.f.contains(q.field));
@@ -84,7 +84,7 @@ test("vorschlag mit konto: wer angemeldet ist, wird nicht noch einmal gefragt; s
 // der vierten Runde nennt das Feld nicht: dann, und nur dann, zählt sein englischer Satz.
 test("vorschlag: ob die bestätigung des alters fehlt, sagt das feld age_required; der englische satz zählt nur, wenn das feld fehlt", async () => {
   const store = { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", email: "anna@example.org", name: "Anna Meier" }) };
-  const SENTENCE = "confirm that you are 13 or older, or register on behalf of a younger learner";
+  const SENTENCE = "confirm that you are 13 or older";
   const refusing = (body) => (r) => r.body.age_ok === true ? [202, { ok: true, id: 9, status: "received", mail: true, trail_ok: null }] : [400, body];
   const asked = async (body, what) => {
     const k = await form({ store, answer: refusing(body) }); assert.equal(k.label.length, 0); k.fill(); await k.send(); const q = k.ask();

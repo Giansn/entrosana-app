@@ -93,7 +93,7 @@ test("entscheid: der betreff nennt den vorschlag mit seiner nummer; der titel st
     const m = compose("decision", "en", { name: "Bob", id: 12, title: HOSTILE, what, reason: "Because.", url: what === "published" ? SITE + "/modules/x" : null, site: SITE });
     assert.equal(m.subject, `entrosana platform: your contribution #12 was ${what}`);
     const lines = m.text.split("\n");
-    assert.deepEqual(lines.slice(0, 7), ["Hello,", "", what === "admitted" ? "your contribution #12 was admitted — it waits for publication." : `your contribution #12 was ${what}.`, "", "Its title:", HOSTILE, ""]);
+    assert.deepEqual(lines.slice(0, 7), ["Hello,", "", what === "admitted" ? "your contribution #12 was admitted. It can be published once you have contributor standing; if you do not have it yet, apply on your account page." : `your contribution #12 was ${what}.`, "", "Its title:", HOSTILE, ""]);
     assert.equal(m.text.split(HOSTILE).length, 2, "der Titel steht mehr als einmal im Brief");
   }
   // Ein Titel von früher mit Zeilenenden, Steuerzeichen und unsichtbaren Zeichen: eine Zeile.

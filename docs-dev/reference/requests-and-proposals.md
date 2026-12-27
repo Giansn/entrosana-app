@@ -51,7 +51,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |
 | `summary` | 1 to 4000 |
-| `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older, or that you send it on behalf of a younger learner as their teacher or parent. Without it the answer is 400 with `"age_required": true` |
+| `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older. Without it the answer is 400 with `"age_required": true` |
 | `trail`, `records`, `chain` | ignored since 1 November 2026: a proposal carries no record trail, the trail stays in your browser (a `trail` longer than 12000 characters is still refused) |
 | `files` | up to 10 entries `{"label", "url"}`, label up to 120, url up to 500 |
 | `attribution` | `keep` or `remove` (also when absent): whether the module stays in the catalogue under your name or is deleted with your account |

@@ -13,9 +13,9 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - The page «What is kept, and for how long» says that the copy of the account files on our own laptop is an older one.
 - When the owner takes a published module back, the person who proposed it gets the reason by mail. Until now no letter went out.
 - Taking a proposal into review needs no reason any more: it is a step, not a decision, and no mail goes out for it. Every decision keeps its reason and its mail. The owner can admit and publish in one step; until now the platform refused that and asked for two. No decision is chosen beforehand, and if two arrive at the same moment, the first one holds.
-- The form for a proposal says directly above its button under which licence a published proposal appears: AGPL-3.0, under your name. The account page names everything that goes when you erase your account; until now it named only your address and your name.
+- The form for a proposal says directly above its button under which licence a published proposal appears: AGPL-3.0, under your name. The account page says more exactly what goes when you erase your account; until now it named only your address and your name.
 - For the platform's team, the page with the status of your proposals and the account page list only the proposals you sent yourself. Until now they listed everybody's.
-- If you erase your account and keep a module under your name, and that module is later taken out of the catalogue, its proposal is deleted too, and your name with the last one.
+- If you erase your account and keep a module under your name, and that module is later taken out of the catalogue, its proposal is deleted too, and with the last of these proposals your name in our database.
 - If you erase your account, your name also leaves the modules you only helped with. Until now it stayed on their pages.
 - A script that adds a journal entry, or changes an entry or a file, sends `public` as `true` or `false`; anything else is refused. Until now a change took any text for yes, even `"false"`, and made the entry or the file public.
 - These pages were read against the platform once more, and about a hundred sentences now say more exactly what it does.

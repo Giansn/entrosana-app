@@ -15,7 +15,7 @@
   var KINDS = ["module", "track", "tool", "service", "contribute", "report", "other"];
   // Anzeige der Arten; der Wert (KINDS) geht unverändert an den Server.
   function kindLabel(k) {
-    return k === "module" ? t("request.kind.module", "A module for my class or school") : k === "track" ? t("request.kind.track", "A subject we do not offer yet")
+    return k === "module" ? t("request.kind.module", "A module for my class, school or family") : k === "track" ? t("request.kind.track", "A subject we do not offer yet")
          : k === "tool" ? t("request.kind.tool", "A tool or connector") : k === "service" ? t("request.kind.service", "A service: run it with us, train us, advise us")
          : k === "contribute" ? t("request.kind.contribute", "Contribute to a module") : k === "report" ? t("request.kind.report", "Report a module or tool")
          : t("request.kind.other", "Something else");
@@ -45,7 +45,7 @@
   function toSygnif(k) { return k === "report" || k === "contribute"; }
   function whereTo(k) {
     return toSygnif(k) ? t("request.kind.toSygnif", "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")
-                       : t("request.kind.toInfo", "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.");
+                       : t("request.kind.toInfo", "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days.");
   }
 
   I.ready(function () {

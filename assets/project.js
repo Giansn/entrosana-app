@@ -1102,7 +1102,7 @@
     wrap.appendChild(key(inp, "addbar"));
 
     wrap.appendChild(el("p", "addbar__hint",
-      t("project.addbar.hint", "The circle marks a task as done, p1 to p4 is its priority. Drag a card to move it.")));
+      t("project.addbar.hint", "The circle marks a task as done. p1 to p4 is its priority, p1 the most urgent. Drag a card to move it.")));
     return wrap;
   }
 

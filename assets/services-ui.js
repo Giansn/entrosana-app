@@ -101,7 +101,7 @@
     if (!tk) {
       UI.appendChild(bubble(false));
       var act = el("div", "actions"); var a1 = el("a", "btn", I.t("services.signIn", "Sign in or register")); a1.href = "/me"; act.appendChild(a1); UI.appendChild(act);
-      var lg = legacyItems(); if (lg.length) UI.appendChild(el("p", "note note--idle", I.tn("services.legacy.signedOut", lg.length, "{count} entry from the earlier version of this page are still in this browser; sign in and they can be moved to your account.", "{count} entries from the earlier version of this page are still in this browser; sign in and they can be moved to your account.")));
+      var lg = legacyItems(); if (lg.length) UI.appendChild(el("p", "note note--idle", I.tn("services.legacy.signedOut", lg.length, "{count} entry from the earlier version of this page is still in this browser; sign in and it can be moved to your account.", "{count} entries from the earlier version of this page are still in this browser; sign in and they can be moved to your account.")));
       return;
     }
     var own = (data && data.items) || [];
@@ -207,7 +207,7 @@
       })(0);
     });
     var drop = el("button", "btn btn--quiet", I.t("services.legacy.discard", "Discard them")); drop.type = "button";
-    drop.addEventListener("click", function () { if (!confirm(I.tn("services.legacy.discardConfirm", list.length, "Discard the {n} entries from the earlier page? They exist nowhere else.", "Discard the {n} entries from the earlier page? They exist nowhere else.", { n: I.num(list.length) }))) return; try { localStorage.removeItem(K_LEGACY); } catch (e) {} paint(); });
+    drop.addEventListener("click", function () { if (!confirm(I.tn("services.legacy.discardConfirm", list.length, "Discard the {n} entry from the earlier page? It exists nowhere else.", "Discard the {n} entries from the earlier page? They exist nowhere else.", { n: I.num(list.length) }))) return; try { localStorage.removeItem(K_LEGACY); } catch (e) {} paint(); });
     act.appendChild(mv); act.appendChild(drop); box.appendChild(act);
     return box;
   }

@@ -163,7 +163,7 @@ test("kontoseite: der schalter speichert sofort und für sich, sagt es, und spri
   assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
   let v = now();
   assert.equal(v.box.type, "checkbox"); assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
-  assert.match(p.text(), /Off: nobody outside the platform's team can open your profile, and the search does not find you\./);
+  assert.match(p.text(), /Off: nobody outside the platform's team can open your profile, and the platform's search does not find you\./);
   assert.match(p.text(), /This switch saves at once/);
   // Einschalten: ein eigener Aufruf nur mit public_page, eine sichtbare Bestätigung, und der Knopf zur Seite erscheint.
   v.box.checked = true; v.box.fire("change");

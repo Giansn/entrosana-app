@@ -35,12 +35,12 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "submit.email.help": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
     "page.start.noYouCanLook": "No. You can look around and send a request without one. You can send a proposal without signing in; opening its confirmation link creates your account. An account adds space for your files and, if you switch it on, your own public page.",
-    "page.start.itIsKeptIn": "It rests on a server in Switzerland; the privacy statement names the other companies that process it. You can download what is stored with your account, or erase the account, at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
+    "page.start.itIsKeptIn": "It rests on a server in Switzerland. Companies in the USA are involved as well, for example for delivering the pages and for the encrypted backup; the privacy statement names them all. You can download what is stored with your account, or erase the account, at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
     "status.erase.intro": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
     "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
     "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
     "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
-    "request.kind.toInfo": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
+    "request.kind.toInfo": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days.",
     "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "request.result.received": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
@@ -58,7 +58,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     // Zweite Durchsicht: die Prüfung merkt nicht, wenn die neusten Zeilen fehlen. «sealed», «only grows» und «a change anywhere» versprachen mehr.
     "page.records.title": "Record trail: your steps on this device | entrosana",
     "page.records.desc": "Every step this device recorded, in order. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows.",
-    "me.info.trail": "Record trail: every page you open and every step you take in a project on this device is written to a list. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a record of its own for decisions, and the team can verify it.",
+    "me.info.trail": "Record trail: a list of the pages and projects you opened in this browser and of the steps you ticked, moved or reopened, with their wording. It is stored only here: we do not see it, and it leaves the device only when you export it. Without an account it is gone as soon as you reload or open another page. Signed in, it stays in this browser even after you sign out, and so do your projects; on a shared computer the next person can see both. «Sign out and clear this browser» deletes them. Separately, the platform keeps a record of its own: who did what and when, under an account number. The privacy statement says what it holds.",
     "status.state.admitted": "admitted, not published", "status.state.published": "published", "mail.decision.listed": "It is listed under your name, marked «still in development»: {url}",
     "status.delete.confirm": "Delete this contribution entirely? Its text and links are deleted; the platform's record of its steps stays, without your name.",
     "status.item.private": "Only the person who sent this proposal and the platform's team can read it. Sign in on this device first.",
@@ -68,14 +68,14 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold.",
     // T22 und T23: die Lizenz steht am Formular selbst; und mit dem Konto geht mehr als Adresse und Name (eraseActor in server.mjs).
     "submit.licence": "If your proposal is published, it appears under the licence AGPL-3.0 and under your name: others may use it, change it and pass it on under the same licence. Send only what you hold the rights to, and no personal data of children.",
-    "me.danger.eraseRest": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. The next page asks about each published module, and nothing is erased before you confirm there.",
+    "me.danger.eraseRest": "Your account goes with everything in it: address, name, profile, files, journal, portfolio, proposals and services. On the next page you decide for each published module whether it stays in the catalogue under your name. Nothing is erased before you confirm there.",
     // Ohne «behalten» geht das Modul mit dem Konto, auch wenn ein Konto nach zwei Jahren ohne Anmeldung gelöscht wird (T18; eraseActor, dormantTick).
     "submit.keep.help": "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.",
     // Die Kette beweist nichts, sie zeigt eine spätere Änderung (T19; pages.json in beiden Ordnern).
     "docs.nav.concepts.record-trail.desc": "How a later change shows.", "dev.nav.concepts.record-trail.desc": "How a later change shows.",
     // Das Werkzeug liest seine eigene Kopie und nennt Quelle und Verweis; es prüft nicht auf be.lehrplan.ch (T14).
-    "page.tools.gettingAnOverviewOf": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
-    "page.tools.weAimToProvide": "We aim to provide solutions for your specific use case of automations and API calls. Public and local large language models (LLM) are planned.",
+    "page.tools.gettingAnOverviewOf": "Getting an overview of 363 competencies with more than 2,000 levels can be hard. This tool, a program for your own computer, gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
+    "page.tools.weAimToProvide": "We build further tools on request, for a task in your school or organisation.",
     // Ein Rückweg schickt einen Brief mit dem Grund (api/gate.mjs); die Kette nennt nie einen Grund, bei einer Rolle gibt es keinen.
     "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
     "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
@@ -95,8 +95,8 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
   // Die Kontoseite: wer die Kette nachrechnen kann, was das Team sieht, und was der Knopf herunterlädt.
-  assert.match(text("me.info.trail"), /The platform keeps a record of its own for decisions, and the team can verify it\.$/);
-  assert.match(text("me.info.private"), /The team \(owner and reviewers\) sees proposals, applications, requests, accounts, the invitations you send \(address and message\) and the services you watch \(with their address\) to do its work\.$/);
+  assert.match(text("me.info.trail"), /Separately, the platform keeps a record of its own: who did what and when, under an account number\. The privacy statement says what it holds\.$/);
+  assert.match(text("me.info.private"), /What the team \(owner and reviewers\) sees, to do its work: your account with its sign-in e-mail address, your profile \(also while your public page is off\), proposals before they are published, applications, requests, the invitations you send \(address and message\) and the services you watch \(with their address\)\.$/);
   assert.match(text("me.data.sub"), /^Download what is stored with your account\. /);
   // Die Richtlinien: Schulpersonal, und die Fristen mit den Vorschlägen.
   assert.match(text("page.guidelines.theHubHoldsNo"), /Teachers and other school staff register as adults/);

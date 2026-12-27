@@ -178,7 +178,7 @@
   }
 
   function applications() {
-    var sec = block(t("review.eyebrow", "Team"), t("review.apps.title", "Applications"), t("review.apps.sub", "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail."));
+    var sec = block(t("review.eyebrow", "Team"), t("review.apps.title", "Applications"), t("review.apps.sub", "Collectors who ask to become contributors. Every decision needs a reason; it goes to the person by mail."));
     sec.appendChild(nav("applications"));
     read(sec, "/api/applications?all=1", function (r, out) {
       var items = r.j.items || [], open = items.filter(function (a) { return !a.decided; }), done = items.filter(function (a) { return a.decided; });

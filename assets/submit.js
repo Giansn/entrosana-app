@@ -96,7 +96,7 @@
   var card = el("div", "card submit"); sec.appendChild(card); host.appendChild(sec);
 
   var form = el("form"); form.noValidate = true; card.appendChild(form);
-  var rule = el("p", "submit__rule", t("submit.rule", "Everything is required except the links. Questions: info@entrosana.com, or call "));
+  var rule = el("p", "submit__rule", t("submit.rule", "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, or call "));
   var tel = el("a", null, "077 529 73 01"); tel.href = "tel:+41775297301"; rule.appendChild(tel); rule.appendChild(document.createTextNode(".")); form.appendChild(rule);
 
   var g1 = group(t("submit.group.who", "Who you are"));
@@ -114,7 +114,7 @@
   var age = el("input"); age.type = "checkbox"; age.id = "age-ok";
   var fAge = el("div", "field me__age"), ageLabel = el("label", "toggle"); ageLabel.htmlFor = "age-ok";
   var ageTrack = el("span", "toggle__track"); ageTrack.appendChild(el("span", "toggle__dot")); ageLabel.appendChild(age); ageLabel.appendChild(ageTrack);
-  ageLabel.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent.")));
+  ageLabel.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older.")));
   var ageHelp = el("span", "help", t("submit.age.help", "Required: opening the confirmation link creates your account. The platform stores no age; it only asks.")); ageHelp.id = "age-help";
   var ageErr = el("span", "help me__age-err"); ageErr.id = "age-err"; ageErr.setAttribute("role", "alert");
   fAge.appendChild(ageLabel); fAge.appendChild(ageHelp); fAge.appendChild(ageErr); age.setAttribute("aria-describedby", "age-help age-err");
@@ -137,12 +137,12 @@
 
   var g3 = group(t("submit.group.files", "Files and your data"));
   var links = el("textarea"); links.rows = 2; links.maxLength = 2000; links.placeholder = t("submit.links.placeholder", "Slides https://…"); links.spellcheck = false;
-  var fLinks = field(t("submit.links.label", "Links to your files"), links, t("submit.links.help", "One per line, https only; files stay where you host them. A word before the link names it."), true);
+  var fLinks = field(t("submit.links.label", "Links to your files"), links, t("submit.links.help", "One link per line; each link begins with https://. The files stay where they are. With an account you can upload a file under «Documents», set it public and use its link here. A word before the link names it."), true);
   g3.appendChild(fLinks);
   var choice = el("div", "submit__choice");
   var keepWrap = el("label", "toggle"); var keep = el("input"); keep.type = "checkbox"; keep.id = "keep-attr"; keep.setAttribute("aria-describedby", "keep-help");
   var track = el("span", "toggle__track"); track.appendChild(el("span", "toggle__dot")); keepWrap.appendChild(keep); keepWrap.appendChild(track);
-  keepWrap.appendChild(el("span", "toggle__label", t("submit.keep.label", "Keep an admitted module published under my name even if I erase my data later.")));
+  keepWrap.appendChild(el("span", "toggle__label", t("submit.keep.label", "If my module is published, keep it in the catalogue under my name even after my account is erased.")));
   var keepHelp = el("p", "help", t("submit.keep.help", "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.")); keepHelp.id = "keep-help";
   var priv = el("p", "help"); priv.appendChild(document.createTextNode(t("submit.privacy.lead", "What we store and for how long: ")));
   var pa = el("a", null, t("submit.privacy.link", "privacy on entrosana.com")); pa.href = "https://entrosana.com/privacy/"; pa.rel = "noopener"; priv.appendChild(pa); priv.appendChild(document.createTextNode("."));
