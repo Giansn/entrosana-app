@@ -9806,7 +9806,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:262"
+  "at": "assets/overview.js:264"
  },
  "overview.archive.hint": {
   "text": "Out of the way, not gone. Open one to read it, or put it back.",
@@ -9817,7 +9817,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:265"
+  "at": "assets/overview.js:267"
  },
  "overview.archive.restore": {
   "text": "Restore",
@@ -9828,7 +9828,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:276"
+  "at": "assets/overview.js:278"
  },
  "overview.archive.when": {
   "text": "archived {when}",
@@ -9839,7 +9839,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:274"
+  "at": "assets/overview.js:276"
  },
  "overview.card.allDone": {
   "text": "all done",
@@ -9850,7 +9850,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:216"
+  "at": "assets/overview.js:218"
  },
  "overview.card.archive": {
   "text": "Archive",
@@ -9861,7 +9861,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:236"
+  "at": "assets/overview.js:238"
  },
  "overview.card.archiveTitle": {
   "text": "Move to the archive. Nothing is deleted.",
@@ -9872,7 +9872,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:238"
+  "at": "assets/overview.js:240"
  },
  "overview.card.inProgress": {
   "text": "in progress",
@@ -9883,7 +9883,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:216"
+  "at": "assets/overview.js:218"
  },
  "overview.card.lastActivity": {
   "text": "last activity {when}",
@@ -9894,7 +9894,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:216"
+  "at": "assets/overview.js:218"
  },
  "overview.card.notStarted": {
   "text": "not started yet",
@@ -9905,7 +9905,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:216"
+  "at": "assets/overview.js:217"
  },
  "overview.card.p1": {
   "text": "{n} at p1",
@@ -9916,7 +9916,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:233"
+  "at": "assets/overview.js:235"
  },
  "overview.delete.button": {
   "text": "Delete",
@@ -10205,7 +10205,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/overview.js:245"
+  "at": "assets/overview.js:247"
  },
  "overview.untitled": {
   "text": "Untitled",
@@ -16673,7 +16673,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:115"
+  "at": "assets/search.js:120"
  },
  "search.foot": {
   "text": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",

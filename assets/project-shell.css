@@ -416,4 +416,5 @@ body{
 .modal__row{ display:flex; gap:.5rem; align-items:center }
 .modal__input--date{ flex:1; font-family:var(--font-mono) }
 .pill--today{ color:var(--seal); border-color:var(--seal) }
-
+/* Noch kein Projekt: an derselben Kante wie das Brett. */
+.view > .empty{ align-self:stretch; width:auto; max-width:none; margin:.6rem 1.5rem 0 1rem; padding:1.4rem 1.6rem }

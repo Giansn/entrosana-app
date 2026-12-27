@@ -1186,7 +1186,7 @@ html{ scrollbar-gutter:stable }
   font-family:var(--font-mono); font-size:.76rem; line-height:1; cursor:pointer;
   padding:.4rem .6rem; border-radius:var(--radius);
   background:color-mix(in srgb, var(--done) 14%, transparent);
-  color:var(--done); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);
+  color:var(--ink); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);   /* Grün auf Grün stand bei 3.5:1 (2026-12-27) */
 }
 .ov__arch:hover{ background:color-mix(in srgb, var(--done) 22%, transparent) }
 .top__menu{ position:relative; display:flex; align-items:center }
@@ -1212,8 +1212,8 @@ html{ scrollbar-gutter:stable }
   background:none; color:var(--ink-2);
 }
 .menu__item:hover{ background:color-mix(in srgb, var(--seal) 10%, transparent); color:var(--ink) }
-.menu__item--warn{ color:var(--warn) }
-.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent); color:var(--warn) }
+.menu__item--warn, .menu__item--warn:hover{ color:color-mix(in srgb, var(--warn) 70%, var(--ink)) }   /* 3.95:1 im Dunkeln, bevor --ink dazukam (2026-12-27) */
+.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent) }
 
 /* Die Rückfrage vor dem Löschen. */
 .dlg{

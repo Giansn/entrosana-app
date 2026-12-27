@@ -106,7 +106,12 @@
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
     dlg.addEventListener("close", function () { input.value = ""; });
   }
-  function open() { build(); ensureCatalogue(function () { if (!dlg.open) dlg.showModal(); input.value = ""; render(""); input.focus(); }); }
+  // Das Fenster ist sofort da, die Liste der Module kommt nach (2026-12-27). Vorher ging es erst auf, wenn sie geladen war, und was man bis dahin tippte, war weg.
+  function open() {
+    build(); if (!dlg.open) dlg.showModal();
+    input.value = ""; render(""); input.focus();
+    ensureCatalogue(function () { render(input.value); });
+  }
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
   document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); toggle(); } });

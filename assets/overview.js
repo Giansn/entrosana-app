@@ -212,8 +212,10 @@
       head.innerHTML = ring(k.done, k.total);
       var titel = el("div", "ov__titel");
       titel.appendChild(el("p", "h3", k.p.name || I.t("overview.untitled", "Untitled")));
-      // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31).
-      titel.appendChild(el("p", "ov__m", (k.fertig ? I.t("overview.card.allDone", "all done") : I.t("overview.card.inProgress", "in progress")) + (k.letzte ? " · " + I.t("overview.card.lastActivity", "last activity {when}", { when: when(k.letzte) }) : " · " + I.t("overview.card.notStarted", "not started yet"))));
+      // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31). Angefangen ist, was eine Karte aus «Pending» heraus hat (2026-12-27).
+      var angefangen = k.done || k.proBahn.in_progress || k.proBahn.audit;
+      titel.appendChild(el("p", "ov__m", !angefangen ? I.t("overview.card.notStarted", "not started yet")
+        : (k.fertig ? I.t("overview.card.allDone", "all done") : I.t("overview.card.inProgress", "in progress")) + (k.letzte ? " · " + I.t("overview.card.lastActivity", "last activity {when}", { when: when(k.letzte) }) : "")));
       head.appendChild(titel);
       head.appendChild(dreiPunkte(k));
       a.appendChild(head);
