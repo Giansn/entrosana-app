@@ -271,6 +271,19 @@ export async function runCheck(svc, { owner = false, vet = (host, own, signal) =
   };
   try { return await Promise.race([late, work()]); } finally { w.done(); }
 }
+// Wie viele Prüfungen zugleich laufen (2026-12-27, zweite Runde, A4). Vorher begrenzte das nichts: jedes «check now»
+// und jeder neue Eintrag liefen sofort, neben dem Stapel der Prüfuhr. enter() belegt einen Platz und liefert true;
+// ist keiner frei, liefert es false («check now» antwortet dann 429) oder wartet mit wait = true (die Prüfuhr).
+// Jeder belegte Platz wird mit leave() zurückgegeben.
+export const PARALLEL = 6;
+export function gate(max = PARALLEL) {
+  let running = 0; const waiting = [];
+  return {
+    enter(wait = false) { if (running < max) { running++; return Promise.resolve(true); } return wait ? new Promise((r) => waiting.push(r)) : Promise.resolve(false); },
+    leave() { const next = waiting.shift(); if (next) next(true); else running--; },   // ein Wartender übernimmt den Platz
+    get running() { return running; },
+  };
+}
 // Zustand eines Lebenszeichens aus der letzten Meldung und dem Intervall.
 export function heartbeatState(svc, now = Date.now()) {
   if (!svc.last_beat) return { state: "wait", status: "waiting for the first heartbeat" };

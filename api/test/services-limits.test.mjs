@@ -1,12 +1,21 @@
 // services-limits.test.mjs — eine Prüfung endet immer, und sie endet in ihrer Frist (zweite Runde nach der
-// unabhängigen Prüfung vom 2026-12-27, Punkte A2 und A3). Gestellte Gegenstellen auf 127.0.0.1, kein Netz.
+// unabhängigen Prüfung vom 2026-12-27, Punkte A2 bis A4). Gestellte Gegenstellen auf 127.0.0.1, kein Netz.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { lookup } from "node:dns/promises";
-import { runCheck, guardTarget, vetTarget, resolveOutside, defaultResolver } from "../services.mjs";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+import { open } from "../db.mjs";
+import { issueToken } from "../auth.mjs";
+import { runCheck, guardTarget, vetTarget, resolveOutside, defaultResolver, gate } from "../services.mjs";
 import { dnsStandIn } from "./dns-stand-in.mjs";
 
+const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
 // Das Ergebnis einer Prüfung, oder «pending», wenn sie nach ms noch läuft (damit ein Test nicht hängt, wenn sie nie endet).
 const within = (ms, p) => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(r, ms, "pending"); })]).finally(() => clearTimeout(t)); };
@@ -81,4 +90,72 @@ test("zielschutz: namen fremder konten löst ein eigener resolver auf, und die f
     // Ohne eigene Angabe gehen Namen fremder Konten an diesen Resolver, die des Eigentümers an den des Systems.
     assert.equal(defaultResolver(false), resolveOutside); assert.equal(defaultResolver(true), lookup);
   } finally { await dns.close(); }
+});
+
+// A4: nichts begrenzte, wie viele Prüfungen zugleich laufen; das Anlegen hatte keine Stundengrenze, und die Zahl der
+// Einträge wurde vor einem await gelesen, sodass parallele Anfragen zusammen an der Grenze vorbeikamen.
+test("schleuse: sechs zugleich; wer nicht warten will, bekommt nein, wer wartet, kommt nach", async () => {
+  const g = gate(6);
+  for (let i = 0; i < 6; i++) assert.equal(await g.enter(), true);
+  assert.equal(await g.enter(), false); assert.equal(g.running, 6);                    // «check now»: nein, sofort
+  let got = false; const waiting = g.enter(true).then(() => { got = true; });          // die Prüfuhr wartet
+  await new Promise(r => setTimeout(r, 30)); assert.equal(got, false);
+  g.leave(); await waiting; assert.equal(got, true); assert.equal(g.running, 6);        // der frei gewordene Platz geht an sie
+  for (let i = 0; i < 6; i++) g.leave();
+  assert.equal(g.running, 0); assert.equal(await g.enter(), true);
+});
+
+async function api({ dns = null, prepare }) {
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-svclimits-"));
+  const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
+  const account = (email, role) => { const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, "N", now, now).lastInsertRowid); if (role) db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?,?,?)").run(id, role, now); return { id, token: issueToken(db, id).token }; };
+  // Ein Eintrag, der für die Prüfuhr nicht fällig ist (eben geprüft, einmal am Tag).
+  const service = (a, kind, target) => Number(db.prepare("INSERT INTO services(actor_id,name,kind,target,interval_min,created,updated,last_checked) VALUES (?,?,?,?,1440,?,?,?)").run(a.id, "svc", kind, target, now, now, now).lastInsertRowid);
+  const extra = prepare({ account, service }); db.close();
+  const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
+  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true", ...(dns ? { SVC_DNS: dns } : {}) } });
+  for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) { child.kill(); throw new Error("server did not start"); } await new Promise(r => setTimeout(r, 50)); } }
+  const call = async (a, method, path, body) => { const r = await fetch(base + path, { method, headers: { Authorization: "Bearer " + a.token, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
+  const rows = (sql, ...args) => { const ro = new DatabaseSync(join(dir, "hub.sqlite"), { readOnly: true }); try { return ro.prepare(sql).all(...args); } finally { ro.close(); } };
+  return { ...extra, call, rows, stop: async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
+}
+
+test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue einträge, und die zahl der einträge hält auch bei parallelen anfragen", async () => {
+  // Eine Gegenstelle, die jede Verbindung offen hält, bis der Test sie loslässt.
+  const held = []; const hold = createServer((c) => { c.on("error", () => {}); held.push(c); });
+  const holdPort = await listen(hold);
+  // Ein Nameserver, der langsam antwortet (so liegt im Anlegen ein echtes Warten) und jeden Namen beim ersten Mal
+  // öffentlich nennt, danach privat: der Zielschutz beim Anlegen lässt ihn durch, jede spätere Prüfung weist ihn ab,
+  // und nichts verlässt die Maschine.
+  const dns = await dnsStandIn((name, family, n) => family === 6 ? [] : n === 1 ? ["93.184.216.34"] : ["10.0.0.7"], { delay: 120 });
+  const s = await api({ dns: dns.server, prepare: ({ account, service }) => {
+    const owner = account("eigentum@example.org", "owner"), user = account("nutzerin@example.org");
+    const mine = Array.from({ length: 7 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/h${i}`));
+    for (let i = 0; i < 28; i++) service(user, "tcp", "192.0.2.1:9");                 // 28 von 30 Einträgen sind schon da
+    return { owner, user, mine };
+  } });
+  try {
+    // Sieben «check now» zugleich: sechs laufen (und hängen an der Gegenstelle), das siebte bekommt 429.
+    const answers = []; const checks = s.mine.map((id) => s.call(s.owner, "POST", `/api/me/services/${id}/check`).then((r) => { answers.push(r.s); return r; }));
+    for (let i = 0; held.length < 6 && i < 100; i++) await new Promise(r => setTimeout(r, 30));
+    await new Promise(r => setTimeout(r, 300));
+    assert.equal(held.length, 6, "an der Gegenstelle hängen " + held.length + " Prüfungen");
+    assert.deepEqual(answers, [429]);
+    // Ein neuer Eintrag wird trotzdem angelegt; seine erste Prüfung übernimmt die Prüfuhr.
+    let r = await s.call(s.owner, "POST", "/api/me/services", { name: "später", check: `url:http://127.0.0.1:${holdPort}/neu` });
+    assert.equal(r.s, 200); assert.deepEqual([r.j.item.state, r.j.item.status], ["wait", "not checked yet"]); assert.equal(held.length, 6);
+    // Sechs parallele neue Einträge bei 28 von 30: genau zwei kommen durch.
+    const made = await Promise.all(Array.from({ length: 6 }, (_, i) => s.call(s.user, "POST", "/api/me/services", { name: "neu " + i, check: `tcp:svc${i}.test:80` })));
+    assert.deepEqual(made.map(x => x.s).sort(), [200, 200, 409, 409, 409, 409]);
+    assert.equal(s.rows("SELECT COUNT(*) n FROM services WHERE actor_id = ?", s.user.id)[0].n, 30);
+    // Die Stundengrenze zählt jeden Versuch: nach dreissig ist für diese Stunde Schluss, auch wenn wieder Platz wäre.
+    for (let i = 0; i < 24; i++) assert.equal((await s.call(s.user, "POST", "/api/me/services", { name: "unsinn", check: "nichts" })).s, 400);
+    const one = s.rows("SELECT id FROM services WHERE actor_id = ? LIMIT 1", s.user.id)[0].id;
+    assert.equal((await s.call(s.user, "DELETE", `/api/me/services/${one}`)).s, 200);
+    r = await s.call(s.user, "POST", "/api/me/services", { name: "noch einer", check: "webhook:" });
+    assert.equal(r.s, 429); assert.match(r.j.error, /too many new services this hour/);
+    // Loslassen: die sechs hängenden Prüfungen enden.
+    for (const c of held) c.end("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n");
+    assert.deepEqual((await Promise.all(checks)).map(x => x.s).sort(), [200, 200, 200, 200, 200, 200, 429]);
+  } finally { for (const c of held) c.destroy(); hold.close(); await s.stop(); await dns.close(); }
 });

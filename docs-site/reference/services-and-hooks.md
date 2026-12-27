@@ -48,14 +48,14 @@ curl -X POST https://entrosana.app/api/me/services -H "Authorization: Bearer $T"
 {"ok": true, "item": {…}, "hook_url": "https://entrosana.app/api/hooks/EcJEZwnZgpxwi4XNIjmkIzRV6yeVgml2ENb2Qa1AK2Q"}
 ```
 
-`hook_url` appears only in this answer and only for a heartbeat. For a check, the first check runs before the answer comes back, so `item` already carries a result. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. Up to 30 services per account, 409 beyond.
+`hook_url` appears only in this answer and only for a heartbeat. For a check, the first check runs before the answer comes back, so `item` already carries a result; if six checks are running at that moment, `item` says «not checked yet» and the timer runs the first check within a minute. Creating answers 429 after 30 attempts in an hour. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. Up to 30 services per account, 409 beyond.
 
 ## Change, check, rotate, remove
 
 | Call | What it does |
 |---|---|
 | `PATCH /api/me/services/<id>` | `name`, `what`, `group`, `place`, `interval`; kind and target do not change, remove and add instead |
-| `POST /api/me/services/<id>/check` | runs the check now and returns `item`; 60 an hour per account; not for heartbeats |
+| `POST /api/me/services/<id>/check` | runs the check now and returns `item`; 60 an hour per account; 429 while six checks are running already; not for heartbeats |
 | `POST /api/me/services/<id>/rotate` | heartbeats only: a new address in `hook_url`, the old one stops at once |
 | `DELETE /api/me/services/<id>` | removes it |
 

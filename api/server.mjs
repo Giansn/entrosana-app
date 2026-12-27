@@ -22,7 +22,7 @@ import { standingOf, currentApplication, openApplication, listApplications, deci
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
-import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState } from "./services.mjs";
+import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
@@ -610,8 +610,17 @@ const svcOf = (ctx, id) => {
   if (!r) throw new HttpError(404, "service not found");
   return r;
 };
-async function svcCheckAndStore(r) {
-  if (r.kind === "webhook") return;
+// Höchstens sechs Prüfungen zugleich, für alle Konten zusammen (2026-12-27, zweite Runde, A4): «check now» bekommt
+// darüber 429, ein neuer Eintrag wartet auf die Prüfuhr, und die Prüfuhr wartet (wait), bis ein Platz frei wird.
+// Liefert false, wenn kein Platz frei war und nicht gewartet wurde.
+const svcGate = gate();
+async function svcCheckAndStore(r, wait = false) {
+  if (r.kind === "webhook") return true;
+  if (!await svcGate.enter(wait)) return false;
+  try { await svcCheckNow(r); } finally { svcGate.leave(); }
+  return true;
+}
+async function svcCheckNow(r) {
   // Erst die Uhrzeit, dann die Prüfung (2026-12-27, Audit Fund 3). Vorher stand last_checked erst nach der Prüfung:
   // endete der Dienst mittendrin, blieb das Feld leer, die Prüfuhr nahm denselben Eintrag 20 Sekunden nach jedem
   // Neustart wieder als ersten dran, und ein einziges Ziel hielt den Dienst in der Schleife.
@@ -638,13 +647,19 @@ routes.set("GET /api/me/services", (ctx) => {
 });
 routes.set("POST /api/me/services", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
+  // Jeder Versuch zählt (2026-12-27, zweite Runde, A4): ein neuer Eintrag löst eine Namensauflösung und eine Prüfung
+  // aus, und wer anlegt und wieder löscht, hatte davon bisher beliebig viele.
+  if (limited("svc-add:" + ctx.actor.id, SVC_MAX)) throw new HttpError(429, "too many new services this hour");
   const body = await readJson(ctx.req);
   const name = str(body.name, 80); if (name.length < 2) throw new HttpError(400, "name too short");
-  const n = db.prepare("SELECT COUNT(*) n FROM services WHERE actor_id = ?").get(ctx.actor.id).n;
-  if (n >= SVC_MAX) throw new HttpError(409, `at most ${SVC_MAX} services per account`);
   const p = parseCheck(body.check); if (p.error) throw new HttpError(400, p.error);
   const owner = ctx.actor.roles.has("owner");
   if (p.host) { const g = await guardTarget(p.host, owner); if (g) throw new HttpError(400, g); }
+  // Zählen und Eintragen ohne ein await dazwischen (2026-12-27, zweite Runde, A4). Vorher wurde gezählt, dann auf den
+  // Zielschutz gewartet (eine Namensauflösung), dann eingetragen: parallele Anfragen lasen alle dieselbe Zahl und
+  // kamen zusammen an der Grenze vorbei.
+  const n = db.prepare("SELECT COUNT(*) n FROM services WHERE actor_id = ?").get(ctx.actor.id).n;
+  if (n >= SVC_MAX) throw new HttpError(409, `at most ${SVC_MAX} services per account`);
   const grp = SVC_GROUPS.includes(body.group) ? body.group : "Public";
   const place = SVC_PLACES.includes(body.place) ? body.place : "via tunnel";
   const interval = SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : 60;
@@ -684,7 +699,8 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/check$/, {
   POST: async (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     if (limited("svc-check:" + ctx.actor.id, 60)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
-    const r = svcOf(ctx, id); await svcCheckAndStore(r);
+    const r = svcOf(ctx, id);
+    if (!await svcCheckAndStore(r)) throw new HttpError(429, "six checks are running already; try again in a moment");
     send(ctx.res, 200, { ok: true, item: svcRow(db.prepare("SELECT * FROM services WHERE id = ?").get(r.id)) });
   },
 }]);
@@ -710,14 +726,19 @@ function hookBeat(ctx, tok, body) {
   db.prepare("UPDATE services SET last_beat = ?, last_status = ?, last_checked = ? WHERE id = ?").run(new Date().toISOString(), status || null, new Date().toISOString(), r.id);
   send(ctx.res, 200, { ok: true, service: r.name, received: new Date().toISOString() });
 }
-// Prüfuhr: jede Minute, was fällig ist; höchstens drei zugleich.
+// Prüfuhr: jede Minute, was fällig ist; höchstens drei zugleich, und nur, wo unter den sechs ein Platz frei ist
+// (sie wartet darauf). Läuft die vorige Runde noch, fällt diese aus: sonst nähmen zwei Runden dieselben Einträge.
+let svcTicking = false;
 async function svcTick() {
+  if (svcTicking) return;
+  svcTicking = true;
   try {
     const now = Date.now();
     const due = db.prepare("SELECT * FROM services WHERE kind != 'webhook' ORDER BY last_checked").all()
       .filter(r => !r.last_checked || now - Date.parse(r.last_checked) >= r.interval_min * 60e3).slice(0, 30);
-    for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(r => svcCheckAndStore(r).catch(() => {})));
+    for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(r => svcCheckAndStore(r, true).catch(() => {})));
   } catch (e) { console.error("service check failed:", e.message); }
+  finally { svcTicking = false; }
 }
 setTimeout(() => { svcTick(); setInterval(svcTick, 60e3); }, 20e3);
 // Ruhende Konten (2026-09-10): alle 6 Stunden nachsehen; Hinweis per Mail, Löschung wie die Selbstlöschung.
