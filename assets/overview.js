@@ -60,7 +60,7 @@
   function when(iso) {
     if (!iso) return I.t("overview.when.none", "no date");
     var d = new Date(iso), n = new Date();
-    var tage = Math.floor((n - d) / 86400000);
+    var tage = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);   // Kalendertage: vor 47 Stunden ist nicht «gestern»
     if (d.toDateString() === n.toDateString()) {
       return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     }
@@ -76,10 +76,8 @@
       'stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) +
       '" stroke-linecap="round"/></svg><span>' + done + "/" + total + "</span></div>";
   }
-  function oeffne(id) {
-    write(function (s) { s.active = id; });
-    location.href = "/project";
-  }
+  // Der Link sagt, welches Projekt gemeint ist (2026-12-27): so geht er auch in einem neuen Reiter auf.
+  function adresse(id) { return "/project?p=" + encodeURIComponent(id); }
   function archiviere(id) {
     write(function (s) {
       var p = s.projects[id];
@@ -180,9 +178,8 @@
     var archiv = alles.filter(function (k) { return k.abgelegt; });
 
     if (!alles.length) {
-      host.innerHTML = '<div class="card empty"><span class="eyebrow">' + I.t("overview.empty.eyebrow", "Empty") + '</span>' +
-        "<h4>" + I.t("overview.empty.title", "No projects yet.") + "</h4><p>" + I.t("overview.empty.text", "Open a checklist from one of the three sections, or create your own in the project view.") + "</p>" +
-        '<a class="btn" href="/project">' + I.t("overview.empty.go", "Go to the project view") + '</a></div>';
+      host.innerHTML = '<div class="card empty"><h2>' + I.t("overview.empty.title", "No projects yet.") + "</h2><p>" + I.t("overview.empty.text", "Open a checklist from Tools, Modules or Contribute, or start your own.") + "</p>" +
+        '<a class="btn" href="/project?new=1">' + I.t("overview.empty.new", "New project") + '</a></div>';
       return;
     }
 
@@ -215,8 +212,10 @@
       head.innerHTML = ring(k.done, k.total);
       var titel = el("div", "ov__titel");
       titel.appendChild(el("p", "h3", k.p.name || I.t("overview.untitled", "Untitled")));
-      // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31).
-      titel.appendChild(el("p", "ov__m", (k.fertig ? I.t("overview.card.allDone", "all done") : I.t("overview.card.inProgress", "in progress")) + (k.letzte ? " · " + I.t("overview.card.lastActivity", "last activity {when}", { when: when(k.letzte) }) : " · " + I.t("overview.card.notStarted", "not started yet"))));
+      // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31). Angefangen ist, was eine Karte aus «Pending» heraus hat (2026-12-27).
+      var angefangen = k.done || k.proBahn.in_progress || k.proBahn.audit;
+      titel.appendChild(el("p", "ov__m", !angefangen ? I.t("overview.card.notStarted", "not started yet")
+        : (k.fertig ? I.t("overview.card.allDone", "all done") : I.t("overview.card.inProgress", "in progress")) + (k.letzte ? " · " + I.t("overview.card.lastActivity", "last activity {when}", { when: when(k.letzte) }) : "")));
       head.appendChild(titel);
       head.appendChild(dreiPunkte(k));
       a.appendChild(head);
@@ -246,15 +245,14 @@
         fuss.appendChild(ab);
       }
       var go = el("a", "ov__go", I.t("overview.open", "Open →"));
-      go.href = "/project";
-      go.addEventListener("click", function (ev) { ev.preventDefault(); oeffne(k.id); });
+      go.href = adresse(k.id);
       fuss.appendChild(go);
       a.appendChild(fuss);
 
       // Die ganze Karte öffnet, die beiden Schalter im Fuss nicht.
       a.addEventListener("click", function (ev) {
         if (ev.target.closest("button,a")) return;
-        oeffne(k.id);
+        location.href = adresse(k.id);
       });
       grid.appendChild(a);
     });
@@ -283,8 +281,7 @@
       row.appendChild(zurueck);
 
       var go = el("a", "ov__go", I.t("overview.open", "Open →"));
-      go.href = "/project";
-      go.addEventListener("click", function (ev) { ev.preventDefault(); oeffne(k.id); });
+      go.href = adresse(k.id);
       row.appendChild(go);
       row.appendChild(dreiPunkte(k));
       liste.appendChild(row);
@@ -293,4 +290,7 @@
   }
 
   I.ready(function () { zeichne(); });
+  // «Zurück» zeigt eine aufbewahrte Seite, und ein zweiter Reiter ändert die Projekte: neu zeichnen (2026-12-27).
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) zeichne(); });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) zeichne(); });
 })();

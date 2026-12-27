@@ -166,8 +166,8 @@ window.__seeds = {
     "n": "One person in your organisation and a deputy. A routine without an owner drifts back to where it came from."
    },
    {
-    "t": "Send the checklist to entrosana",
-    "n": "Export the trail and mail it to info@entrosana.com, or use the form at entrosana.app/request. The answer comes from a person, not a queue."
+    "t": "Tell entrosana where you stand",
+    "n": "Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person answers. This checklist stays in your browser; we do not see it."
    }
   ]
  },

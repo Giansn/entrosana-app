@@ -39,7 +39,7 @@
     [["modules", "Modules"], ["tools", "Tools"], ["contribute", "Contribute"]].forEach(function (s) {
       ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), href: "/" + s[0] + "/" + e.slug, tag: e.draft ? I.t("search.tag.draft", "draft") : (e.by ? I.t("search.tag.by", "by {name}", { name: e.by }) : ""), alt: e.__en ? [e.__en.title, e.__en.who, e.__en.lede].filter(Boolean).join(" ") : "" }); });
     });
-    try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || I.t("search.untitled", "Untitled"), line: I.tn("search.projectLine", (p.tasks || []).length, "{n} tasks · on this device", "{n} tasks · on this device", { n: I.num((p.tasks || []).length) }), href: "/project" }); }); } catch (e) {}
+    try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || I.t("search.untitled", "Untitled"), line: I.tn("search.projectLine", (p.tasks || []).length, "{n} task · on this device", "{n} tasks · on this device", { n: I.num((p.tasks || []).length) }), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: I.t("search.hubFileLine", "Platform file on this device"), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     return items;
   }
@@ -106,7 +106,12 @@
     dlg.addEventListener("click", function (e) { if (e.target === dlg) close(); });
     dlg.addEventListener("close", function () { input.value = ""; });
   }
-  function open() { build(); ensureCatalogue(function () { if (!dlg.open) dlg.showModal(); input.value = ""; render(""); input.focus(); }); }
+  // Das Fenster ist sofort da, die Liste der Module kommt nach (2026-12-27). Vorher ging es erst auf, wenn sie geladen war, und was man bis dahin tippte, war weg.
+  function open() {
+    build(); if (!dlg.open) dlg.showModal();
+    input.value = ""; render(""); input.focus();
+    ensureCatalogue(function () { render(input.value); });
+  }
   function close() { if (dlg && dlg.open) dlg.close(); }
   function toggle() { if (dlg && dlg.open) close(); else open(); }
   document.addEventListener("keydown", function (e) { if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); toggle(); } });

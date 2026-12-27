@@ -14,11 +14,11 @@ Each step is a card with a title and a note. The circle marks it as done. The li
 
 ## Start from a checklist
 
-Every tool and module in the catalogue carries a checklist. On its page, **Open the checklist** creates a project from it on your board. The same checklists are offered under **+** next to Projects in the rail.
+Every tool and module in the catalogue carries a checklist. On its page, **Open the checklist** creates a project from it on your board.
 
 ## Start from nothing
 
-**+** in the rail also offers an empty project. Give it a name, add cards, sort them by hand or by due date.
+**+** next to Projects in the rail starts an empty project: give it a name, then add cards. What you type is the card's title; everything else is set on the card or under **Details**. Sort them by hand, by priority or by due date.
 
 ## Where the board lives
 

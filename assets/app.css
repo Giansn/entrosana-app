@@ -450,6 +450,7 @@ p{ margin:0 0 var(--pad-para) }
 .skel--w70{ width:70% } .skel--w45{ width:45% } .skel--w90{ width:90% }
 
 .empty{ text-align:left; padding:1.4rem var(--pad-card) }
+.empty h1, .empty h2{ margin:0 0 .3rem; font-size:var(--step-1); font-weight:600 }
 .empty h4{ margin:.5rem 0 .3rem; font-size:var(--step-1); font-weight:600 }
 .empty p{ color:var(--muted); margin:0 0 .9rem }
 
@@ -1191,7 +1192,7 @@ html{ scrollbar-gutter:stable }
    offen ist, und trägt deshalb die Farbe des Erledigten. Löschen ist nie ein
    Vorschlag: es steht nur im Dreipunktmenü und dort in --warn. */
 .ov__card--fertig{ border-top-color:var(--done) }
-.ov__titel{ min-width:0; flex:1 1 auto }
+.ov__titel{ min-width:0; flex:1 1 auto; overflow-wrap:anywhere }
 .ov__menu{ position:relative; margin-left:auto; align-self:flex-start }
 .ov__more, .top__more{
   font:inherit; line-height:1; cursor:pointer; letter-spacing:0;
@@ -1205,7 +1206,7 @@ html{ scrollbar-gutter:stable }
   font-family:var(--font-mono); font-size:.76rem; line-height:1; cursor:pointer;
   padding:.4rem .6rem; border-radius:var(--radius);
   background:color-mix(in srgb, var(--done) 14%, transparent);
-  color:var(--done); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);
+  color:var(--ink); border:1px solid color-mix(in srgb, var(--done) 42%, transparent);   /* Grün auf Grün stand bei 3.5:1 (2026-12-27) */
 }
 .ov__arch:hover{ background:color-mix(in srgb, var(--done) 22%, transparent) }
 .top__menu{ position:relative; display:flex; align-items:center }
@@ -1231,8 +1232,8 @@ html{ scrollbar-gutter:stable }
   background:none; color:var(--ink-2);
 }
 .menu__item:hover{ background:color-mix(in srgb, var(--seal) 10%, transparent); color:var(--ink) }
-.menu__item--warn{ color:var(--warn) }
-.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent); color:var(--warn) }
+.menu__item--warn, .menu__item--warn:hover{ color:color-mix(in srgb, var(--warn) 70%, var(--ink)) }   /* 3.95:1 im Dunkeln, bevor --ink dazukam (2026-12-27) */
+.menu__item--warn:hover{ background:color-mix(in srgb, var(--warn) 12%, transparent) }
 
 /* Die Rückfrage vor dem Löschen. */
 .dlg{

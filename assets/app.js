@@ -438,14 +438,11 @@
       list.sort(function (a, b) { return PROPOSED.indexOf(a.id) - PROPOSED.indexOf(b.id); }).forEach(function (p) {
         var first = (p.steps[0] || {}).content || "";
         var card = el("div", "card resume");
-        card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project">' + I.t("app.workspace.open", "Open") + '</a>';
+        card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project?p=' + encodeURIComponent(p.id) + '">' + I.t("app.workspace.open", "Open") + '</a>';
         card.querySelector(".h3").textContent = p.title;
         card.querySelector(".resume__m").textContent = first
-          ? I.tn("app.workspace.suggestMetaFirst", p.steps.length, "{n} steps · first: {first}", "{n} steps · first: {first}", { n: p.steps.length, first: first.toLowerCase() })
+          ? I.tn("app.workspace.suggestMetaFirst", p.steps.length, "{n} steps · first: {first}", "{n} steps · first: {first}", { n: p.steps.length, first: first })
           : I.tn("app.workspace.suggestMeta", p.steps.length, "{n} steps", "{n} steps", { n: p.steps.length });
-        card.querySelector("a.btn").addEventListener("click", function () {
-          try { var s = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (s) { s.active = p.id; localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(s)); } } catch (e) {}
-        });
         resume.appendChild(card);
       });
     } else if (list.length && resumeBox) {
@@ -466,29 +463,15 @@
         var p = list[0], pr = progress(p);
         var next = (p.steps || []).filter(function (s) { return !s.checked; })[0];
         var card = el("div", "card resume");
-        var openHref = p.board
-          ? "/project"
-          : "/project?p=" + encodeURIComponent(p.seed);
+        var openHref = "/project?p=" + encodeURIComponent(p.seed);
         card.innerHTML = ring(pr.done, pr.total) +
           '<div><p class="h3"></p><p class="resume__m"></p></div>' +
           '<a class="btn" href="' + openHref + '">' + I.t("app.workspace.openProject", "Open project") + '</a>';
         card.querySelector(".h3").textContent = p.title;
         card.querySelector(".resume__m").textContent =
           (p.board ? "" : p.seed + " · ") +   // Titel steht schon darüber (2026-10-31)
-          (next ? I.t("app.workspace.resumeNext", "{done}/{total} done · next: {next}", { done: pr.done, total: pr.total, next: (next.content || "").toLowerCase() })
+          (next ? I.t("app.workspace.resumeNext", "{done}/{total} done · next: {next}", { done: pr.done, total: pr.total, next: next.content || "" })
                 : I.t("app.workspace.resumeFinished", "{done}/{total} done · finished", { done: pr.done, total: pr.total }));
-        if (p.board) {
-          card.querySelector("a.btn").addEventListener("click", function () {
-            try {
-              var raw = localStorage.getItem("entrosana-todo-demo:v3");
-              var s = raw ? JSON.parse(raw) : null;
-              if (s) {
-                s.active = p.id;
-                localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(s));
-              }
-            } catch (e) { /* storage locked */ }
-          });
-        }
         resume.appendChild(card);
       }
     }

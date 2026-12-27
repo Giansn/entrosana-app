@@ -1,14 +1,16 @@
 // board.test.mjs — das Brett eines Projekts (/project), 2026-12-27.
 // Anlass: Der Eigentümer bat um eine Durchsicht der Projekte. Gefunden wurde: zwei Reiter überschrieben sich gegenseitig,
-// ein voller Speicher verlor Änderungen ohne ein Wort, Unlesbares wurde mit dem Beispiel überschrieben, ein Projekt ohne
+// ein voller Speicher verlor Änderungen ohne ein Wort, Unlesbares wurde überschrieben, ein Projekt ohne
 // Liste blieb leer, ein geleerter Titel blieb leer, Escape brachte nichts zurück, Enter auf «Cancel» löschte das Projekt,
-// und Abhaken schrieb keine Zeile in die Aufzeichnung, obwohl es auf den Seiten der Werkzeuge steht.
+// und Abhaken schrieb keine Zeile in die Aufzeichnung, obwohl es auf den Seiten der Werkzeuge steht. Die unabhängige
+// Durchsicht fand dazu: die Zeile unter dem Brett nahm Wörter aus dem Titel, das Fenster einer Karte warf Getipptes weg, und
+// Links zu einem Projekt öffneten ein anderes.
 // Hier läuft das Skript ohne Browser (page-stand-in.mjs). Masse, Ziehen und Tasten im echten Browser prüft
 // launch/pruefung-release/brett-wege.cjs in drei Browsern vor einer Auslieferung.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
@@ -20,14 +22,14 @@ const card = (id, content, section_id, order) => ({ id, content, section_id, ord
 const project = (id, name, tasks) => ({ id, name, view: "board", sort: "manual", showDone: true, tasks });
 const two = () => ({ active: "x", projects: { x: project("x", "Class trip", [card("x1", "Book the bus", "pending", 0), card("x2", "Ask the parents", "pending", 1)]), y: project("y", "Reading week", [card("y1", "Choose the books", "pending", 0)]) } });
 
-async function board(stored, { full = false } = {}) {
+async function board(stored, { search = "" } = {}) {
   const lines = [], asked = [];
   const p = await page({
-    script: "assets/project.js", hosts: ["projects", "main"], clock: true,
+    script: "assets/project.js", hosts: ["projects", "main"], clock: true, path: "/project", search,
     store: stored === undefined ? {} : { [KEY]: typeof stored === "string" ? stored : JSON.stringify(stored) },
     globals: {
       getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class { constructor(type) { this.type = type; } },
-      confirm: (q) => { asked.push(q); return true; }, scrollY: 0, scrollTo() {},
+      confirm: (q) => { asked.push(q); return asked.answer !== false; }, scrollY: 0, scrollTo() {},
       __hub: { state: () => ({ projects: {} }), record: (kind, text) => { lines.push(kind + ": " + text); } },
     },
   });
@@ -95,7 +97,7 @@ test("brett: unlesbares bleibt erhalten, ein projekt ohne liste öffnet sich", a
   const cut = '{"active":"x","projects":{"x":{"name":"Cut o';
   let p = await board(cut);
   assert.deepEqual(p.errors, []); assert.equal(p.storage[KEY + ":unreadable"], cut, "der unlesbare Text ist weg");
-  assert.equal(p.all((n) => n.className === "col").length, 4);
+  assert.match(p.body.querySelector("#main").textContent, /set aside here, not deleted/, "niemand erfährt, wo die Projekte sind");
   const s = two(); delete s.projects.x.tasks; s.active = "gone";
   p = await board(s);
   assert.deepEqual(p.errors, []); assert.equal(p.body.querySelector("#main").dataset.project, "x"); assert.equal(p.all((n) => n.className === "col").length, 4);
@@ -129,21 +131,65 @@ test("brett: ein fenster, das offen ist, trifft auch nach einem anderen reiter d
   const tasks = p.stored().projects.x.tasks; assert.equal(tasks[0].description, "Two offers", "die Beschreibung ging verloren"); assert.equal(tasks[1].content, "Ask all parents");
 });
 
-test("brett: das beispiel ist übersetzbar und beschreibt die karte, auf der es steht", async () => {
-  const p = await board();
-  assert.deepEqual(p.errors, []); const s = p.stored(); assert.equal(Object.keys(s.projects).join(), "demo"); assert.equal(s.projects.demo.tasks.length, 5);
-  const src = read("assets", "project.js"), a = src.indexOf("  function seed() {"), seed = src.slice(a, src.indexOf("  function migrate(", a));
-  assert.equal((seed.match(/(content|description|instructions): t\("/g) || []).length, 11, "ein Text des Beispiels steht nicht im Wörterbuch");
-  assert.ok(!/(left rail|coloured flag|Square p#)/.test(src), "ein Text beschreibt noch die alte Karte");
+test("brett: ohne projekt steht ein weg weiter da und nichts, was niemand angelegt hat; «?new» fragt nach dem namen", async () => {
+  let p = await board();
+  assert.deepEqual(p.errors, []); assert.deepEqual(p.stored(), { active: null, projects: {} });
+  const main = () => p.body.querySelector("#main"); assert.match(main().textContent, /No projects yet\./); assert.doesNotMatch(main().textContent, /set aside/); assert.equal(p.body.querySelector("#ask-modal"), null);
+  main().querySelector("button").click(); assert.ok(p.body.querySelector("#ask-modal"), "der Knopf fragt nicht nach dem Namen");
+  p = await board(two(), { search: "?new=1" });
+  const w = p.body.querySelector("#ask-modal"); assert.ok(w, "«New project» auf einer anderen Seite fragt nicht nach dem Namen");
+  assert.equal(p.history.replaced.at(-1), "/project?p=x", "nach dem Neuladen fragte die Seite noch einmal");
+  w.querySelector("input").value = "Sports day"; w.querySelector(".btn-primary").click();
+  const s = p.stored(), made = Object.values(s.projects).find((x) => x.name === "Sports day"); assert.equal(s.active, made.id); assert.equal(Object.keys(s.projects).length, 3); assert.ok(made.updated_at);
+  assert.equal(p.history.replaced.at(-1), "/project?p=" + made.id);
+});
+
+test("brett: die adresse öffnet das projekt, das sie nennt, und nur ein eigenes", async () => {
+  let p = await board(two(), { search: "?p=y" });
+  assert.deepEqual(p.errors, []); assert.equal(p.body.querySelector("#main").dataset.project, "y"); assert.equal(p.stored().active, "y");
+  for (const search of ["?p=constructor", "?p=__proto__", "?p=gone"]) {
+    p = await board(two(), { search }); assert.deepEqual(p.errors, [], search); assert.equal(p.body.querySelector("#main").dataset.project, "x", search); assert.equal(p.stored().active, "x", search);
+  }
+});
+
+test("links: jeder link zu einem projekt sagt, zu welchem, oder legt ein neues an", () => {
+  const files = [...readdirSync(ROOT).filter((f) => f.endsWith(".html")), ...readdirSync(join(ROOT, "assets")).filter((f) => f.endsWith(".js")).map((f) => "assets/" + f)];
+  const bare = files.filter((f) => /["']\/project["']/.test(read(f))); assert.deepEqual(bare, [], "«/project» allein öffnet irgendein Projekt");
+});
+
+test("brett: was in der zeile getippt wird, ist der titel", async () => {
+  const p = await board(two()), typed = ["Get the review done", "Write to anna@school.ch", "Plan today's lesson p1", "Pending bills 2027-01-31", "Done"];
+  for (const text of typed) { const line = p.at("addbar__input"); type(line, "  " + text + " "); line.fire("keydown", { key: "Enter" }); }
+  const added = p.stored().projects.x.tasks.slice(2); assert.deepEqual(added.map((x) => x.content), typed);
+  assert.deepEqual([...new Set(added.map((x) => [x.section_id, x.priority, x.due, x.labels.length].join()))], ["pending,1,,0"]);
+});
+
+test("brett: ein fenster mit getipptem text geht nicht ohne nachfrage zu", async () => {
+  const p = await board(two()), open = () => { p.at("pill--detail", "x1").click(); return p.body.querySelector("#task-modal"); }, there = () => !!p.body.querySelector("#task-modal");
+  const escape = () => p.document.listeners.keydown.at(-1).call(p.document, { key: "Escape", preventDefault() {} }), leave = () => { let held = 0; p.fireWindow("beforeunload", { preventDefault() { held++; } }); return held; };
+  let w = open(); escape(); assert.equal(there(), false, "ohne Änderung fragt es nicht"); assert.deepEqual(p.asked, []);
+  p.asked.answer = false;
+  w = open(); assert.equal(leave(), 0); w.querySelector("#task-instructions").value = "Two offers, then ask the head"; assert.equal(leave(), 1, "die Seite lässt sich ohne Nachfrage verlassen");
+  escape(); assert.ok(there()); w.querySelector(".modal__x").click(); assert.ok(there());
+  w.fire("pointerdown"); w.fire("click"); assert.ok(there()); assert.equal(p.asked.length, 3);
+  w.fire("pointerdown", { target: w.querySelector("textarea") }); w.fire("click"); assert.equal(p.asked.length, 3, "wer Text markiert und hinausfährt, wird gefragt");
+  w.querySelector(".btn-primary").click(); assert.equal(there(), false); assert.equal(p.stored().projects.x.tasks[0].instructions, "Two offers, then ask the head"); assert.equal(leave(), 0);
+  w = open(); w.querySelector("#task-description").value = "x"; w.querySelectorAll(".btn-cancel").find((b) => b.textContent === "Cancel").click(); assert.equal(there(), false); assert.equal(p.asked.length, 3, "Abbrechen heisst abbrechen");
+});
+
+test("brett: ein termin steht auf der karte, solange sie offen ist, und meldungen erreichen vorleser", async () => {
+  const s = two(); for (const x of s.projects.x.tasks) x.due = { date: "2020-01-31", string: "2020-01-31" };
+  const p = await board(s); assert.equal(p.body.querySelector("#toast").getAttribute("role"), "status");
+  assert.ok(p.at("pill--over", "x1")); p.at("check", "x1").click(); assert.equal(p.at("pill--over", "x1"), undefined); assert.equal(p.at("pill--due", "x1"), undefined); assert.ok(p.at("pill--over", "x2"));
 });
 
 test("nachfrage: enter auf «cancel» löscht nichts, und tab bleibt im fenster", async () => {
   const p = await page({ script: "assets/dialog.js", clock: true }); assert.deepEqual(p.errors, []);
   let done = 0; const ask = () => p.window.__dlg.frage({ titel: "Delete “Class trip”?", knopf: "Delete", gefahr: true, weiter: () => { done++; } });
-  const press = (key) => { let held = false; for (const fn of (p.document.listeners.keydown || []).slice()) fn.call(p.document, { key, preventDefault() { held = true; } }); return held; };
+  const press = (key, repeat = false) => { let held = false; for (const fn of (p.document.listeners.keydown || []).slice()) fn.call(p.document, { key, repeat, preventDefault() { held = true; } }); return held; };
   const cancel = () => p.body.querySelector(".dlg__cancel"), ok = () => p.body.querySelector(".dlg__ok");
-  ask(); await p.advance(50); assert.equal(p.focused(), ok(), "der Fokus steht beim Öffnen nicht im Fenster");
-  cancel().focus(); assert.equal(press("Enter"), false); assert.equal(done, 0, "Enter auf «Cancel» hat die Handlung ausgelöst");
+  ask(); await p.advance(50); assert.equal(p.focused(), cancel(), "wird etwas gelöscht, steht der Fokus auf «Cancel»");
+  assert.equal(press("Enter", true), true, "eine gehaltene Taste beantwortet die Frage"); assert.equal(press("Enter"), false); assert.equal(done, 0, "Enter auf «Cancel» hat die Handlung ausgelöst");
   assert.equal(press("Tab"), true); assert.equal(p.focused(), ok()); press("Tab"); assert.equal(p.focused(), cancel(), "Tab verlässt das Fenster");
   cancel().click(); assert.equal(done, 0); assert.equal(ok(), null);
   ask(); ok().click(); assert.equal(done, 1); assert.equal(ok(), null);
