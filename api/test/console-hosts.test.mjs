@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createServer } from "node:net";
 import { request } from "node:http";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -36,14 +36,24 @@ async function console_(script, env, ready) {
     child.stdout.on("data", (d) => { out += d; if (ready.test(out)) { clearTimeout(late); ok(); } });
     child.on("exit", (c) => { clearTimeout(late); bad(new Error(script + " exited " + c + " " + log)); });
   }).catch((e) => { child.kill(); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); throw e; });
-  const call = (method, path, { host, origin, type, body, cookie } = {}) => new Promise((ok, bad) => {
-    const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
+  const call = (method, path, { host, origin, type, body, cookie, more } = {}) => new Promise((ok, bad) => {
+    const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host, ...more }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
     const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
     const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t, h: res.headers })); });
     r.on("error", bad); r.end(data);
   });
   return { port, home, call, log: () => log, stop: async () => { child.kill(); await new Promise((r) => setTimeout(r, 100)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
 }
+// Stellvertreter für git, systemctl und tailscale im Ordner der Konsole, vorn im PATH: jeder Aufruf kommt als Zeile nach
+// calls.log und scheitert. So zeigt ein Test, ob eine Anfrage die Konsole arbeiten liess, und keine Probe fasst ein
+// echtes Repository oder den Dienstverwalter dieser Maschine an. Dazu ein Proxy, den es nicht gibt: was die Konsole
+// von sich aus holen wollte (stand() fragt die Live-Seite), käme nicht von dieser Maschine weg.
+function stubs(home) {
+  mkdirSync(join(home, "bin"), { recursive: true });
+  for (const name of ["git", "systemctl", "tailscale"]) { const f = join(home, "bin", name); writeFileSync(f, `#!/bin/sh\necho "${name} $*" >> "$HOME/calls.log"\nexit 1\n`); chmodSync(f, 0o755); }
+  return { PATH: join(home, "bin") + ":" + process.env.PATH, http_proxy: "http://127.0.0.1:9", https_proxy: "http://127.0.0.1:9", HTTP_PROXY: "http://127.0.0.1:9", HTTPS_PROXY: "http://127.0.0.1:9", no_proxy: "", NO_PROXY: "" };
+}
+const calls = (c, name) => (existsSync(join(c.home, "calls.log")) ? readFileSync(join(c.home, "calls.log"), "utf8").split("\n") : []).filter((l) => l.startsWith(name + " "));
 const status = async (c, hosts, path = "/login") => { const out = {}; for (const h of hosts) out[h] = (await c.call("GET", path, { host: h })).s; return out; };
 const all = (hosts, code) => Object.fromEntries(hosts.map((h) => [h, code]));
 
@@ -124,6 +134,43 @@ test("beide konsolen: jede antwort verbietet den rahmen einer fremden seite, den
       }
     } finally { await c.stop(); }
   }
+});
+
+// Dritte Runde (P6): GET /api/stand liess die erste Konsole für jede Seite arbeiten, die der Eigentümer im privaten Netz
+// öffnet: ein Bild oder ein Verweis auf «/api/stand?datei=…» genügte. Je genannter Datei starten zwei git-Prozesse, und
+// für eine Datei, die schon hochgeladen ist, holt die Konsole die Live-Seite; «datei» liess sich beliebig oft
+// wiederholen. Jetzt antwortet die Route nur mit dem Kopf «X-Console: 1», den die Seite der Konsole setzt. Eine fremde
+// Seite kann einem GET keinen eigenen Kopf mitgeben, ohne vorher zu fragen (OPTIONS), und darauf antwortet die Konsole
+// nicht. Und sie nimmt höchstens vier Dateien; die Seiten der Konsole nennen eine oder zwei.
+test("konsole :8396: /api/stand antwortet nur ihrer eigenen seite und nimmt höchstens vier dateien", { skip }, async () => {
+  const c = await console_("admin-app.py", (p, home) => ({ HOST: "127.0.0.1", ...stubs(home) }), /admin auf/);
+  try {
+    const own = { "X-Console": "1" }, one = "/api/stand?datei=assets/catalogue.js";
+    const many = (n) => "/api/stand?" + Array.from({ length: n }, () => "datei=assets/catalogue.js").join("&");
+    // Was eine fremde Seite auslösen kann: ein GET ohne den Kopf. Abgewiesen, und kein git-Prozess ist gestartet.
+    for (const path of [one, many(40), "/api/stand?alles=1"]) {
+      const r = await c.call("GET", path);
+      assert.equal(r.s, 403, path + " ohne den Kopf der eigenen Seite"); assert.equal(JSON.parse(r.t).ok, false);
+    }
+    assert.equal(calls(c, "git").length, 0, "eine Anfrage ohne den Kopf der eigenen Seite hat git gestartet");
+    // Die Vorfrage, die ein Browser schickt, bevor er einer fremden Seite den Kopf erlaubt: keine Erlaubnis in der Antwort.
+    const ask = await c.call("OPTIONS", one, { origin: "http://evil.example", more: { "Access-Control-Request-Method": "GET", "Access-Control-Request-Headers": "x-console" } });
+    assert.equal(ask.s, 501); assert.deepEqual(Object.keys(ask.h).filter((k) => k.startsWith("access-control-")), []);
+    // Die eigene Seite: eine Antwort, zwei git-Aufrufe je Datei.
+    let r = await c.call("GET", one, { more: own });
+    assert.equal(r.s, 200); assert.equal(JSON.parse(r.t).ok, true); assert.equal(JSON.parse(r.t).stufe, "gespeichert");
+    assert.equal(calls(c, "git").length, 2);
+    r = await c.call("GET", many(4), { more: own }); assert.equal(r.s, 200); assert.equal(calls(c, "git").length, 2 + 8);
+    // Mehr als vier: abgewiesen, bevor etwas gestartet wird.
+    for (const n of [5, 400]) {
+      r = await c.call("GET", many(n), { more: own });
+      assert.equal(r.s, 400, n + " Dateien"); assert.match(JSON.parse(r.t).error, /höchstens 4 Dateien/);
+    }
+    assert.equal(calls(c, "git").length, 2 + 8, "eine Anfrage mit zu vielen Dateien hat git gestartet");
+    // Die Seite der Konsole setzt den Kopf selbst (der Block «Stand», hier auf der Seite «Abgleich»).
+    const page = await c.call("GET", "/sync"); assert.equal(page.s, 200);
+    assert.match(page.t, /fetch\('\/api\/stand\?'\+q,\{cache:'no-store',headers:\{'X-Console':'1'\}\}\)/, "die Seite der Konsole ruft /api/stand ohne ihren Kopf");
+  } finally { await c.stop(); }
 });
 
 test("beide konsolen: ohne HOST in der umgebung lauschen sie auf 127.0.0.1, nicht auf einer privaten adresse", () => {

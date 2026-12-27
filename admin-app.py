@@ -911,6 +911,14 @@ def _abgleich_stand():
             f"{fehler.get('step')}: {str(fehler.get('text', ''))[:200]}" if fehler else "")
 
 
+# Dritte Runde (P6): GET /api/stand arbeitete für jede Seite, die der Eigentümer im privaten Netz öffnet. Je genannter
+# Datei zwei git-Prozesse, für eine hochgeladene Datei dazu eine Abfrage der Live-Seite, und «datei» beliebig oft.
+# Die Route antwortet jetzt nur mit dem Kopf «X-Console: 1», den der Block «Stand» setzt (STAND_JS, hole()). Eine fremde
+# Seite kann einem GET keinen eigenen Kopf mitgeben, ohne vorher mit OPTIONS zu fragen, und darauf antwortet die Konsole
+# nicht (501). Und sie nimmt höchstens STAND_DATEIEN_MAX Dateien: die Seiten der Konsole nennen eine oder zwei.
+STAND_DATEIEN_MAX = 4
+
+
 def stand(pfade):
     """Stufe der genannten Dateien: gespeichert, veroeffentlicht oder live.
 
@@ -991,7 +999,7 @@ function zeige(){
   male(2,false);stopp();t.className='lage__t';t.textContent='Live auf entrosana.app. ';
   if(ansehen){var a=document.createElement('a');a.href=ansehen;a.target='_blank';a.rel='noopener';a.textContent='Ansehen';t.appendChild(a);}
 }
-function hole(){return fetch('/api/stand?'+q,{cache:'no-store'}).then(function(r){return r.json()})
+function hole(){return fetch('/api/stand?'+q,{cache:'no-store',headers:{'X-Console':'1'}}).then(function(r){return r.json()})
   .then(function(j){letzter=j;zeige();}).catch(function(e){letzter={ok:false,error:String(e)};zeige();});}
 knopf.addEventListener('click',function(){
   stopp();laeuft=true;seit=Date.now();knopf.hidden=true;male(0,true);sag('Wird veröffentlicht …');
@@ -2631,7 +2639,13 @@ class H(BaseHTTPRequestHandler):
             self._send(302, "", extra={"Location": "/login"})
             return
         if u.path == "/api/stand":
+            if self.headers.get("X-Console") != "1":   # nur die eigene Seite, siehe STAND_DATEIEN_MAX
+                self._json({"ok": False, "error": "nur von der Seite der Konsole: bitte die Seite neu laden"}, 403)
+                return
             q = parse_qs(u.query)
+            if len(q.get("datei", [])) > STAND_DATEIEN_MAX:
+                self._json({"ok": False, "error": f"höchstens {STAND_DATEIEN_MAX} Dateien"}, 400)
+                return
             try:
                 self._json({"ok": True, **(stand_alle() if q.get("alles") else stand(q.get("datei", [])))})
             except Exception as e:
