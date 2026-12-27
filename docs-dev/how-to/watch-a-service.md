@@ -1,6 +1,6 @@
 # Watch a service
 
-Let the entrosana platform open something of yours on a rhythm and show you in a list whether it answered.
+Let the entrosana platform call your service at a fixed interval and show in the list whether it answered.
 
 > **Note:** At present, checks that connect from the platform's server are for the platform's team. A heartbeat works for every account, see [Report with a heartbeat](/how-to/report-with-a-heartbeat). If your account is not on the team, the form offers the heartbeat only, and a check you added earlier rests: the list says «Not checked at present» for it.
 
@@ -24,7 +24,7 @@ The platform sends no message when something is down. Open the page from time to
 
 **check now** runs the check at once, up to 60 times an hour. **remove** deletes the entry.
 
-> **Note:** Private addresses are refused unless you are the owner of the platform; that holds for the rest of the team too. Use a heartbeat for machines inside your network, see [Report with a heartbeat](/how-to/report-with-a-heartbeat).
+> **Note:** Addresses in private networks are refused unless you are the owner of the platform; that holds for the rest of the team too. Use a heartbeat for machines inside your network, see [Report with a heartbeat](/how-to/report-with-a-heartbeat).
 
 > **Note:** The platform's team can see the address you enter. Leave passwords and keys out of it.
 

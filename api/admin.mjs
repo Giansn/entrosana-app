@@ -29,7 +29,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const { db } = open(process.env.DB_PATH || join(HERE, "db", "hub.sqlite"));
 const [cmd, a, b, flag, byEmail] = process.argv.slice(2);
 const now = () => new Date().toISOString();
-const ROLES = ["submitter", "reviewer", "owner", "editor", "school", "teacher", "parent", "learner"];
+const ROLES = ["submitter", "contributor", "reviewer", "owner", "editor", "school", "teacher", "parent", "learner"];
 
 function actorByEmail(email, create) {
   const e = String(email || "").trim().toLowerCase();

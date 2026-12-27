@@ -46,7 +46,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line, refused when it is clearly a link or an e-mail address, or contains «entrosana» ([the rule for an account's name](/reference/accounts-and-profiles)); the work is published under it |
+| `name` | 2 to 120 characters on one line, refused when it is clearly a link or an e-mail address, or contains «entrosana» ([the rule for an account's name](/reference/accounts-and-profiles)); the work is published under it, unless your account has another name already |
 | `email` | an address |
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |
@@ -54,10 +54,10 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 | `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older, or that you send it on behalf of a younger learner as their teacher or parent. Without it the answer is 400 with `"age_required": true` |
 | `trail`, `records`, `chain` | ignored since 1 November 2026: a proposal carries no record trail, the trail stays in your browser (a `trail` longer than 12000 characters is still refused) |
 | `files` | up to 10 entries `{"label", "url"}`, label up to 120, url up to 500 |
-| `attribution` | `keep` or `remove`: whether the module keeps your name if you erase your account |
+| `attribution` | `keep` or `remove` (also when absent): whether the module stays in the catalogue under your name or is deleted with your account |
 | `website` | leave empty |
 
-Signed in with the same address, the proposal is `confirmed` at once and the team is notified. Without a session it is `received`, a confirmation link goes to the address, and it counts once opened; unopened, it is deleted after seven days. The link confirms this proposal only. If the platform's mails of the hour are used up, the answer is 429 and nothing is stored. If the mail server refuses the confirmation mail, the answer says `"mail": false`: no link exists for this proposal, so send it again later (the page keeps the form as it is and offers «Send again») or write to info@entrosana.com; the one without a link is deleted after seven days. Sending a proposal without a session creates no account yet. Opening its confirmation link does, if the address had none: the name you gave travels with the link and becomes the account's name. An account that exists already is never renamed this way. Five an hour per address and per origin and 15 per connection, counted together with the other forms ([limits](/reference/errors-and-limits)).
+Signed in with the same address, the proposal is `confirmed` at once and the team is notified. Without a session it is `received`, a confirmation link goes to the address, valid one hour, and the proposal counts once the link is opened; unopened, the proposal is deleted after seven days. The link confirms this proposal only. If the platform's mails of the hour are used up, the answer is 429 and nothing is stored. If the mail server refuses the confirmation mail, the answer says `"mail": false`: no link exists for this proposal, so send it again later (the page keeps the form as it is and offers «Send again») or write to info@entrosana.com; the one without a link is deleted after seven days. Sending a proposal without a session creates no account yet. Opening its confirmation link does, if the address had none: the name you gave travels with the link and becomes the account's name. An account that exists already is never renamed this way. Five an hour per address and per origin and 15 per connection, counted together with the other forms ([limits](/reference/errors-and-limits)).
 
 ```json
 {"ok": true, "id": 12, "status": "received", "mail": true, "trail_ok": null}
@@ -67,8 +67,8 @@ Signed in with the same address, the proposal is `confirmed` at once and the tea
 
 | Call | Who | What it does |
 |---|---|---|
-| `GET /api/contributions/<id>` | the submitter or the team | the proposal with its state, decisions and reasons |
-| `DELETE /api/contributions/<id>` | the submitter or the owner | deletes an unpublished proposal |
+| `GET /api/contributions/<id>` | the submitter or the team | the proposal with its state, its times and the latest reason |
+| `DELETE /api/contributions/<id>` | the submitter or the owner | deletes a proposal that is neither admitted nor published; 409 otherwise |
 | `PATCH /api/contributions/<id>` with `{"status": "withdrawn", "reason": "…"}` | the submitter | withdraws it while open |
 | `PATCH /api/contributions/<id>` with `{"attribution": "keep"}` | the submitter, fresh token | sets the attribution |
 

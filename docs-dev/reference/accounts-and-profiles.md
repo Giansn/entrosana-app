@@ -18,7 +18,7 @@ Everything about the signed-in account, its public page, journal, applications a
 
 ## Change the profile
 
-`PATCH /api/me` with any of the fields; absent fields stay as they are, an empty string clears one.
+`PATCH /api/me` with any of the fields; absent fields stay as they are, an empty string clears a field, except the name.
 
 | Field | Rule |
 |---|---|
@@ -38,13 +38,13 @@ curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Con
   -d '{"role": "teacher", "place": "Belp", "langs": ["de", "fr"]}'
 ```
 
-The answer repeats `name` and `profile`. Each changed field is a line in the record trail without its content.
+The answer repeats `name` and `profile`. Each change is a line in the record trail with the names of the changed fields and without their content; for the public page it says whether it was switched on or off.
 
 ## Picture
 
 `POST /api/me/avatar` with `{"data": "…"}`: the image as base64 or as a `data:` URL, a JPEG, PNG or WebP of at most 180 KB (the account page scales a picture to 256 × 256 before sending it). The answer carries `avatar`, the key of the picture, and so does `GET /api/me`. `DELETE /api/me/avatar` removes it.
 
-`GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, or while the team holds the account out of public view, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key, and so does a picture while a hold stands.
+`GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, or while the team holds the account out of public view, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key. While a hold stands, the present picture has a different key as well.
 
 ## Portfolio: button, links, works, sections, kind of page
 
@@ -75,7 +75,7 @@ curl -X PUT https://entrosana.app/api/me/portfolio -H "Authorization: Bearer $T"
   -d '{"links": [{"label": "School website", "url": "https://example.org/"}], "sections": ["works", {"key": "journal", "on": false}]}'
 ```
 
-The answer is the stored state, as `GET` returns it. A refusal answers 400 and names the entry, like `link 2: the address must begin with https://`. Each change is a line in the record trail with the names of the parts and the number of entries, never their content, and counts toward the [changes of an account](/reference/errors-and-limits); a refused one does not count.
+The answer is the stored state, as `GET` returns it, without the limits. A refusal answers 400 and names the entry, like `link 2: the address must begin with https://`. Each change is a line in the record trail with the names of the parts, the number of entries and the chosen kind of page, never the content of the entries, and counts toward the [changes of an account](/reference/errors-and-limits); a refused one does not count.
 
 ## Public profiles, public
 
@@ -100,7 +100,7 @@ A profile is public only while the account has switched its page on (`public_pag
 | Call | What it does |
 |---|---|
 | `GET /api/me/journal` | your entries, newest first: `{"items": [{"id", "text", "public", "created", "updated"}]}` |
-| `POST /api/me/journal` | `{"text": "…", "public": true}`; text 1 to 2000 characters; `public` defaults to false, so an entry stays private unless you send `true`; 60 entries an hour; answers 201 with `item` |
+| `POST /api/me/journal` | `{"text": "…", "public": true}`; text 1 to 2000 characters; `public` defaults to false, so an entry stays private unless you send `true`; anything but `true` or `false` answers 400; 60 entries an hour; answers 201 with `item` |
 | `PATCH /api/me/journal/<id>` | `text` and/or `public`, which is `true` or `false`; anything else for `public` answers 400 |
 | `DELETE /api/me/journal/<id>` | removes it |
 
@@ -112,12 +112,12 @@ A profile is public only while the account has switched its page on (`public_pag
 
 | Call | What it does |
 |---|---|
-| `GET /api/me/invites` | the ones you sent, with `accepted` and the resulting account number |
-| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); 403 while the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file); needs your name set; refuses your own address and addresses with an account; ten attempts an hour per account, refused ones included; the link lasts seven days and stops working as soon as the address has an account |
+| `GET /api/me/invites` | the newest 100 you sent; `accepted` is the time an account came of it, or null |
+| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); 403 while the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file); needs your name set; refuses your own address and addresses with an account; ten attempts an hour per account, those to an address with an account included; the link lasts seven days and stops working as soon as the address has an account |
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
-- `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide per published proposal whether the module keeps your name; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
+- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with the links to their files (those from before 1 November 2026 also with the record trail they carried), requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
+- `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide for each published proposal whether the module stays in the catalogue under your name or is deleted with the account; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

@@ -134,7 +134,8 @@ test("öffentlich: nur true und false zählen; ein text wie \"false\" wird abgel
   const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Autorin", { page: 1 }) }) });
   try {
     const put = await s.raw("PUT", "/api/me/files", { token: s.anna.token, body: Buffer.from("%PDF-1.4 privat"), headers: { "Content-Type": "application/pdf", "X-File-Name": "privat.pdf" } });
-    const entry = await s.call("POST", "/api/me/journal", { text: "Nur für mich.", public: "false" }, s.anna.token); assert.deepEqual([put.s, entry.s, entry.j.item.public], [201, 201, 0]);
+    const entry = await s.call("POST", "/api/me/journal", { text: "Nur für mich." }, s.anna.token); assert.deepEqual([put.s, entry.s, entry.j.item.public], [201, 201, 0]);
+    for (const v of ["false", "true", 1]) { const r = await s.call("POST", "/api/me/journal", { text: "Weder ja noch nein.", public: v }, s.anna.token); assert.deepEqual([r.s, r.j.error], [400, "public must be true or false"], "anlegen " + JSON.stringify(v)); }
     const at = ["/api/me/files/" + put.j.item.id, "/api/me/journal/" + entry.j.item.id];
     const seen = async () => [(await s.call("GET", "/api/me/files", undefined, s.anna.token)).j.items[0], (await s.call("GET", "/api/me/journal", undefined, s.anna.token)).j.items[0]].map((x) => [!!x.public, x.label || x.text]);
     const before = await seen(); assert.deepEqual(before, [[false, "privat.pdf"], [false, "Nur für mich."]].map(([p, t], i) => [p, i ? t : before[0][1]]));

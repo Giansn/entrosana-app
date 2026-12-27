@@ -3248,8 +3248,8 @@
   "how": "nav"
  },
  "dev.nav.concepts.record-trail.desc": {
-  "text": "The chain that proves the history.",
-  "src": "86dfa974",
+  "text": "How a later change shows.",
+  "src": "345bc270",
   "where": [
    "docs-dev/pages.json"
   ],
@@ -4008,8 +4008,8 @@
   "how": "nav"
  },
  "docs.nav.concepts.record-trail.desc": {
-  "text": "The chain that proves the history.",
-  "src": "86dfa974",
+  "text": "How a later change shows.",
+  "src": "345bc270",
   "where": [
    "docs-site/pages.json"
   ],
@@ -21206,8 +21206,8 @@
   "at": "assets/submit.js:102"
  },
  "submit.keep.help": {
-  "text": "Off: erasing your data takes the module out of the catalogue. You can change this on the status page at any time.",
-  "src": "44eace28",
+  "text": "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.",
+  "src": "c0b7b894",
   "where": [
    "assets/submit.js"
   ],

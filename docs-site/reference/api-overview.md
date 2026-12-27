@@ -1,10 +1,10 @@
 # API overview
 
-The entrosana platform's API sits under `https://entrosana.app/api/`. Everything the pages do, they do through it, so everything you see on the platform you can also do from a script.
+The entrosana platform's API sits under `https://entrosana.app/api/`. Whatever the pages ask of the server, store there or change there goes through it, so you can do that from a script too. Projects and the record trail are not part of it: they live only in your browser.
 
 ## Conventions
 
-- **JSON in, JSON out.** Send `Content-Type: application/json`; answers are JSON with a status code. The one exception is a file upload, which sends the bytes as the body.
+- **JSON in, JSON out.** Send `Content-Type: application/json`; answers are JSON with a status code. The exceptions are files and pictures: a file upload sends the bytes as the body, and reading a file or a picture returns bytes.
 - **Errors** carry the status code and a body `{"error": "…"}` with the reason in plain words. See [Errors and limits](/reference/errors-and-limits).
 - **Public reads need no token.** Account calls send `Authorization: Bearer <token>`, see [Authentication](/reference/authentication).
 - **Times** are ISO 8601 in UTC, for example `2026-09-11T14:02:10.421Z`.
@@ -50,4 +50,4 @@ curl https://entrosana.app/api/healthz
 | `POST /api/contributions` | a proposal |
 | `POST /api/verify/request` | a sign-in or confirmation link |
 
-> **Note:** The origin behind the API is one machine in Switzerland behind Cloudflare. Be gentle: the rate limits on the last page are there for a class behind one address, not for load tests.
+> **Note:** The origin behind the API is one machine in Switzerland behind Cloudflare. Be gentle: the limits under [Errors and limits](/reference/errors-and-limits) are there for a class behind one address, not for load tests.

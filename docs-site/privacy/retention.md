@@ -1,6 +1,6 @@
 # What is kept, and for how long
 
-Most things the entrosana platform stores have a deletion date; where there is none, the table says so. The record chain is kept permanently, and the reason is on the [record trail](/concepts/record-trail) page.
+Many things the entrosana platform stores have a deletion date; where there is none, the table says so. The record chain is kept permanently, and the reason is on the [record trail](/concepts/record-trail) page.
 
 | What | Stored | For how long |
 |---|---|---|
@@ -17,7 +17,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 | Applications | the text you write to become a contributor | 24 months after the decision; one that waits for a decision has no date, it stays until it is decided or you erase your account |
 | Requests and reports | name, address, organisation, kind, text | 180 days |
 | Invitations | the address you invite and your message | unanswered ones 180 days; an accepted one has no date, it stays until you erase your account, and if the person you invited erases theirs, their address is taken out of it |
-| Services | name, kind, a description, a group and a place, and the latest result; for a heartbeat a hash of its secret address and the last status it sent; for a check the address to check | until you remove them or erase your account |
+| Services | name, kind, a description, a category and a place, and the latest result; for a heartbeat a hash of its secret address and the last status it sent; for a check the address to check | until you remove them or erase your account |
 | Points | your account number, the module and the time | until you take the point back, the module leaves the catalogue or you erase your account |
 | Sign-in and confirmation links | the address the link was sent to, a hash of the link, its purpose and expiry, the name typed into the form if there was one, and for a proposal's link the number of the proposal | 20 minutes for sign-in, one hour for a confirmation, seven days for an invitation; removed seven days after use or expiry |
 | Request log of the platform | IP address, path, status, duration, account number when signed in | 14 days |
@@ -33,4 +33,4 @@ What is kept in your browser: your projects, the board's record trail, your sign
 
 ## Dormant accounts
 
-No sign-in for 24 months brings a notice by mail; three months later without a sign-in the account is erased like a self-erasure, with the attribution set on each module. The three months count from a notice that went out: if the letter cannot be sent, the platform tries again every six hours and erases nothing.
+No sign-in for 24 months brings a notice by mail; three months later without a sign-in the account is erased like a self-erasure; for its modules, the choice shown on the status page applies. The three months count from a notice that went out: if the letter cannot be sent, the platform tries again every six hours and erases nothing until then.

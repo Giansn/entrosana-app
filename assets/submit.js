@@ -143,7 +143,7 @@
   var keepWrap = el("label", "toggle"); var keep = el("input"); keep.type = "checkbox"; keep.id = "keep-attr"; keep.setAttribute("aria-describedby", "keep-help");
   var track = el("span", "toggle__track"); track.appendChild(el("span", "toggle__dot")); keepWrap.appendChild(keep); keepWrap.appendChild(track);
   keepWrap.appendChild(el("span", "toggle__label", t("submit.keep.label", "Keep an admitted module published under my name even if I erase my data later.")));
-  var keepHelp = el("p", "help", t("submit.keep.help", "Off: erasing your data takes the module out of the catalogue. You can change this on the status page at any time.")); keepHelp.id = "keep-help";
+  var keepHelp = el("p", "help", t("submit.keep.help", "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.")); keepHelp.id = "keep-help";
   var priv = el("p", "help"); priv.appendChild(document.createTextNode(t("submit.privacy.lead", "What we store and for how long: ")));
   var pa = el("a", null, t("submit.privacy.link", "privacy on entrosana.com")); pa.href = "https://entrosana.com/privacy/"; pa.rel = "noopener"; priv.appendChild(pa); priv.appendChild(document.createTextNode("."));
   choice.appendChild(keepWrap); choice.appendChild(keepHelp); choice.appendChild(priv); g3.appendChild(choice); form.appendChild(g3);

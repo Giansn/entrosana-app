@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 
-import { freePort, ended } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
+import { freePort, ended, up as service } from "./api-stand-in.mjs";   // ein freier Port vom System, kein gewürfelter (vierte Runde)
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const NOW = new Date().toISOString();
 
@@ -172,4 +172,16 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
   const { db } = open(join(dir, "hub.sqlite"));
   assert.equal(db.prepare("SELECT text FROM audit WHERE kind = 'contact.mail'").get().text, "website form mail failed: SMTPDataError 554");
   db.close(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+});
+// «Lebt die Datenbank?» (2026-12-27, Fund D6 beim Übersetzen): die Zählung stand ausserhalb des try, und wenn sie scheiterte, kam
+// 500 «internal» statt der 503, die die Docs nennen. «SELECT 1» allein merkt es nicht: es liest nichts aus der Datei.
+test("healthz: antwortet die datenbank nicht, kommt 503 mit db «fail», nicht 500", async () => {
+  const s = await service();
+  try {
+    let r = await s.call("GET", "/api/healthz"); assert.equal(r.s, 200); assert.equal(r.j.ok, true); assert.equal(r.j.db, "ok"); assert.ok(r.j.migrations >= 29);
+    s.read((db) => db.exec("ALTER TABLE migrations RENAME TO weg"));
+    r = await s.call("GET", "/api/healthz"); assert.deepEqual([r.s, r.j], [503, { ok: false, db: "fail", migrations: null }]);
+    s.read((db) => db.exec("ALTER TABLE weg RENAME TO migrations"));
+    assert.equal((await s.call("GET", "/api/healthz")).s, 200, "sobald sie wieder antwortet, 200");
+  } finally { await s.down(); s.clean(); }
 });

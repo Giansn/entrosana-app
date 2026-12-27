@@ -21,6 +21,7 @@ import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
+import { readCatalogue } from "../publish.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
@@ -54,6 +55,10 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "services.info.intro": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking. It sends no message when something is down, so look in here from time to time.",
     // Die Liste liegt im Browser der Person und lässt sich ändern; das Nachrechnen zeigt es (T13).
     "page.records.nothingHereCanBe": "A later change shows: each line is tied to the one before it.",
+    // Ohne «behalten» geht das Modul mit dem Konto, auch wenn ein Konto nach zwei Jahren ohne Anmeldung gelöscht wird (T18; eraseActor, dormantTick).
+    "submit.keep.help": "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.",
+    // Die Kette beweist nichts, sie zeigt eine spätere Änderung (T19; pages.json in beiden Ordnern).
+    "docs.nav.concepts.record-trail.desc": "How a later change shows.", "dev.nav.concepts.record-trail.desc": "How a later change shows.",
     // Das Werkzeug liest seine eigene Kopie und nennt Quelle und Verweis; es prüft nicht auf be.lehrplan.ch (T14).
     "page.tools.gettingAnOverviewOf": "Getting an overview of 2,000+ competencies can be hard. This tool gives you a quotation with its source and the link to check it on be.lehrplan.ch.",
     "page.tools.weAimToProvide": "We aim to provide solutions for your specific use case of automations and API calls. Public and local large language models (LLM) are planned.",
@@ -100,6 +105,12 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
 const OWNER = { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 30 * 86400e3).toISOString(), id: 1, standing: "owner" }) };
 const PROPOSAL = { id: 7, title: "Garten", status: "confirmed", area: "social", created: "2026-12-01T10:00:00.000Z", actor_id: 2, files: [], records: [], checks: [], trail_ok: null };
 const review = async (search, api) => { const p = await page({ script: "assets/review.js", hosts: ["review"], path: "/review", search, store: OWNER, api }); assert.deepEqual(p.errors, []); return p; };
+// Zwei ältere Einträge trugen noch, was neue nicht mehr tragen (T16, T20): eine Zeile über eine Aufzeichnung, die niemand geprüft
+// hat, und «not yet edited» bei einem Modul, das längst im Katalog steht.
+test("katalog: kein veröffentlichtes modul nennt eine ungeprüfte aufzeichnung oder heisst noch «not yet edited»", () => {
+  const list = readCatalogue(join(ROOT, "assets", "catalogue.js")).modules.list.filter((e) => e.track === "contributed"); assert.ok(list.length >= 2);
+  for (const e of list) { assert.doesNotMatch(JSON.stringify(e.facts || []), /not verified|not yet/i, e.slug); assert.ok((e.facts || []).length >= 3, e.slug); }
+});
 test("prüfseite: «take into review» fragt nach keinem grund; jeder entscheid verlangt ihn und sagt, dass er per brief geht", async () => {
   const sent = [], open = async (status) => { const p = await review("?c=7", { "GET /api/contributions/7": () => [200, { ok: true, item: { ...PROPOSAL, status } }], "PATCH /api/contributions/7": (r) => { sent.push(r.body); return [200, { ok: true }]; } });
     const form = p.body.querySelector(".rev__form"); return { p, step: form.querySelector("select"), field: form.querySelector("textarea"), button: form.querySelector("button"), says: () => form.querySelector("p").textContent }; };
@@ -160,7 +171,7 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
     assert.doesNotMatch(t, /only your own signed-in devices|Mail to info@entrosana\.com is read by people|Teachers and schools|everything the platform holds/, name);
   }
   for (const [name, t] of both("privacy/retention.md")) {
-    assert.ok(t.startsWith("# What is kept, and for how long\n\nMost things the entrosana platform stores have a deletion date; where there is none, the table says so."), name);
+    assert.ok(t.startsWith("# What is kept, and for how long\n\nMany things the entrosana platform stores have a deletion date; where there is none, the table says so."), name);
     assert.ok(t.includes("| Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |"), name);
     assert.ok(t.includes("| Proposals, accepted | the same | no deletion date; kept while the proposal is accepted or its module is in the catalogue |"), name + ": die Zeile für angenommene Vorschläge");
     assert.ok(t.includes("| Proposals, rejected or withdrawn | the same | no deletion date; you can delete them on the status page |"), name + ": die Zeile für abgelehnte und zurückgezogene");
@@ -177,7 +188,7 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   // schickt einen, und die Prüfungen vor dem Veröffentlichen zeigt die Prüfseite, nicht die Statusseite der Person.
   for (const [name, t] of both("concepts/review-and-publishing.md")) {
     assert.ok(t.includes("- **Take into review:** a reviewer or the owner. It is a step, not a decision: it needs no reason, and no mail goes out.\n- **Admit, reject:** a reviewer or the owner, always with a reason of at least three characters."), name);
-    assert.ok(t.includes("- **Take back:** the owner alone, with a reason that goes to the submitter by mail."), name); assert.ok(t.includes("The reason stays with the proposal, not in the trail."), name);
+    assert.ok(t.includes("- **Take back:** the owner alone, with a reason that goes to the submitter by mail."), name); assert.ok(t.includes("The reason stays with the proposal, not in the record."), name);
     assert.doesNotMatch(t, /account number and the reason|status page of the proposal shows the same|[Aa]dmit, hold/, name);
   }
   assert.doesNotMatch(read("assets", "status.js"), /\.checks\b/, "zeigt die Statusseite die Prüfungen doch, darf es auch in den Docs stehen");

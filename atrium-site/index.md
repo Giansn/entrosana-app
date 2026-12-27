@@ -11,8 +11,8 @@ The Atrium is the coming forum of the entrosana platform: the place to talk abou
 
 - Threads per module, so a question about a lesson lands with the people who wrote it.
 - A place for translations and rewrites of the docs to be read aloud and argued over before they go live.
-- The same accounts as the platform: one sign-in, the same names, the same record trail.
+- The same accounts as the platform: one sign-in, the same names, the same platform record.
 
 ## Until then
 
-Questions go to [info@entrosana.com](mailto:info@entrosana.com) or through the [request form](https://entrosana.app/request). Reports about a module go through the form on the module's page.
+Questions go to [info@entrosana.com](mailto:info@entrosana.com) or through the [request form](https://entrosana.app/request). To report a module, use **Report this module** on its page.

@@ -10,7 +10,7 @@
     { "key": "concepts/modules-and-areas", "label": "Modules and areas", "desc": "What a module is, its state, its contributors." },
     { "key": "concepts/review-and-publishing", "label": "Review and publishing", "desc": "From proposal to catalogue, and who decides." },
     { "key": "concepts/services-and-heartbeats", "label": "Services and heartbeats", "desc": "Two directions of a check." },
-    { "key": "concepts/record-trail", "label": "Record trail", "desc": "The chain that proves the history." } ] },
+    { "key": "concepts/record-trail", "label": "Record trail", "desc": "How a later change shows." } ] },
   { "title": "How to", "items": [
     { "key": "how-to/propose-a-module", "label": "Propose a module", "desc": "The form, the confirmation, the status page." },
     { "key": "how-to/edit-a-module", "label": "Edit a published module", "desc": "Text, state, facts and links." },

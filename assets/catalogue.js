@@ -124,8 +124,7 @@ window.__catalogue = {
     "facts":[
      ["Area","technical"],
      ["Contributed by","SYGNIF"],
-     ["Status","admitted; text as submitted, not yet edited"],
-     ["Record trail","not verified"]
+     ["Status","published; text as submitted by the contributor"]
     ],
     "downloads":[
      {"lang":"Files", "files":[["Slides (PPTX, editable)","https://entrosana.com/wp-content/uploads/2026/09/sygnif-gpu-memory-en.pptx"],["Slides (PDF)","https://entrosana.com/wp-content/uploads/2026/09/sygnif-gpu-memory-en.pdf"]]}
@@ -146,8 +145,7 @@ window.__catalogue = {
     "facts":[
      ["Area","technical"],
      ["Contributed by","SYGNIF"],
-     ["Format","a 90-minute lesson, on paper"],
-     ["Record trail","not verified"]
+     ["Format","a 90-minute lesson, on paper"]
     ],
     "area":"technical",
     "updated":"2026-09-09"

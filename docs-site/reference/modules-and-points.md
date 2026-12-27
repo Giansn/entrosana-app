@@ -4,7 +4,7 @@ Published modules are catalogue entries with contributors. This page covers edit
 
 ## Your modules
 
-`GET /api/me/modules` lists the modules you contribute to; for the team, every module.
+`GET /api/me/modules` lists the modules you contribute to; for the owner, every module.
 
 ```json
 {"items": [{"slug": "values-and-community", "title": "…", "who": "…", "lede": "…", "about": "…", "note": null, "meta": "…",
@@ -17,7 +17,7 @@ Published modules are catalogue entries with contributors. This page covers edit
 
 ## Edit a module
 
-`PATCH /api/me/modules/<slug>` with any of the fields. The catalogue file is rewritten at once and `updated` is stamped. While the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file) the call answers 403; other contributors and the team can still change the module.
+`PATCH /api/me/modules/<slug>` with any of the fields. The catalogue file is rewritten at once and `updated` is stamped. While the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file) the call answers 403; other contributors and the owner can still change the module.
 
 | Field | Rule |
 |---|---|
@@ -40,7 +40,7 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 
 | Call | What it does |
 |---|---|
-| `POST /api/me/modules/<slug>/contributors` | `{"email": "…"}`; the address must belong to an account with contributor standing and a name; answers the new list |
+| `POST /api/me/modules/<slug>/contributors` | `{"email": "…"}`; the address must belong to an account with contributor standing and a name; answers the module with the new list |
 | `DELETE /api/me/modules/<slug>/contributors/<id>` | removes one; a module keeps at least one contributor |
 
 ## Points

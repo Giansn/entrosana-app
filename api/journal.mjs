@@ -15,8 +15,10 @@ export function listJournal(db, actorId, publicOnly = false) {
 // vorher machte die Schnittstelle alles öffentlich, was nicht ausdrücklich privat war, und das Formular kam angekreuzt.
 // Bestehende Einträge behalten ihren Stand; die Spalte selbst hat aus 011-journal.sql noch DEFAULT 1, geschrieben wird
 // aber nur hier, immer mit Wert.
+// Ja oder nein in einer Anfrage: nur true und false. Sonst gälte jeder Text als ja, auch "false" (2026-12-27, Fund D1).
+export function yesNo(v, name) { if (typeof v !== "boolean") throw err(400, name + " must be true or false"); return v ? 1 : 0; }
 export function addEntry(db, actor, text, pub) {
-  pub = pub === true || pub === 1;
+  pub = pub === undefined ? 0 : yesNo(pub, "public");
   text = String(text || "").trim();
   if (!actor || !actor.id) throw err(401, "no actor");
   if (text.length < 1 || text.length > MAX_TEXT) throw err(400, `text must be 1 to ${MAX_TEXT} characters`);
@@ -25,8 +27,6 @@ export function addEntry(db, actor, text, pub) {
   append(db, { kind: "journal.add", actor_id: actor.id, resource: "journal:" + id, text: pub ? "entry added (public)" : "entry added (private)" });
   return db.prepare("SELECT id, text, public, created, updated FROM journal WHERE id = ?").get(id);
 }
-// Ja oder nein in einer Anfrage: nur true und false. Sonst gälte jeder Text als ja, auch "false" (2026-12-27, Fund D1).
-export function yesNo(v, name) { if (typeof v !== "boolean") throw err(400, name + " must be true or false"); return v ? 1 : 0; }
 export function updateEntry(db, actor, id, patch) {
   const row = db.prepare("SELECT * FROM journal WHERE id = ? AND actor_id = ?").get(Number(id), actor.id);
   if (!row) throw err(404, "not found");

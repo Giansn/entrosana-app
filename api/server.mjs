@@ -246,9 +246,9 @@ function notify(submitter, c, what, reason, url) {
 const routes = new Map();
 
 routes.set("GET /api/healthz", (ctx) => {
-  let dbOk = false;
-  try { dbOk = db.prepare("SELECT 1 AS one").get().one === 1; } catch {}
-  const n = db.prepare("SELECT COUNT(*) AS n FROM migrations").get().n;
+  // Die Zählung ist die Probe: «SELECT 1» läse nichts aus der Datei, und ausserhalb des try ergab ihr Scheitern 500 (2026-12-27, Fund D6).
+  let n = null; try { n = db.prepare("SELECT COUNT(*) AS n FROM migrations").get().n; } catch { /* antwortet nicht: 503 */ }
+  const dbOk = n !== null;
   send(ctx.res, dbOk ? 200 : 503, { ok: dbOk, db: dbOk ? "ok" : "fail", migrations: n });
 });
 

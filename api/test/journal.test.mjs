@@ -36,10 +36,13 @@ test("journal: ein eintrag ist privat, solange er nicht ausdrücklich öffentlic
   const { db } = open(":memory:"); const now = new Date().toISOString();
   const a = db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page) VALUES ('email','p@x.ch','Pia Test',?,?,1)").run(now, now).lastInsertRowid;
   const actor = { id: a, kind: "email" };
-  for (const v of [undefined, null, false, 0, "", "1", "true", "yes", {}, []]) assert.equal(addEntry(db, actor, "ohne ausdrückliches ja", v).public, 0, "wert: " + JSON.stringify(v));
+  for (const v of [undefined, false]) assert.equal(addEntry(db, actor, "ohne ausdrückliches ja", v).public, 0, "wert: " + JSON.stringify(v));
+  // Alles andere ist weder ja noch nein und wird abgelehnt, statt still privat zu werden (Fund D1).
+  const n = listJournal(db, a).length; for (const v of [null, 0, 1, "", "1", "true", "false", "yes", {}, []]) assert.throws(() => addEntry(db, actor, "ohne ausdrückliches ja", v), /^Error: public must be true or false$/, "wert: " + JSON.stringify(v));
+  assert.equal(listJournal(db, a).length, n, "abgelehnt heisst: nichts gespeichert");
   assert.equal(addEntry(db, actor, "nur der text").public, 0);
   assert.equal(publicProfile(db, a).journal.length, 0); assert.equal(searchPublic(db, "ausdrückliches").journal.length, 0);
-  const pub = addEntry(db, actor, "öffentlich gewollt", true); assert.equal(pub.public, 1); assert.equal(addEntry(db, actor, "auch", 1).public, 1);
+  const pub = addEntry(db, actor, "öffentlich gewollt", true); assert.equal(pub.public, 1); assert.equal(addEntry(db, actor, "auch", true).public, 1);
   assert.equal(publicProfile(db, a).journal.length, 2);
   // Wer nur den Text ändert, ändert die Sichtbarkeit nicht: öffentlich bleibt öffentlich, privat bleibt privat.
   assert.equal(updateEntry(db, actor, pub.id, { text: "öffentlich gewollt, verbessert" }).public, 1);

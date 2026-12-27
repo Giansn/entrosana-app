@@ -16,7 +16,7 @@ Your list of services, the checks the entrosana platform runs, and the heartbeat
 
 `kinds` holds what this account may add, and `outbound` says whether checks that connect from the platform's server (`url`, `mcp`, `tcp`, `tls`) are open to it. At present they are for the team, the owner and the reviewers, who get all five kinds and `true`; every other account gets `["webhook"]` and `false`. An entry of such a check in an account they are not open to carries `"paused": true`, the state `wait` and the status «not checked at present», and the timer leaves it out.
 
-`state` is `ok`, `warn`, `off` or `wait`; `target_hint` is the origin of a checked address, never the full address. The team reads the full address of every account's services through `GET /api/services` (see [Team endpoints](/reference/team-endpoints)). For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
+`state` is `ok`, `warn`, `off` or `wait`; `target_hint` shows only scheme and host of a web address, never the path; for a port or a certificate the whole target. The team reads the full address of every account's services through `GET /api/services` (see [Team endpoints](/reference/team-endpoints)). For the owner, `machine` carries the snapshot of the platform's own machine: `{"host", "read", "services": [{"group", "name", "what", "where", "state", "status", "flag"}]}`.
 
 ## Add
 
@@ -50,7 +50,7 @@ curl -X POST https://entrosana.app/api/me/services -H "Authorization: Bearer $T"
 {"ok": true, "item": {…}, "hook_url": "https://entrosana.app/api/hooks/EcJEZwnZgpxwi4XNIjmkIzRV6yeVgml2ENb2Qa1AK2Q"}
 ```
 
-`hook_url` appears only in this answer and only for a heartbeat. A check from an account the checks are not open to answers 403 «checks that connect from our server are for the team at present; a heartbeat works for every account», before any name is looked up. For a check, the first check runs before the answer comes back, so `item` already carries a result; if six checks are running at that moment, `item` says «not checked yet» and the timer runs the first check within a minute. Creating answers 429 after 30 attempts in an hour. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. The server's own addresses count as private, the public ones included. Up to 30 services per account, 409 beyond.
+`hook_url` appears only here and in the answer to a rotation, and only for a heartbeat. A check from an account the checks are not open to answers 403 «checks that connect from our server are for the team at present; a heartbeat works for every account», before any name is looked up. For a check, the first check runs before the answer comes back, so `item` already carries a result; if six checks are running at that moment, `item` says «not checked yet» and the timer runs the first check within a minute. Creating answers 429 after 30 attempts in an hour. Private targets are refused with 400 unless the account is the owner; the host is resolved and its addresses checked, so a public name pointing into a private range is refused too. The server's own addresses count as private, the public ones included. Up to 30 services per account, 409 beyond.
 
 ## Change, check, rotate, remove
 

@@ -1,16 +1,16 @@
 # Team endpoints
 
-Calls for reviewers and the owner. They accept a bearer token of an account with the reviewer or owner role, or the console's service token. Everyone else gets 403, signed-out callers 401.
+Calls for reviewers and the owner. They accept a bearer token of an account with the reviewer or owner role, or the console's service token. Other accounts get 403, or their own entries in the lists of proposals and modules; signed-out callers get 401.
 
 ## The queue
 
 | Call | Role | What it does |
 |---|---|---|
-| `GET /api/contributions` | team | every proposal with state, submitter and the gate checks |
+| `GET /api/contributions` | team | the newest 200 proposals with their state; the submitter's account number and the failed checks come with a single proposal |
 | `PATCH /api/contributions/<id>` with `{"status": "reviewing"}` | team | opens a confirmed proposal; needs no reason, keeps none and mails nobody |
 | `PATCH /api/contributions/<id>` with `{"status": "admitted"}` or `"rejected"` and `reason` | team | decides; reason at least three characters, mailed to the submitter |
 | `PATCH /api/contributions/<id>` with `{"status": "published"}` and `reason` | owner | publishes an admitted or reviewing proposal in one step; refused with 409 and the list of failed checks while the gate is closed |
-| `PATCH /api/contributions/<id>` with `{"status": "admitted"}` from `published` | owner | takes a module back from the catalogue |
+| `PATCH /api/contributions/<id>` with `{"status": "admitted"}` from `published` | owner | takes a module back from the catalogue; needs a `reason` too |
 
 Publishing is the owner's step alone since 2026-09-10; a reviewer's attempt answers 403.
 
@@ -26,22 +26,22 @@ Publishing is the owner's step alone since 2026-09-10; a reviewer's attempt answ
 | Call | What it does |
 |---|---|
 | `GET /api/actors` | every account with roles, standing, profile, counts of contributions, open applications, devices, invitations, services and files, `dormant_notice`, `public_page`, `page_kind` (`person` or `organisation`, also while the page is off), `hold` (`null`, or since when and why the team holds the account out of public view), and `confirmed`: the time of the first confirmation, or null for the placeholder of a proposal whose link has not been opened |
-| `GET /api/invites` | every invitation with inviter and outcome |
+| `GET /api/invites` | the newest 500 invitations with inviter and outcome |
 | `GET /api/requests`, `?all=1` | open requests; `PATCH /api/requests/<id>` with `{"handled": true}` marks one |
 | `GET /api/services` | every account's services with account and target, plus the machine snapshot |
-| `GET /api/me/modules` | for the team, every published module |
+| `GET /api/me/modules` | for the owner, every published module; everybody else, reviewers included, gets the ones they contribute to |
 | `GET /api/audit/verify` | the check of the record chain: whether it holds, and how many lines it has |
 
 ## Roles
 
-Roles are not granted through the API. The owner grants and revokes them on the machine:
+The contributor role comes with the decision on an application (`PATCH /api/applications/<id>`). The owner grants and revokes roles on the server:
 
 ```bash
 node api/admin.mjs grant someone@example.org reviewer
 node api/admin.mjs revoke someone@example.org reviewer
 ```
 
-Each is a line in the record trail.
+The roles are `contributor`, `reviewer` and `owner`. Each is a line in the record trail; no mail goes out.
 
 ## Holds
 

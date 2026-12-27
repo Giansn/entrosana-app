@@ -1,6 +1,6 @@
 # Errors and limits
 
-Every error is a status code and a body `{"error": "…"}` with the reason in plain words. Some carry one extra field, noted below.
+Every error is a status code and a body `{"error": "…"}` with the reason in plain words. Some carry one extra field, described with the call.
 
 ## Status codes
 
@@ -11,11 +11,11 @@ Every error is a status code and a body `{"error": "…"}` with the reason in pl
 | 403 | the token is valid but the account may not do this |
 | 404 | nothing under this identifier, or nothing you may see |
 | 409 | the state does not allow it: a closed gate, a second open application, the 30th service, the owner erasing itself, a stale token (`"fresh_required": true`) |
-| 410 | a sign-in link that was used or has expired |
-| 411, 413, 415 | a file upload without a length, too large, or of a kind not accepted |
+| 410 | a link from a mail that was used, has expired or is not valid |
+| 411, 413, 415 | a file upload without a length, too large, or of a kind not accepted; on the other calls the body is too large (413) or was not sent as JSON (415) |
 | 429 | a rate limit reached; try again later |
 | 502 | a mail could not be sent |
-| 503 | the database does not answer; `GET /api/healthz` says so |
+| 503 | 40 files are being downloaded already; whether the database answers, `GET /api/healthz` tells |
 
 ## Rate limits
 
@@ -32,7 +32,7 @@ Counted in memory per hour, not stored; a restart of the platform empties them. 
 | changes of an account | 120 an hour, 1200 for the team: every call that writes a line into the platform's record, such as saving the profile, the portfolio, a picture, a journal entry, a file, a service, a module, or the data export; beyond it the answer is «too many changes this hour; try again later». Signing out, on this device or on others, and erasing the account are not counted and always work. Taking something back (making an entry or a file private, deleting it, removing the picture, a link or a work, switching off a section or the whole public page, withdrawing or deleting a proposal, taking your name off a module, removing a contributor or a service) is counted but never refused |
 | downloads of files at the same time | 40 for the whole platform; beyond it the answer is 503 with `Retry-After` |
 | all other mails in total | 60 calls an hour that send mail; a request sends two letters. Beyond it nothing is sent later: a proposal without a session for its address, an invitation and the contact form answer 429 and store nothing (send the proposal again later, or signed in, or write to info@entrosana.com); a request is stored, but neither its receipt nor the notice to the team goes out (the team still finds it in its list); the notices to the team about a new application or a confirmed proposal are left out the same way (both stand on the team's review page); the notice to a dormant account waits for the next run, six hours later, and its three months count only from a notice that went out. Letters about a decision and the notice about a new device are not counted and always go out |
-| invitations | 10 attempts an hour per account, refused ones included |
+| invitations | 10 attempts an hour per account, those to an address with an account included |
 | searches | 1200 an hour per origin |
 | journal entries | 60 an hour per account |
 | points | 120 changes an hour per account |
@@ -45,9 +45,9 @@ Counted in memory per hour, not stored; a restart of the platform empties them. 
 
 | What | Limit |
 |---|---|
-| request body | JSON of a few kilobytes; a file upload up to 50 MB |
+| request body | JSON up to 256 KB; a file upload up to 50 MB |
 | services per account | 30 |
 | files per account | 200, 400 MB in total |
 | journal entry | 2000 characters |
 | proposal summary | 4000 characters; 10 file links |
-| module text | 4000 characters; 12 facts; 8 links |
+| module text | 4000 characters; 12 facts; 8 lines under «What you get» |

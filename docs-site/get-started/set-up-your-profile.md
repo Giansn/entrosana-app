@@ -7,23 +7,23 @@ A name is needed before you propose or contribute, because work is published und
 | Field | Where it shows | Limit |
 |---|---|---|
 | Name | everywhere your work appears | 2 to 120 characters; only the team's names contain «entrosana» |
-| Organisation or school | public page | 200 |
-| Role | public page: teacher, student, parent, social worker, developer, researcher, other | one of the list |
+| Organisation or school | public page and search | 200 |
+| Role | public page and search: teacher, student, parent, social worker, developer, researcher, other | one of the list |
 | A line about you | public page and search | 280 |
 | Biography | public page | 4000 |
-| Place | public page | 120 |
+| Place | public page; for an organisation also the search | 120 |
 | Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address and nothing after it; one at entrosana is for the team |
 | Website | public page | an https link |
-| Languages | public page | up to the listed codes |
+| Languages | public page | up to 12 from the list |
 | Picture | public page and the rail | stored as a 256 × 256 image |
 
-Change any of them under **Profile** on [your account page](https://entrosana.app/me). Every change is a line in the record trail without the content, only the field name.
+Change any of them under **Profile** on [your account page](https://entrosana.app/me). Each save is one line in the platform's record: the names of the saved fields, never their content.
 
 ## Your public page
 
 Your public page is off until you switch it on: **Show my public page** is the first switch under **Profile** on your account page. It saves at once, without «Save profile», and says so. While it is off, nobody outside the platform's team can open your profile and the search does not find you, whatever you fill in; the team's list of accounts shows your address, what you filled in (without the address of your portfolio, your links and your works) and counts, for example of devices, proposals and files. Switched on, and once you have a name, the page is at `/p/<number>`, also reachable under `/contributors/<name>`. It shows the fields above, your standing, the date you joined, the button to your portfolio, your links, your works and papers, your published modules, and the journal entries and files you mark public. You can switch it off again at any time.
 
-Accounts that had a public page before this switch existed kept it; their switch is on. Your picture follows the switch: while the page is off, its address answers only with the picture's key, and the platform gives that key to your account alone. Two things do not depend on the switch: a published module carries your name, and a file you mark public keeps its link.
+Accounts that had a public page before this switch existed kept it; their switch is on. Your picture follows the switch: while the page is off, its address answers only with the picture's key, and the platform gives that key to your account alone. Two things do not depend on the switch: a published module carries your name, and a file you mark public stays open to anyone who has its link.
 
 ## Portfolio, links, works and papers
 
@@ -35,17 +35,17 @@ Below the profile form, still under **Profile**, you add to your public page:
 
 A label, a title, a place of publication or a summary that contains a link, a web address or an e-mail address is refused, by the same rule as a name: an address belongs in the field made for it, which shows where it leads. Under the title of a work with an address, your page names the site the title leads to, after an arrow (→).
 
-Only `https://` addresses are accepted. The portfolio and the links are saved with one button, the works and papers with another; links and works can be put in any order. They appear on your public page under «Links» and «Works and papers» while the page and that section are switched on. The record trail gets one line per save, with the names of the parts and the number of entries, never their content.
+Only `https://` addresses are accepted. The portfolio and the links are saved with one button, the works and papers with another; links and works can be put in any order. They appear on your public page under «Links» and «Works and papers» while the page and that section are switched on. The platform's record gets one line per save, with the names of the parts and the number of entries, never the content of the entries.
 
 ## Sections of your public page
 
 Your public page has six sections: About, Documents, Links, Works and papers, Contributions, Journal. Under **Sections of your public page** you switch a section off to leave it out, and move sections to change their order; switches and moves save on their own. A section with nothing in it is never shown. «Links» includes your website. The button to your portfolio is not a section: it stands above them as long as the address is filled in.
 
-Switching a section off takes it off your page, and the platform's search no longer finds your journal entries while «Journal» is off. What is public elsewhere stays public: modules published under your name stay in the catalogue, and a file you mark public keeps its link.
+Switching a section off takes it off your page, and the platform's search no longer finds your journal entries while «Journal» is off. What is public elsewhere stays public: modules published under your name stay in the catalogue, and a file you mark public stays open to anyone who has its link.
 
 ## A page for an organisation
 
-Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own. An organisation's page carries the tag «organisation»; while the page is on, the tag also stands in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
+Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own, and the platform's record notes it. An organisation's page carries the tag «organisation»; while the page is on, the tag also stands in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
 
 A public page presents you, or an organisation you may speak for. You state this yourself, and entrosana does not check it. Every organisation's page therefore carries this line below the name: «This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.»
 

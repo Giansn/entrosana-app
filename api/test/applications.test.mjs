@@ -5,6 +5,9 @@ import { open } from "../db.mjs";
 import { openApplication, decideApplication, listApplications, standingOf } from "../applications.mjs";
 import { rolesOf, can } from "../policy.mjs";
 import { publishChecks } from "../contributions.mjs";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { up, ADMIN } from "./api-stand-in.mjs";
 
 test("bewerbung: sammler → offen → freigegeben → contributor; tor und policy folgen", () => {
   const { db, migrations } = open(":memory:"); assert.equal(migrations.total, 29);
@@ -36,4 +39,18 @@ test("bewerbung: sammler → offen → freigegeben → contributor; tor und poli
   assert.equal(can({ id: a, roles: new Set() }, "decide-application"), false);
   assert.equal(can({ id: team, roles: new Set(["reviewer"]) }, "decide-application"), true);
   db.close();
+});
+// Die Rolle «contributor» entziehen (2026-12-27, Fund D4): die Richtlinien sagen «The owner may also withdraw a role; the record
+// shows it.» Für diese eine Rolle ging es nicht, der Befehl kannte sie nicht.
+test("befehl auf dem server: der eigentümer entzieht die rolle contributor; die kette zeigt es, und die person kann sich neu bewerben", async () => {
+  const s = await up({ prepare: (_db, { account }) => ({ cara: account("cara@example.org", "Cara Muster", { role: "contributor" }) }) });
+  try {
+    const admin = (...args) => spawnSync(process.execPath, ["--no-warnings", ADMIN, ...args], { encoding: "utf8", env: { ...process.env, HOME: s.dir, DB_PATH: join(s.dir, "hub.sqlite"), MAIL_SEND: "/bin/true" } });
+    const me = async () => (await s.call("GET", "/api/me", undefined, s.cara.token)).j.standing, apply = () => s.call("POST", "/api/me/apply", { text: "Ich möchte Unterlagen für den Unterricht im Wald beitragen." }, s.cara.token);
+    assert.equal(await me(), "contributor"); assert.equal((await apply()).s, 409);
+    const r = admin("revoke", "cara@example.org", "contributor"); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /revoke: contributor ← cara@example\.org/);
+    assert.equal(await me(), "collector"); assert.equal(s.lines().filter((l) => l.kind === "revoke" && l.text === `role contributor revoked from actor ${s.cara.id}`).length, 1);
+    assert.equal((await apply()).s, 202);
+    assert.notEqual(admin("revoke", "cara@example.org", "beitragende").status, 0, "eine Rolle, die es nicht gibt, nimmt der Befehl nicht an");
+  } finally { await s.down(); s.clean(); }
 });

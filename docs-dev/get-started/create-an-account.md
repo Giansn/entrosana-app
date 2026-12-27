@@ -9,11 +9,11 @@ You register with an e-mail address. There is no password: a link in a mail sign
 3. Press **Send me the link**. The platform mails you a link. It never says whether the address was known before.
 4. Open the link on the device you want to use. It is good for 20 minutes and signs that device in for 30 days.
 
-You are now a **collector**: you can keep a workspace, invite others, give points, report modules, keep files and watch services. Publishing under your name needs contributor standing, see [Standings and roles](/concepts/standings-and-roles).
+You are now a **collector**: you can keep a workspace, invite others, give points, report modules, keep files and add services that report with a heartbeat. Publishing under your name needs contributor standing, see [Standings and roles](/concepts/standings-and-roles).
 
 ## Another device
 
-Every device signs in the same way, with its own link. When a device signs in to an account that exists, the address gets a mail with the time and a rough origin. Under **Devices and sign-out** on the **Account** tab of your account page you see every session and can end one, or all.
+Every device signs in the same way, with its own link. When a device signs in to an account that exists, the account's address gets a mail with the time and the shortened IP address. Under **Devices and sign-out** on the **Account** tab of your account page you see every session and can end one, or all.
 
 > **Tip:** At most three links go to one address within 20 minutes, and each of them works. If the mail does not arrive, check the spam folder before you ask for another.
 

@@ -1,6 +1,6 @@
 # Privacy summary
 
-The binding text is the [privacy statement](https://entrosana.com/privacy/) on entrosana.com, in English and German. This page is the short version for people who use the entrosana platform.
+The binding text is the privacy statement on entrosana.com, in its [German version](https://entrosana.com/de/privacy/); there is an [English version](https://entrosana.com/privacy/) too. This page is the short version for people who use the entrosana platform.
 
 ## Where your data rests
 
@@ -16,7 +16,7 @@ Your profile is not public until you switch your public page on, under Profile o
 
 ## Mail
 
-The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software on one of our own computers in Switzerland, which sorts it by fixed rules. When we prepare an answer, we can pass the content to Claude to draft it; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text). The same software reads the mailbox where mail to info@entrosana.com arrives, and passes a mail that may contain an appointment to Claude. Notices from both mailboxes and the discussion of an answer can run through Telegram. What is recorded there, and under which terms, is in section 6 of the privacy statement.
+The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read by entrosana's own software on one of our own computers in Switzerland, which sorts it by fixed rules. When we discuss a mail or prepare an answer, we can pass the content to Claude. Claude can draft the answer; people decide what goes out. That mailbox also receives the notices the platform itself sends to the team: a module report or a request to contribute (name, address, organisation, text), a confirmed proposal (name, address, title, area) and a contributor application (name, address, its text). The same software reads the mailbox where mail to info@entrosana.com arrives, and passes a mail that may contain an appointment to Claude. We can discuss and answer any mail to this mailbox with Claude. Notices from both mailboxes and our conversations about a mail can run through Telegram. What is recorded there, and under which terms, is in section 6 of the privacy statement.
 
 ## What you can do yourself
 
@@ -29,7 +29,7 @@ For anything else write to info@entrosana.com; the answer comes within 30 days. 
 
 ## Children and schools
 
-The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm that they are 13 or older, or that they register on behalf of a younger learner as their teacher or parent. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
+The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm that they are 13 or older, or that they register on behalf of a younger learner as their teacher or parent. Teachers and other school staff register as adults. In a report about a module, name the group, never a child. The processing register is available on request at info@entrosana.com.
 
 ## Who else receives data
 

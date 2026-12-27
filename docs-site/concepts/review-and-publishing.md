@@ -8,7 +8,7 @@ Nothing enters the catalogue without the owner's step. This page describes the w
 |---|---|
 | received | sent in, address not yet confirmed; deleted after 7 days if it stays so |
 | confirmed | the address was confirmed, or the sender was signed in; waits for review |
-| reviewing | the team has opened it |
+| reviewing | the team has taken it into review |
 | admitted | accepted, not yet in the catalogue |
 | published | in the catalogue under the submitter's name |
 | rejected | declined, with the reason |
@@ -24,12 +24,12 @@ Nothing enters the catalogue without the owner's step. This page describes the w
 
 ## The gate before publishing
 
-Publishing runs a set of checks and refuses if one fails: the submitter has a name, the submitter is a contributor, area and title are set, the summary is there, and file links are well formed. The review page and the console show the list.
+Publishing runs a set of checks and refuses if one fails: the submitter has a name, the submitter is a contributor, area and title are set, the proposal has at least 40 characters, and links to files begin with https://. The review page and the console show what is still missing.
 
 ## What publishing does
 
 - Writes the module into the catalogue file, which lives in the code repository.
-- Adds a line to the record trail with the owner's account number. The reason stays with the proposal, not in the trail.
+- Adds a line to the platform's record with the owner's account number. The reason stays with the proposal, not in the record.
 - Makes the submitter the first contributor of the module.
 - Mails the submitter, with the reason.
 
