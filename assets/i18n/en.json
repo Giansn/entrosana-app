@@ -8431,7 +8431,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:785"
+  "at": "assets/me.js:788"
  },
  "me.invited.confirmFirst": {
   "text": "Please confirm this first.",
@@ -8442,7 +8442,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:791"
+  "at": "assets/me.js:800"
  },
  "me.invited.create": {
   "text": "Create my account",
@@ -8453,7 +8453,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:788"
+  "at": "assets/me.js:795"
+ },
+ "me.invited.keep": {
+  "text": "The link from your mail has not been used yet. If you reload or leave this page before you confirm, open the link in the mail again.",
+  "src": "949cddde",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/me.js:797"
  },
  "me.invited.sub": {
   "text": "One question before your account is created. The platform stores no age; it only asks.",
@@ -8464,7 +8475,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:781"
+  "at": "assets/me.js:784"
  },
  "me.invited.title": {
   "text": "You were invited",
@@ -8475,7 +8486,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:781"
+  "at": "assets/me.js:784"
  },
  "me.journal.add": {
   "text": "Add entry",
@@ -9278,7 +9289,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:775"
+  "at": "assets/me.js:778"
  },
  "me.verify.confirmedOnly": {
   "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
@@ -9289,7 +9300,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:769"
+  "at": "assets/me.js:772"
  },
  "me.verify.expired": {
   "text": "This link has expired. Ask for a new one below.",
@@ -9300,7 +9311,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:774"
+  "at": "assets/me.js:777"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -9333,7 +9344,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:773"
+  "at": "assets/me.js:776"
  },
  "me.verify.void": {
   "text": "This invitation no longer works: this address has an account already. Ask for a sign-in link below.",
@@ -9344,7 +9355,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:772"
+  "at": "assets/me.js:775"
  },
  "me.why.signedOut": {
   "text": "your sign-in on this device has ended; reload this page and sign in again",

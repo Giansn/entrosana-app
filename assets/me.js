@@ -761,9 +761,12 @@
     host.textContent = ""; target = host;
     var sec = block(t("me.verify.eyebrow", "Signing in"), t("me.verify.title", "One moment…"), null);
     api("/api/verify?token=" + encodeURIComponent(linkToken) + (ageOk ? "&age_ok=1" : "")).then(function (r) {
-      // Eine Einladung, die ein Konto anlegt: der Verweis ist noch nicht verbraucht und bleibt in der Adresse, bis die Frage beantwortet ist.
-      if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
+      // Der Verweis steht nach der ersten Antwort nie mehr in der Adresse. Auch nicht, solange eine Einladung noch nach
+      // dem Alter fragt (dritte Runde, P11): dort ist er noch nicht verbraucht, und in der Adresse bliebe er bis zu sieben
+      // Tage im Verlauf des Browsers und reiste als Referer mit jeder Anfrage der Seite. Die Seite behält ihn selbst
+      // (linkToken) und löst ihn mit der Bestätigung ein; wer vorher neu lädt, öffnet den Verweis aus dem Brief noch einmal.
       history.replaceState(null, "", "/me");
+      if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
       if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
       // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
       else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
@@ -782,13 +785,19 @@
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var age = el("input"); age.type = "checkbox"; age.id = "age-ok"; var fA = el("div", "field me__age"); var la = el("label", "toggle"); la.htmlFor = "age-ok";
     la.appendChild(age); var atr = el("span", "toggle__track"); atr.appendChild(el("span", "toggle__dot")); la.appendChild(atr); la.appendChild(el("span", "toggle__label", t("me.signIn.age", "I am 13 or older, or I register on behalf of a younger learner as their teacher or parent."))); fA.appendChild(la);
-    var hg = el("span", "help"); hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
-    var ae = el("span", "help me__age-err"); ae.hidden = true; fA.appendChild(ae); form.appendChild(fA);
-    age.addEventListener("change", function () { if (age.checked) { fA.classList.remove("is-bad"); ae.hidden = true; ae.textContent = ""; } });
+    var hg = el("span", "help"); hg.id = "age-help"; hg.appendChild(document.createTextNode(t("me.invited.accept", "By creating the account you accept "))); var hga = el("a", null, t("me.signIn.guidelines", "the guidelines")); hga.href = "/guidelines"; hg.appendChild(hga); hg.appendChild(document.createTextNode(".")); fA.appendChild(hg);
+    // Die Fehlerzeile (dritte Runde, P11): «Please confirm this first.» erschien nur sichtbar, niemand hörte es, und der
+    // Fokus blieb auf dem Knopf. Jetzt ist die Zeile von Anfang an da und leer (role=alert: was hineinkommt, wird
+    // angesagt), das Feld verweist auf sie, gilt als ungültig und bekommt den Fokus.
+    var ae = el("span", "help me__age-err"); ae.id = "age-err"; ae.setAttribute("role", "alert"); fA.appendChild(ae); form.appendChild(fA);
+    age.setAttribute("aria-describedby", "age-help age-err");
+    age.addEventListener("change", function () { if (age.checked) { fA.classList.remove("is-bad"); ae.textContent = ""; age.removeAttribute("aria-invalid"); } });
     var actions = el("div", "actions"), go = el("button", "btn", t("me.invited.create", "Create my account")); go.type = "submit"; actions.appendChild(go); form.appendChild(actions);
+    // Der Verweis steht nicht mehr in der Adresse (redeem): wer die Seite neu lädt, braucht den aus dem Brief noch einmal.
+    form.appendChild(el("p", "fine", t("me.invited.keep", "The link from your mail has not been used yet. If you reload or leave this page before you confirm, open the link in the mail again.")));
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      if (!age.checked) { fA.classList.add("is-bad"); ae.hidden = false; ae.textContent = t("me.invited.confirmFirst", "Please confirm this first."); return; }
+      if (!age.checked) { fA.classList.add("is-bad"); ae.textContent = t("me.invited.confirmFirst", "Please confirm this first."); age.setAttribute("aria-invalid", "true"); age.focus(); return; }
       redeem(linkToken, true);
     });
   }

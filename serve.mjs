@@ -548,6 +548,11 @@ createServer((req, res) => {
   // Die Antwort, sobald feststeht, ob sie aus dem Suchindex bleiben soll. Bei einer Profilseite hängt das am Konto
   // (profileListed oben) und steckt darum auch im ETag: wer mit dem ETag der freigegebenen Fassung nachfragt, bekommt
   // nach dem Ausschalten die ganze Antwort mit noindex und nicht 304.
+  // Eine Seite, die mit einem Verweis aus einem Brief geöffnet wird (?verify=…: Anmeldung, Einladung, Bestätigung eines
+  // Vorschlags), gibt ihre Adresse niemandem als Referer mit (dritte Runde, P11). Sonst reist der Verweis mit jeder
+  // Datei, die die Seite lädt, und mit jedem Aufruf des Dienstes, bevor das Skript der Seite ihn aus der Adresse nehmen
+  // kann: dreizehn bis vierzehn Anfragen, gemessen in drei Browsern. Alle anderen Seiten bleiben, wie sie waren.
+  const withLink = /[?&]verify=/.test(req.url);
   const answer = (noindex) => {
     const etag = INDEXABLE && route === PROFILE ? entry.etag.replace(/"$/, noindex ? '-n"' : '-i"') : entry.etag;
     if (status === 200 && req.headers["if-none-match"] === etag) {
@@ -563,7 +568,7 @@ createServer((req, res) => {
       "Cache-Control": "no-cache",
       "ETag": etag,
       "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Referrer-Policy": withLink ? "no-referrer" : "strict-origin-when-cross-origin",
       "Content-Security-Policy": CSP,
       "Permissions-Policy": PERMISSIONS,
     };
