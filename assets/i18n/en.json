@@ -15773,7 +15773,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:174"
+  "at": "assets/review.js:175"
  },
  "review.apps.approved": {
   "text": "approved",
@@ -15784,7 +15784,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:192"
  },
  "review.apps.decided": {
   "text": "Decided ({n})",
@@ -15795,7 +15795,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:186"
+  "at": "assets/review.js:187"
  },
  "review.apps.decline": {
   "text": "decline",
@@ -15806,7 +15806,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:174"
+  "at": "assets/review.js:175"
  },
  "review.apps.declined": {
   "text": "declined",
@@ -15817,7 +15817,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:192"
  },
  "review.apps.open": {
   "text": "Open ({n})",
@@ -15828,7 +15828,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:166"
+  "at": "assets/review.js:167"
  },
  "review.apps.placeholder": {
   "text": "Reason, at least three characters",
@@ -15839,7 +15839,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:172"
+  "at": "assets/review.js:173"
  },
  "review.apps.sub": {
   "text": "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail.",
@@ -15850,7 +15850,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:162"
+  "at": "assets/review.js:163"
  },
  "review.apps.title": {
   "text": "Applications",
@@ -15861,7 +15861,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:162"
+  "at": "assets/review.js:163"
  },
  "review.closed.sub": {
   "text": "Your account is not a reviewer. The queue stays closed to it.",
@@ -16444,7 +16444,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/review.js:205"
+  "at": "assets/review.js:206"
  },
  "review.members.count.other": {
   "text": "{count} accounts",
@@ -16455,7 +16455,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/review.js:205"
+  "at": "assets/review.js:206"
  },
  "review.members.counts": {
   "text": "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted",
@@ -16466,7 +16466,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:220"
+  "at": "assets/review.js:221"
  },
  "review.members.hold": {
   "text": "Out of public view since {date}: {reason}",
@@ -16477,7 +16477,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:217"
+  "at": "assets/review.js:218"
  },
  "review.members.noName": {
   "text": "(no name yet)",
@@ -16488,7 +16488,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:211"
+  "at": "assets/review.js:212"
  },
  "review.members.noPage": {
   "text": "no public page",
@@ -16499,7 +16499,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:221"
+  "at": "assets/review.js:222"
  },
  "review.members.onHold": {
   "text": "on hold",
@@ -16510,7 +16510,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:221"
+  "at": "assets/review.js:222"
  },
  "review.members.organisation": {
   "text": "organisation",
@@ -16521,7 +16521,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:213"
+  "at": "assets/review.js:214"
  },
  "review.members.profile": {
   "text": "Profile",
@@ -16532,7 +16532,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:221"
+  "at": "assets/review.js:222"
  },
  "review.members.roles": {
   "text": "roles: {roles}",
@@ -16543,7 +16543,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:219"
+  "at": "assets/review.js:220"
  },
  "review.members.since": {
   "text": "since {date}",
@@ -16554,7 +16554,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:209"
+  "at": "assets/review.js:210"
  },
  "review.members.sub": {
   "text": "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server.",
@@ -16565,7 +16565,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:201"
+  "at": "assets/review.js:202"
  },
  "review.members.title": {
   "text": "Members",
@@ -16576,7 +16576,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:201"
+  "at": "assets/review.js:202"
  },
  "review.nav.applications": {
   "text": "Applications",
@@ -16796,7 +16796,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:199"
+  "at": "assets/review.js:200"
  },
  "review.standing.contributor": {
   "text": "contributor",
@@ -16807,7 +16807,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:199"
+  "at": "assets/review.js:200"
  },
  "review.standing.owner": {
   "text": "owner",
@@ -16818,7 +16818,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:199"
+  "at": "assets/review.js:200"
  },
  "review.standing.reviewer": {
   "text": "reviewer",
@@ -16829,7 +16829,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:199"
+  "at": "assets/review.js:200"
  },
  "review.state.admitted": {
   "text": "admitted, not published",
