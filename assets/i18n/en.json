@@ -6847,7 +6847,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:503"
+  "at": "assets/me.js:506"
  },
  "me.apply.help": {
   "text": "20 to 2000 characters. The team reads it against the rules on /contribute.",
@@ -6858,7 +6858,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:506"
+  "at": "assets/me.js:509"
  },
  "me.apply.intro": {
   "text": "Collectors keep projects and records and can send proposals. For an admitted proposal to be published under your name, the team approves you as contributor first.",
@@ -6869,7 +6869,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:504"
+  "at": "assets/me.js:507"
  },
  "me.apply.label": {
   "text": "Apply as contributor",
@@ -6880,7 +6880,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:506"
+  "at": "assets/me.js:509"
  },
  "me.apply.nameFirst": {
   "text": "Set your name first; approvals and publications carry it.",
@@ -6891,7 +6891,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:510"
+  "at": "assets/me.js:513"
  },
  "me.apply.noReason": {
   "text": "no reason recorded",
@@ -6902,7 +6902,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:503"
+  "at": "assets/me.js:506"
  },
  "me.apply.notSent": {
   "text": "Not sent: {error}.",
@@ -6913,7 +6913,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:513"
+  "at": "assets/me.js:516"
  },
  "me.apply.pending": {
   "text": "Your application from {date} is with the team. They answer by mail.",
@@ -6924,7 +6924,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:501"
+  "at": "assets/me.js:504"
  },
  "me.apply.placeholder": {
   "text": "Where you work, what you would bring, and why it belongs on the platform.",
@@ -6935,7 +6935,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:505"
+  "at": "assets/me.js:508"
  },
  "me.apply.send": {
   "text": "Send application",
@@ -6946,7 +6946,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:507"
+  "at": "assets/me.js:510"
  },
  "me.apply.tooShort": {
   "text": "A few sentences, at least 20 characters.",
@@ -6957,7 +6957,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:511"
+  "at": "assets/me.js:514"
  },
  "me.contrib.open": {
   "text": "Open contributions",
@@ -6968,7 +6968,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:498"
+  "at": "assets/me.js:501"
  },
  "me.contrib.propose": {
   "text": "Propose a module under /contribute/submit.",
@@ -6979,7 +6979,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:516"
+  "at": "assets/me.js:519"
  },
  "me.contrib.title": {
   "text": "Contributing",
@@ -6990,7 +6990,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:498"
+  "at": "assets/me.js:501"
  },
  "me.counting": {
   "text": "Counting…",
@@ -7012,7 +7012,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:624"
+  "at": "assets/me.js:627"
  },
  "me.danger.eraseLead": {
   "text": "Erase my data.",
@@ -7023,7 +7023,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:624"
+  "at": "assets/me.js:627"
  },
  "me.danger.eraseRest": {
   "text": "Removes your address and name. Published modules stay only where you asked them to.",
@@ -7034,7 +7034,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:624"
+  "at": "assets/me.js:627"
  },
  "me.danger.ownerLead": {
   "text": "Erasing is not open to the owner.",
@@ -7045,7 +7045,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:623"
+  "at": "assets/me.js:626"
  },
  "me.danger.ownerRest": {
   "text": "Hand ownership over first; every other account, reviewers included, erases itself here.",
@@ -7056,7 +7056,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:623"
+  "at": "assets/me.js:626"
  },
  "me.danger.title": {
   "text": "Danger zone",
@@ -7067,7 +7067,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:621"
+  "at": "assets/me.js:624"
  },
  "me.data.download": {
   "text": "Download my data",
@@ -7078,7 +7078,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:594"
+  "at": "assets/me.js:597"
  },
  "me.data.signOut": {
   "text": "Sign out on this device",
@@ -7089,7 +7089,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:602"
+  "at": "assets/me.js:605"
  },
  "me.data.signedOut": {
   "text": "Signed out on this device. Other devices stay signed in.",
@@ -7100,7 +7100,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:604"
+  "at": "assets/me.js:607"
  },
  "me.data.sub": {
   "text": "Download everything the platform holds about you. Erasing is at the end of this page; it removes your address and name, and published modules stay only where you asked them to.",
@@ -7111,7 +7111,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:592"
+  "at": "assets/me.js:595"
  },
  "me.data.title": {
   "text": "Your data",
@@ -7122,7 +7122,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:592"
+  "at": "assets/me.js:595"
  },
  "me.day.today": {
   "text": "Today",
@@ -7155,7 +7155,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:580"
+  "at": "assets/me.js:583"
  },
  "me.devices.failed": {
   "text": "failed",
@@ -7166,7 +7166,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:587"
+  "at": "assets/me.js:590"
  },
  "me.devices.lastUsed": {
   "text": "last used {when}",
@@ -7177,7 +7177,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:580"
+  "at": "assets/me.js:583"
  },
  "me.devices.removed": {
   "text": "{n} signed out.",
@@ -7188,7 +7188,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:587"
+  "at": "assets/me.js:590"
  },
  "me.devices.signOut": {
   "text": "Sign out",
@@ -7199,7 +7199,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:581"
+  "at": "assets/me.js:584"
  },
  "me.devices.signOutAll": {
   "text": "Sign out everywhere",
@@ -7210,7 +7210,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:574"
+  "at": "assets/me.js:577"
  },
  "me.devices.signOutAllConfirm": {
   "text": "Sign out on every device, including this one?",
@@ -7221,7 +7221,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:588"
+  "at": "assets/me.js:591"
  },
  "me.devices.signOutOthers": {
   "text": "Sign out everywhere else",
@@ -7232,7 +7232,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:574"
+  "at": "assets/me.js:577"
  },
  "me.devices.signedIn": {
   "text": "Signed in {when}",
@@ -7243,7 +7243,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:580"
+  "at": "assets/me.js:583"
  },
  "me.devices.sub": {
   "text": "Every sign-in link opens a 30-day session on one device. You get a mail whenever a new device signs in.",
@@ -7254,7 +7254,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:572"
+  "at": "assets/me.js:575"
  },
  "me.devices.thisDevice": {
   "text": "this device",
@@ -7265,7 +7265,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:580"
+  "at": "assets/me.js:583"
  },
  "me.devices.title": {
   "text": "Devices and sign-out",
@@ -7276,7 +7276,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:572"
+  "at": "assets/me.js:575"
  },
  "me.devices.until": {
   "text": "until {date}",
@@ -7287,7 +7287,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:580"
+  "at": "assets/me.js:583"
  },
  "me.docs.deviceFile": {
   "text": "file on this device",
@@ -7298,7 +7298,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:495"
+  "at": "assets/me.js:498"
  },
  "me.docs.download": {
   "text": "Download .md",
@@ -7309,7 +7309,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:495"
+  "at": "assets/me.js:498"
  },
  "me.docs.none": {
   "text": "No proposals sent from this account yet.",
@@ -7320,7 +7320,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:492"
+  "at": "assets/me.js:495"
  },
  "me.docs.sent": {
   "text": "Proposals you sent, and files on this device:",
@@ -7331,7 +7331,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:488"
+  "at": "assets/me.js:491"
  },
  "me.docs.sub": {
   "text": "Files you keep on the platform, what you sent, and the files on this device.",
@@ -7375,7 +7375,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:494"
+  "at": "assets/me.js:497"
  },
  "me.edit.about": {
   "text": "One line about you",
@@ -7683,7 +7683,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:637"
+  "at": "assets/me.js:640"
  },
  "me.explain.collector": {
   "text": "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants.",
@@ -7782,7 +7782,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:455"
+  "at": "assets/me.js:458"
  },
  "me.files.deleteConfirm": {
   "text": "Delete «{name}» from the platform? This cannot be undone.",
@@ -7793,7 +7793,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:457"
+  "at": "assets/me.js:460"
  },
  "me.files.empty": {
   "text": "No file on the platform yet.",
@@ -7815,7 +7815,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:477"
+  "at": "assets/me.js:480"
  },
  "me.files.notStored": {
   "text": "Not stored: {error}.",
@@ -7826,18 +7826,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:482"
+  "at": "assets/me.js:485"
  },
  "me.files.onPage": {
-  "text": "on your page",
-  "src": "cd923292",
+  "text": "public",
+  "src": "cc909380",
   "where": [
    "assets/me.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:447"
+  "at": "assets/me.js:450"
  },
  "me.files.private": {
   "text": "private",
@@ -7848,7 +7848,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:447"
+  "at": "assets/me.js:450"
  },
  "me.files.quota": {
   "text": "{used} of {quota} used · {where} · up to {max} per file",
@@ -7870,18 +7870,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:482"
+  "at": "assets/me.js:485"
  },
  "me.files.storedPublic": {
-  "text": "Stored as «{name}» ({size}), visible on your page.",
-  "src": "3e5f072c",
+  "text": "Stored as «{name}» ({size}), public: anyone with the link can open it.",
+  "src": "968a95b6",
   "where": [
    "assets/me.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:482"
+  "at": "assets/me.js:485"
  },
  "me.files.title": {
   "text": "Title on your page",
@@ -7892,7 +7892,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:453"
+  "at": "assets/me.js:456"
  },
  "me.files.titleHelp": {
   "text": "Short, like «CV» or «Concept Waldtag».",
@@ -7903,7 +7903,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:471"
+  "at": "assets/me.js:474"
  },
  "me.files.titleHelpEdit": {
   "text": "Short, like «CV» or «Concept Waldtag». Empty means the file name.",
@@ -7914,7 +7914,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:453"
+  "at": "assets/me.js:456"
  },
  "me.files.tooBig": {
   "text": "A file may have up to 50 MB; this one has {size}.",
@@ -7925,7 +7925,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:467"
+  "at": "assets/me.js:470"
  },
  "me.files.upload": {
   "text": "Upload a file",
@@ -7947,7 +7947,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:473"
+  "at": "assets/me.js:476"
  },
  "me.files.uploading": {
   "text": "Uploading {name} ({size})…",
@@ -7958,18 +7958,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:478"
+  "at": "assets/me.js:481"
  },
  "me.files.visible": {
-  "text": "Visible on my public page",
-  "src": "0ae2864c",
+  "text": "Public: anyone with the link can open it",
+  "src": "999306ba",
   "where": [
    "assets/me.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:454"
+  "at": "assets/me.js:457"
  },
  "me.id.account": {
   "text": "Account and devices",
@@ -8057,7 +8057,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:616"
+  "at": "assets/me.js:619"
  },
  "me.info.privacy": {
   "text": "Privacy statement ↗",
@@ -8068,7 +8068,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:592"
+  "at": "assets/me.js:595"
  },
  "me.info.private": {
   "text": "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work.",
@@ -8079,7 +8079,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:615"
+  "at": "assets/me.js:618"
  },
  "me.info.public": {
   "text": "Public, if your public page is on: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public. Public either way: modules published under your name; points as a count, never by name.",
@@ -8090,7 +8090,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:614"
+  "at": "assets/me.js:617"
  },
  "me.info.title": {
   "text": "What is stored and who sees it",
@@ -8101,7 +8101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:612"
+  "at": "assets/me.js:615"
  },
  "me.info.trail": {
   "text": "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and anyone can verify it.",
@@ -8112,7 +8112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:613"
+  "at": "assets/me.js:616"
  },
  "me.info.where": {
   "text": "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland). Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means the residency of stored data, not the seat of every provider that processes it.",
@@ -8123,7 +8123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:617"
+  "at": "assets/me.js:620"
  },
  "me.invite.accepted": {
   "text": "accepted",
@@ -8134,7 +8134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:552"
+  "at": "assets/me.js:555"
  },
  "me.invite.acceptedOn": {
   "text": "accepted {date}",
@@ -8145,7 +8145,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:552"
+  "at": "assets/me.js:555"
  },
  "me.invite.address": {
   "text": "Address",
@@ -8156,7 +8156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:544"
+  "at": "assets/me.js:547"
  },
  "me.invite.done": {
   "text": "Sent to {email}. The link is valid for seven days.",
@@ -8167,7 +8167,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:561"
+  "at": "assets/me.js:564"
  },
  "me.invite.emailPlaceholder": {
   "text": "their e-mail address",
@@ -8178,7 +8178,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:542"
+  "at": "assets/me.js:545"
  },
  "me.invite.message": {
   "text": "Your message",
@@ -8189,7 +8189,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:545"
+  "at": "assets/me.js:548"
  },
  "me.invite.messageHelp": {
   "text": "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words.",
@@ -8200,7 +8200,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:545"
+  "at": "assets/me.js:548"
  },
  "me.invite.msgPlaceholder": {
   "text": "A line from you (optional)",
@@ -8211,7 +8211,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:543"
+  "at": "assets/me.js:546"
  },
  "me.invite.nameFirst": {
   "text": "Set your name first; the invitation carries it.",
@@ -8222,7 +8222,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:557"
+  "at": "assets/me.js:560"
  },
  "me.invite.send": {
   "text": "Send the invitation",
@@ -8233,7 +8233,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:546"
+  "at": "assets/me.js:549"
  },
  "me.invite.sent": {
   "text": "sent",
@@ -8244,7 +8244,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:552"
+  "at": "assets/me.js:555"
  },
  "me.invite.sentOn": {
   "text": "sent {date}, not accepted yet",
@@ -8255,7 +8255,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:552"
+  "at": "assets/me.js:555"
  },
  "me.invite.sub": {
   "text": "Bring a colleague, a parent, another teacher. They get a mail under your name with a link that registers them as a collector, no password. Contributing is approved by the team as always.",
@@ -8266,7 +8266,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:541"
+  "at": "assets/me.js:544"
  },
  "me.invite.title": {
   "text": "Invite",
@@ -8277,7 +8277,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:541"
+  "at": "assets/me.js:544"
  },
  "me.invited.accept": {
   "text": "By creating the account you accept ",
@@ -8288,7 +8288,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:667"
+  "at": "assets/me.js:670"
  },
  "me.invited.confirmFirst": {
   "text": "Please confirm this first.",
@@ -8299,7 +8299,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:673"
+  "at": "assets/me.js:676"
  },
  "me.invited.create": {
   "text": "Create my account",
@@ -8310,7 +8310,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:670"
+  "at": "assets/me.js:673"
  },
  "me.invited.sub": {
   "text": "One question before your account is created. The platform stores no age; it only asks.",
@@ -8321,7 +8321,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:663"
+  "at": "assets/me.js:666"
  },
  "me.invited.title": {
   "text": "You were invited",
@@ -8332,7 +8332,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:663"
+  "at": "assets/me.js:666"
  },
  "me.journal.add": {
   "text": "Add entry",
@@ -8530,7 +8530,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:573"
+  "at": "assets/me.js:576"
  },
  "me.notReachable": {
   "text": "Not reachable",
@@ -8541,7 +8541,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:638"
+  "at": "assets/me.js:641"
  },
  "me.notSaved": {
   "text": "Not saved: {error}.",
@@ -8574,7 +8574,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:526"
+  "at": "assets/me.js:529"
  },
  "me.review.appsOpen.one": {
   "text": "{count} application open.",
@@ -8585,7 +8585,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/me.js:531"
+  "at": "assets/me.js:534"
  },
  "me.review.appsOpen.other": {
   "text": "{count} applications open.",
@@ -8596,7 +8596,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/me.js:531"
+  "at": "assets/me.js:534"
  },
  "me.review.members": {
   "text": "Members",
@@ -8607,7 +8607,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:527"
+  "at": "assets/me.js:530"
  },
  "me.review.open": {
   "text": "Open review queue",
@@ -8618,7 +8618,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:522"
+  "at": "assets/me.js:525"
  },
  "me.review.sub": {
   "text": "Proposals, decisions and contributor applications. Every decision needs a reason.",
@@ -8629,7 +8629,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:522"
+  "at": "assets/me.js:525"
  },
  "me.review.title": {
   "text": "Review queue",
@@ -8640,7 +8640,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:522"
+  "at": "assets/me.js:525"
  },
  "me.review.waiting.one": {
   "text": "{count} proposal waiting",
@@ -8651,7 +8651,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/me.js:531"
+  "at": "assets/me.js:534"
  },
  "me.review.waiting.other": {
   "text": "{count} proposals waiting",
@@ -8662,7 +8662,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/me.js:531"
+  "at": "assets/me.js:534"
  },
  "me.role.developer": {
   "text": "Developer",
@@ -8907,8 +8907,8 @@
   "at": "assets/me.js:135"
  },
  "me.signIn.files": {
-  "text": "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.",
-  "src": "90d02ddd",
+  "text": "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public. Up to 50 MB per file.",
+  "src": "204e8f8e",
   "where": [
    "assets/me.js"
   ],
@@ -9124,7 +9124,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:638"
+  "at": "assets/me.js:641"
  },
  "me.verify.bad": {
   "text": "This link does not work. Ask for a new one below.",
@@ -9135,7 +9135,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:657"
+  "at": "assets/me.js:660"
  },
  "me.verify.confirmedOnly": {
   "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
@@ -9146,7 +9146,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:651"
+  "at": "assets/me.js:654"
  },
  "me.verify.expired": {
   "text": "This link has expired. Ask for a new one below.",
@@ -9157,7 +9157,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:656"
+  "at": "assets/me.js:659"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -9168,7 +9168,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:644"
+  "at": "assets/me.js:647"
  },
  "me.verify.title": {
   "text": "One moment…",
@@ -9179,7 +9179,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:644"
+  "at": "assets/me.js:647"
  },
  "me.verify.used": {
   "text": "This link was already used; a link works once. Ask for a new one below.",
@@ -9190,7 +9190,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:655"
+  "at": "assets/me.js:658"
  },
  "me.verify.void": {
   "text": "This invitation no longer works: this address has an account already. Ask for a sign-in link below.",
@@ -9201,7 +9201,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:654"
+  "at": "assets/me.js:657"
  },
  "module.actor": {
   "text": "actor {id}",

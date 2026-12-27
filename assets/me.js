@@ -181,7 +181,7 @@
       if (!age.checked) { bad(fA, t("me.signIn.badAge", "Tick the box: 13 or older, or registering on behalf of a younger learner.")); return; }
       send(go, out);
     });
-    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public on your page. Up to 50 MB per file.")));
+    sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: CVs, reviews, concepts, project papers. Each file is private unless you set it public. Up to 50 MB per file.")));
     var p = el("p", "fine");   // nur noch der Datenschutz-Verweis; der Gerätehinweis davor ist weg (Eigentümer 2026-09-11: solche Vorspanne verwirren)
     var a = el("a", null, t("me.signIn.privacy", "How the platform treats your data")); a.href = "https://entrosana.com/privacy/"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(".")); sec.appendChild(p);
   }
@@ -443,15 +443,18 @@
         quota.textContent = I18N.t("me.files.quota", "{used} of {quota} used · {where} · up to {max} per file", { used: fmt(r.j.used), quota: fmt(r.j.quota), where: String(r.j.where), max: fmt(r.j.max_file) });
         fl.textContent = "";
         if (!items.length) { fl.appendChild(el("p", "quiet", I18N.t("me.files.empty", "No file on the platform yet."))); return; }
+        // «public» heisst bei einer Datei: jeder mit dem Verweis kann sie öffnen, ob die öffentliche Seite an ist oder aus
+        // (2026-12-27, zweite Runde). Bis die Seite eine Wahl wurde, stand hier «on your page» und am Schalter «Visible on
+        // my public page»: wer die Seite aus hat, durfte glauben, die Datei bleibe unter sich.
         items.forEach(function (f) {
-          var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), f.public ? I18N.t("me.files.onPage", "on your page") : I18N.t("me.files.private", "private"), f.public);
+          var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), f.public ? I18N.t("me.files.onPage", "public") : I18N.t("me.files.private", "private"), f.public);
           var m = rr.querySelector(".row2__m"); var ed = el("button", "btn btn--ghost btn--sm", I18N.t("me.action.edit", "Edit")); ed.type = "button"; m.appendChild(ed); fl.appendChild(rr);
           ed.addEventListener("click", function (ev) {
             ev.preventDefault(); var open = rr.nextSibling; if (open && open.classList && open.classList.contains("edit-panel")) { open.remove(); return; }
             var p = el("form", "edit-panel"); p.noValidate = true;
             var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = f.label || ""; ti.placeholder = cleanTitle(f.name);
             var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelpEdit", "Short, like «CV» or «Concept Waldtag». Empty means the file name.")); p.appendChild(fT);
-            var vis = toggle(I18N.t("me.files.visible", "Visible on my public page"), f.public); p.appendChild(vis);
+            var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), f.public); p.appendChild(vis);
             var acts = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.files.delete", "Delete file")); dl.type = "button";
             cn.addEventListener("click", function () { p.remove(); });
             dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the platform? This cannot be undone.", { name: f.name }))) return; api("/api/me/files/" + f.id, { method: "DELETE" }).then(paintFiles); });
@@ -469,7 +472,7 @@
       upForm.appendChild(el("p", "edit-panel__t", f.name + " · " + fmt(f.size)));
       var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = cleanTitle(f.name);
       var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelp", "Short, like «CV» or «Concept Waldtag».")); upForm.appendChild(fT);
-      var vis = toggle(I18N.t("me.files.visible", "Visible on my public page"), false); upForm.appendChild(vis);
+      var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), false); upForm.appendChild(vis);
       var acts = el("div", "actions"); var go = el("button", "btn", I18N.t("me.files.uploadButton", "Upload")); go.type = "submit"; var cancel = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cancel.type = "button";
       cancel.addEventListener("click", function () { upForm.hidden = true; upForm.textContent = ""; });
       acts.appendChild(go); acts.appendChild(cancel); upForm.appendChild(acts);
@@ -479,7 +482,7 @@
         var h = headers(false); h["Content-Type"] = "application/octet-stream"; h["X-File-Name"] = encodeURIComponent(f.name); h["X-File-Label"] = encodeURIComponent(t); if (vis.input.checked) h["X-Public"] = "1";
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
           .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
-          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), visible on your page.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: r.j.error || r.s })); })
+          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: r.j.error || r.s })); })
           .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
       };
       ti.focus(); ti.select();

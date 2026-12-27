@@ -196,6 +196,24 @@ test("kontoseite: was öffentlich ist, steht überall unter der bedingung «if y
   assert.doesNotMatch(p.text(), /nobody else can open your profile|Public: your profile page|Public entries appear on your profile page/);
 });
 
+// Zweite Runde, Nachtrag zu C6: seit die öffentliche Seite eine Wahl ist, stimmt «Visible on my public page» für eine
+// Datei nicht mehr. Eine öffentliche Datei hat einen Verweis, den jeder öffnen kann, ob die Seite an ist oder aus;
+// wer die Seite aus hat und das Häkchen setzt, durfte glauben, die Datei bleibe unter sich.
+test("kontoseite: «öffentlich» heisst bei einer datei der verweis, nicht die seite", async () => {
+  const me = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
+    profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
+  const file = (id, name, pub) => ({ id, name, label: "", type: "application/pdf", size: 1000, public: pub, created: "2026-12-20T10:00:00.000Z", sha256: "x", url: `/api/files/3/${id}/${name}` });
+  const p = await page({ script: "assets/me.js", hosts: ["me"], store: signedIn("collector"), api: { "GET /api/me": () => [200, me],
+    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none],
+    "GET /api/me/files": () => [200, { ok: true, items: [file(1, "offen.pdf", true), file(2, "privat.pdf", false)], used: 2000, quota: 419430400, max_file: 52428800, where: "on the platform's server in Switzerland" }],
+    "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
+  assert.deepEqual(p.errors, []);
+  assert.equal(p.withText(/^public$/).length, 1, "die Marke «public» an der öffentlichen Datei fehlt"); assert.equal(p.withText(/^private$/).length, 1);
+  p.withText(/^Edit$/, "button")[0].click();
+  assert.equal(p.withText(/^Public: anyone with the link can open it$/, "span").length, 1, "der Schalter der Datei sagt nicht, was «öffentlich» heisst");
+  assert.doesNotMatch(p.text(), /Visible on my public page|visible on your page/); assert.equal(p.withText(/^on your page$/).length, 0);
+});
+
 // Zweite Runde (C12): ein Verweis, der nicht mehr geht, bekam immer denselben Satz («already used, or older than an
 // hour»), auch eine nichtige Einladung, und gleich darunter stand «works for 20 minutes».
 test("kontoseite: jede art von verweis, der nicht mehr geht, bekommt ihren eigenen, wahren satz", async () => {
