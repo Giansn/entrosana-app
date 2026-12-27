@@ -129,11 +129,24 @@ test("farben: was fläche ist, wird nicht schrift; gewähltes trägt die tinte; 
   assert.match(readFileSync(join(ROOT, "assets/app.css"), "utf8"), /^::placeholder\{ color:var\(--muted\); opacity:1 \}$/m, "ohne eigene Regel zeichnet der Browser den Beispieltext in seinem Grau");
 });
 
+// Alle Texte nennen den Punkt eines Dienstes, der nicht antwortet, «amber»; er trug das Rot der Fehlermeldungen (zweite Durchsicht).
+// Bernstein heisst hier: ein Farbton zwischen Orange und Gelb, der Punkt mit 3:1 (WCAG 1.4.11), Zahl und Wort daneben mit 4.5:1.
+test("dienste: «amber» ist bernstein, und zu sehen, in allen drei fassungen", () => {
+  const t = tokens("assets/app.css"), hue = ([r, g, b]) => { const max = Math.max(r, g, b), d = max - Math.min(r, g, b); return max === r ? 60 * (((g - b) / d) % 6) : max === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4); };
+  const dot = /(?<=^|\})\s*#svc-ui \.led--warn\s*\{\s*background:(#[0-9A-Fa-f]{6})/.exec(t.css), light = /:root\[data-theme="light"\] #svc-ui \.led--warn\s*\{\s*background:(#[0-9A-Fa-f]{6})/.exec(t.css); assert.ok(dot && light, "der Punkt hat keine eigene Farbe");
+  assert.match(t.css, /#svc-ui span\.note--warn, #svc-ui \.svc__s\.warn\s*\{\s*color:var\(--dev-text\)/, "Zahl und Wort haben eine andere Farbe als der Punkt");
+  for (const variant of ["dark", "lighter", "light"]) for (const surface of ["--card-bg", "--paper"]) {
+    const v = t[variant], ground = rgb(v[surface]), point = rgb((variant === "light" ? light : dot)[1]), word = rgb(v["--dev-text"]);
+    for (const [c, least, what] of [[point, 3, "Punkt"], [word, 4.5, "Wort"]]) { const h = hue(c); assert.ok(h >= 36 && h <= 50, `${what}, ${NAMES[variant]}: Farbton ${h.toFixed(0)}°`); const r = ratio(c, ground); assert.ok(r >= least, `${what}, ${NAMES[variant]}, ${surface}: ${r.toFixed(2)}:1`); }
+  }
+  assert.ok(hue(rgb(t.dark["--warn"])) < 20 || hue(rgb(t.dark["--warn"])) > 340, "die Warnfarbe ist rot: darum braucht der Punkt eine eigene");
+});
+
 // WCAG 1.4.1: ein Verweis im Text ist an mehr zu erkennen als an der Farbe. Die Orte stammen aus der Durchsicht aller Seiten.
 test("verweise: mitten im text sind sie unterstrichen", () => {
   const css = readFileSync(join(ROOT, "assets/app.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), lined = new Set();
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/text-decoration\s*:\s*underline/.test(body)) for (const s of sel.split(",")) lined.add(s.trim());
-  for (const s of [".help a", ".submit__rule a", ".fine a", ".fold__body a", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
+  for (const s of [".help a", ".submit__rule a", ".fine a", ".fold__body a:not(.mcard)", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
 });
 
 // Die zwei Konsolen des Teams (Durchsicht 6, Punkt 9). Die Hinweiszeile im Kopf eines Abschnitts lag bei 4.29.

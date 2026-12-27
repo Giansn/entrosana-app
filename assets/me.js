@@ -89,7 +89,7 @@
     return out;
   }
   var EXPLAIN = { collector: t("me.explain.collector", "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants."),
-                  contributor: t("me.explain.contributor", "Approved: admitted proposals of yours are published under your name."),
+                  contributor: t("me.explain.contributor", "Approved: the owner can publish your admitted proposals under your name."),
                   reviewer: t("me.explain.reviewer", "You read and decide on proposals and applications."), owner: t("me.explain.owner", "The last word on every decision.") };
   // Stand eines Beitrags als Wort; vorher stand der Schlüssel selbst da, für en bleibt es so.
   function statusWord(s) {
@@ -546,12 +546,13 @@
 
     // Module zuoberst.
     if (me.standing !== "collector") {
-      var sm = psect(I18N.t("me.modules.title", "Modules"), I18N.t("me.modules.edit", "Edit modules"), "/me/modules", I18N.t("me.modules.sub", "Published under your name, and the ones still on the way there."));
+      var sm = psect(I18N.t("me.modules.title", "Modules"), I18N.t("me.modules.edit", "Edit modules"), "/me/modules", I18N.t("me.modules.sub", "Published under your name. Proposals you sent are listed under Documents."));
       var ml = el("div", "rowlist"); sm.appendChild(ml); ml.appendChild(el("p", "quiet", I18N.t("me.loading", "Loading…")));
       var STATE = { finished: I18N.t("me.modules.state.finished", "finished"), available: I18N.t("me.modules.state.finished", "finished"), development: I18N.t("me.modules.state.development", "in development"), idea: I18N.t("me.modules.state.idea", "an idea"), running: I18N.t("me.modules.state.running", "running") };
       api("/api/me/modules").then(function (r) {
-        ml.textContent = ""; var items = r.s === 200 ? (r.j.items || []) : [];
-        if (r.s === 200 && r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As team you may edit every module of the catalogue.")), ml);
+        if (r.s !== 200) throw new Error("no list");   // ein Fehler des Dienstes ist keine leere Liste (zweite Durchsicht): der Satz steht im catch
+        ml.textContent = ""; var items = r.j.items || [];
+        if (r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As team you may edit every module of the catalogue.")), ml);
         if (!items.length) { var np = el("p", "quiet"); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.before", "No published module under your name yet. "))); var npa = el("a", null, I18N.t("me.modules.empty.link", "Propose a module")); npa.href = "/contribute/submit"; np.appendChild(npa); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.after", " to start one."))); ml.appendChild(np); return; }
         items.forEach(function (m) { ml.appendChild(row(m.url, m.title, [m.area, I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
       }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The platform's server is not reachable; the list waits."))); });
@@ -569,7 +570,7 @@
     function toggle(labelText, on) { var w = el("label", "toggle"); var cb = el("input"); cb.type = "checkbox"; cb.autocomplete = "off";   // nach «Zurück» stellt der Browser sonst die frühere Stellung wieder her, und der Schalter zeigte nicht, was gespeichert ist
       cb.checked = !!on; var tr = el("span", "toggle__track"); tr.appendChild(el("span", "toggle__dot")); w.appendChild(cb); w.appendChild(tr); w.appendChild(el("span", "toggle__label", labelText)); w.input = cb; return w; }
     // Journal: Formular, dann die Zeitleiste mit den bisherigen Handlungen.
-    var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your public page, if your public page is on; private ones stay with your account."));
+    var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your public page while the page and its section «Journal» are on; private ones stay with your account."));
     holdHere(sj);
     var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000;
     var fJ = field(I18N.t("me.journal.new", "New entry"), jta, null); jf.appendChild(fJ);
@@ -578,7 +579,8 @@
     var jl = el("div", "tl"); sj.appendChild(jl);
     function paintJournal() {
       api("/api/me/journal").then(function (r) {
-        jl.textContent = ""; var items = r.s === 200 ? r.j.items : [];
+        if (r.s !== 200) throw new Error("no list");
+        jl.textContent = ""; var items = r.j.items || [];
         if (!items.length) { jl.appendChild(el("p", "quiet", I18N.t("me.journal.empty", "No entries yet."))); return; }
         items.forEach(function (e) {
           var d = el("div", "tl__d"); d.id = "j" + e.id;
@@ -592,7 +594,7 @@
             var ta = el("textarea"); ta.value = e.text; ta.rows = 3; ta.maxLength = 2000; var fE = field(I18N.t("me.journal.entry", "Entry"), ta, null); p.appendChild(fE);
             var vis = toggle(I18N.t("me.journal.visible", "Visible on my public profile"), e.public); p.appendChild(vis);
             var a2 = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.journal.delete", "Delete entry")); dl.type = "button";
-            cn.addEventListener("click", function () { p.remove(); txt.hidden = false; });
+            cn.addEventListener("click", function () { p.remove(); txt.hidden = false; ed.focus(); });   // der Fokus geht mit dem Feld verloren: zurück zum Knopf, der es geöffnet hat
             dl.addEventListener("click", function () { if (!confirm(I18N.t("me.journal.deleteConfirm", "Delete this entry? This cannot be undone."))) return; change("/api/me/journal/" + e.id, { method: "DELETE" }, po, dl, paintJournal, notDeleted); });
             var po = live(); a2.appendChild(sv); a2.appendChild(cn); a2.appendChild(dl); p.appendChild(a2); p.appendChild(po);
             p.addEventListener("submit", function (ev) { ev.preventDefault(); var v = ta.value.trim(); if (!v) { bad(fE, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } change("/api/me/journal/" + e.id, { method: "PATCH", body: JSON.stringify({ text: v, public: vis.input.checked }) }, po, sv, paintJournal); });
@@ -671,7 +673,7 @@
             var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelpEdit", "Short, like «CV» or «Concept Waldtag». Empty means the file name.")); p.appendChild(fT);
             var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), f.public); p.appendChild(vis);
             var acts = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.files.delete", "Delete file")); dl.type = "button";
-            cn.addEventListener("click", function () { p.remove(); });
+            cn.addEventListener("click", function () { p.remove(); ed.focus(); });
             dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the platform? This cannot be undone.", { name: f.name }))) return; change("/api/me/files/" + f.id, { method: "DELETE" }, po, dl, paintFiles, notDeleted); });
             var po = live(); acts.appendChild(sv); acts.appendChild(cn); acts.appendChild(dl); p.appendChild(acts); p.appendChild(po);
             p.addEventListener("submit", function (e2) { e2.preventDefault(); change("/api/me/files/" + f.id, { method: "PATCH", body: JSON.stringify({ label: ti.value.trim(), public: vis.input.checked }) }, po, sv, paintFiles); });
@@ -689,7 +691,7 @@
       var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelp", "Short, like «CV» or «Concept Waldtag».")); upForm.appendChild(fT);
       var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), false); upForm.appendChild(vis);
       var acts = el("div", "actions"); var go = el("button", "btn", I18N.t("me.files.uploadButton", "Upload")); go.type = "submit"; var cancel = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cancel.type = "button";
-      cancel.addEventListener("click", function () { upForm.hidden = true; upForm.textContent = ""; });
+      cancel.addEventListener("click", function () { upForm.hidden = true; upForm.textContent = ""; upBtn.focus(); });
       acts.appendChild(go); acts.appendChild(cancel); upForm.appendChild(acts);
       upForm.onsubmit = function (ev) {
         ev.preventDefault(); var t = ti.value.trim(); if (!t) { bad(fT, I18N.t("me.files.needTitle", "Give the file a title.")); return; }
@@ -706,7 +708,8 @@
     sd.appendChild(el("p", "quiet", I18N.t("me.docs.sent", "Proposals you sent, and files on this device:")));
     var dl2 = el("div", "rowlist"); sd.appendChild(dl2);
     api("/api/contributions?mine=1").then(function (r) {   // «Proposals you sent»: auch beim Team nur eigene
-      var items = r.s === 200 ? (r.j.items || []) : [];
+      if (r.s !== 200) throw new Error("no list");
+      var items = r.j.items || [];
       if (!items.length) dl2.appendChild(el("p", "quiet", I18N.t("me.docs.none", "No proposals sent from this account yet.")));
       items.forEach(function (c) { var rr = row("/contribute/status?id=" + c.id, c.title, (c.files || []).map(function (f) { return f.label || f.url; }).join(" · "), statusWord(c.status)); dl2.appendChild(rr); });
     }).catch(function () { dl2.appendChild(el("p", "quiet", I18N.t("me.docs.unreachable", "The platform's server is not reachable; the list of proposals waits."))); });
@@ -848,7 +851,7 @@
     // eingeklappt unter «Your data»: fünf Absätze standen als eigener Abschnitt zwischen den Knöpfen.
     var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
     fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
-    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and the team can verify it."),
+    [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a record of its own for decisions, and the team can verify it."),
      I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public. A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name. If the team takes this out of public view, you get the reason by mail."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),

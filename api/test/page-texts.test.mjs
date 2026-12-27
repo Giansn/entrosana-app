@@ -52,9 +52,20 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold. The button with the i explains how a check works.",
     // Ein gewöhnliches Konto hat nur das Lebenszeichen; geprüft wird für das Team (services.info.teamOnly). Und es geht keine Meldung hinaus.
     "page.services.desc": "Your own list of things that must be up: a server, a script, a nightly backup. Each one reports in to the platform, and the list shows which has gone quiet.",
-    "services.info.intro": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking. It sends no message when something is down, so look in here from time to time.",
+    "services.info.intro": "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet, or does not check it at present. The platform does the checking. It sends no message when something is down, so look in here from time to time.",
     // Die Liste liegt im Browser der Person und lässt sich ändern; das Nachrechnen zeigt es (T13).
-    "page.records.nothingHereCanBe": "A later change shows: each line is tied to the one before it.",
+    "page.records.nothingHereCanBe": "Each line is tied to the one before it. If a line is altered later, or taken out of the middle, it shows.",
+    // Zweite Durchsicht: die Prüfung merkt nicht, wenn die neusten Zeilen fehlen. «sealed», «only grows» und «a change anywhere» versprachen mehr.
+    "page.records.title": "Record trail: your steps on this device | entrosana",
+    "page.records.desc": "Every step this device recorded, in order. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows.",
+    "me.info.trail": "Record trail: every page you open and every step you take in a project on this device is written to a list. Each line is tied to the one before it: if a line is altered later, or taken out of the middle, it shows when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a record of its own for decisions, and the team can verify it.",
+    "status.state.admitted": "admitted, not published", "status.state.published": "published", "mail.decision.listed": "It is listed under your name, marked «still in development»: {url}",
+    "status.delete.confirm": "Delete this contribution entirely? Its text and links are deleted; the platform's record of its steps stays, without your name.",
+    "status.item.private": "Only the person who sent this proposal and the platform's team can read it. Sign in on this device first.",
+    "status.item.other": "This proposal was sent from another address. Only that account and the platform's team can read it.",
+    "me.modules.sub": "Published under your name. Proposals you sent are listed under Documents.", "me.explain.contributor": "Approved: the owner can publish your admitted proposals under your name.", "submit.name.help": "Published modules carry this name.",
+    "me.journal.sub": "What you learned, tried, changed. Public entries appear on your public page while the page and its section «Journal» are on; private ones stay with your account.",
+    "page.services.yourOwnListOf": "Your own list of things that must be up, in groups you can fold.",
     // Ohne «behalten» geht das Modul mit dem Konto, auch wenn ein Konto nach zwei Jahren ohne Anmeldung gelöscht wird (T18; eraseActor, dormantTick).
     "submit.keep.help": "Off: when your account is erased, the module goes with it, also when the account is erased because nobody signed in for more than two years. You can change this on the status page at any time.",
     // Die Kette beweist nichts, sie zeigt eine spätere Änderung (T19; pages.json in beiden Ordnern).
@@ -66,22 +77,22 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
     "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
     "review.list.sub": "Every decision needs a reason, and it goes to the person by mail.",
-    "review.decide.ownerOnly": "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.",
+    "review.decide.ownerOnly": "Publishing, and taking a module back, is the owner's step. You can admit or reject a proposal while it is in review.",
     // Mit einem Vorschlag geht seit dem 1. November keine Aufzeichnung mehr (POST /api/contributions); die Schritte eines Projekts füllt das Formular vor.
-    "page.submit.desc": "Send a module proposal to the entrosana platform, if you like with the steps of your project. Without signing in, you confirm it by mail.",
-    "page.submit.sendAModuleProposal": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
-    "page.submit.sendAModuleProposal2": "Send a module proposal to the entrosana platform, if you like with the steps of your project.",
+    "page.submit.desc": "Send a module proposal to the entrosana platform: a title, an area, a few lines and, if you like, links to your files. Without signing in, you confirm it by mail.",
+    "page.submit.sendAModuleProposal": "Send a module proposal to the entrosana platform: a title, an area, a few lines and, if you like, links to your files.",
+    "page.submit.sendAModuleProposal2": "Send a module proposal to the entrosana platform: a title, an area, a few lines and, if you like, links to your files.",
     "cat.tools.lehrplan21-stand-in.facts.3.1": "On the team's own computer, as a script beside the import it measures",
     // eraseActor in api/server.mjs nimmt das alles mit; einen zweiten Brief gibt es nicht (dormantSweep in api/maintenance.mjs).
     "mail.dormant.erase": "Without a sign-in the account is then erased for good, with everything in it: address, name, profile, files, journal, portfolio, proposals and services. Published modules stay only where you chose to keep them under your name. This is the only letter about it.",
-    "mail.requestReceived.body": "your request #{id} reached entrosana. It went to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
+    "mail.requestReceived.body": "your request #{id} reached entrosana. It goes to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
     // Eine Projektseite hat keinen Export; und eine Prüfung vom Server aus weist der Dienst ausserhalb des Teams ab (403).
     "status.offline": "The platform's server is not reachable right now. Try again in a moment; the projects on this device are not affected.",
     "services.legacy.text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.",
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
   // Die Kontoseite: wer die Kette nachrechnen kann, was das Team sieht, und was der Knopf herunterlädt.
-  assert.match(text("me.info.trail"), /The platform keeps a chain of its own for decisions, and the team can verify it\.$/);
+  assert.match(text("me.info.trail"), /The platform keeps a record of its own for decisions, and the team can verify it\.$/);
   assert.match(text("me.info.private"), /The team \(owner and reviewers\) sees proposals, applications, requests, accounts, the invitations you send \(address and message\) and the services you watch \(with their address\) to do its work\.$/);
   assert.match(text("me.data.sub"), /^Download what is stored with your account\. /);
   // Die Richtlinien: Schulpersonal, und die Fristen mit den Vorschlägen.
@@ -183,9 +194,13 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   for (const [name, t] of both("privacy/retention.md")) {
     assert.ok(t.startsWith("# What is kept, and for how long\n\nMany things the entrosana platform stores have a deletion date; where there is none, the table says so."), name);
     assert.ok(t.includes("| Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |"), name);
-    assert.ok(t.includes("| Proposals, accepted | the same | no deletion date; kept while the proposal is accepted or its module is in the catalogue |"), name + ": die Zeile für angenommene Vorschläge");
-    assert.ok(t.includes("| Proposals, rejected or withdrawn | the same | no deletion date; you can delete them on the status page |"), name + ": die Zeile für abgelehnte und zurückgezogene");
+    assert.ok(t.includes("| Proposals, accepted | the same, and the reason given with the latest decision | no deletion date; kept while the proposal is accepted or its module is in the catalogue |"), name + ": die Zeile für angenommene Vorschläge");
+    assert.ok(t.includes("| Proposals, rejected or withdrawn | the same; for a rejected one also the reason | no deletion date; you can delete them on the status page |"), name + ": die Zeile für abgelehnte und zurückgezogene");
     assert.doesNotMatch(t, /Everything the entrosana platform stores has a deletion rule|is the one exception/, name);
+    // «Record trail» ist die Liste im Browser; was der Dienst aufschreibt, heisst «the platform's record» (zweite Durchsicht).
+    for (const f of ["reference/team-endpoints.md", "reference/files.md", "reference/accounts-and-profiles.md", "how-to/keep-files.md", "how-to/add-contributors.md"]) for (const [n, u] of both(f)) {
+      assert.doesNotMatch(u, /\blines? (?:in|into) the record trail|count towards the record trail/, n); assert.match(u, /\bline?s? (?:in|into) the platform's record/, n);
+    }
     // Die Tabelle bleibt eine Tabelle: jede Zeile hat drei Spalten.
     for (const row of t.split("\n").filter((l) => l.startsWith("|"))) assert.equal(row.split("|").length, 5, name + ": " + row.slice(0, 60));
   }

@@ -52,7 +52,7 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
   // Fünfte Runde (2026-12-27, abends): Mail an sygnif@ erreicht das Modell nur, wenn mit ihm eine Antwort entworfen wird; sortiert
   // wird nach festen Regeln. Vorher stand hier, jede Mail gehe an Claude, «to sort it and draft replies», und das Modell «reads mail to us».
   for (const [name, text] of both("privacy/summary.md")) {
-    assert.ok(text.includes("Mail to sygnif@entrosana.com is read by entrosana's own software on one of our own computers in Switzerland, which sorts it by fixed rules. When we prepare an answer, we can pass the content to Claude to draft it; people decide what goes out."), name + ": wie Mail an sygnif@ behandelt wird, fehlt oder steht anders da");
+    assert.ok(text.includes("Mail to sygnif@entrosana.com is read by entrosana's own software on one of our own computers in Switzerland, which sorts it by fixed rules. When we discuss a mail or prepare an answer, we can pass the content to Claude. Claude can draft the answer; people decide what goes out."), name + ": wie Mail an sygnif@ behandelt wird, fehlt oder steht anders da");
     assert.ok(text.includes("PBC, USA (the large language model that can read mail to us)"), name + ": der Empfänger «Anthropic» ist anders beschrieben");
   }
   for (const dir of ["docs-site", "docs-dev"]) for (const rel of readdirSync(join(ROOT, dir), { recursive: true }).filter((f) => f.endsWith(".md") && f !== "changelog.md")) {

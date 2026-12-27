@@ -9,17 +9,17 @@ Nothing enters the catalogue without the owner's step. This page describes the w
 | received | sent in, address not yet confirmed; deleted after 7 days if it stays so |
 | confirmed | the address was confirmed, or the sender was signed in; waits for review |
 | reviewing | the team has taken it into review |
-| admitted | accepted, not yet in the catalogue |
+| admitted | accepted, not in the catalogue |
 | published | in the catalogue under the submitter's name |
 | rejected | declined, with the reason |
-| withdrawn | taken back by the submitter while it was open |
+| withdrawn | the submitter withdrew it before a decision |
 
 ## Who decides what
 
 - **Take into review:** a reviewer or the owner. It is a step, not a decision: it needs no reason, and no mail goes out.
 - **Admit, reject:** a reviewer or the owner, always with a reason of at least three characters. It goes to the submitter by mail.
 - **Publish:** the owner alone. Admit and publish is one step for the owner, so a published module appears at once.
-- **Take back:** the owner alone, with a reason that goes to the submitter by mail. The module leaves the catalogue, and its points and contributor list go with it; the proposal returns to *admitted*.
+- **Take back:** the owner alone, with a reason that goes to the submitter by mail. The module leaves the catalogue, and all later changes to its page, its points and its contributor list go with it; the proposal returns to *admitted*, as it was sent.
 - **Withdraw:** the submitter, as long as the proposal is open.
 
 ## The gate before publishing
@@ -29,7 +29,7 @@ Publishing runs a set of checks and refuses if one fails: the submitter has a na
 ## What publishing does
 
 - Writes the module into the catalogue file, which lives in the code repository.
-- Adds a line to the platform's record with the owner's account number. The reason stays with the proposal, not in the record.
+- Adds a line to the platform's record with the owner's account number, or two when the proposal is admitted in the same step. The reason stays with the proposal, not in the record.
 - Makes the submitter the first contributor of the module.
 - Mails the submitter, with the reason.
 

@@ -29,8 +29,8 @@
   }
   function word(s) {
     return s === "received" ? t("status.state.received", "received, waiting for your confirmation") : s === "confirmed" ? t("status.state.confirmed", "confirmed, waiting for review")
-         : s === "reviewing" ? t("status.state.reviewing", "in review") : s === "admitted" ? t("status.state.admitted", "admitted, waiting for publication")
-         : s === "published" ? t("status.state.published", "published as a draft") : s === "rejected" ? t("status.state.rejected", "rejected")
+         : s === "reviewing" ? t("status.state.reviewing", "in review") : s === "admitted" ? t("status.state.admitted", "admitted, not published")
+         : s === "published" ? t("status.state.published", "published") : s === "rejected" ? t("status.state.rejected", "rejected")
          : s === "withdrawn" ? t("status.state.withdrawn", "withdrawn") : s;
   }
 
@@ -77,7 +77,7 @@
     if (["received", "confirmed", "reviewing", "withdrawn", "rejected"].indexOf(c.status) >= 0 && token()) {
       var del = el("button", "btn btn--quiet", t("status.delete.button", "Delete this contribution")); del.type = "button"; del.style.marginTop = "1rem"; del.style.marginRight = ".6rem";
       del.addEventListener("click", function () {
-        if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and files leave the platform; one chain line stays, without your name."))) return;
+        if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and links are deleted; the platform's record of its steps stays, without your name."))) return;
         api("/api/contributions/" + c.id, { method: "DELETE" })
           .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: r.j.error || "" }))); })
           .catch(function () { offline(sec); });
@@ -208,9 +208,12 @@
       if (r.s === 200 && r.j.item.own === false) location.replace("/review?c=" + r.j.item.id);
       else if (r.s === 200) showItem(s2, r.j.item);
       else if (r.s === 401 && token()) signedOut(s2);
-      else if (r.s === 401 || r.s === 403) { s2.appendChild(el("p", "note note--idle", t("status.item.private", "Only the person who submitted this can read it. Sign in on this device first.")));
-        if (!token()) { var s3 = el("a", "btn", t("status.verify.signIn", "Sign in")); s3.href = "/me"; s3.style.marginTop = "1rem"; s2.appendChild(s3); } }
-      else s2.appendChild(el("p", "note note--warn", t("status.item.notFound", "Not found.")));
+      else if (r.s === 401) { s2.appendChild(el("p", "note note--idle", t("status.item.private", "Only the person who sent this proposal and the platform's team can read it. Sign in on this device first.")));
+        var s3 = el("a", "btn", t("status.verify.signIn", "Sign in")); s3.href = "/me"; s3.style.marginTop = "1rem"; s2.appendChild(s3); }
+      // Angemeldet, aber mit einer anderen Adresse: «Sign in on this device first.» stand auch hier und half nicht (zweite Durchsicht).
+      else if (r.s === 403) s2.appendChild(el("p", "note note--idle", t("status.item.other", "This proposal was sent from another address. Only that account and the platform's team can read it.")));
+      else if (r.s === 404) s2.appendChild(el("p", "note note--warn", t("status.item.notFound", "Not found.")));
+      else offline(s2);   // ein Fehler des Dienstes heisst nicht, dass es den Vorschlag nicht gibt
     }).catch(function () { offline(s2); });
   } else {
     listOwn(block(t("status.list.eyebrow", "Your contributions"), t("status.list.title", "Status"), t("status.list.sub", "What you sent to the platform from this address, and where each one stands.")));

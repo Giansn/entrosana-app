@@ -26,7 +26,7 @@
   function bubble(signedIn, inDialog) {
     var h = el("div", "hint svc__bubble");
     if (!inDialog) h.appendChild(el("p", "hint__t", I.t("services.info.title", "What this page is for")));
-    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet. The platform does the checking. It sends no message when something is down, so look in here from time to time.")));
+    h.appendChild(el("p", null, I.t("services.info.intro", "You have things that must keep running: a school server, a shared folder, a backup that runs at night, an MCP server your assistant uses. This page keeps your list of them and shows a dot for each one. Green: it answered. Amber: something is wrong. An empty ring: the platform has not heard from it yet, or does not check it at present. The platform does the checking. It sends no message when something is down, so look in here from time to time.")));
 
     h.appendChild(el("p", "hint__t", I.t("services.info.waysTitle", "Two ways a check can work")));
     var ul = el("ul", "measure");

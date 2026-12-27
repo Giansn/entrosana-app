@@ -59,7 +59,7 @@ test("zurücknehmen: die prüfseite und die maschine tun dasselbe, bis auf das w
     // Der Brief: einer, an die Person, mit dem Grund; im Betreff die Nummer, nicht der Titel; ohne eigene Antwortadresse wie jeder Entscheid.
     assert.equal(a.mails.length, 1); const { to, subject, text, ...rest } = a.mails[0]; assert.deepEqual([to, Object.keys(rest)], ["anna@example.org", []]);
     assert.equal(subject, `entrosana platform: the module from your contribution #${net.c.garten} was taken back`);
-    assert.equal(text, `Hello,\n\nthe module from your contribution #${net.c.garten} was taken back: it is no longer in the catalogue.\n\nIts title:\nGarten\n\nReason given by the team:\n${REASON}\n\nIts page, its points and its list of contributors went with it. Your contribution itself stays, as admitted and not published.\n\nIts status page: https://entrosana.app/contribute/status?id=${net.c.garten}\n\nentrosana`);
+    assert.equal(text, `Hello,\n\nthe module from your contribution #${net.c.garten} was taken back: it is no longer in the catalogue.\n\nIts title:\nGarten\n\nReason given by the team:\n${REASON}\n\nIts page with all later changes, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.\n\nIts status page: https://entrosana.app/contribute/status?id=${net.c.garten}\n\nentrosana`);
     assert.ok(m.out.includes(text), "der Befehl zeigt nicht, was er verschickt hat");
     // Die Kette: wer im Netz, der Eigentümer auf der Maschine; nie der Grund.
     const of = "contribution:" + net.c.garten;
@@ -136,6 +136,23 @@ test("zurücknehmen: hat die person ihr konto gelöscht, gehen ihr vorschlag und
     // Bei allen anderen bleibt der Vorschlag, wie bisher.
     r = await s.net(s.c.wald, REASON); assert.deepEqual([r.s, r.j.item.status], [200, "admitted"]);
   } finally { await end(s); }
+});
+
+// Wer an fremden Modulen mitwirkt und sein Konto löscht, stand weiter mit Namen auf deren Seite: die Zeile «Contributed by …» liegt in
+// der Datei des Katalogs, und die rechnete beim Löschen niemand neu (zweite Durchsicht). Jeder Brief und jede Seite verspricht das Gegenteil.
+test("konto löschen: der name geht auch von den modulen, an denen die person nur mitwirkte; geht das nicht, steht es in der kette", async () => {
+  const s = await lab();
+  try {
+    const by = (slug) => new RegExp(`"slug": ?"${slug}"[^}]*?"by": ?"([^"]*)"`).exec(s.catalogue())?.[1];
+    s.write(catalogue(entry("garten", "contributed", "Garten").replace('"lede"', '"by":"Anna Meier, Ben Muster",\n    "lede"'), entry("wald", "contributed", "Wald").replace('"lede"', '"by":"Anna Meier",\n    "lede"'))); assert.equal(by("garten"), "Anna Meier, Ben Muster");
+    const r = await s.call("DELETE", "/api/me", {}, s.ben.token); assert.equal(r.s, 200, JSON.stringify(r.j));
+    assert.deepEqual([by("garten"), by("wald")], ["Anna Meier", "Anna Meier"]); assert.doesNotMatch(s.catalogue(), /Ben Muster/); assert.equal(s.lines().filter((l) => l.kind === "erase.name.failed").length, 0);
+  } finally { await end(s); }
+  const t = await lab();
+  try {   // ein Eintrag, der anders geschrieben ist, als ihn das Programm sucht: gelöscht wird trotzdem, und das Team erfährt, wo der Name noch steht
+    t.write(FULL.replace('"slug":"garten"', '"slug" : "garten"')); assert.equal((await t.call("DELETE", "/api/me", {}, t.ben.token)).s, 200);
+    assert.deepEqual(t.lines().filter((l) => l.kind === "erase.name.failed").map((l) => [l.resource, l.text]), [["module:garten", "the catalogue file could not be changed; the module's page still shows the name of an erased account"]]);
+  } finally { await end(t); }
 });
 
 // Zwei Entscheide zugleich (zweite Durchsicht): die Zeile wurde gelesen, bevor der Rumpf da war. Entschied inzwischen jemand anders,

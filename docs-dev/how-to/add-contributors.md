@@ -17,6 +17,6 @@ A module can have several contributors. Each of them can edit it and appears on 
 
 The owner's console lists every module with its contributors and can add or remove them the same way, for example when a module changes hands.
 
-> **Note:** Adding and removing are lines in the record trail. The person added gets no mail; tell them.
+> **Note:** Adding and removing are lines in the platform's record. The person added gets no mail; tell them.
 
 > **Note:** If the account of the person who proposed the module is erased, the module leaves the catalogue for everyone who works on it, unless that person chose to keep it. Keep a copy of your text.

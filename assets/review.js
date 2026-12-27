@@ -138,7 +138,7 @@
       // Veröffentlichen und Zurücknehmen sind seit 2026-09-10 allein Sache des Eigentümers; Prüfende sehen diese Wege nicht.
       var isOwner = tk.standing === "owner";
       var steps = (NEXT[c.status] || []).filter(function (o) { return isOwner || (o[0] !== "published" && c.status !== "published"); });
-      if (!isOwner && NEXT[c.status] && steps.length < NEXT[c.status].length) out.appendChild(el("p", "fine", t("review.decide.ownerOnly", "Publishing, and taking a module back, is the owner's step. You can take a proposal into review, admit it or reject it.")));
+      if (!isOwner && NEXT[c.status] && steps.length < NEXT[c.status].length) out.appendChild(el("p", "fine", t("review.decide.ownerOnly", "Publishing, and taking a module back, is the owner's step. You can admit or reject a proposal while it is in review.")));
       if (steps.length) {
         // «take into review» ist ein Schritt, kein Entscheid (2026-12-27): kein Grund, kein Brief. Er steht nie neben anderen zur Wahl (NEXT).
         var plain = steps[0][0] === "reviewing", form = el("div", "rev__form"), sel, reason;

@@ -22,7 +22,7 @@ The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read 
 
 - Download what is stored with your account, as JSON.
 - Change or empty every profile field, remove the picture, change or delete journal entries, delete files.
-- Erase your account; you choose whether published modules keep your name.
+- Erase your account; you choose whether a published module stays, under your name, or goes.
 - Withdraw an undecided proposal on its status page.
 
 For anything else write to info@entrosana.com; the answer comes within 30 days. You may complain to the Federal Data Protection and Information Commissioner in Bern or, in the EU, to your supervisory authority. No automated decisions are made about you.

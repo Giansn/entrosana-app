@@ -536,12 +536,12 @@ test("anfrage: die bestätigung nennt das postfach, an das die anfrage ging, nic
       assert.equal(r.s, 202, kind); await s.settle();
       const notice = s.mails().find(m => new RegExp(`#${r.j.id} from Eva Muster$`).test(m.subject)), mine = s.mails().find(m => m.to === email);
       assert.equal(notice.to, box, kind);
-      assert.equal(mine.text, `Hello,\n\nyour request #${r.j.id} reached entrosana. It went to ${box}, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`, kind);
+      assert.equal(mine.text, `Hello,\n\nyour request #${r.j.id} reached entrosana. It goes to ${box}, a mailbox that a large language model (LLM) can read; you can also call 077 529 73 01.\n\nIf you sent nothing to entrosana.app, ignore this mail.\n\nentrosana`, kind);
     }
   } finally { await s.down(); s.clean(); }
   // Eine Vorlage ohne die Angabe nennt kein Postfach, statt einen Platzhalter stehen zu lassen.
   const { compose } = await import("../mails.mjs");
-  assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. It went to entrosana, a mailbox that a large language model \(LLM\) can read; you can also call 077 529 73 01\.\n/);
+  assert.match(compose("requestReceived", null, { id: 9, phone: "077 529 73 01" }).text, /\nyour request #9 reached entrosana\. It goes to entrosana, a mailbox that a large language model \(LLM\) can read; you can also call 077 529 73 01\.\n/);
 });
 
 // Dritte Runde (E13): ein Vorschlag ohne Sitzung schickt einen Verweis, und wer ihn öffnet, hat ein Konto. Nach dem

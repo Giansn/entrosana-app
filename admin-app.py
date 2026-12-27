@@ -2151,7 +2151,7 @@ def api_call(method, path, body=None):
         return 0, {"error": f"API nicht erreichbar: {e}"}
 
 STATUS_DE = {"received": "eingegangen, unbestätigt", "confirmed": "bestätigt, wartet auf Prüfung",
-             "reviewing": "in Prüfung", "admitted": "angenommen, nicht veröffentlicht", "published": "veröffentlicht (Entwurf im Katalog)",
+             "reviewing": "in Prüfung", "admitted": "angenommen, nicht veröffentlicht", "published": "veröffentlicht",
              "rejected": "abgelehnt", "withdrawn": "zurückgezogen"}
 NEXT = {"confirmed": [("reviewing", "in Prüfung nehmen")],
         # 2026-09-09, Entscheid des Eigentümers: Annahme und Veröffentlichung in einem Schritt; «nur annehmen» bleibt als zweite Wahl.

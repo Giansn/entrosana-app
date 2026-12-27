@@ -38,7 +38,7 @@ Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name or wit
 | `PATCH /api/me/files/<id>` | `public`, which is `true` or `false` (anything else answers 400), `label` up to 60, `name` keeping the same ending |
 | `DELETE /api/me/files/<id>` | removes it; answers `used` and `quota` |
 
-An upload, a change that changes something (`now public`, `now private`, `label changed`, `renamed`) and a deletion each write a line into the record trail, with the file's number and without its name, title or content.
+An upload, a change that changes something (`now public`, `now private`, `label changed`, `renamed`) and a deletion each write a line into the platform's record, with the file's number and without its name, title or content.
 
 ## Read, public for public files
 

@@ -1430,7 +1430,7 @@ routes.set("GET /api/me/export", async (ctx) => {
 // Löschung eines Kontos (2026-09-10 als Funktion): Selbstlöschung und ruhende Konten gehen denselben Weg.
 function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "personal data erased") {
   const mine = db.prepare("SELECT * FROM contributions WHERE actor_id = ?").all(actor.id);
-  let kept = 0, unpublished = 0, deleted = 0; const gone = [];
+  let kept = 0, unpublished = 0, deleted = 0; const gone = [], stuck = [];
   db.exec("BEGIN IMMEDIATE");
   try {
     for (const c of mine) {
@@ -1451,7 +1451,14 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     db.prepare("DELETE FROM services WHERE actor_id = ?").run(actor.id);              // eigene Dienste gehen mit
     db.prepare("DELETE FROM points WHERE actor_id = ?").run(actor.id);                // gesetzte Punkte gehen mit (Gap 1.7)
     for (const s of gone) { db.prepare("DELETE FROM module_contributors WHERE slug = ?").run(s); db.prepare("DELETE FROM points WHERE slug = ?").run(s); }   // aus dem Katalog genommen
-    db.prepare(`DELETE FROM module_contributors WHERE actor_id = ? AND slug NOT IN (SELECT slug FROM contributions WHERE actor_id = ? AND slug IS NOT NULL)`).run(actor.id, actor.id);   // Mitarbeit an fremden Modulen; eigene behaltene bleiben
+    // Mitarbeit an fremden Modulen; eigene behaltene bleiben. Die Zeile «Contributed by …» liegt in der Datei des Katalogs und
+    // nannte die Person bis 2026-12-27 weiter (zweite Durchsicht): sie wird neu gerechnet, noch unter der Sperre. Lässt sich ein
+    // Eintrag nicht ändern, wird trotzdem gelöscht, und die Kette sagt dem Team, wo der Name noch steht.
+    const helped = db.prepare(`SELECT slug FROM module_contributors WHERE actor_id = ? AND slug NOT IN (SELECT slug FROM contributions WHERE actor_id = ? AND slug IS NOT NULL)`).all(actor.id, actor.id).map((r) => r.slug);
+    for (const s of helped) {
+      db.prepare("DELETE FROM module_contributors WHERE slug = ? AND actor_id = ?").run(s, actor.id);
+      try { if (moduleEntry(s)) refreshBy(s); } catch { stuck.push(s); }
+    }
     if (actor.email) db.prepare("UPDATE invites SET email = '(erased)' WHERE email = ?").run(actor.email);   // erhaltene: Adresse weg
     // Name bleibt nur, wenn ein Modul unter ihm stehen bleibt; die Adresse geht immer.
     removeAll(db, FILES_ROOT, actor.id);   // Dateien des Kontos, Zeilen und Ordner (2026-09-10)
@@ -1459,6 +1466,7 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     db.exec("COMMIT");
   } catch (e) { db.exec("ROLLBACK"); throw e; }
   auditAppend(db, { kind: "erase", actor_id: actor.id, resource: "actor:" + actor.id, text: `${why}; ${kept} module(s) kept under the name, ${unpublished} unpublished, ${deleted} contribution(s) deleted` });
+  for (const s of stuck) auditAppend(db, { kind: "erase.name.failed", actor_id: actor.id, resource: "module:" + s, text: "the catalogue file could not be changed; the module's page still shows the name of an erased account" });
   return { kept, unpublished, deleted };
 }
 routes.set("DELETE /api/me", async (ctx) => {

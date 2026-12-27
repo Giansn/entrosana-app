@@ -41,7 +41,7 @@ node api/admin.mjs grant someone@example.org reviewer
 node api/admin.mjs revoke someone@example.org reviewer
 ```
 
-The roles are `contributor`, `reviewer` and `owner`. Each is a line in the record trail; no mail goes out.
+The roles are `contributor`, `reviewer` and `owner`. Each is a line in the platform's record; no mail goes out.
 
 ## Holds
 
@@ -60,7 +60,7 @@ Look at the page before you hold it: while a hold stands, it answers 404 to the 
 
 `hold` acts first and then mails the reason to the account, word for word, so it names no third person. The reason has at most 600 characters. If the letter does not go out, the hold stands and the command says so; run it again with the number and the reason, and it replaces the reason and sends the letter again. `lift` acts first too, and then mails the account one sentence; if that letter does not go out, the command shows its text for you to send. `list` shows every hold. What a hold covers is described under [Report a page or a file](/get-started/set-up-your-profile#report-a-page-or-a-file).
 
-Each of these steps is one line in the record trail, with the account's number and without the reason.
+Each of these steps is one line in the platform's record, with the account's number and without the reason.
 
 ## Taking a module back
 
@@ -70,4 +70,4 @@ The owner takes a published module back in the review page, in the console, or o
 node api/admin.mjs unpublish 12
 ```
 
-All three do the same. The module leaves the catalogue with its points and its list of contributors, the proposal returns to *admitted*, and the reason goes to the submitter by mail, word for word. On the machine the command reads the reason from standard input, as `hold` does. If the catalogue file cannot be changed, nothing happens and no letter goes out. An original entry of the catalogue is not taken back this way.
+All three do the same. The module leaves the catalogue with all later changes to its page, its points and its list of contributors, the proposal returns to *admitted* as it was sent, and the reason goes to the submitter by mail, word for word. On the machine the command reads the reason from standard input, as `hold` does. If the catalogue file cannot be changed, nothing happens and no letter goes out. An original entry of the catalogue is not taken back this way.

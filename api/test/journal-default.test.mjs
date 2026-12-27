@@ -38,10 +38,11 @@ test("journal über die schnittstelle: ohne «public» privat, nur mit true öff
     const add = async (body) => { const r = await fetch(base + "/api/me/journal", { method: "POST", headers: h, body: JSON.stringify(body) }); assert.equal(r.status, 201); return (await r.json()).item; };
     assert.equal((await add({ text: "ohne angabe" })).public, 0);
     assert.equal((await add({ text: "ausdrücklich privat", public: false })).public, 0);
-    assert.equal((await add({ text: "als wort", public: "true" })).public, 0);
+    // Ein Wort ist kein Ja und kein Nein (Fund D1): seit 2026-12-27 abgelehnt, vorher still als privat abgelegt.
+    const word = await fetch(base + "/api/me/journal", { method: "POST", headers: h, body: JSON.stringify({ text: "als wort", public: "true" }) }); assert.deepEqual([word.status, await word.json()], [400, { error: "public must be true or false" }]);
     const pub = await add({ text: "ausdrücklich öffentlich", public: true }); assert.equal(pub.public, 1);
     const mine = (await (await fetch(base + "/api/me/journal", { headers: h })).json()).items;
-    assert.equal(mine.length, 4); assert.equal(mine.filter(e => e.public).length, 1);
+    assert.equal(mine.length, 3); assert.equal(mine.filter(e => e.public).length, 1);
     const prof = (await (await fetch(base + "/api/profiles/" + me)).json()).profile;
     assert.deepEqual(prof.journal.map(e => e.text), ["ausdrücklich öffentlich"]);
     // Text ändern lässt die Sichtbarkeit, wie sie ist.

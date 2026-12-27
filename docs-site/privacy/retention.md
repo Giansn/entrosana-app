@@ -12,8 +12,8 @@ Many things the entrosana platform stores have a deletion date; where there is n
 | Files | the files you upload, with title and public flag | until you delete them; deleted files leave the nightly archive after about seven weeks at most; for older copies see «Backups» |
 | Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |
 | Proposals, confirmed and waiting for a decision | the same | no deletion date; you can withdraw or delete one on its status page |
-| Proposals, accepted | the same | no deletion date; kept while the proposal is accepted or its module is in the catalogue |
-| Proposals, rejected or withdrawn | the same | no deletion date; you can delete them on the status page |
+| Proposals, accepted | the same, and the reason given with the latest decision | no deletion date; kept while the proposal is accepted or its module is in the catalogue |
+| Proposals, rejected or withdrawn | the same; for a rejected one also the reason | no deletion date; you can delete them on the status page |
 | Applications | the text you write to become a contributor | 24 months after the decision; one that waits for a decision has no date, it stays until it is decided or you erase your account |
 | Requests and reports | name, address, organisation, kind, text | 180 days |
 | Invitations | the address you invite and your message | unanswered ones 180 days; an accepted one has no date, it stays until you erase your account, and if the person you invited erases theirs, their address is taken out of it |

@@ -8,8 +8,9 @@ Dokument, nicht umgekehrt.
 ## Zustände
 
 ```
-received → confirmed → reviewing → admitted → published
-                                 → rejected           ↑ zurücknehmen → admitted
+received → confirmed → reviewing → admitted → published → (zurücknehmen) admitted
+                                 → published (annehmen und veröffentlichen in einem Schritt)
+                                 → rejected
                      ↘ withdrawn (nur aus received, confirmed, reviewing)
 ```
 
@@ -20,7 +21,7 @@ received → confirmed → reviewing → admitted → published
 - **reviewing**: eine prüfende Person hat ihn übernommen.
 - **admitted**: angenommen. Ein Urteil, keine Veröffentlichung.
 - **published**: durch das Tor gegangen und als Katalogeintrag mit
-  `draft: true`, Urheberangabe `by` und Gleis `contributed` öffentlich.
+  `state: development`, Urheberangabe `by` und Gleis `contributed` öffentlich.
 - **rejected**: abgelehnt.
 - **withdrawn**: von der einreichenden Person zurückgezogen.
 
@@ -33,7 +34,8 @@ selbst: `PATCH /api/contributions/:id` lehnt eine leere Begründung ab.
 Nicht alles Angenommene wird veröffentlicht. Der Übergang `admitted → published`
 ist eine eigene Handlung mit eigener Begründung, und `publishChecks()`
 (`api/contributions.mjs`) hält ihn zu, solange ein Mangel besteht: kein Name
-zum Veröffentlichen, keine Annahme in der Kette, Trail stimmt nicht, Bereich
+zum Veröffentlichen, das Konto nicht zugelassen, keine Annahme am Beitrag (aus
+`reviewing` ist das Veröffentlichen selbst die Annahme), Trail stimmt nicht, Bereich
 ungültig, Titel fehlt, Vorschlag unter 40 Zeichen, Dateiverweis nicht `https`.
 Die Konsole zeigt die Liste vor dem Knopf; der Dienst antwortet `409` mit
 denselben Gründen. `published → admitted` nimmt den Eintrag wieder aus dem
@@ -210,7 +212,8 @@ der Kette. Alles andere ist `409`.
 
 ## Einreichen (Phase 4, gebaut am 2026-09-08)
 
-Eigene Seite `/contribute/submit?seed=…` (`submit.html`, `assets/submit.js`),
+Eigene Seite `/contribute/submit` (`submit.html`, `assets/submit.js`; `?seed=…` füllt
+sie aus einer Vorlage vor, zurzeit benutzt das kein Verweis der Plattform),
 absichtlich unabhängig von der Projektansicht: `/project` wird von `project.js`
 gezeichnet, einem Vorführ-Projekt mit eigenem Speicher
 (`entrosana-todo-demo:v3`), und hat kein `#project-view` mehr. Die Seite
@@ -265,10 +268,11 @@ mit Filter nach Zustand (`/contributions?status=`), die Detailseite
 der einreichenden Person mit Stelle und Siegel, die Datei als Text und den
 Stand der Serverkette. Die Verwaltung entscheidet nicht selbst, sie ruft `api/`
 auf `127.0.0.1:4324` als Dienstakteur auf (`X-Entrosana-Token` aus
-`~/.config/entrosana-api.token`, Rolle `reviewer`).
+`~/.config/entrosana-api.token`, Rollen `owner` und `reviewer`).
 
 Das Formular kennt nur die erlaubten Übergänge (`confirmed → reviewing`,
-`reviewing → admitted | rejected`) und schickt einen Entscheid ohne Begründung
+`reviewing → admitted | published | rejected`, `admitted → published`,
+`published → admitted`) und schickt einen Entscheid ohne Begründung
 nicht ab («in Prüfung nehmen» ist keiner und verlangt keine); die Verwaltung prüft das vor dem Aufruf (`contrib_decide`, «Begründung fehlt»), und
 der Dienst würde es ohnehin abweisen (`PATCH`, `reason required`). Jede
 Entscheidung erscheint in der Kette mit Akteur 1 (`service admin`), die
@@ -278,8 +282,8 @@ Begründung am Beitrag.
 
 Veröffentlicht wird, was durch das Tor geht: beim Übergang nach `published`
 schreibt `api/publish.mjs` einen Eintrag in `assets/catalogue.js`: Abschnitt
-`modules`, Gleis `contributed` (wird beim ersten Mal angelegt), `state: draft`,
-`draft: true`, `by` mit dem Namen der einreichenden Person, Titel, Bereich,
+`modules`, Gleis `contributed` (wird beim ersten Mal angelegt), `state: development`,
+`draft: false`, `by` mit dem Namen der einreichenden Person, Titel, Bereich,
 der Vorschlag als `about`, Dateiverweise als `downloads`. Der Slug entsteht aus
 dem Titel und ist eindeutig (`-2`, `-3` bei Wiederholung). Die Datei wird nicht
 neu erzeugt, sondern der Eintrag wortgetreu vor die schliessende Klammer der
@@ -491,7 +495,7 @@ leerer Liste steht dort die Erklärung als Blase. Fünf Prüfarten: `url:` (der 
 Werkzeuge, Server hinter einem Schlüssel als «needs auth»), `tcp:host:port`, `tls:host` (Zertifikat, Warnung zwei
 Wochen vor Ablauf) und `webhook:` (der Dienst meldet sich per GET oder POST an `/api/hooks/<geheim>`, die Adresse
 wird einmal gezeigt, `status` wird mitgeführt; bleibt die Meldung länger als das Intervall aus, wird der Punkt
-bernstein, nach dem doppelten Intervall grau). Intervalle 5, 15, 60, 240, 1440 Minuten; eine Uhr im Dienst prüft
+bernstein und die Liste sagt «late», nach dem doppelten Intervall «silent»). Intervalle 5, 15, 60, 240, 1440 Minuten; eine Uhr im Dienst prüft
 jede Minute, was fällig ist, höchstens drei zugleich, mit 8 s Frist. Höchstens 30 Dienste je Konto, 60 Sofortprüfungen
 je Stunde, 600 Lebenszeichen je Adresse und Stunde. Zielschutz: private Adressen (Loopback, LAN, Link-local, Tailnet
 100.64/10, `.local`, `.ts.net`) und Namen, die dorthin auflösen, darf nur der Eigentümer messen lassen; der Server

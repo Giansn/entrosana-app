@@ -116,8 +116,10 @@ test("stand eines beitrags: ist die anmeldung zu ende, steht dasselbe da wie bei
   assert.match(p.text(), /Your sign-in on this device has expired\. Ask for a new link\./); assert.doesNotMatch(p.text(), /Only the person|401|no actor/);
   assert.equal(p.withText(/^Sign in$/, "a")[0].href, "/me"); assert.deepEqual([p.storage[TOKEN], painted], [undefined, 1]);
   // Wer nicht angemeldet ist, liest weiter, warum; wer angemeldet ist und nicht darf, wird nicht abgemeldet.
-  p = await open(ANSWERS.ended, {}); assert.match(p.text(), /Only the person who submitted this can read it\./); assert.equal(p.withText(/^Sign in$/, "a").length, 1);
-  p = await open(() => [403, { error: "not yours" }], signed({ standing: "contributor" })); assert.match(p.text(), /Only the person/); assert.ok(p.storage[TOKEN]);
+  p = await open(ANSWERS.ended, {}); assert.match(p.text(), /Only the person who sent this proposal and the platform's team can read it\. Sign in on this device first\./); assert.equal(p.withText(/^Sign in$/, "a").length, 1);
+  p = await open(() => [403, { error: "not yours" }], signed({ standing: "contributor" })); assert.match(p.text(), /was sent from another address/); assert.doesNotMatch(p.text(), /Sign in/); assert.ok(p.storage[TOKEN]);
+  // «Not found.» heisst: es gibt ihn nicht. Bei einem Fehler des Servers oder zu vielen Anfragen stand dasselbe da.
+  for (const s of [404, 429, 500, 503]) { p = await open(() => [s, { error: "…" }], signed({ standing: "contributor" })); assert.match(p.text(), s === 404 ? /Not found\./ : /not reachable right now/, String(s)); assert.equal(/Not found/.test(p.text()), s === 404, String(s)); }
   for (const own of [false, true]) {
     let answer; const went = []; p = await open(() => new Promise((ok) => { answer = ok; }), signed({ standing: "owner" })); p.window.location.replace = (to) => went.push(to);
     answer([200, { ok: true, item: { id: 7, title: "Garten", area: "social", status: "confirmed", created: "2026-12-01T10:00:00.000Z", own } }]); await p.settle(); assert.deepEqual(p.errors, []);
@@ -171,6 +173,26 @@ test("einladung: beide felder tragen ihre beschriftung als namen, und eine absag
   assert.match(p.document.getElementById(form.querySelector("textarea").getAttribute("aria-describedby")).textContent, /^Optional, up to 500 characters/);
   form.querySelector("input").value = "b@example.org"; form.fire("submit"); await p.settle();
   assert.equal(form.querySelector(".note--warn").textContent, "Not sent: this address was invited within the last day.");
+});
+
+// «No entries yet.» und «No published module under your name yet.» standen auch da, wenn der Dienst mit einem Fehler antwortete (zweite Durchsicht).
+test("konto: antwortet der dienst mit einem fehler, sind die listen nicht leer, sondern nicht erreichbar", async () => {
+  const me = (standing) => ({ "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [standing], standing, slug: "anna_meier", ui_lang: null, public_page: false, profile: { langs: [] }, avatar: null, application: null }] });
+  const lists = ["GET /api/me/modules", "GET /api/me/journal", "GET /api/contributions"], EMPTY = /No published module|No entries yet|No proposals sent/g, OUT = /not reachable; (?:the list waits|entries wait|the list of proposals waits)/g;
+  for (const [answer, empty, out] of [[() => [200, none], 3, 0], [() => [500, { error: "internal error" }], 0, 3], [() => [200, undefined], 0, 3]]) {
+    const p = await account({ ...me("contributor"), ...Object.fromEntries(lists.map((l) => [l, answer])) }), text = p.text();
+    assert.deepEqual([(text.match(EMPTY) || []).length, (text.match(OUT) || []).length], [empty, out]);
+    assert.ok(p.calls.some((c) => c.url === "/api/contributions?mine=1"), "die Kontoseite fragt nicht nur nach eigenen Vorschlägen");
+  }
+});
+
+// «Cancel» in den Feldern für einen Eintrag, eine Datei und das Hochladen liess den Fokus oben auf der Seite zurück (zweite Durchsicht).
+test("konto: nach «cancel» steht der fokus wieder auf dem knopf, der das feld geöffnet hat", async () => {
+  const p = await account({ "GET /api/me/journal": () => [200, { ok: true, items: [{ id: 5, text: "Ein Eintrag", public: 0, created: "2026-12-20T10:00:00.000Z", updated: null }] }] });
+  const edits = p.withText(/^Edit$/, "button"); assert.equal(edits.length, 1 + FILES.length);
+  for (const b of edits) { b.focus(); b.click(); assert.notEqual(p.focused(), b); p.withText(/^Cancel$/, "button").pop().click(); assert.equal(p.focused(), b); assert.equal(p.withText(/^Cancel$/, "button").length, 0); }
+  const input = p.all((n) => n.type === "file" && /\.pdf/.test(n.accept || ""))[0]; input.files = [{ name: "drei.pdf", size: 10 }]; input.fire("change"); p.withText(/^Cancel$/, "button").pop().click();
+  assert.equal(p.focused().textContent, "Upload a file"); assert.deepEqual(p.errors, []);
 });
 
 test("konto: zwei private dateien zugleich: die ankunft der zweiten löscht die absage der ersten nicht", async () => {

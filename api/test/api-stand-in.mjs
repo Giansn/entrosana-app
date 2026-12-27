@@ -41,6 +41,10 @@ export const ended = (child, ms = 5000) => new Promise((done) => {
   if (child.exitCode !== null || child.signalCode !== null) return done();
   const timer = setTimeout(done, ms); child.once("exit", () => { clearTimeout(timer); done(); });
 });
+// Den Ordner eines Tests wegräumen. Ein Mailprozess, der beim Ende des Dienstes noch schreibt, legt seine Datei während des Löschens wieder
+// an. «maxRetries» hilft da nicht: Node wiederholt nur das rmdir und nimmt die neue Datei nicht mit (nachgestellt am 2026-12-27: 4 von 12
+// Mal gescheitert, so keinmal). Darum von vorn, bis nichts mehr nachkommt, höchstens fünf Sekunden.
+export const removeDir = (dir) => { for (let i = 0; ; i++) try { return rmSync(dir, { recursive: true, force: true }); } catch (e) { if (e.code !== "ENOTEMPTY" || i >= 100) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); } };
 // Der Mailbefehl der Tests. MAIL_OUT: dorthin eine Zeile JSON je Brief. MAIL_HOLD: solange es diese Datei gibt, wartet
 // der Befehl (ein Brief, der unterwegs ist). MAIL_FAIL_ON: ein Brief, in dem dieses Wort vorkommt, scheitert, mit
 // MAIL_FAIL_SAYS auf stderr.
@@ -66,7 +70,7 @@ export async function up({ prepare = () => ({}), env = {}, port: choose = freePo
   // Nach dem Wegräumen liest niemand mehr (live() wirft): ein Warten, das noch läuft, endet damit, und nichts legt den
   // Ordner neu an (open() aus db.mjs täte es, mitsamt einer frischen Datenbank).
   let cleaned = false; const live = () => { if (cleaned) throw new Error("der Ordner dieses Tests ist schon weggeräumt"); };
-  const clean = () => { cleaned = true; rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); };
+  const clean = () => { cleaned = true; removeDir(dir); };
   let child = null;
   try {
     const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();

@@ -18,7 +18,7 @@ Let the entrosana platform call your service at a fixed interval and show in the
 
 - **Green** answered; the state column says what came back, for an MCP server the number of tools.
 - **Amber** something is wrong, for example no answer, a status of 400 or above, or a certificate that expires within two weeks.
-- **An empty ring** not checked yet.
+- **An empty ring** the platform has not heard from it yet, or does not check it at present.
 
 The platform sends no message when something is down. Open the page from time to time.
 

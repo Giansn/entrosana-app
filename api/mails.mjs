@@ -37,12 +37,12 @@ export const MAIL_EN = {
   "mail.decision.body.other": "your contribution #{id} was {what}.",
   "mail.decision.title": "Its title:\n{title}",
   "mail.decision.reason": "Reason given by the reviewer:\n{reason}",
-  "mail.decision.listed": "It is listed as a draft under your name at {url}",
+  "mail.decision.listed": "It is listed under your name, marked «still in development»: {url}",
   "mail.decision.status": "Its status page: {url}",
   // Ein veröffentlichtes Modul ist zurückgenommen (gate.mjs). Der Grund steht unter mail.application.reason, der Titel unter mail.decision.title.
   "mail.takenBack.subject": "entrosana platform: the module from your contribution #{id} was taken back",
   "mail.takenBack.body": "the module from your contribution #{id} was taken back: it is no longer in the catalogue.",
-  "mail.takenBack.effect": "Its page, its points and its list of contributors went with it. Your contribution itself stays, as admitted and not published.",
+  "mail.takenBack.effect": "Its page with all later changes, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
   // Bestätigungsverweis
   "mail.verify.subject.contribution": "entrosana platform: confirm your contribution",
   "mail.verify.subject.login": "entrosana platform: your sign-in link",
@@ -86,7 +86,7 @@ export const MAIL_EN = {
   "mail.lift.body": "the entrosana team has lifted the hold on your account; others see again what you have set to public.",
   // Eingang einer Anfrage
   "mail.requestReceived.subject": "entrosana: we received your request",
-  "mail.requestReceived.body": "your request #{id} reached entrosana. It went to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
+  "mail.requestReceived.body": "your request #{id} reached entrosana. It goes to {mailbox}, a mailbox that a large language model (LLM) can read; you can also call {phone}.",
   "mail.requestReceived.ignore": "If you sent nothing to entrosana.app, ignore this mail.",
 };
 

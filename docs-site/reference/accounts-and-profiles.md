@@ -38,7 +38,7 @@ curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Con
   -d '{"role": "teacher", "place": "Belp", "langs": ["de", "fr"]}'
 ```
 
-The answer repeats `name` and `profile`. Each change is a line in the record trail with the names of the changed fields and without their content; for the public page it says whether it was switched on or off.
+The answer repeats `name` and `profile`. Each change is a line in the platform's record with the names of the changed fields and without their content; for the public page it says whether it was switched on or off.
 
 ## Picture
 
@@ -75,7 +75,7 @@ curl -X PUT https://entrosana.app/api/me/portfolio -H "Authorization: Bearer $T"
   -d '{"links": [{"label": "School website", "url": "https://example.org/"}], "sections": ["works", {"key": "journal", "on": false}]}'
 ```
 
-The answer is the stored state, as `GET` returns it, without the limits. A refusal answers 400 and names the entry, like `link 2: the address must begin with https://`. Each change is a line in the record trail with the names of the parts, the number of entries and the chosen kind of page, never the content of the entries, and counts toward the [changes of an account](/reference/errors-and-limits); a refused one does not count.
+The answer is the stored state, as `GET` returns it, without the limits. A refusal answers 400 and names the entry, like `link 2: the address must begin with https://`. Each change is a line in the platform's record with the names of the parts, the number of entries and the chosen kind of page, never the content of the entries, and counts toward the [changes of an account](/reference/errors-and-limits); a refused one does not count.
 
 ## Public profiles, public
 
