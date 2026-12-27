@@ -28,7 +28,7 @@ async function console_(script, env, ready) {
   const home = mkdtempSync(join(tmpdir(), "entrosana-hosts-")), cat = join(home, "entrosana-app", "assets", "catalogue.js");
   mkdirSync(dirname(cat), { recursive: true }); writeFileSync(cat, 'window.__catalogue = {\n "modules": {\n  "title": "Modules",\n  "list": []\n }\n};\n');
   const port = await freePort(); let log = "";
-  const child = spawn("python3", [join(ROOT, script)], { env: { ...process.env, HOME: home, PORT: String(port), PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1", ADMIN_HOSTS: "", ...env(port) }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn("python3", [join(ROOT, script)], { env: { ...process.env, HOME: home, PORT: String(port), PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1", ADMIN_HOSTS: "", ...env(port, home) }, stdio: ["ignore", "pipe", "pipe"] });
   child.stderr.on("data", (d) => { log += d; });
   // Startet sie nicht, bleibt weder der Prozess noch der Ordner zurück.
   await new Promise((ok, bad) => {
@@ -39,7 +39,7 @@ async function console_(script, env, ready) {
   const call = (method, path, { host, origin, type, body, cookie } = {}) => new Promise((ok, bad) => {
     const headers = { Host: host === undefined ? `127.0.0.1:${port}` : host }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type; if (cookie) headers.Cookie = cookie;
     const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
-    const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t })); });
+    const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", (d) => { t += d; }); res.on("end", () => ok({ s: res.statusCode, t, h: res.headers })); });
     r.on("error", bad); r.end(data);
   });
   return { port, home, call, log: () => log, stop: async () => { child.kill(); await new Promise((r) => setTimeout(r, 100)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
@@ -92,6 +92,38 @@ test("konsole :8397: dieselben prüfungen von Host, Origin und Content-Type wie 
     assert.equal((await post({ origin: `http://${own}`, type: "text/plain" })).s, 415, "ohne application/json");
     assert.equal((await post({ origin: `http://evil.example:${P}`, host: `evil.example:${P}`, type: "application/json" })).s, 403, "fremder Host");
   } finally { await c.stop(); }
+});
+
+// Dritte Runde (P1): keine der beiden Konsolen verbot, in den Rahmen einer fremden Seite gelegt zu werden. Der Klick
+// einer Person auf der fremden Seite war dann ein Klick in der Konsole, und der kam von der Seite der Konsole selbst:
+// Host, Origin und Content-Type stimmten, die Prüfungen der zweiten Runde liessen ihn durch (ein Klick startete den
+// Abgleich oder speicherte eine Seite). Jetzt trägt jede Antwort «X-Frame-Options: SAMEORIGIN» und
+// «Content-Security-Policy: frame-ancestors 'self'»: nicht DENY, weil die Editoren ihre eigene Vorschau einrahmen.
+// Jede Antwort heisst: auch die Umleitung, das 403, das 404, die Antwort auf einen Schreibaufruf und die Fehlerseite,
+// die nicht die Konsole schreibt, sondern Pythons http.server (501 für eine Methode, die es nicht gibt).
+test("beide konsolen: jede antwort verbietet den rahmen einer fremden seite, den eigenen nicht", { skip }, async () => {
+  for (const [script, ready] of [["admin-app.py", /admin auf/], ["admin-modules-ux.py", /UX page editor/]]) {
+    const c = await console_(script, (p, home) => { writeFileSync(join(home, "entrosana-app", "start.html"), "<!DOCTYPE html><html lang=\"en\"><head><title>Start</title></head><body><h1>Start</h1><p>Ein Satz.</p></body></html>\n"); return { HOST: "127.0.0.1" }; }, ready);
+    try {
+      const P = c.port, own = `127.0.0.1:${P}`, key = readFileSync(join(c.home, ".config", "entrosana-app-admin.token"), "utf8").trim();
+      const cookie = ((await c.call("GET", "/login?key=" + key)).h["set-cookie"] || [""])[0].split(";")[0];
+      const answers = {
+        "die Anmeldeseite (200)": [200, await c.call("GET", "/login")],
+        "die Vorschau, die der Editor einrahmt (200)": [200, await c.call("GET", "/preview/start.html", { cookie })],
+        "die Antwort auf die Anmeldung (302)": [302, await c.call("GET", "/login?key=" + key)],
+        "ein fremder Host (403)": [403, await c.call("GET", "/login", { host: `evil.example:${P}` })],
+        "ein Pfad, den es nicht gibt (404)": [404, await c.call("GET", "/gibt-es-nicht", { cookie })],
+        "ein Schreibaufruf von der eigenen Seite (404, JSON)": [404, await c.call("POST", "/api/gibt-es-nicht", { cookie, origin: `http://${own}`, type: "application/json", body: {} })],
+        "ein Schreibaufruf von einer fremden Seite (403, JSON)": [403, await c.call("POST", "/api/gibt-es-nicht", { cookie, origin: "http://evil.example", type: "application/json", body: {} })],
+        "eine Methode, die es nicht gibt (501, von http.server)": [501, await c.call("PUT", "/api/gibt-es-nicht", { cookie, origin: `http://${own}`, type: "application/json", body: {} })],
+      };
+      for (const [what, [status, r]] of Object.entries(answers)) {
+        assert.equal(r.s, status, `${script}: ${what}`);
+        assert.equal(r.h["x-frame-options"], "SAMEORIGIN", `${script}: ${what}: X-Frame-Options fehlt, eine fremde Seite kann die Konsole einrahmen`);
+        assert.equal(r.h["content-security-policy"], "frame-ancestors 'self'", `${script}: ${what}: frame-ancestors fehlt`);
+      }
+    } finally { await c.stop(); }
+  }
 });
 
 test("beide konsolen: ohne HOST in der umgebung lauschen sie auf 127.0.0.1, nicht auf einer privaten adresse", () => {

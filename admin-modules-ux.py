@@ -1256,6 +1256,11 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def end_headers(self):
+        for k, v in aa.FRAME_HEADERS:   # dritte Runde (P1), wie in admin-app.py: nur die Konsole selbst rahmt ihre Seiten ein
+            self.send_header(k, v)
+        super().end_headers()
+
     def _src_ok(self):
         ip = self.client_address[0]
         if ip in ("127.0.0.1", "::1"):

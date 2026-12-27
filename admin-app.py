@@ -149,6 +149,12 @@ def host_refused(handler, what, value):
 
 
 OWN_HOSTS = own_hosts(HOST, PORT, os.environ.get("ADMIN_HOSTS", ""))
+# Dritte Runde (P1): keine fremde Seite darf eine Konsole in einen Rahmen legen. Ein Klick im Rahmen wäre ein Klick in
+# der Konsole, und er käme von ihrer eigenen Seite: Host, Origin und Content-Type stimmen, die Prüfungen oben lassen ihn
+# durch. Nicht DENY: die Editoren beider Konsolen rahmen ihre eigene Vorschau ein (/preview/…, derselbe Ursprung).
+# Beide Köpfe, weil ältere Browser nur den ersten kennen. Sie hängen an end_headers() und stehen damit auf jeder
+# Antwort, auch auf den Fehlerseiten, die http.server selbst schreibt (501 für eine Methode, die es nicht gibt).
+FRAME_HEADERS = (("X-Frame-Options", "SAMEORIGIN"), ("Content-Security-Policy", "frame-ancestors 'self'"))
 _WHOIS = {}   # ip -> (zeit, erlaubt)
 
 
@@ -2554,6 +2560,11 @@ class H(BaseHTTPRequestHandler):
 
     def log_message(self, *a):
         pass
+
+    def end_headers(self):
+        for k, v in FRAME_HEADERS:   # auf jeder Antwort: nur die Konsole selbst rahmt ihre Seiten ein
+            self.send_header(k, v)
+        super().end_headers()
 
     def _src_ok(self):
         ip = self.client_address[0]
