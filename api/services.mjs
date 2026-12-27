@@ -13,6 +13,7 @@ import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, Resolver } from "node:dns/promises";
 import os from "node:os";
+import { gunzipSync } from "node:zlib";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
 export const GROUPS = ["Public", "LAN and tailnet", "Data", "Jobs"];
@@ -151,7 +152,7 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
       // (chunked) hielt für 1 MB Nutzlast eine Million Stücke fest, und ein einziges «check now» brachte den Prozess
       // auf rund 490 MB (MemoryMax=256M). Die Stücke selbst sind jetzt nach dem Kopieren frei.
       let buf = Buffer.allocUnsafe(Math.min(max, 16384)), size = 0;
-      const done = () => resolve({ status: res.statusCode, headers: res.headers, text: buf.toString("utf8", 0, size) });
+      const done = () => resolve({ status: res.statusCode, headers: res.headers, body: buf.subarray(0, size), text: buf.toString("utf8", 0, size) });
       if (!max) { res.destroy(); return done(); }
       res.on("data", (c) => {
         if (size + c.length > buf.length && buf.length < max) { const grown = Buffer.allocUnsafe(Math.min(max, Math.max(buf.length * 2, size + c.length))); buf.copy(grown, 0, 0, size); buf = grown; }
@@ -197,7 +198,7 @@ async function checkUrl(target, vet, signal) {
   } catch (e) { return failed(e, signal, t0); }
 }
 async function rpc(target, body, session, signal, vet) {
-  // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; entpackt wird hier ohnehin nichts, und request() liest höchstens MAX_BODY.
+  // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; request() liest höchstens MAX_BODY.
   const payload = JSON.stringify(body);
   const h = { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload), Accept: "application/json, text/event-stream", "Accept-Encoding": "identity", "User-Agent": "entrosana-hub-check/1", "MCP-Protocol-Version": "2025-06-18" };
   if (session) h["Mcp-Session-Id"] = session;
@@ -215,7 +216,11 @@ async function rpc(target, body, session, signal, vet) {
   const ct = r.headers["content-type"] || "";
   let msg = null;
   if (r.status === 202 || r.status === 204) return { status: r.status, sid, msg: null };
-  const text = r.text;
+  let text = r.text;
+  // Kommt die Antwort gzip-gepackt, obwohl um identity gebeten war, wird sie entpackt (2026-12-27, zweite Runde, A6):
+  // seit Fund 3 galt ein solcher, ehrlicher Server als «not an MCP endpoint». Das Entpackte hat dieselbe feste
+  // Obergrenze wie das Gelesene; was darüber hinausginge (eine Bombe) oder nicht zu Ende gepackt ist, gilt als leer.
+  if (/^(x-)?gzip$/i.test(String(r.headers["content-encoding"] || "").trim())) { try { text = gunzipSync(r.body, { maxOutputLength: MAX_BODY }).toString("utf8"); } catch { text = ""; } }
   if (ct.includes("text/event-stream")) {
     for (const line of text.split("\n")) if (line.startsWith("data:")) { try { const j = JSON.parse(line.slice(5).trim()); if (j.id === body.id || j.result || j.error) { msg = j; break; } } catch {} }
   } else { try { msg = JSON.parse(text); } catch {} }

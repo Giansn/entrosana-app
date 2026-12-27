@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createServer as createRawServer } from "node:net";
-import { createGzip } from "node:zlib";
+import { createGzip, gzipSync } from "node:zlib";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -92,6 +92,25 @@ test("mcp-prüfung: eine antwort in ein-byte-stücken kostet den dienst keinen s
     assert.ok(wire >= 6 * MB, `die Gegenstelle hat nur ${Math.round(wire / 1024)} KB gesendet: die Obergrenze von 1 MB Nutzlast wurde nicht erreicht`);
     assert.ok(grown < 64, `der Höchststand an Speicher stieg um ${Math.round(grown)} MB`);
   } finally { srv.close(); }
+});
+
+// Zweite Runde (A6): ein ehrlicher Server, der gzip schickt, obwohl um identity gebeten war, galt seit Fund 3 als
+// «not an MCP endpoint». Jetzt wird eine solche Antwort entpackt, mit einer festen Obergrenze für das Entpackte
+// (dieselbe wie für das Gelesene); die Bombe aus dem Test oben bleibt abgewiesen.
+test("mcp-prüfung: eine antwort, die ungefragt gzip-gepackt kommt, wird unter der obergrenze entpackt", async () => {
+  const srv = createServer((req, res) => {
+    let b = ""; req.on("data", d => { b += d; }); req.on("end", () => {
+      let j = {}; try { j = JSON.parse(b); } catch { /* leer */ }
+      if (j.method === "notifications/initialized") { res.writeHead(202); return res.end(); }
+      const out = j.method === "initialize" ? { jsonrpc: "2.0", id: 1, result: { serverInfo: { name: "demo" } } } : { jsonrpc: "2.0", id: j.id, result: { tools: [{ name: "a" }, { name: "b" }] } };
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Encoding": "gzip" }); res.end(gzipSync(JSON.stringify(out)));
+    });
+  });
+  const port = await listen(srv);
+  try {
+    const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/mcp` });
+    assert.equal(out.state, "ok"); assert.match(out.status, /^demo · 2 tools · \d+ ms$/);
+  } finally { srv.closeAllConnections(); srv.close(); }
 });
 
 // Die Uhrzeit steht, bevor die Prüfung läuft: stirbt der Dienst mittendrin, ist der Eintrag nicht gleich wieder fällig.
