@@ -227,8 +227,10 @@
     var q1 = el("a", "btn btn--ghost", I18N.t("me.id.publicPage", "View public page ↗")); q1.href = me.slug ? "/contributors/" + me.slug : "/p/" + me.id; q1.target = "_blank"; q1.rel = "noopener";
     var q2 = el("a", "btn btn--ghost", I18N.t("me.id.invite", "Invite someone")); q2.href = "#invite"; q2.addEventListener("click", function (ev) { ev.preventDefault(); show("invite"); });
     var q3 = el("a", "btn btn--ghost", I18N.t("me.id.account", "Account and devices")); q3.href = "#account"; q3.addEventListener("click", function (ev) { ev.preventDefault(); show("account"); });
-    if (me.public_page && me.name) btns.appendChild(q1);   // die Seite gibt es nur eingeschaltet und mit Namen (2026-12-27)
     btns.appendChild(q2); btns.appendChild(q3);
+    // Die Seite gibt es nur eingeschaltet und mit Namen (2026-12-27); der Knopf kommt und geht mit dem Schalter unten.
+    function viewButton() { if (me.public_page && me.name) btns.insertBefore(q1, q2); else if (q1.parentNode) q1.parentNode.removeChild(q1); }
+    viewButton();
 
     // Bearbeiten: Name, Organisation, Rolle, Ort, eine Zeile, Biographie, Website, Sprachen, Bild.
     // Seit 2026-12-26 der Reiter «Profile» rechts: vorher klappte das Formular in der schmalen linken Spalte unter den
@@ -256,10 +258,24 @@
     fL.insertBefore(picker.el, fL.querySelector(".help")); picker.el.insertBefore(picker.input, picker.el.querySelector(".langpick__list"));
     // Öffentliche Seite (2026-12-27, Audit Fund 10): aus, bis die Person sie hier einschaltet. Vorher hatte jedes Konto mit
     // einem Namen eine; Konten von früher behalten ihre und schalten sie hier aus.
+    // Der Schalter speichert sofort und für sich (zweite Runde, C5). Vorher galt er erst mit «Save profile», neun Felder
+    // weiter unten, und nichts sagte das: wer ausschaltete und die Seite verliess, blieb öffentlich. Scheitert das
+    // Speichern, springt er zurück und sagt es. Er steht darum vor dem Formular, nicht mehr darin.
     var pageT = toggle(I18N.t("me.edit.publicPage", "Show my public page"), me.public_page);
-    var fPg = el("div", "field"); fPg.appendChild(pageT);
-    fPg.appendChild(el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody else can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way.", { id: me.id })));
-    var fs1 = el("fieldset"); [fPg, fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
+    var fPg = el("div", "field me__page"); fPg.appendChild(pageT);
+    fPg.appendChild(el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })));
+    var pgOut = live(); fPg.appendChild(pgOut);
+    pageT.input.addEventListener("change", function () {
+      var want = pageT.input.checked; pageT.input.disabled = true; note(pgOut, "idle", I18N.t("me.saving", "Saving…"));
+      var back = function (why) { pageT.input.disabled = false; pageT.input.checked = !want; note(pgOut, "warn", I18N.t("me.edit.publicPageFailed", "Not saved: {error}. The switch is back where it was.", { error: why })); };
+      api("/api/me", { method: "PATCH", body: JSON.stringify({ public_page: want }) }).then(function (r) {
+        if (r.s !== 200 || r.j.public_page !== want) return back(r.j.error || r.s);
+        pageT.input.disabled = false; me.public_page = want; viewButton();
+        note(pgOut, "ok", want ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOff", "Saved: your public page is off."));
+      }).catch(function () { back(I18N.t("me.edit.publicPageUnreachable", "the platform's server is not reachable")); });
+    });
+    edit.insertBefore(fPg, nf);
+    var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
     nf.appendChild(na); var nout = live(); nf.appendChild(nout);
     nf.addEventListener("submit", function (ev) {
@@ -268,7 +284,7 @@
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
       nb.disabled = true; note(nout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value(), public_page: pageT.input.checked }) })
+      api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
         .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: r.j.error || r.s })); })
         .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
@@ -368,7 +384,7 @@
     // Schalter «sichtbar» als Baustein für Journal und Dateien.
     function toggle(labelText, on) { var w = el("label", "toggle"); var cb = el("input"); cb.type = "checkbox"; cb.checked = !!on; var tr = el("span", "toggle__track"); tr.appendChild(el("span", "toggle__dot")); w.appendChild(cb); w.appendChild(tr); w.appendChild(el("span", "toggle__label", labelText)); w.input = cb; return w; }
     // Journal: Formular, dann die Zeitleiste mit den bisherigen Handlungen.
-    var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your profile page; private ones stay with your account."));
+    var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your public page, if your public page is on; private ones stay with your account."));
     var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000;
     var fJ = field(I18N.t("me.journal.new", "New entry"), jta, null); jf.appendChild(fJ);
     var pubWrap = el("label", "toggle"); var pubCb = el("input"); pubCb.type = "checkbox"; pubCb.checked = false;   /* privat, bis jemand es anders will (2026-12-27) */ var ptr = el("span", "toggle__track"); ptr.appendChild(el("span", "toggle__dot")); pubWrap.appendChild(pubCb); pubWrap.appendChild(ptr); pubWrap.appendChild(el("span", "toggle__label", I18N.t("me.journal.visible", "Visible on my public profile"))); jf.appendChild(pubWrap);
@@ -595,7 +611,7 @@
     var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
     fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
     [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and anyone can verify it."),
-     I18N.t("me.info.public", "Public: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public; modules published under your name; points as a count, never by name."),
+     I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public. Public either way: modules published under your name; points as a count, never by name."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests and accounts to do its work."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; public files appear on your page and can be downloaded by anyone with the link. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a server in Switzerland, with one encrypted backup copy at Proton Drive (Proton AG, Switzerland). Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a language model run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means the residency of stored data, not the seat of every provider that processes it.")
@@ -633,7 +649,12 @@
       if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
       // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
       else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
-      else signedOut({ kind: "warn", text: t("me.verify.bad", "This link does not work: it was already used, or it is older than an hour. Ask for a new one.") });
+      // Jede Art von Verweis, der nicht mehr geht, bekommt ihren eigenen Satz (zweite Runde, C12; reason kommt vom Dienst).
+      // Vorher immer «already used, or older than an hour», auch für eine nichtige Einladung, gleich über «works for 20 minutes».
+      else signedOut({ kind: "warn", text: r.j.reason === "void" ? t("me.verify.void", "This invitation no longer works: this address has an account already. Ask for a sign-in link below.")
+        : r.j.reason === "used" ? t("me.verify.used", "This link was already used; a link works once. Ask for a new one below.")
+        : r.j.reason === "expired" ? t("me.verify.expired", "This link has expired. Ask for a new one below.")
+        : t("me.verify.bad", "This link does not work. Ask for a new one below.") });
     }).catch(function () { sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable"); });
   }
   // Die Frage nach dem Alter vor einem Konto aus einer Einladung, wie im Anmeldeformular. Nichts davon wird gespeichert.

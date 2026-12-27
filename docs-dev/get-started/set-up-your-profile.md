@@ -21,7 +21,7 @@ Change any of them under **Profile** on [your account page](https://entrosana.ap
 
 ## Your public page
 
-Your public page is off until you switch it on: **Show my public page** is the first switch under **Profile** on your account page. While it is off, nobody else can open your profile and the search does not find you, whatever you fill in. Switched on, and once you have a name, the page is at `/p/<number>`, also reachable under `/contributors/<name>`. It shows the fields above, your standing, the date you joined, your published modules, and the journal entries and files you mark public. You can switch it off again at any time.
+Your public page is off until you switch it on: **Show my public page** is the first switch under **Profile** on your account page. It saves at once, without «Save profile», and says so. While it is off, nobody outside the platform's team can open your profile and the search does not find you, whatever you fill in; the team's list of accounts shows your address and what you filled in. Switched on, and once you have a name, the page is at `/p/<number>`, also reachable under `/contributors/<name>`. It shows the fields above, your standing, the date you joined, your published modules, and the journal entries and files you mark public. You can switch it off again at any time.
 
 Accounts that had a public page before this switch existed kept it; their switch is on. Your picture follows the switch: while the page is off, only your own signed-in devices can load it. Two things do not depend on the switch: a published module carries your name, and a file you mark public keeps its link.
 

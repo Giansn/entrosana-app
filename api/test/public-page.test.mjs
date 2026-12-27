@@ -145,34 +145,67 @@ const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).t
 const signedIn = (standing) => ({ [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing }) });
 const none = { ok: true, items: [] };
 
-test("kontoseite: der schalter steht im reiter Profile, ist für ein neues konto aus und geht mit dem speichern hinaus", async () => {
+// Zweite Runde (C5): der Schalter galt erst mit «Save profile», neun Felder weiter unten, und nichts sagte das. Wer
+// ausschaltete und die Seite verliess, blieb öffentlich. Jetzt speichert der Schalter sofort und für sich, sagt es, und
+// springt zurück, wenn das Speichern scheitert; «Save profile» schickt ihn nicht mehr mit.
+test("kontoseite: der schalter speichert sofort und für sich, sagt es, und springt zurück, wenn das speichern scheitert", async () => {
   const me = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
     profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
-  const sent = [];
+  const sent = []; let fail = false;
   const p = await page({ script: "assets/me.js", hosts: ["me"], store: signedIn("collector"), api: {
     "GET /api/me": () => [200, me],
-    "PATCH /api/me": (r) => { sent.push(r.body); me.public_page = r.body.public_page; return [200, { ok: true, name: me.name, public_page: me.public_page }]; },
+    "PATCH /api/me": (r) => { sent.push(r.body); if (fail) return [500, { error: "internal error" }]; if ("public_page" in r.body) me.public_page = r.body.public_page; return [200, { ok: true, name: me.name, public_page: me.public_page }]; },
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
-  // Was die Seite gerade zeigt: der Schalter, sein Formular, der Knopf zur öffentlichen Seite.
   const now = () => { const label = p.withText(/^Show my public page$/, "span"); assert.equal(label.length, 1, "genau ein Schalter");
-    return { box: label[0].parentNode.querySelector("input"), form: label[0].closest("form"), view: p.withText(/^View public page/, "a").map(a => a.href) }; };
+    return { box: label[0].parentNode.querySelector("input"), view: p.withText(/^View public page/, "a").map(a => a.href) }; };
   assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
   let v = now();
-  assert.equal(v.box.type, "checkbox"); assert.equal(v.box.checked, false); assert.ok(v.form, "der Schalter steht im Formular des Profils");
-  assert.deepEqual(v.view, []);                                                        // keine Seite, kein Knopf dahin
-  assert.match(p.text(), /Off: nobody else can open your profile, and the search does not find you\./);
-  // Speichern, ohne den Schalter zu berühren, schaltet nichts ein.
-  v.form.fire("submit"); await p.settle(); v = now();
-  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
-  // Einschalten und speichern: die Seite zeichnet neu, mit dem Knopf zur öffentlichen Seite.
-  v.box.checked = true; v.form.fire("submit"); await p.settle(); v = now();
-  assert.equal(v.box.checked, true); assert.deepEqual(v.view, ["/contributors/anna_meier"]);
-  // Und wieder aus.
-  v.box.checked = false; v.form.fire("submit"); await p.settle(); v = now();
-  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
-  assert.deepEqual(sent.map(b => [b.name, b.public_page]), [["Anna Meier", false], ["Anna Meier", true], ["Anna Meier", false]]);
+  assert.equal(v.box.type, "checkbox"); assert.equal(v.box.checked, false); assert.deepEqual(v.view, []);
+  assert.match(p.text(), /Off: nobody outside the platform's team can open your profile, and the search does not find you\./);
+  assert.match(p.text(), /This switch saves at once/);
+  // Einschalten: ein eigener Aufruf nur mit public_page, eine sichtbare Bestätigung, und der Knopf zur Seite erscheint.
+  v.box.checked = true; v.box.fire("change"); await p.settle(); v = now();
+  assert.deepEqual(sent, [{ public_page: true }]);
+  assert.equal(v.box.checked, true); assert.deepEqual(v.view, ["/contributors/anna_meier"]); assert.match(p.text(), /Saved: your public page is on\./);
+  // Ausschalten ebenso.
+  v.box.checked = false; v.box.fire("change"); await p.settle(); v = now();
+  assert.deepEqual(sent[1], { public_page: false }); assert.deepEqual(v.view, []); assert.match(p.text(), /Saved: your public page is off\./);
+  // Scheitert das Speichern, steht der Schalter wieder, wo er war, und die Seite sagt es.
+  fail = true; v.box.checked = true; v.box.fire("change"); await p.settle(); v = now();
+  assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Not saved.*The switch is back where it was\./);
+  // «Save profile» schickt den Schalter nicht mehr mit.
+  fail = false; sent.length = 0;
+  p.withText(/^Save profile$/, "button")[0].closest("form").fire("submit"); await p.settle();
+  assert.equal(sent.length, 1); assert.equal(sent[0].name, "Anna Meier"); assert.equal("public_page" in sent[0], false, "«Save profile» schickt public_page noch mit");
   assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
+});
+
+// Zweite Runde (C6, B3): dieselbe Seite sagte an zwei Stellen noch die alte Regel («Public: your profile page …»,
+// «Public entries appear on your profile page»), und «nobody else can open your profile» stimmt für das Team nicht.
+test("kontoseite: was öffentlich ist, steht überall unter der bedingung «if your public page is on»", async () => {
+  const me = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
+    profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
+  const p = await page({ script: "assets/me.js", hosts: ["me"], store: signedIn("collector"), api: { "GET /api/me": () => [200, me],
+    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
+    "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
+  assert.deepEqual(p.errors, []);
+  assert.match(p.text(), /Public entries appear on your public page, if your public page is on; private ones stay with your account\./);
+  assert.match(p.text(), /Public, if your public page is on: your profile page with name/);
+  assert.match(p.text(), /Public either way: modules published under your name; points as a count, never by name\./);
+  assert.doesNotMatch(p.text(), /nobody else can open your profile|Public: your profile page|Public entries appear on your profile page/);
+});
+
+// Zweite Runde (C12): ein Verweis, der nicht mehr geht, bekam immer denselben Satz («already used, or older than an
+// hour»), auch eine nichtige Einladung, und gleich darunter stand «works for 20 minutes».
+test("kontoseite: jede art von verweis, der nicht mehr geht, bekommt ihren eigenen, wahren satz", async () => {
+  const say = async (reason) => (await page({ script: "assets/me.js", hosts: ["me"], search: "?verify=abc", api: { "GET /api/verify": () => [410, { error: "x", reason }] } })).text();
+  assert.match(await say("void"), /This invitation no longer works: this address has an account already\. Ask for a sign-in link below\./);
+  assert.match(await say("used"), /This link was already used; a link works once\. Ask for a new one below\./);
+  assert.match(await say("expired"), /This link has expired\. Ask for a new one below\./);
+  assert.match(await say("unknown"), /This link does not work\. Ask for a new one below\./);
+  assert.match(await say(undefined), /This link does not work\. Ask for a new one below\./);
+  for (const r of ["void", "used", "expired", "unknown"]) assert.doesNotMatch(await say(r), /older than an hour/);
 });
 
 test("karten der module und liste des teams: ein name ist nur dort ein verweis, wo es eine öffentliche seite gibt", async () => {
