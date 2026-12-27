@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, hasLink, hasWebAddress } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportActor, dormantSweep } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -77,6 +77,9 @@ function send(res, status, body, extra = {}) {
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 // Ein Textfeld aus dem Rumpf: ohne Rand, höchstens max Zeichen; fehlt es, leer.
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
+// Dasselbe einzeilig: für Namen, Betreff und die Kopfzeilen eines Briefs. Seit 2026-12-27 (Audit Fund 6) für jeden
+// Namen, nicht nur im Kontaktformular: ein Name mit Zeilenumbrüchen schrieb sonst ganze Absätze in einen Brief.
+const line = (v, max) => str(v, max).replace(/\s+/g, " ");
 
 function readJson(req) {
   return new Promise((resolve, reject) => {
@@ -163,8 +166,13 @@ async function startVerification(email, name, purpose, pageLang = null) {
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
   // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
   // (ui_lang im Rumpf, i18n 2026-12-01); sonst Englisch.
-  const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
-  const m = compose("verify", (known && known.ui_lang) || pageLang, { name, purpose, link });
+  const known = db.prepare("SELECT id, name, ui_lang FROM actors WHERE email = ?").get(email);
+  // Anrede (2026-12-27, Audit Fund 6): mit Namen nur für ein Konto, das seine Adresse schon einmal bestätigt hat
+  // (Kettenzeile verify.ok), und dann mit dem Namen des Kontos. Der Name aus der Anfrage reist weiter mit dem Verweis
+  // (022-verify-name.sql), steht aber nicht mehr im Brief: sonst schreibt, wer eine Adresse kennt, die erste Zeile
+  // eines Briefs der Plattform an sie.
+  const greet = known && known.name && db.prepare("SELECT 1 FROM audit WHERE kind = 'verify.ok' AND actor_id = ? LIMIT 1").get(known.id) ? known.name : null;
+  const m = compose("verify", (known && known.ui_lang) || pageLang, { name: greet, purpose, link });
   const r = await mail(email, m.subject, m.text);
   auditAppend(db, { kind: "verify.request", actor_id: null, resource: "email:" + sha(email).slice(0, 12),
     text: r.ok ? `verification mail sent (${purpose})` : "verification mail failed: " + (r.err || r.code) });
@@ -176,9 +184,10 @@ async function startVerification(email, name, purpose, pageLang = null) {
 routes.set("POST /api/verify/request", async (ctx) => {
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
-  const name = String(body.name || "").trim().slice(0, 120);
+  const name = line(body.name, 120);
   const purpose = body.purpose === "login" ? "login" : "address";
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
+  if (hasLink(name)) throw new HttpError(400, "the name must not contain a link");
   if (purpose === "login" && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
@@ -526,10 +535,14 @@ routes.set("GET /api/me/invites", (ctx) => {
 routes.set("POST /api/me/invites", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   if (!ctx.actor.name) throw new HttpError(409, "set your name first; the invitation carries it");
+  // Name und Worte stehen im Brief an eine fremde Adresse (2026-12-27, Audit Fund 6): der Name ohne Verweis (ein
+  // Name von früher kann noch einen tragen), die Worte ohne Web-Adresse.
+  if (hasLink(ctx.actor.name)) throw new HttpError(409, "your name contains a link; change it first, the invitation carries it");
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
   const message = String(body.message || "").trim().slice(0, 500);
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
+  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (and needs a space after each full stop)");
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");
   if (db.prepare("SELECT 1 FROM actors WHERE email = ?").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
@@ -691,7 +704,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (ctx.actor.kind !== "email") throw new HttpError(403, "not for service actors");
   const body = await readJson(ctx.req);
   const sets = [], vals = [], changed = [];
-  if (body.name !== undefined) { const name = str(body.name, 120); if (name.length < 2) throw new HttpError(400, "name too short"); sets.push("name = ?"); vals.push(name); changed.push("name"); }
+  if (body.name !== undefined) { const name = line(body.name, 120); if (name.length < 2) throw new HttpError(400, "name too short"); if (hasLink(name)) throw new HttpError(400, "the name must not contain a link"); sets.push("name = ?"); vals.push(name); changed.push("name"); }
   if (body.org !== undefined) { sets.push("org = ?"); vals.push(str(body.org, 200) || null); changed.push("org"); }
   if (body.role !== undefined) { const role = str(body.role, 40); if (role && !ROLES.includes(role)) throw new HttpError(400, "role unknown"); sets.push("role = ?"); vals.push(role || null); changed.push("role"); }
   if (body.about !== undefined) { sets.push("about = ?"); vals.push(str(body.about, 280) || null); changed.push("about"); }
@@ -788,8 +801,8 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
 routes.set("POST /api/requests", async (ctx) => {
   const body = await readJson(ctx.req);
   if (String(body.website || "").trim()) return send(ctx.res, 202, { ok: true, id: 0 });   // Honigfalle
-  const name = String(body.name || "").trim().slice(0, 120), email = String(body.email || "").trim().toLowerCase();
-  const org = String(body.org || "").trim().slice(0, 200), kind = REQUEST_KINDS.includes(body.kind) ? body.kind : "other";
+  const name = line(body.name, 120), email = String(body.email || "").trim().toLowerCase();
+  const org = line(body.org, 200), kind = REQUEST_KINDS.includes(body.kind) ? body.kind : "other";
   const moduleSlug = /^[a-z0-9-]{1,80}$/.test(String(body.module || "")) ? String(body.module) : "";
   const text = String(body.text || "").trim().slice(0, 4000);
   if (name.length < 2) throw new HttpError(400, "name missing");
@@ -819,7 +832,6 @@ routes.set("POST /api/requests", async (ctx) => {
 routes.set("POST /api/contact", async (ctx) => {
   const body = await readJson(ctx.req);
   if (str(body.website, 200)) return send(ctx.res, 200, { ok: true });   // Honigfalle
-  const line = (v, max) => str(v, max).replace(/\s+/g, " ");            // einzeilig, für Betreff und Kopf des Briefs
   const name = line(body.name, 120), email = String(body.email || "").trim().toLowerCase();
   const org = line(body.org, 200), interest = line(body.interest, 120), msg = str(body.msg, 4000);
   if (name.length < 2) throw new HttpError(400, "name missing");

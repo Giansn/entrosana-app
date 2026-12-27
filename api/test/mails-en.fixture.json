@@ -16,7 +16,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -31,7 +31,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -64,7 +64,7 @@
    {
     "to": "addr2@example.org",
     "subject": "entrosana platform: confirm your address",
-    "text": "Hello Ada,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -75,7 +75,7 @@
    {
     "to": "bob@example.org",
     "subject": "entrosana platform: confirm your contribution",
-    "text": "Hello Bob,\n\nsomeone (probably you) entered a contribution to the entrosana platform under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) entered a contribution to the entrosana platform under this address.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -199,7 +199,7 @@
    {
     "to": "dora@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello Dora,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]

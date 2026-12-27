@@ -8136,8 +8136,8 @@
   "at": "assets/me.js:523"
  },
  "me.invite.messageHelp": {
-  "text": "Optional, up to 500 characters; it goes into the mail as your words.",
-  "src": "b5941f62",
+  "text": "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words.",
+  "src": "b3c10622",
   "where": [
    "assets/me.js"
   ],

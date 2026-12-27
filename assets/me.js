@@ -520,7 +520,7 @@
     var iform = el("form"); var iEmail = el("input"); iEmail.type = "email"; iEmail.required = true; iEmail.placeholder = I18N.t("me.invite.emailPlaceholder", "their e-mail address"); iEmail.maxLength = 254; iEmail.autocomplete = "off";
     var iMsg = el("textarea"); iMsg.rows = 3; iMsg.maxLength = 500; iMsg.placeholder = I18N.t("me.invite.msgPlaceholder", "A line from you (optional)");
     var fE = el("div", "field"); fE.appendChild(el("label", null, I18N.t("me.invite.address", "Address"))); fE.appendChild(iEmail);
-    var fM = el("div", "field"); fM.appendChild(el("label", null, I18N.t("me.invite.message", "Your message"))); fM.appendChild(iMsg); fM.appendChild(el("span", "help", I18N.t("me.invite.messageHelp", "Optional, up to 500 characters; it goes into the mail as your words.")));
+    var fM = el("div", "field"); fM.appendChild(el("label", null, I18N.t("me.invite.message", "Your message"))); fM.appendChild(iMsg); fM.appendChild(el("span", "help", I18N.t("me.invite.messageHelp", "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words.")));
     var iBtn = el("button", "btn", I18N.t("me.invite.send", "Send the invitation")); iBtn.type = "submit"; var iOut = el("div"); var iAct = el("div", "actions"); iAct.appendChild(iBtn);
     iform.appendChild(fE); iform.appendChild(fM); iform.appendChild(iAct); iform.appendChild(iOut); secI.appendChild(iform);
     var iList = el("div", "rowlist"); secI.appendChild(iList);

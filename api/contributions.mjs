@@ -13,6 +13,15 @@ export const EMAIL = /^[^@\s,;:<>"()\[\]\\]{1,64}@[^@\s,;:<>"()\[\]\\]{1,189}\.[
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);
+// Verweise in Namen und in den Worten einer Einladung (2026-12-27, Audit Fund 6): beides steht in Briefen der
+// Plattform an Adressen, die den Text nicht bestellt haben.
+// hasLink: ein ausgeschriebener Verweis («https://…», «www.…», «rechner.tld/pfad»). Für Namen: «Prof.Dr.» und
+// «Dipl.-Ing.» bleiben erlaubt.
+export const hasLink = (s) => /:\/\/|(^|[^a-z0-9])www\.|[a-z0-9-]+\.[a-z]{2,}\/\S/i.test(String(s || ""));
+// hasWebAddress: dazu jede blosse Web-Adresse («rechner.tld»), die ein Mailprogramm von selbst anklickbar macht.
+// Der Teil vor der Endung hat mindestens drei Zeichen, damit «St.Gallen», «z.B.» und «Dr.Meier» durchgehen; eine
+// E-Mail-Adresse zählt nicht. Ein fehlender Leerschlag nach dem Punkt («Hallo.Wie») wird mit abgewiesen.
+export const hasWebAddress = (s) => hasLink(s) || /(^|[^a-z0-9@._-])([a-z0-9-]+\.)*[a-z0-9-]{3,}\.[a-z]{2,}(?![a-z0-9@])/i.test(String(s || ""));
 
 // Gibt {ok:true, value} oder {ok:false, error} zurück; bei gefüllter Honigfalle
 // {ok:false, spam:true} — der Aufrufer antwortet dann, als wäre alles gut.
@@ -21,8 +30,9 @@ export function validate(body) {
   if (str(body.website, 10)) return { ok: false, spam: true };
   const email = str(body.email, 254).toLowerCase();
   if (!EMAIL.test(email)) return { ok: false, error: "email missing or malformed" };
-  const name = str(body.name, LIMITS.name);
+  const name = str(body.name, LIMITS.name).replace(/\s+/g, " ");   // eine Zeile
   if (name.length < 2) return { ok: false, error: "name missing: contributions are published under the submitter's name" };
+  if (hasLink(name)) return { ok: false, error: "name must not contain a link" };
   if (name.length > LIMITS.name) return { ok: false, error: `name longer than ${LIMITS.name}` };
   const title = str(body.title, LIMITS.title[1]);
   if (title.length < LIMITS.title[0]) return { ok: false, error: `title missing or shorter than ${LIMITS.title[0]}` };

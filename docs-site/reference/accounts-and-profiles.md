@@ -20,7 +20,7 @@ Everything about the signed-in account, its public page, journal, applications a
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters |
+| `name` | 2 to 120 characters on one line, without a link |
 | `org` | up to 200 |
 | `role` | one of `teacher`, `student`, `parent`, `social-worker`, `developer`, `researcher`, `other` |
 | `about` | up to 280 |
@@ -71,7 +71,7 @@ Only accounts with a name have a public profile; the sign-in address is never in
 | Call | What it does |
 |---|---|
 | `GET /api/me/invites` | the ones you sent, with `accepted` and the resulting account number |
-| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500; needs your name set; refuses your own address and addresses with an account; the link lasts seven days |
+| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); needs your name set; refuses your own address and addresses with an account; the link lasts seven days |
 
 ## Export and erase
 

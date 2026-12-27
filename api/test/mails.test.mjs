@@ -2,6 +2,9 @@
 // Englisch muss Byte für Byte bleiben, was master b841c63 verschickt hat: die Vorlage
 // mails-en.fixture.json ist mit mail-scenario.mjs aus jenem Stand erzeugt (Frist der
 // ruhenden Konten verkürzt, CHECK-Regel der Anfragen gelockert, sonst unverändert).
+// Seither mit Absicht geändert und in der Vorlage nachgeführt:
+//   2026-12-27 die Anrede: mit Namen nur für ein Konto, das seine Adresse bestätigt hat, und dann mit dessen
+//   eigenem Namen; sonst «Hello,» (Audit Fund 6; fünf Schritte, je nur die erste Zeile).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
