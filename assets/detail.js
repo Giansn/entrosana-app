@@ -197,7 +197,7 @@
     fetch("/api/me/modules/" + e.slug, { headers: { Authorization: "Bearer " + tok.token } }).then(function (r) { if (r.status !== 200) return; var ed = el("a", "btn btn--ghost", I.t("detail.editModule", "Edit this module")); ed.href = "/me/modules#" + e.slug; ptbar.appendChild(ed); }).catch(function () {});
   }
   bp.appendChild(ptbar);
-  bp.appendChild(el("p", "fine", tok ? I.t("detail.points.hint", "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.") : I.t("detail.points.hintSignIn", "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.")));
+  bp.appendChild(el("p", "fine", tok ? I.t("detail.points.hint", "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.") : I.t("detail.points.hintSignIn", "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")));
 
   var ask = el("a", (e.seed || e.repo) ? "btn btn--ghost" : "btn",
                section === "modules"

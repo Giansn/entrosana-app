@@ -31,21 +31,21 @@ const both = (rel) => ["docs-site", "docs-dev"].map((d) => [d + "/" + rel, read(
 test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht, tut der code", () => {
   const is = {
     "propose.step.confirm.text": "We mail you a link that is valid for one hour. Open it to confirm; that also creates your account if you had none. A proposal that is not confirmed is deleted after 7 days.",
-    "submit.email.help": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+    "submit.email.help": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
     "page.start.noYouCanLook": "No. You can look around and send a request without one. You can send a proposal without signing in; opening its confirmation link creates your account. An account adds space for your files and, if you switch it on, your own public page.",
     "page.start.itIsKeptIn": "It rests on a server in Switzerland; the privacy statement names the other companies that process it. You can download what is stored with your account, or erase the account, at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
     "status.erase.intro": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
     "search.foot": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
     "request.rule": "Everything is required except the organisation. No account needed. You can also call ",   // danach folgt die Telefonnummer
-    "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
+    "request.kind.toSygnif": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "request.kind.toInfo": "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
-    "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+    "request.result.receivedSygnif": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "request.result.received": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
     "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
-    "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-    "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
+    "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+    "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
     "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
@@ -61,16 +61,16 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   // Was auf keiner Seite mehr steht.
   const gone = [/Open it within 7 days/, /Only for the confirmation link and our answer/, /anyone can verify it/, /Download everything the platform holds/, /An account adds your own page and space/,
     /nothing you type is stored or logged|We do not log what you type/, /Replies come from info@/, /in a few minutes/, /A report goes to the team with the reason/, /Teachers and schools register/,
-    /the team answers\./, /The request goes to info@entrosana\.com/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/];
+    /the team answers\./, /The request goes to info@entrosana\.com/, /\(LLM\) reads/, /kept in Switzerland and the EU/, /Erase everything the platform holds/, /person on our team reads it/];
   for (const re of gone) for (const [key, t] of all) assert.doesNotMatch(t, re, key);
   // Wortregeln des Projekts, über alle Texte der Seiten: «large language model», nie «AI», «the app», «the Hub».
   for (const [key, t] of all) { assert.doesNotMatch(t, /(?<!large )language models?\b/i, key + ": «language model» ohne «large»"); assert.doesNotMatch(t, /\bAI\b|\bthe app\b|\bthe Hub\b/, key); }
 });
 
 // Die Anfrageseite nannte für jede Art info@entrosana.com. «Report a module or tool» und «Contribute to a module» gehen
-// aber an sygnif@entrosana.com, und das liest ein grosses Sprachmodell: das muss vor dem Senden dastehen, nicht danach.
+// aber an sygnif@entrosana.com, und das kann ein grosses Sprachmodell lesen: das muss vor dem Senden dastehen, nicht danach.
 test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der gewählten art", async () => {
-  const SYGNIF = /sygnif@entrosana\.com, a mailbox that a large language model \(LLM\) reads/, INFO = /info@entrosana\.com/;
+  const SYGNIF = /sygnif@entrosana\.com, a mailbox that a large language model \(LLM\) can read/, INFO = /info@entrosana\.com/;
   for (const [kind, where, other] of [["module", INFO, SYGNIF], ["track", INFO, SYGNIF], ["tool", INFO, SYGNIF], ["service", INFO, SYGNIF], ["other", INFO, SYGNIF], ["report", SYGNIF, INFO], ["contribute", SYGNIF, INFO]]) {
     const posts = [];
     const p = await page({ script: "assets/request.js", hosts: ["request"], api: { "POST /api/requests": (r) => { posts.push(r.body); return [202, { ok: true, id: 12 }]; } } });

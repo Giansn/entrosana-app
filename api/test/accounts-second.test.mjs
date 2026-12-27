@@ -483,14 +483,14 @@ runpy.run_path(os.environ["REAL_MAIL"], run_name="__main__")
     // eigenen Absatz hinter dem Verweis und vor dem Absatz «If you do not want this …».
     const paragraphs = body.trim().split("\n\n"), at = paragraphs.findIndex(x => /^https:\/\/\S+\/me\?verify=/.test(x));
     assert.ok(at > 0, body);
-    assert.equal(paragraphs[at + 1], "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to Gabi Muster.", "der Satz über die Antwort fehlt hinter dem Verweis:\n" + paragraphs.slice(at).join("\n\n"));
+    assert.equal(paragraphs[at + 1], "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) can read; it does not go to Gabi Muster.", "der Satz über die Antwort fehlt hinter dem Verweis:\n" + paragraphs.slice(at).join("\n\n"));
     assert.match(paragraphs[at + 2], /^If you do not want this, ignore the mail; nothing happens\./);
     assert.equal(paragraphs.at(-1), "entrosana");
   }
   assert.match(letters[0].body.replace(/\r\n/g, "\n"), /Their words:\nKomm doch auch\.\nGruss, Gabi\n/);
   // Auch eine Vorlage, der jemand die Adresse hereinreicht, schreibt sie nicht.
   const { compose, MAIL_EN } = await import("../mails.mjs");
-  assert.equal(MAIL_EN["mail.invite.reply"], "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to {inviter}.");
+  assert.equal(MAIL_EN["mail.invite.reply"], "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) can read; it does not go to {inviter}.");
   for (const lang of ["en", "de", "es"]) { const m = compose("invite", lang, { inviter: "Gabi Muster", inviterEmail: PRIVATE, email: PRIVATE, message: "", link: "https://entrosana.app/me?verify=T" }); assert.ok(!(m.subject + m.text).includes("heim.example") && !/\{email\}/.test(m.text), lang); }
 });
 

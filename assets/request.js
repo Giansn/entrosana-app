@@ -1,9 +1,9 @@
 /* request.js — /request: eine Anfrage an entrosana (Modul, Track, Werkzeug,
  * Dienst). Kein Konto, keine Marke; die anfragende Person bekommt eine kurze Bestätigung.
  * Wohin der Text geht, hängt an der Art (api/server.mjs, POST /api/requests): eine Meldung zu einem Modul («report») und
- * ein Angebot mitzuarbeiten («contribute») gehen an sygnif@entrosana.com, das ein grosses Sprachmodell liest; alles
- * andere an info@entrosana.com, das eines mitlesen kann (Entscheid vom 2026-12-27). Die Seite sagt das unter der Auswahl und nach dem Senden für die gewählte Art (dritte
- * Runde: vorher nannte sie für alle Arten info@). Aufbau wie /contribute/submit:
+ * ein Angebot mitzuarbeiten («contribute») gehen an sygnif@entrosana.com, das ein grosses Sprachmodell lesen kann; alles
+ * andere an info@entrosana.com, das eines mitlesen kann (Entscheid vom 2026-12-27). Die Seite sagt das unter der Auswahl und
+ * nach dem Senden für die gewählte Art (dritte Runde: vorher nannte sie für alle Arten info@). Aufbau wie /contribute/submit:
  * eine Spalte, Beschriftung und Hilfe am Feld, Prüfung vor dem Senden, Live-Zeile.
  * Texte über I18N.t (i18n, 2026-12-01); gezeichnet wird in I18N.ready (für en sofort). */
 (function () {
@@ -38,7 +38,7 @@
   // Die beiden Arten, die an sygnif@ gehen (REQUEST_KINDS in api/server.mjs: report und contribute); alles andere geht an info@.
   function toSygnif(k) { return k === "report" || k === "contribute"; }
   function whereTo(k) {
-    return toSygnif(k) ? t("request.kind.toSygnif", "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.")
+    return toSygnif(k) ? t("request.kind.toSygnif", "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")
                        : t("request.kind.toInfo", "This goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.");
   }
 
@@ -85,7 +85,7 @@
       .then(function (r) {
         if (r.s === 202) {
           var v = { id: r.j.id, email: email.value.trim() };
-          note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v)
+          note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v)
                                           : t("request.result.received", "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
           go.textContent = t("request.sent", "Sent");
         }

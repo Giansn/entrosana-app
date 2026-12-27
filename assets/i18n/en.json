@@ -3131,8 +3131,8 @@
   "at": "assets/detail.js:180"
  },
  "detail.points.hint": {
-  "text": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-  "src": "c2093cb8",
+  "text": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "cb237d2b",
   "where": [
    "assets/detail.js"
   ],
@@ -3142,8 +3142,8 @@
   "at": "assets/detail.js:200"
  },
  "detail.points.hintSignIn": {
-  "text": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-  "src": "edda70bd",
+  "text": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "6bd98fec",
   "where": [
    "assets/detail.js"
   ],
@@ -5212,8 +5212,8 @@
   "how": "mail"
  },
  "mail.invite.reply": {
-  "text": "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) reads; it does not go to {inviter}.",
-  "src": "ef498b8b",
+  "text": "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) can read; it does not go to {inviter}.",
+  "src": "b5555dfc",
   "where": [
    "api/mails.mjs"
   ],
@@ -5466,8 +5466,8 @@
   "at": "assets/me.js:713"
  },
  "me.apply.help": {
-  "text": "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-  "src": "1cfb1a7d",
+  "text": "20 to 2000 characters. The team reads it against the rules on /contribute; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "eb885e2c",
   "where": [
    "assets/me.js"
   ],
@@ -10764,8 +10764,8 @@
   "at": "guidelines.html:125"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
-  "src": "1c91edd8",
+  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object.",
+  "src": "eb8c12cb",
   "where": [
    "guidelines.html"
   ],
@@ -15116,8 +15116,8 @@
   "at": "assets/request.js:42"
  },
  "request.kind.toSygnif": {
-  "text": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-  "src": "4d4de456",
+  "text": "This goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "20ea1b61",
   "where": [
    "assets/request.js"
   ],
@@ -15215,8 +15215,8 @@
   "at": "assets/request.js:89"
  },
  "request.result.receivedSygnif": {
-  "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
-  "src": "7bf1dc05",
+  "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
+  "src": "6fdce67c",
   "where": [
    "assets/request.js"
   ],
@@ -20656,8 +20656,8 @@
   "at": "assets/submit.js:148"
  },
  "submit.email.help": {
-  "text": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-  "src": "c473b9a3",
+  "text": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "bfb7459a",
   "where": [
    "assets/submit.js"
   ],
