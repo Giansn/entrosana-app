@@ -10000,6 +10000,2290 @@
   "how": "t()",
   "at": "assets/module.js:118"
  },
+ "msg.ago.days": {
+  "text": "{n} d",
+  "src": "2aea7af7",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services; stands in place of {ago}: seconds, minutes, hours, days"
+ },
+ "msg.ago.hours": {
+  "text": "{n} h",
+  "src": "1eea6813",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services; stands in place of {ago}: seconds, minutes, hours, days"
+ },
+ "msg.ago.minutes": {
+  "text": "{n} min",
+  "src": "0a374e03",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services; stands in place of {ago}: seconds, minutes, hours, days"
+ },
+ "msg.ago.seconds": {
+  "text": "{n} s",
+  "src": "37ea8f6e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services; stands in place of {ago}: seconds, minutes, hours, days"
+ },
+ "msg.apply.decided": {
+  "text": "this has already been decided",
+  "src": "9aef9969",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, applying for contributor standing; /review",
+  "says": [
+   "already decided"
+  ]
+ },
+ "msg.apply.have": {
+  "text": "your account already has contributor standing",
+  "src": "936657f4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, applying for contributor standing; /review",
+  "says": [
+   "already approved"
+  ]
+ },
+ "msg.apply.waiting": {
+  "text": "you have applied already, and the team has not decided yet",
+  "src": "40327577",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, applying for contributor standing; /review",
+  "says": [
+   "application pending"
+  ]
+ },
+ "msg.at.linkAddress": {
+  "text": "link {n}: the address",
+  "src": "0a12467e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.linkLabel": {
+  "text": "link {n}: the label",
+  "src": "61894f5c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.portfolio": {
+  "text": "the portfolio link",
+  "src": "50c10ce4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.website": {
+  "text": "the website",
+  "src": "6755d581",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.workDate": {
+  "text": "work {n}: the date",
+  "src": "36f8c53f",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.workLink": {
+  "text": "work {n}: the link",
+  "src": "fbab59ef",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.workPublisher": {
+  "text": "work {n}: the publisher",
+  "src": "f02d3a9d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.workSummary": {
+  "text": "work {n}: the summary",
+  "src": "791638c5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.at.workTitle": {
+  "text": "work {n}: the title",
+  "src": "c08e31ab",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form; stands in place of {what}, at the start of a sentence"
+ },
+ "msg.brokeOff": {
+  "text": "the connection broke off; try again",
+  "src": "50c049f4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "read error"
+  ]
+ },
+ "msg.date.day": {
+  "text": "{what} names a day that does not exist",
+  "src": "0809449e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
+ "msg.date.form": {
+  "text": "{what} is a year (2024), a month (2024-05) or a day (2024-05-17)",
+  "src": "bda00aee",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
+ "msg.date.month": {
+  "text": "{what} needs a month between 01 and 12",
+  "src": "b235f6de",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
+ "msg.date.year": {
+  "text": "{what} needs a year between 1000 and 2100",
+  "src": "98bf93ef",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
+ "msg.file.busy": {
+  "text": "many downloads at this moment; try again in a few seconds",
+  "src": "69dff4d3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.file.ending": {
+  "text": "the name must keep its ending .{ext}",
+  "src": "ad2ce253",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.file.gone": {
+  "text": "this file does not exist (any more)",
+  "src": "a9c94f62",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents",
+  "says": [
+   "no such file"
+  ]
+ },
+ "msg.file.incomplete": {
+  "text": "the file did not arrive complete; try again",
+  "src": "3e48dcdc",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents",
+  "says": [
+   "content-length did not match the bytes received"
+  ]
+ },
+ "msg.file.kind": {
+  "text": "this kind of file is not accepted ({list})",
+  "src": "7bd59e81",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.file.most": {
+  "text": "your account can hold at most {n} files",
+  "src": "519af6b3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents",
+  "says": [
+   "up to {n} files per account"
+  ]
+ },
+ "msg.file.nameUnread": {
+  "text": "the file name could not be read",
+  "src": "5353ee9a",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.file.noName": {
+  "text": "the file has no name",
+  "src": "4773bcf8",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents",
+  "says": [
+   "a file name is needed"
+  ]
+ },
+ "msg.file.notStored": {
+  "text": "the platform could not store the file; try again later",
+  "src": "dff7fa51",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents",
+  "says": [
+   "could not store the file"
+  ]
+ },
+ "msg.file.quota": {
+  "text": "this would exceed the 400 MB of your account ({used} used)",
+  "src": "e3751132",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.file.size": {
+  "text": "a file may have up to 50 MB",
+  "src": "2cdcdbd5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, documents"
+ },
+ "msg.hold.invite": {
+  "text": "no invitation goes out in your name",
+  "src": "e45c8626",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me; the last two stand in place of {what}"
+ },
+ "msg.hold.module": {
+  "text": "you cannot change the text of a published module",
+  "src": "67284d19",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me; the last two stand in place of {what}"
+ },
+ "msg.hold.now": {
+  "text": "the team keeps your account out of public view; until it lifts the hold, {what}",
+  "src": "7c67633e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me; the last two stand in place of {what}"
+ },
+ "msg.internal": {
+  "text": "something went wrong on our side; try again in a moment",
+  "src": "705e8564",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "internal"
+  ]
+ },
+ "msg.invite.hasAccount": {
+  "text": "this address already has an account",
+  "src": "65d56b8b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.message": {
+  "text": "the message must not contain a link or web address: {look}",
+  "src": "61bca15e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.name": {
+  "text": "set your name first; the invitation carries it",
+  "src": "19cf7792",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.nameFirst": {
+  "text": "{why}; change it first, the invitation carries it",
+  "src": "5a6efc7b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.nameLink": {
+  "text": "your name contains a link, a web address or an e-mail address: {look}; change it first, the invitation carries it",
+  "src": "3081f776",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.recent": {
+  "text": "this address was invited within the last day",
+  "src": "15e1f599",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.self": {
+  "text": "that is your own address",
+  "src": "a9bc5763",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.invite.tooMany": {
+  "text": "too many invitations; try again later",
+  "src": "e8fe6dc2",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, «Invite»"
+ },
+ "msg.link.encoded": {
+  "text": "{what} is too long",
+  "src": "85a8723b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website",
+  "says": [
+   "{what} is too long once it is encoded"
+  ]
+ },
+ "msg.link.host": {
+  "text": "{what} needs a host name with a dot, like example.org",
+  "src": "2c51b8ad",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.https": {
+  "text": "{what} must begin with https://",
+  "src": "526cf0d6",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.inText": {
+  "text": "{what} must not contain a link, a web address or an e-mail address: {look}",
+  "src": "c31d5333",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.long": {
+  "text": "{what} has at most {n} characters",
+  "src": "edc23b71",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.most": {
+  "text": "at most {n} links",
+  "src": "2d7fe9ca",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.noAddress": {
+  "text": "link {n} needs an address",
+  "src": "5a828aa3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.noLabel": {
+  "text": "link {n} needs a label",
+  "src": "e19783d1",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.password": {
+  "text": "{what} must not carry a user name or a password",
+  "src": "9206b35c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.signIn": {
+  "text": "{what} must not be a sign-in or invitation link",
+  "src": "9152eaba",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.spaces": {
+  "text": "{what} must not contain spaces or line breaks",
+  "src": "7df4517b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.link.whole": {
+  "text": "{what} must be a full address, like https://example.org/page",
+  "src": "9e73df63",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form and website"
+ },
+ "msg.look.like": {
+  "text": "«{part}» looks like one",
+  "src": "be2611c9",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "stands in place of {look}"
+ },
+ "msg.look.space": {
+  "text": "«{part}» looks like one (put a space after the full stop)",
+  "src": "2ba0222c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "stands in place of {look}"
+ },
+ "msg.mailFailed": {
+  "text": "the mail could not be sent; try again later",
+  "src": "44204bcc",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "mail failed",
+   "the mail could not be sent",
+   "sending failed"
+  ]
+ },
+ "msg.mailFull": {
+  "text": "the platform has sent as many mails as it may this hour; try again later",
+  "src": "78c058d0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "mail cap reached; try again later"
+  ]
+ },
+ "msg.module.facts": {
+  "text": "at most {n} facts",
+  "src": "35663ba0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "facts: up to {n} pairs"
+  ]
+ },
+ "msg.module.gets": {
+  "text": "at most {n} lines under «What you get»",
+  "src": "a07296ab",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "gets: up to {n} lines"
+  ]
+ },
+ "msg.module.isArea": {
+  "text": "this entry describes an area and is not a module; the team edits it in the console",
+  "src": "253195b4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "area description, not a module: the team edits it in the console"
+  ]
+ },
+ "msg.module.lastOne": {
+  "text": "a module keeps at least one contributor",
+  "src": "73954fe3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages"
+ },
+ "msg.module.noAccount": {
+  "text": "no account has this address",
+  "src": "bc0de277",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "no account with this address"
+  ]
+ },
+ "msg.module.noName": {
+  "text": "this account has no name yet",
+  "src": "d8602efe",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages"
+ },
+ "msg.module.noStanding": {
+  "text": "this account has no contributor standing yet",
+  "src": "422f13e6",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "this account is not approved as contributor yet"
+  ]
+ },
+ "msg.module.none": {
+  "text": "this module does not exist",
+  "src": "840b43fa",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "module not found"
+  ]
+ },
+ "msg.module.notContributor": {
+  "text": "this account is not a contributor of this module",
+  "src": "39ecc95e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "not a contributor of this module"
+  ]
+ },
+ "msg.module.point": {
+  "text": "sign in to give a point",
+  "src": "85736ee4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages"
+ },
+ "msg.module.titleShort": {
+  "text": "the title is too short",
+  "src": "e003f636",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me/modules, the module pages",
+  "says": [
+   "title too short"
+  ]
+ },
+ "msg.name.alphabets": {
+  "text": "«{word}» mixes letters of two alphabets; type it again in one",
+  "src": "7959e24c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations"
+ },
+ "msg.name.first": {
+  "text": "set your name first",
+  "src": "41897c27",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name missing: set your name first"
+  ]
+ },
+ "msg.name.link": {
+  "text": "the name must not contain a link, a web address or an e-mail address: {look}",
+  "src": "b6ea5f5b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name must not contain a link, a web address or an e-mail address: {look}"
+  ]
+ },
+ "msg.name.long": {
+  "text": "the name has more than {n} characters",
+  "src": "cf813e0d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name longer than {n}"
+  ]
+ },
+ "msg.name.missing": {
+  "text": "the name is missing",
+  "src": "3381bb45",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name missing"
+  ]
+ },
+ "msg.name.ourMailbox": {
+  "text": "an address at entrosana is for the entrosana team",
+  "src": "13ddfaf0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations"
+ },
+ "msg.name.ours": {
+  "text": "the name must not contain «entrosana»: it would read as if the platform itself were speaking",
+  "src": "09742921",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations"
+ },
+ "msg.name.published": {
+  "text": "your name is missing; a published module carries it",
+  "src": "e977a855",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name missing: contributions are published under the submitter's name"
+  ]
+ },
+ "msg.name.short": {
+  "text": "the name is too short",
+  "src": "e7548615",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me (name, contact address), /contribute/submit, /request, invitations",
+  "says": [
+   "name too short"
+  ]
+ },
+ "msg.notAllowed": {
+  "text": "your account may not do this",
+  "src": "019da4c2",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "not allowed"
+  ]
+ },
+ "msg.notFound": {
+  "text": "it could not be found; perhaps it has been deleted",
+  "src": "fd0c60cb",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "not found"
+  ]
+ },
+ "msg.nothingToChange": {
+  "text": "nothing to change",
+  "src": "eb854059",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form"
+ },
+ "msg.picture.kind": {
+  "text": "the picture must be a JPEG, PNG or WebP",
+  "src": "015da373",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, profile picture",
+  "says": [
+   "image must be JPEG, PNG or WebP"
+  ]
+ },
+ "msg.picture.size": {
+  "text": "the picture may have at most 180 KB",
+  "src": "18c39e11",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, profile picture",
+  "says": [
+   "image must be 1 byte to 180 KB"
+  ]
+ },
+ "msg.profile.contact": {
+  "text": "the contact address is not a valid e-mail address",
+  "src": "228a40e1",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, public pages",
+  "says": [
+   "contact must be an e-mail address"
+  ]
+ },
+ "msg.profile.device": {
+  "text": "this device is no longer signed in",
+  "src": "c3003474",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, public pages",
+  "says": [
+   "device not found"
+  ]
+ },
+ "msg.profile.none": {
+  "text": "this page does not exist or is not public",
+  "src": "0297024e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, public pages",
+  "says": [
+   "no public profile"
+  ]
+ },
+ "msg.profile.owner": {
+  "text": "the owner account cannot erase itself; hand ownership over first",
+  "src": "f9a259b1",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, public pages"
+ },
+ "msg.proposal.area": {
+  "text": "choose an area",
+  "src": "d3796ce4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "area must be one of {list}"
+  ]
+ },
+ "msg.proposal.delete": {
+  "text": "a proposal that is admitted or published cannot be deleted",
+  "src": "1c298805",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "only unpublished, undecided or closed contributions can be deleted"
+  ]
+ },
+ "msg.proposal.fileLink": {
+  "text": "the link to a file must begin with https:// and must not be too long",
+  "src": "8b37070d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "file url must be https and short"
+  ]
+ },
+ "msg.proposal.fileName": {
+  "text": "the name of a linked file is missing or too long",
+  "src": "c51e3a69",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "file label missing or too long"
+  ]
+ },
+ "msg.proposal.files": {
+  "text": "at most {n} links to files",
+  "src": "cfaf35a4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "more than {n} files"
+  ]
+ },
+ "msg.proposal.secondReader": {
+  "text": "somebody else has to read it too: you admitted it yourself",
+  "src": "07f13187",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "second reading required: the same actor admitted this contribution"
+  ]
+ },
+ "msg.proposal.step": {
+  "text": "this step is no longer possible; reload the page",
+  "src": "703a2bda",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "no transition {from} → {to}"
+  ]
+ },
+ "msg.proposal.text": {
+  "text": "the text of the proposal is missing",
+  "src": "edcb1e25",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "summary missing"
+  ]
+ },
+ "msg.proposal.textLong": {
+  "text": "the text of the proposal has more than {n} characters",
+  "src": "51d54bed",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "summary longer than {n}"
+  ]
+ },
+ "msg.proposal.titleLong": {
+  "text": "the title has more than {n} characters",
+  "src": "d8b6bda2",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "title longer than {n}"
+  ]
+ },
+ "msg.proposal.titleShort": {
+  "text": "the title is missing or has fewer than {n} characters",
+  "src": "c4ddf09b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review",
+  "says": [
+   "title missing or shorter than {n}"
+  ]
+ },
+ "msg.proposal.tooMany": {
+  "text": "too many proposals this hour; try again later",
+  "src": "a5bce3c5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/contribute/submit, /contribute/status, /review"
+ },
+ "msg.publish.area": {
+  "text": "its area is not valid",
+  "src": "314b9c09",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "area invalid"
+  ]
+ },
+ "msg.publish.blocked": {
+  "text": "it cannot be published yet: {why}",
+  "src": "5d781d12",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "publication blocked: {why}"
+  ]
+ },
+ "msg.publish.file": {
+  "text": "the catalogue file could not be changed; the module is still published",
+  "src": "d1e03254",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}"
+ },
+ "msg.publish.fileLink": {
+  "text": "a link to a file does not begin with https://",
+  "src": "8e212706",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "file link not https"
+  ]
+ },
+ "msg.publish.files": {
+  "text": "its list of files cannot be read",
+  "src": "1eac9385",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "files unreadable"
+  ]
+ },
+ "msg.publish.isNot": {
+  "text": "this module is not published",
+  "src": "3dd78552",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "not published ({status})"
+  ]
+ },
+ "msg.publish.noAdmission": {
+  "text": "no admission is on record",
+  "src": "c417269f",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "no admission on record"
+  ]
+ },
+ "msg.publish.noName": {
+  "text": "the person who sent it has no name",
+  "src": "31dae8f0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "submitter has no name to publish under"
+  ]
+ },
+ "msg.publish.noStanding": {
+  "text": "the person who sent it has no contributor standing",
+  "src": "17f86948",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "submitter not approved as contributor"
+  ]
+ },
+ "msg.publish.original": {
+  "text": "original catalogue entry: it is edited in the catalogue, not taken back here",
+  "src": "c3e78e8b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}"
+ },
+ "msg.publish.short": {
+  "text": "its text is shorter than 40 characters",
+  "src": "8a7b97f4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "proposal shorter than 40 characters"
+  ]
+ },
+ "msg.publish.title": {
+  "text": "its title is missing",
+  "src": "52ded601",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "title missing"
+  ]
+ },
+ "msg.publish.trail": {
+  "text": "its record trail did not verify",
+  "src": "5b7cb2c3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/review, the team only; most of them stand in place of {why}",
+  "says": [
+   "record trail did not verify"
+  ]
+ },
+ "msg.reasonLong": {
+  "text": "the reason has at most {n} characters",
+  "src": "659e49a0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form"
+ },
+ "msg.reasonNeeded": {
+  "text": "a reason is needed",
+  "src": "d13205b5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "reason required"
+  ]
+ },
+ "msg.service.busy": {
+  "text": "six checks are running already; try again in a moment",
+  "src": "95f85487",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.service.checks": {
+  "text": "too many checks; the timer keeps checking on its own",
+  "src": "c37c09bd",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.service.gone": {
+  "text": "this service is no longer in your list",
+  "src": "0b509a0c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "service not found"
+  ]
+ },
+ "msg.service.host": {
+  "text": "give a host name, like example.org",
+  "src": "1311c56b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "tls needs a host name"
+  ]
+ },
+ "msg.service.http": {
+  "text": "the address must begin with https:// or http://",
+  "src": "588bfaa0",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "only http or https"
+  ]
+ },
+ "msg.service.inside": {
+  "text": "this host name points into a private network",
+  "src": "a224a905",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "the name points into a private network"
+  ]
+ },
+ "msg.service.most": {
+  "text": "at most {n} services per account",
+  "src": "8437f919",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.service.noHost": {
+  "text": "the address has no host name",
+  "src": "c177e1f2",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "host missing"
+  ]
+ },
+ "msg.service.password": {
+  "text": "the address must not carry a user name or a password",
+  "src": "d81a6e1d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "no credentials in the address"
+  ]
+ },
+ "msg.service.port": {
+  "text": "give a host and a port, like mail.example.org:993",
+  "src": "0d947f1f",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "tcp needs host:port"
+  ]
+ },
+ "msg.service.private": {
+  "text": "private address: only the owner may watch it from here",
+  "src": "a7c89d95",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.service.slowHost": {
+  "text": "this host name cannot be found in time",
+  "src": "b878caac",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "the name does not resolve in time"
+  ]
+ },
+ "msg.service.teamOnly": {
+  "text": "checks that connect from our server are for the team at present; a heartbeat works for every account",
+  "src": "0716373c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.service.tooMany": {
+  "text": "too many new services this hour; try again later",
+  "src": "a2dff9ea",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "too many new services this hour"
+  ]
+ },
+ "msg.service.unknownHost": {
+  "text": "this host name cannot be found",
+  "src": "be627440",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service",
+  "says": [
+   "name does not resolve"
+  ]
+ },
+ "msg.service.whole": {
+  "text": "give a full address, https://…",
+  "src": "a7885653",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, adding or checking a service"
+ },
+ "msg.signIn.againToChange": {
+  "text": "sign in again first: open a new link from your mail on this device, then change it",
+  "src": "3b53d8a9",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens",
+  "says": [
+   "fresh sign-in required: open a new link from your mail on this device, then change it"
+  ]
+ },
+ "msg.signIn.againToErase": {
+  "text": "sign in again first: open a new link from your mail on this device, then erase",
+  "src": "2614cf86",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens",
+  "says": [
+   "fresh sign-in required: open a new link from your mail on this device, then erase"
+  ]
+ },
+ "msg.signIn.age": {
+  "text": "confirm that you are 13 or older",
+  "src": "d591183e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens"
+ },
+ "msg.signIn.email": {
+  "text": "the e-mail address is missing or not valid",
+  "src": "a1f2067b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens",
+  "says": [
+   "bad email",
+   "email missing or malformed"
+  ]
+ },
+ "msg.signIn.link": {
+  "text": "this link is no longer valid; ask for a new one",
+  "src": "0247da63",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens",
+  "says": [
+   "link invalid or expired"
+  ]
+ },
+ "msg.signIn.three": {
+  "text": "three sign-in links went to this address within 20 minutes; open the newest one, or try again later",
+  "src": "b51096f4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens"
+ },
+ "msg.signIn.tooMany": {
+  "text": "too many sign-in requests this hour; try again later",
+  "src": "cca04205",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens"
+ },
+ "msg.signIn.void": {
+  "text": "this invitation is void: the address has an account now; ask for a sign-in link instead",
+  "src": "e91a531e",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me signed out, /contribute/submit, the page a link from a mail opens"
+ },
+ "msg.signedOut": {
+  "text": "your sign-in on this device has ended; sign in again",
+  "src": "e596d185",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "no actor"
+  ]
+ },
+ "msg.state.answerSize": {
+  "text": "the answer is too large",
+  "src": "835de407",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "answer too large"
+  ]
+ },
+ "msg.state.answers": {
+  "text": "too many interim answers",
+  "src": "107a89d3",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.beat": {
+  "text": "heartbeat {ago} ago",
+  "src": "b2b32be7",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.beatWith": {
+  "text": "heartbeat {ago} ago · {note}",
+  "src": "2de8c072",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.closedBefore": {
+  "text": "closed before it was connected",
+  "src": "62762a8f",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.closedEarly": {
+  "text": "closed without an answer",
+  "src": "8929adca",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.closedHandshake": {
+  "text": "closed during the handshake",
+  "src": "048cbc84",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.expired": {
+  "text": "certificate expired {n} days ago",
+  "src": "8b014419",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate expired {n} d ago"
+  ]
+ },
+ "msg.state.expiredOne": {
+  "text": "certificate expired 1 day ago",
+  "src": "5fceb4b9",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate expired 1 d ago"
+  ]
+ },
+ "msg.state.first": {
+  "text": "waiting for the first heartbeat",
+  "src": "42a43232",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.late": {
+  "text": "late: {beat}",
+  "src": "0cbe9163",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.noAnswer": {
+  "text": "no answer within 8 s",
+  "src": "9f4e738a",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.noCertificate": {
+  "text": "no certificate",
+  "src": "6f3ef809",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.notHttp": {
+  "text": "not an http(s) address",
+  "src": "457e52fd",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.notMcp": {
+  "text": "not an MCP endpoint ({n})",
+  "src": "74422ce1",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.notYet": {
+  "text": "not checked yet",
+  "src": "91f51e0d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.paused": {
+  "text": "not checked at present",
+  "src": "e0e5e2ab",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.portClosed": {
+  "text": "port closed: {code}",
+  "src": "98134f83",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "closed: {code}"
+  ]
+ },
+ "msg.state.portOpen": {
+  "text": "port open · {ms} ms",
+  "src": "5ce12b23",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.redirect": {
+  "text": "redirect refused: {why}",
+  "src": "a15cc355",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.redirects": {
+  "text": "too many redirects",
+  "src": "70311c6d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.reports": {
+  "text": "reports itself",
+  "src": "429e4aa7",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.signIn": {
+  "text": "{n} · reachable, needs sign-in · {ms} ms",
+  "src": "38ea9a78",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "{n} · reachable, needs auth · {ms} ms"
+  ]
+ },
+ "msg.state.silent": {
+  "text": "silent: {beat}",
+  "src": "992b1b4a",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.tool": {
+  "text": "{name} · 1 tool · {ms} ms",
+  "src": "543ab68d",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.tools": {
+  "text": "{name} · {n} tools · {ms} ms",
+  "src": "bca2cf2f",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.toolsUnlisted": {
+  "text": "{name} · tools not listed · {ms} ms",
+  "src": "642ad5c5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.unreachable": {
+  "text": "unreachable: {code}",
+  "src": "7d377990",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»"
+ },
+ "msg.state.untrusted": {
+  "text": "certificate not trusted · {n} days left",
+  "src": "2ab46d57",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate not trusted · {n} d left"
+  ]
+ },
+ "msg.state.untrustedOne": {
+  "text": "certificate not trusted · 1 day left",
+  "src": "4e3222af",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate not trusted · 1 d left"
+  ]
+ },
+ "msg.state.valid": {
+  "text": "certificate valid for {n} more days · {ms} ms",
+  "src": "23119c28",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate valid {n} more days · {ms} ms"
+  ]
+ },
+ "msg.state.validOne": {
+  "text": "certificate valid for 1 more day · {ms} ms",
+  "src": "046d9be4",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/services, column «state»",
+  "says": [
+   "certificate valid 1 more days · {ms} ms"
+  ]
+ },
+ "msg.textLength": {
+  "text": "the text must have {a} to {n} characters",
+  "src": "189c19e6",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "text must be {a} to {n} characters"
+  ]
+ },
+ "msg.textShort": {
+  "text": "the text is too short",
+  "src": "5f895c49",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "text too short"
+  ]
+ },
+ "msg.tooLarge": {
+  "text": "what you sent is too large",
+  "src": "dc648e9b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "body too large",
+   "too large"
+  ]
+ },
+ "msg.tooManyChanges": {
+  "text": "too many changes this hour; try again later",
+  "src": "ee24511b",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "too many changes; try again later"
+  ]
+ },
+ "msg.tooManyEntries": {
+  "text": "too many entries this hour; try again later",
+  "src": "04acb170",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "too many entries this hour"
+  ]
+ },
+ "msg.tooManyRequests": {
+  "text": "too many requests; try again later",
+  "src": "0147444c",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "too many requests"
+  ]
+ },
+ "msg.tooManySearches": {
+  "text": "too many searches from your network; try again later",
+  "src": "c57f5f19",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "too many searches from here; try again later"
+  ]
+ },
+ "msg.tooManyUploads": {
+  "text": "too many uploads this hour; try again later",
+  "src": "f70560c2",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "after «Not saved:» or «Not sent:», on every page with a form",
+  "says": [
+   "too many uploads this hour"
+  ]
+ },
+ "msg.work.most": {
+  "text": "at most {n} works",
+  "src": "65c98fd5",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
+ "msg.work.noTitle": {
+  "text": "work {n} needs a title",
+  "src": "1c4be398",
+  "where": [
+   "api/messages.mjs"
+  ],
+  "part": "server",
+  "bundle": "ui",
+  "how": "say",
+  "ctx": "/me, portfolio form"
+ },
  "name.organisation": {
   "text": "{name} (organisation)",
   "src": "6f57cd15",

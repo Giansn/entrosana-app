@@ -24,7 +24,7 @@ test("arbeitsblatt: export in teilen, merge mit prüfung, src und gleichem engli
   const dir = tree(), out = join(dir, "ws");
   try {
     const r = await exportSheets("de", out, dir);
-    assert.deepEqual(r.files.map(([f, n]) => [f.slice(out.length + 1), n]), [["de.csv", 10], ["de-1-shell-mails.csv", 8], ["de-2-docs.csv", 0], ["de-3-content.csv", 2]]);
+    assert.deepEqual(r.files.map(([f, n]) => [f.slice(out.length + 1), n]), [["de.csv", 10], ["de-1-shell-mails.csv", 8], ["de-2-docs.csv", 0], ["de-3-content.csv", 2], ["de-4-server.csv", 0]]);
     const rows = parseCsv(readFileSync(join(out, "de.csv"), "utf8"));
     assert.deepEqual(rows[0], COLS);
     assert.deepEqual(rows.slice(1).map((x) => x[1]), ["shell", "shell", "shell", "shell", "shell", "shell", "mails", "mails", "content", "content"]);   // Reihenfolge der Teile

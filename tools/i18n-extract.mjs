@@ -10,8 +10,8 @@
 //           sie entstand, und tools/i18n-check.mjs meldet sie als veraltet, sobald sich das
 //           Englische ändert (auch, wenn die Konsole einen Text umschreibt)
 //   where   Dateien, in denen der Schlüssel vorkommt
-//   part    Teil der Arbeitsblätter, in der Reihenfolge aus PLAN 4.4: shell, mails, docs, content
-//   how, ctx, at   wie und wo der Text steht (text/rich/attr:…/t()/tn()/content/nav/mail; Tag mit Klassen;
+//   part    Teil der Arbeitsblätter, in der Reihenfolge aus PLAN 4.4: shell, mails, docs, content; dazu server
+//   how, ctx, at   wie und wo der Text steht (text/rich/attr:…/t()/tn()/content/nav/mail/say; Tag mit Klassen;
 //           Datei:Zeile des ersten Fundes), für die Spalte «context» der Arbeitsblätter
 //   bundle  wohin die Übersetzung gehört: ui → assets/i18n/<sprache>.json (an den Browser),
 //           mail → api/i18n/<sprache>.json (nur der Dienst liest sie)
@@ -28,6 +28,7 @@
 //                                   dev.nav.…, atrium.nav.…); die Seiten selbst übersetzt man als ganze
 //                                   Datei, siehe tools/i18n-docs.mjs
 //   api/mails.mjs                   MAIL_EN, die Bausteine der Mails
+//   api/messages.mjs                MESSAGES, was der Dienst sagt und eine Seite Menschen zeigt (T9, 2026-12-28)
 // Derselbe Schlüssel mit verschiedenem Englisch ist ein Fehler (Ausgang 1, nichts geschrieben):
 // meist hat die Konsole die Leiste auf einer Seite anders als auf den übrigen.
 //
@@ -48,7 +49,7 @@ export const KEY_RE = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_-]+)+$/;
 const SKIP_JS = new Set(["catalogue.js", "catalogue-sizes.js", "seeds.js", "languages.js", "services.js"]);
 export const SHELLS = ["docs-site/shell.html", "atrium-site/shell.html"];
 export const DOC_SITES = [["docs-site", "docs.nav"], ["docs-dev", "dev.nav"], ["atrium-site", "atrium.nav"]];
-export const PARTS = ["shell", "mails", "docs", "content"];
+export const PARTS = ["shell", "mails", "docs", "content", "server"];
 
 export { hashOf };
 const glatt = (s) => String(s).replace(/\s+/g, " ").trim();
@@ -146,6 +147,18 @@ async function mailEntries(root) {
   return Object.entries(mod.MAIL_EN || {}).map(([key, text]) => ({ key, text, file: "api/mails.mjs", how: "mail", part: "mails", bundle: "mail", raw: true }));
 }
 
+// Was der Dienst sagt. Wo es erscheint, steht für die Übersetzenden in der Spalte «context»; fast immer hinter «Not saved:» oder «Not sent:».
+const SAID_AT = [["msg.signIn.", "/me signed out, /contribute/submit, the page a link from a mail opens"], ["msg.name.", "/me (name, contact address), /contribute/submit, /request, invitations"], ["msg.look.", "stands in place of {look}"],
+  ["msg.proposal.", "/contribute/submit, /contribute/status, /review"], ["msg.publish.", "/review, the team only; most of them stand in place of {why}"], ["msg.module.", "/me/modules, the module pages"], ["msg.hold.", "/me; the last two stand in place of {what}"],
+  ["msg.invite.", "/me, «Invite»"], ["msg.apply.", "/me, applying for contributor standing; /review"], ["msg.profile.", "/me, public pages"], ["msg.picture.", "/me, profile picture"], ["msg.at.", "/me, portfolio form; stands in place of {what}, at the start of a sentence"],
+  ["msg.link.", "/me, portfolio form and website"], ["msg.work.", "/me, portfolio form"], ["msg.date.", "/me, portfolio form"], ["msg.file.", "/me, documents"], ["msg.service.", "/services, adding or checking a service"],
+  ["msg.ago.", "/services; stands in place of {ago}: seconds, minutes, hours, days"], ["msg.state.", "/services, column «state»"], ["msg.", "after «Not saved:» or «Not sent:», on every page with a form"]];
+async function serverEntries(root) {
+  const f = join(root, "api", "messages.mjs"); if (!existsSync(f)) return [];
+  const mod = await import(pathToFileURL(f).href);
+  return Object.entries(mod.MESSAGES || {}).map(([key, [text, ...from]]) => ({ key, text, says: from.filter((f) => f !== text), file: "api/messages.mjs", how: "say", ctx: (SAID_AT.find(([p]) => key.startsWith(p)) || [])[1], part: "server" }));
+}
+
 // Alles einsammeln. { entries: { key: { text, src, where, part, bundle } }, errors: [..] }
 export async function collect(root = ROOT) {
   const found = [];
@@ -155,7 +168,7 @@ export async function collect(root = ROOT) {
   if (existsSync(adir)) for (const f of readdirSync(adir).filter((f) => f.endsWith(".js") && !SKIP_JS.has(f)).sort())
     found.push(...fromJs(readFileSync(join(adir, f), "utf8"), "assets/" + f));
   if (existsSync(join(root, "docs-render.mjs"))) found.push(...fromJs(readFileSync(join(root, "docs-render.mjs"), "utf8"), "docs-render.mjs"));
-  found.push(...navEntries(root), ...contentEntries(root), ...(await mailEntries(root)));
+  found.push(...navEntries(root), ...contentEntries(root), ...(await mailEntries(root)), ...(await serverEntries(root)));
   const entries = {}, errors = [];
   for (const e of found) {
     if (!KEY_RE.test(e.key)) { errors.push(`${e.file}: key «${e.key}» is not dotted lowerCamel (e.g. rail.tools)`); continue; }
@@ -163,7 +176,7 @@ export async function collect(root = ROOT) {
     if (!e.text) { errors.push(`${e.file}: ${e.key}: empty English`); continue; }
     const text = e.text;   // Mails behalten ihre Zeilenumbrüche; Seiten sind schon geglättet
     const have = entries[e.key];
-    if (!have) entries[e.key] = { text, src: hashOf(text), where: [e.file], part: e.part || "shell", bundle: e.bundle || "ui", how: e.how, ...(e.ctx ? { ctx: e.ctx } : {}), ...(e.line ? { at: `${e.file}:${e.line}` } : {}) };
+    if (!have) entries[e.key] = { text, src: hashOf(text), where: [e.file], part: e.part || "shell", bundle: e.bundle || "ui", how: e.how, ...(e.ctx ? { ctx: e.ctx } : {}), ...(e.says && e.says.length ? { says: e.says } : {}), ...(e.line ? { at: `${e.file}:${e.line}` } : {}) };
     else if (have.text !== text) errors.push(`${e.file}: ${e.key}: «${text}» differs from «${have.text}» in ${have.where.join(", ")}`);
     else if (!have.where.includes(e.file)) have.where.push(e.file);
   }

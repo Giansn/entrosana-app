@@ -7,6 +7,7 @@
 //           <lang>-1-shell-mails.csv      Oberfläche (Seiten, Knöpfe, Meldungen) und Mails
 //           <lang>-2-docs.csv             Navigation der Docs (die Seiten selbst: tools/i18n-docs.mjs)
 //           <lang>-3-content.csv          Katalog und Checklisten (ohne Text von Beitragenden)
+//           <lang>-4-server.csv           was der Dienst selbst sagt (api/messages.mjs)
 //         Spalten: key, part, status (missing | stale | invalid | ok), english, translation (leer, oder die
 //         bisherige Übersetzung zum Überarbeiten), previous_english (bei stale: wozu die alte Übersetzung
 //         gehörte, sofern bekannt), context (wie und wo: Element, Klasse, Datei:Zeile), max (Zeichen, wo der
@@ -30,8 +31,11 @@ import { check, problem, readBundles } from "./i18n-check.mjs";
 import { richTags } from "../i18n-html.mjs";
 
 export const COLS = ["key", "part", "status", "english", "translation", "previous_english", "context", "max", "notes"];
-export const SHEETS = [["1-shell-mails", ["shell", "mails"]], ["2-docs", ["docs"]], ["3-content", ["content"]]];
-const PART_ORDER = { shell: 1, mails: 2, docs: 3, content: 4 };
+export const SHEETS = [["1-shell-mails", ["shell", "mails"]], ["2-docs", ["docs"]], ["3-content", ["content"]], ["4-server", ["server"]]];
+const PART_ORDER = { shell: 1, mails: 2, docs: 3, content: 4, server: 5 };
+// Was in den Klammern der Meldungen des Dienstes steht (api/messages.mjs).
+const SAID = { n: "a number", a: "a number", ms: "milliseconds", look: "msg.look.like or msg.look.space", why: "another message of this sheet, or several with «; » between them", what: "one of msg.at.… (in msg.hold.now: msg.hold.module or msg.hold.invite)",
+  beat: "msg.state.beat or msg.state.beatWith", ago: "one of msg.ago.…", part: "what the person typed", word: "a word the person typed", list: "file endings", used: "a size, such as 398 MB", ext: "a file ending", code: "a technical code such as ECONNREFUSED, or msg.state.closed… or msg.state.answer…", name: "the name of an MCP server", note: "a word sent by the watched job" };
 // Begriffe aus ~/entrosana-i18n/GLOSSARY.md, damit die Spalte notes darauf zeigt.
 const GLOSSARY = ["Open the platform", "Voice Room", "Value System", "record trail", "Record trail", "the entrosana platform", "module", "tool", "contribution", "proposal", "trail", "record", "account",
   "checklist", "collector", "contributor", "reviewer", "owner", "standing", "workspace", "Workspace", "project", "service", "heartbeat", "journal", "seal", "chain"];
@@ -55,6 +59,7 @@ export function parseCsv(text) {
 // Wo der Platz knapp ist: Leiste, Kopfzeile, Knöpfe, Reiter, Pillen, Zähler, Umschalter, Brotkrume.
 const TIGHT = /(^|\.)(rail|top|crumb|lang|tabs?|pill|chip|badge|btn|button)(\.|$)|rail__|btn|tabs__b|pill|chip|badge|crumb|eyebrow|palette__k|count/;
 function maxOf(key, e) {
+  if (e.part === "server") return "";
   const tight = /^(rail|top|crumb|lang|account)\./.test(key) || /^(docs|dev|atrium)\.nav\.(.*\.label|group\..*)$/.test(key) || TIGHT.test(e.ctx || "") || /\.(button|btn|tab|label|chip|pill)$/i.test(key);
   return tight ? Math.max(Math.ceil(e.text.length * 1.3), e.text.length + 4) : "";
 }
@@ -68,6 +73,7 @@ function notesOf(key, e, sameAs) {
   if (/\.one$/.test(key)) n.push("plural: one");
   if (/\.other$/.test(key) && /\{count\}/.test(e.text)) n.push("plural: other (add .few/.many keys only if the language needs them)");
   if (e.bundle === "mail") n.push("mail; \\n is a line break, keep blank lines");
+  if (e.part === "server") { for (const v of vars) n.push(`${v}: ${SAID[v.slice(1, -1)] || "text"}`); n.push("lower case, no full stop: it stands inside a sentence"); if (e.says) n.push("the service itself says " + e.says.map((t) => `«${t}»`).join(" or ")); }
   if (e.how === "content") n.push("catalogue/checklist text written in the console");
   if (/Href$/.test(key)) n.push("a URL, not text: the address of this page in the language (e.g. the German privacy statement); leave empty to keep the English page");
   if (/^project\.addbar\.placeholder$/.test(key)) n.push("keep the words pending|doing|audit|done|today: the quick-add parser only understands English");
