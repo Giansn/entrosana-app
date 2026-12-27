@@ -10,11 +10,13 @@ const PRIVATE = { id: 7, name: "Lebenslauf Übung.pdf", label: "CV", size: 2048,
 const OPEN = { ...PRIVATE, id: 8, name: "offen.pdf", label: "", public: true };
 const PATH = "/api/files/3/7/" + encodeURIComponent(PRIVATE.name);
 // clock: die Seite gibt die Adresse einer geholten Datei nach einer Minute frei; mit der echten Uhr wartete der Test darauf.
-async function account(answer = () => [200, "%PDF-1.4 privat"]) {
+// whoami: was GET /api/me antwortet, wenn die Seite nach einer Absage nachfragt (beim Laden ist die Anmeldung immer gültig).
+async function account(answer = () => [200, "%PDF-1.4 privat"], whoami = null) {
+  let first = true;
   const saved = [], URL_ = class extends URL { static createObjectURL(b) { saved.push({ content: b.parts.join("") }); return "blob:probe"; } static revokeObjectURL() {} };
   const p = await page({ script: "assets/me.js", hosts: ["me"], clock: true, store: { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector" }) }, globals: { URL: URL_ }, api: {
-    "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector",
-      slug: "anna_meier", ui_lang: null, public_page: false, profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
+    "GET /api/me": () => !first && whoami ? whoami : (first = false, [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector",
+      slug: "anna_meier", ui_lang: null, public_page: false, profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }]),
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: [PRIVATE, OPEN], used: 1, quota: 1, max_file: 1, where: "Switzerland" }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], ["GET " + PATH]: answer } });
   assert.deepEqual(p.errors, []);
@@ -44,7 +46,8 @@ test("konto: eine öffentliche datei bleibt ein gewöhnlicher verweis", async ()
 });
 
 test("konto: eine absage und ein abbruch werden gesagt, und nichts wird gespeichert", async () => {
-  let r = await account(() => [401, { error: "no actor" }]); await r.click(7);
+  // Der Dienst sagt auch ohne gültige Anmeldung 404 (er verrät niemandem, dass es die Datei gibt): die Seite fragt nach.
+  let r = await account(() => [404, { error: "no such file" }], [401, { error: "no actor" }]); await r.click(7);
   assert.deepEqual(r.saved, []); assert.match(r.says()[0], /^«Lebenslauf Übung\.pdf» was not downloaded: your sign-in on this device has ended/);
   r = await account(() => [404, { error: "no such file" }]); await r.click(7);
   assert.deepEqual([r.saved, r.says()], [[], ["«Lebenslauf Übung.pdf» was not downloaded: no such file."]]);

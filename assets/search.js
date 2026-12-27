@@ -31,7 +31,7 @@
          : g === "Tools" ? I.t("search.group.tools", "Tools") : g === "Contribute" ? I.t("search.group.contribute", "Contribute") : g === "People" ? I.t("search.group.people", "People")
          : g === "Journal" ? I.t("search.group.journal", "Journal") : g;
   }
-  var dlg = null, input = null, list = null, hi = -1, rows = [], server = { q: "", people: [], journal: [], modules: [] }, timer = null;
+  var dlg = null, input = null, list = null, none = null, hi = -1, rows = [], server = { q: "", people: [], journal: [], modules: [] }, timer = null;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function localIndex() {
     var items = pages().map(function (p) { return { group: "Pages", title: p[0], line: p[2] || "", href: p[1], alt: p[3] + " " + p[4] }; });
@@ -60,11 +60,16 @@
   }
   function render(q) {
     var items = results(q); list.textContent = ""; rows = [];
-    if (!items.length) { list.appendChild(el("div", "palette__none", I.t("search.none", "Nothing matches «{q}» yet. Try a shorter word, or a name.", { q: q.trim() }))); hi = -1; return; }
+    // Ohne Treffer ist die Liste weg, nicht leer: eine Liste, in der nur ein Satz steht, ist für einen Screenreader kaputt. Der Satz steht
+    // daneben, in einem Bereich, den er vorliest (2026-12-27, sechste Durchsicht).
+    list.hidden = !items.length; input.setAttribute("aria-expanded", String(!!items.length));
+    none.textContent = items.length ? "" : I.t("search.none", "Nothing matches «{q}» yet. Try a shorter word, or a name.", { q: q.trim() });
+    if (!items.length) { setHi(-1); return; }
     var byGroup = {}; items.forEach(function (it) { (byGroup[it.group] = byGroup[it.group] || []).push(it); });
     GROUPS.forEach(function (g) {
       if (!byGroup[g]) return;
-      var box = el("div", "palette__group"); box.appendChild(el("span", "eyebrow", groupLabel(g)));
+      var box = el("div", "palette__group"); box.setAttribute("role", "group"); box.setAttribute("aria-label", groupLabel(g));
+      var kopf = el("span", "eyebrow", groupLabel(g)); kopf.setAttribute("aria-hidden", "true"); box.appendChild(kopf);
       byGroup[g].slice(0, 8).forEach(function (it) {
         var a = el("a", "palette__row"); a.href = it.href; a.setAttribute("role", "option"); a.id = "pal-" + rows.length;
         a.appendChild(el("span", "palette__t", it.title)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(el("span", "palette__l", it.line));
@@ -75,7 +80,7 @@
     });
     setHi(rows.length ? 0 : -1);
   }
-  function setHi(i) { hi = i; rows.forEach(function (r, k) { r.classList.toggle("is-hi", k === i); }); if (rows[i]) { input.setAttribute("aria-activedescendant", rows[i].id); rows[i].scrollIntoView({ block: "nearest" }); } }
+  function setHi(i) { hi = i; rows.forEach(function (r, k) { r.classList.toggle("is-hi", k === i); }); if (rows[i]) { input.setAttribute("aria-activedescendant", rows[i].id); rows[i].scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant"); }
   function askServer(q) {
     q = q.trim().toLowerCase(); clearTimeout(timer);
     if (q.length < 2) { server = { q: "", people: [], journal: [], modules: [] }; return; }
@@ -93,7 +98,8 @@
     var box = el("div", "pick__box"), head = el("div", "palette__head"); head.appendChild(el("span", "palette__g", "⌕"));
     input = el("input", "palette__in"); input.type = "search"; input.placeholder = I.t("search.placeholder", "Pages, modules, tools, people, journal…"); input.setAttribute("aria-label", I.t("search.label", "Search the platform")); input.setAttribute("role", "combobox"); input.setAttribute("aria-expanded", "true"); input.setAttribute("aria-controls", "palette-list"); input.setAttribute("aria-autocomplete", "list"); input.autocomplete = "off"; input.spellcheck = false;
     head.appendChild(input); box.appendChild(head);
-    list = el("div", "palette__list"); list.id = "palette-list"; list.setAttribute("role", "listbox"); box.appendChild(list);
+    list = el("div", "palette__list"); list.id = "palette-list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", I.t("search.label", "Search the platform")); box.appendChild(list);
+    none = el("p", "palette__none"); none.setAttribute("role", "status"); box.appendChild(none);
     box.appendChild(el("p", "palette__foot", I.t("search.foot", "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type")));
     dlg.appendChild(box); document.body.appendChild(dlg);
     input.addEventListener("input", function () { render(input.value); askServer(input.value); });

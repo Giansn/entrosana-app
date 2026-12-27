@@ -114,7 +114,8 @@
       if (steps.length) {
         out.appendChild(el("span", "eyebrow", t("review.decide.eyebrow", "Decide")));
         var form = el("div", "rev__form"), sel = el("select"); steps.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
-        var reason = el("textarea"); reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); reason.rows = 4;
+        sel.setAttribute("aria-label", t("review.decide.next", "Next step"));
+        var reason = el("textarea"); reason.setAttribute("aria-label", t("review.decide.reason", "Reason")); reason.placeholder = t("review.decide.placeholder", "Reason, at least three characters; it goes to the person by mail."); reason.rows = 4;
         var btn = el("button", "btn", t("review.decide.button", "Decide")); btn.type = "button"; var msg = el("p", "fine", "");
         btn.addEventListener("click", function () {
           var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); msg.className = "note note--warn"; return; }

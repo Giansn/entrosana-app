@@ -54,8 +54,9 @@
       lab.appendChild(el("span", "toggle__label", cb.checked ? stays() : goes()));
       cb.addEventListener("change", function () {
         api("/api/contributions/" + c.id, { method: "PATCH", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ attribution: cb.checked ? "keep" : "remove" }) })
-          .then(function (r) { if (r.s === 409 && r.j.fresh_required) { lab.lastChild.textContent = t("status.attribution.fresh", "needs a fresh sign-in"); cb.checked = !cb.checked; fresh(lab.parentNode, t("status.attribution.freshWhy", "Changing the attribution needs a fresh sign-in.")); return; } lab.lastChild.textContent = r.s === 200 ? (cb.checked ? stays() : goes()) : t("status.attribution.notSaved", "not saved ({code})", { code: r.s }); })
-          .catch(function () { lab.lastChild.textContent = t("status.attribution.unreachable", "not saved, server unreachable"); });
+          .then(function (r) { if (r.s !== 200) cb.checked = !cb.checked;   // der Schalter zeigt, was gespeichert ist
+            if (r.s === 409 && r.j.fresh_required) { lab.lastChild.textContent = t("status.attribution.fresh", "needs a fresh sign-in"); fresh(lab.parentNode, t("status.attribution.freshWhy", "Changing the attribution needs a fresh sign-in.")); return; } lab.lastChild.textContent = r.s === 200 ? (cb.checked ? stays() : goes()) : t("status.attribution.notSaved", "not saved ({code})", { code: r.s }); })
+          .catch(function () { cb.checked = !cb.checked; lab.lastChild.textContent = t("status.attribution.unreachable", "not saved, server unreachable"); });
       });
       ar.appendChild(lab); card.appendChild(ar);
     }

@@ -442,14 +442,14 @@ def _field_html(st: dict) -> str:
         f'<span class="tag">#{i}</span></div>'
     )
     ctrl = (
-        f'<input type="text" data-i="{i}" data-key="p:{i}" value="{_esc(text)}">'
+        f'<input type="text" id="in-p-{i}" data-i="{i}" data-key="p:{i}" value="{_esc(text)}">'
         if kurz
-        else f'<textarea data-i="{i}" data-key="p:{i}" rows="{rows}">{html.escape(text)}</textarea>'
+        else f'<textarea id="in-p-{i}" data-i="{i}" data-key="p:{i}" rows="{rows}">{html.escape(text)}</textarea>'
     )
     cls = "field glyph" if glyph else "field"
     return (
         f'<div class="{cls}" id="f{i}" data-field="{i}">'
-        f'<label>{_esc(label)}'
+        f'<label for="in-p-{i}">{_esc(label)}'
         f'<span class="tag">&lt;{html.escape(tag)}&gt; · #{i}</span></label>'
         f"{help_html}{size_ctrl}{ctrl}</div>"
     )
@@ -536,12 +536,12 @@ def _cat_html(entries: list) -> str:
                 f'<span class="tag">{_esc(k)}</span></div>'
             )
             ctrl = (
-                f'<input type="text" data-key="c:{_esc(slug)}:{k}" value="{_esc(wert)}">'
+                f'<input type="text" id="in-c-{_esc(slug)}-{k}" data-key="c:{_esc(slug)}:{k}" value="{_esc(wert)}">'
                 if kurz
-                else f'<textarea data-key="c:{_esc(slug)}:{k}" rows="{rows}">{html.escape(wert)}</textarea>'
+                else f'<textarea id="in-c-{_esc(slug)}-{k}" data-key="c:{_esc(slug)}:{k}" rows="{rows}">{html.escape(wert)}</textarea>'
             )
             body += (
-                f'<div class="field"><label>{_esc(lab)}</label>'
+                f'<div class="field"><label for="in-c-{_esc(slug)}-{k}">{_esc(lab)}</label>'
                 f"{help_html}{size_ctrl}{ctrl}</div>"
             )
         track = e.get("gleis") or ""
@@ -836,14 +836,14 @@ def build_sidebar_editor() -> str:
         rows = max(2, min(8, len(text) // 50 + 1))
         help_html = f'<span class="help">{_esc(help_)}</span>' if help_ else ""
         ctrl = (
-            f'<input type="text" data-i="{i}" data-key="s:{ord_i}" value="{_esc(text)}">'
+            f'<input type="text" id="in-s-{ord_i}" data-i="{i}" data-key="s:{ord_i}" value="{_esc(text)}">'
             if kurz
-            else f'<textarea data-i="{i}" data-key="s:{ord_i}" rows="{rows}">{html.escape(text)}</textarea>'
+            else f'<textarea id="in-s-{ord_i}" data-i="{i}" data-key="s:{ord_i}" rows="{rows}">{html.escape(text)}</textarea>'
         )
         cls = "field glyph" if glyph else "field"
         field_chunks.append(
             f'<div class="{cls}" id="f{i}" data-field="{i}">'
-            f'<label>{_esc(label)}'
+            f'<label for="in-s-{ord_i}">{_esc(label)}'
             f'<span class="tag">&lt;{html.escape(tag)}&gt; · #{i}</span></label>'
             f"{help_html}{ctrl}</div>"
         )

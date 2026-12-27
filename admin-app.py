@@ -2218,8 +2218,8 @@ def contrib_detail(cid):
         opts = "".join(f"<option value='{s}'>{l}</option>" for s, l in NEXT[c["status"]])
         form += ("<h2>Entscheiden</h2>"
                 "<p class='note'>Ohne Begründung geht nichts hinaus: die Verwaltung schickt es nicht ab, und der Dienst würde es abweisen.</p>"
-                f"<div class='decide'><select id='next'>{opts}</select>"
-                "<textarea id='reason' rows='4' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
+                f"<div class='decide'><select id='next' aria-label='Nächster Schritt'>{opts}</select>"
+                "<textarea id='reason' rows='4' aria-label='Begründung' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
                 "<div class='bar'><button class='btn' id='decide'>Entscheiden</button> <span id='msg' class='mono'></span></div>"
                 "<script>"
                 "document.getElementById('decide').addEventListener('click',function(){"
@@ -2260,7 +2260,7 @@ def applications_list():
                  f"<span class='mono'>{html.escape(a.get('actor_email') or '')}</span></td>"
                  f"<td class='mono'>{_wann(a.get('created'))}</td>"
                  f"<td><pre style='white-space:pre-wrap;margin:0'>{html.escape(a.get('text', ''))}</pre></td></tr>"
-                 f"<tr><td></td><td colspan='3'><div class='f'><textarea id='r{aid}' rows='2' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
+                 f"<tr><td></td><td colspan='3'><div class='f'><textarea id='r{aid}' rows='2' aria-label='Begründung' placeholder='Begründung, mindestens drei Zeichen; sie geht per Mail an die Person'></textarea></div>"
                  f"<div class='bar'><button class='btn' data-app='{aid}' data-out='approved'>freigeben</button> "
                  f"<button class='btn' data-app='{aid}' data-out='declined'>ablehnen</button> <span id='m{aid}' class='mono'></span></div></td></tr>")
     tab_offen = (f"<h2>Offen ({len(offen)})</h2><table><tr><th></th><th>Person</th><th>eingegangen</th><th>Bewerbung</th></tr>{rows}</table>"
@@ -2584,7 +2584,7 @@ def docs_editor(key, msg="", err="", where="live"):
             f"<p class='note'>Markdown, wie in <span class='mono'>{'docs-dev' if where == 'dev' else 'docs-site'}/{html.escape(key)}.md</span>. Erste Überschrift (#) ist der Titel, der erste Absatz die Unterzeile; "
             "## gliedert und erscheint in «On this page». Erlaubt: Listen (eine Unterebene), ``` Zäune, | Tabellen |, > Zitate, > **Note:** / **Tip:** / **Warning:** / **Owner:** als Kasten, **fett**, *kursiv*, `Code`, [Verweise](/pfad). "
             f"Live unter <a href='{url}' target='_blank' rel='noopener'>{html.escape(url)}</a>.</p>"
-            f"<textarea id='md' spellcheck='false' style='width:100%;min-height:62vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.45;box-sizing:border-box'>{html.escape(text)}</textarea>"
+            f"<textarea id='md' aria-label='Text der Seite' spellcheck='false' style='width:100%;min-height:62vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;line-height:1.45;box-sizing:border-box'>{html.escape(text)}</textarea>"
             "<div class='bar'><button class='btn' id='save'>Speichern</button><span class='bar__m' id='out' role='status'></span>"
             + stand_block([("docs-dev" if where == "dev" else "docs-site") + "/" + key + ".md"], url) + "</div>"
             "<script>document.getElementById('save').addEventListener('click',async function(){var o=document.getElementById('out');o.textContent='…';"

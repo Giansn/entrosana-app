@@ -24,10 +24,12 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - At most 40 files are downloaded at the same time. A download that is cancelled no longer keeps its file open on the server.
 - When the platform's mails of the hour are used up, a sign-in request or a proposal without an account is refused at once, instead of being taken in without its letter.
 - «Download my data» starts at once, also for a long record, and saves a file only if the data arrived in full; a refusal is shown on the page.
+- When the server refuses a change to a journal entry or a file, the page says why and keeps what you typed. «Sign out everywhere» says so when the server did not confirm it, and a server that is just restarting no longer signs you out.
+- A private file opens from your account page with a click.
 - A file's name and title are stored without invisible characters and without characters that reverse the reading direction; the joining characters of Persian, Arabic and Indic spelling and of emoji stay.
 - A page opened with a link from a mail is not kept in the browser's cache, and the guidelines linked on an invitation open in a new tab, so the question stays where it was.
 - A long word, such as a long file name or address, no longer makes a page scroll sideways.
-- Easier to use by keyboard and with a screen reader: the tabs of the account page follow the arrow keys, every field of the module form has its label, warnings and small print are easier to read, links in running text are underlined in the docs, and long code blocks there can be scrolled by keyboard.
+- Easier to use by keyboard and with a screen reader: the tabs of the account page follow the arrow keys, every field of the module form has its label, the search says when nothing is found, warnings and small print are easier to read, links in running text are underlined in the docs, and long code blocks there can be scrolled by keyboard.
 - The menu's «Record trail» group is folded until you open it, and it remembers your choice. The record is reached there only: the Workspace page no longer has a section about it, and the account page and the search no longer list it.
 - On a project's page the switch for light and dark showed its icon twice; it shows it once.
 - A project's page is tidier. Its header is the same as on every other page; the project's name, which you can change right there, its menu and the views stand in a line above the board. A card takes about 40 percent less room: the circle stands beside the title, everything else in one row, and Details opens the rest.

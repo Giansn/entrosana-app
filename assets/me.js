@@ -135,6 +135,16 @@
   // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde).
   function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; reload this page and sign in again") : (r.j.error || r.s); }
 
+  // Eine Änderung, deren Antwort zählt (2026-12-27, sechste Durchsicht, P2): was der Dienst nicht annahm, sagt die Seite, und das
+  // Formular bleibt offen mit dem, was jemand getippt hat. Vorher zeichnete sie in jedem Fall neu, und der Text war weg.
+  function change(path, opts, out, btn, done, no) {
+    btn.disabled = true; out.textContent = "";
+    var stop = function (text) { btn.disabled = false; note(out, "warn", text); };
+    api(path, opts).then(function (r) { if (r.s === 200) done(r); else stop(no ? no(why(r)) : t("me.notSaved", "Not saved: {error}.", { error: why(r) })); },
+      function () { stop(t("me.unreachable", "The platform's server is not reachable right now.")); });
+  }
+  function notDeleted(error) { return t("me.notDeleted", "Not deleted: {error}.", { error: error }); }
+
   // Der Schalter «Show my public page» (dritte Runde, U5): er sagt nur, was er weiss.
   // Was im Dienst steht, weiss die Seite aus zwei Quellen: aus der Antwort auf ihr eigenes Speichern und aus
   // GET /api/me. Kommt die Antwort nicht, kommt sie als Fehler oder kommt sie nicht innert PAGE_WAIT, liest der
@@ -552,9 +562,9 @@
             var vis = toggle(I18N.t("me.journal.visible", "Visible on my public profile"), e.public); p.appendChild(vis);
             var a2 = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.journal.delete", "Delete entry")); dl.type = "button";
             cn.addEventListener("click", function () { p.remove(); txt.hidden = false; });
-            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.journal.deleteConfirm", "Delete this entry? This cannot be undone."))) return; api("/api/me/journal/" + e.id, { method: "DELETE" }).then(paintJournal); });
-            a2.appendChild(sv); a2.appendChild(cn); a2.appendChild(dl); p.appendChild(a2);
-            p.addEventListener("submit", function (ev) { ev.preventDefault(); var v = ta.value.trim(); if (!v) { bad(fE, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } sv.disabled = true; api("/api/me/journal/" + e.id, { method: "PATCH", body: JSON.stringify({ text: v, public: vis.input.checked }) }).then(paintJournal); });
+            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.journal.deleteConfirm", "Delete this entry? This cannot be undone."))) return; change("/api/me/journal/" + e.id, { method: "DELETE" }, po, dl, paintJournal, notDeleted); });
+            var po = live(); a2.appendChild(sv); a2.appendChild(cn); a2.appendChild(dl); p.appendChild(a2); p.appendChild(po);
+            p.addEventListener("submit", function (ev) { ev.preventDefault(); var v = ta.value.trim(); if (!v) { bad(fE, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } change("/api/me/journal/" + e.id, { method: "PATCH", body: JSON.stringify({ text: v, public: vis.input.checked }) }, po, sv, paintJournal); });
             txt.hidden = true; d.insertBefore(p, acts); ta.focus();
           });
           acts.appendChild(ed); d.appendChild(acts); jl.appendChild(d);
@@ -593,7 +603,12 @@
         var no = function (error) { note(fout, "warn", I18N.t("me.files.notFetched", "«{name}» was not downloaded: {error}.", { name: f.name, error: error })); };
         note(fout, "idle", I18N.t("me.files.fetching", "Downloading «{name}» ({size})…", { name: f.name, size: fmt(f.size) }));
         fetch(a.href, { headers: headers() }).then(function (r) {
-          if (r.status !== 200) return r.json().then(function (j) { no(why({ s: r.status, j: j })); });
+          // Ohne gültige Anmeldung sagt der Dienst 404, wie zu einer Datei, die es nicht gibt. Darum fragt die Seite nach, bevor sie
+          // jemandem sagt, die eigene Datei sei weg (sechste Durchsicht, P1).
+          if (r.status !== 200) return r.json().catch(function () { return {}; }).then(function (j) {
+            var a = { s: r.status, j: j }; if (a.s !== 404) return no(why(a));
+            return api("/api/me").then(function (m) { no(why(m.s === 401 ? m : a)); });
+          });
           return r.blob().then(function (b) {
             var s = document.createElement("a"); s.href = URL.createObjectURL(b); s.download = f.name; document.body.appendChild(s); s.click(); s.remove();
             setTimeout(function () { URL.revokeObjectURL(s.href); }, 60000); fout.textContent = "";
@@ -624,9 +639,9 @@
             var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), f.public); p.appendChild(vis);
             var acts = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.files.delete", "Delete file")); dl.type = "button";
             cn.addEventListener("click", function () { p.remove(); });
-            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the platform? This cannot be undone.", { name: f.name }))) return; api("/api/me/files/" + f.id, { method: "DELETE" }).then(paintFiles); });
-            acts.appendChild(sv); acts.appendChild(cn); acts.appendChild(dl); p.appendChild(acts);
-            p.addEventListener("submit", function (e2) { e2.preventDefault(); sv.disabled = true; api("/api/me/files/" + f.id, { method: "PATCH", body: JSON.stringify({ label: ti.value.trim(), public: vis.input.checked }) }).then(paintFiles); });
+            dl.addEventListener("click", function () { if (!confirm(I18N.t("me.files.deleteConfirm", "Delete «{name}» from the platform? This cannot be undone.", { name: f.name }))) return; change("/api/me/files/" + f.id, { method: "DELETE" }, po, dl, paintFiles, notDeleted); });
+            var po = live(); acts.appendChild(sv); acts.appendChild(cn); acts.appendChild(dl); p.appendChild(acts); p.appendChild(po);
+            p.addEventListener("submit", function (e2) { e2.preventDefault(); change("/api/me/files/" + f.id, { method: "PATCH", body: JSON.stringify({ label: ti.value.trim(), public: vis.input.checked }) }, po, sv, paintFiles); });
             rr.parentNode.insertBefore(p, rr.nextSibling); ti.focus();
           });
         });
@@ -741,21 +756,28 @@
     // «Sign out on this device» stand unter «Your data», «Sign out everywhere» in der Gefahrenzone.
     var secDev = psect(I18N.t("me.devices.title", "Devices and sign-out"), null, null, I18N.t("me.devices.sub", "Every sign-in link opens a 30-day session on one device. You get a mail whenever a new device signs in."));
     var dvl = el("div", "rowlist"); secDev.appendChild(dvl); dvl.appendChild(el("p", "quiet", I18N.t("me.loading", "Loading…")));
-    var dva = el("div", "actions"); var dvAll = el("button", "btn btn--ghost", I18N.t("me.devices.signOutOthers", "Sign out everywhere else")); dvAll.type = "button"; dvAll.hidden = true; var dvEvery = el("button", "btn btn--danger", I18N.t("me.devices.signOutAll", "Sign out everywhere")); dvEvery.type = "button"; var dvMsg = el("span", "fine", "");
+    var dva = el("div", "actions"); var dvAll = el("button", "btn btn--ghost", I18N.t("me.devices.signOutOthers", "Sign out everywhere else")); dvAll.type = "button"; dvAll.hidden = true; var dvEvery = el("button", "btn btn--danger", I18N.t("me.devices.signOutAll", "Sign out everywhere")); dvEvery.type = "button"; var dvMsg = el("span", "fine", ""); dvMsg.setAttribute("role", "status");
     dva.appendChild(dvAll); dva.appendChild(dvEvery); dva.appendChild(dvMsg); secDev.appendChild(dva);
     function paintDevices() {
       api("/api/me/devices").then(function (r) {
         dvl.textContent = ""; var items = (r.j.items || []);
         items.forEach(function (d) {
           var rr = row(null, I18N.t("me.devices.signedIn", "Signed in {when}", { when: when2(d.created) }) + (d.current ? " · " + I18N.t("me.devices.thisDevice", "this device") : ""), (d.last_used ? I18N.t("me.devices.lastUsed", "last used {when}", { when: when2(d.last_used) }) + " · " : "") + I18N.t("me.devices.until", "until {date}", { date: I18N.date(d.expires, "day", String(d.expires).slice(0, 10)) }), d.current ? I18N.t("me.devices.current", "current") : "", d.current);
-          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(paintDevices); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
+          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? "" : r.s === 401 ? why(r) : notOut(); paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
           dvl.appendChild(rr);
         });
         dvAll.hidden = items.length < 2;
       }).catch(function () { dvl.textContent = ""; });
     }
-    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? why(r) : (r.j.error || I18N.t("me.devices.failed", "failed")); paintDevices(); }); });
-    dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; api("/api/me/devices?all=1", { method: "DELETE" }).then(function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me"; }); });
+    function notOut() { return I18N.t("me.devices.notConfirmed", "The server did not confirm this: devices may still be signed in. Try again."); }
+    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? why(r) : notOut(); paintDevices(); }, function () { dvMsg.textContent = notOut(); }); });
+    dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; dvMsg.textContent = "";
+      // Nur wenn der Dienst es bestätigt, geht die Seite weiter: sonst sähe ein Fehler aus wie ein Erfolg, und jede Anmeldung gälte noch
+      // (sechste Durchsicht, P3). Auch 401 heisst nur, dass dieses Gerät abgemeldet ist, nicht die anderen.
+      api("/api/me/devices?all=1", { method: "DELETE" }).then(function (r) {
+        if (r.s !== 200) { dvMsg.textContent = r.s === 401 ? why(r) : notOut(); return; }
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me";
+      }, function () { dvMsg.textContent = notOut(); }); });
     paintDevices();
 
     // Deine Daten: herunterladen; was gespeichert ist und wer es sieht, steht eingeklappt darunter.
@@ -812,7 +834,10 @@
   function refresh() {
     api("/api/me").then(function (r) {
       if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
-      else { pageFlash = null; dropToken(); paintRail(); signedOut(r.s === 401 ? { kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") } : null); }
+      // Nur 401 heisst, dass die Anmeldung zu Ende ist. Startet der Dienst gerade neu (502), bleibt sie auf dem Gerät: vorher war
+      // abgemeldet, wer in diesem Augenblick die Seite öffnete (sechste Durchsicht).
+      else if (r.s === 401) { pageFlash = null; dropToken(); paintRail(); signedOut({ kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }
+      else throw new Error("HTTP " + r.s);
     }).catch(function () { pageFlash = null; host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
   }
 
@@ -827,6 +852,8 @@
       // (linkToken) und löst ihn mit der Bestätigung ein; wer vorher neu lädt, öffnet den Verweis aus dem Brief noch einmal.
       history.replaceState(null, "", "/me");
       if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
+      // Der Dienst antwortet nicht oder nimmt gerade nichts an: über den Verweis sagt das nichts.
+      if (r.s >= 500 || r.s === 429) { sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable"); sec.appendChild(el("p", "sub", t("me.verify.later", "The platform's server did not answer. Open the link from the mail again in a moment."))); return; }
       if (r.s === 200 && r.j.token) { saveToken({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing }); paintRail(); refresh(); }
       // Ein Bestätigungsverweis (Adresse, Vorschlag) bringt keine Marke mehr (2026-12-27, Audit Fund 9): hier landet er nur, wenn jemand ihn von Hand an /me hängt.
       else if (r.s === 200) signedOut({ kind: "ok", text: t("me.verify.confirmedOnly", "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.") });
