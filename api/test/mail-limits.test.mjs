@@ -87,6 +87,49 @@ test("mail-send.py: dieselbe regel für empfänger und antwort-an, ohne verbindu
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
+// Zweite Runde (C3): «=?utf-8?q?victim?=@example.org» bestand beide Regeln; Python las den Empfänger aus dem Kopf
+// «To», entschlüsselte ihn dabei und stellte an victim@example.org zu, an der Stundengrenze je Adresse vorbei. Jetzt
+// ist «=?» in einer Adresse nicht mehr erlaubt, ebenso wenig Steuer- und unsichtbare Zeichen, und der Umschlag trägt
+// genau die geprüfte Adresse (send_message(m, to_addrs=[to])), nicht, was sich aus dem Kopf lesen lässt.
+const ALIAS = ["=?utf-8?q?victim?=@example.org", "=?UTF-8?B?dmljdGlt?=@example.org", "a=?b@example.org", "victim\u200b@example.org", "a\u202egro.elpmaxe@b.example.org", "a\ufeffb@example.org",
+  "a\u0000b@example.org", "a\u001bb@example.org", "a\u007fb@example.org", "a\u0085b@example.org", "a\u2060b@example.org"];
+test("adresse: kein «=?» und keine unsichtbaren zeichen, im dienst wie in mail-send.py", { skip: py.status !== 0 && "python3 fehlt" }, () => {
+  for (const a of ALIAS) assert.equal(EMAIL.test(a), false, JSON.stringify(a));
+  for (const a of [...GOOD, "a!#$%&*/=^`{|}~b@example.org", "o'brien@example.org", "anna_meier@mail.schule.sg.ch"]) assert.equal(EMAIL.test(a), true, a);
+  assert.equal(EMAIL.test("a!#$%&*/=?^`{|}~b@example.org"), false);   // der Preis: die erlaubte, aber kaum je benutzte Folge «=?» geht nicht mehr
+  // tools/mail-send.py, unverändert gestartet, aber smtplib.SMTP durch einen Schreiber ersetzt, der keine Verbindung
+  // öffnet: er hält fest, was das Skript dem Mailserver übergäbe (Umschlag und Brief).
+  const home = mkdtempSync(join(tmpdir(), "entrosana-envelope-")), out = join(home, "sent.jsonl"), wrap = join(home, "capture.py");
+  try {
+    mkdirSync(join(home, ".config"), { recursive: true });
+    writeFileSync(join(home, ".config", "entrosana-smtp.env"), "SMTP_HOST=127.0.0.1\nSMTP_PORT=9\nSMTP_USER=noreply@example.org\nSMTP_PASS=x\n");
+    writeFileSync(wrap, `import json, os, runpy, smtplib
+class Recorder(smtplib.SMTP):
+    def __init__(self, *a, **k):
+        self.helo_resp = self.ehlo_resp = b"test"; self.does_esmtp = True
+        self.esmtp_features = {"smtputf8": "", "8bitmime": ""}; self.command_encoding = "ascii"
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def ehlo_or_helo_if_needed(self): pass
+    def starttls(self, *a, **k): return (220, b"ok")
+    def login(self, *a, **k): return (235, b"ok")
+    def sendmail(self, from_addr, to_addrs, msg, mail_options=(), rcpt_options=()):
+        with open(os.environ["SENT"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"to": to_addrs}) + "\\n")
+        return {}
+smtplib.SMTP = Recorder
+runpy.run_path(os.environ["REAL"], run_name="__main__")
+`);
+    const send = (to) => spawnSync("python3", [wrap], { input: JSON.stringify({ to, subject: "s", text: "t" }), env: { ...process.env, HOME: home, SENT: out, REAL: join(ROOT, "tools", "mail-send.py"), PYTHONDONTWRITEBYTECODE: "1" }, encoding: "utf8" });
+    const sent = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l).to) : [];
+    for (const a of ALIAS) { const r = send(a); assert.equal(r.status, 1, JSON.stringify(a)); assert.match(r.stderr, /^bad input/, JSON.stringify(a) + " → " + r.stderr.trim()); }
+    assert.deepEqual(sent(), [], "an eine verkleidete Adresse wurde zugestellt");
+    for (const a of ["anna@example.org", "Anna.Meier@Example.ORG", "anna+schule@example.org", "o'brien@example.org"]) assert.equal(send(a).stdout.trim(), "sent", a);
+    assert.deepEqual(sent(), [["anna@example.org"], ["Anna.Meier@Example.ORG"], ["anna+schule@example.org"], ["o'brien@example.org"]]);   // genau die geprüfte Adresse, eine je Brief
+    assert.match(readFileSync(join(ROOT, "tools", "mail-send.py"), "utf8"), /send_message\(m, to_addrs=\[to\]\)/);
+  } finally { rmSync(home, { recursive: true, force: true }); }
+});
+
 test("grenzen: die formulare ohne konto brauchen die anmeldelinks nicht auf", async () => {
   const s = await up({ MAIL_CAP: "3", SIGNIN_CAP: "2" });
   try {

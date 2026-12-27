@@ -9,7 +9,11 @@ export const OPEN = ["received", "confirmed", "reviewing"];
 // Mit ihnen liest ein Mailprogramm aus einer Zeichenfolge mehrere Empfänger oder einen anderen («a,opfer@x.ch»,
 // «a(x)@x.ch», «a:opfer@x.ch»), während Konto und Stundengrenze an der ganzen Zeichenfolge hängen. Dieselbe Regel
 // steht in tools/mail-send.py; api/test/mail-limits.test.mjs prüft beide mit denselben Beispielen.
-export const EMAIL = /^[^@\s,;:<>"()\[\]\\]{1,64}@[^@\s,;:<>"()\[\]\\]{1,189}\.[A-Za-z]{2,}$/;
+// Zweite Runde (C3): auch kein «=?» (so beginnt ein kodiertes Wort nach RFC 2047: «=?utf-8?q?victim?=@example.org»
+// bestand die Regel, Python entschlüsselte es und stellte an victim@example.org zu) und keine Steuer- oder
+// unsichtbaren Zeichen (Nullbreite, Richtungswechsel, BOM): alles Schreibweisen, unter denen ein Postfach an der
+// Stundengrenze je Adresse vorbei mehrfach zählt.
+export const EMAIL = /^(?!.*=\?)[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]{1,64}@[^@\s,;:<>"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]{1,189}\.[A-Za-z]{2,}$/;
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);

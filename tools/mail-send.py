@@ -25,7 +25,10 @@ if not user or not pw:
 # Dieselbe Regel wie EMAIL in api/contributions.mjs (2026-12-27, Audit Fund 5): ein Postfach, also kein Leerraum und
 # keines der Zeichen , ; : < > " ( ) [ ] \ , aus denen smtplib mehrere Empfänger oder einen anderen läse. fullmatch,
 # weil «$» in Python auch vor einem abschliessenden Zeilenende passt.
-ADDR = re.compile(r"[^@\s,;:<>\"()\[\]\\]{1,64}@[^@\s,;:<>\"()\[\]\\]{1,189}\.[A-Za-z]{2,}")
+# Zweite Runde (C3): auch kein «=?» (ein kodiertes Wort nach RFC 2047, das Python beim Lesen des Kopfes entschlüsselt)
+# und keine Steuer- oder unsichtbaren Zeichen. Und der Umschlag trägt unten genau diese eine geprüfte Adresse.
+_NO = r"@\s,;:<>\"()\[\]\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff"
+ADDR = re.compile(r"(?!.*=\?)[^" + _NO + r"]{1,64}@[^" + _NO + r"]{1,189}\.[A-Za-z]{2,}")
 try:
     data = json.loads(sys.stdin.read(32768))
     to = str(data.get("to", ""))[:254]
@@ -42,7 +45,8 @@ try:
     m["Auto-Submitted"] = "auto-generated"
     m.set_content(text)
     with smtplib.SMTP(cfg.get("SMTP_HOST", "smtp.protonmail.ch"), int(cfg.get("SMTP_PORT", "587")), timeout=20) as s:
-        s.starttls(); s.login(user, pw); s.send_message(m)
+        # to_addrs: der Empfänger ist die geprüfte Adresse, nicht, was smtplib aus dem Kopf «To» liest (dort wird entschlüsselt und geteilt).
+        s.starttls(); s.login(user, pw); s.send_message(m, to_addrs=[to])
     print("sent")
 except Exception as e:
     print(f"send failure: {e}", file=sys.stderr); sys.exit(1)
