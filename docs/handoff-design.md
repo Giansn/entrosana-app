@@ -794,3 +794,8 @@ fügt an der Kante `challenge-platform/scripts/jsd/main.js` und ein Inline-Skrip
 Detections); das Inline-Skript verletzt die CSP und steht als Fehler in der Browserkonsole, bis der
 Eigentümer die Funktion im Dashboard abschaltet; die Tunnel-Zertifikate dürfen die Zoneneinstellung nicht
 ändern (403).
+
+**Nachtrag 2026-12-27, die Leiste an einer Stelle.** Die Leiste wird in `modules.html` geändert; `node tools/menu.mjs`
+bringt sie auf die übrigen Seiten, `--check` nennt nur die abweichenden. Jede Seite behält ihren aktiven Eintrag und ihr
+«+» neben «Projects». `api/test/menu.test.mjs` schlägt an, wenn eine Seite abweicht. `tools/build.py` ist weg: es schrieb
+sechs Seiten und `assets/seeds.js` aus Vorlagen vom August neu und hätte alles überschrieben, was seither von Hand kam.
