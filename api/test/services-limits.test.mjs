@@ -201,6 +201,34 @@ test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue
   } finally { for (const c of held) c.destroy(); hold.close(); if (s) await s.stop(); if (dns) await dns.close(); }
 });
 
+// Dritte Runde (S9): wer einen Eintrag löschte, während dessen «check now» lief, bekam auf die Prüfung 500: der Dienst
+// wollte den Eintrag nach der Prüfung noch einmal zeigen, und den gab es nicht mehr. Dasselbe beim Anlegen, wenn der
+// neue Eintrag während seiner ersten Prüfung gelöscht wird. Jetzt 404, wie für jeden Eintrag, den es nicht gibt.
+test("dienst: ein eintrag, der während seiner prüfung gelöscht wird, ist danach nicht gefunden, kein fehler des dienstes", async () => {
+  const held = [], hold = createServer((c) => { c.on("error", () => {}); held.push(c); });
+  const release = () => { for (const c of held.splice(0)) c.end("HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n"); };
+  const until = async (what) => { for (let i = 0; i < 100 && !what(); i++) await new Promise(r => setTimeout(r, 30)); };
+  let s = null;
+  try {
+    const holdPort = await listen(hold);
+    s = await api({ prepare: ({ account, service }) => { const owner = account("eigentum@example.org", "owner"); return { owner, id: service(owner, "url", `http://127.0.0.1:${holdPort}/alt`) }; } });
+    // «check now» läuft und hängt an der Gegenstelle; der Eintrag wird gelöscht; die Prüfung endet.
+    const check = s.call(s.owner, "POST", `/api/me/services/${s.id}/check`);
+    await until(() => held.length === 1); assert.equal(held.length, 1);
+    assert.equal((await s.call(s.owner, "DELETE", `/api/me/services/${s.id}`)).s, 200);
+    release();
+    assert.deepEqual(await check, { s: 404, j: { error: "service not found" } });
+    // Ein neuer Eintrag, während seiner ersten Prüfung gelöscht.
+    const made = s.call(s.owner, "POST", "/api/me/services", { name: "kurz", check: `url:http://127.0.0.1:${holdPort}/neu` });
+    await until(() => held.length === 1); assert.equal(held.length, 1);
+    const fresh = s.rows("SELECT id FROM services WHERE actor_id = ?", s.owner.id); assert.equal(fresh.length, 1);
+    assert.equal((await s.call(s.owner, "DELETE", `/api/me/services/${fresh[0].id}`)).s, 200);
+    release();
+    assert.deepEqual(await made, { s: 404, j: { error: "service not found" } });
+    assert.doesNotMatch(s.log(), /"ev":"error"/, "der Dienst hat einen eigenen Fehler protokolliert");
+  } finally { release(); hold.close(); if (s) await s.stop(); }
+});
+
 // Zusatz der zweiten Runde: auch die Arbeit an einer Antwort ist begrenzt, nicht nur ihr Speicher. Jedes Stück und
 // jede Zwischenantwort (1xx) geht einzeln durch Nodes HTTP-Leser. Eine Antwort in Ein-Byte-Stücken kostete je Prüfung
 // rund eine Sekunde Rechenzeit, ein endloser Strom von «100 Continue» die ganze Frist von acht Sekunden, und so lange

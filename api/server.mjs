@@ -633,6 +633,14 @@ const svcOf = (ctx, id) => {
   if (!r) throw new HttpError(404, "service not found");
   return r;
 };
+// Der Eintrag, wie ihn eine Antwort zeigt, frisch gelesen (2026-12-27, dritte Runde, S9). Zwischen dem ersten Lesen
+// und der Antwort liegt ein Warten (die Prüfung, der Rumpf der Anfrage); wurde der Eintrag in dieser Zeit gelöscht,
+// gab es bisher keinen mehr zu zeigen, und die Antwort war 500. Jetzt 404 wie für jeden Eintrag, den es nicht gibt.
+const svcItem = (id) => {
+  const r = db.prepare("SELECT * FROM services WHERE id = ?").get(id);
+  if (!r) throw new HttpError(404, "service not found");
+  return svcRow(r);
+};
 // Höchstens sechs Prüfungen zugleich, für alle Konten zusammen (2026-12-27, zweite Runde, A4): «check now» bekommt
 // darüber 429, ein neuer Eintrag wartet auf die Prüfuhr, und die Prüfuhr wartet (wait), bis ein Platz frei wird.
 // Liefert false, wenn kein Platz frei war und nicht gewartet wurde.
@@ -694,7 +702,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   auditAppend(db, { kind: "service.add", actor_id: ctx.actor.id, resource: "service:" + id, text: `${p.kind} service added` });   // Kette pseudonym (2026-10-31): kein Dienstname (Freitext) in der Kette
   const r = db.prepare("SELECT * FROM services WHERE id = ?").get(id);
   await svcCheckAndStore(r);
-  const out = { ok: true, item: svcRow(db.prepare("SELECT * FROM services WHERE id = ?").get(id)) };
+  const out = { ok: true, item: svcItem(id) };
   if (hook) out.hook_url = `${PUBLIC}/api/hooks/${hook}`;   // nur dieses eine Mal im Klartext
   send(ctx.res, 200, out);
 });
@@ -708,7 +716,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
     const place = body.place !== undefined && SVC_PLACES.includes(body.place) ? body.place : r.place;
     const interval = body.interval !== undefined && SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : r.interval_min;
     db.prepare("UPDATE services SET name = ?, what = ?, grp = ?, place = ?, interval_min = ?, updated = ? WHERE id = ?").run(name, what, grp, place, interval, new Date().toISOString(), r.id);
-    send(ctx.res, 200, { ok: true, item: svcRow(db.prepare("SELECT * FROM services WHERE id = ?").get(r.id)) });
+    send(ctx.res, 200, { ok: true, item: svcItem(r.id) });
   },
   DELETE: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
@@ -724,7 +732,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/check$/, {
     if (limited("svc-check:" + ctx.actor.id, 60)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
     const r = svcOf(ctx, id);
     if (!await svcCheckAndStore(r)) throw new HttpError(429, "six checks are running already; try again in a moment");
-    send(ctx.res, 200, { ok: true, item: svcRow(db.prepare("SELECT * FROM services WHERE id = ?").get(r.id)) });
+    send(ctx.res, 200, { ok: true, item: svcItem(r.id) });
   },
 }]);
 patterns.push([/^\/api\/me\/services\/(\d{1,12})\/rotate$/, {
