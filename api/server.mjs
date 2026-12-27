@@ -27,6 +27,7 @@ import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, 
 import { compose, inbox, coarseOrigin } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
 import { readTarget } from "./target.mjs";
+import { limiter, network, fromEnv, LIMITS } from "./limiter.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4324);
@@ -40,13 +41,14 @@ const PHONE = "077 529 73 01";
 const REQUEST_KINDS = ["module", "track", "tool", "service", "report", "contribute", "other"];   // report/contribute (2026-09-09): zu einem Modul, gehen an sygnif@
 const MAIL = process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py");
 const BODY_CAP = 256 * 1024;  // Kette eines Geräts als Hashes passt hinein
-const RATE = { limit: 5, windowMs: 3600e3 };   // docs/contributions.md, Entscheid 5
-const MAIL_CAP = Number(process.env.MAIL_CAP || 60);       // Briefe je Stunde ohne die Anmeldelinks, gegen Verstärkung
+// Die Stundengrenzen stehen in limiter.mjs (LIMITS), jede zwischen 5 und 1200 (vierte Runde, N1e). Die drei hier lassen
+// sich über die Umgebung setzen: eine ganze Zahl ab 1, höchstens 1200; alles andere ist die Vorgabe.
+const MAIL_CAP = fromEnv(process.env.MAIL_CAP, LIMITS.mail);       // Briefe je Stunde ohne die Anmeldelinks, gegen Verstärkung
 // Anmeldelinks zählen für sich (2026-12-27, Audit Fund 5). Vorher teilten sie die 60 Briefe mit den Formularen ohne
 // Konto (Vorschlag, Anfrage, Kontakt) und den Einladungen: sechzig solche Anfragen in einer Stunde, und niemand kam
 // mehr hinein, denn die Anmeldung geht nur per Mail.
-const SIGNIN_CAP = Number(process.env.SIGNIN_CAP || 60);
-const CONTACT_CAP = Number(process.env.CONTACT_CAP || 20);   // davon höchstens so viele vom Formular auf entrosana.com: die Anmeldung behält ihren Anteil
+const SIGNIN_CAP = fromEnv(process.env.SIGNIN_CAP, LIMITS.signinMail);
+const CONTACT_CAP = fromEnv(process.env.CONTACT_CAP, LIMITS.contactMail);   // davon höchstens so viele vom Formular auf entrosana.com: die Anmeldung behält ihren Anteil
 const FOUR_EYES = process.env.FOUR_EYES === "strict";   // strict: veröffentlichen darf nicht, wer angenommen hat
 
 mkdirSync(dirname(LOG), { recursive: true });
@@ -112,17 +114,17 @@ function readJson(req) {
   });
 }
 
-// Zähler je Schlüssel (ip:… und email:…), Fenster eine Stunde, im Speicher.
-const hits = new Map();
-function limited(key, limit = RATE.limit) {
-  const now = Date.now(), arr = (hits.get(key) || []).filter(t => now - t < RATE.windowMs);
-  if (arr.length >= limit) { hits.set(key, arr); return true; }
-  arr.push(now); hits.set(key, arr); return false;
-}
+// Zähler je Schlüssel, Fenster eine Stunde, im Speicher: seit der vierten Runde (N1d) in limiter.mjs, mit einer
+// Obergrenze für die Tabelle. Schlüssel, die ein Besucher ohne Sitzung benennt, sind das Netz (ip:, search:) und das
+// Postfach (email:, signin:); ihnen steht nur ein Teil der Tabelle offen, damit eine Flut solcher Schlüssel kein
+// angemeldetes Konto aussperrt. limited(): ein Schlüssel; true heisst abgewiesen. limits.take(): mehrere Schlüssel,
+// alle oder keiner; die Antwort ist der Schlüssel, der abweist, oder null. Eine abgewiesene Anfrage fügt nichts hinzu.
+const limits = limiter({ isVisitor: (key) => /^(?:ip|search|email|signin):/.test(key) });
+const limited = (key, limit) => limits.limited(key, limit);
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
-setInterval(aside("limiter", () => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }), 600e3).unref();
+setInterval(aside("limiter", () => limits.sweep()), 600e3).unref();
 
 // Die Form dessen, was vom Mailskript über einen Fehler in Kette und Protokoll darf: ein Klassenname, dahinter höchstens
 // die Zahl des Mailservers. Ein grosser Anfangsbuchstabe: Adressen kommen hier nur klein geschrieben an.
@@ -243,7 +245,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
-  if (limited("ip:" + ctx.ip) || limited("signin:" + mailbox(email))) throw new HttpError(429, "too many requests");
+  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], ["signin:" + mailbox(email), LIMITS.signin]])) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });
@@ -381,7 +383,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
+  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox]])) throw new HttpError(429, "too many requests");
   const actor = actorForEmail(email);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
@@ -609,7 +611,7 @@ patterns.push([/^\/api\/modules\/([a-z0-9-]{1,80})\/point$/, {
   POST: (ctx, [slug]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(401, "sign in to give a point");
     if (!moduleEntry(slug)) throw new HttpError(404, "module not found");
-    if (limited("points:" + ctx.actor.id, 120)) throw new HttpError(429, "too many changes; try again later");
+    if (limited("points:" + ctx.actor.id, LIMITS.points)) throw new HttpError(429, "too many changes; try again later");
     const had = db.prepare("SELECT 1 FROM points WHERE slug = ? AND actor_id = ?").get(slug, ctx.actor.id);
     if (had) db.prepare("DELETE FROM points WHERE slug = ? AND actor_id = ?").run(slug, ctx.actor.id);
     else db.prepare("INSERT INTO points(slug, actor_id, created) VALUES (?,?,?)").run(slug, ctx.actor.id, new Date().toISOString());
@@ -644,12 +646,12 @@ routes.set("POST /api/me/invites", async (ctx) => {
   // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche
   // Adressen ein Konto haben. Die Grenze je Adresse bleibt hinten, sie gilt den Briefen, und ein Versuch schickt keinen
   // (sonst sperrte, wer eine Adresse fünfmal abfragt, deren Anmeldung für eine Stunde).
-  if (limited("invite:" + ctx.actor.id, 10)) throw new HttpError(429, "too many invitations; try again later");
+  if (limited("invite:" + ctx.actor.id, LIMITS.invitations)) throw new HttpError(429, "too many invitations; try again later");
   if (db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
-  if (limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
-  if (limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
+  const full = limits.take([[mailbox(email), LIMITS.mailbox], ["mail:global", MAIL_CAP]]);
+  if (full) throw new HttpError(429, full === "mail:global" ? "mail cap reached; try again later" : "too many invitations; try again later");
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES (?,?,?,?,'invite')")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
@@ -793,7 +795,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
 patterns.push([/^\/api\/me\/services\/(\d{1,12})\/check$/, {
   POST: async (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-    if (limited("svc-check:" + ctx.actor.id, 60)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
+    if (limited("svc-check:" + ctx.actor.id, LIMITS.checks)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
     const r = svcOf(ctx, id), ran = await svcCheckAndStore(r);
     if (ran === null) throw new HttpError(403, SVC_TEAM_ONLY);
     if (!ran) throw new HttpError(429, "six checks are running already; try again in a moment");
@@ -822,7 +824,7 @@ patterns.push([/^\/api\/hooks\/([A-Za-z0-9_-]{20,80})$/, {
 function hookBeat(ctx, tok, body) {
   const r = db.prepare("SELECT * FROM services WHERE hook_hash = ? AND kind = 'webhook'").get(sha(tok));
   if (!r) throw new HttpError(404, "unknown address");
-  if (limited("hook:" + r.id, 600)) throw new HttpError(429, "too many heartbeats");
+  if (limited("hook:" + r.id, LIMITS.heartbeats)) throw new HttpError(429, "too many heartbeats");
   const status = body && body.status != null ? String(body.status).trim().slice(0, 120) : (ctx.query.get("status") || "").slice(0, 120);
   db.prepare("UPDATE services SET last_beat = ?, last_status = ?, last_checked = ? WHERE id = ?").run(new Date().toISOString(), status || null, new Date().toISOString(), r.id);
   send(ctx.res, 200, { ok: true, service: r.name, received: new Date().toISOString() });
@@ -978,7 +980,7 @@ routes.set("POST /api/requests", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (text.length < 10) throw new HttpError(400, "text too short");
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
+  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox]])) throw new HttpError(429, "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
@@ -1008,8 +1010,8 @@ routes.set("POST /api/contact", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (!interest) throw new HttpError(400, "interest missing");
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
-  if (limited("mail:contact", CONTACT_CAP) || limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["mail:contact", CONTACT_CAP], ["mail:global", MAIL_CAP]]);
+  if (full) throw new HttpError(429, full.startsWith("mail:") ? "mail cap reached; try again later" : "too many requests");
   const im = inbox("contact", { name, email, org, interest, msg });
   const r = await mail(INFO, im.subject, im.text, email);
   auditAppend(db, { kind: "contact.mail", actor_id: null, resource: null, text: r.ok ? "website form relayed to the info inbox" : "website form mail failed: " + (r.err || r.code) });
@@ -1070,7 +1072,7 @@ routes.set("GET /api/me/journal", (ctx) => { if (!ctx.actor) throw new HttpError
 routes.set("POST /api/me/journal", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   const body = await readJson(ctx.req);
-  if (limited("journal:" + ctx.actor.id, 60)) throw new HttpError(429, "too many entries this hour");
+  if (limited("journal:" + ctx.actor.id, LIMITS.journal)) throw new HttpError(429, "too many entries this hour");
   send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public)) });
 });
 patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
@@ -1088,7 +1090,7 @@ patterns.push([/^\/api\/me\/files$/, {
     send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE, where: "on the platform's server in Switzerland" }); },
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
-    if (limited("files:" + ctx.actor.id, 60)) throw new HttpError(429, "too many uploads this hour");
+    if (limited("files:" + ctx.actor.id, LIMITS.uploads)) throw new HttpError(429, "too many uploads this hour");
     const name = safeName(decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")));
     const size = Number(ctx.req.headers["content-length"] || 0);
     const count = db.prepare("SELECT COUNT(*) AS n FROM files WHERE actor_id = ?").get(ctx.actor.id).n;
@@ -1167,7 +1169,7 @@ patterns.push([/^\/api\/profiles\/slug\/([a-z0-9_-]{1,80})$/, {
   GET: (ctx, [slug]) => { const p = publicProfileBySlug(db, slug); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
 }]);
 routes.set("GET /api/search", (ctx) => {
-  if (limited("search:" + ctx.ip, 1200)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je IP: eine Klasse hinter einem NAT sucht viel
+  if (limited("search:" + ctx.net, LIMITS.search)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je Netz: eine Klasse hinter einem NAT sucht viel
   send(ctx.res, 200, { ok: true, ...searchPublic(db, ctx.query.get("q") || "") });
 });
 
@@ -1305,7 +1307,8 @@ createServer(async (req, res) => {
     }
     const actor = resolveActor(db, req, TOKEN);
     actorId = actor ? actor.id : null;
-    await handler({ req, res, ip, actor, query: url.searchParams }, params);
+    // net: das Netz der Anfrage, der Schlüssel jeder Grenze je Netz (limiter.mjs: IPv4 für sich, IPv6 nach /64).
+    await handler({ req, res, ip, net: network(ip), actor, query: url.searchParams }, params);
   } catch (e) {
     // Hat die Antwort schon begonnen, lässt sich kein Status mehr schicken (vierte Runde, N3): send() würfe dann hier,
     // ausserhalb jedes try, und beendete den Dienst. Die Verbindung wird geschlossen; wer liest, sieht den Abbruch.
