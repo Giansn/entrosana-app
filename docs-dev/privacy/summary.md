@@ -29,7 +29,7 @@ For anything else write to info@entrosana.com; the answer comes within 30 days. 
 
 ## Children and schools
 
-The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm the age rule. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
+The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm that they are 13 or older, or that they register on behalf of a younger learner as their teacher or parent. Teachers and other school staff register as adults, and a module report names the group, never the child. The processing register is available on request at info@entrosana.com.
 
 ## Who else receives data
 

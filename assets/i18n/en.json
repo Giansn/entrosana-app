@@ -11314,8 +11314,8 @@
   "at": "guidelines.html:110"
  },
  "page.guidelines.noPupilAccountsNo": {
-  "text": "No pupil accounts, no pupil data.",
-  "src": "7ebe3887",
+  "text": "No class lists, no accounts created by a school.",
+  "src": "598cfe60",
   "where": [
    "guidelines.html"
   ],
