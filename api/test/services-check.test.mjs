@@ -17,6 +17,7 @@ import { DatabaseSync } from "node:sqlite";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { runCheck } from "../services.mjs";
+import { apart } from "./own-process.mjs";
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const MB = 1024 * 1024;
@@ -110,6 +111,58 @@ test("mcp-prüfung: eine antwort, die ungefragt gzip-gepackt kommt, wird unter d
   try {
     const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/mcp` });
     assert.equal(out.state, "ok"); assert.match(out.status, /^demo · 2 tools · \d+ ms$/);
+  } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+// Dritte Runde (2026-12-27, Prüfung S2): die Obergrenze zählt Bytes auf der Leitung, aber ausgewertet wächst eine
+// Antwort. 1 MB «[[[[…» wurde zu 29 MB, 1 MB «{},{},…» zu 22 MB, und die Prüfung hielt die Antwort auf initialize fest,
+// während sie die nächste holte: sechs solche Prüfungen zugleich brachten den Prozess auf 400 bis 500 MB. Jetzt wird
+// eine Antwort mit mehr als 50 000 Objekten und Arrays gar nicht ausgewertet, und von jeder anderen bleiben nur der
+// Name des Servers und die Zahl der Werkzeuge.
+// Eine MCP-Gegenstelle mit gestellten Antworten. Den Schritt zwischen initialize und tools/list hält sie fest: hold
+// Millisekunden lang, oder (hold = null) bis /release; /held sagt, wie viele sie gerade festhält.
+function mcpStandIn({ init, tools, hold = null }) {
+  const held = []; let open = false;
+  const accept = (res) => { res.writeHead(202); res.end(); };
+  return createServer((req, res) => {
+    if (req.url === "/held") return res.end(String(held.length));
+    if (req.url === "/release") { open = true; for (const h of held.splice(0)) accept(h); return res.end("ok"); }
+    let b = ""; req.on("data", (d) => { b += d; }); req.on("end", () => {
+      const method = (/"method":"([^"]+)"/.exec(b) || [])[1] || "";
+      if (method.startsWith("notifications/")) return open ? accept(res) : hold == null ? void held.push(res) : void setTimeout(accept, hold, res);
+      res.writeHead(200, { "Content-Type": "application/json" }); res.end(method === "initialize" ? init : tools);
+    });
+  });
+}
+const six = (port) => Array.from({ length: 6 }, (_, i) => ({ kind: "mcp", target: `http://127.0.0.1:${port}/mcp?${i}` }));
+const INIT = '{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"demo"}}}';
+
+test("mcp-prüfung: eine antwort, die beim auswerten wächst, wird nicht ausgewertet", async () => {
+  const deep = Math.floor((MB - 100) / 2), nest = "[".repeat(deep) + "]".repeat(deep);                    // 1 MB ineinander liegende Arrays
+  const objs = "[{}" + ",{}".repeat(Math.floor((MB - 100) / 3)) + "]";                                     // 1 MB leere Objekte
+  const a = mcpStandIn({ init: `{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"big"},"pad":${nest}}}`, tools: `{"jsonrpc":"2.0","id":2,"result":{"tools":[${nest}]}}`, hold: 1500 });
+  const b = mcpStandIn({ init: INIT, tools: `{"jsonrpc":"2.0","id":2,"result":{"tools":${objs}}}`, hold: 0 });
+  const [pa, pb] = [await listen(a), await listen(b)];
+  try {
+    // Sechs zugleich, in einem eigenen Prozess: die Antwort auf initialize ist zu gross und wird nicht ausgewertet.
+    const out = await apart({ checks: six(pa) });
+    assert.ok(out.peak_mb < 160, `sechs Prüfungen zugleich: Höchststand an Speicher ${out.peak_mb} MB`);
+    assert.deepEqual(out.results, Array(6).fill("off · not an MCP endpoint (200)"));
+    // Ist erst die Liste der Werkzeuge zu gross, steht der Server trotzdem als erreichbar da, nur ohne Zahl.
+    assert.deepEqual((await apart({ checks: six(pb) })).results, Array(6).fill("ok · demo · tools not listed · N ms"));
+  } finally { for (const s of [a, b]) { s.closeAllConnections(); s.close(); } }
+});
+
+test("mcp-prüfung: von einer antwort bleiben nur der name des servers und die zahl der werkzeuge", async () => {
+  // Unter der Grenze: 40 000 kleine Objekte in einem halben Megabyte, ausgewertet rund 7 MB je Antwort.
+  const pad = "[" + Array.from({ length: 40000 }, (_, i) => `{"k${i}":1}`).join(",") + "]", name = "n".repeat(200);
+  const srv = mcpStandIn({ init: `{"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"${name}"},"pad":${pad}}}`, tools: `{"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"a"},{"name":"b"},{"name":"c"}],"pad":${pad}}}` });
+  const port = await listen(srv);
+  try {
+    // Die Gegenstelle hält alle sechs zwischen initialize und tools/list fest: was hält der Prozess in diesem Augenblick?
+    const out = await apart({ checks: six(port), held: `http://127.0.0.1:${port}` });
+    assert.ok(out.kept_mb < 12, `sechs Prüfungen halten zwischen ihren Schritten ${out.kept_mb} MB fest`);
+    assert.deepEqual(out.results, Array(6).fill(`ok · ${"n".repeat(80)} · 3 tools · N ms`));               // der Name ist auf 80 Zeichen gekürzt
   } finally { srv.closeAllConnections(); srv.close(); }
 });
 

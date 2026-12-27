@@ -32,6 +32,12 @@ const MAX_BODY = 1024 * 1024;
 // Eine ehrliche Antwort kommt in einigen hundert Stücken und mit höchstens ein, zwei Zwischenantworten.
 const MAX_PIECES = 16384;
 const MAX_INTERIM = 8;
+// Und was gelesen ist, wird nur dann ausgewertet (JSON.parse), wenn es höchstens so viele Objekte und Arrays enthält
+// (2026-12-27, dritte Runde, S2). Die Obergrenze oben zählt Bytes auf der Leitung; ausgewertet wächst eine Antwort:
+// 1 MB «{},{},…» wurde zu 22 MB, 1 MB «[[[[…» zu 29 MB, und die Prüfung hielt das eine fest, während sie das nächste
+// holte. Sechs solche Prüfungen zugleich brachten den Prozess auf 400 bis 500 MB. Eine ehrliche Antwort auf
+// initialize oder tools/list hat einige hundert bis einige tausend Objekte.
+const MAX_NODES = 50000;
 
 export function parseCheck(check) {
   const s = String(check || "").trim();
@@ -238,6 +244,18 @@ async function checkUrl(target, vet, signal) {
     return r.status < 400 ? { state: "ok", status: `${r.status} · ${ms} ms`, ms } : { state: "off", status: `${r.status} · ${ms} ms`, ms };
   } catch (e) { return failed(e, signal, t0); }
 }
+// Auswerten unter der Grenze MAX_NODES: gezählt werden die Zeichen «{» und «[» im Text, also nie zu wenig (auch die
+// in Zeichenketten zählen mit). Was darüber liegt oder kein JSON ist, gilt als nicht gelesen (null).
+function parseBounded(text) {
+  for (let i = 0, n = 0; i < text.length; i++) { const c = text.charCodeAt(i); if ((c === 123 || c === 91) && ++n > MAX_NODES) return null; }
+  try { return JSON.parse(text); } catch { return null; }
+}
+// Von einer Antwort bleibt nur, was die Prüfung meldet (dritte Runde, S2): ob es ein result gibt, der Name des Servers
+// (höchstens 80 Zeichen) und die Zahl der Werkzeuge. Das Ausgewertete selbst ist damit sofort wieder frei.
+function brief(j) {
+  const r = j.result, o = r && typeof r === "object" ? r : null;
+  return { result: !!r, name: o && o.serverInfo && typeof o.serverInfo.name === "string" ? o.serverInfo.name.slice(0, 80) : null, tools: o && Array.isArray(o.tools) ? o.tools.length : null };
+}
 async function rpc(target, body, session, signal, vet) {
   // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; request() liest höchstens MAX_BODY.
   const payload = JSON.stringify(body);
@@ -263,8 +281,8 @@ async function rpc(target, body, session, signal, vet) {
   // Obergrenze wie das Gelesene; was darüber hinausginge (eine Bombe) oder nicht zu Ende gepackt ist, gilt als leer.
   if (/^(x-)?gzip$/i.test(String(r.headers["content-encoding"] || "").trim())) { try { text = gunzipSync(r.body, { maxOutputLength: MAX_BODY }).toString("utf8"); } catch { text = ""; } }
   if (ct.includes("text/event-stream")) {
-    for (const line of text.split("\n")) if (line.startsWith("data:")) { try { const j = JSON.parse(line.slice(5).trim()); if (j.id === body.id || j.result || j.error) { msg = j; break; } } catch {} }
-  } else { try { msg = JSON.parse(text); } catch {} }
+    for (const line of text.split("\n")) if (line.startsWith("data:")) { const j = parseBounded(line.slice(5).trim()); if (j && typeof j === "object" && (j.id === body.id || j.result || j.error)) { msg = brief(j); break; } }
+  } else { const j = parseBounded(text); if (j && typeof j === "object") msg = brief(j); }
   return { status: r.status, sid, msg };
 }
 async function checkMcp(target, vet, signal) {
@@ -273,10 +291,10 @@ async function checkMcp(target, vet, signal) {
     const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, signal, vet);
     if (init.status === 401 || init.status === 403) return { state: "warn", status: `${init.status} · reachable, needs auth · ${Date.now() - t0} ms`, ms: Date.now() - t0 };
     if (init.status >= 400 || !init.msg || !init.msg.result) return { state: "off", status: `not an MCP endpoint (${init.status})`, ms: Date.now() - t0 };
-    const name = (init.msg.result.serverInfo && init.msg.result.serverInfo.name) || "server";
+    const name = init.msg.name || "server";
     try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, signal, vet); } catch {}
     const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, signal, vet);
-    const n = tools.msg && tools.msg.result && Array.isArray(tools.msg.result.tools) ? tools.msg.result.tools.length : null;
+    const n = tools.msg ? tools.msg.tools : null;
     const ms = Date.now() - t0;
     return { state: "ok", status: `${name} · ${n == null ? "tools not listed" : n + (n === 1 ? " tool" : " tools")} · ${ms} ms`, ms };
   } catch (e) { return failed(e, signal, t0); }
