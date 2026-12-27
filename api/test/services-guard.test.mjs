@@ -50,6 +50,23 @@ test("zielschutz: ein name gilt mit allen seinen adressen, und genau diese komme
   assert.deepEqual(await vetTarget("drucker.local", false, dns(pub)), { error: PRIVATE });   // solche Namen gar nicht erst auflösen
 });
 
+// Dritte Runde (S7): die Regel für interne Namen sah nur die Schreibweise ohne Punkt am Ende. «x.ts.net.» und
+// «x.internal.» gingen an den Nameserver; die Adressprüfung hielt, aber die zwei verschiedenen Abweisungen sagten
+// einem Konto, ob es einen internen Namen gibt.
+test("zielschutz: ein interner name wird gleich abgewiesen, mit oder ohne punkt am ende, ob es ihn gibt oder nicht", async () => {
+  // Ein Nameserver, der es verriete: «gibts.…» zeigt nach innen, alles andere gibt es nicht.
+  const asked = [], dns = async (name) => { asked.push(name); if (name.startsWith("gibts.")) return [{ address: "10.0.0.5", family: 4 }]; throw new Error("ENOTFOUND"); };
+  const said = {};
+  for (const name of ["gibts.ts.net.", "gibtsnicht.ts.net.", "gibts.internal.", "gibtsnicht.internal.", "gibts.local.", "gibtsnicht.local.", "gibts.home.arpa.", "gibtsnicht.home.arpa.",
+                      "gibts.localhost.", "gibtsnicht.localhost.", "localhost.", "LOCALHOST.", "Gibts.TS.Net.", "gibts.ts.net", "gibtsnicht.internal"]) said[name] = (await vetTarget(name, false, dns)).error;
+  assert.deepEqual(said, Object.fromEntries(Object.keys(said).map((name) => [name, PRIVATE])));
+  assert.deepEqual(asked, [], "für einen internen Namen wurde der Nameserver gefragt");
+  assert.equal(await guardTarget("gibts.internal.", false, { resolve: dns }), PRIVATE);                    // beim Anlegen ebenso
+  // Ein gewöhnlicher Name mit Punkt wird aufgelöst wie ohne, und der Eigentümer darf interne Namen wie bisher.
+  assert.deepEqual(await vetTarget("oeffentlich.test.", false, async () => [{ address: "93.184.216.34", family: 4 }]), { addresses: [{ address: "93.184.216.34", family: 4 }] });
+  assert.deepEqual(await vetTarget("gibts.internal.", true, dns), { addresses: [{ address: "10.0.0.5", family: 4 }] });
+});
+
 test("prüfung: ohne eigentümerrecht verbindet keine art zu einer privaten adresse, auch nicht für einen alten eintrag", async () => {
   let conns = 0;
   const srv = createServer((req, res) => { res.writeHead(204); res.end(); }); srv.on("connection", () => { conns++; });

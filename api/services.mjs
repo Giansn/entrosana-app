@@ -152,7 +152,12 @@ export async function vetTarget(host, ownerMayUsePrivate, resolve = defaultResol
   if (!h) return { error: "host missing" };
   const fam = isIP(h);
   if (fam) return !ownerMayUsePrivate && privateIp(h) ? { error: PRIVATE_MSG } : { addresses: [{ address: h, family: fam }] };
-  if (!ownerMayUsePrivate && (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".ts.net") || h.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
+  // Ein Punkt am Ende ist derselbe Name (2026-12-27, dritte Runde, S7). Vorher sah die Regel für interne Namen nur
+  // die Schreibweise ohne ihn: «x.ts.net.» und «x.internal.» gingen an den Nameserver, und die zwei verschiedenen
+  // Abweisungen danach («points into a private network» oder «does not resolve») sagten einem Konto, ob es einen
+  // internen Namen gibt. Jetzt bekommt ein solcher Name dieselbe Abweisung, ob es ihn gibt oder nicht, ungefragt.
+  const n = h.replace(/\.$/, "");
+  if (!ownerMayUsePrivate && (n === "localhost" || n.endsWith(".localhost") || n.endsWith(".local") || n.endsWith(".internal") || n.endsWith(".ts.net") || n.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
   let rs;
   try { rs = await resolve(h, { all: true, signal }); } catch { return { error: "name does not resolve" }; }
   if (!rs || !rs.length) return { error: "name does not resolve" };
