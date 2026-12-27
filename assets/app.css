@@ -79,6 +79,18 @@
 
 *,*::before,*::after{ box-sizing:border-box }
 html,body{ margin:0; height:100% }
+/* Ein langes Wort schiebt keine Seite seitwärts (2026-12-27, vierte Runde, dritte Prüfung N4). Drei Dinge gehören
+   dazu, überall, wo Text einer Person steht (Name, Adresse, Dateiname, Titel, Eintrag):
+   1. Die Spalte eines Rasters darf schmaler werden als ihr Inhalt: «minmax(0,1fr)» statt «1fr». «1fr» heisst
+      «minmax(auto,1fr)», und das auto ist die Breite des längsten Wortes.
+   2. Der Text selbst bricht, wenn er sonst überliefe: «overflow-wrap:anywhere». Das gilt auch als kleinste Breite,
+      darum schrumpfen damit auch die Kinder einer Flex-Zeile.
+   3. Ein fieldset wird von sich aus nie schmaler als sein Inhalt (min-inline-size:min-content im Browser): hier 0.
+   Gemessen vorher bei 320 px: 98 bis 1242 px seitwärts auf der öffentlichen Seite, 202 bis 1072 px auf der Kontoseite.
+   Dazu als Grund für jeden Text: ein Wort, das breiter ist als seine Zeile, bricht («break-word» hier am body; es
+   ändert keine Breite, die sich aus dem Inhalt rechnet, also kein Raster und keine Tabelle). */
+body{ overflow-wrap:break-word }
+fieldset{ min-width:0 }
 body{
   font-family:var(--font-sans); color:var(--ink); font-size:var(--step-0); line-height:1.55;
   -webkit-font-smoothing:antialiased;
@@ -326,6 +338,7 @@ p{ margin:0 0 var(--pad-para) }
   text-align:left; padding:.7em .8em; border-bottom:1px solid var(--line);
 }
 .tbl td{ padding:.7em .8em; border-bottom:1px solid var(--line); vertical-align:baseline }
+.tbl .svc__w{ overflow-wrap:anywhere }   /* «what happened» in der Spur trägt Namen, die eine Person vergeben hat */
 .tbl tr:last-child td{ border-bottom:0 }
 .tbl td.num, .tbl th.num{ text-align:right }
 .svc__n{ font-family:var(--font-mono); font-size:.86rem; color:var(--ink) }
@@ -454,13 +467,13 @@ p{ margin:0 0 var(--pad-para) }
 .empty h4{ margin:.5rem 0 .3rem; font-size:var(--step-1); font-weight:600 }
 .empty p{ color:var(--muted); margin:0 0 .9rem }
 
-.field{ display:grid; gap:.3rem; max-width:560px; margin-bottom:1rem }
+.field{ display:grid; grid-template-columns:minmax(0,1fr); gap:.3rem; max-width:560px; margin-bottom:1rem }
 .field label{ font-size:var(--step--1); color:var(--ink-2) }
 .field input{
   font:inherit; font-size:.92rem; padding:.6em .7em; border-radius:var(--radius);
   border:1px solid var(--line-ui); background:var(--field-bg); color:var(--ink);
 }
-.field .help{ font-size:var(--step--1); color:var(--muted) }
+.field .help{ font-size:var(--step--1); color:var(--muted); overflow-wrap:anywhere }
 .field.is-bad input{ border-color:var(--warn) }
 .field.is-bad .help{ color:var(--warn) }
 .req{ color:var(--seal) }
@@ -1349,6 +1362,10 @@ html{ scrollbar-gutter:stable }
 .mcard:hover, .mcard:focus-visible{
   border-color:var(--line-ui); transform:translateY(-2px); box-shadow:var(--shadow-2);
 }
+/* Titel, Zeile und Text einer Karte kommen bei beigetragenen Modulen von einer Person: ein langes Wort bricht, statt
+   die Spalte der Karte zu verbreitern (2026-12-27, vierte Runde, N4; «anywhere», weil die Spalten «1fr» sind und sich
+   nach dem längsten Wort richten). Die Spalten selbst bleiben, wie sie waren. */
+.mcard__t, .mcard__who, .mcard__by, .mcard__l{ overflow-wrap:anywhere }
 .mcard__t{ font-size:var(--step-1); font-weight:600; letter-spacing:-.015em; margin:0 }
 .mcard__l{ color:var(--ink-2); margin:0; font-size:.94rem }
 .mcard__m{
@@ -1661,8 +1678,11 @@ html{ scrollbar-gutter:stable }
 .submit{ margin-top:1.2rem }
 .submit .field{ max-width:none }
 .submit__out{ margin-top:.8rem }
-.status__row{ display:grid; grid-template-columns:9rem 1fr; gap:.3rem 1rem; padding:.45rem 0; border-bottom:1px solid var(--line) }
+.status__row{ display:grid; grid-template-columns:9rem minmax(0,1fr); gap:.3rem 1rem; padding:.45rem 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
 .status__row:last-child{ border-bottom:0 }
+/* Unter 360 px bleiben neben den 9rem der ersten Spalte keine 70 px: dort stand «confirmed,» über den Rand der Karte
+   hinaus. Auf so schmalen Schirmen steht der Wert darum unter seiner Bezeichnung (2026-12-27, vierte Runde, N4). */
+@media (max-width:359.98px){ .status__row{ grid-template-columns:minmax(0,1fr) } }
 .status__k{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); letter-spacing:.08em; text-transform:uppercase }
 
 /* Phase 6: Beiträge aus der Gemeinschaft tragen den Namen der einreichenden Person. */
@@ -1740,7 +1760,7 @@ html{ scrollbar-gutter:stable }
 .rail__acct:hover{ background:color-mix(in srgb, var(--ink) 6%, transparent) }
 .rail__acctname, .rail__acctsub{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .rail__acct.is-in .rail__avatar{ color:var(--seal); border-color:var(--seal); background:color-mix(in srgb, var(--seal) 12%, transparent) }
-.me{ max-width:560px; margin-top:1.2rem; display:grid; gap:1rem }
+.me{ max-width:560px; margin-top:1.2rem; display:grid; grid-template-columns:minmax(0,1fr); gap:1rem }
 .me__id{ display:flex; gap:1rem; align-items:flex-start }
 .me__avatar{
   width:3rem; height:3rem; border-radius:999px; flex:none; display:grid; place-items:center;
@@ -1854,7 +1874,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .chip--on{ background:var(--seal); color:#071316; border-color:var(--seal) }
 .rev{ display:grid; grid-template-columns:8rem minmax(0,1fr) 12rem 6rem 4rem; gap:.8rem; align-items:start;
   border:1px solid var(--line); border-radius:var(--radius); background:var(--card-bg); box-shadow:var(--shadow-1);
-  padding:var(--pad-card); margin:0 0 .8rem }   /* 2026-09-09: jede Zeile ein Kasten, wie die Karten der Seite */
+  padding:var(--pad-card); margin:0 0 .8rem; overflow-wrap:anywhere }   /* 2026-09-09: jede Zeile ein Kasten, wie die Karten der Seite */
 .rev .btn--quiet{ justify-self:end }
 /* 2026-09-09: in den Kästen dieselbe Schrift wie im Rest der Seite (Calibri/Carlito), keine Mono-Spalten. */
 .rev, .rev .fine, .rev__id{ font-family:var(--font-sans) }
@@ -1863,7 +1883,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .rev--done{ opacity:.78 } .rev--done:hover{ opacity:1 }
 .rev__done{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase }
 .rev__t{ font-weight:600; margin:0 } .rev__t a{ color:inherit }
-.rev__pre{ white-space:pre-wrap; font:inherit; line-height:1.55; margin:.4rem 0 1rem }
+.rev__pre{ white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.55; margin:.4rem 0 1rem }
 .rev__tbl{ width:100%; border-collapse:collapse; font-size:.9rem }
 .rev__tbl td,.rev__tbl th{ padding:.4rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left }
 .rev__tbl th{ color:var(--muted); font-weight:400 }
@@ -1873,7 +1893,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .mods{ display:grid; gap:1rem }
 .mods .rev__form{ max-width:none }
 .ptbar{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center }
-@media (max-width:760px){ .rev{ grid-template-columns:1fr; gap:.3rem; padding:.9rem 1rem } .rev .btn--quiet{ justify-self:start } }
+@media (max-width:760px){ .rev{ grid-template-columns:minmax(0,1fr); gap:.3rem; padding:.9rem 1rem } .rev .btn--quiet{ justify-self:start } }
 
 /* Modulseite in Gebieten (2026-09-09): Karte + Kontaktzeile als ein Element der Kartenwand. */
 .mitem{ display:flex; flex-direction:column; gap:.45rem; min-width:0 }
@@ -2147,14 +2167,14 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
    die Module als Schaufenster, das Journal als Zeitleiste. Kästen nur für
    die Ausstellungsstücke. Auf /me kommt links die Person mit Bearbeiten,
    rechts die Arbeit als geführte Liste. */
-.hero{ display:grid; grid-template-columns:auto 1fr auto; gap:1.8rem; align-items:center; padding:1.2rem 0 2rem }
+.hero{ display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(28rem); gap:1.8rem; align-items:center; padding:1.2rem 0 2rem }
 .hero__av{
   width:7.5rem; height:7.5rem; border-radius:999px; overflow:hidden; display:grid; place-items:center;
   border:1px solid var(--seal); color:var(--seal); background:color-mix(in srgb,var(--seal) 12%,transparent);
   font-family:var(--font-mono); font-size:2.6rem; box-shadow:var(--shadow-1);
 }
 .hero__av img{ width:100%; height:100%; object-fit:cover; display:block }
-.hero__name{ font-size:var(--step-3); font-weight:600; letter-spacing:-.03em; line-height:1.02; margin:0 }
+.hero__name{ font-size:var(--step-3); font-weight:600; letter-spacing:-.03em; line-height:1.02; margin:0; overflow-wrap:anywhere }
 /* Monospace mitgeliefert (Wunsch des Eigentümers, 2026-09-11): Inconsolata, frei (OFL),
    nach Consolas entworfen, eine variable Datei je Bereich für alle Schnitte 200 bis 900.
    Damit sieht die Wortmarke auf jedem Gerät so aus wie auf seinem Windows-Rechner.
@@ -2170,8 +2190,8 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
   unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF }
 .solo .hero__name, .solo .psect__h h2{ font-family:var(--font-head); font-weight:400; font-synthesis:none; letter-spacing:0 }
 .solo .hero__name{ line-height:1.08 }
-.hero__line{ font-size:var(--step-1); color:var(--ink-2); margin:.45rem 0 .7rem; max-width:44ch; line-height:1.4 }
-.hero__meta{ display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted) }
+.hero__line{ font-size:var(--step-1); color:var(--ink-2); margin:.45rem 0 .7rem; max-width:44ch; line-height:1.4; overflow-wrap:anywhere }
+.hero__meta{ display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); overflow-wrap:anywhere }
 .hero__meta .tag{ margin:0 }
 .hero__act{ display:flex; flex-direction:column; gap:.5rem; align-items:stretch }
 .facts2{ display:flex; flex-wrap:wrap; gap:0 2.4rem; padding:1rem 0 1.4rem; position:relative; margin-bottom:2rem }
@@ -2180,7 +2200,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
   background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%);
 }
 .facts2::before{ top:0 } .facts2::after{ bottom:0 }
-.fact2{ display:grid; gap:.1rem }
+.fact2{ display:grid; gap:.1rem; min-width:0; overflow-wrap:anywhere }
 .fact2 b{ font-size:var(--step-1); font-weight:600; letter-spacing:-.015em }
 .fact2 span{ font-family:var(--font-mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
 /* Dateien im Band (2026-09-10): Beschriftung oben, Art und Grösse unten, der Eintrag lädt die Datei. */
@@ -2188,7 +2208,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .fact2--file b{ max-width:18ch; line-height:1.15 }
 .fact2--file:hover b, .fact2--file:focus-visible b{ color:var(--seal) }
 .inline-edit{ font:inherit; font-size:.95rem; padding:.15rem .45rem; border:1px solid var(--line-ui); border-radius:.4rem; background:transparent; color:var(--ink); width:min(100%, 22rem) }
-.bio{ max-width:62ch; margin:0 0 2.6rem; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap }
+.bio{ max-width:62ch; margin:0 0 2.6rem; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
 .bio--none{ color:var(--muted); font-style:italic }
 .psect{ margin:0 0 2.8rem }
 .psect__h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.7rem; margin:0 0 .25rem }
@@ -2205,16 +2225,16 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .piece__f::before{ content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
 .piece__f .st{ color:var(--seal) }
 .tl{ display:grid }
-.tl__d{ display:grid; grid-template-columns:6rem 1fr; gap:1.2rem; padding:.8rem 0; border-bottom:1px solid var(--line) }
+.tl__d{ display:grid; grid-template-columns:6rem minmax(0,1fr); gap:1.2rem; padding:.8rem 0; border-bottom:1px solid var(--line) }
 .tl__d:last-child{ border-bottom:0 }
 .tl__k{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted); padding-top:.15rem }
-.tl__t{ margin:0; color:var(--ink-2); max-width:62ch; white-space:pre-wrap }
+.tl__t{ margin:0; color:var(--ink-2); max-width:62ch; white-space:pre-wrap; overflow-wrap:anywhere }
 .tl__acts{ grid-column:2; display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.2rem }
 .quiet{ color:var(--muted); font-size:.92rem; margin:0 }
 
 /* /me: zweispaltig, links die Person, rechts die Arbeit. */
-.pf{ display:grid; grid-template-columns:19rem 1fr; gap:3rem; align-items:start; padding:1.2rem 0 2rem }
-.pf__id{ position:sticky; top:5.5rem }
+.pf{ display:grid; grid-template-columns:19rem minmax(0,1fr); gap:3rem; align-items:start; padding:1.2rem 0 2rem }
+.pf__id{ position:sticky; top:5.5rem; min-width:0; overflow-wrap:anywhere }
 .pf__av{
   width:9rem; height:9rem; border-radius:999px; display:grid; place-items:center; overflow:hidden;
   border:1px solid var(--seal); color:var(--seal); background:color-mix(in srgb,var(--seal) 12%,transparent);
@@ -2235,11 +2255,11 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .pf__main{ min-width:0 }
 .pf__lede{ font-size:var(--step-1); line-height:1.5; color:var(--ink-2); max-width:60ch; margin:0 0 2rem }
 .rowlist{ display:grid }
-.row2{ display:grid; grid-template-columns:1fr auto; gap:.2rem 1.5rem; padding:1rem 0; border-bottom:1px solid var(--line); text-decoration:none; color:inherit }
+.row2{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2rem 1.5rem; padding:1rem 0; border-bottom:1px solid var(--line); text-decoration:none; color:inherit }
 .row2:last-child{ border-bottom:0 }
 .row2:hover .row2__t{ color:var(--seal) }
-.row2__t{ font-size:1.05rem; font-weight:500; grid-column:1 }
-.row2__s{ color:var(--muted); font-size:.9rem; grid-column:1 }
+.row2__t{ font-size:1.05rem; font-weight:500; grid-column:1; overflow-wrap:anywhere }
+.row2__s{ color:var(--muted); font-size:.9rem; grid-column:1; overflow-wrap:anywhere }
 .row2__m{ grid-column:2; grid-row:1/3; align-self:center; text-align:right; font-family:var(--font-mono); font-size:.78rem; color:var(--muted) }
 .row2__m .ok{ color:var(--verify) }
 .pf__edit-form{ margin-top:1rem }
@@ -2248,8 +2268,8 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .acct::before{ content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
 .acct .block{ padding-top:1.2rem }
 @media (max-width:900px){
-  .pf{ grid-template-columns:1fr; gap:1.6rem } .pf__id{ position:static } .pf__av{ width:5rem; height:5rem; font-size:1.8rem }
-  .hero{ grid-template-columns:auto 1fr } .hero__act{ grid-column:1/-1; flex-direction:row } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem }
+  .pf{ grid-template-columns:minmax(0,1fr); gap:1.6rem } .pf__id{ position:static } .pf__av{ width:5rem; height:5rem; font-size:1.8rem }
+  .hero{ grid-template-columns:auto minmax(0,1fr) } .hero__act{ grid-column:1/-1; flex-direction:row } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem }
 }
 .psect > .tl__t{ margin-bottom:.85rem; max-width:70ch }
 .pf__main > .tabs{ margin-bottom:1.6rem }
@@ -2269,7 +2289,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .solo__foot::before{ content:""; position:absolute; top:0; left:var(--gutter); right:var(--gutter); height:1px;
   background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
 .solo__foot a{ color:var(--muted); text-decoration:none } .solo__foot a:hover{ color:var(--seal) }
-.hero__contact{ font-family:var(--font-mono); font-size:var(--step--1) }
+.hero__contact{ font-family:var(--font-mono); font-size:var(--step--1); overflow-wrap:anywhere }
 
 /* PDF-Vorschau auf der Profilseite (2026-11-07): ein <dialog> im obersten Layer,
    Rahmen über ?inline=1 der API; auf dem Telefon füllt er den Bildschirm. */
