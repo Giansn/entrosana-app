@@ -1052,7 +1052,11 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
 // «a private one only you» sagten (Audit Fund 11; Entscheid: privat heisst privat).
 // Als Anhang; PDF und Bilder mit ?inline=1 im Rahmen (Vorschau auf der Profilseite).
 // Immer nosniff, Typ aus der Zulassungsliste und nie aus dem Upload.
-patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,200})$/, {
+// Dritte Runde (P8): gemessen wird der Name, nicht seine Kodierung in der Adresse. Ein Name hat höchstens 120 Zeichen
+// (safeName in files.mjs), und ein Zeichen braucht kodiert bis zu neun («%E4%B8%AD»): darum 1080 hier und die 120
+// unten. Vorher 200 für den kodierten Namen: der eigene Verweis einer Datei mit 30 chinesischen oder 51 russischen
+// Zeichen antwortete allen 404, auch dem Konto, dem sie gehört.
+patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,1080})$/, {
   GET: (ctx, [actorId, id, name]) => {
     const row = fileRow(db, Number(actorId), id);
     const mine = ctx.actor && ctx.actor.id === Number(actorId);
@@ -1061,7 +1065,7 @@ patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,200})$/, {
     // angesehen: /api/files/3/3/x.pdf antwortete unter jedem Namen, und öffentliche Dateien liessen sich durch Zählen
     // finden. Die Verweise, die die Plattform zeigt (file.url, der Export), tragen den Namen schon immer.
     let asked = null; try { asked = decodeURIComponent(name); } catch { asked = null; }
-    if (asked !== row.name) throw new HttpError(404, "no such file");
+    if (asked === null || asked.length > 120 || asked !== row.name) throw new HttpError(404, "no such file");
     const path = pathFor(FILES_ROOT, row);
     const inline = new URL(ctx.req.url || "/", "http://x").searchParams.get("inline") === "1";
     ctx.res.writeHead(200, { "Content-Type": row.type, "Content-Length": row.size, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX,
