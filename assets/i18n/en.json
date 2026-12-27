@@ -8082,8 +8082,8 @@
   "at": "assets/me.js:624"
  },
  "me.info.public": {
-  "text": "Public, if your public page is on: your profile page with name, place, organisation, role, the one line about you, the biography, the public e-mail if you set one, website, languages, picture and the journal entries you mark public. Public either way: modules published under your name; points as a count, never by name.",
-  "src": "54b0dd1e",
+  "text": "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, languages, the date you joined, your published modules, and the journal entries and files you mark public. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name.",
+  "src": "d06b53e7",
   "where": [
    "assets/me.js"
   ],
@@ -10935,8 +10935,8 @@
   "at": "detail.html:18"
  },
  "page.guidelines.aNameIsNeeded": {
-  "text": "A name is needed before you propose or contribute; it is the name your work is published under. Your profile is public only if you switch your public page on, under Profile on your account page: then it shows name, organisation, role, the one line, website, languages, picture and the journal entries you mark public. Your e-mail address is never public.",
-  "src": "a5c066d3",
+  "text": "A name is needed before you propose or contribute; it is the name your work is published under. Your profile is public only if you switch your public page on, under Profile on your account page: then it shows name, standing, picture, organisation, role, the one line, biography, place, a contact address if you set one, website, languages, the date you joined, your published modules, and the journal entries and files you mark public. Your sign-in address is never public.",
+  "src": "9d1feed3",
   "where": [
    "guidelines.html"
   ],
