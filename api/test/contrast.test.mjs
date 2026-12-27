@@ -153,7 +153,7 @@ test("dienste: «amber» ist bernstein, und zu sehen, in allen drei fassungen", 
 test("verweise: mitten im text sind sie unterstrichen", () => {
   const css = readFileSync(join(ROOT, "assets/app.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), lined = new Set();
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/text-decoration\s*:\s*underline/.test(body)) for (const s of sel.split(",")) lined.add(s.trim());
-  for (const s of [".help a", ".submit__rule a", ".fine a", ".fold__body a:not(.mcard)", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
+  for (const s of [".help a", ".submit__rule a", ".submit__licence a", ".fine a", ".fold__body a:not(.mcard)", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
 });
 
 // Die zwei Konsolen des Teams (Durchsicht 6, Punkt 9). Die Hinweiszeile im Kopf eines Abschnitts lag bei 4.29.
