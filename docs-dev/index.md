@@ -6,7 +6,7 @@ The platform is the working side of entrosana: where modules for schools are pro
 
 - **New here?** [Create an account](/get-started/create-an-account), then [set up your profile](/get-started/set-up-your-profile) and open [your first project](/get-started/your-first-project).
 - **Want to bring a module?** Read [Review and publishing](/concepts/review-and-publishing), then [Propose a module](/how-to/propose-a-module).
-- **Something must keep running?** [Services and heartbeats](/concepts/services-and-heartbeats) explains the two directions; [Watch a service](/how-to/watch-a-service) and [Report with a heartbeat](/how-to/report-with-a-heartbeat) are the steps.
+- **Something must keep running?** [Services and heartbeats](/concepts/services-and-heartbeats) explains the two directions. [Report with a heartbeat](/how-to/report-with-a-heartbeat) is the steps for every account; [Watch a service](/how-to/watch-a-service) is for the platform's team at present.
 - **Building on the platform?** The [API overview](/reference/api-overview) and [Authentication](/reference/authentication) come first; the rest of the reference is by resource.
 - **Data questions?** The [privacy summary](/privacy/summary) and the [retention table](/privacy/retention), with the binding statement on entrosana.com.
 

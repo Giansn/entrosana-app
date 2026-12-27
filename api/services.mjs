@@ -7,8 +7,8 @@
    Adressen im privaten Raum (LAN, Loopback, Tailnet) darf nur der Eigentümer messen
    lassen: e14 ist sonst ein Sprungbrett in fremde Netze. Aufgelöst wird vor jeder Prüfung
    (vetTarget), und verbunden wird genau zu den Adressen, die dabei geprüft wurden. */
-import { connect as tcpConnect, isIP, BlockList } from "node:net";
-import { connect as tlsConnect } from "node:tls";
+import { Socket, isIP, BlockList } from "node:net";
+import { connect as tlsConnect, DEFAULT_CIPHERS } from "node:tls";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { lookup, Resolver } from "node:dns/promises";
@@ -16,6 +16,18 @@ import os from "node:os";
 import { gunzipSync } from "node:zlib";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
+// Wem die Prüfungen offenstehen, die vom Server aus verbinden (url, mcp, tcp, tls), sagt SVC_OUTBOUND (2026-12-27,
+// dritte Runde, S11; Entscheid des Eigentümers, nachdem dieser Teil zweimal durch die unabhängige Prüfung gefallen
+// war): «all» öffnet sie jedem Konto, alles andere dem Team allein (Eigentümer und Prüfende), auch keine Angabe.
+// Das Lebenszeichen (webhook) verbindet nicht vom Server aus und bleibt für jedes Konto. Gelesen wird beim Start;
+// eine Angabe, die weder «all» noch «team» ist, öffnet nichts und wird in einer Zeile auf stderr genannt.
+export const OUTBOUND_KINDS = KINDS.filter((k) => k !== "webhook");
+export function outboundForAll(value, warn = (line) => console.error(line)) {
+  const v = String(value == null ? "" : value).trim();
+  if (v && v !== "all" && v !== "team") warn(`SVC_OUTBOUND: ${JSON.stringify(v.slice(0, 40))} is neither "all" nor "team"; checks that connect from the server stay with the team`);
+  return v === "all";
+}
+export const TEAM_ONLY = "checks that connect from our server are for the team at present; a heartbeat works for every account";
 export const GROUPS = ["Public", "LAN and tailnet", "Data", "Jobs"];
 export const PLACES = ["via tunnel", "cloudflared", "LAN", "tailnet", "container only", "oneshot", "cloud", "on site"];
 export const INTERVALS = [5, 15, 60, 240, 1440];
@@ -32,6 +44,24 @@ const MAX_BODY = 1024 * 1024;
 // Eine ehrliche Antwort kommt in einigen hundert Stücken und mit höchstens ein, zwei Zwischenantworten.
 const MAX_PIECES = 16384;
 const MAX_INTERIM = 8;
+// Gezählt wird auch, was auf der Leitung wirklich ankommt, je Anfrage (2026-12-27, dritte Runde, S4). Die Zähler oben
+// sehen nur den Rumpf und seine Stücke. Zeilenenden vor der Statuszeile und Erweiterungen an jedem Stück (chunk
+// extensions) liest Nodes HTTP-Leser, ohne dass je ein Byte davon bei ihnen ankommt: ein endloser Strom von
+// Zeilenenden hielt einen Prozessorkern die ganze Frist lang voll beschäftigt, 16 000 Ein-Byte-Stücke mit je 16 KB
+// Erweiterung waren 256 MB für eine einzige Antwort. Erlaubt ist das Doppelte des Rumpfs (Rahmen der Stücke) und
+// dazu dieser Betrag für Kopf und Zwischenantworten.
+const WIRE_SLACK = 128 * 1024;
+// Und was gelesen ist, wird nur dann ausgewertet (JSON.parse), wenn es höchstens so viele Objekte und Arrays enthält
+// (2026-12-27, dritte Runde, S2). Die Obergrenze oben zählt Bytes auf der Leitung; ausgewertet wächst eine Antwort:
+// 1 MB «{},{},…» wurde zu 22 MB, 1 MB «[[[[…» zu 29 MB, und die Prüfung hielt das eine fest, während sie das nächste
+// holte. Sechs solche Prüfungen zugleich brachten den Prozess auf 400 bis 500 MB. Eine ehrliche Antwort auf
+// initialize oder tools/list hat einige hundert bis einige tausend Objekte.
+const MAX_NODES = 50000;
+// Aus einem Ereignisstrom (text/event-stream) werden höchstens so viele Datenzeilen ausgewertet (dritte Runde, S3).
+// 1 MB Zeilen «data:» waren rund 170 000 gescheiterte JSON.parse in einem Zug: 2,8 Sekunden Rechenzeit je Prüfung,
+// knapp eine Sekunde davon am Stück, in der der Dienst nichts anderes tat. Ein ehrlicher Server schickt die Antwort
+// als erste Datenzeile oder nach wenigen Meldungen.
+const MAX_EVENTS = 64;
 
 export function parseCheck(check) {
   const s = String(check || "").trim();
@@ -39,20 +69,22 @@ export function parseCheck(check) {
   if (!m || !KINDS.includes(m[1])) return { error: "check must start with url:, mcp:, tcp:, tls: or webhook:" };
   const kind = m[1], rest = m[2].trim();
   if (kind === "webhook") return { kind, target: null };
+  // Ein Fehler nennt die Art mit, sobald sie feststeht (dritte Runde, S11): wer sie nicht anlegen darf, bekommt die
+  // Antwort darauf, nicht einen Hinweis zur Schreibweise des Ziels.
   if (kind === "url" || kind === "mcp") {
-    let u; try { u = new URL(rest); } catch { return { error: "give a full address, https://…" }; }
-    if (!/^https?:$/.test(u.protocol)) return { error: "only http or https" };
-    if (u.username || u.password) return { error: "no credentials in the address" };
+    let u; try { u = new URL(rest); } catch { return { kind, error: "give a full address, https://…" }; }
+    if (!/^https?:$/.test(u.protocol)) return { kind, error: "only http or https" };
+    if (u.username || u.password) return { kind, error: "no credentials in the address" };
     return { kind, target: u.toString(), host: u.hostname };
   }
   if (kind === "tcp") {
     const t = /^\[?([a-z0-9.\-:]+)\]?:(\d{1,5})$/i.exec(rest);
-    if (!t || Number(t[2]) < 1 || Number(t[2]) > 65535) return { error: "tcp needs host:port" };
+    if (!t || Number(t[2]) < 1 || Number(t[2]) > 65535) return { kind, error: "tcp needs host:port" };
     return { kind, target: `${t[1]}:${t[2]}`, host: t[1], port: Number(t[2]) };
   }
   if (kind === "tls") {
     const t = /^([a-z0-9.\-]+)(?::(\d{1,5}))?$/i.exec(rest);
-    if (!t) return { error: "tls needs a host name" };
+    if (!t) return { kind, error: "tls needs a host name" };
     return { kind, target: t[2] ? `${t[1]}:${t[2]}` : t[1], host: t[1], port: t[2] ? Number(t[2]) : 443 };
   }
   return { error: "unknown check" };
@@ -82,11 +114,14 @@ function ownAddresses() {
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) { try { own.addAddress(a.address, a.family === "IPv6" || a.family === 6 ? "ipv6" : "ipv4"); } catch { /* unlesbare Adresse: übergehen */ } }
   return own;
 }
-function privateIp(ip) {
+// own: die eigenen Adressen, für alle Adressen eines Namens einmal gelesen (dritte Runde, Zusatz zu S10). Vorher las
+// jede einzelne Adresse die Schnittstellen der Maschine neu: ein Name mit 8000 Adressen (so viele passen in eine
+// Antwort eines Nameservers) kostete den Zielschutz 0,4 Sekunden Rechenzeit am Stück, bei jedem Schritt einer Prüfung.
+function privateIp(ip, own = ownAddresses()) {
   const a = String(ip || ""), fam = isIP(a);
   if (!fam) return true;   // keine Adresse: im Zweifel privat
   const type = fam === 6 ? "ipv6" : "ipv4";
-  try { return PRIVATE_NETS.check(a, type) || ownAddresses().check(a, type); } catch { return true; }
+  try { return PRIVATE_NETS.check(a, type) || own.check(a, type); } catch { return true; }
 }
 // Namen fremder Konten löst nicht der Systemresolver auf, sondern dieser (2026-12-27, zweite Runde, zu A3).
 // getaddrinfo (lookup) läuft in den vier Threads, die sich der ganze Prozess teilt (auch für Dateien), lässt sich
@@ -95,18 +130,49 @@ function privateIp(ip) {
 // diese Threads), und die Frist der Prüfung bricht die Frage ab. Dieser Resolver kennt nur das DNS, keine
 // /etc/hosts und keine Suchdomäne: für den Eigentümer bleibt es darum beim Systemresolver.
 // SVC_DNS: andere Nameserver für diese Auflösung (mit Komma getrennt, auch als adresse:port), sonst die des Systems.
-const DNS_SERVERS = String(process.env.SVC_DNS || "").split(",").map(x => x.trim()).filter(Boolean);
-export async function resolveOutside(name, { signal, servers = DNS_SERVERS } = {}) {
-  const r = new Resolver({ timeout: 2500, tries: 2 });
+// Geprüft wird die Angabe beim Start (2026-12-27, dritte Runde, S8): je Eintrag eine Adresse, wahlweise mit einem
+// Port von 1 bis 65535 («adresse», «adresse:port», «[adresse]:port»). Vorher ging sie ungeprüft an den Resolver:
+// «adresse:0» beendete den ganzen Prozess bei der ersten Namensprüfung (eine Zusicherung in Nodes cares_wrap, Ausgang
+// 134), andere Schreibfehler machten jede Namensprüfung zu «name does not resolve». Was nicht brauchbar ist, wird
+// jetzt übergangen und in einer Zeile auf stderr genannt; bleibt nichts Brauchbares, gelten die Nameserver des Systems.
+export function dnsServers(value, warn = (line) => console.error(line)) {
+  const good = [], bad = [];
+  for (const entry of String(value || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+    const m = isIP(entry) ? [entry, entry] : /^\[([^\]]+)\](?::(\d{1,5}))?$/.exec(entry) || /^([^:]+):(\d{1,5})$/.exec(entry);
+    const address = m ? m[1] : "", port = m && m[2] !== undefined ? Number(m[2]) : 53;
+    if (isIP(address) && port >= 1 && port <= 65535) good.push(isIP(address) === 6 ? `[${address}]:${port}` : `${address}:${port}`); else bad.push(JSON.stringify(entry.slice(0, 60)));
+  }
+  if (bad.length) warn(`SVC_DNS: ${bad.join(", ")} ignored (an entry is an address, optionally with a port from 1 to 65535); name servers for checks: ${good.join(", ") || "the system's"}`);
+  return good;
+}
+const DNS_SERVERS = dnsServers(process.env.SVC_DNS);
+// Gewartet wird nicht auf beide Familien um jeden Preis (2026-12-27, dritte Runde, S6). Vorher galt: erst wenn A und
+// AAAA beide beantwortet oder aufgegeben waren, und aufgegeben wurde nach rund sieben Sekunden. Ein Name, dessen
+// AAAA-Frage niemand beantwortet (das gibt es bei ehrlichen Diensten), liess sich so gar nicht prüfen: das Anlegen
+// dauerte 14 bis 15 Sekunden und endete «no answer within 8 s». Jetzt: sobald eine Familie Adressen geliefert hat,
+// bekommt die andere noch DNS_GRACE Millisekunden, dann gilt, was da ist. Und die Versuche sind kürzer (eine
+// Sekunde, dann zwei): ein Name, den gar niemand beantwortet, ist nach rund drei Sekunden je Nameserver abgewiesen.
+// Verbunden wird ohnehin nur zu Adressen, die geprüft wurden; was später noch käme, wird nie benutzt.
+const DNS_GRACE = 1500;
+export async function resolveOutside(name, { signal, servers = DNS_SERVERS, grace = DNS_GRACE } = {}) {
+  const r = new Resolver({ timeout: 1000, tries: 2 });
   if (servers.length) r.setServers(servers);
   const stop = () => r.cancel();
   if (signal) signal.addEventListener("abort", stop, { once: true });
+  let wait;
   try {
-    // Beide Familien; was eine von ihnen liefert, zählt (verbunden wird ohnehin nur zu geprüften Adressen). IPv4 zuerst.
-    const [a, b] = await Promise.allSettled([r.resolve4(name), r.resolve6(name)]);
-    return [...(a.status === "fulfilled" ? a.value.map((address) => ({ address, family: 4 })) : []),
-            ...(b.status === "fulfilled" ? b.value.map((address) => ({ address, family: 6 })) : [])];
-  } finally { if (signal) signal.removeEventListener("abort", stop); }
+    // Beide Familien; eine, die scheitert oder abgebrochen wird, zählt als leer. IPv4 zuerst.
+    const got = {}, ask = (family, question) => question.then((list) => list.map((address) => ({ address, family })), () => []);
+    await new Promise((done) => {
+      const settled = (family) => (list) => {
+        got[family] = list;
+        if (got[4] && got[6]) return done();
+        if (list.length && !wait) wait = setTimeout(done, grace);
+      };
+      ask(4, r.resolve4(name)).then(settled(4)); ask(6, r.resolve6(name)).then(settled(6));
+    });
+    return [...(got[4] || []), ...(got[6] || [])];
+  } finally { clearTimeout(wait); r.cancel(); if (signal) signal.removeEventListener("abort", stop); }
 }
 export const defaultResolver = (ownerMayUsePrivate) => ownerMayUsePrivate ? lookup : resolveOutside;
 // Ziel prüfen und festlegen. Liefert { error } oder { addresses: [{ address, family }] }: die Adressen, zu denen die
@@ -118,11 +184,16 @@ export async function vetTarget(host, ownerMayUsePrivate, resolve = defaultResol
   if (!h) return { error: "host missing" };
   const fam = isIP(h);
   if (fam) return !ownerMayUsePrivate && privateIp(h) ? { error: PRIVATE_MSG } : { addresses: [{ address: h, family: fam }] };
-  if (!ownerMayUsePrivate && (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".ts.net") || h.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
+  // Ein Punkt am Ende ist derselbe Name (2026-12-27, dritte Runde, S7). Vorher sah die Regel für interne Namen nur
+  // die Schreibweise ohne ihn: «x.ts.net.» und «x.internal.» gingen an den Nameserver, und die zwei verschiedenen
+  // Abweisungen danach («points into a private network» oder «does not resolve») sagten einem Konto, ob es einen
+  // internen Namen gibt. Jetzt bekommt ein solcher Name dieselbe Abweisung, ob es ihn gibt oder nicht, ungefragt.
+  const n = h.replace(/\.$/, "");
+  if (!ownerMayUsePrivate && (n === "localhost" || n.endsWith(".localhost") || n.endsWith(".local") || n.endsWith(".internal") || n.endsWith(".ts.net") || n.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
   let rs;
   try { rs = await resolve(h, { all: true, signal }); } catch { return { error: "name does not resolve" }; }
   if (!rs || !rs.length) return { error: "name does not resolve" };
-  if (!ownerMayUsePrivate && rs.some(r => privateIp(r.address))) return { error: "the name points into a private network" };
+  if (!ownerMayUsePrivate) { const own = ownAddresses(); if (rs.some(r => privateIp(r.address, own))) return { error: "the name points into a private network" }; }
   return { addresses: rs.map(r => ({ address: r.address, family: r.family })) };
 }
 // Beim Anlegen: null oder der Grund der Abweisung. Dem Eigentümer wird hier nichts aufgelöst, wie bisher.
@@ -137,10 +208,49 @@ export async function guardTarget(host, ownerMayUsePrivate, { resolve, timeout =
 }
 // lookup() für net, tls und http: gibt nur heraus, was vetTarget() geprüft hat. Mit all (Happy Eyeballs) alle
 // geprüften Adressen, sonst die erste. Steht im Ziel schon eine Adresse, fragt Node gar nicht erst.
-const pinned = (v) => (host, opts, cb) => {
+// Die Antwort kommt in einem späteren Tick, wie bei jeder echten Auflösung (2026-12-27, dritte Runde, S1). Bis dahin
+// kam sie im selben Aufruf: scheiterte dann der Verbindungsversuch sofort (keine Route für IPv6, die
+// Broadcast-Adresse des eigenen Netzes), war die Verbindung schon zerstört, bevor http, https oder tls ihren
+// «error»-Abnehmer angehängt hatten, und tls.connect() warf gleich selbst. Ein «error» ohne Abnehmer beendet den
+// Prozess: ein einziger Eintrag eines beliebigen Kontos hielt so den ganzen Dienst an, und die Prüfuhr wiederholte es.
+// Und höchstens MAX_ADDRESSES Adressen (dritte Runde, S10): ein Nameserver kann mit Tausenden antworten, und Node
+// versucht sie der Reihe nach. Geprüft sind alle (ist eine privat, gilt der Name nicht); verbunden wird zu den ersten.
+const MAX_ADDRESSES = 8;
+export const pinned = (v) => (host, opts, cb) => {
   if (typeof opts === "function") { cb = opts; opts = {}; }
-  if (opts && opts.all) cb(null, v.addresses); else cb(null, v.addresses[0].address, v.addresses[0].family);
+  const list = v.addresses.slice(0, MAX_ADDRESSES);
+  if (opts && opts.all) process.nextTick(cb, null, list); else process.nextTick(cb, null, list[0].address, list[0].family);
 };
+// Jede Verbindung einer Prüfung entsteht hier und nur hier (dritte Runde, S1): tcp:, tls: und die Anfragen von url:
+// und mcp:. Der «error»-Abnehmer hängt an der Verbindung, bevor connect() überhaupt gerufen wird, und bleibt dort:
+// kein Fehler dieser Verbindung ist je ohne Abnehmer, wann immer er kommt, auch wenn eine Auflösung doch einmal im
+// selben Aufruf antwortete. Herausgegeben wird die Verbindung erst, wenn sie steht: cb(fehler) oder cb(null, verbindung),
+// genau einmal. TLS (secure: die Optionen für tls.connect) wird erst über die stehende Verbindung gelegt; so entsteht
+// auch die verschlüsselte nie in einem Aufruf, der zugleich verbindet. Die Frist (signal) schliesst die Verbindung.
+// lookup nur für Tests.
+// Kein Schlüsseltausch nach Diffie-Hellman über endliche Körper (2026-12-27, dritte Runde, S5). Unter TLS 1.2 wählt
+// dort die Gegenstelle den Modulus, bis 10 000 Bit: ein solcher Handschlag kostete diesen Prozess 0,7 Sekunden
+// Rechenzeit am Stück, und eine Prüfung über https macht bis zu 18 davon. Darum keine DHE-Verfahren (!kDHE) und,
+// für TLS 1.3, nur Gruppen auf elliptischen Kurven (sonst liesse sich dort ffdhe2048 oder ffdhe3072 aushandeln).
+// Eine Gegenstelle, die nur diesen alten Schlüsseltausch anbietet, gilt damit als nicht erreichbar.
+const TLS_KEY_EXCHANGE = { ciphers: DEFAULT_CIPHERS + ":!kDHE", ecdhCurve: "X25519:P-256:X448:P-384:P-521" };
+const QUIET = () => {};
+export function connectVetted(v, host, port, signal, secure, cb, lookup = pinned(v)) {
+  let told = false; const tell = (e, s) => { if (told) return; told = true; cb(e, s); };
+  const raw = new Socket();
+  raw.on("error", tell);
+  const stop = () => raw.destroy();
+  raw.once("close", () => { signal.removeEventListener("abort", stop); tell(new Error("closed before it was connected")); });
+  if (signal.aborted) return void raw.destroy();
+  signal.addEventListener("abort", stop, { once: true });
+  raw.once("connect", () => {
+    if (!secure) return tell(null, raw);
+    let s; try { s = tlsConnect({ ...secure, ...TLS_KEY_EXCHANGE, socket: raw }); } catch (e) { raw.destroy(); return tell(e); }
+    s.on("error", QUIET);
+    tell(null, s);
+  });
+  try { raw.connect({ host, port, lookup }); } catch (e) { raw.destroy(); tell(e); }
+}
 
 const withTimeout = (ms) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return { signal: c.signal, done: () => clearTimeout(t) }; };
 const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 90 ? s + " s" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d"; };
@@ -151,8 +261,12 @@ const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse
 // ihr folgt, lässt das neue Ziel erst prüfen. Gelesen wird höchstens max (0: nur der Status), dann ist Schluss.
 function request(url, v, { method = "GET", headers = {}, body = null, signal, max = 0 }) {
   return new Promise((resolve, reject) => {
-    const u = new URL(url);
-    const req = (u.protocol === "https:" ? httpsRequest : httpRequest)(u, { method, headers, signal, agent: false, lookup: pinned(v) }, (res) => {
+    const u = new URL(url), secure = u.protocol === "https:";
+    // Ohne Agent, mit der eigenen Verbindung (dritte Runde, S1). Host-Kopf und Standardport wie mit Agent: darum
+    // defaultPort. SNI und Zertifikatsprüfung bleiben beim Namen; eine Adresse als Ziel bekommt wie bisher kein SNI.
+    const host = u.hostname.replace(/^\[|\]$/g, ""), port = Number(u.port) || (secure ? 443 : 80);
+    const dial = (_options, made) => { connectVetted(v, host, port, signal, secure ? { host, servername: isIP(host) ? undefined : host } : null, made); };
+    const req = (secure ? httpsRequest : httpRequest)(u, { method, headers, signal, defaultPort: secure ? 443 : 80, createConnection: dial }, (res) => {
       // Gelesen wird in einen einzigen Puffer, der höchstens max gross wird (2026-12-27, zweite Runde, A1). Vorher
       // wurde jedes Stück einzeln aufbewahrt und nur die Summe der Bytes gezählt: eine Antwort in Ein-Byte-Stücken
       // (chunked) hielt für 1 MB Nutzlast eine Million Stücke fest, und ein einziges «check now» brachte den Prozess
@@ -168,6 +282,8 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
       res.on("end", done); res.on("error", reject);
     });
     req.on("error", reject);
+    let wire = 0;
+    req.on("socket", (s) => s.on("data", (d) => { wire += d.length; if (wire > 2 * max + WIRE_SLACK) req.destroy(new Error("answer too large")); }));
     let interim = 0;
     req.on("information", () => { if (++interim > MAX_INTERIM) req.destroy(new Error("too many interim answers")); });
     // Auf «101 Switching Protocols» gibt Node weder eine Antwort noch einen Fehler heraus, es schliesst nur die
@@ -205,6 +321,18 @@ async function checkUrl(target, vet, signal) {
     return r.status < 400 ? { state: "ok", status: `${r.status} · ${ms} ms`, ms } : { state: "off", status: `${r.status} · ${ms} ms`, ms };
   } catch (e) { return failed(e, signal, t0); }
 }
+// Auswerten unter der Grenze MAX_NODES: gezählt werden die Zeichen «{» und «[» im Text, also nie zu wenig (auch die
+// in Zeichenketten zählen mit). Was darüber liegt oder kein JSON ist, gilt als nicht gelesen (null).
+function parseBounded(text) {
+  for (let i = 0, n = 0; i < text.length; i++) { const c = text.charCodeAt(i); if ((c === 123 || c === 91) && ++n > MAX_NODES) return null; }
+  try { return JSON.parse(text); } catch { return null; }
+}
+// Von einer Antwort bleibt nur, was die Prüfung meldet (dritte Runde, S2): ob es ein result gibt, der Name des Servers
+// (höchstens 80 Zeichen) und die Zahl der Werkzeuge. Das Ausgewertete selbst ist damit sofort wieder frei.
+function brief(j) {
+  const r = j.result, o = r && typeof r === "object" ? r : null;
+  return { result: !!r, name: o && o.serverInfo && typeof o.serverInfo.name === "string" ? o.serverInfo.name.slice(0, 80) : null, tools: o && Array.isArray(o.tools) ? o.tools.length : null };
+}
 async function rpc(target, body, session, signal, vet) {
   // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; request() liest höchstens MAX_BODY.
   const payload = JSON.stringify(body);
@@ -230,8 +358,13 @@ async function rpc(target, body, session, signal, vet) {
   // Obergrenze wie das Gelesene; was darüber hinausginge (eine Bombe) oder nicht zu Ende gepackt ist, gilt als leer.
   if (/^(x-)?gzip$/i.test(String(r.headers["content-encoding"] || "").trim())) { try { text = gunzipSync(r.body, { maxOutputLength: MAX_BODY }).toString("utf8"); } catch { text = ""; } }
   if (ct.includes("text/event-stream")) {
-    for (const line of text.split("\n")) if (line.startsWith("data:")) { try { const j = JSON.parse(line.slice(5).trim()); if (j.id === body.id || j.result || j.error) { msg = j; break; } } catch {} }
-  } else { try { msg = JSON.parse(text); } catch {} }
+    // Zeile für Zeile aus dem Text, ohne ihn erst in eine Million Zeilen zu zerlegen; nach MAX_EVENTS Datenzeilen ist Schluss.
+    for (let at = 0, tried = 0; at < text.length && tried < MAX_EVENTS; ) {
+      let end = text.indexOf("\n", at); if (end < 0) end = text.length;
+      if (text.startsWith("data:", at)) { tried++; const j = parseBounded(text.slice(at + 5, end).trim()); if (j && typeof j === "object" && (j.id === body.id || j.result || j.error)) { msg = brief(j); break; } }
+      at = end + 1;
+    }
+  } else { const j = parseBounded(text); if (j && typeof j === "object") msg = brief(j); }
   return { status: r.status, sid, msg };
 }
 async function checkMcp(target, vet, signal) {
@@ -240,36 +373,43 @@ async function checkMcp(target, vet, signal) {
     const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, signal, vet);
     if (init.status === 401 || init.status === 403) return { state: "warn", status: `${init.status} · reachable, needs auth · ${Date.now() - t0} ms`, ms: Date.now() - t0 };
     if (init.status >= 400 || !init.msg || !init.msg.result) return { state: "off", status: `not an MCP endpoint (${init.status})`, ms: Date.now() - t0 };
-    const name = (init.msg.result.serverInfo && init.msg.result.serverInfo.name) || "server";
+    const name = init.msg.name || "server";
     try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, signal, vet); } catch {}
     const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, signal, vet);
-    const n = tools.msg && tools.msg.result && Array.isArray(tools.msg.result.tools) ? tools.msg.result.tools.length : null;
+    const n = tools.msg ? tools.msg.tools : null;
     const ms = Date.now() - t0;
     return { state: "ok", status: `${name} · ${n == null ? "tools not listed" : n + (n === 1 ? " tool" : " tools")} · ${ms} ms`, ms };
   } catch (e) { return failed(e, signal, t0); }
 }
 function checkTcp(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tcpConnect({ host, port, lookup: pinned(v) });
-    s.once("connect", () => { const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms }); });
-    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
-    s.once("error", (e) => { resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
+    const t0 = Date.now();
+    signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true });   // connectVetted schliesst die Verbindung
+    connectVetted(v, host, port, signal, null, (e, s) => {
+      if (e) return resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 });
+      const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms });
+    });
   });
 }
 function checkTls(host, port, v, signal) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, rejectUnauthorized: false, lookup: pinned(v) });
-    s.once("secureConnect", () => {
-      const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
-      if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
-      const days = Math.floor((Date.parse(c.valid_to) - Date.now()) / 86400e3);
-      const trusted = s.authorized !== false;
-      if (days < 0) return resolve({ state: "off", status: `certificate expired ${-days} d ago`, ms });
-      if (!trusted) return resolve({ state: "warn", status: `certificate not trusted · ${days} d left`, ms });
-      resolve({ state: days <= 14 ? "warn" : "ok", status: `certificate valid ${days} more days · ${ms} ms`, ms });
+    const t0 = Date.now();
+    const off = (e) => resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 });
+    signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true });
+    connectVetted(v, host, port, signal, { host, servername: host, rejectUnauthorized: false }, (e, s) => {
+      if (e) return off(e);
+      s.once("secureConnect", () => {
+        const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
+        if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
+        const days = Math.floor((Date.parse(c.valid_to) - Date.now()) / 86400e3);
+        const trusted = s.authorized !== false;
+        if (days < 0) return resolve({ state: "off", status: `certificate expired ${-days} d ago`, ms });
+        if (!trusted) return resolve({ state: "warn", status: `certificate not trusted · ${days} d left`, ms });
+        resolve({ state: days <= 14 ? "warn" : "ok", status: `certificate valid ${days} more days · ${ms} ms`, ms });
+      });
+      s.once("error", off);
+      s.once("close", () => off(new Error("closed during the handshake")));   // endet sie ohne Fehler und ohne Zertifikat, endet auch die Prüfung
     });
-    signal.addEventListener("abort", () => { s.destroy(); resolve({ state: "off", status: LATE, ms: Date.now() - t0 }); }, { once: true });
-    s.once("error", (e) => { resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
 // Jede Prüfung fragt den Zielschutz selbst, nicht nur das Anlegen (2026-12-27, Audit Fund 2): ein Eintrag von früher

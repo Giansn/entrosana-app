@@ -50,6 +50,23 @@ test("zielschutz: ein name gilt mit allen seinen adressen, und genau diese komme
   assert.deepEqual(await vetTarget("drucker.local", false, dns(pub)), { error: PRIVATE });   // solche Namen gar nicht erst auflösen
 });
 
+// Dritte Runde (S7): die Regel für interne Namen sah nur die Schreibweise ohne Punkt am Ende. «x.ts.net.» und
+// «x.internal.» gingen an den Nameserver; die Adressprüfung hielt, aber die zwei verschiedenen Abweisungen sagten
+// einem Konto, ob es einen internen Namen gibt.
+test("zielschutz: ein interner name wird gleich abgewiesen, mit oder ohne punkt am ende, ob es ihn gibt oder nicht", async () => {
+  // Ein Nameserver, der es verriete: «gibts.…» zeigt nach innen, alles andere gibt es nicht.
+  const asked = [], dns = async (name) => { asked.push(name); if (name.startsWith("gibts.")) return [{ address: "10.0.0.5", family: 4 }]; throw new Error("ENOTFOUND"); };
+  const said = {};
+  for (const name of ["gibts.ts.net.", "gibtsnicht.ts.net.", "gibts.internal.", "gibtsnicht.internal.", "gibts.local.", "gibtsnicht.local.", "gibts.home.arpa.", "gibtsnicht.home.arpa.",
+                      "gibts.localhost.", "gibtsnicht.localhost.", "localhost.", "LOCALHOST.", "Gibts.TS.Net.", "gibts.ts.net", "gibtsnicht.internal"]) said[name] = (await vetTarget(name, false, dns)).error;
+  assert.deepEqual(said, Object.fromEntries(Object.keys(said).map((name) => [name, PRIVATE])));
+  assert.deepEqual(asked, [], "für einen internen Namen wurde der Nameserver gefragt");
+  assert.equal(await guardTarget("gibts.internal.", false, { resolve: dns }), PRIVATE);                    // beim Anlegen ebenso
+  // Ein gewöhnlicher Name mit Punkt wird aufgelöst wie ohne, und der Eigentümer darf interne Namen wie bisher.
+  assert.deepEqual(await vetTarget("oeffentlich.test.", false, async () => [{ address: "93.184.216.34", family: 4 }]), { addresses: [{ address: "93.184.216.34", family: 4 }] });
+  assert.deepEqual(await vetTarget("gibts.internal.", true, dns), { addresses: [{ address: "10.0.0.5", family: 4 }] });
+});
+
 test("prüfung: ohne eigentümerrecht verbindet keine art zu einer privaten adresse, auch nicht für einen alten eintrag", async () => {
   let conns = 0;
   const srv = createServer((req, res) => { res.writeHead(204); res.end(); }); srv.on("connection", () => { conns++; });
@@ -137,8 +154,10 @@ test("dienst: «check now» fragt den zielschutz auch für einen eintrag, der sc
   const tUser = issueToken(db, user).token, tOwner = issueToken(db, owner).token;
   db.close();
   const port = 40000 + Math.floor(Math.random() * 20000);
+  // SVC_OUTBOUND=all (dritte Runde, S11): der Zielschutz soll für ein gewöhnliches Konto geprüft bleiben; ohne die
+  // Angabe bekäme es schon vorher 403, weil Prüfungen vom Server aus dann nur dem Team offenstehen.
   const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
-    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
+    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true", SVC_OUTBOUND: "all" } });
   const base = `http://127.0.0.1:${port}`;
   const checkNow = async (id, token) => { const r = await fetch(`${base}/api/me/services/${id}/check`, { method: "POST", headers: { Authorization: "Bearer " + token } }); assert.equal(r.status, 200); return (await r.json()).item; };
   try {
@@ -163,5 +182,26 @@ test("zielschutz: die eigenen adressen der maschine sind für fremde konten gesp
     assert.deepEqual(await vetTarget("eigen.test", false, async () => [{ address: "203.0.114.7", family: 4 }]), { error: "the name points into a private network" });
     for (const a of ["203.0.114.8", "2a01:4f8::8"]) assert.equal(await guardTarget(a, false), null, a);          // die Nachbarn nicht
     assert.equal(await guardTarget("203.0.114.7", true), null);                                                   // der Eigentümer darf
+  } finally { os.networkInterfaces = real; }
+});
+
+// Dritte Runde, Zusatz zu S10: an die Verbindung gehen höchstens acht Adressen, geprüft werden aber alle, und jede
+// einzelne las die Schnittstellen der Maschine neu. Ein Name mit 8000 Adressen (so viele passen in eine Antwort eines
+// Nameservers) kostete den Zielschutz so 0,4 Sekunden Rechenzeit am Stück, und eine Prüfung fragt ihn bei jedem
+// Schritt, bis zu achtzehnmal. Jetzt werden die eigenen Adressen je Name einmal gelesen.
+test("zielschutz: für einen namen mit tausenden adressen werden die eigenen adressen einmal gelesen, und alle sind geprüft", async () => {
+  const many = Array.from({ length: 8000 }, (_, i) => i % 2 ? { address: `45.${(i >> 16) & 255}.${(i >> 8) & 255}.${i & 255}`, family: 4 } : { address: `2a0e:1::${(i >> 8).toString(16)}:${(i & 255).toString(16)}`, family: 6 });
+  const real = os.networkInterfaces; let read = 0;
+  os.networkInterfaces = () => { read++; return { eth0: [{ address: "203.0.114.7", family: "IPv4" }] }; };
+  try {
+    const v = await vetTarget("viele.test", false, async () => many);
+    assert.equal(v.addresses.length, 8000);
+    assert.equal(read, 1, `für 8000 Adressen eines Namens wurden die Schnittstellen der Maschine ${read}-mal gelesen`);
+    // Geprüft sind wirklich alle: eine private als letzte, und der Name gilt nicht; ebenso eine eigene Adresse der Maschine.
+    assert.deepEqual(await vetTarget("viele.test", false, async () => [...many, { address: "10.0.0.5", family: 4 }]), { error: "the name points into a private network" });
+    assert.deepEqual(await vetTarget("viele.test", false, async () => [...many, { address: "203.0.114.7", family: 4 }]), { error: "the name points into a private network" });
+    // Und bei jeder Namensprüfung frisch: eine Adresse, die dazukommt, gilt beim nächsten Mal.
+    os.networkInterfaces = () => ({ eth0: [{ address: "45.0.0.1", family: "IPv4" }] });
+    assert.deepEqual(await vetTarget("viele.test", false, async () => many), { error: "the name points into a private network" });
   } finally { os.networkInterfaces = real; }
 });

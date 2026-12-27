@@ -31,7 +31,7 @@ Counted in memory per hour, not stored.
 | searches | 1200 an hour per origin |
 | journal entries | 60 an hour per account |
 | points | 120 changes an hour per account |
-| «check now» on a service | 60 an hour per account; at most six checks run at once for all accounts together, a seventh answers 429 |
+| «check now» on a service | for accounts the checks are open to, at present the team (403 for others): 60 an hour per account; at most six checks run at once for all accounts together, a seventh answers 429 |
 | new services | 30 attempts an hour per account, refused ones included |
 | heartbeats | 600 an hour per address |
 | file uploads | 60 an hour per account |
