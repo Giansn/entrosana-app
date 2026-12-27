@@ -4,7 +4,7 @@ The binding text is the [privacy statement](https://entrosana.com/privacy/) on e
 
 ## Where your data rests
 
-On a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland). Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA). Where the pages say «Swiss/EU», they mean where stored data rests, not the seat of every provider that processes it.
+On a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it; copies also lie on our own computers in Switzerland, not all of them encrypted. Processing is a separate matter: delivery runs through Cloudflare (USA), the code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA). Where the pages say «Swiss/EU», they mean where the data rests that the platform works with, not the encrypted backup and not the seat of every provider.
 
 ## Visiting the pages
 
@@ -33,4 +33,4 @@ The platform has no class lists, and a school cannot create accounts for its pup
 
 ## Who else receives data
 
-Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on); Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail, one encrypted backup copy); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names); Anthropic, PBC, USA (the large language model that reads the sygnif@ mailbox). Nothing is sold and nothing is shared for advertising. No advertising, no tracking across sites, no third-party content on the pages and no cookies of our own; visits are counted from the web server's log, as described above.
+Infomaniak Network SA, Switzerland (the virtual server the platform and its database run on); Cloudflare, Inc., USA (delivery, security); Proton AG, Switzerland (mail; a few older encrypted copies); GitHub, Inc., USA (the code repository, which includes the catalogue with published contributors' names; the encrypted nightly backup); Anthropic, PBC, USA (the large language model that reads the sygnif@ mailbox). Nothing is sold and nothing is shared for advertising. No advertising, no tracking across sites, no third-party content on the pages and no cookies of our own; visits are counted from the web server's log, as described above.

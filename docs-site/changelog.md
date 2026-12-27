@@ -25,7 +25,11 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - When the platform's mails of the hour are used up, a sign-in request or a proposal without an account is refused at once, instead of being taken in without its letter.
 - «Download my data» starts at once, also for a long record, and saves a file only if the data arrived in full; a refusal is shown on the page.
 - When the server refuses a change to a journal entry or a file, the page says why and keeps what you typed. «Sign out everywhere» says so when the server did not confirm it, and a server that is just restarting no longer signs you out.
-- A private file opens from your account page with a click.
+- A click on a private file on your account page downloads it.
+- After you sign out on a device, «Back» no longer shows your account page there.
+- When the server does not answer, a confirmation link is no longer called used, and the list of your devices stays.
+- The small grey numbers and lines in the menu are easier to read.
+- The privacy pages describe the nightly backup as it is: encrypted, at GitHub in the USA, for about seven weeks. They named Proton Drive and the newest 14 copies, which was no longer true.
 - A file's name and title are stored without invisible characters and without characters that reverse the reading direction; the joining characters of Persian, Arabic and Indic spelling and of emoji stay.
 - A page opened with a link from a mail is not kept in the browser's cache, and the guidelines linked on an invitation open in a new tab, so the question stays where it was.
 - A long word, such as a long file name or address, no longer makes a page scroll sideways.

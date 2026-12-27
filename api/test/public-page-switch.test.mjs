@@ -97,9 +97,9 @@ test("schalter: eine speicherung scheitert: die seite liest nach, zeigt, was ges
   k.toggle(box, false); await k.p.settle(); k.patches[0].drop(); await k.p.settle();
   v = k.see(); agree(v, k.srv); assert.equal(v.status, "Not saved: the platform's server is not reachable. Your public page is on.");
   k.toggle(box, false); await k.p.settle(); k.patches[1].status(502, {}); await k.p.settle();
-  v = k.see(); agree(v, k.srv); assert.equal(k.sent.length, 2); assert.equal(v.status, "Not saved: 502. Your public page is on."); assert.deepEqual(v.view, ["/contributors/anna_meier"]); assert.equal(v.busy, null);
+  v = k.see(); agree(v, k.srv); assert.equal(k.sent.length, 2); assert.equal(v.status, "Not saved: the platform did not answer as expected; try again in a moment. Your public page is on."); assert.deepEqual(v.view, ["/contributors/anna_meier"]); assert.equal(v.busy, null);
   // Antworten, die keine Bestätigung sind: 429, 409, 503, und ein 200 ohne den erwarteten Inhalt (die Seite eines Zwischenrechners).
-  for (const [s, why] of [[429, "429"], [409, "409"], [503, "503"], [200, "the platform's answer could not be read"]]) {
+  for (const [s, why] of [[429, "the platform did not answer as expected; try again in a moment"], [409, "the platform did not answer as expected; try again in a moment"], [503, "the platform did not answer as expected; try again in a moment"], [200, "the platform's answer could not be read"]]) {
     k = await open({ stored: true }); k.toggle(k.see().box, false); await k.p.settle(); k.patches[0].status(s, {}); await k.p.settle();
     v = k.see(); agree(v, k.srv); assert.equal(v.busy, null); assert.equal(v.status, `Not saved: ${why}. Your public page is on.`);
   }

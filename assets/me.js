@@ -133,7 +133,9 @@
   function paintRail() { if (window.__account && window.__account.paint) window.__account.paint(); }
   // Warum etwas nicht ging: der Satz des Dienstes. Ausser bei 401: dann ist die Anmeldung auf diesem Gerät zu Ende
   // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde).
-  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; reload this page and sign in again") : (r.j.error || r.s); }
+  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; reload this page and sign in again") : (r.j.error || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment")); }
+  // Derselbe Grund als ganzer Satz, wo er allein steht.
+  function whySentence(r) { var s = String(why(r)); return s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : "."); }
 
   // Eine Änderung, deren Antwort zählt (2026-12-27, sechste Durchsicht, P2): was der Dienst nicht annahm, sagt die Seite, und das
   // Formular bleibt offen mit dem, was jemand getippt hat. Vorher zeichnete sie in jedem Fall neu, und der Text war weg.
@@ -758,24 +760,29 @@
     var dvl = el("div", "rowlist"); secDev.appendChild(dvl); dvl.appendChild(el("p", "quiet", I18N.t("me.loading", "Loading…")));
     var dva = el("div", "actions"); var dvAll = el("button", "btn btn--ghost", I18N.t("me.devices.signOutOthers", "Sign out everywhere else")); dvAll.type = "button"; dvAll.hidden = true; var dvEvery = el("button", "btn btn--danger", I18N.t("me.devices.signOutAll", "Sign out everywhere")); dvEvery.type = "button"; var dvMsg = el("span", "fine", ""); dvMsg.setAttribute("role", "status");
     dva.appendChild(dvAll); dva.appendChild(dvEvery); dva.appendChild(dvMsg); secDev.appendChild(dva);
+    var listed = false;
     function paintDevices() {
+      // Kommt die Liste nicht, bleibt stehen, was dasteht; vorher wurde sie leer, und «Sign out everywhere else» verschwand.
+      var lost = function (text) { if (!listed) { dvl.textContent = ""; dvl.appendChild(el("p", "quiet", text)); } };
+      var unreachable = function () { lost(I18N.t("me.unreachable", "The platform's server is not reachable right now.")); };
       api("/api/me/devices").then(function (r) {
-        dvl.textContent = ""; var items = (r.j.items || []);
+        if (r.s !== 200) return r.s === 401 ? lost(whySentence(r)) : unreachable();
+        listed = true; dvl.textContent = ""; var items = (r.j.items || []);
         items.forEach(function (d) {
           var rr = row(null, I18N.t("me.devices.signedIn", "Signed in {when}", { when: when2(d.created) }) + (d.current ? " · " + I18N.t("me.devices.thisDevice", "this device") : ""), (d.last_used ? I18N.t("me.devices.lastUsed", "last used {when}", { when: when2(d.last_used) }) + " · " : "") + I18N.t("me.devices.until", "until {date}", { date: I18N.date(d.expires, "day", String(d.expires).slice(0, 10)) }), d.current ? I18N.t("me.devices.current", "current") : "", d.current);
-          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? "" : r.s === 401 ? why(r) : notOut(); paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
+          if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? "" : r.s === 401 ? whySentence(r) : notOut(); if (r.s === 200) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
           dvl.appendChild(rr);
         });
         dvAll.hidden = items.length < 2;
-      }).catch(function () { dvl.textContent = ""; });
+      }).catch(unreachable);
     }
     function notOut() { return I18N.t("me.devices.notConfirmed", "The server did not confirm this: devices may still be signed in. Try again."); }
-    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? why(r) : notOut(); paintDevices(); }, function () { dvMsg.textContent = notOut(); }); });
+    dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? whySentence(r) : notOut(); if (r.s === 200) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); });
     dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; dvMsg.textContent = "";
       // Nur wenn der Dienst es bestätigt, geht die Seite weiter: sonst sähe ein Fehler aus wie ein Erfolg, und jede Anmeldung gälte noch
       // (sechste Durchsicht, P3). Auch 401 heisst nur, dass dieses Gerät abgemeldet ist, nicht die anderen.
       api("/api/me/devices?all=1", { method: "DELETE" }).then(function (r) {
-        if (r.s !== 200) { dvMsg.textContent = r.s === 401 ? why(r) : notOut(); return; }
+        if (r.s !== 200) { dvMsg.textContent = r.s === 401 ? whySentence(r) : notOut(); return; }
         try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me";
       }, function () { dvMsg.textContent = notOut(); }); });
     paintDevices();
@@ -814,7 +821,7 @@
      I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, languages, the date you joined, your published modules, and the journal entries and files you mark public. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),
-     I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with encrypted backup copies on our own computers in Switzerland and one at Proton Drive (Proton AG, Switzerland). Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means the residency of stored data, not the seat of every provider that processes it.")
+     I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it. Copies also lie on our own computers in Switzerland, not all of them encrypted. Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides. «Swiss/EU» on our pages means where the data rests that the platform works with, not the encrypted backup and not the seat of every provider.")
     ].forEach(function (s) { secInfo.appendChild(el("p", "tl__t", s)); });
 
     // Gefahrenzone: was nicht rückgängig zu machen ist, zuletzt und abgesetzt.

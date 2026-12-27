@@ -1990,14 +1990,15 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
    und leiser als die Beschriftung, zu der sie gehören. */
 .rail__count, .nav__projects .cnt{
   font-variant-numeric:tabular-nums; font-size:.72rem;
-  color:var(--muted); opacity:.7; padding-left:.75rem; padding-right:.1rem;
+  color:var(--muted); padding-left:.75rem; padding-right:.1rem;
 }
+.nav__projects .navitem.is-on .cnt{ color:var(--ink-2) }
 .rail__item:hover .rail__count,
 .rail__item.is-active .rail__count{ opacity:1; color:var(--ink-2) }
 
 /* «none yet» stand an der Aussenkante statt an der Textkante der Einträge.
    2.6rem = .55rem Polster + 1.4rem Zeichenfeld + .65rem Lücke. */
-.rail__none{ padding-left:2.6rem; opacity:.8 }
+.rail__none{ padding-left:2.6rem }
 
 /* Zeichen und Icons auf ein Gewicht: das Feld ist überall 1.4rem breit, die
    Kontur überall 1.4, und im Ruhezustand tragen sie die Textfarbe statt des
@@ -2123,7 +2124,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 }
 .rail__end a{ color:var(--muted); text-decoration:none }
 .rail__end a:hover{ color:var(--seal) }
-.rail__lic{ opacity:.7 }
 @media (max-width:759.98px){ .rail__end{ display:none } }
 
 /* /me mit Kopfband und Reitern (2026-09-10).

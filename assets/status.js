@@ -34,6 +34,11 @@
          : s === "withdrawn" ? t("status.state.withdrawn", "withdrawn") : s;
   }
 
+  // Ein Fehler des Dienstes sagt nichts über den Link: er kann noch unbenutzt sein (siebte Durchsicht). Derselbe Satz wie auf /me.
+  function later(sec) {
+    sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable");
+    sec.appendChild(el("p", "note note--warn", t("me.verify.later", "The platform's server did not answer. Open the link from the mail again in a moment.")));
+  }
   function offline(sec) {
     var n = el("p", "note note--idle", t("status.offline", "The platform's server is not reachable right now. Your files are safe on this device; export one from its project page and mail it to info@entrosana.com."));
     sec.appendChild(n);
@@ -169,6 +174,7 @@
   if (q.get("verify")) {
     var sec = block(t("status.verify.eyebrow", "Confirmation"), t("status.verify.title", "Confirming your address…"), null);
     api("/api/verify?token=" + encodeURIComponent(q.get("verify"))).then(function (r) {
+      if (r.s >= 500 || r.s === 429) return later(sec);
       sec.querySelector("h1").textContent = r.s === 200 ? t("status.verify.ok", "Address confirmed.") : t("status.verify.bad", "This link does not work.");
       if (r.s === 200) {
         history.replaceState(null, "", "/contribute/status");
@@ -185,7 +191,7 @@
       } else {
         sec.appendChild(el("p", "note note--warn", t("status.verify.badHint", "It was already used, or it is older than an hour. Submit again to get a new one.")));
       }
-    }).catch(function () { offline(sec); });
+    }).catch(function () { later(sec); });
   } else if (q.get("id")) {
     var s2 = block(t("status.item.eyebrow", "Contribution #{id}", { id: q.get("id") }), t("status.item.title", "Status"), null);
     api("/api/contributions/" + encodeURIComponent(q.get("id"))).then(function (r) {

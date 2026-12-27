@@ -89,3 +89,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 });
+
+// «Zurück» nach dem Abmelden (2026-12-27, siebte Durchsicht): der Browser hält eine verlassene Seite eine Weile fertig
+// gezeichnet bereit. War sie angemeldet und ist inzwischen abgemeldet worden (oder jemand anders angemeldet), zeigte sie Namen,
+// Adresse und Journal der vorigen Person, auf einem geteilten Schulrechner der nächsten. Dann lädt sie neu. Dieses Skript, weil
+// jede Seite es lädt. Ist die Anmeldung dieselbe, geschieht nichts: getippter Text bleibt stehen.
+(function () {
+  function who() { try { return (JSON.parse(localStorage.getItem("entrosana-app:token") || "null") || {}).token || ""; } catch (e) { return ""; } }
+  var was = who();
+  window.addEventListener("pagehide", function () { was = who(); });
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) location.reload(); });
+})();
