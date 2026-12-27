@@ -2711,6 +2711,8 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
    Projektseite setzt project.css für .iconbtn wieder eine Schriftgrösse und ein Raster, und der Schalter für hell und
    dunkel zeigte dort das Zeichen zweimal, gezeichnet und als Schrift untereinander. */
 .search__g, .palette__g, [data-theme-toggle], button.iconbtn[data-theme-toggle]{ font-size:0; line-height:0 }
+button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radius:999px; color:var(--muted) }   /* dort war er ohne Rahmen, farbig und am Handy 24 statt 44 Pixel gross */
+@media (max-width:760px){ .top button.iconbtn[data-theme-toggle]{ width:2.75rem; height:2.75rem } }
 [data-theme-toggle], button.iconbtn[data-theme-toggle]{ display:inline-flex; align-items:center; justify-content:center }   /* im Raster von .iconbtn bekäme das leere Zeichen eine eigene Zeile, die Zeichnung sässe zu hoch */
 .search__g::before, .palette__g::before, [data-theme-toggle]::before{
   content:""; display:block; width:1.05rem; height:1.05rem; background:currentColor;

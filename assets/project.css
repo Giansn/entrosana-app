@@ -38,14 +38,9 @@
 
 :root[data-theme="light"]{
   color-scheme:light;
-  --paper:#f5fffe; --paper-2:#ECEEEA;
-  --e-ink:#16181d; --e-ink-2:#3A3F49; --e-muted:#6C7078;
-  --e-line:#DCDDD6; --line-2:#2C313B; --line-ui:#8A8D84;
-  --seal:#077183; --seal-2:#09606F;
-  --verify:#0E7C6B; --warn:#B23A2E;
-  --card-bg:#FFFFFF; --field-bg:#FFFFFF; --btn-fg:#FFFFFF;
-  --shadow-1:0 1px 2px rgba(22,24,29,.06),0 4px 10px rgba(22,24,29,.07);
-  --shadow-2:0 3px 6px rgba(22,24,29,.08),0 12px 28px rgba(22,24,29,.11),0 28px 56px rgba(22,24,29,.07);
+  /* Grund, Linien, Siegel und Schatten kommen aus app.css (2026-12-27): hier standen ältere Werte, und die Projektseite war im Hellen fast weiss
+     statt im Ton der Plattform. Die --e-Namen sind die dieser Datei, mit denselben Werten wie dort. */
+  --e-ink:#16181d; --e-ink-2:#3A3F49; --e-muted:#5C6067; --e-line:#A8C4C9;
 }
 :root[data-theme="light"]{
   --bg:#fff; --bg-2:#fafafa; --bg-3:#f5f5f5;
@@ -645,11 +640,6 @@ select, input, textarea{
 /* Die helle Fassung dieser Demo lief auf eigenen Grauwerten. Hier gilt wieder
    die Palette aus §3, damit beide Auftritte dieselbe helle Fassung zeigen. */
 :root[data-theme="light"]{
-  --paper:#f5fffe; --paper-2:#ECEEEA;
-  --e-ink:#16181d; --e-ink-2:#3A3F49; --e-muted:#6C7078;
-  --e-line:#DCDDD6; --line-2:#2C313B; --line-ui:#8A8D84;
-  --seal:#077183; --seal-2:#09606F; --verify:#0E7C6B; --warn:#B23A2E;
-  --card-bg:#FFFFFF; --field-bg:#FFFFFF; --btn-fg:#FFFFFF;
   --bg:var(--paper); --bg-2:var(--card-bg); --bg-3:var(--paper-2);
   --bg-hover:color-mix(in srgb, var(--seal) 8%, var(--card-bg));
   --bg-active:color-mix(in srgb, var(--seal) 15%, var(--card-bg));
