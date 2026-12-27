@@ -318,21 +318,10 @@ nichts verloren geht, wenn eine Mail nicht ankommt. Die Telefonnummer
 077 529 73 01 steht auf `/contribute`, im Formular und in der Bestätigung als
 dritter Weg für Beiträge und Anfragen (Wunsch des Eigentümers, 2026-09-08).
 
-## Verwaltung im Tailnet (2026-09-08, abends)
+## Verwaltung im privaten Netz (2026-09-08, abends)
 
-Zwei Konsolen, beide nur aus dem Tailnet erreichbar (`_src_ok()`: Loopback und
-100.64.0.0/10), beide seit heute **ohne Schlüssel** für Geräte im Tailnet
-(Entscheid des Eigentümers: «open decider platform to devices in tailnet without
-further auth»; `TAILNET_OPEN = True` in beiden Skripten, der Schlüssel bleibt als
-zweiter Weg). Tailscale Serve und Funnel leiten nichts auf diese Ports.
-
-| Konsole | Adresse | Was |
-|---|---|---|
-| Hub-Konsole (`~/entrosana-app/admin-app.py`) | http://100.115.236.97:8396/ | alles zum Hub: `/contributions` Beiträge prüfen, annehmen, veröffentlichen; `/applications` Bewerbungen freigeben oder ablehnen; `/accounts` Konten mit Profil, Stand, Rollen, Geräten; `/requests` Anfragen mit «erledigt»-Marke (`PATCH /api/requests/:id`); `/invites` Einladungen (von, an, Stand); `/modules` Module aus Beiträgen mit Beitragenden und Punkten, Beitragende ein- und austragen; `/checklists` Projektvorlagen (seeds.js); `/page/<name>.html` Seitentexte; `/catalogue/<slug>` Karten mit Gebiet und Stand; `/design` Gestaltung |
-| `/services` | alle Dienste aller Konten (Art, Ziel, Takt, Stand, letzte Prüfung) und der Schnappschuss der Maschine; nur lesen (2026-09-10) |
-| `/docs`, `/docs/<seite>.md`, `/docs/dev/<seite>.md` | Markdown-Quellen von docs.entrosana.app (live) und der Entwicklungskopie auf atrium.entrosana.com/docs; Speichern mit Kopie, «dev → live übernehmen», «live → dev holen» (2026-09-10) |
-| `/sync` | Protokoll des stündlichen Abgleichs (`tools/hub-sync.sh`, `entrosana-hub-sync.timer`) und «Jetzt abgleichen» (2026-09-10) |
-| Site-Editor (`~/entrosana-site/admin.py`) | http://100.115.236.97:8393/ | nur entrosana.com (WordPress-Texte, Fusszeile, Gestaltung der Live-Seite); eine Zeile zeigt auf die Hub-Konsole. Die Hub-Schicht, die am 2026-09-08 hier lag, wurde am 2026-09-09 nach :8396 gezogen, damit die Backends von .com und .app getrennt bleiben |
+Zwei Konsolen, beide nur aus dem privaten Netz des Teams erreichbar (`_src_ok()`): `admin-app.py` für Beiträge, Bewerbungen,
+Konten, Dienste und die Docs-Quellen, `admin-modules-ux.py` für die Seitentexte. Wer hinein darf, steht in den beiden Skripten.
 
 Beide sprechen mit dem Dienst über die Dienstmarke (`~/.config/entrosana-api.token`,
 Rolle reviewer); Rollen vergibt allein `node api/admin.mjs grant`. Neue
@@ -441,9 +430,8 @@ bei jedem Neustart bei null; das ist bekannt und für die erwartete Last
 ## Personendaten
 
 Ein Beitrag enthält Name, E-Mail-Adresse und den Record-Trail der einreichenden
-Person. Was gespeichert wird, wie lange, und der Weg zur Löschung stehen als
-Entwurf in `docs/privacy-hub.md`; der Eigentümer fügt den Text in
-entrosana.com/privacy/ ein, bevor der erste fremde Beitrag angenommen wird.
+Person. Was gespeichert wird, wie lange, und der Weg zur Löschung stehen in
+der Datenschutzerklärung (https://entrosana.com/privacy/) und in `docs-site/privacy/`.
 
 Fristen, angewandt von `api/maintenance.mjs` (`purge`, täglich 03:10, geprüft
 in `api/test/maintenance.test.mjs`):
@@ -488,7 +476,7 @@ Einladungen, die Löschung des Kontos nimmt sie mit und anonymisiert erhaltene.
 ## Eigene Dienste (2026-09-10)
 
 Die Seite /services führt je Konto eine eigene Liste (Migration 015, Tabelle `services`); ohne Konto und bei
-leerer Liste steht dort die Erklärung als Blase. Fünf Prüfarten: `url:` (e14 öffnet die Adresse, gut unter 400,
+leerer Liste steht dort die Erklärung als Blase. Fünf Prüfarten: `url:` (der Server öffnet die Adresse, gut unter 400,
 401/403 als «needs sign-in»), `mcp:` (JSON-RPC `initialize` und `tools/list` über Streamable HTTP, zählt die
 Werkzeuge, Server hinter einem Schlüssel als «needs auth»), `tcp:host:port`, `tls:host` (Zertifikat, Warnung zwei
 Wochen vor Ablauf) und `webhook:` (der Dienst meldet sich per GET oder POST an `/api/hooks/<geheim>`, die Adresse
@@ -496,8 +484,8 @@ wird einmal gezeigt, `status` wird mitgeführt; bleibt die Meldung länger als d
 bernstein, nach dem doppelten Intervall grau). Intervalle 5, 15, 60, 240, 1440 Minuten; eine Uhr im Dienst prüft
 jede Minute, was fällig ist, höchstens drei zugleich, mit 8 s Frist. Höchstens 30 Dienste je Konto, 60 Sofortprüfungen
 je Stunde, 600 Lebenszeichen je Adresse und Stunde. Zielschutz: private Adressen (Loopback, LAN, Link-local, Tailnet
-100.64/10, `.local`, `.ts.net`) und Namen, die dorthin auflösen, darf nur der Eigentümer messen lassen; e14 wird sonst
-zum Sprungbrett. Adressen bleiben auf dem Server; der Export enthält die eigenen Dienste, die Löschung nimmt sie mit.
+100.64/10, `.local`, `.ts.net`) und Namen, die dorthin auflösen, darf nur der Eigentümer messen lassen; der Server
+wird sonst zum Sprungbrett. Adressen bleiben auf dem Server; der Export enthält die eigenen Dienste, die Löschung nimmt sie mit.
 Der Schnappschuss der eigenen Maschine (`tools/services-snapshot.sh`) steht nur noch dem Team unter der Liste.
 
 **Eine Liste je Konto (2026-09-10).** Jedes Konto sieht nur seine eigenen Einträge (Tabelle `services`).
