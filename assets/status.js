@@ -131,18 +131,19 @@
     });
     var exOut = el("div"); exOut.setAttribute("role", "status");
     var ex = el("a", "btn btn--ghost", t("status.erase.download", "Download my data")); ex.href = "/api/me/export"; ex.style.marginTop = ".8rem"; ex.style.marginRight = ".6rem";
+    var exNo = function (why) { exOut.appendChild(el("p", "note note--warn", t("status.erase.notDownloaded", "Nothing was downloaded: {error}.", { error: why }))); };
     ex.addEventListener("click", function (ev) {   // mit Marke laden, dann als Datei speichern
       ev.preventDefault(); exOut.textContent = "";
       fetch("/api/me/export", { headers: headers() }).then(function (r) {
         return r.json().then(function (j) {   // eine Absage ist nicht die Datei (2026-12-27, wie auf der Kontoseite)
           if (r.status !== 200) {
-            exOut.appendChild(el("p", "note note--warn", t("status.erase.notDownloaded", "Nothing was downloaded: {error}.", { error: r.status === 401 ? t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (j.error || r.status) })));
+            exNo(r.status === 401 ? t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (j.error || r.status));
             return;
           }
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));
           a.download = "entrosana-export.json"; document.body.appendChild(a); a.click(); a.remove();
         });
-      }).catch(function () { offline(sec); });
+      }).catch(function () { exNo(t("status.erase.brokeOff", "the platform's answer did not arrive in full; try again")); });
     });
     box.appendChild(exOut); box.appendChild(ex);
     var b = el("button", "btn btn--danger", t("status.erase.button", "Erase my data")); b.type = "button"; b.style.marginTop = ".8rem";

@@ -145,7 +145,7 @@ const COMMON_ENDINGS = new Set("com net org info biz io co app dev xyz top onlin
 const FILE_ENDINGS = new Set("pdf doc docx xls xlsx ppt pptx txt jpg jpeg png gif odt ods odp csv svg".split(" "));
 // Titel und stehende Abkürzungen, deren Teile ohne Leerschlag aufeinander folgen, klein geschrieben hinter dem Punkt.
 const TITLE_PAIRS = new Set(("prof.ssa dott.ssa avv.ssa sig.ra sig.na sig.ri gent.ma gent.mo egr.sig spett.le ill.mo ill.ma dr.med dr.phil dr.iur dr.jur dr.rer dr.sc dr.oec dr.theol dr.ing dr.in prof.in prof.dr " +
-  "med.dent med.vet rer.nat rer.pol rer.soc rer.oec sc.nat sc.techn phil.nat lic.phil lic.iur lic.oec lic.theol dipl.ing dipl.phys dipl.math p.ex p.es p.ej co.kg").split(" "));
+  "med.dent med.vet med.univ m.sc b.sc m.ed b.ed rer.nat rer.pol rer.soc rer.oec sc.nat sc.techn phil.nat lic.phil lic.iur lic.oec lic.theol dipl.ing dipl.phys dipl.math p.ex p.es p.ej co.kg").split(" "));
 const isTitleChain = (labels, ending) => { const parts = [...labels, ending].map((x) => x.toLowerCase()); for (let i = 0; i + 1 < parts.length; i++) if (!TITLE_PAIRS.has(parts[i] + "." + parts[i + 1])) return false; return true; };
 const SCHEME_SLASHES = /:\/\/|(?:^|\s)(?:\/\/|\\\\)(?=[\p{L}\p{N}])/u;                 // ein Schema mit //, oder //rechner, \\rechner
 // Schemata ohne «//», mit etwas direkt hinter dem Doppelpunkt. Die milde Regel kennt nur «mailto:» und eine Nummer.
@@ -156,7 +156,8 @@ const WWW = /(?:^|[^\p{L}\p{N}])www\.(?=[\p{L}\p{N}])/iu;
 const PATHED = /[^\s.\/@:]\.(?:xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?=\/|[?#]\S|:\d)/iu;
 // Dasselbe mit einem Punkt zwischen Endung und Pfad (vierte Runde, N4): «T.Me./abc» ist dieselbe Adresse wie «T.Me/abc».
 // Hier zählt das ganze Wort davor, denn eine Kette von Titeln darf so enden («Dr.med./Dr.phil.»): pathedDot() unten.
-const PATHED_DOT = /(?:^|[^\p{L}\p{M}\p{N}\u200c\u200d.-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)\.(?=\/|[?#]\S|:\d)/giu;
+// Ohne die Form mit einem Port (fünfte Prüfung, R8): «Tel.Nr.:079 123 45 67» ist eine Nummer, keine Adresse.
+const PATHED_DOT = /(?:^|[^\p{L}\p{M}\p{N}\u200c\u200d.-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)\.(?=\/|[?#]\S)/giu;
 const IPV4 = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?![0-9]|\.\d)/;                   // keine Telefonnummer («079.123.45.67»)
 // Mit einem Pfad oder Port dahinter ist es keine Telefonnummer (vierte Runde, N4d): «010.0.0.1/login», «0300.0.2.7/login»
 // (eine führende Null liest ein Browser als Oktalzahl, und es bleibt eine Adresse).
@@ -172,8 +173,10 @@ const bare = (x) => x.toLowerCase().normalize("NFD").replace(/[\p{M}\u200c\u200d
 // die Schrift («Com» mit einem chinesischen oder kyrillischen Buchstaben dahinter), zählt der lateinische Anfang: dort
 // hört für ein Mailprogramm die Endung auf (vierte Runde, N4).
 const LATIN_HEAD = /^[\p{Script=Latin}\p{M}\u200c\u200d]+/u;
+// «Ça» und «Lì» sind Wörter; ohne ihre Akzente hiessen sie wie die Endungen «ca» und «li» (fünfte Prüfung, R8).
 const newWord = (x) => {
   if (!/^\p{Lu}\p{Ll}/u.test(x)) return false;
+  if (/^(?:Ça|Lì)$/u.test(x.normalize("NFC"))) return true;
   const latin = LATIN_HEAD.exec(x);
   return !COMMON_ENDINGS.has(bare(latin && latin[0].length < x.length ? latin[0] : x));
 };

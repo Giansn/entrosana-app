@@ -72,7 +72,8 @@ log({ ev: "start", host: HOST, port: PORT, db: DB_PATH, migrations });
 //   aside(where, fn)                der Rumpf eines Zeitgebers oder eines Signals
 // Beide fangen jeden Wurf und schreiben ihn ins Protokoll (ev «error», where sagt, wo). Die letzte Zeile ist das Netz
 // für alles, was später einmal ohne sie dazukommt.
-const report = (where) => (e) => log({ ev: "error", where, err: String((e && e.message) || e).slice(0, 300) });
+// Beim Netz steht der ganze Stapel: dort weiss sonst niemand, wo der Wurf herkam (fünfte Prüfung, R9).
+const report = (where) => (e) => log({ ev: "error", where, err: where === "unhandled" ? String((e && e.stack) || e).slice(0, 1500) : String((e && e.message) || e).slice(0, 300) });
 const later = (where, promise, fn = () => {}) => { Promise.resolve(promise).then(fn).catch(report(where)); };
 const aside = (where, fn) => () => { try { const r = fn(); if (r && typeof r.then === "function") r.then(null, report(where)); } catch (e) { report(where)(e); } };
 process.on("unhandledRejection", report("unhandled"));
@@ -145,12 +146,16 @@ function readJson(req) {
 }
 
 // Zähler je Schlüssel, Fenster eine Stunde, im Speicher: seit der vierten Runde (N1d) in limiter.mjs, mit einer
-// Obergrenze für die Tabelle. Schlüssel, die ein Besucher ohne Sitzung benennt, sind das Netz (ip:, search:) und das
-// Postfach (email:, signin:); ihnen steht nur ein Teil der Tabelle offen, damit eine Flut solcher Schlüssel kein
-// angemeldetes Konto aussperrt. limited(): ein Schlüssel; true heisst abgewiesen. limits.take(): mehrere Schlüssel,
+// Obergrenze für die Tabelle. Schlüssel, die ein Besucher ohne Sitzung benennt, sind das Netz (ip:), der Anschluss
+// (wide:, link:) und das Postfach (email:, signin:); ihnen steht nur ein Teil der Tabelle offen, damit eine Flut solcher
+// Schlüssel kein angemeldetes Konto aussperrt. Die Suche zählt für sich (fünfte Prüfung, R4). limited(): ein Schlüssel; true heisst abgewiesen. limits.take(): mehrere Schlüssel,
 // alle oder keiner; die Antwort ist der Schlüssel, der abweist, oder null. Eine abgewiesene Anfrage fügt nichts hinzu.
-const limits = limiter({ isVisitor: (key) => /^(?:ip|search|email|signin):/.test(key) });
+const limits = limiter({ isVisitor: (key) => /^(?:ip|wide|link|email|signin):/.test(key) });
+const searches = limiter({ maxKeys: 10000, open: true });
 const limited = (key, limit) => limits.limited(key, limit);
+// Wer ohne Sitzung schreibt (Vorschlag, Anfrage, Kontakt), zählt je Netz und je Anschluss (fünfte Prüfung, R5): ein
+// Anschluss mit einem /56 hat 256 Netze und brauchte sonst allein den Topf der Briefe für alle auf.
+const visitor = (ctx) => [["ip:" + ctx.net, LIMITS.visitor], ...(ctx.wide === ctx.net ? [] : [["wide:" + ctx.wide, LIMITS.connection]])];
 // Ein Konto, eine Stunde, ein Topf (2026-12-27, vierte Runde, N1b): jeder Aufruf mit einer Sitzung, der eine Zeile in
 // die Kette schreibt, nimmt daraus, 120 je Stunde für ein gewöhnliches Konto, 1200 für Eigentümer und Prüfende (und
 // die Konsole, die als Prüfende handelt). Die Kette ist dauerhaft; bis dahin schrieb ein Konto beliebig viele Zeilen
@@ -175,7 +180,7 @@ const spendUndo = (ctx) => { limits.take([budget(ctx.actor)]); };
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
-setInterval(aside("limiter", () => limits.sweep()), 600e3).unref();
+setInterval(aside("limiter", () => { limits.sweep(); searches.sweep(); }), 600e3).unref();
 
 // Die Form dessen, was vom Mailskript über einen Fehler in Kette und Protokoll darf: ein Klassenname, dahinter höchstens
 // die Zahl des Mailservers. Ein grosser Anfangsbuchstabe: Adressen kommen hier nur klein geschrieben an.
@@ -260,9 +265,16 @@ const cappedAt = new Map();
 function capped(kind, cap) {
   const now = Date.now();
   if (now - (cappedAt.get(kind) ?? -Infinity) < HOUR) return;
-  cappedAt.set(kind, now);
-  auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${kind} mail cap ${cap}/h reached, verification not sent` });
+  // Die Zeit erst nach der Zeile (fünfte Prüfung, R10): ist die Datenbank gerade gesperrt, bleibt es bei der Absage, und
+  // die nächste Anfrage schreibt die Zeile.
+  try { auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${kind} mail cap ${cap}/h reached, verification not sent` }); cappedAt.set(kind, now); }
+  catch (e) { report("mail.capped")(e); }
 }
+// Ein Anmeldelink gilt 20 Minuten (OWASP, 2026-09-10), und in dieser Zeit gehen höchstens drei an dasselbe Postfach
+// (fünfte Prüfung, R3). Vorher fünf in der Stunde: wer fünf für eine fremde Adresse verlangte, sperrte die Person aus,
+// sobald diese Links abgelaufen waren, bis die Stunde um war. Jetzt liegt immer ein gültiger Link im Postfach, oder sie
+// bekommt einen neuen.
+const SIGNIN_MS = 20 * 60e3, SIGNIN_LINKS = LIMITS.signin * SIGNIN_MS / HOUR;
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
 // die Kette, nur ein Kürzel ihres Hashes. Den Brief hat die Route schon vom Topf der Stunde genommen.
 async function startVerification(email, name, purpose, pageLang = null, contributionId = null) {
@@ -272,7 +284,7 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
   // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen. purpose (026): login, address
   // oder contribution; was der Verweis beim Öffnen darf, hängt daran (GET /api/verify).
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name, contribution_id, purpose) VALUES (?,?,?,?,?,?,?)")
-    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null, contributionId,
+    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? SIGNIN_MS : HOUR)).toISOString(), name || null, contributionId,
          login ? "login" : purpose === "contribution" ? "contribution" : "address");
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
   // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
@@ -310,7 +322,13 @@ routes.set("POST /api/verify/request", async (ctx) => {
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
   // Dazu der Topf der Anmeldelinks (vierte Runde, N1c): ist er leer, wird hier abgewiesen und nichts geschrieben.
-  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], ["signin:" + mailbox(email), LIMITS.signin], ["mail:signin", SIGNIN_CAP]]);
+  // Je Anschluss sind es fünf in der Stunde; ab dem sechsten zählt ein Topf von dreissig, den alle Anschlüsse teilen
+  // (fünfte Prüfung, 2): eine Klasse hinter einem Anschluss meldet sich miteinander an, und ein einzelner Anschluss
+  // braucht doch nie alle sechzig Briefe der Stunde auf.
+  const box = "signin:" + mailbox(email), link = "link:" + ctx.wide, both = [[box, SIGNIN_LINKS, SIGNIN_MS], ["mail:signin", SIGNIN_CAP]];
+  let full = limits.take([...both, [link, LIMITS.visitor]]);
+  if (full === link) full = limits.take([...both, ["mail:signin-more", LIMITS.signinMore]]);
+  if (full === box) return send(ctx.res, 429, { error: "three sign-in links went to this address within 20 minutes; open the newest one, or try again later", reason: "address" });
   if (full === "mail:signin") { capped("sign-in", SIGNIN_CAP); throw new HttpError(429, "too many sign-in requests this hour; try again later"); }
   if (full) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
@@ -454,7 +472,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   // leer, wird hier abgewiesen, bevor ein Platzhalter, ein Vorschlag oder eine Zeile entsteht (vierte Runde, N1c).
   // Mit Sitzung für diese Adresse schreibt er eine Zeile des Kontos: dann gehört dessen Topf dazu (N1b).
   const acct = own ? budget(ctx.actor) : null;
-  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], acct || ["mail:global", MAIL_CAP]]);
+  const full = limits.take([...visitor(ctx), [mailbox(email), LIMITS.mailbox], acct || ["mail:global", MAIL_CAP]]);
   if (full === "mail:global") { capped("global", MAIL_CAP); throw new HttpError(429, "too many proposals this hour; try again later"); }
   if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const actor = actorForEmail(email);
@@ -1074,7 +1092,7 @@ routes.set("POST /api/requests", async (ctx) => {
   // Netze und Postfächer hat, füllte sonst die Tabelle (600 von 600 in der Prüfung).
   // Mit einer Sitzung trägt die Zeile das Konto: dann gehört dessen Topf dazu (N1b).
   const acct = ctx.actor ? budget(ctx.actor) : null;
-  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests], ...(acct ? [acct] : [])]);
+  const full = limits.take([...visitor(ctx), [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests], ...(acct ? [acct] : [])]);
   if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
@@ -1105,7 +1123,7 @@ routes.set("POST /api/contact", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (!interest) throw new HttpError(400, "interest missing");
-  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["mail:contact", CONTACT_CAP], ["mail:global", MAIL_CAP]]);
+  const full = limits.take([...visitor(ctx), [mailbox(email), LIMITS.mailbox], ["mail:contact", CONTACT_CAP], ["mail:global", MAIL_CAP]]);
   if (full) throw new HttpError(429, full.startsWith("mail:") ? "mail cap reached; try again later" : "too many requests");
   const im = inbox("contact", { name, email, org, interest, msg });
   const r = await mail(INFO, im.subject, im.text, email);
@@ -1272,7 +1290,7 @@ patterns.push([/^\/api\/profiles\/slug\/([a-z0-9_-]{1,80})$/, {
   GET: (ctx, [slug]) => { const p = publicProfileBySlug(db, slug); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
 }]);
 routes.set("GET /api/search", (ctx) => {
-  if (limited("search:" + ctx.net, LIMITS.search)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je Netz: eine Klasse hinter einem NAT sucht viel
+  if (searches.limited("search:" + ctx.net, LIMITS.search)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je Netz: eine Klasse hinter einem NAT sucht viel
   send(ctx.res, 200, { ok: true, ...searchPublic(db, ctx.query.get("q") || "") });
 });
 
@@ -1414,8 +1432,9 @@ createServer(async (req, res) => {
     }
     const actor = resolveActor(db, req, TOKEN);
     actorId = actor ? actor.id : null;
-    // net: das Netz der Anfrage, der Schlüssel jeder Grenze je Netz (limiter.mjs: IPv4 für sich, IPv6 nach /64).
-    await handler({ req, res, ip, net: network(ip), actor, query: url.searchParams }, params);
+    // net: das Netz der Anfrage, der Schlüssel jeder Grenze je Netz (limiter.mjs: IPv4 für sich, IPv6 nach /64); wide: der
+    // Anschluss (IPv6 nach /48).
+    await handler({ req, res, ip, net: network(ip), wide: network(ip, 48), actor, query: url.searchParams }, params);
   } catch (e) {
     // Hat die Antwort schon begonnen, lässt sich kein Status mehr schicken (vierte Runde, N3): send() würfe dann hier,
     // ausserhalb jedes try, und beendete den Dienst. Die Verbindung wird geschlossen; wer liest, sieht den Abbruch.

@@ -41,7 +41,7 @@ test("einladung: nach zehn versuchen in einer stunde ist schluss, auch wenn alle
     // die Anmeldung von konto1 geht (die Grenze je Adresse gilt den Briefen, und ein Versuch schickt keinen).
     assert.equal(await invite(tOther, "wirklich-neu@example.org"), 200);
     assert.equal(sent(), 1);
-    for (let i = 1; i <= 5; i++) {
+    for (let i = 1; i <= 3; i++) {
       const r = await fetch(base + "/api/verify/request", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": `203.0.113.${i}` }, body: JSON.stringify({ email: "konto1@example.org", purpose: "login", age_ok: true }) });
       assert.equal(r.status, 202, "anmeldung " + i);
     }

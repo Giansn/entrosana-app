@@ -39,3 +39,24 @@ test("konto: eine antwort, die abbricht, wird gesagt und nicht gespeichert", asy
   const { saved, says } = await account(() => Promise.reject(new Error("abgebrochen")));
   assert.deepEqual(saved, []); assert.deepEqual(says(), ["Nothing was downloaded: the platform's answer did not arrive in full; try again."]);
 });
+
+// Fünfte Prüfung, R7: derselbe Knopf auf der Seite «status» sagte bei einer abgebrochenen Antwort, der Server sei nicht
+// erreichbar und die Dateien lägen sicher auf dem Gerät.
+test("status: gespeichert wird nur, was die daten sind; eine absage und ein abbruch werden gesagt", async () => {
+  const status = async (answer) => {
+    const saved = [], URL_ = class extends URL { static createObjectURL(b) { saved.push(b.parts.join("")); return "blob:probe"; } };
+    const p = await page({ script: "assets/status.js", hosts: ["status"], store: { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector" }) },
+      globals: { Blob: class { constructor(parts) { this.parts = parts; } }, URL: URL_ },
+      api: { "GET /api/contributions": () => [200, { ok: true, items: [{ id: 7, title: "Honest records", status: "confirmed", created: "2026-12-01T10:00:00.000Z" }] }], "GET /api/me/export": answer } });
+    const button = p.withText(/^Download my data$/)[0]; assert.ok(button, "der Knopf «Download my data» fehlt");
+    button.fire("click"); await p.settle();
+    return { saved, says: p.withText(/^Nothing was downloaded: /).map((n) => n.textContent), offline: p.withText(/not reachable right now/).length };
+  };
+  let r = await status(() => [200, { account: { id: 3 } }]);
+  assert.deepEqual([r.saved.map((x) => JSON.parse(x)), r.says, r.offline], [[{ account: { id: 3 } }], [], 0]);
+  r = await status(() => [429, { error: "too many changes this hour; try again later" }]);
+  assert.deepEqual([r.saved, r.says, r.offline], [[], ["Nothing was downloaded: too many changes this hour; try again later."], 0]);
+  r = await status(() => [401, { error: "no actor" }]); assert.deepEqual(r.saved, []); assert.match(r.says[0], /your sign-in on this device has ended/);
+  r = await status(() => Promise.reject(new Error("abgebrochen")));
+  assert.deepEqual([r.saved, r.says, r.offline], [[], ["Nothing was downloaded: the platform's answer did not arrive in full; try again."], 0]);
+});

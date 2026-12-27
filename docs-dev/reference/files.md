@@ -19,7 +19,7 @@ Each account holds up to 400 MB on the entrosana platform's server: up to 200 fi
 |---|---|
 | `Content-Type` | the file's type |
 | `Content-Length` | the size in bytes, required |
-| `X-File-Name` | the file name, URL-encoded; the ending decides the kind. Invisible characters, and characters that reverse the reading direction, are removed from the name and the title before they are stored |
+| `X-File-Name` | the file name, URL-encoded; the ending decides the kind. Invisible characters, and characters that reverse the reading direction, are removed from the name and the title before they are stored; the joining characters of Persian, Arabic and Indic spelling and of emoji stay |
 | `X-File-Label` | a title of up to 60 characters, URL-encoded, optional |
 | `X-Public` | `1` for a public file; private otherwise |
 
@@ -29,7 +29,7 @@ curl -X PUT https://entrosana.app/api/me/files -H "Authorization: Bearer $T" \
   --data-binary @worksheet-a.pdf
 ```
 
-Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name or with one that cannot be decoded, 411 without a length, 413 over 50 MB or over the quota, 415 for a kind not on the list, 409 at 200 files, 429 after 60 uploads in an hour. If fewer bytes arrive than announced, the file is discarded and the answer is 400.
+Answers 201 with `item`, `used` and `quota`. Refusals: 400 without a name or with one that cannot be decoded, 411 without a length, 413 over 50 MB or over the quota, 415 for a kind not on the list, 409 at 200 files, 429 after 60 uploads or 120 changes of the account in an hour. If fewer bytes arrive than announced, the file is discarded and the answer is 400.
 
 ## Change and delete
 

@@ -53,11 +53,11 @@ test("adresse: die formulare ohne konto weisen solche adressen ab, und nichts ge
 test("adresse: «box+zusatz@» teilt die stundengrenze mit «box@»", async () => {
   const s = await up();
   try {
-    for (let i = 1; i <= 5; i++) assert.equal((await signIn(s, `box+${i}@example.org`)).status, 202, "anfrage " + i);
+    for (let i = 1; i <= 3; i++) assert.equal((await signIn(s, `box+${i}@example.org`)).status, 202, "anfrage " + i);
     assert.equal((await signIn(s, "box+6@example.org")).status, 429);
     assert.equal((await signIn(s, "box@example.org")).status, 429);
     assert.equal((await signIn(s, "andere@example.org")).status, 202);            // ein anderes Postfach ist nicht betroffen
-    assert.equal(s.mails().length, 6);
+    assert.equal(s.mails().length, 4);
   } finally { await s.down(); }
 });
 

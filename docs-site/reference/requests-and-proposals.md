@@ -38,7 +38,7 @@ The form on entrosana.com sends through this call. The message goes to info@entr
 | `msg` | up to 4000, optional |
 | `website` | leave empty; a filled field is treated as spam and answered 200 without effect |
 
-Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 400 without a name, an address or an interest, 429 after five messages in an hour from one address or one network, or when the form as a whole has reached its hourly limit, 502 when the mail could not be sent.
+Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 400 without a name, an address or an interest, 429 when an [hourly limit](/reference/errors-and-limits) is reached (for the address, the origin or the connection the other forms count too; and the form as a whole has its own), 502 when the mail could not be sent.
 
 ## A proposal
 
@@ -51,7 +51,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |
 | `summary` | 1 to 4000 |
-| `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older, or that you send it on behalf of a younger learner as their teacher or parent. Without it the answer is 400 |
+| `age_ok` | `true` when the request is not signed in with the proposal's own address: you confirm that you are 13 or older, or that you send it on behalf of a younger learner as their teacher or parent. Without it the answer is 400 with `"age_required": true` |
 | `trail`, `records`, `chain` | ignored since 1 November 2026: a proposal carries no record trail, the trail stays in your browser (a `trail` longer than 12000 characters is still refused) |
 | `files` | up to 10 entries `{"label", "url"}`, label up to 120, url up to 500 |
 | `attribution` | `keep` or `remove`: whether the module keeps your name if you erase your account |

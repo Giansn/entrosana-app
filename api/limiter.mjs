@@ -12,9 +12,11 @@ export const HOUR = 3600e3;
 // 5 and 1,200 actions per hour, depending on the action»), und limits.test.mjs hält es fest. Drei davon lassen sich
 // über die Umgebung setzen (MAIL_CAP, SIGNIN_CAP, CONTACT_CAP: für Tests kleiner, nie über 1200).
 export const LIMITS = Object.freeze({
-  visitor: 5,        // je Netz, ohne Konto: Anmeldelink, Vorschlag, Anfrage und Kontakt zusammen
+  visitor: 5,        // je Netz, ohne Konto: Vorschlag, Anfrage und Kontakt zusammen; für sich je Anschluss: Anmeldelinks
+  connection: 15,    // je Anschluss (network(ip, 48)), ohne Konto: Vorschlag, Anfrage und Kontakt zusammen
   mailbox: 5,        // je Postfach: Briefe aus Vorschlag, Anfrage, Kontakt und Einladung zusammen
-  signin: 5,         // je Postfach: Anmeldelinks
+  signin: 9,         // je Postfach: Anmeldelinks, gezählt als drei in 20 Minuten: so lange gilt ein Link (server.mjs)
+  signinMore: 30,    // alle Anschlüsse zusammen: Anmeldelinks ab dem sechsten eines Anschlusses (eine Klasse meldet sich an)
   invitations: 10,   // je Konto: Versuche einzuladen
   contactMail: 20,   // alle zusammen: Briefe des Kontaktformulars (CONTACT_CAP)
   mail: 60,          // alle zusammen: Briefe ohne die Anmeldelinks (MAIL_CAP)
@@ -37,7 +39,9 @@ export const fromEnv = (value, fallback) => { const n = Number(value); return Nu
 // Vorschlägen in 0,6 Sekunden). Eine IPv4-Adresse in IPv6-Schreibweise («::ffff:203.0.113.9») zählt als IPv4. Was keine
 // Adresse ist, teilt sich einen einzigen Schlüssel: hier wird nie zum Schlüssel, was jemand in einen Kopf der Anfrage
 // geschrieben hat, und kein Schlüssel wird länger als eine Adresse.
-export function network(ip) {
+// Fünfte Prüfung, R5: ein Anschluss hat oft nicht ein /64, sondern ein /56 oder /48, also 256 oder 65 536 davon.
+// network(ip, 48) nimmt darum die ersten 48 Bit. Bei IPv4 ist beides dasselbe: die Adresse.
+export function network(ip, bits = 64) {
   let s = String(ip == null ? "" : ip).trim().toLowerCase();
   if (s.length > 64) return "other";
   if (s.includes("%")) s = s.slice(0, s.indexOf("%"));                                  // ohne Zone («fe80::1%eth0»)
@@ -49,7 +53,7 @@ export function network(ip) {
   const g = (tail === undefined ? h : [...h, ...Array(8 - h.length - t.length).fill("0"), ...t]).map((x) => parseInt(x, 16));
   if (g.length !== 8 || g.some((x) => !(x >= 0 && x <= 0xffff))) return "other";
   if (g.slice(0, 5).every((x) => x === 0) && g[5] === 0xffff) return `${g[6] >> 8}.${g[6] & 255}.${g[7] >> 8}.${g[7] & 255}`;
-  return g.slice(0, 4).map((x) => x.toString(16)).join(":") + "::/64";
+  return g.slice(0, bits / 16).map((x) => x.toString(16)).join(":") + "::/" + bits;
 }
 
 // Der Zähler (N1d). Je Schlüssel die Zeiten der letzten Stunde, nie mehr als die Grenze des Schlüssels; höchstens
@@ -70,16 +74,21 @@ export function network(ip) {
 //   3. Die Tabelle ist nach der jüngsten Zeit geordnet (jede neue Zeit setzt ihren Schlüssel ans Ende). Abgelaufene
 //      Schlüssel stehen darum vorn: sie zu räumen kostet nur, was abgelaufen ist, nie einen Durchgang durch alles,
 //      auch nicht, wenn eine Flut neuer Schlüssel an der vollen Tabelle abprallt.
+//
+// Seit der fünften Prüfung zwei Dinge mehr: Ein Schlüssel kann ein kürzeres Fenster haben (das dritte Glied eines Paars;
+// drei Anmeldelinks in 20 Minuten). Und mit open: true weist eine volle Tabelle niemanden ab: ein neuer Schlüssel geht
+// ungezählt durch. So zählt die Suche, in einer Tabelle für sich (R4): 42 000 Suchen aus einem /48 füllten sonst die
+// gemeinsame, und danach bekam jedes neue Netz auch an den Formularen und an der Anmeldung 429.
 const FINE = 60;
-export function limiter({ windowMs = HOUR, maxKeys = 50000, visitorKeys = 40000, isVisitor = () => false, now = Date.now } = {}) {
+export function limiter({ windowMs = HOUR, maxKeys = 50000, visitorKeys = 40000, isVisitor = () => false, open = false, now = Date.now } = {}) {
   const hits = new Map();   // Schlüssel → [zeit, anzahl, zeit, anzahl, …], Zeiten aufsteigend
   const minute = Math.ceil(windowMs / FINE);
   const grain = (limit) => limit > FINE ? minute : 1;
   let visitors = 0;
   const drop = (key) => { if (hits.delete(key) && isVisitor(key)) visitors--; };
   // Was an diesem Schlüssel noch gilt: Abgelaufenes vorn weg, dann die Summe.
-  const live = (arr, t, g) => {
-    let i = 0; while (i < arr.length && t - arr[i] >= windowMs + g - 1) i += 2;         // eine Zeit steht für ihr ganzes Stück (g Millisekunden)
+  const live = (arr, t, g, span) => {
+    let i = 0; while (i < arr.length && t - arr[i] >= span + g - 1) i += 2;             // eine Zeit steht für ihr ganzes Stück (g Millisekunden)
     if (i) arr.splice(0, i);
     let n = 0; for (let k = 1; k < arr.length; k += 2) n += arr[k];
     return n;
@@ -89,16 +98,16 @@ export function limiter({ windowMs = HOUR, maxKeys = 50000, visitorKeys = 40000,
     for (const [key, arr] of hits) { if (arr.length && t - arr[arr.length - 2] < windowMs + minute - 1) break; drop(key); }
   }
   const full = (more, moreVisitors) => hits.size + more > maxKeys || (moreVisitors > 0 && visitors + moreVisitors > visitorKeys);
-  // pairs: [[schlüssel, grenze], …]. Hat jeder noch Platz, bekommt jeder eine Zeit, und die Antwort ist null. Sonst
+  // pairs: [[schlüssel, grenze, fenster], …], das Fenster ist ohne Angabe die Stunde. Hat jeder noch Platz, bekommt jeder eine Zeit, und die Antwort ist null. Sonst
   // ändert sich nichts, und die Antwort ist der erste Schlüssel, der keinen Platz hat.
   function take(pairs) {
     const t = now(); let fresh = 0, freshVisitors = 0, first = null;
-    for (const [key, limit] of pairs) {
+    for (const [key, limit, span = windowMs] of pairs) {
       const arr = hits.get(key);
-      if (arr) { if (!(live(arr, t, grain(limit)) < limit)) return key; }
+      if (arr) { if (!(live(arr, t, grain(limit), span) < limit)) return key; }
       else { if (!(limit >= 1)) return key; fresh++; if (isVisitor(key)) freshVisitors++; if (first === null) first = key; }
     }
-    if (fresh && full(fresh, freshVisitors)) { sweep(t); if (full(fresh, freshVisitors)) return first; }
+    if (fresh && full(fresh, freshVisitors)) { sweep(t); if (full(fresh, freshVisitors)) return open ? null : first; }
     for (const [key, limit] of pairs) {
       const g = grain(limit), q = g > 1 ? t - t % g : t, arr = hits.get(key);
       if (!arr) { hits.set(key, [q, 1]); if (isVisitor(key)) visitors++; continue; }

@@ -147,6 +147,13 @@ test("die strenge regel schliesst die sechs schreibweisen der dritten prüfung, 
     "Ich komme morgen.Außerdem bringe ich Kuchen", "Bis bald.Früher ging es nicht", "Ruf an: 079.123.45.67", "Tel: 079.123.45.67", "m\u00b2.Danach", "Evil.Me", "Evil.Me.", "(Evil.Me)", "Привет.Мир", "Dr.med./Dr.phil. Anna Muster"]) {
     assert.equal(hasWebAddress(R.lines(s, 500)), false, "als Text abgewiesen: " + JSON.stringify(s)); assert.equal(hasLink(R.line(s, 120)), false, "als Name abgewiesen: " + JSON.stringify(s));
   }
+  // Fünfte Prüfung, R8: ein Doppelpunkt mit einer Nummer hinter einem Punkt, akademische Grade, und zwei Wörter, die ohne
+  // ihre Akzente wie Länderendungen hiessen. Als Name in beiden Regeln, denn so meldet man sich an.
+  for (const s of ["Tel.Nr.:079 123 45 67", "C'est bient\u00f4t.\u00c7a commence", "C'est bient\u00f4t.C\u0327a commence", "Vieni alle otto.L\u00ec ti aspetto", "Anna Meier M.Sc./MBA", "Anna Meier B.Ed./CAS", "Dr.med.univ./PhD Anna", "M.Sc. Anna Meier"]) {
+    assert.equal(hasWebAddress(R.lines(s, 500)), false, "als Text abgewiesen: " + JSON.stringify(s)); assert.equal(hasLink(R.line(s, 120)), false, "als Name abgewiesen: " + JSON.stringify(s));
+    assert.equal(lenient(R.line(s, 120)), false, "beim Anmelden abgewiesen: " + JSON.stringify(s));
+  }
+  for (const s of ["evil-example.ca", "Evil-Example.Li", "evil-example.com.:8080", "m.sc/login"]) assert.equal(hasWebAddress(s), true, s);
   // Der Preis, benannt: drei Teile, klein geschrieben, vor einer Dateiendung; eine Ziffer hinter einem Wort mit Punkt;
   // zwei Abkürzungen ohne Leerschlag vor «./».
   for (const s of ["bericht.final.pdf", "v1.beta2", "inkl.MwSt./Stk"]) assert.equal(hasWebAddress(s), true, s);

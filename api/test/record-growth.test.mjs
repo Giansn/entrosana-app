@@ -27,18 +27,62 @@ test("600 vorschläge von 600 adressen eines /64 und 600 postfächern: das netz 
     await waitFor(() => s.lines().filter((l) => l.kind === "verify.request").length === 5, "die fünf Zeilen zu den Briefen");
     assert.deepEqual(kinds(s.lines().filter((l) => l.kind !== "bootstrap")), { "contribution.received": 5, "verify.request": 5 });
     assert.deepEqual(s.read((db) => [db.prepare("SELECT COUNT(*) n FROM actors WHERE kind = 'email'").get().n, db.prepare("SELECT COUNT(*) n FROM contributions").get().n, db.prepare("SELECT COUNT(*) n FROM verifications").get().n]), [5, 5, 5]);
-    // Dasselbe /64 ist auch für die Anmeldung, die Anfrage und den Kontakt verbraucht; das nächste /64 ist ein anderes Netz.
-    assert.equal((await s.call("POST", "/api/verify/request", { email: "x1@example.org", purpose: "login", age_ok: true }, undefined, v6(700))).s, 429);
+    // Dasselbe /64 ist auch für die Anfrage und den Kontakt verbraucht; die Anmeldung zählt seit der fünften Prüfung für sich.
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "x1@example.org", purpose: "login", age_ok: true }, undefined, v6(700))).s, 202);
     assert.equal((await s.call("POST", "/api/requests", { name: "Rita", email: "x2@example.org", kind: "module", text: "bitte ein Modul über x" }, undefined, v6(701))).s, 429);
     assert.equal((await s.call("POST", "/api/contact", { name: "Rita", email: "x3@example.org", interest: "x", msg: "hallo" }, undefined, v6(702))).s, 429);
-    assert.equal((await s.call("POST", "/api/verify/request", { email: "x4@example.org", purpose: "login", age_ok: true }, undefined, "2001:db8:1:3::1")).s, 202);
+    // Das nächste /64 ist ein anderes Netz; derselbe Anschluss (die ersten 48 Bit) hat zusammen fünfzehn.
+    const more = await many(40, (i) => s.call("POST", "/api/requests", { name: "Rita", email: `x${i + 10}@example.org`, kind: "module", text: "bitte ein Modul über x" }, undefined, `2001:db8:1:${(i + 16).toString(16)}::1`));
+    assert.deepEqual(more, { 202: 10, 429: 30 });
+    assert.equal((await s.call("POST", "/api/requests", { name: "Rita", email: "y@example.org", kind: "module", text: "bitte ein Modul über x" }, undefined, "2001:db8:2:3::1")).s, 202);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Fünfte Prüfung: eine Klasse hinter einem Anschluss bekam 5 von 25 Anmeldelinks. Jetzt fünf je Anschluss und dreissig
+// weitere, die alle Anschlüsse teilen; ein einzelner Anschluss braucht nie alle sechzig Briefe der Stunde auf.
+test("anmeldung: eine klasse hinter einem anschluss kommt hinein, und ein anschluss sperrt die anderen nicht aus", async () => {
+  const s = await up();
+  try {
+    const ask = (i, from, name = "schule") => s.call("POST", "/api/verify/request", { email: `${name}${i}@example.org`, purpose: "login", age_ok: true }, undefined, from);
+    assert.deepEqual(await many(25, (i) => ask(i, "203.0.113.77")), { 202: 25 });
+    // Ein Anschluss mit einem ganzen /48: aus 200 Netzen darin zusammen fünf und der Rest des geteilten Topfs (30 − 20).
+    assert.deepEqual(await many(200, (i) => ask(i, `2001:db8:7:${i.toString(16)}::1`, "flut")), { 202: 15, 429: 185 });
+    // Der geteilte Topf ist leer, der Topf aller Briefe nicht: jeder andere Anschluss hat noch seine fünf.
+    for (const from of ["198.51.100.7", "2001:db8:8::1"]) assert.deepEqual(await many(8, (i) => ask(i, from, "x" + from.length)), { 202: 5, 429: 3 });
+    assert.equal(s.mails().length, 50);
+    assert.equal(s.lines().filter((l) => l.kind === "mail.capped").length, 0);
+  } finally { await s.down(); s.clean(); }
+});
+
+test("anmeldung: höchstens drei links in 20 minuten an ein postfach, und jeder davon geht", async () => {
+  const s = await up();
+  try {
+    const ask = () => s.call("POST", "/api/verify/request", { email: "vera@example.org", purpose: "login", age_ok: true });
+    for (let i = 0; i < 3; i++) assert.equal((await ask()).s, 202);
+    const r = await ask(); assert.equal(r.s, 429); assert.equal(r.j.reason, "address"); assert.match(r.j.error, /^three sign-in links went to this address within 20 minutes/);
+    // Wer für eine fremde Adresse fragt, hat ihr damit gültige Links ins Postfach gelegt: die Person kommt mit jedem hinein.
+    const links = s.mails().filter((m) => m.to === "vera@example.org").map((m) => /verify=([A-Za-z0-9_-]{20,})/.exec(m.text)[1]);
+    assert.equal(links.length, 3);
+    for (const token of links) assert.equal((await s.call("GET", "/api/verify?token=" + token)).s, 200);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Fünfte Prüfung, R4: 42 000 Suchen aus einem /48 füllten die gemeinsame Tabelle, und jedes neue Netz bekam 429, auch
+// an der Anmeldung. Hier genügen etwas mehr als die Plätze, die die Suche jetzt für sich hat.
+test("suche: eine flut aus vielen netzen sperrt niemanden aus, weder an der suche noch an den formularen", async () => {
+  const s = await up();
+  try {
+    assert.deepEqual(await many(10500, (i) => s.call("GET", "/api/search?q=modul", undefined, undefined, `2001:db8:${(i >> 8).toString(16)}:${(i & 255).toString(16)}::1`)), { 200: 10500 });
+    assert.equal((await s.call("GET", "/api/search?q=modul", undefined, undefined, "198.51.100.9")).s, 200);
+    assert.equal((await s.call("POST", "/api/verify/request", { email: "neu@example.org", purpose: "login", age_ok: true }, undefined, "198.51.100.9")).s, 202);
+    assert.equal((await s.call("POST", "/api/requests", { name: "Rita", email: "neu@example.org", kind: "module", text: "bitte ein Modul über x" }, undefined, "198.51.100.9")).s, 202);
   } finally { await s.down(); s.clean(); }
 });
 
 test("eine ipv4-adresse zählt wie bisher für sich, auch in ipv6-schreibweise; die suche zählt je netz", async () => {
   const s = await up();
   try {
-    const ask = (i, from) => s.call("POST", "/api/verify/request", { email: `p${i}@example.org`, purpose: "login", age_ok: true }, undefined, from);
+    const ask = (i, from) => s.call("POST", "/api/requests", { name: "Rita", email: `p${i}@example.org`, kind: "module", text: "bitte ein Modul über x" }, undefined, from);
     for (let i = 0; i < 3; i++) assert.equal((await ask(i, "203.0.113.77")).s, 202);
     for (let i = 3; i < 5; i++) assert.equal((await ask(i, "::ffff:203.0.113.77")).s, 202);
     assert.equal((await ask(5, "203.0.113.77")).s, 429); assert.equal((await ask(6, "::ffff:203.0.113.77")).s, 429); assert.equal((await ask(7, "::FFFF:cb00:714d")).s, 429);

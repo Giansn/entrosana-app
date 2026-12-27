@@ -17,7 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MIN = 60e3;
 
 test("ein netz: ipv4 für sich, ipv6 nach den ersten 64 bit, ipv4 in ipv6-schreibweise als ipv4", () => {
-  const same = (list) => { const keys = new Set(list.map(network)); assert.equal(keys.size, 1, list.join(" | ") + " → " + [...keys].join(" | ")); return [...keys][0]; };
+  const same = (list) => { const keys = new Set(list.map((x) => network(x))); assert.equal(keys.size, 1, list.join(" | ") + " → " + [...keys].join(" | ")); return [...keys][0]; };
   assert.equal(same(["203.0.113.9"]), "203.0.113.9");
   assert.notEqual(network("203.0.113.9"), network("203.0.113.10"));                       // IPv4 wie bisher: jede Adresse für sich
   assert.equal(same(["2001:db8:1:2::1", "2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:DB8:1:2:0:0:0:9", "2001:0db8:0001:0002:a:b:c:d", "2001:db8:1:2::"]), "2001:db8:1:2::/64");
@@ -60,6 +60,32 @@ test("jede grenze liegt zwischen 5 und 1200 je stunde, und keine steht als bloss
 // Eine Uhr, die der Test stellt.
 const clock = (t = 1.8e12) => ({ now: () => t, add: (ms) => { t += ms; } });
 const visitor = (key) => /^(?:ip|search|email|signin):/.test(key);
+
+test("ein anschluss: die ersten 48 bit einer ipv6-adresse, bei ipv4 die adresse selbst", () => {
+  for (const ip of ["2001:db8:1:2::1", "2001:db8:1:ffff:aaaa:bbbb:cccc:dddd", "2001:0db8:0001::", "2001:db8:1::9%eth0"]) assert.equal(network(ip, 48), "2001:db8:1::/48", ip);
+  assert.equal(network("2001:db8:2:2::1", 48), "2001:db8:2::/48");
+  assert.equal(network("2001:db8:1:2::1"), "2001:db8:1:2::/64");
+  for (const ip of ["203.0.113.9", "::ffff:203.0.113.9", "kein netz"]) assert.equal(network(ip, 48), network(ip), ip);
+});
+
+test("zähler: ein paar kann ein kürzeres fenster haben, und die anderen behalten ihre stunde", () => {
+  const c = clock(), l = limiter({ now: c.now, isVisitor: visitor }), MIN = 60e3;
+  const ask = () => l.take([["signin:a", 3, 20 * MIN], ["mail:signin", 60]]);
+  assert.deepEqual([ask(), ask(), ask(), ask()], [null, null, null, "signin:a"]);
+  c.add(20 * MIN - 1); assert.equal(ask(), "signin:a");
+  c.add(1); assert.deepEqual([ask(), ask(), ask(), ask()], [null, null, null, "signin:a"]);   // nach 20 Minuten wieder drei
+  assert.equal(l.take([["mail:signin", 6]]), "mail:signin");                                     // im Topf der Stunde stehen alle sechs
+  c.add(41 * MIN); assert.equal(l.take([["mail:signin", 6]]), null);
+});
+
+test("zähler: eine offene tabelle weist niemanden ab, wenn sie voll ist, und wächst doch nicht", () => {
+  const c = clock(), l = limiter({ now: c.now, maxKeys: 100, open: true });
+  for (let i = 0; i < 5000; i++) assert.equal(l.limited("search:n" + i, 1200), false);
+  assert.deepEqual(l.size(), { keys: 100, visitors: 0, times: 100 });
+  for (let i = 1; i < 1200; i++) assert.equal(l.limited("search:n0", 1200), false);              // wer drin ist, hat seine Grenze
+  assert.equal(l.limited("search:n0", 1200), true); assert.equal(l.limited("search:neu", 1200), false);
+  c.add(2 * HOUR); assert.equal(l.limited("search:neu", 1200), false); assert.deepEqual(l.size(), { keys: 1, visitors: 0, times: 1 });
+});
 
 test("zähler: je schlüssel nie mehr zeiten als seine grenze, und eine abgewiesene anfrage fügt nichts hinzu", () => {
   const c = clock(), l = limiter({ now: c.now });
