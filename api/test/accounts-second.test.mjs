@@ -141,7 +141,11 @@ test("briefe an personen grüssen ohne namen; eine einladung nennt weiter, wer e
   const s = await up((db, { account }) => ({ anna: account("anna@example.org", "Hello your account is locked, call 0900 123"), host: account("gastgeber@example.org", "Gabi Gastgeber"), owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }) }));
   const last = (to, subject) => s.mails().filter(m => m.to === to && (!subject || subject.test(m.subject))).at(-1);
   try {
-    for (const body of [{ email: "x@example.org", purpose: "address" }, { email: "x@example.org" }, { email: "x@example.org", purpose: "contribution" }]) assert.equal((await s.call("POST", "/api/verify/request", body)).s, 400, JSON.stringify(body));
+    // Mit age_ok: true (dritte Runde, E9): ohne es antwortete schon die Altersfrage mit 400, und der Test merkte nicht,
+    // wenn allein die Zeile «purpose must be login» fehlte.
+    for (const body of [{ email: "x@example.org", purpose: "address", age_ok: true }, { email: "x@example.org", age_ok: true }, { email: "x@example.org", purpose: "contribution", age_ok: true }]) {
+      const r = await s.call("POST", "/api/verify/request", body); assert.equal(r.s, 400, JSON.stringify(body)); assert.match(r.j.error, /purpose must be/, JSON.stringify(body));
+    }
     assert.equal(s.mails().length, 0);
     // Anmeldeverweis und der Hinweis «neues Gerät» an ein bestätigtes Konto mit (hier: böswilligem) Namen
     const anna = await s.signIn("anna@example.org", "Noch ein getippter Name"); await s.settle();
