@@ -3,7 +3,7 @@
 // müssen überall dasselbe sagen. Diese Tests halten den Wortlaut fest, den die Plattform selbst trägt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -48,6 +48,15 @@ test("datenschutz: die seiten der plattform sagen, was die verbindliche erkläru
   }
   // Wer Mail an uns liest oder weitergeleitet bekommt, steht an drei Stellen gleich: Datenschutzseite (Ort, Empfänger) und Kontoseite.
   for (const [name, text] of both("privacy/summary.md")) assert.ok(text.includes("mail to us can be read by Claude, a large language model (LLM) run by Anthropic (USA)") && text.includes("Telegram Messenger Inc., outside the EEA") && text.includes("Anthropic Ireland, Limited, Ireland") && /mailbox where mail to info@entrosana\.com arrives, and passes a mail that may contain an appointment to Claude/.test(text), name + ": wer die Mail liest, ist unvollständig");
+  // Fünfte Runde (2026-12-27, abends): Mail an sygnif@ erreicht das Modell nur, wenn mit ihm eine Antwort entworfen wird; sortiert
+  // wird nach festen Regeln. Vorher stand hier, jede Mail gehe an Claude, «to sort it and draft replies», und das Modell «reads mail to us».
+  for (const [name, text] of both("privacy/summary.md")) {
+    assert.ok(text.includes("Mail to sygnif@entrosana.com is read by entrosana's own software on one of our own computers in Switzerland, which sorts it by fixed rules. When we prepare an answer, we can pass the content to Claude to draft it; people decide what goes out."), name + ": wie Mail an sygnif@ behandelt wird, fehlt oder steht anders da");
+    assert.ok(text.includes("PBC, USA (the large language model that can read mail to us)"), name + ": der Empfänger «Anthropic» ist anders beschrieben");
+  }
+  for (const dir of ["docs-site", "docs-dev"]) for (const rel of readdirSync(join(ROOT, dir), { recursive: true }).filter((f) => f.endsWith(".md") && f !== "changelog.md")) {
+    assert.doesNotMatch(read(dir, rel), /passed to Claude|passes the content to Claude|\bmodel that reads\b|\(LLM\) reads/, dir + "/" + rel + ": sagt noch, das Modell lese jede Mail");
+  }
   // Dritte Runde (2026-12-27): der Satz gilt für Zeilen seit dem 1.11.2026; ältere halten auch Titel, Begründungen und
   // Dienstnamen (auf der Kopie der Live-Kette geprüft: 237 von 244 Zeilen sind älter).
   for (const [name, text] of [...both("concepts/record-trail.md"), ...both("privacy/retention.md")]) {
