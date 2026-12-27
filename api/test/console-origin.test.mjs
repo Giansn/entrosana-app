@@ -1,0 +1,97 @@
+// console-origin.test.mjs — die Konsole :8396 nimmt Schreibaufrufe nur von ihrer eigenen Seite an, und ihr
+// Katalogschreiber nur Text (Audit 2026-12-27, Fund 4). Vorher: im Tailnet reicht die Herkunftsadresse als Ausweis
+// (TAILNET_OPEN), do_POST las jeden Rumpf als JSON und prüfte weder Origin noch Content-Type, und cat_write()
+// schrieb aus einer Liste statt eines Textes Code nach assets/catalogue.js («"title":""+(…)+""»): ein Formular auf
+// einer fremden Seite, die der Eigentümer öffnet, genügte, und der Code lief auf jeder Seite und in beiden Diensten.
+// Echte Konsole (python3 admin-app.py) in einem eigenen HOME auf 127.0.0.1, mit einem gestellten Katalog (nicht dem
+// echten: den ändert die Konsole, siehe i18n-console.test.mjs); rohe Anfragen über node:http, um Host und Origin zu setzen.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import { createServer } from "node:net";
+import { request } from "node:http";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const CATALOGUE = `window.__catalogue = {
+ "modules": {
+  "title": "Modules",
+  "list": [
+   {
+    "slug":"probe-modul",
+    "track":"contributed",
+    "title":"Probe",
+    "lede":"Ein Satz."
+   }
+  ]
+ }
+};
+`;
+const py = spawnSync("python3", ["--version"]);
+const freePort = () => new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
+
+test("konsole: schreiben nur mit JSON und von der eigenen seite; der katalog nimmt nur text", { skip: py.status !== 0 && "python3 fehlt" }, async () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-console-")), cat = join(home, "entrosana-app", "assets", "catalogue.js");
+  mkdirSync(dirname(cat), { recursive: true }); writeFileSync(cat, CATALOGUE);
+  const port = await freePort(), own = `127.0.0.1:${port}`;
+  const child = spawn("python3", [join(ROOT, "admin-app.py")], { env: { ...process.env, HOME: home, HOST: "127.0.0.1", PORT: String(port), PYTHONUNBUFFERED: "1", PYTHONDONTWRITEBYTECODE: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+  const call = (method, path, { host = own, origin, type, body } = {}) => new Promise((ok, bad) => {
+    const headers = { Host: host }; if (origin) headers.Origin = origin; if (type) headers["Content-Type"] = type;
+    const data = body === undefined ? null : JSON.stringify(body); if (data) headers["Content-Length"] = Buffer.byteLength(data);
+    const r = request({ host: "127.0.0.1", port, method, path, headers }, (res) => { let t = ""; res.on("data", d => { t += d; }); res.on("end", () => { let j = null; try { j = JSON.parse(t); } catch {} ok({ s: res.statusCode, j, t }); }); });
+    r.on("error", bad); r.end(data);
+  });
+  // Der Katalog, wie beide Dienste ihn lesen (vm): was steht im Titel, und ist dabei etwas ausgeführt worden?
+  const read = () => { const box = { window: {} }; vm.runInNewContext(readFileSync(cat, "utf8"), box, { timeout: 1000 }); return { title: box.window.__catalogue.modules.list[0].title, ran: box.__pwned }; };
+  const evil = { slug: "probe-modul", values: { title: ["+(globalThis.__pwned=1)+"] } };
+  try {
+    await new Promise((ok, bad) => {
+      let out = ""; const late = setTimeout(() => bad(new Error("admin-app.py did not start: " + out)), 30000);   // abgeräumt, sobald sie läuft
+      child.stdout.on("data", d => { out += d; if (/admin auf/.test(out)) { clearTimeout(late); ok(); } });
+      child.on("exit", c => { clearTimeout(late); bad(new Error("admin-app.py exited " + c)); });
+    });
+    // 1. Das Formular einer fremden Seite, wie im Audit: text/plain, fremder Origin, kein Schlüssel.
+    let r = await call("POST", "/api/catalogue", { origin: "http://evil.example", type: "text/plain", body: { ...evil, pad: "=x" } });
+    assert.equal(r.s, 403); assert.equal(readFileSync(cat, "utf8"), CATALOGUE, "der Katalog wurde trotzdem geschrieben");
+    // 2. Jede Bedingung für sich.
+    r = await call("POST", "/api/catalogue", { origin: `http://${own}`, type: "text/plain", body: { slug: "probe-modul", values: { title: "x" } } });
+    assert.equal(r.s, 415, "ohne application/json");
+    r = await call("POST", "/api/catalogue", { origin: "http://evil.example", type: "application/json", body: { slug: "probe-modul", values: { title: "x" } } });
+    assert.equal(r.s, 403, "fremder Origin");
+    r = await call("POST", "/api/catalogue", { type: "application/json", body: { slug: "probe-modul", values: { title: "x" } } });
+    assert.equal(r.s, 403, "ohne Origin");
+    r = await call("POST", "/api/catalogue", { host: `evil.example:${port}`, origin: `http://evil.example:${port}`, type: "application/json", body: { slug: "probe-modul", values: { title: "x" } } });
+    assert.equal(r.s, 403, "fremder Host (DNS-Rebinding)");
+    r = await call("GET", "/catalogue/probe-modul", { host: `evil.example:${port}` });
+    assert.equal(r.s, 403, "auch Lesen nur unter der eigenen Adresse");
+    assert.equal(readFileSync(cat, "utf8"), CATALOGUE);
+    // 3. Von der eigenen Seite, aber kein Text: abgewiesen, nichts geschrieben.
+    for (const title of [["+(globalThis.__pwned=1)+"], { a: "b" }, 7, null, true]) {
+      r = await call("POST", "/api/catalogue", { origin: `http://${own}`, type: "application/json", body: { slug: "probe-modul", values: { title } } });
+      assert.equal(r.s, 400, JSON.stringify(title)); assert.match(r.j.error, /Text/);
+    }
+    assert.equal(readFileSync(cat, "utf8"), CATALOGUE);
+    // 4. Der gewöhnliche Weg geht weiter, und auch ein Text voller Sonderzeichen bleibt Text.
+    assert.equal((await call("GET", "/catalogue/probe-modul")).s, 200);
+    const tricky = 'Titel "mit" \\ und </script> und ""+(globalThis.__pwned=1)+""';
+    r = await call("POST", "/api/catalogue", { origin: `http://${own}`, type: "application/json; charset=utf-8", body: { slug: "probe-modul", values: { title: tricky } } });
+    assert.equal(r.s, 200); assert.equal(r.j.ok, true);
+    assert.deepEqual(read(), { title: tricky, ran: undefined });
+  } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+// Was serve.mjs ausliefert, ist öffentlich: darin steht keine Adresse aus einem privaten Netz (10/8, 172.16/12,
+// 192.168/16, 100.64/10). Vorher nannte assets/review.js die Tailnet-Adresse der Konsole.
+test("ausgelieferte dateien nennen keine adresse aus einem privaten netz", () => {
+  const PRIVATE = /\b(10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})\b/;
+  const files = [];
+  const walk = (dir, ok) => { for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) walk(p, ok); else if (ok.test(e.name)) files.push(p); } };
+  walk("assets", /\.(js|css|json|svg)$/); for (const d of ["docs-site", "docs-dev", "atrium-site"]) walk(d, /\.(md|json|html)$/);
+  for (const e of readdirSync(ROOT)) if (/\.html$/.test(e)) files.push(e);
+  assert.ok(files.length > 60, "zu wenige Dateien gefunden: " + files.length);
+  for (const f of files) { const m = PRIVATE.exec(readFileSync(join(ROOT, f), "utf8")); assert.equal(m && m[0], null, f); }
+});

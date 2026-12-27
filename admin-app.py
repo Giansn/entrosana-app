@@ -59,6 +59,12 @@ TOKEN = TOKEN_FILE.read_text().strip()
 TAILNET_OPEN = True   # Konsole im Tailnet ohne Schlüssel; _src_ok() lässt nur Loopback und 100.64.0.0/10 durch
 # 2026-10-31 (Gap 2.1): im Tailnet nur Geräte des eigenen Kontos, nicht geteilte oder getaggte Knoten.
 TAILNET_LOGINS = {x.strip() for x in os.environ.get("ADMIN_TAILNET_LOGINS", "Giansn@github").split(",") if x.strip()}
+# Die Adressen, unter denen diese Konsole aufgerufen wird (2026-12-27, Audit Fund 4): HOST:PORT, dazu was in
+# ADMIN_HOSTS steht (mit Komma getrennt, etwa ein MagicDNS-Name mit Port). Host-Kopf und Origin jeder Anfrage müssen
+# eine davon nennen, siehe _own_host() und _own_origin(). Im Tailnet ist die Herkunftsadresse der Ausweis
+# (TAILNET_OPEN): ohne diese Prüfung handelte jede fremde Seite, die der Eigentümer öffnet, mit seinem Ausweis.
+OWN_HOSTS = ({(f"[{HOST}]:{PORT}" if ":" in HOST else f"{HOST}:{PORT}").lower()}
+             | {x.strip().lower() for x in os.environ.get("ADMIN_HOSTS", "").split(",") if x.strip()})
 _WHOIS = {}   # ip -> (zeit, erlaubt)
 
 
@@ -604,6 +610,11 @@ def cat_entries():
 
 
 def cat_write(slug, werte: dict):
+    # Nur Text (2026-12-27, Audit Fund 4). Unten schneidet json.dumps(wert)[1:-1] die Anführungszeichen eines Textes
+    # ab; bei einer Liste waren es deren Klammern, und aus ["+code+"] wurde in catalogue.js «"title":""+code+""»:
+    # Code, den jede Seite als eigenes Skript lädt und den beide Dienste beim Lesen des Katalogs ausführen (vm).
+    if not isinstance(werte, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in werte.items()):
+        raise ValueError("Werte müssen Text sein")
     src, eintraege = cat_entries()
     e = next((x for x in eintraege if x["slug"] == slug), None)
     if not e:
@@ -2469,6 +2480,15 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             return False
 
+    def _own_host(self):
+        """Die Konsole antwortet nur unter ihrer eigenen Adresse: ein fremder Name, der auf sie zeigt (DNS-Rebinding), bekommt 403."""
+        return (self.headers.get("Host") or "").strip().lower() in OWN_HOSTS
+
+    def _own_origin(self):
+        """Schreiben nur von der eigenen Seite: der Browser schickt bei POST den Origin mit, und der muss die Konsole selbst sein."""
+        o = (self.headers.get("Origin") or "").strip().lower()
+        return any(o == scheme + h for h in OWN_HOSTS for scheme in ("http://", "https://"))
+
     def _send(self, code, body, ctype="text/html; charset=utf-8", extra=None):
         data = body if isinstance(body, bytes) else body.encode("utf-8")
         self.send_response(code)
@@ -2493,7 +2513,7 @@ class H(BaseHTTPRequestHandler):
         return bool(m and TOKEN and hmac.compare_digest(m.group(1), TOKEN))
 
     def do_GET(self):
-        if not self._src_ok():
+        if not self._src_ok() or not self._own_host():
             self._send(403, "forbidden", "text/plain")
             return
         u = urlparse(self.path)
@@ -2584,6 +2604,15 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self._src_ok() or not self._authed():
             self._json({"ok": False, "error": "forbidden"}, 403)
+            return
+        # 2026-12-27 (Audit Fund 4): nur von der eigenen Seite und nur als JSON. Ein Formular einer fremden Seite kann
+        # weder den Origin der Konsole tragen noch application/json schicken; vorher wurde beides nicht angesehen und
+        # jeder Rumpf als JSON gelesen (auch text/plain, wie ein Formular es schickt).
+        if not self._own_host() or not self._own_origin():
+            self._json({"ok": False, "error": "fremde Herkunft: Schreiben nur von der Seite der Konsole selbst"}, 403)
+            return
+        if (self.headers.get("Content-Type") or "").split(";")[0].strip().lower() != "application/json":
+            self._json({"ok": False, "error": "nur application/json"}, 415)
             return
         u = urlparse(self.path)
         try:

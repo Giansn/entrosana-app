@@ -15485,7 +15485,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:145"
+  "at": "assets/review.js:147"
  },
  "review.apps.approved": {
   "text": "approved",
@@ -15496,7 +15496,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:162"
+  "at": "assets/review.js:164"
  },
  "review.apps.decided": {
   "text": "Decided ({n})",
@@ -15507,7 +15507,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:157"
+  "at": "assets/review.js:159"
  },
  "review.apps.decline": {
   "text": "decline",
@@ -15518,7 +15518,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:145"
+  "at": "assets/review.js:147"
  },
  "review.apps.declined": {
   "text": "declined",
@@ -15529,7 +15529,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:162"
+  "at": "assets/review.js:164"
  },
  "review.apps.open": {
   "text": "Open ({n})",
@@ -15540,7 +15540,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:137"
+  "at": "assets/review.js:139"
  },
  "review.apps.placeholder": {
   "text": "Reason, at least three characters",
@@ -15551,7 +15551,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:143"
+  "at": "assets/review.js:145"
  },
  "review.apps.sub": {
   "text": "Collectors who ask to become contributors. Approval needs a reason; it goes to the person by mail.",
@@ -15562,7 +15562,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:130"
+  "at": "assets/review.js:132"
  },
  "review.apps.title": {
   "text": "Applications",
@@ -15573,7 +15573,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:130"
+  "at": "assets/review.js:132"
  },
  "review.closed.sub": {
   "text": "Your account is not a reviewer. The queue stays closed to it.",
@@ -15606,7 +15606,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:115"
+  "at": "assets/review.js:117"
  },
  "review.decide.eyebrow": {
   "text": "Decide",
@@ -15617,7 +15617,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:112"
+  "at": "assets/review.js:114"
  },
  "review.decide.ownerOnly": {
   "text": "Publishing, and taking a module back, is the owner's step. You can admit, hold or reject.",
@@ -15628,7 +15628,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:110"
+  "at": "assets/review.js:112"
  },
  "review.decide.placeholder": {
   "text": "Reason, at least three characters; it goes to the person by mail.",
@@ -15639,7 +15639,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:114"
+  "at": "assets/review.js:116"
  },
  "review.detail.actor": {
   "text": "actor {id}",
@@ -15650,7 +15650,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:85"
+  "at": "assets/review.js:87"
  },
  "review.detail.area": {
   "text": "Area",
@@ -15661,7 +15661,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:84"
+  "at": "assets/review.js:86"
  },
  "review.detail.attrKeep": {
   "text": "stays when the data is erased",
@@ -15672,7 +15672,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:86"
+  "at": "assets/review.js:88"
  },
  "review.detail.attrRemove": {
   "text": "goes with the data",
@@ -15683,7 +15683,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:86"
+  "at": "assets/review.js:88"
  },
  "review.detail.attribution": {
   "text": "Attribution",
@@ -15694,7 +15694,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:86"
+  "at": "assets/review.js:88"
  },
  "review.detail.back": {
   "text": "‹ Back to the queue",
@@ -15705,7 +15705,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:75"
+  "at": "assets/review.js:77"
  },
  "review.detail.confirmed": {
   "text": "Confirmed",
@@ -15716,7 +15716,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:84"
+  "at": "assets/review.js:86"
  },
  "review.detail.decided": {
   "text": "Decided",
@@ -15727,7 +15727,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:85"
+  "at": "assets/review.js:87"
  },
  "review.detail.files": {
   "text": "Files",
@@ -15738,7 +15738,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:92"
+  "at": "assets/review.js:94"
  },
  "review.detail.proposal": {
   "text": "Proposal",
@@ -15749,7 +15749,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:91"
+  "at": "assets/review.js:93"
  },
  "review.detail.published": {
   "text": "Published",
@@ -15760,7 +15760,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:86"
+  "at": "assets/review.js:88"
  },
  "review.detail.reason": {
   "text": "Reason",
@@ -15771,7 +15771,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:85"
+  "at": "assets/review.js:87"
  },
  "review.detail.received": {
   "text": "Received",
@@ -15782,7 +15782,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:84"
+  "at": "assets/review.js:86"
  },
  "review.detail.records": {
   "text": "Records of the submitter",
@@ -15793,7 +15793,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:96"
+  "at": "assets/review.js:98"
  },
  "review.detail.status": {
   "text": "Status",
@@ -15804,7 +15804,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:84"
+  "at": "assets/review.js:86"
  },
  "review.detail.submitter": {
   "text": "Submitter",
@@ -15815,7 +15815,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:87"
+  "at": "assets/review.js:89"
  },
  "review.detail.title": {
   "text": "Contribution #{id}",
@@ -15826,7 +15826,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:74"
+  "at": "assets/review.js:76"
  },
  "review.detail.trail": {
   "text": "Trail",
@@ -15837,7 +15837,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:87"
+  "at": "assets/review.js:89"
  },
  "review.detail.trailBad": {
   "text": "does not verify",
@@ -15848,7 +15848,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:87"
+  "at": "assets/review.js:89"
  },
  "review.detail.trailNone": {
   "text": "nothing sent",
@@ -15859,7 +15859,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:87"
+  "at": "assets/review.js:89"
  },
  "review.detail.trailOk": {
   "text": "verified on the server",
@@ -15870,7 +15870,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:87"
+  "at": "assets/review.js:89"
  },
  "review.done": {
   "text": "done",
@@ -15881,7 +15881,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:64"
+  "at": "assets/review.js:66"
  },
  "review.eyebrow": {
   "text": "Team",
@@ -15914,7 +15914,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:47"
+  "at": "assets/review.js:49"
  },
  "review.filter.confirmed": {
   "text": "confirmed",
@@ -15991,7 +15991,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:104"
+  "at": "assets/review.js:106"
  },
  "review.gate.collector.after": {
   "text": " if they applied.",
@@ -16002,7 +16002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:105"
+  "at": "assets/review.js:107"
  },
  "review.gate.collector.before": {
   "text": "The person is a collector. Approve them under ",
@@ -16013,7 +16013,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:105"
+  "at": "assets/review.js:107"
  },
  "review.gate.collector.link": {
   "text": "Applications",
@@ -16024,7 +16024,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:105"
+  "at": "assets/review.js:107"
  },
  "review.gate.eyebrow": {
   "text": "Before publication",
@@ -16035,7 +16035,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:103"
+  "at": "assets/review.js:105"
  },
  "review.gate.open": {
   "text": "All checks pass: name, standing, area, title, proposal, file links.",
@@ -16046,7 +16046,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:104"
+  "at": "assets/review.js:106"
  },
  "review.list.empty": {
   "text": "Nothing here.",
@@ -16057,7 +16057,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:56"
+  "at": "assets/review.js:58"
  },
  "review.list.open": {
   "text": "Open",
@@ -16068,7 +16068,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:67"
+  "at": "assets/review.js:69"
  },
  "review.list.sub": {
   "text": "Every decision needs a reason; it goes to the person by mail and into the chain.",
@@ -16079,7 +16079,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:44"
+  "at": "assets/review.js:46"
  },
  "review.list.title": {
   "text": "Review queue",
@@ -16090,7 +16090,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:44"
+  "at": "assets/review.js:46"
  },
  "review.list.trail": {
   "text": "Trail: {trail}",
@@ -16101,7 +16101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:66"
+  "at": "assets/review.js:68"
  },
  "review.list.trailOk": {
   "text": "verified",
@@ -16112,7 +16112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:66"
+  "at": "assets/review.js:68"
  },
  "review.list.trailWrong": {
   "text": "wrong",
@@ -16123,7 +16123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:66"
+  "at": "assets/review.js:68"
  },
  "review.loading": {
   "text": "Loading…",
@@ -16134,7 +16134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:51"
+  "at": "assets/review.js:53"
  },
  "review.members.count.one": {
   "text": "{count} account",
@@ -16145,7 +16145,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/review.js:179"
+  "at": "assets/review.js:181"
  },
  "review.members.count.other": {
   "text": "{count} accounts",
@@ -16156,7 +16156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/review.js:179"
+  "at": "assets/review.js:181"
  },
  "review.members.counts": {
   "text": "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted",
@@ -16167,7 +16167,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:190"
+  "at": "assets/review.js:192"
  },
  "review.members.noName": {
   "text": "(no name yet)",
@@ -16178,7 +16178,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:184"
+  "at": "assets/review.js:186"
  },
  "review.members.profile": {
   "text": "Profile",
@@ -16189,7 +16189,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:191"
+  "at": "assets/review.js:193"
  },
  "review.members.roles": {
   "text": "roles: {roles}",
@@ -16200,7 +16200,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:189"
+  "at": "assets/review.js:191"
  },
  "review.members.since": {
   "text": "since {date}",
@@ -16211,7 +16211,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:183"
+  "at": "assets/review.js:185"
  },
  "review.members.sub": {
   "text": "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server.",
@@ -16222,7 +16222,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:172"
+  "at": "assets/review.js:174"
  },
  "review.members.title": {
   "text": "Members",
@@ -16233,7 +16233,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:172"
+  "at": "assets/review.js:174"
  },
  "review.nav.applications": {
   "text": "Applications",
@@ -16247,15 +16247,15 @@
   "at": "assets/review.js:35"
  },
  "review.nav.console": {
-  "text": "Console :8396 ↗",
-  "src": "7a8126e7",
+  "text": "The owner's console (port 8396) is reachable only inside the owner's private network.",
+  "src": "95db70de",
   "where": [
    "assets/review.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:38"
+  "at": "assets/review.js:40"
  },
  "review.nav.members": {
   "text": "Members",
@@ -16354,7 +16354,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:94"
+  "at": "assets/review.js:96"
  },
  "review.reasonMissing": {
   "text": "Reason missing.",
@@ -16365,7 +16365,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:117"
+  "at": "assets/review.js:119"
  },
  "review.records.hash": {
   "text": "hash",
@@ -16376,7 +16376,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:97"
+  "at": "assets/review.js:99"
  },
  "review.records.kind": {
   "text": "kind",
@@ -16387,7 +16387,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:97"
+  "at": "assets/review.js:99"
  },
  "review.records.text": {
   "text": "text",
@@ -16398,7 +16398,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:97"
+  "at": "assets/review.js:99"
  },
  "review.records.when": {
   "text": "when",
@@ -16409,7 +16409,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:97"
+  "at": "assets/review.js:99"
  },
  "review.signIn": {
   "text": "Sign in",
@@ -16453,7 +16453,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:170"
+  "at": "assets/review.js:172"
  },
  "review.standing.contributor": {
   "text": "contributor",
@@ -16464,7 +16464,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:170"
+  "at": "assets/review.js:172"
  },
  "review.standing.owner": {
   "text": "owner",
@@ -16475,7 +16475,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:170"
+  "at": "assets/review.js:172"
  },
  "review.standing.reviewer": {
   "text": "reviewer",
@@ -16486,7 +16486,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:170"
+  "at": "assets/review.js:172"
  },
  "review.state.admitted": {
   "text": "admitted, not published",
@@ -16574,7 +16574,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/review.js:122"
+  "at": "assets/review.js:124"
  },
  "search.ctrlK": {
   "text": "Ctrl K",

@@ -35,7 +35,9 @@
     [["queue", t("review.nav.proposals", "Proposals"), "/review"], ["applications", t("review.nav.applications", "Applications"), "/review?tab=applications"], ["members", t("review.nav.members", "Members"), "/review?tab=members"]].forEach(function (t) {
       var a = el("a", "chip" + (t[0] === active ? " chip--on" : ""), t[1]); a.href = t[2]; chips.appendChild(a);
     });
-    var c = el("a", "chip", t("review.nav.console", "Console :8396 ↗")); c.href = "http://100.115.236.97:8396/contributions"; c.target = "_blank"; c.rel = "noopener"; chips.appendChild(c);
+    // Kein Verweis mehr auf die Konsole (2026-12-27, Audit Fund 4): ihre Adresse liegt im privaten Netz des Eigentümers
+    // und stand hier in einer Datei, die jeder Besucher laden kann. Wer sie braucht, hat sie; hier steht nur, dass es sie gibt.
+    chips.appendChild(el("span", "fine", t("review.nav.console", "The owner's console (port 8396) is reachable only inside the owner's private network.")));
     return chips;
   }
 
