@@ -1,0 +1,102 @@
+// services-check.test.mjs — eine Prüfung liest nur, was sie braucht, und hält den Dienst nicht in einer Schleife
+// (Audit 2026-12-27, Fund 3). Vorher las die «mcp:»-Prüfung jede Antwort ganz (r.text()), auch wenige Kilobyte
+// gzip, die sich zu Hunderten Megabyte entfalten: der Dienst lief aus seinem Speicher (MemoryMax=256M). Weil
+// last_checked erst nach der Prüfung geschrieben wurde, kam derselbe Eintrag nach jedem Neustart wieder als
+// erster dran. Gestellte Gegenstellen auf 127.0.0.1, kein Netz.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { createGzip } from "node:zlib";
+import { spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+import { open } from "../db.mjs";
+import { issueToken } from "../auth.mjs";
+import { runCheck } from "../services.mjs";
+
+const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
+const MB = 1024 * 1024;
+const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
+// Eine Prüfung, wie der Dienst sie für das Konto des Eigentümers fährt (er darf 127.0.0.1 messen lassen).
+const check = (svc) => runCheck(svc);
+
+test("mcp-prüfung: eine riesige antwort wird nach der obergrenze abgebrochen, nicht zu ende gelesen", async () => {
+  const TOTAL = 64 * MB; let sent = 0, early = false, enc = null;
+  const srv = createServer((req, res) => {
+    enc = req.headers["accept-encoding"] || null;
+    req.resume(); req.on("end", () => {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      const chunk = Buffer.alloc(MB, 0x20);
+      res.on("close", () => { if (!res.writableFinished) early = true; });
+      const pump = () => { while (sent < TOTAL && !res.destroyed) { sent += chunk.length; if (!res.write(chunk)) return res.once("drain", pump); } if (!res.destroyed) res.end(); };
+      pump();
+    });
+  });
+  const port = await listen(srv);
+  try {
+    const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/` });
+    assert.equal(out.state, "off"); assert.match(out.status, /not an MCP endpoint \(200\)/);
+    assert.equal(enc, "identity", "die Prüfung bittet um eine unkomprimierte Antwort");
+    for (let i = 0; i < 100 && !early; i++) await new Promise(r => setTimeout(r, 20));
+    assert.ok(early, "die Gegenstelle konnte ihre ganze Antwort loswerden");
+    assert.ok(sent < TOTAL / 2, `abgeholt wurden rund ${Math.round(sent / MB)} von ${TOTAL / MB} MB`);
+  } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+test("mcp-prüfung: wenige kilobyte gzip, die sich zu 96 MB entfalten, kosten den dienst keinen speicher", async () => {
+  const INFLATED = 96; let wire = 0;
+  const srv = createServer((req, res) => {
+    req.resume(); req.on("end", () => {
+      res.writeHead(200, { "Content-Type": "application/json", "Content-Encoding": "gzip" });   // auch ungefragt
+      const gz = createGzip({ level: 9 }); gz.on("data", c => { wire += c.length; }); gz.on("error", () => {}); gz.pipe(res);
+      res.on("close", () => gz.destroy());
+      const chunk = Buffer.alloc(MB, 0x20); let i = 0;
+      const pump = () => { while (i < INFLATED && !gz.destroyed) { i++; if (!gz.write(chunk)) return gz.once("drain", pump); } if (!gz.destroyed) gz.end(); };
+      pump();
+    });
+  });
+  const port = await listen(srv);
+  try {
+    const before = process.resourceUsage().maxRSS;                    // Höchststand des Prozesses bisher, in KB
+    const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/` });
+    const grown = (process.resourceUsage().maxRSS - before) / 1024;
+    assert.equal(out.state, "off");
+    assert.ok(wire < MB, `auf der Leitung waren es ${Math.round(wire / 1024)} KB`);
+    assert.ok(grown < 48, `der Höchststand an Speicher stieg um ${Math.round(grown)} MB`);
+  } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+// Die Uhrzeit steht, bevor die Prüfung läuft: stirbt der Dienst mittendrin, ist der Eintrag nicht gleich wieder fällig.
+test("dienst anlegen: last_checked ist geschrieben, während die erste prüfung noch läuft", async () => {
+  let arrived, release; const reached = new Promise(r => { arrived = r; }), hold = new Promise(r => { release = r; });
+  const slow = createServer(async (req, res) => { arrived(); await hold; res.writeHead(204); res.end(); });
+  const slowPort = await listen(slow);
+  const dir = mkdtempSync(join(tmpdir(), "entrosana-svc-"));
+  const { db } = open(join(dir, "hub.sqlite"));
+  const now = new Date().toISOString();
+  const owner = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','owner@example.org','Otto',?)").run(now).lastInsertRowid;
+  db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?, 'owner', ?)").run(owner, now);   // nur der Eigentümer darf 127.0.0.1 eintragen
+  const { token } = issueToken(db, owner);
+  db.close();
+  const port = 40000 + Math.floor(Math.random() * 20000);
+  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port),
+    DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true" } });
+  const base = `http://127.0.0.1:${port}`;
+  try {
+    for (let i = 0; ; i++) { try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw new Error("server did not start"); await new Promise(r => setTimeout(r, 50)); } }
+    const pending = fetch(base + "/api/me/services", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "langsam", check: `url:http://127.0.0.1:${slowPort}/` }) });
+    await reached;                                                    // die Prüfung ist unterwegs und bleibt es, bis release()
+    const ro = new DatabaseSync(join(dir, "hub.sqlite"), { readOnly: true });
+    const row = ro.prepare("SELECT last_checked, last_state FROM services").get(); ro.close();
+    assert.ok(row, "der Eintrag steht noch nicht in der Datenbank");
+    assert.ok(row.last_checked, "last_checked ist während der Prüfung noch leer");
+    assert.equal(row.last_state, null);                               // das Ergebnis kommt erst danach
+    release();
+    const r = await pending; assert.equal(r.status, 200);
+    const item = (await r.json()).item; assert.equal(item.state, "ok"); assert.match(item.status, /^204 · /);
+  } finally { release(); child.kill(); slow.closeAllConnections(); slow.close(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});

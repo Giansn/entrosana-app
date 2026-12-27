@@ -16,6 +16,11 @@ export const PLACES = ["via tunnel", "cloudflared", "LAN", "tailnet", "container
 export const INTERVALS = [5, 15, 60, 240, 1440];
 export const MAX_PER_ACTOR = 30;
 const TIMEOUT = 8000;
+// Von einer Antwort wird höchstens so viel gelesen (2026-12-27, Audit Fund 3). Vorher holte die «mcp:»-Prüfung jede
+// Antwort ganz (r.text()): wenige Kilobyte gzip, die sich zu Hunderten Megabyte entfalten, und der Dienst lief aus
+// seinem Speicher (MemoryMax=256M). Eine Antwort auf initialize oder tools/list ist viel kleiner; ist sie doch
+// einmal grösser, endet sie hier mitten im Text und zählt als «tools not listed».
+const MAX_BODY = 1024 * 1024;
 
 export function parseCheck(check) {
   const s = String(check || "").trim();
@@ -80,15 +85,25 @@ async function checkUrl(target) {
   } catch (e) { return { state: "off", status: e.name === "AbortError" ? "no answer within 8 s" : "unreachable: " + String(e.cause?.code || e.message).slice(0, 60), ms: Date.now() - t0 }; }
   finally { w.done(); }
 }
+// Stückweise lesen und bei max aufhören; cancel() schliesst die Verbindung, der Rest wird nie abgeholt (und nie entpackt).
+async function readCapped(r, max = MAX_BODY) {
+  if (!r.body) return "";
+  const reader = r.body.getReader(), chunks = []; let size = 0;
+  try {
+    while (size < max) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; }
+  } finally { try { await reader.cancel(); } catch { /* schon zu */ } }
+  return Buffer.concat(chunks).subarray(0, max).toString("utf8");
+}
 async function rpc(target, body, session, signal) {
-  const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "entrosana-hub-check/1", "MCP-Protocol-Version": "2025-06-18" };
+  // Accept-Encoding identity: die Antwort soll unkomprimiert kommen. Hält sich die Gegenstelle nicht daran, begrenzt readCapped() trotzdem.
+  const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "Accept-Encoding": "identity", "User-Agent": "entrosana-hub-check/1", "MCP-Protocol-Version": "2025-06-18" };
   if (session) h["Mcp-Session-Id"] = session;
   const r = await fetch(target, { method: "POST", headers: h, body: JSON.stringify(body), signal });
   const sid = r.headers.get("mcp-session-id") || session;
   const ct = r.headers.get("content-type") || "";
   let msg = null;
   if (r.status === 202 || r.status === 204) return { status: r.status, sid, msg: null };
-  const text = await r.text();
+  const text = await readCapped(r);
   if (ct.includes("text/event-stream")) {
     for (const line of text.split("\n")) if (line.startsWith("data:")) { try { const j = JSON.parse(line.slice(5).trim()); if (j.id === body.id || j.result || j.error) { msg = j; break; } } catch {} }
   } else { try { msg = JSON.parse(text); } catch {} }

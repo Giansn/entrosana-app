@@ -553,6 +553,10 @@ const svcOf = (ctx, id) => {
 };
 async function svcCheckAndStore(r) {
   if (r.kind === "webhook") return;
+  // Erst die Uhrzeit, dann die Prüfung (2026-12-27, Audit Fund 3). Vorher stand last_checked erst nach der Prüfung:
+  // endete der Dienst mittendrin, blieb das Feld leer, die Prüfuhr nahm denselben Eintrag 20 Sekunden nach jedem
+  // Neustart wieder als ersten dran, und ein einziges Ziel hielt den Dienst in der Schleife.
+  db.prepare("UPDATE services SET last_checked = ? WHERE id = ?").run(new Date().toISOString(), r.id);
   const res = await runCheck(r);
   db.prepare("UPDATE services SET last_state = ?, last_status = ?, last_checked = ?, last_ms = ? WHERE id = ?").run(res.state, String(res.status).slice(0, 160), new Date().toISOString(), res.ms | 0, r.id);
 }

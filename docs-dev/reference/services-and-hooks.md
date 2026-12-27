@@ -75,4 +75,4 @@ An unknown key answers 404; 600 calls an hour per address, 429 beyond. The state
 
 ## How checks run
 
-A timer on the platform's server runs due checks every minute, at most three at a time; an address check waits up to ten seconds for an answer. Results are kept per service: last state, last status text, time and duration.
+A timer on the platform's server runs due checks every minute, at most three at a time. A check waits up to eight seconds for an answer, and of an MCP server's answer at most 1 MB is read. Results are kept per service: last state, last status text, time and duration.
