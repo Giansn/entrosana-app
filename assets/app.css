@@ -1852,6 +1852,9 @@ html{ scrollbar-gutter:stable }
 .palette__group .eyebrow{ margin:.2rem .55rem .25rem; font-size:.68rem }
 .palette__row{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.15rem .8rem; padding:.55rem .6rem; border-radius:10px; color:var(--ink); text-decoration:none }
 .palette__row:hover, .palette__row.is-hi{ background:color-mix(in srgb, var(--seal) 12%, transparent) }
+/* Auf der Tönung der markierten Zeile hatte die leise Schrift (Art und zweite Zeile) nur 4.03:1 (2026-12-27, vierte
+   Runde: axe mit offener Suche; verlangt sind 4.5:1). Dort steht sie in --ink-2: 6.0:1. */
+.palette__row:hover .palette__k, .palette__row.is-hi .palette__k, .palette__row:hover .palette__l, .palette__row.is-hi .palette__l{ color:var(--ink-2) }
 .palette__row:focus-visible{ outline:2px solid var(--seal); outline-offset:-2px }
 .palette__t{ font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 .palette__k{ font-family:var(--font-mono); font-size:.68rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; align-self:center; white-space:nowrap }
