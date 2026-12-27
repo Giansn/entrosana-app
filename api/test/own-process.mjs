@@ -11,6 +11,7 @@
 // spec: { checks: [{ kind, target }], timeout, held } — held ist die Adresse einer Gegenstelle, die unter /held sagt,
 // wie viele Anfragen sie gerade festhält, und sie unter /release loslässt. Die Prüfungen laufen wie für den
 // Eigentümer (owner), denn die Gegenstellen stehen auf 127.0.0.1.
+// program(source, env) fährt daneben ein beliebiges kleines Programm in einem eigenen Prozess.
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +23,16 @@ export function apart(spec) {
     const child = spawn(process.execPath, ["--no-warnings", "--expose-gc", SELF, JSON.stringify(spec)], { stdio: ["ignore", "pipe", "pipe"] });
     let out = "", err = ""; child.stdout.on("data", (d) => { out += d; }); child.stderr.on("data", (d) => { err += d; });
     child.on("close", (code) => { try { if (code !== 0) throw new Error("exit " + code); done(JSON.parse(out)); } catch (e) { fail(new Error("own-process: " + e.message + " " + err.trim().slice(0, 300))); } });
+  });
+}
+
+// Ein Programm (der Text eines Moduls) in einem eigenen Prozess: wie er endete und was er ausgab. Für alles, was den
+// Prozess beenden kann, und für Einstellungen, die nur beim Start gelesen werden (env).
+export function program(source, env = {}) {
+  return new Promise((done) => {
+    const child = spawn(process.execPath, ["--no-warnings", "--input-type=module", "-e", source], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, ...env } });
+    let out = "", err = ""; child.stdout.on("data", (d) => { out += d; }); child.stderr.on("data", (d) => { err += d; });
+    child.on("close", (code, signal) => done({ code, signal, out: out.trim(), err: err.trim() }));
   });
 }
 

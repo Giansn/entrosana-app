@@ -113,7 +113,22 @@ function privateIp(ip) {
 // diese Threads), und die Frist der Prüfung bricht die Frage ab. Dieser Resolver kennt nur das DNS, keine
 // /etc/hosts und keine Suchdomäne: für den Eigentümer bleibt es darum beim Systemresolver.
 // SVC_DNS: andere Nameserver für diese Auflösung (mit Komma getrennt, auch als adresse:port), sonst die des Systems.
-const DNS_SERVERS = String(process.env.SVC_DNS || "").split(",").map(x => x.trim()).filter(Boolean);
+// Geprüft wird die Angabe beim Start (2026-12-27, dritte Runde, S8): je Eintrag eine Adresse, wahlweise mit einem
+// Port von 1 bis 65535 («adresse», «adresse:port», «[adresse]:port»). Vorher ging sie ungeprüft an den Resolver:
+// «adresse:0» beendete den ganzen Prozess bei der ersten Namensprüfung (eine Zusicherung in Nodes cares_wrap, Ausgang
+// 134), andere Schreibfehler machten jede Namensprüfung zu «name does not resolve». Was nicht brauchbar ist, wird
+// jetzt übergangen und in einer Zeile auf stderr genannt; bleibt nichts Brauchbares, gelten die Nameserver des Systems.
+export function dnsServers(value, warn = (line) => console.error(line)) {
+  const good = [], bad = [];
+  for (const entry of String(value || "").split(",").map((x) => x.trim()).filter(Boolean)) {
+    const m = isIP(entry) ? [entry, entry] : /^\[([^\]]+)\](?::(\d{1,5}))?$/.exec(entry) || /^([^:]+):(\d{1,5})$/.exec(entry);
+    const address = m ? m[1] : "", port = m && m[2] !== undefined ? Number(m[2]) : 53;
+    if (isIP(address) && port >= 1 && port <= 65535) good.push(isIP(address) === 6 ? `[${address}]:${port}` : `${address}:${port}`); else bad.push(JSON.stringify(entry.slice(0, 60)));
+  }
+  if (bad.length) warn(`SVC_DNS: ${bad.join(", ")} ignored (an entry is an address, optionally with a port from 1 to 65535); name servers for checks: ${good.join(", ") || "the system's"}`);
+  return good;
+}
+const DNS_SERVERS = dnsServers(process.env.SVC_DNS);
 // Gewartet wird nicht auf beide Familien um jeden Preis (2026-12-27, dritte Runde, S6). Vorher galt: erst wenn A und
 // AAAA beide beantwortet oder aufgegeben waren, und aufgegeben wurde nach rund sieben Sekunden. Ein Name, dessen
 // AAAA-Frage niemand beantwortet (das gibt es bei ehrlichen Diensten), liess sich so gar nicht prüfen: das Anlegen

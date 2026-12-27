@@ -13,7 +13,10 @@ import { DatabaseSync } from "node:sqlite";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { runCheck, guardTarget, vetTarget, resolveOutside, defaultResolver, gate } from "../services.mjs";
+import * as svc from "../services.mjs";
 import { dnsStandIn } from "./dns-stand-in.mjs";
+import { program } from "./own-process.mjs";
+import { pathToFileURL } from "node:url";
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
@@ -122,6 +125,33 @@ test("zielschutz: ein name, dessen AAAA-frage niemand beantwortet, lässt sich p
     assert.equal(create.out, null); assert.ok(create.ms < 2800, `das Anlegen wartete ${create.ms} ms auf den Namen`);
     assert.equal(silent.out, "name does not resolve"); assert.ok(silent.ms < 5000, `ein Name ohne jede Antwort hielt das Anlegen ${silent.ms} ms auf`);
   } finally { await dns.close(); }
+});
+
+// Dritte Runde (S8): SVC_DNS ging ungeprüft an den Resolver. «adresse:0» beendete den ganzen Prozess bei der ersten
+// Namensprüfung (eine Zusicherung in Nodes cares_wrap, SIGABRT), und ein einziger Schreibfehler neben einem guten
+// Eintrag machte jede Namensprüfung zu «name does not resolve». Jetzt wird die Angabe beim Start geprüft: was nicht
+// brauchbar ist, wird übergangen und in einer Zeile auf stderr genannt.
+test("zielschutz: SVC_DNS wird beim start geprüft, unbrauchbares übergangen und genannt, und der dienst endet nie daran", async () => {
+  const dns = await dnsStandIn((name, family) => family === 4 ? ["93.184.216.34"] : []);
+  const MODULE = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "services.mjs")).href;
+  // Der Dienst mit dieser Einstellung: eine Namensprüfung für ein fremdes Konto, wie beim Anlegen eines Eintrags.
+  const start = (value) => program(`const s = await import(${JSON.stringify(MODULE)}); console.log(JSON.stringify(await s.guardTarget("oeffentlich.test", false)));`, { SVC_DNS: value });
+  try {
+    for (const value of ["127.0.0.1:0," + dns.server, dns.server + ",127.0.0.1:0", "unsinn," + dns.server]) {
+      const r = await start(value), what = value.replace(dns.server, "<gut>");
+      assert.deepEqual([r.code, r.signal, r.out], [0, null, "null"], `SVC_DNS=${what}: der Prozess endete mit ${r.signal || r.code}, die Namensprüfung sagte ${r.out || "nichts"}`);
+      assert.match(r.err, /^SVC_DNS: "(127\.0\.0\.1:0|unsinn)" ignored \(an entry is an address, optionally with a port from 1 to 65535\); name servers for checks: 127\.0\.0\.1:\d+$/, what);
+    }
+    const fine = await start(dns.server); assert.deepEqual([fine.code, fine.out, fine.err], [0, "null", ""]);     // eine brauchbare Angabe: keine Zeile
+  } finally { await dns.close(); }
+  // Die Regel für sich: eine Adresse, wahlweise mit Port von 1 bis 65535; alles andere fällt heraus, in einer Zeile.
+  const lines = [], rule = (value) => svc.dnsServers(value, (line) => lines.push(line));
+  assert.deepEqual(rule("192.0.2.53, 192.0.2.54:5353 ,[2001:db8::53]:53,2001:db8::54,[2001:db8::55]"), ["192.0.2.53:53", "192.0.2.54:5353", "[2001:db8::53]:53", "[2001:db8::54]:53", "[2001:db8::55]:53"]);
+  assert.deepEqual([rule(""), rule(undefined), rule(" , "), lines], [[], [], [], []]);
+  for (const bad of ["192.0.2.53:0", "192.0.2.53:65536", "192.0.2.53:99999", "192.0.2.53:-1", "192.0.2.53:1e3", "192.0.2.53:", "192.0.2.53:53:53", "[2001:db8::53]:0", ":53", "256.1.1.1", "localhost", "ns.example.org:53", "192.0.2.53;rm"]) {
+    lines.length = 0; assert.deepEqual(rule(bad), [], bad); assert.equal(lines.length, 1, bad); assert.match(lines[0], /; name servers for checks: the system's$/);
+  }
+  lines.length = 0; assert.deepEqual(rule("a,192.0.2.53,b,c"), ["192.0.2.53:53"]); assert.deepEqual(lines, ['SVC_DNS: "a", "b", "c" ignored (an entry is an address, optionally with a port from 1 to 65535); name servers for checks: 192.0.2.53:53']);
 });
 
 // A4: nichts begrenzte, wie viele Prüfungen zugleich laufen; das Anlegen hatte keine Stundengrenze, und die Zahl der
