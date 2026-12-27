@@ -1180,7 +1180,10 @@ patterns.push([/^\/api\/me\/files$/, {
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     spend(ctx, ["files:" + ctx.actor.id, LIMITS.uploads, "too many uploads this hour"]);
-    const name = safeName(decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")));
+    // Der Name kommt URL-kodiert im Kopf. Eine kaputte Kodierung («%E0%A4%A», ein einzelnes «%») ist eine falsche
+    // Eingabe (2026-12-27, vierte Runde, N10): bis dahin warf decodeURIComponent() ungefangen, und die Antwort war 500.
+    let typed; try { typed = decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")); } catch { ctx.req.resume(); throw new HttpError(400, "the file name could not be read"); }
+    const name = safeName(typed);
     const size = Number(ctx.req.headers["content-length"] || 0);
     const count = db.prepare("SELECT COUNT(*) AS n FROM files WHERE actor_id = ?").get(ctx.actor.id).n;
     const chk = checkUpload({ name, size, used: usedBytes(db, ctx.actor.id), count });
