@@ -768,6 +768,11 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/rotate$/, {
   },
 }]);
 // Lebenszeichen: öffentlich, nur die geheime Adresse zählt. GET reicht für einen Cron-Einzeiler.
+// Der Schlüssel steht im Pfad dieser Adresse und gehört darum nicht ins Anfrageprotokoll (2026-12-27, dritte Runde,
+// S13): bis dahin schrieb das Protokoll den Pfad jeder Anfrage ganz, also jeden Schlüssel bei jeder Meldung im
+// Klartext. Wer das Protokoll liest, hätte im Namen jedes Dienstes Lebenszeichen melden können. logPath() schreibt
+// «/api/hooks/-», auch für Adressen, die keine gültigen sind (ein Schlüssel mit Tippfehler ist immer noch fast einer).
+const logPath = (path) => String(path).replace(/\/api\/hooks\/.*$/is, "/api/hooks/-");
 patterns.push([/^\/api\/hooks\/([A-Za-z0-9_-]{20,80})$/, {
   GET: (ctx, [tok]) => hookBeat(ctx, tok, null),
   POST: async (ctx, [tok]) => { let body = {}; try { body = await readJson(ctx.req); } catch {} hookBeat(ctx, tok, body); },
@@ -1226,7 +1231,7 @@ createServer(async (req, res) => {
   const ip = local ? String(req.headers["cf-connecting-ip"] || "127.0.0.1") : req.socket.remoteAddress;
   let actorId = null;
   res.on("finish", () => {
-    log({ m: req.method, p: path, s: res.statusCode, ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e5) / 10, ip, a: actorId });
+    log({ m: req.method, p: logPath(path), s: res.statusCode, ms: Math.round(Number(process.hrtime.bigint() - t0) / 1e5) / 10, ip, a: actorId });
   });
   try {
     if (!url) return send(res, 400, { error: "bad request target" });
@@ -1251,7 +1256,7 @@ createServer(async (req, res) => {
     await handler({ req, res, ip, actor, query: url.searchParams }, params);
   } catch (e) {
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
-    log({ ev: "error", p: path, err: String(e && e.message || e).slice(0, 300) });
+    log({ ev: "error", p: logPath(path), err: String(e && e.message || e).slice(0, 300) });
     if (!res.headersSent) send(res, 500, { error: "internal" });
   }
 }).listen(PORT, HOST, () => {
