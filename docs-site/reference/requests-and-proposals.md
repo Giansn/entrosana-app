@@ -57,7 +57,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 | `attribution` | `keep` or `remove`: whether the module keeps your name if you erase your account |
 | `website` | leave empty |
 
-Signed in with the same address, the proposal is `confirmed` at once and the team is notified. Without a session it is `received`, a confirmation link goes to the address, and it counts once opened; unopened, it is deleted after seven days. The link confirms this proposal only. A proposal without a session creates no account and names none: the name you give travels with the link and becomes the account's name when the address is confirmed for the first time, and an account that exists already is never renamed this way. Five proposals an hour per address and per origin.
+Signed in with the same address, the proposal is `confirmed` at once and the team is notified. Without a session it is `received`, a confirmation link goes to the address, and it counts once opened; unopened, it is deleted after seven days. The link confirms this proposal only. If the confirmation mail could not be sent, the answer says `"mail": false`: no link exists for this proposal, so send it again in a few minutes (the page keeps the form as it is and offers «Send again»); the one without a link is deleted after seven days. A proposal without a session creates no account and names none: the name you give travels with the link and becomes the account's name when the address is confirmed for the first time, and an account that exists already is never renamed this way. Five proposals an hour per address and per origin.
 
 ```json
 {"ok": true, "id": 12, "status": "received", "mail": true, "trail_ok": null}

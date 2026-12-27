@@ -20687,6 +20687,17 @@
   "how": "t()",
   "at": "assets/status.js:78"
  },
+ "submit.again": {
+  "text": "Send again",
+  "src": "f5910557",
+  "where": [
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/submit.js:173"
+ },
  "submit.area.label": {
   "text": "Area",
   "src": "1db5d664",
@@ -21004,7 +21015,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:184"
+  "at": "assets/submit.js:189"
  },
  "submit.mail.subject": {
   "text": "Proposal: {title}",
@@ -21015,7 +21026,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:184"
+  "at": "assets/submit.js:189"
  },
  "submit.name.help": {
   "text": "Admitted modules are published under this name.",
@@ -21048,7 +21059,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:183"
+  "at": "assets/submit.js:188"
  },
  "submit.offline.withFile": {
   "text": "The platform's server is not reachable right now. Your file is safe on this device.",
@@ -21059,7 +21070,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:183"
+  "at": "assets/submit.js:188"
  },
  "submit.prefilled": {
   "text": "Prefilled from your file «{title}» on this device.",
@@ -21103,7 +21114,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:171"
+  "at": "assets/submit.js:177"
  },
  "submit.result.failed": {
   "text": "Not sent ({code}). Nothing was stored.",
@@ -21114,7 +21125,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:179"
+  "at": "assets/submit.js:184"
  },
  "submit.result.follow": {
   "text": "Follow its status",
@@ -21125,7 +21136,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:174"
+  "at": "assets/submit.js:179"
  },
  "submit.result.invalid": {
   "text": "Not sent: {error}.",
@@ -21136,7 +21147,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:178"
+  "at": "assets/submit.js:183"
  },
  "submit.result.invalidInput": {
   "text": "Not sent: invalid input.",
@@ -21147,7 +21158,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:178"
+  "at": "assets/submit.js:183"
  },
  "submit.result.received": {
   "text": "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.",
@@ -21158,18 +21169,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:173"
- },
- "submit.result.signIn": {
-  "text": "Sign in",
-  "src": "744be623",
-  "where": [
-   "assets/submit.js"
-  ],
-  "part": "shell",
-  "bundle": "ui",
-  "how": "t()",
-  "at": "assets/submit.js:174"
+  "at": "assets/submit.js:178"
  },
  "submit.result.tooMany": {
   "text": "Too many attempts from here; try again in an hour.",
@@ -21180,11 +21180,11 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:177"
+  "at": "assets/submit.js:182"
  },
  "submit.result.unsent": {
-  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} and send the proposal again within 7 days (signed in, it counts at once), or write to info@entrosana.com.",
-  "src": "9c4efee0",
+  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again in a few minutes with «Send again», or write to info@entrosana.com.",
+  "src": "17223628",
   "where": [
    "assets/submit.js"
   ],
@@ -21235,7 +21235,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:175"
+  "at": "assets/submit.js:180"
  },
  "submit.summary.help": {
   "text": "A few lines are enough. Nothing has to be finished; we work it out with you.",
@@ -21312,7 +21312,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:176"
+  "at": "assets/submit.js:181"
  },
  "theme.acct.aria": {
   "text": "Your account: {name}",

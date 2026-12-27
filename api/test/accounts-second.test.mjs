@@ -298,3 +298,30 @@ test("adresse der seite: ein gleichnamiges konto ohne öffentliche seite zählt 
     assert.equal((await s.call("GET", "/api/profiles/slug/bruno_privat_" + s.second.id)).s, 404);
   } finally { await s.down(); s.clean(); }
 });
+
+// C9: nach einem Vorschlag, dessen Bestätigungsmail nicht hinausging, blieb der Knopf als «Sent» gesperrt, und die
+// Seite schickte zum Anmelden, wonach das Formular leer war: «send the proposal again» liess sich nicht befolgen.
+test("seite /contribute/submit: geht die bestätigungsmail nicht hinaus, bleibt das formular, und der knopf heisst «Send again»", async () => {
+  let n = 6; const posts = [];
+  const p = await page({ script: "assets/submit.js", hosts: ["submit"], api: {
+    "POST /api/contributions": (r) => { posts.push(r.body); n++; return [202, { ok: true, id: n, status: "received", mail: posts.length > 1, trail_ok: null }]; } } });
+  assert.deepEqual(p.errors, []);
+  const form = p.all(x => x.tag === "form")[0], inputs = form.querySelectorAll("input"), areas = form.querySelectorAll("textarea"), button = p.all(x => x.tag === "button" && x.type === "submit")[0];
+  const by = (type) => inputs.find(i => i.type === type);
+  by("text").value = "Anna Meier"; by("email").value = "anna@example.org"; inputs.filter(i => i.type === "text")[1].value = "Honest records"; areas[0].value = "What it does, in enough words.";
+  for (const s of form.querySelectorAll("select")) if (!s.value) s.value = "social";
+  for (const c of inputs.filter(i => i.type === "checkbox")) c.checked = true;
+  form.fire("submit"); await p.settle();
+  assert.equal(posts.length, 1, "das Formular wurde nicht abgeschickt: " + p.text().slice(-200));
+  assert.match(p.text(), /Received as #7, but the confirmation mail could not be sent just now\. Try again in a few minutes with «Send again», or write to info@entrosana\.com\./);
+  assert.doesNotMatch(p.text(), /within 7 days|Sign in on \/me/);
+  assert.equal(button.disabled, false); assert.equal(button.textContent, "Send again");
+  const kept = () => JSON.parse(p.storage["entrosana-app:submissions"] || "[]");
+  assert.deepEqual(kept(), [], "ein Vorschlag ohne Verweis steht in der Liste des Geräts, obwohl er nie bestätigt werden kann");
+  assert.equal(by("email").value, "anna@example.org"); assert.equal(areas[0].value, "What it does, in enough words.");   // nichts ist geleert
+  // Noch einmal: jetzt geht die Mail hinaus, und erst jetzt ist das Formular erledigt.
+  form.fire("submit"); await p.settle();
+  assert.equal(posts.length, 2); assert.equal(posts[1].title, "Honest records");
+  assert.match(p.text(), /Received as #8\. We sent a link to anna@example\.org/);
+  assert.equal(button.disabled, true); assert.equal(button.textContent, "Sent"); assert.deepEqual(kept(), [8]);
+});

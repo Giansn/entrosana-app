@@ -163,15 +163,20 @@
       .then(function (r) {
         go.disabled = false;
         if (r.s === 202 && r.j.id) {
-          remember(r.j.id);
-          // mail === false: gespeichert, aber der Bestätigungsverweis ging nicht hinaus (etwa die
-          // Mailgrenze je Stunde). Nicht «we sent a link» behaupten; eine Anmeldung auf /me mit
-          // derselben Adresse bestätigt offene Vorschläge ebenfalls (GET /api/verify).
+          // mail === false: gespeichert, aber der Bestätigungsverweis ging nicht hinaus (etwa die Mailgrenze je Stunde).
+          // Dann gibt es zu diesem Vorschlag keinen Verweis, er kann nie bestätigt werden und fällt nach sieben Tagen weg.
+          // Seit der zweiten Runde (2026-12-27, C9) bleibt das Formular darum, wie es ist, und der Knopf heisst «Send
+          // again»: vorher blieb er als «Sent» gesperrt, und die Seite schickte zum Anmelden, wonach das Formular leer war.
           var unsent = r.j.status !== "confirmed" && r.j.mail === false;
+          if (unsent) {
+            say("warn", t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Try again in a few minutes with «Send again», or write to info@entrosana.com.", { id: r.j.id }));
+            go.textContent = t("submit.again", "Send again");
+            return;
+          }
+          remember(r.j.id);
           var msg = r.j.status === "confirmed" ? t("submit.result.confirmed", "Received and confirmed as contribution #{id}.", { id: r.j.id })
-                  : unsent ? t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} and send the proposal again within 7 days (signed in, it counts at once), or write to info@entrosana.com.", { id: r.j.id, email: email.value.trim() })
                   : t("submit.result.received", "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.", { id: r.j.id, email: email.value.trim() });
-          say(unsent ? "warn" : "ok", msg); link(unsent ? "/me" : "/contribute/status?id=" + r.j.id, unsent ? t("submit.result.signIn", "Sign in") : t("submit.result.follow", "Follow its status"));
+          say("ok", msg); link("/contribute/status?id=" + r.j.id, t("submit.result.follow", "Follow its status"));
           go.disabled = true; go.textContent = t("submit.sent", "Sent");
           if (hub) hub.say(t("submit.toast.sent", "Sent to the platform."), "ok"); markDone();
         } else if (r.s === 429) say("warn", t("submit.result.tooMany", "Too many attempts from here; try again in an hour."));
