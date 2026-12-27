@@ -63,7 +63,7 @@
 
   if (!id && !slug) { block(t("profile.eyebrow", "Profile"), t("profile.none.title", "No such profile"), t("profile.none.sub", "The address needs a number, like /p/2, or a name, like /contributors/anna_meier.")); return; }
   fetch(slug ? "/api/profiles/slug/" + slug : "/api/profiles/" + id).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); }).then(function (r) {
-    if (r.s !== 200) { block(t("profile.eyebrow", "Profile"), t("profile.notPublic.title", "No public profile here"), t("profile.notPublic.sub", "Either the address is wrong, or the person has not switched their public page on.")); return; }
+    if (r.s !== 200) { block(t("profile.eyebrow", "Profile"), t("profile.notPublic.title", "No public profile here"), t("profile.notPublic.sub", "Either the address is wrong, or this page is not public.")); return; }
     var p = r.j.profile, pr = p.profile || {};
     document.title = p.name + " | entrosana";
     if (p.slug) {
@@ -224,6 +224,12 @@
       }
     };
     (p.sections && p.sections.length !== undefined ? p.sections : ["about", "documents", "links", "works", "contributions", "journal"]).forEach(function (k) { if (R[k]) R[k](); });
+    // Am Fuss: wie man eine Seite oder eine ihrer Dateien meldet (Entscheid 2026-12-27). Die Meldung geht an info@: dort liest
+    // sie zuerst eine Person. Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
+    // wechseln, und mit der Nummer nimmt das Team eine Seite aus der Öffentlichkeit (api/admin.mjs hold).
+    var say = t("profile.report", "Something wrong with this page or one of its files? Write to {mail}.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
+    ra.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Report: https://entrosana.app/p/" + p.id);
+    rep.appendChild(document.createTextNode(say[0])); rep.appendChild(ra); rep.appendChild(document.createTextNode(say[1] || "")); sec.appendChild(rep);
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }).catch(function () { block(t("profile.eyebrow", "Profile"), t("profile.unreachable.title", "Not reachable"), t("profile.unreachable.sub", "The platform's server is not reachable right now.")); });
   });

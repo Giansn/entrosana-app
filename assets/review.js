@@ -185,15 +185,18 @@
         var pr = a.profile || {};
         var row = el("div", "rev");
         var c1 = el("div", "rev__id"); c1.appendChild(el("span", null, "#" + a.id)); c1.appendChild(document.createElement("br")); c1.appendChild(el("span", "fine", I.t("review.members.since", "since {date}", { date: I.date(a.created, "day", when(a.created).slice(0, 10)) }))); row.appendChild(c1);
-        var c2 = el("div"); var t = el("p", "rev__t"); var page = !!(a.public_page && a.name);   // eine öffentliche Seite gibt es nur eingeschaltet (2026-12-27)
+        var c2 = el("div"); var t = el("p", "rev__t"); var page = !!(a.public_page && a.name && !a.hold);   // eine öffentliche Seite gibt es nur eingeschaltet (2026-12-27), und nicht, solange das Team sie zurückhält (029)
         var ta = el(page ? "a" : "span", null, a.name || I.t("review.members.noName", "(no name yet)")); if (page) ta.href = "/p/" + a.id; t.appendChild(ta); c2.appendChild(t);
+        // Stellt die Seite eine Organisation vor (028), steht das hier, ob sie an ist oder nicht: das Team soll es sehen, bevor es jemand meldet.
+        if (a.page_kind === "organisation") { t.appendChild(document.createTextNode(" ")); t.appendChild(el("span", "tag", I.t("review.members.organisation", "organisation"))); }
         c2.appendChild(el("span", "fine", a.email || ""));
         var line = [pr.role, pr.org, (pr.langs || []).join(", ")].filter(Boolean).join(" · "); if (line) c2.appendChild(el("p", "fine", line));
         if (pr.about) c2.appendChild(el("p", "fine", pr.about));
+        if (a.hold) c2.appendChild(el("p", "fine", I.t("review.members.hold", "Out of public view since {date}: {reason}", { date: I.date(a.hold.since, "day", when(a.hold.since).slice(0, 10)), reason: a.hold.reason })));
         row.appendChild(c2);
         var c3 = el("div"); c3.appendChild(el("span", "chip", STAND[a.standing] || a.standing)); if ((a.roles || []).length) c3.appendChild(el("p", "fine", I.t("review.members.roles", "roles: {roles}", { roles: a.roles.join(", ") }))); row.appendChild(c3);
         row.appendChild(el("div", "fine", I.t("review.members.counts", "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted", { contributions: a.contributions || 0, applications: a.open_applications || 0, devices: a.devices || 0, sent: a.invites_sent || 0, accepted: a.invites_accepted || 0 })));
-        if (page) { var o = el("a", "btn btn--quiet", I.t("review.members.profile", "Profile")); o.href = "/p/" + a.id; row.appendChild(o); } else row.appendChild(el("span", "fine", I.t("review.members.noPage", "no public page")));
+        if (page) { var o = el("a", "btn btn--quiet", I.t("review.members.profile", "Profile")); o.href = "/p/" + a.id; row.appendChild(o); } else row.appendChild(el("span", "fine", a.hold ? I.t("review.members.onHold", "on hold") : I.t("review.members.noPage", "no public page")));
         out.appendChild(row);
       });
     });

@@ -22,6 +22,7 @@
 // - Die Kette bekommt je Speichern eine Zeile mit den Namen der Teile und ihrer Zahl, nie mit dem Inhalt.
 import { append } from "./audit.mjs";
 import { line, lines, plainLinkIn, looksLike } from "./contributions.mjs";
+import { PAGE_OPEN } from "./hold.mjs";
 
 export const KINDS = ["person", "organisation"];
 // Die Abschnitte der öffentlichen Seite in der üblichen Reihenfolge. «works» kam mit 028 dazu, zwischen den Links
@@ -135,7 +136,7 @@ export function sectionOff(key) {
 // Was die öffentliche Seite eines Kontos vorstellt, für Abfragen mit dem Konto als a: «person» oder «organisation», und
 // NULL, solange es keine öffentliche Seite gibt. So steht die Marke «organisation» in der Suche und an den Modulen genau
 // dann, wenn die Seite sie trägt; ist die Seite aus, erfährt niemand, was sie vorstellen würde.
-export const PAGE_KIND = "(CASE WHEN a.kind = 'email' AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL THEN IFNULL((SELECT pk.kind FROM portfolio pk WHERE pk.actor_id = a.id), 'person') END)";
+export const PAGE_KIND = `(CASE WHEN ${PAGE_OPEN} THEN IFNULL((SELECT pk.kind FROM portfolio pk WHERE pk.actor_id = a.id), 'person') END)`;
 
 // Alles, was ein Konto hier hält: für das Formular, für den Export und als Antwort nach dem Speichern.
 export function readPortfolio(db, actorId) {

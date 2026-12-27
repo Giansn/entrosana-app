@@ -8,6 +8,7 @@ Most things the entrosana platform stores have a deletion date; where there is n
 | Profile | what you add: name, organisation, role, line, biography, place, contact, website, languages, picture | until you change or erase it |
 | Journal | your entries, public or private | until you delete them or the account |
 | Portfolio, links, works and papers | the address of your portfolio, what you list for your public page, which sections it shows in which order, and whether it presents a person or an organisation | until you change or erase it |
+| Hold by the team | since when, the reason in the team's words, and when the letter with it went out | until the team lifts the hold or you erase your account |
 | Files | the files you upload, with title and public flag | until you delete them; deleted files leave the nightly archive after about seven weeks at most; for older copies see «Backups» |
 | Proposals, never confirmed | name, address, title, area, the text, links to files you host elsewhere | 7 days |
 | Proposals, confirmed and waiting for a decision | the same | no deletion date; you can withdraw or delete one on its status page |

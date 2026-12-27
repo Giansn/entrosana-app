@@ -13,6 +13,7 @@
 // Die Kette bleibt; sie trägt keine Adressen.
 import { append } from "./audit.mjs";
 import { readPortfolio } from "./portfolio.mjs";
+import { holdOf, holdView } from "./hold.mjs";
 
 export const DAYS = 7;
 export const PURGE_STEP = 200;   // so viele Platzhalter löscht das Aufräumen in einer Transaktion (siehe unten)
@@ -188,6 +189,8 @@ export function* exportPieces(db, actor, { now = new Date(), page = EXPORT_PAGE,
   yield* list("tokens", all("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?", actor.id));
   // Links, Werke, Abschnitte und Art der öffentlichen Seite (028): höchstens 12 Links und 30 Werke, darum ein Stück.
   yield `,"portfolio":${JSON.stringify(readPortfolio(db, actor.id))}`;
+  // Hält das Team zurück, was öffentlich ist: seit wann und warum (029); sonst null.
+  yield `,"hold":${JSON.stringify(holdView(holdOf(db, actor.id)))}`;
   yield "}";
 }
 // Der ganze Export als ein Objekt: für Tests und für alles, was klein ist. Der Dienst schickt die Stücke.

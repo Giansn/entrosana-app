@@ -25,7 +25,7 @@ Publishing is the owner's step alone since 2026-09-10; a reviewer's attempt answ
 
 | Call | What it does |
 |---|---|
-| `GET /api/actors` | every account with roles, standing, profile, counts of contributions, open applications, devices, invitations, services and files, `dormant_notice`, `public_page`, and `confirmed`: the time of the first confirmation, or null for the placeholder of a proposal whose link has not been opened |
+| `GET /api/actors` | every account with roles, standing, profile, counts of contributions, open applications, devices, invitations, services and files, `dormant_notice`, `public_page`, `page_kind` (`person` or `organisation`, also while the page is off), `hold` (`null`, or since when and why the team holds the account out of public view), and `confirmed`: the time of the first confirmation, or null for the placeholder of a proposal whose link has not been opened |
 | `GET /api/invites` | every invitation with inviter and outcome |
 | `GET /api/requests`, `?all=1` | open requests; `PATCH /api/requests/<id>` with `{"handled": true}` marks one |
 | `GET /api/services` | every account's services with account and target, plus the machine snapshot |
@@ -42,3 +42,18 @@ node api/admin.mjs revoke someone@example.org reviewer
 ```
 
 Each is a line in the record trail.
+
+## Holds
+
+The team can take what an account shows to others out of public view and give it back. There is no API call for it; the owner does it on the machine, with the account's e-mail address, its number, or the address from a report: `https://entrosana.app/p/<number>`, `https://entrosana.app/contributors/<name>` or `https://entrosana.app/api/files/<number>/…`:
+
+```bash
+node api/admin.mjs hold https://entrosana.app/p/42 "The page is written in the name of a school that did not agree to it."
+node api/admin.mjs lift 42
+```
+
+Look at the page before you hold it: while a hold stands, it answers 404 to the team as well. Run the command as the user the platform's service runs as; the letter goes out with that user's mail settings.
+
+`hold` acts first and then mails the reason to the account, word for word, so it names no third person. The reason has at most 600 characters. If the letter does not go out, the hold stands and the command says so; the same line again replaces the reason and sends the letter again. `list` shows every hold. What a hold covers is described under [Report a page or a file](/get-started/set-up-your-profile#report-a-page-or-a-file).
+
+A hold and its end are one line each in the record trail, with the account's number and without the reason.

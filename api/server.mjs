@@ -22,6 +22,7 @@ import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs"
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
+import { PAGE_OPEN, holdOf, holdView, eraseHold } from "./hold.mjs";
 import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
@@ -256,6 +257,7 @@ routes.set("GET /api/me", (ctx) => {
   send(ctx.res, 200, { id: a.id, kind: a.kind, email: a.email, name: a.name, created: a.created, roles: [...a.roles], standing: standingOf(a.roles), slug: slugOf(db, a),
     ui_lang: a.ui_lang || null,   // Sprache der Oberfläche (i18n, 2026-12-01); null heisst Englisch
     public_page: !!a.public_page,   // die öffentliche Seite: aus, bis die Person sie einschaltet (027)
+    hold: a.kind === "email" ? holdView(holdOf(db, a.id)) : null,   // hält das Team zurück, was öffentlich ist: seit wann und warum (029)
     profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] },
     avatar: a.avatar ? pictureKeyOf(a.id) : null,   // der Schlüssel des Bildes (siehe pictureKey unten); die Seiten hängen ihn als ?v= an
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
@@ -703,12 +705,12 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors\/(\d{1,12})
 // Beitragende und Punkte je Modul, für die Karten der Modulseite (öffentlich, ohne Konto).
 routes.set("GET /api/modules/meta", (ctx) => {
   const items = {};
-  // page: ob es zu dieser Person eine öffentliche Seite gibt (027); die Karte verweist nur dann auf /p/<nummer>.
+  // page: ob es zu dieser Person eine öffentliche Seite gibt (027, 029); die Karte verweist nur dann auf /p/<nummer>.
   // kind (028): was diese Seite vorstellt; an einer Organisation steht das Wort dann auch beim Namen am Modul.
-  for (const r of db.prepare(`SELECT m.slug, a.id, a.name, a.email, a.confirmed, a.public_page, ${PAGE_KIND} AS page_kind FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added`).all()) {
-    const page = !!(r.public_page && r.confirmed && r.email && r.name);
+  for (const r of db.prepare(`SELECT m.slug, a.id, a.name, ${PAGE_KIND} AS page_kind FROM module_contributors m JOIN actors a ON a.id = m.actor_id ORDER BY m.slug, m.added`).all()) {
+    const page = r.page_kind !== null;
     // Die Nummer des Kontos nur, wo es eine öffentliche Seite gibt (zweite Runde, B8): sie ist ihre Adresse, sonst nichts.
-    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push(page ? { id: r.id, name: r.name, page, kind: r.page_kind || "person" } : { name: r.name || "", page });
+    (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).contributors.push(page ? { id: r.id, name: r.name, page, kind: r.page_kind } : { name: r.name || "", page });
   }
   for (const r of db.prepare("SELECT slug, COUNT(*) n FROM points GROUP BY slug").all()) (items[r.slug] = items[r.slug] || { contributors: [], points: 0 }).points = r.n;
   send(ctx.res, 200, { items });
@@ -1149,7 +1151,8 @@ routes.set("POST /api/contact", async (ctx) => {
 const isTeam = a => !!(a && (a.roles.has("reviewer") || a.roles.has("owner")));
 routes.set("GET /api/actors", (ctx) => {
   if (!isTeam(ctx.actor)) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-  const rows = db.prepare(`SELECT a.*, (SELECT COUNT(*) FROM contributions c WHERE c.actor_id = a.id) contributions,
+  // page_kind (028): «organisation», wenn die Seite eine vorstellt, ob sie an ist oder nicht. hold (029): zurückgehalten, seit wann und warum.
+  const rows = db.prepare(`SELECT a.*, IFNULL((SELECT pk.kind FROM portfolio pk WHERE pk.actor_id = a.id), 'person') page_kind, (SELECT COUNT(*) FROM contributions c WHERE c.actor_id = a.id) contributions,
       (SELECT COUNT(*) FROM applications p WHERE p.actor_id = a.id AND p.decided IS NULL) open_applications,
       (SELECT COUNT(*) FROM actor_tokens t WHERE t.actor_id = a.id AND t.expires > ?) devices,
       (SELECT COUNT(*) FROM invites i WHERE i.inviter_id = a.id) invites_sent,
@@ -1160,7 +1163,7 @@ routes.set("GET /api/actors", (ctx) => {
   send(ctx.res, 200, { ok: true, items: rows.map(r => { const roles = rolesOf(db, r.id); return { id: r.id, kind: r.kind, email: r.email, name: r.name, created: r.created, roles: [...roles], standing: r.kind === "email" ? standingOf(roles) : r.kind,
     profile: { org: r.org || "", role: r.role || "", about: r.about || "", bio: r.bio || "", place: r.place || "", contact: r.contact_email || "", website: r.website || "", langs: r.langs ? String(r.langs).split(",").filter(Boolean) : [] },
     contributions: r.contributions, open_applications: r.open_applications, devices: r.devices, invites_sent: r.invites_sent, invites_accepted: r.invites_accepted,
-    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null, public_page: !!r.public_page }; }), quota: QUOTA, max_file: MAX_FILE });
+    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null, public_page: !!r.public_page, page_kind: r.page_kind, hold: holdView(holdOf(db, r.id)) }; }), quota: QUOTA, max_file: MAX_FILE });
 });
 // Alle Dienste aller Konten fürs Team (2026-09-10), dazu der Schnappschuss der Maschine: die Konsole :8396 zeigt beides.
 routes.set("GET /api/services", (ctx) => {
@@ -1300,7 +1303,10 @@ patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,1080})$/, {
   GET: (ctx, [actorId, id, name]) => {
     const row = fileRow(db, Number(actorId), id);
     const mine = ctx.actor && ctx.actor.id === Number(actorId);
-    if (!row || (!row.public && !mine)) throw new HttpError(404, "no such file");
+    // Hält das Team das Konto zurück (029), ist auch eine öffentliche Datei nur für das Konto selbst da: wer ihre Adresse
+    // schon hat, bekommt dieselbe Antwort wie bei einer, die es nie gab.
+    const open = !!(row && row.public && !holdOf(db, actorId));
+    if (!row || (!open && !mine)) throw new HttpError(404, "no such file");
     // Der Name in der Adresse muss der Name der Datei sein (2026-12-27, zweite Runde, C14). Vorher wurde er nicht
     // angesehen: /api/files/3/3/x.pdf antwortete unter jedem Namen, und öffentliche Dateien liessen sich durch Zählen
     // finden. Die Verweise, die die Plattform zeigt (file.url, der Export), tragen den Namen schon immer.
@@ -1311,7 +1317,7 @@ patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,1080})$/, {
     const inline = new URL(ctx.req.url || "/", "http://x").searchParams.get("inline") === "1";
     ctx.res.writeHead(200, { "Content-Type": row.type, "Content-Length": row.size, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX,
       ...disposition(row, inline),
-      "Cache-Control": row.public ? "public, max-age=300" : "private, no-store", "Referrer-Policy": "no-referrer" });
+      "Cache-Control": open ? "public, max-age=300" : "private, no-store", "Referrer-Policy": "no-referrer" });
     if (ctx.req.method === "HEAD") return ctx.res.end();
     // pipeline() schliesst die Datei auch, wenn die Leserin abbricht; pipe() liess sie offen, bei jedem Abbruch eine mehr. Ins Protokoll nur,
     // was die Datei selbst betrifft (sie fehlt auf der Platte), nicht der Abbruch.
@@ -1345,7 +1351,7 @@ routes.set("POST /api/me/avatar", async (ctx) => {
   spend(ctx);
   db.prepare("UPDATE actors SET avatar = ?, avatar_type = ?, avatar_updated = ? WHERE id = ?").run(buf, kind[0], now, ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `picture set (${kind[0]}, ${buf.length} B)` });
-  send(ctx.res, 200, { ok: true, avatar: pictureKey(buf) });
+  send(ctx.res, 200, { ok: true, avatar: pictureKeyOf(ctx.actor.id) });
 });
 routes.set("DELETE /api/me/avatar", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
@@ -1360,14 +1366,18 @@ routes.set("DELETE /api/me/avatar", (ctx) => {
 // jedes Bild jedem, der die Nummer des Kontos kannte oder durchzählte, auch von Konten ohne Namen und ohne Seite.
 // Der Schlüssel ist aus dem Bild gerechnet: wer ihn kennt, hat das Bild schon gesehen; nichts ist zu speichern und
 // nichts zu erneuern. Die Seiten hängen ?v= seit jeher an (damit ein neues Bild sofort erscheint) und bleiben, wie sie sind.
-const pictureKey = (bytes) => sha(bytes).slice(0, 32);
-const pictureKeyOf = (id) => { const r = db.prepare("SELECT avatar FROM actors WHERE id = ?").get(id); return r && r.avatar ? pictureKey(r.avatar) : null; };
+// Hält das Team das Konto zurück (029), hat der Schlüssel einen zufälligen Teil (holds.pic): wer das Bild von früher hat,
+// könnte den gewöhnlichen ausrechnen und die Adresse weitergeben, und die Plattform zeigte es weiter.
+const pictureKeyOf = (id) => {
+  const r = db.prepare("SELECT a.avatar, h.pic FROM actors a LEFT JOIN holds h ON h.actor_id = a.id WHERE a.id = ?").get(Number(id));
+  return r && r.avatar ? sha(r.pic ? Buffer.concat([Buffer.from(r.pic), r.avatar]) : r.avatar).slice(0, 32) : null;
+};
 patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
   GET: (ctx, [id]) => {
-    const r = db.prepare("SELECT avatar, avatar_type, avatar_updated, name, confirmed, public_page FROM actors WHERE id = ? AND email IS NOT NULL").get(Number(id));
+    const r = db.prepare(`SELECT a.avatar, a.avatar_type, a.avatar_updated, ${PAGE_OPEN} AS open FROM actors a WHERE a.id = ? AND a.email IS NOT NULL`).get(Number(id));
     if (!r || !r.avatar) throw new HttpError(404, "no picture");
-    const open = !!(r.public_page && r.confirmed && r.name);
-    if (!open && !same(ctx.query.get("v") || "", pictureKey(r.avatar))) throw new HttpError(404, "no picture");
+    const open = !!r.open;
+    if (!open && !same(ctx.query.get("v") || "", pictureKeyOf(id))) throw new HttpError(404, "no picture");
     const etag = `"${Buffer.from(r.avatar_updated || "").toString("base64url")}"`;
     const cache = open ? "public, max-age=300" : "private, max-age=300";   // ohne Seite hält kein gemeinsamer Zwischenspeicher das Bild
     if (ctx.req.headers["if-none-match"] === etag) { ctx.res.writeHead(304, { ETag: etag, "Cache-Control": cache, "X-Robots-Tag": NOINDEX }); return ctx.res.end(); }
@@ -1407,6 +1417,7 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     db.prepare("DELETE FROM applications WHERE actor_id = ?").run(actor.id);          // Bewerbungstexte gehen mit
     db.prepare("DELETE FROM journal WHERE actor_id = ?").run(actor.id);                // Journal geht mit
     erasePortfolio(db, actor.id);                                                      // Links, Werke und die Wahl der Abschnitte gehen mit (028)
+    eraseHold(db, actor.id);                                                           // und der Grund, wenn das Team das Konto zurückhielt (029)
     if (actor.email) db.prepare("DELETE FROM requests WHERE email = ?").run(actor.email);   // Anfragen unter derselben Adresse
     db.prepare("DELETE FROM invites WHERE inviter_id = ?").run(actor.id);              // eigene Einladungen gehen mit
     db.prepare("DELETE FROM services WHERE actor_id = ?").run(actor.id);              // eigene Dienste gehen mit

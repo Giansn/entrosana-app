@@ -48,8 +48,8 @@ test("unbekannte handlung: immer nein", () => {
 
 test("migrationen laufen auf :memory: und sind idempotent", () => {
   const { db, migrations } = open(":memory:");
-  assert.equal(migrations.total, 28);
-  assert.equal(migrations.applied, 28);
+  assert.equal(migrations.total, 29);
+  assert.equal(migrations.applied, 29);
   assert.equal(db.prepare("SELECT value FROM meta WHERE key='schema'").get().value, "6");
   db.close();
 });

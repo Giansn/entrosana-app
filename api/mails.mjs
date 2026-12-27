@@ -72,6 +72,12 @@ export const MAIL_EN = {
   "mail.application.reason": "Reason given by the team:\n{reason}",
   "mail.application.next.approved": "Proposals you send can be published under your name once admitted: {url}",
   "mail.application.next.declined": "You keep everything a collector has, and you may apply again later: {url}",
+  // Das Team nimmt aus der Öffentlichkeit, was ein Konto öffentlich gestellt hat (029). Der Grund steht unter mail.application.reason.
+  "mail.hold.subject": "entrosana platform: your public page is on hold",
+  "mail.hold.body": "the entrosana team has taken what your account shows to others out of public view.",
+  "mail.hold.effect": "As long as this hold stands, nobody else can open your public page, your public files or your picture. Your public journal entries and your portfolio are not shown, the search does not find you, and your name on a module leads to no page. A published module stays in the catalogue under your name.",
+  "mail.hold.yours": "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase everything as before: {url}\nWhen the team lifts the hold, others see again what you have set to public. Switching your public page on does not lift it.",
+  "mail.hold.object": "If you object, write to {mailbox} and say why. A person on our team reads it. A reply to this mail goes there too.",
   // Eingang einer Anfrage
   "mail.requestReceived.subject": "entrosana: we received your request",
   "mail.requestReceived.body": "your request #{id} reached entrosana. {mailbox} answers within a few days; you can also call {phone}.",
@@ -190,6 +196,13 @@ const templates = {
         ok ? m("mail.application.next.approved", { url: withLang(`${site}/contribute/submit`, lang) }) : m("mail.application.next.declined", { url: withLang(`${site}/me`, lang) }), m("mail.signature")),
     };
   },
+  // Das Konto ist zurückgehalten (029; verschickt von admin.mjs hold): warum, was das heisst, was bleibt, und wohin ein
+  // Widerspruch geht. mailbox ist auch die Antwortadresse des Briefs: das Postfach, das eine Person liest.
+  hold: ({ name, reason, mailbox, site }, m, lang) => ({
+    subject: m("mail.hold.subject"),
+    text: join2(hello(m, name), m("mail.hold.body"), m("mail.application.reason", { reason }), m("mail.hold.effect"),
+      m("mail.hold.yours", { url: withLang(`${site}/me`, lang) }), m("mail.hold.object", { mailbox }), m("mail.signature")),
+  }),
   // Eingangsbestätigung einer Anfrage, ohne fremden Text. mailbox: das Postfach, an das diese Anfrage ging (2026-12-27,
   // dritte Runde, E12). Der Satz nannte immer «info@entrosana.com»; eine Meldung zu einem Modul und ein Angebot zur
   // Mithilfe gehen aber an das Postfach der Beitragenden, und beide Postfächer sind einstellbar.

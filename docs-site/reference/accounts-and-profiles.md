@@ -8,11 +8,13 @@ Everything about the signed-in account, its public page, journal, applications a
 
 ```json
 {"id": 4, "kind": "email", "email": "you@example.org", "name": "Dominik Plumettaz", "created": "2026-09-10T09:24:59.000Z",
- "roles": ["contributor"], "standing": "contributor", "slug": "dominik-plumettaz", "public_page": false,
+ "roles": ["contributor"], "standing": "contributor", "slug": "dominik-plumettaz", "public_page": false, "hold": null,
  "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
 ```
 
 `standing` is derived from the roles: owner, reviewer, contributor, or collector when none is set.
+
+`hold` is `null`, or `{"since", "reason"}` while the team keeps what the account shows out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file). No call sets or lifts a hold.
 
 ## Change the profile
 
@@ -42,7 +44,7 @@ The answer repeats `name` and `profile`. Each changed field is a line in the rec
 
 `POST /api/me/avatar` with `{"data": "…"}`: the image as base64 or as a `data:` URL, a JPEG, PNG or WebP of at most 180 KB (the account page scales a picture to 256 × 256 before sending it). The answer carries `avatar`, the key of the picture, and so does `GET /api/me`. `DELETE /api/me/avatar` removes it.
 
-`GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key.
+`GET /api/avatars/<id>` sends the picture to anyone while the account's public page is on. While it is off, or while the team holds the account out of public view, the picture comes only with its key, `GET /api/avatars/<id>?v=<key>`, which only the account itself is told; everything else answers 404, also for the team. A new picture has a new key, and so does a picture while a hold stands.
 
 ## Portfolio: button, links, works, sections, kind of page
 
@@ -87,11 +89,11 @@ The answer is the stored state, as `GET` returns it. A refusal answers 400 and n
   "modules": [{"title": "…", "slug": "…", "published": "…"}], "journal": [{"id": 1, "text": "…", "created": "…", "updated": null}]}}
 ```
 
-A profile is public only while the account has switched its page on (`public_page`) and has a name; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
+A profile is public only while the account has switched its page on (`public_page`), has a name and is not on hold by the team; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
 
 `sections` lists the sections the account shows, in its order. A section that is switched off is not sent: `bio` comes empty without `about`, `files` without `documents`, `website` and `links` without `links`, `works` without `works`, `modules` without `contributions`, `journal` without `journal`. `portfolio_url` belongs to no section. For `kind` `organisation`, `org` and `role` come empty.
 
-`slug` is the name in plain letters, and `/contributors/<slug>` is the page's second address. Among accounts whose page is on, the earliest of a name keeps the plain form and a later one gets `_<number>` appended; accounts whose page is off do not count. The address by name can therefore change when an earlier account of the same name switches its page on or off. The address by number, `/p/<id>`, never changes: use it where a link has to last.
+`slug` is the name in plain letters, and `/contributors/<slug>` is the page's second address. Among accounts whose page is on, the earliest of a name keeps the plain form and a later one gets `_<number>` appended; accounts whose page is off or on hold do not count. The address by name can therefore change when an earlier account of the same name switches its page on or off, or is put on hold or released by the team. The address by number, `/p/<id>`, never changes: use it where a link has to last.
 
 ## Journal
 
@@ -115,7 +117,7 @@ A profile is public only while the account has switched its page on (`public_pag
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, and the lines of the record chain about your account and your proposals.
+- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with files and records, requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
 - `DELETE /api/me` erases the account. Needs a fresh token. Body, optional: `{"keep": [ids], "remove": [ids]}` to decide per published proposal whether the module keeps your name; without it, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

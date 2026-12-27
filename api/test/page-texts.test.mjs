@@ -44,7 +44,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.request.desc": "Ask entrosana for a module, a tool or a service, report a module, or offer to contribute. No account needed; you can also call 077 529 73 01.",
     "detail.points.hint": "One point per account. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
     "detail.points.hintSignIn": "Sign in to give a point. A report goes, with the reason you give, to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads.",
-    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer.",
+    "page.guidelines.disagreeWithTheWork2": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.",
     "cat.tools.lehrplan21-citation.facts.3.1": "On the command line, and as an MCP server for large language models",
   };
   for (const [key, want] of Object.entries(is)) assert.equal(text(key), want, key);
@@ -110,7 +110,7 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   }
   for (const [name, t] of both("get-started/set-up-your-profile.md")) { assert.ok(t.includes("its address answers only with the picture's key, and the platform gives that key to your account alone."), name); assert.doesNotMatch(t, /only your own signed-in devices/, name); }
   for (const [name, t] of both("how-to/keep-files.md")) assert.ok(t.includes("a copy that a browser or the delivery network fetched while the file was public can still be served for about five minutes after that."), name);
-  for (const [name, t] of both("reference/files.md")) assert.ok(t.includes("So the link to a file that was just made private, renamed or deleted can still answer for about five minutes."), name);
+  for (const [name, t] of both("reference/files.md")) assert.ok(t.includes("So the link to a file that was just made private, renamed or deleted can still answer for about five minutes. So can the link to a public file whose account was just put on hold."), name);
   for (const [name, t] of [...both("how-to/export-or-erase.md"), ...both("reference/accounts-and-profiles.md")]) { assert.ok(t.includes("what is stored with your account: account, profile, journal,"), name); assert.doesNotMatch(t, /everything the platform holds about you/, name); }
   for (const [name, t] of [...both("reference/errors-and-limits.md"), ...both("reference/requests-and-proposals.md")]) { assert.doesNotMatch(t, /in a few minutes/, name); assert.match(t, /send (it|the proposal) again later/, name); }
   // Die Kette rechnet nur das Team nach (GET /api/audit/verify verlangt das Recht «decide»: reviewer und owner): so steht
@@ -121,5 +121,5 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   for (const [name, t] of both("reference/api-overview.md")) assert.doesNotMatch(t.slice(t.indexOf("## Public, no token")), /audit\/verify/, name + ": der Aufruf steht noch unter «Public, no token»");
   for (const [name, t] of both("reference/team-endpoints.md")) assert.ok(t.includes("| `GET /api/audit/verify` | the check of the record chain: whether it holds, and how many lines it has |"), name);
   // Der Kopf, an dem der Satz über die fünf Minuten hängt.
-  assert.match(read("api", "server.mjs"), /"Cache-Control": row\.public \? "public, max-age=300" : "private, no-store"/);
+  assert.match(read("api", "server.mjs"), /const open = !!\(row && row\.public && !holdOf\(db, actorId\)\);[\s\S]{0,1200}"Cache-Control": open \? "public, max-age=300" : "private, no-store"/);
 });

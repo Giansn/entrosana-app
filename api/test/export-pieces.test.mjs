@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { open } from "../db.mjs";
 import { exportPieces, exportActor } from "../maintenance.mjs";
 import { readPortfolio } from "../portfolio.mjs";
+import { holdOf, holdView } from "../hold.mjs";
 
 // Der Export, wie er bis zur vierten Runde dastand (maintenance.mjs, exportActor), als Massstab: Wort für Wort.
 function reference(db, actor) {
@@ -36,7 +37,7 @@ function reference(db, actor) {
   const modules = db.prepare("SELECT slug, added FROM module_contributors WHERE actor_id = ? ORDER BY added").all(actor.id);
   return { exported: new Date().toISOString(), actor: { id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar },
            contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens,
-           portfolio: readPortfolio(db, actor.id) };   // seit 028, am Ende
+           portfolio: readPortfolio(db, actor.id), hold: holdView(holdOf(db, actor.id)) };   // seit 028 und 029, am Ende
 }
 
 const T0 = Date.parse("2026-12-01T10:00:00.000Z"), at = (min) => new Date(T0 + min * 60e3).toISOString();
@@ -78,6 +79,7 @@ const same = (db, actor, options) => { const now = new Date("2026-12-27T12:00:00
 
 test("export: dasselbe json wie zuvor, zeichen für zeichen, in welchen stücken auch immer", () => {
   const { db } = open(":memory:"); const [a, b] = fill(db);
+  db.prepare("INSERT INTO holds(actor_id, since, reason, pic) VALUES (?,?,?,'geheim')").run(b.id, at(400), "Grund «eins»\nund \"zwei\" \u2028");   // zurückgehalten: b
   for (const actor of [a, b, { id: 9999, kind: "email", email: null, name: null, created: at(0), roles: new Set() }])
     for (const options of [{}, { page: 1, span: 1, piece: 1 }, { page: 3, span: 7, piece: 300 }, { page: 8, span: 100000, piece: 1e9 }]) {
       const [pieces, want] = same(db, actor, options);

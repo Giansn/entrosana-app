@@ -237,6 +237,9 @@
   function profile(me) {
     host.textContent = ""; target = host;
     var t = token(), pr = me.profile || {}, team = me.standing === "owner" || me.standing === "reviewer";
+    // Das Team hält zurück, was dieses Konto öffentlich gestellt hat (029): { since, reason }, sonst null. Dann stimmt
+    // nirgends, dass andere etwas davon sehen; jede Stelle unten, die das sagt, sieht darum hier nach.
+    var held = me.hold || null;
     var wrap = block(null, null, null), pf = el("div", "pf"); wrap.appendChild(pf);
 
     // ---------------------------------------------------------------- links
@@ -272,7 +275,7 @@
     var q3 = el("a", "btn btn--ghost", I18N.t("me.id.account", "Account and devices")); q3.href = "#account"; q3.addEventListener("click", function (ev) { ev.preventDefault(); show("account"); });
     btns.appendChild(q2); btns.appendChild(q3);
     // Die Seite gibt es nur eingeschaltet und mit Namen (2026-12-27); der Knopf kommt und geht mit dem Schalter unten.
-    function viewButton() { if (me.public_page && me.name) btns.insertBefore(q1, q2); else if (q1.parentNode) q1.parentNode.removeChild(q1); }
+    function viewButton() { if (me.public_page && me.name && !held) btns.insertBefore(q1, q2); else if (q1.parentNode) q1.parentNode.removeChild(q1); }
     viewButton();
 
     // Bearbeiten: Name, Organisation, Rolle, Ort, eine Zeile, Biographie, Website, Sprachen, Bild.
@@ -311,7 +314,9 @@
     var fPg = el("div", "field me__page"); fPg.appendChild(pageT);
     var pgHelp = el("span", "help", I18N.t("me.edit.publicPageHelp", "Off: nobody outside the platform's team can open your profile, and the search does not find you. On: your name, what you fill in below, your public journal entries and public files are on a page anyone can open, at /p/{id}. A published module carries your name either way. This switch saves at once.", { id: me.id })
       + (me.name ? "" : " " + I18N.t("me.edit.publicPageHelpNoName", "Your account has no name yet: the page appears only once you have saved a name below.")));
-    pgHelp.id = "me-page-help"; box.setAttribute("aria-describedby", "me-page-help"); fPg.appendChild(pgHelp);
+    if (held) { pgHelp = holdNote(); box.setAttribute("aria-describedby", "me-hold me-hold-effect"); }   // am Schalter vorgelesen: was ist und was es heisst
+    else { pgHelp.id = "me-page-help"; box.setAttribute("aria-describedby", "me-page-help"); }
+    fPg.appendChild(pgHelp);
     var pgOut = live(); fPg.appendChild(pgOut);
     var ctl = {}, pgBusy = false, pgStale = false, pgCur = null, pgPromised = false;
     var pgChosen = false;   // der Schalter zeigt, was die Person hier gewählt hat (nicht, was die Seite aus dem Dienst gelesen hat)
@@ -320,9 +325,23 @@
     function pgAlive() { return pageCtl === ctl; }
     function pgSay(kind, text, promise) { pgPromised = !!promise; note(pgOut, kind, text + (promise || "")); }
     function pgBusyNow(on) { pgBusy = on; if (on) box.setAttribute("aria-busy", "true"); else box.removeAttribute("aria-busy"); }
+    // Der Hinweis unter dem Schalter, solange das Team die Seite zurückhält (029): dass es so ist, warum, was das heisst und
+    // wohin ein Widerspruch geht. Er steht anstelle des Satzes, der den Schalter erklärt («a page anyone can open»).
+    function holdNote() {
+      var n = el("div", "pfh");
+      var head = el("p", "pfh__t", I18N.t("me.hold.title", "Your public page is on hold: the team has taken it out of public view.")); head.id = "me-hold"; n.appendChild(head);
+      n.appendChild(el("p", "pfh__r", I18N.t("me.hold.reason", "Reason given by the team, {date}: {reason}", { date: when(held.since), reason: held.reason })));
+      var effect = el("p", null, I18N.t("me.hold.effect", "Nobody else can open your page, your public files or your picture, and the search does not find you. Nothing was changed or deleted: you can still use, download and erase everything. This switch saves at once, but switching the page on does not lift the hold.")); effect.id = "me-hold-effect"; n.appendChild(effect);
+      var where = I18N.t("me.hold.object", "If you object, write to {mail}. A person on our team reads it.", { mail: "\u0000" }).split("\u0000"), p = el("p"), a = el("a", null, "info@entrosana.com");
+      a.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Hold: https://entrosana.app/p/" + me.id);
+      p.appendChild(document.createTextNode(where[0])); p.appendChild(a); p.appendChild(document.createTextNode(where[1] || "")); n.appendChild(p);
+      return n;
+    }
+    // In den Reitern mit Dateien und Journal: derselbe Umstand in einem Satz.
+    function holdHere(sec) { if (held) sec.appendChild(el("p", "quiet pfh__here", I18N.t("me.hold.here", "While the team's hold stands, only you see what is public here. The reason is under «Profile»."))); }
     // Ohne Namen gibt es keine Seite, auch eingeschaltet nicht (publicProfile im Dienst): das steht im Satz.
-    function pgState(on) { return !on ? I18N.t("me.edit.publicPageIsOff", "Your public page is off.") : me.name ? I18N.t("me.edit.publicPageIsOn", "Your public page is on.") : I18N.t("me.edit.publicPageIsOnNoName", "Your public page is switched on; it appears once you have saved a name."); }
-    function pgSaved(on) { return !on ? I18N.t("me.edit.publicPageOff", "Saved: your public page is off.") : me.name ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOnNoName", "Saved. Your public page appears once you have saved a name."); }
+    function pgState(on) { return on && held ? I18N.t("me.hold.isOn", "Your public page is switched on, but the team's hold keeps it out of public view.") : !on ? I18N.t("me.edit.publicPageIsOff", "Your public page is off.") : me.name ? I18N.t("me.edit.publicPageIsOn", "Your public page is on.") : I18N.t("me.edit.publicPageIsOnNoName", "Your public page is switched on; it appears once you have saved a name."); }
+    function pgSaved(on) { return on && held ? I18N.t("me.hold.savedOn", "Saved: your public page is switched on, but the team's hold keeps it out of public view.") : !on ? I18N.t("me.edit.publicPageOff", "Saved: your public page is off.") : me.name ? I18N.t("me.edit.publicPageOn", "Saved: your public page is on.") : I18N.t("me.edit.publicPageOnNoName", "Saved. Your public page appears once you have saved a name."); }
     // Ist noch eine Speicherung unterwegs, die etwas anderes will, als gerade gespeichert ist, kann sich der Stand noch ändern: das sagen.
     function pgOnTheWay(stored) { return pagePending.some(function (x) { return x.want !== stored; }) ? " " + I18N.t("me.edit.publicPagePending", "An earlier save is still on its way; this line changes if it arrives.") : ""; }
     var pgEarlier = function () { return I18N.t("me.edit.publicPageEarlier", "An earlier save has arrived."); };
@@ -414,7 +433,7 @@
     // Nach dem Zeichnen (ein Augenblick später, damit die Zeile als Änderung vorgelesen wird): «Save profile» hat einem
     // Konto mit eingeschalteter Seite eben den Namen gegeben, also ist die Seite jetzt für alle da; oder eine
     // Speicherung von vor dem Zeichnen ist noch unterwegs und kann den Stand noch ändern.
-    var pgFirst = pageFlash && me.name && me.public_page ? ["ok", I18N.t("me.edit.publicPageNowPublic", "Saved. With your name saved, your public page is public now: anyone can open it at /p/{id}.", { id: me.id }), ""]
+    var pgFirst = pageFlash && me.name && me.public_page && held ? ["ok", pgSaved(true), ""] : pageFlash && me.name && me.public_page ? ["ok", I18N.t("me.edit.publicPageNowPublic", "Saved. With your name saved, your public page is public now: anyone can open it at /p/{id}.", { id: me.id }), ""]
       : pgOnTheWay(!!me.public_page) ? ["idle", pgState(!!me.public_page), pgOnTheWay(!!me.public_page)] : null;
     pageFlash = null;
     if (pgFirst) setTimeout(function () { if (pgAlive() && !pgBusy && !pgOut.textContent) pgSay(pgFirst[0], pgFirst[1], pgFirst[2]); }, 300);
@@ -544,6 +563,7 @@
       cb.checked = !!on; var tr = el("span", "toggle__track"); tr.appendChild(el("span", "toggle__dot")); w.appendChild(cb); w.appendChild(tr); w.appendChild(el("span", "toggle__label", labelText)); w.input = cb; return w; }
     // Journal: Formular, dann die Zeitleiste mit den bisherigen Handlungen.
     var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your public page, if your public page is on; private ones stay with your account."));
+    holdHere(sj);
     var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000;
     var fJ = field(I18N.t("me.journal.new", "New entry"), jta, null); jf.appendChild(fJ);
     var pubWrap = el("label", "toggle"); var pubCb = el("input"); pubCb.type = "checkbox"; pubCb.autocomplete = "off"; pubCb.checked = false;   /* privat, bis jemand es anders will (2026-12-27) */ var ptr = el("span", "toggle__track"); ptr.appendChild(el("span", "toggle__dot")); pubWrap.appendChild(pubCb); pubWrap.appendChild(ptr); pubWrap.appendChild(el("span", "toggle__label", I18N.t("me.journal.visible", "Visible on my public profile"))); jf.appendChild(pubWrap);
@@ -581,6 +601,7 @@
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
     var sd = psect(I18N.t("me.docs.title", "Documents"), null, null, I18N.t("me.docs.sub", "Files you keep on the platform, what you sent, and the files on this device."));
+    holdHere(sd);
     // Dateien auf dem Hub (2026-09-10): 400 MB je Konto, 50 MB je Datei, auf dem
     // eigenen Server neben den Konten. Privat, bis man eine Datei öffentlich stellt.
     function fmt(b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; }
@@ -632,9 +653,9 @@
         // (2026-12-27, zweite Runde). Bis die Seite eine Wahl wurde, stand hier «on your page» und am Schalter «Visible on
         // my public page»: wer die Seite aus hat, durfte glauben, die Datei bleibe unter sich.
         items.forEach(function (f) {
-          var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), f.public ? I18N.t("me.files.onPage", "public") : I18N.t("me.files.private", "private"), f.public);
+          var rr = row("/api/files/" + me.id + "/" + f.id + "/" + encodeURIComponent(f.name), f.label || cleanTitle(f.name), f.name + " · " + fmt(f.size) + " · " + when(f.created), !f.public ? I18N.t("me.files.private", "private") : held ? I18N.t("me.hold.public", "public, on hold") : I18N.t("me.files.onPage", "public"), f.public && !held);
           var m = rr.querySelector(".row2__m"); var ed = el("button", "btn btn--ghost btn--sm", I18N.t("me.action.edit", "Edit")); ed.type = "button"; m.appendChild(ed); fl.appendChild(rr);
-          if (!f.public) ownFile(rr, f);
+          if (!f.public || held) ownFile(rr, f);
           ed.addEventListener("click", function (ev) {
             ev.preventDefault(); var open = rr.nextSibling; if (open && open.classList && open.classList.contains("edit-panel")) { open.remove(); return; }
             var p = el("form", "edit-panel"); p.noValidate = true;
@@ -668,7 +689,7 @@
         var h = headers(false); h["Content-Type"] = "application/octet-stream"; h["X-File-Name"] = encodeURIComponent(f.name); h["X-File-Label"] = encodeURIComponent(t); if (vis.input.checked) h["X-Public"] = "1";
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
           .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
-          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
+          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public && held ? I18N.t("me.hold.stored", "Stored as «{name}» ({size}) and set to public. While the team's hold stands, only you can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
           .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
       };
       ti.focus(); ti.select();
@@ -820,7 +841,7 @@
     var folds = el("div", "folds"), fold = el("details", "fold"), fsm = el("summary"), secInfo = el("div", "fold__body");
     fsm.appendChild(el("b", null, I18N.t("me.info.title", "What is stored and who sees it"))); fold.appendChild(fsm); fold.appendChild(secInfo); folds.appendChild(fold); sec3.appendChild(folds);
     [I18N.t("me.info.trail", "Record trail: every page you open and every step you take in a project on this device is written to a list that only grows. Each line is sealed against the one before it, so a change anywhere shows up when the chain is verified. Without an account the trail is gone when you reload; signed in, it stays in this browser; it leaves the device only when you export it. The platform keeps a chain of its own for decisions, and the team can verify it."),
-     I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public. A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name."),
+     I18N.t("me.info.public", "Public, if your public page is on: your profile page with name, standing, picture, organisation, role, the one line about you, the biography, place, the public e-mail if you set one, website, the address of your portfolio, your links, your works and papers, languages, the date you joined, your published modules, and the journal entries and files you mark public. A page that presents an organisation says so, says that entrosana has not checked it, and leaves out organisation and role; a section you switch off is left out. Public either way: modules published under your name; a file you mark public, for anyone who has its link; points as a count, never by name. If the team takes this out of public view, you get the reason by mail."),
      I18N.t("me.info.private", "Private: your sign-in e-mail address, private journal entries, the records on this device, proposals until they are published, applications and invitations. The team (owner and reviewers) sees proposals, applications, requests, accounts, the invitations you send (address and message) and the services you watch (with their address) to do its work."),
      I18N.t("me.info.files", "Files: up to 400 MB per account, 50 MB per file, stored next to the accounts on the platform's server in Switzerland. A file is private until you set it public; a public file can be downloaded by anyone with the link, whether your public page is on or off, and appears on that page while it is on. Deleting a file removes it; erasing the account removes them all."),
      I18N.t("me.info.where", "Where it rests, where it is processed: your data rests on a virtual server in Switzerland that we rent from Infomaniak Network SA (Geneva), with a nightly backup that is encrypted and kept at GitHub (USA), which cannot read it. Copies also lie on our own computers in Switzerland, not all of them encrypted. Delivery runs through Cloudflare (USA), our code lives at GitHub (USA), and mail to sygnif@entrosana.com is read by Claude, a large language model (LLM) run by Anthropic (USA), before a person decides.")

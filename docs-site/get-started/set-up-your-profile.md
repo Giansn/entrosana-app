@@ -51,6 +51,12 @@ You state this yourself, and entrosana does not check it. Every organisation's p
 
 An account stays one sign-in for one address; an organisation's page has no members and no shared sign-in.
 
+## Report a page or a file
+
+To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object. Every public page carries the address at its foot.
+
+The team can put a whole account on hold, not a part of it. While a hold stands, nobody else can open the account's public page, its public files or its picture; its public journal entries and its portfolio are not shown, the search does not find it, and its name on a module leads to no page. Published modules stay in the catalogue under the name. Nothing in the account is changed or deleted: its holder signs in, reads, changes, downloads and erases everything as before, gets the reason by mail and sees it under **Profile**. Switching the public page on does not lift a hold. When the team lifts it, others see again what the account has set to public. A copy of a file or a picture that a browser or the delivery network fetched before the hold can still be served for about five minutes.
+
 ## Journal
 
 Short entries, up to 2000 characters each, public or private as you choose per entry. A new entry is private until you switch it to public. Public entries appear on your page and in the entrosana platform's search while your public page is switched on; private ones are yours alone. You can change or delete any entry later.

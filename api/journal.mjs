@@ -5,6 +5,7 @@ import { append } from "./audit.mjs";
 import { rolesOf } from "./policy.mjs";
 import { standingOf } from "./applications.mjs";
 import { publicPortfolio, sectionOff, PAGE_KIND } from "./portfolio.mjs";
+import { PAGE_OPEN } from "./hold.mjs";
 export const MAX_TEXT = 2000;
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
 export function listJournal(db, actorId, publicOnly = false) {
@@ -60,13 +61,13 @@ export function slugify(name) {
 // aus, wechselt die Adresse des späteren zwischen «name» und «name_<nummer>»; /p/<nummer> bleibt immer gleich.
 export function slugOf(db, actor) {
   const base = slugify(actor.name); if (!base) return null;
-  const earlier = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1 AND name IS NOT NULL AND id < ?").all(actor.id)
+  const earlier = db.prepare(`SELECT a.id, a.name FROM actors a WHERE ${PAGE_OPEN} AND a.id < ?`).all(actor.id)
     .some(a => slugify(a.name) === base);
   return earlier ? base + "_" + actor.id : base;
 }
 export function publicProfileBySlug(db, slug) {
   slug = String(slug || "").toLowerCase().replace(/-/g, "_");
-  const rows = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1 AND name IS NOT NULL").all();
+  const rows = db.prepare(`SELECT a.id, a.name FROM actors a WHERE ${PAGE_OPEN}`).all();
   const hit = rows.find(a => slugOf(db, a) === slug);
   return hit ? publicProfile(db, hit.id) : null;
 }
@@ -74,8 +75,9 @@ export function publicProfileBySlug(db, slug) {
 // Adresse und Name, und beides konnte ein Fremder mit einem Vorschlag ohne Konto setzen.
 // Und nur, wenn die Person ihre Seite eingeschaltet hat (actors.public_page, 027, Fund 10): ein Name allein macht
 // niemanden mehr öffentlich. Dasselbe gilt unten für die Suche nach Personen und in Journaleinträgen.
+// Und nicht, solange das Team sie zurückhält (029). Alles zusammen ist eine Bedingung, PAGE_OPEN in hold.mjs.
 export function publicProfile(db, id) {
-  const a = db.prepare("SELECT * FROM actors WHERE id = ? AND kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND public_page = 1").get(Number(id));
+  const a = db.prepare(`SELECT a.* FROM actors a WHERE a.id = ? AND ${PAGE_OPEN}`).get(Number(id));
   if (!a || !a.name) return null;
   const roles = rolesOf(db, a.id);
   const modules = db.prepare("SELECT title, slug, published FROM contributions WHERE actor_id = ? AND status = 'published' AND slug IS NOT NULL ORDER BY published DESC").all(a.id);
@@ -100,9 +102,9 @@ export function searchPublic(db, q, limit = 8) {
   // eingeschalteter Seite, der Name an einem Modul. Rolle und «Schule oder Organisation» der Person dahinter zählen für
   // eine Organisation weder als Zeile noch beim Suchen. Ein Journaleintrag ist nur ein Treffer, solange die Seite ihren
   // Abschnitt «journal» zeigt: der Treffer führt dorthin.
-  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE a.kind = 'email' AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL AND (a.name LIKE ? OR (a.org LIKE ? AND ${PAGE_KIND} = 'person') OR a.about LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
+  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE ${PAGE_OPEN} AND (a.name LIKE ? OR (a.org LIKE ? AND ${PAGE_KIND} = 'person') OR a.about LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
     .map(a => ({ id: a.id, name: a.name, kind: a.page_kind, line: a.page_kind === "organisation" ? a.place || "" : [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
-  const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.public_page = 1 AND a.name IS NOT NULL AND NOT ${sectionOff("journal")} AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
+  const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND ${PAGE_OPEN} AND NOT ${sectionOff("journal")} AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
     .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, kind: j.page_kind, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
   const modules = db.prepare(`SELECT c.title, c.slug, a.name, ${PAGE_KIND} AS page_kind FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (c.title LIKE ? OR c.summary LIKE ?) ORDER BY c.published DESC LIMIT ?`).all(like, like, limit)
     .map(c => ({ title: c.title, name: c.name, ...(c.page_kind ? { kind: c.page_kind } : {}), href: "/modules/" + c.slug }));
