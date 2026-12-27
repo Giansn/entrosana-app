@@ -6,13 +6,13 @@ A name is needed before you propose or contribute, because work is published und
 
 | Field | Where it shows | Limit |
 |---|---|---|
-| Name | everywhere your work appears | 2 to 120 characters |
+| Name | everywhere your work appears | 2 to 120 characters; only the team's names contain «entrosana» |
 | Organisation or school | public page | 200 |
 | Role | public page: teacher, student, parent, social worker, developer, researcher, other | one of the list |
 | A line about you | public page and search | 280 |
 | Biography | public page | 4000 |
 | Place | public page | 120 |
-| Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address |
+| Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address; one at entrosana is for the team |
 | Website | public page | an https link |
 | Languages | public page | up to the listed codes |
 | Picture | public page and the rail | stored as a 256 × 256 image |
@@ -47,13 +47,13 @@ Switching a section off takes it off your page, and the platform's search no lon
 
 Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own. An organisation's page carries the tag «organisation»; while the page is on, the tag also stands in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
 
-You state this yourself, and entrosana does not check it. Every organisation's page therefore carries this line below the name: «This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.»
+A public page presents you, or an organisation you may speak for. You state this yourself, and entrosana does not check it. Every organisation's page therefore carries this line below the name: «This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.»
 
 An account stays one sign-in for one address; an organisation's page has no members and no shared sign-in.
 
 ## Report a page or a file
 
-To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object. Every public page carries the address at its foot.
+To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object. Every public page carries this address at its foot, after the sentence «Whoever holds the account writes this page; entrosana does not check it.»
 
 The team can put a whole account on hold, not a part of it. While a hold stands, nobody else can open the account's public page, its public files or its picture; its public journal entries and its portfolio are not shown, the search does not find it, and its name on a module leads to no page. Published modules stay in the catalogue under the name. Until the team lifts the hold, no invitation goes out in the account's name, and its holder cannot change the text of a published module. Nothing in the account is changed or deleted: its holder signs in, reads, changes, downloads and erases what is in it as before, gets the reason by mail and sees it under **Profile**. Switching the public page on does not lift a hold. When the team lifts it, others see again what the account has set to public, and its holder gets a mail. A copy of a file or a picture that a browser or the delivery network fetched before the hold can still be served for about five minutes.
 

@@ -253,6 +253,26 @@ export const hasPlainLink = (s) => plainLinkIn(s) !== null;
 // hilft: bei einem Wort mit Punkt ohne Pfad («usw.ich», «h.meier»), nicht bei «T.Me/abc» oder «www.…».
 export const looksLike = (f) => `«${f.part}» looks like one` + (f.form === "words" ? " (put a space after the full stop)" : "");
 
+// ── Namen und Adressen, die etwas vorgeben (Prüfung vom 2026-12-27, F4 und F12) ─────────────────────────────────────
+// «entrosana invites you …», verschickt vom eigenen Postfach der Plattform; eine Seite «entrosana team» neben ihrem Zeichen:
+// einen solchen Namen trägt nur das Team. Gesucht wird das Wort, wie man es liest: gross oder klein, ohne Akzente, in voller
+// Breite oder in Zierbuchstaben (NFKD), mit einer Null als o, getrennt («entro sana», «e n t r o s a n a») und als Anfang
+// eines Worts («entrosanateam», «TeamEntrosana»). Nicht getroffen ist ein Name, in dem es erst beim Zusammenziehen entstünde:
+// «Centro San Antonio», «Encuentro San Andrés», «Centrosana».
+// Dazu ein Wort aus zwei Alphabeten, deren Buchstaben gleich aussehen («Primаrschule» mit kyrillischem а). Zwei Wörter in zwei
+// Alphabeten sind ein Name («Anna (Άννα)»), und Latein neben japanischen oder chinesischen Zeichen auch («NHK学園»).
+// Das hält die einfachen Fälle auf, nicht jede Nachahmung. Für den Rest sagt jede öffentliche Seite, dass entrosana sie nicht
+// prüft (assets/profile.js), und das Team kann ein Konto zurückhalten (hold.mjs).
+const OWN_WORD = /(?:^|_)(?:e_?n_?t_?r_?o_?s_?a_?n_?a(?:_|$)|entrosana)/;
+const folded = (s) => visible(s).replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/0/g, "o").replace(/[^a-z]+/g, "_");
+const TWINS = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Coptic}\p{Script=Cherokee}\p{Script=Lisu}]/u;   // Alphabete mit Zwillingen lateinischer Buchstaben
+const mixedWord = (s) => (visible(s).match(/[\p{L}\p{M}]+/gu) || []).find((w) => /\p{Script=Latin}/u.test(w) && TWINS.test(w));
+const mixes = (s) => { const w = mixedWord(s); return w ? `«${clip(w)}» mixes letters of two alphabets; type it again in one` : null; };
+// Beide geben den Grund zurück oder null. team: das Konto gehört zum Team.
+export const borrowedName = (name, team = false) => (!team && OWN_WORD.test(folded(name)) ? "the name must not contain «entrosana»: it would read as if the platform itself were speaking" : mixes(name));
+// Eine Adresse bei entrosana, gleich mit welcher Endung und auch als Teil einer fremden («info@entrosana.com.example.org»).
+export const borrowedMailbox = (mail, team = false) => (!team && /(?:^|\.)entrosana(?:\.|$)/.test(asRead(mail).toLowerCase().split("@").pop()) ? "an address at entrosana is for the entrosana team" : mixes(mail));
+
 // Gibt {ok:true, value} oder {ok:false, error} zurück; bei gefüllter Honigfalle
 // {ok:false, spam:true} — der Aufrufer antwortet dann, als wäre alles gut.
 export function validate(body) {

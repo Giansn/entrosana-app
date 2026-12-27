@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -327,6 +327,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   // Die milde Regel (2026-12-27, dritte Runde, E3): nur die eindeutigen Formen, und die Absage nennt das Stück.
   const nameLink = plainLinkIn(name);
   if (nameLink) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(nameLink));
+  ownName(name);
   if (body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
@@ -477,6 +478,8 @@ routes.set("POST /api/contributions", async (ctx) => {
   // niemand). Vor jeder Grenze und bevor irgendetwas angelegt wird; nichts davon wird gespeichert. Wer mit dieser
   // Adresse angemeldet ist, hat die Frage beim Anmelden beantwortet.
   const own = !!(ctx.actor && ctx.actor.email && ctx.actor.email === email);
+  // Der Name aus dem Formular wird der des Kontos: gleich, wenn es angemeldet ist und noch keinen hat, sonst mit dem Verweis.
+  if (!own || !ctx.actor.name) ownName(name, own ? ctx.actor : null);
   if (!own && body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
@@ -758,6 +761,8 @@ routes.set("POST /api/me/invites", async (ctx) => {
   // im Betreff eines Briefs an eine fremde Adresse steht er erst, wenn er auch sie besteht. Die Absage nennt das Stück.
   const ownLink = linkIn(ctx.actor.name);
   if (ownLink) throw new HttpError(409, `your name contains a link, a web address or an e-mail address: ${looksLike(ownLink)}; change it first, the invitation carries it`);
+  const borrowed = borrowedName(ctx.actor.name, isTeam(ctx.actor));   // ein Name von früher, vor dieser Regel
+  if (borrowed) throw new HttpError(409, borrowed + "; change it first, the invitation carries it");
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
   const message = lines(body.message, 500);   // ohne unsichtbare Zeichen und Steuerzeichen, mit seinen Zeilen (dritte Runde, E10)
@@ -990,6 +995,9 @@ function lift(fn) { try { return fn(); } catch (e) { if (e && e.status) throw ne
 // Profil: Name (Pflicht vor dem Beitragen), Organisation, Rolle, eine Zeile,
 // Website, Sprachen. Nur was mitkommt, wird gesetzt; leer löscht das Feld.
 const ROLES = ["teacher", "student", "parent", "social-worker", "developer", "researcher", "other"];
+// Dieselbe Frage an jeder Stelle, an der ein Konto zu seinem Namen kommt: Anmeldung, Vorschlag, Profil. actor: das Konto,
+// dessen Name es wird; ohne actor gilt niemand als Team.
+function ownName(name, actor = null) { const no = borrowedName(name, isTeam(actor)); if (no) throw new HttpError(400, no); }
 routes.set("PATCH /api/me", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
   if (ctx.actor.kind !== "email") throw new HttpError(403, "not for service actors");
@@ -999,6 +1007,7 @@ routes.set("PATCH /api/me", async (ctx) => {
     const name = line(body.name, 120), link = plainLinkIn(name);
     if (name.length < 2) throw new HttpError(400, "name too short");
     if (link) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(link));
+    ownName(name, ctx.actor);
     sets.push("name = ?"); vals.push(name); changed.push("name");
   }
   if (body.org !== undefined) { sets.push("org = ?"); vals.push(str(body.org, 200) || null); changed.push("org"); }
@@ -1008,7 +1017,8 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.bio !== undefined) { sets.push("bio = ?"); vals.push(str(body.bio, 4000) || null); changed.push("bio"); }
   if (body.place !== undefined) { sets.push("place = ?"); vals.push(str(body.place, 120) || null); changed.push("place"); }
   // Öffentliche Kontaktadresse: frei wählbar, darf leer sein, muss aber eine Adresse sein. Die Anmeldeadresse bleibt davon unberührt.
-  if (body.contact !== undefined) { const c = str(body.contact, 254); if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new HttpError(400, "contact must be an e-mail address"); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
+  // Eine bei entrosana trägt nur das Team: der Knopf «Contact contributor» auf der Seite eines Fremden führte sonst zu uns.
+  if (body.contact !== undefined) { const c = str(body.contact, 254), no = c && borrowedMailbox(c, isTeam(ctx.actor)); if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new HttpError(400, "contact must be an e-mail address"); if (no) throw new HttpError(400, no); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
   if (body.website !== undefined) { const w = str(body.website, 200); if (w && !/^https:\/\/[^\s]+$/.test(w)) throw new HttpError(400, "website must be an https link"); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }
   // Die öffentliche Seite (027, 2026-12-27, Audit Fund 10): true schaltet sie ein, false aus. Sie ist die Wahl der Person;
   // ein Name allein macht niemanden mehr öffentlich. Nur true oder false, damit kein Versehen sie einschaltet.

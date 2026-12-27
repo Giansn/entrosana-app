@@ -22,13 +22,13 @@ Everything about the signed-in account, its public page, journal, applications a
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line. Refused when it is clearly a link or an address: with `https://` or another scheme, with `www.`, with a path behind a dotted word (`evil-example.com/login`, also `St.Gallen/Rotmonten`: put a space after the full stop), or an e-mail address; the answer names the part. Titles and initials are fine (`Prof.Dr. Anna Meier`, `h.meier`). Invisible characters are removed, except the joining characters that Persian, Arabic and Indic spelling and emoji need. To send an invitation, the name must also pass the stricter rule for texts that reach someone else's mailbox: no dotted word that can be read as a web address (`h.meier`, `evil-example.com`) |
+| `name` | 2 to 120 characters on one line. Refused when it is clearly a link or an address: with `https://` or another scheme, with `www.`, with a path behind a dotted word (`evil-example.com/login`, also `St.Gallen/Rotmonten`: put a space after the full stop), or an e-mail address; the answer names the part. Titles and initials are fine (`Prof.Dr. Anna Meier`, `h.meier`). Refused as well: a name with the word «entrosana», which only the team's accounts carry, and a word that mixes Latin letters with letters of another alphabet that look the same, such as Cyrillic. Invisible characters are removed, except the joining characters that Persian, Arabic and Indic spelling and emoji need. To send an invitation, the name must also pass the stricter rule for texts that reach someone else's mailbox: no dotted word that can be read as a web address (`h.meier`, `evil-example.com`) |
 | `org` | up to 200 |
 | `role` | one of `teacher`, `student`, `parent`, `social-worker`, `developer`, `researcher`, `other` |
 | `about` | up to 280 |
 | `bio` | up to 4000 |
 | `place` | up to 120 |
-| `contact` | an e-mail address for the public page |
+| `contact` | an e-mail address for the public page; one at entrosana is for the team, and a word that mixes two alphabets is refused as in a name |
 | `website` | an `https://` link |
 | `langs` | an array of language codes from the entrosana platform's list |
 | `public_page` | `true` or `false`: whether your public page exists. Off for a new account until you send `true`; anything but a boolean answers 400 |

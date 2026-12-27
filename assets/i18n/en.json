@@ -12106,8 +12106,8 @@
   "at": "guidelines.html:125"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.",
-  "src": "6617da15",
+  "text": "Disagree with the work, not with the person. Reports about a module go through the report form on the module page to sygnif@entrosana.com, a mailbox that a large language model (LLM) reads; people on our team decide on the answer. A public page presents you, or an organisation you may speak for. To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team reads it. If we take something out of public view, the account holder gets the reason and can object.",
+  "src": "0c0cbbfe",
   "where": [
    "guidelines.html"
   ],
@@ -14346,15 +14346,15 @@
   "at": "assets/profile.js:119"
  },
  "profile.report": {
-  "text": "Something wrong with this page or one of its files? Write to {mail}.",
-  "src": "71014980",
+  "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.",
+  "src": "8ec36d92",
   "where": [
    "assets/profile.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:230"
+  "at": "assets/profile.js:232"
  },
  "profile.role.developer": {
   "text": "Developer",
@@ -14486,7 +14486,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:234"
+  "at": "assets/profile.js:236"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -14497,7 +14497,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:234"
+  "at": "assets/profile.js:236"
  },
  "profile.works.count.one": {
   "text": "{count} entry",

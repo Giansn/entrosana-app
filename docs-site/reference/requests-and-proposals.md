@@ -46,7 +46,7 @@ Answers 200 with `{"ok": true}` once the mail has been handed over. Refusals: 40
 
 | Field | Rule |
 |---|---|
-| `name` | 2 to 120 characters on one line, refused when it is clearly a link or an e-mail address (the rule for an account's name); the work is published under it |
+| `name` | 2 to 120 characters on one line, refused when it is clearly a link or an e-mail address, or contains «entrosana» ([the rule for an account's name](/reference/accounts-and-profiles)); the work is published under it |
 | `email` | an address |
 | `title` | 3 to 160 |
 | `area` | `social`, `nature-based`, `technical`, `other` |
