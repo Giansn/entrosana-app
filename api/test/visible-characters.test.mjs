@@ -7,7 +7,10 @@
 //   a) U+200C und U+200D zwischen zwei Buchstaben oder Zeichen (\p{L}, \p{M}) derselben Schrift, wenn es eine der
 //      Schriften ist, in denen sie zur Rechtschreibung gehören;
 //   b) U+200D in einer Emoji-Folge, zwischen zwei Bildzeichen;
-//   c) U+FE0F direkt hinter einem Bildzeichen.
+//   c) U+FE0F direkt hinter einem Bildzeichen;
+//   d) U+200C und U+200D direkt hinter dem Vokaltilger (Virama) einer dieser Schriften, was auch folgt (zweiter
+//      Nachtrag, F3): so endet die ältere, noch verbreitete Schreibung eines Schlusslauts in Malayalam («ജോണ്‍») und
+//      Bengalisch. Unter a) allein ging das Bindezeichen am Wortende verloren, und der Name zeigte den Vokaltilger.
 // Alles andere geht heraus wie bisher. Die Regel für E-Mail-Adressen bleibt, wie sie ist: dort gar kein solches Zeichen.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -33,6 +36,12 @@ const TEACHER = "\u{1f469}" + J + "\u{1f3eb}";                                  
 const FAMILY = "\u{1f468}" + J + "\u{1f469}" + J + "\u{1f467}";                                          // «👨‍👩‍👧»
 const HEART = "\u2764" + V;                                                                              // «❤️»
 const KEPT = { ALI, WANT, SRI, SHRIMAN, TEACHER, FAMILY, HEART };
+// F3: ein Bindezeichen direkt hinter einem Vokaltilger, am Ende des Wortes.
+const JOHN = "\u0d1c\u0d4b\u0d23\u0d4d" + J;                                                             // «ജോണ്‍», Malayalam (John): ണ, Vokaltilger, Verbinder
+const SAT = "\u09b8\u09a4\u09cd" + J;                                                                    // «সত্‍», Bengalisch: ta, Vokaltilger, Verbinder am Wortende
+// Die Vokaltilger der Schriften der Liste, je mit einem Buchstaben ihrer Schrift davor.
+const VIRAMAS = ["\u0915\u094d", "\u0995\u09cd", "\u0a15\u0a4d", "\u0a95\u0acd", "\u0b15\u0b4d", "\u0b95\u0bcd", "\u0c15\u0c4d", "\u0c95\u0ccd", "\u0d15\u0d3b", "\u0d15\u0d3c", "\u0d15\u0d4d", "\u0d9a\u0dca",
+  "\u0f40\u0f84", "\u1000\u1039", "\u1000\u103a", "\u1780\u17d2"];
 const stripAll = (s) => s.replace(new RegExp(`[${INVISIBLE}]`, "gu"), "");                              // wie visible() bis E10 las
 const shown = (s) => [...s].map(c => (/[\u200c\u200d\ufe0f]/.test(c) || !/^[\x20-\x7e]$/.test(c)) ? "<" + c.codePointAt(0).toString(16).toUpperCase() + ">" : c).join("");
 
@@ -50,6 +59,9 @@ test("visible(): was bleibt und was herausgeht, Fall für Fall", () => {
     "\u0640" + J + A,                                                       // Dehnungsstrich (gehört zu mehreren Schriften), Verbinder, arabischer Buchstabe
     "\u0710" + Z + "\u0712", "\u07d2" + Z + "\u07de", "\u1820" + J + "\u1828", "\u0a15\u0a4d" + Z + "\u0a38", "\u0a95\u0acd" + Z + "\u0ab7", "\u0b15\u0b4d" + Z + "\u0b37",   // Syrisch, N'Ko, Mongolisch, Gurmukhi, Gujarati, Oriya
     "\u0c15\u0c4d" + Z + "\u0c37", "\u1000" + Z + "\u1001", "\u1780" + Z + "\u1781", "\u0f40" + Z + "\u0f41",                                                              // Telugu, Birmanisch, Khmer, Tibetisch
+    // d) direkt hinter einem Vokaltilger, was auch folgt: das Ende, ein Leerschlag, ein Satzzeichen, eine andere Schrift
+    JOHN, SAT, `${JOHN} ${SAT}`, `(${JOHN}), ${SAT}.`, JOHN + "a", JOHN + "1", KA + VIRAMA + J + A, "\u0cb0\u0cbe\u0c9c\u0ccd" + Z, "\u0915\u094d" + J + "evil.com/x", VIRAMA + J,
+    ...VIRAMAS.map(v => v + J), ...VIRAMAS.map(v => `${v}${Z} x`),
     // b) und c) Emoji
     TEACHER, FAMILY, HEART, W + TONE + J + S, "\u{1f3f3}" + V + J + "\u{1f308}", W + J + "\u2764" + V + J + "\u{1f48b}" + J + "\u{1f468}", "\u{1f3c3}" + J + "\u2640" + V, "\u00a9" + V,
     HEART + "a", HEART + ".", "a" + TEACHER + "b",
@@ -63,7 +75,7 @@ test("visible(): was bleibt und was herausgeht, Fall für Fall", () => {
     // am Anfang, am Ende, allein
     [Z + ALI + Z, ALI], [J + "Anna" + J, "Anna"], [J + W, W], [W + J, W], [Z, ""], [J, ""], [V, ""],
     // zwischen zwei Schriften
-    ["a" + Z + A, "a" + A], [A + Z + "a", A + "a"], [A + Z + KA, A + KA], [KA + VIRAMA + J + A, KA + VIRAMA + A],
+    ["a" + Z + A, "a" + A], [A + Z + "a", A + "a"], [A + Z + KA, A + KA], [KA + "\u093e" + J + A, KA + "\u093e" + A],
     // neben einer Ziffer, einem Leerschlag, einem Satzzeichen
     [A + Z + "1", A + "1"], ["\u0661" + Z + B, "\u0661" + B], [A + Z + " " + B, A + " " + B], [A + " " + J + B, A + " " + B], [A + Z + "." + B, A + "." + B], [A + "-" + Z + B, A + "-" + B], [A + Z + "\u060c", A + "\u060c"],
     // zwei Bindezeichen hintereinander
@@ -79,6 +91,12 @@ test("visible(): was bleibt und was herausgeht, Fall für Fall", () => {
     // alles Übrige wie bisher: Richtungszeichen, Nullbreite, weiches Trennzeichen, Füllzeichen, Kennzeichen-Folgen
     [A + "\u202e" + B, A + B], [A + "\u200e" + B, A + B], [A + "\u2066" + B + "\u2069", A + B], ["An\u00adna\u200b Mei\u2060er\ufeff", "Anna Meier"], ["\u3164\u115f\u1160\uffa0", ""],
     ["\u1820\u180b\u1828", "\u1820\u1828"], ["\u1820\u180e\u1820", "\u1820\u1820"], ["\u1780\u17b4\u1781", "\u1780\u1781"], ["\u{1f3f4}\u{e0067}\u{e0062}\u{e0065}\u{e006e}\u{e0067}\u{e007f}", "\u{1f3f4}"], ["a\ufe00\ufe0e", "a"],
+    // der Vokaltilger einer Schrift, die nicht auf der Liste steht: Thai, Laotisch, Tagalog, Balinesisch, Javanisch, Meitei
+    ["\u0e01\u0e3a" + J, "\u0e01\u0e3a"], ["\u0e81\u0eba" + Z, "\u0e81\u0eba"], ["\u1703\u1714" + J, "\u1703\u1714"], ["\u1b13\u1b44" + J, "\u1b13\u1b44"], ["\ua98f\ua9c0" + J + " x", "\ua98f\ua9c0 x"], ["\uabc0\uabed" + Z, "\uabc0\uabed"],
+    // ein anderes Zeichen als der Vokaltilger am Ende eines Wortes: Vokalzeichen, Anusvara, Nukta, arabisches Vokalzeichen
+    [KA + "\u093e" + J, KA + "\u093e"], [KA + "\u0902" + Z + " x", KA + "\u0902 x"], ["\u0d15\u0d02" + J, "\u0d15\u0d02"], ["\u09a1\u09bc" + J + ".", "\u09a1\u09bc."], ["\u0dc1\u0dd3" + J, "\u0dc1\u0dd3"], ["\u0645\u0650" + Z, "\u0645\u0650"], [ALI + Z, ALI],
+    // hinter einem Vokaltilger bleibt eines, kein zweites
+    ["\u0d23\u0d4d" + J + J, "\u0d23\u0d4d" + J], ["\u0d23\u0d4d" + J + Z + " x", "\u0d23\u0d4d" + J + " x"], ["\u0d23\u0d4d\u200b" + J, "\u0d23\u0d4d" + J], ["\u0d23\u0d4d" + V, "\u0d23\u0d4d"],
     // ein Bindezeichen, dessen Nachbar ein anderes unsichtbares Zeichen war: geurteilt wird, wenn das fort ist
     [A + "\u200b" + Z + B, A + Z + B], ["\u1780" + Z + "\u17b4" + "a", "\u1780" + "a"], [A + "\u200b" + Z + "a", A + "a"],
   ];
@@ -98,6 +116,12 @@ test("line() und lines(): ein Schnitt lässt kein Bindezeichen am Ende stehen, u
   const words = lines(("\u0645\u06cc" + Z + "\u062e ").repeat(200), 498);     // 99 ganze Gruppen und «می» mit dem Bindehemmer am Schnitt
   assert.equal(words.length, 497); assert.equal(visible(words), words); assert.doesNotMatch(words, /[\u200c\u200d]$/);
   assert.equal(line("An" + J + "na  Mei" + Z + "er" + V, 120), "Anna Meier");
+  // F3: ein Schnitt lässt Vokaltilger und Bindezeichen nur zusammen am Ende stehen, nie das Bindezeichen ohne ihn.
+  const tail = "\u0d23\u0d4d" + J;                                                    // ണ, Vokaltilger, Verbinder
+  assert.equal(line("x".repeat(117) + tail + "yy", 120), "x".repeat(117) + tail);     // beide passen noch
+  assert.equal(line("x".repeat(118) + tail + "yy", 120), "x".repeat(118) + "\u0d23\u0d4d");
+  assert.equal(line("x".repeat(119) + tail + "yy", 120), "x".repeat(119) + "\u0d23");
+  assert.equal(lines(`${JOHN}\r\n${SAT} `, 500), `${JOHN}\n${SAT}`); assert.equal(line(`  ${JOHN}\t${SAT} `, 120), `${JOHN} ${SAT}`);
   assert.equal(line("x".repeat(119) + "\u{1f469}", 120), "x".repeat(119));          // kein halbes Zeichen am Schnitt
   // Von einem Wert wird höchstens das Achtfache seiner Grenze und 256 Zeichen gelesen: die Arbeit an einem Rumpf von
   // 256 KB voller Bindezeichen bleibt klein, und was dahinter stünde, wurde schon immer weggeschnitten.
@@ -105,7 +129,7 @@ test("line() und lines(): ein Schnitt lässt kein Bindezeichen am Ende stehen, u
   assert.equal(line(Z.repeat(8 * 120 + 256) + "Anna", 120), ""); assert.equal(line(Z.repeat(8 * 120 + 250) + "Anna", 120), "Anna");
   assert.equal(line(("\u0f40" + Z).repeat(100000), 120), ("\u0f40" + Z).repeat(60).slice(0, 119));   // tibetisch, Buchstabe und Bindehemmer im Wechsel: Schnitt vor dem letzten Bindehemmer
   // Eine E-Mail-Adresse nimmt keines dieser Zeichen, auch nicht dort, wo visible() es stehen liesse.
-  for (const a of [`${ALI}@example.org`, `anna@${WANT}.example`, `a${Z}b@example.org`, `anna${V}@example.org`, `${HEART}@example.org`, `anna@exam${J}ple.org`]) assert.equal(EMAIL.test(a), false, shown(a));
+  for (const a of [`${ALI}@example.org`, `anna@${WANT}.example`, `a${Z}b@example.org`, `anna${V}@example.org`, `${HEART}@example.org`, `anna@exam${J}ple.org`, `${JOHN}@example.org`, `anna@${SAT}.example`]) assert.equal(EMAIL.test(a), false, shown(a));
   assert.equal(EMAIL.test("anna@example.org"), true);
 });
 
@@ -129,12 +153,15 @@ test("die regel für web-adressen wird durch ein stehengelassenes bindezeichen n
   // denselben Text ohne jedes unsichtbare Zeichen: an einem Bindezeichen bricht kein Wort entzwei, und der Wähler
   // hinter einem Bildzeichen macht aus dem Bild keinen Buchstaben. Die eine Ausnahme, und sie ist strenger: ein
   // Bindezeichen im Teil hinter dem «@» (siehe unten).
-  const H = "\u2764", W = "\u{1f469}", S = "\u{1f3eb}";
+  const H = "\u2764", W = "\u{1f469}", S = "\u{1f3eb}", K = "\u0915\u094d", M = "\u0d23\u0d4d", T = "\u09a4\u09cd";   // ❤ 👩 🏫, und Buchstabe mit Vokaltilger: क् ണ് ত্
   const forms = [`${P}.${IR}`, `${P}.${IR}/\u0648\u0631\u0648\u062f`, `www.${P}.${IR}`, `a@${P}.${IR}`, `\u06a9\u0627\u0631\u0628\u0631@${P}.${IR}`, `${P}.com`, `${P}.com/x`, `https://${P}.${IR}`, `${P}.${IR}:8080`, `${P}.${IR}?q=1`,
     `x@${P}.${IR}/y`, `${P}.\u0627\u0628/x`, `a@${P}.\u0627\u0628`, `${U}.${BH}`, `${U}.${BH}/\u092a\u094d\u0930\u0935\u0947\u0936`, `a@${U}.${BH}`, `mailto:a@${P}.${IR}`, `${P}.${IR}@`, `\u0628\u0628\u06cc\u0646: ${P}.${IR}/x \u0648 ${WANT}`,
     // mit Bildzeichen
     `${H}@example.org`, `${H}anna@example.org`, `anna@example.org${H}`, `anna${H}@example.org`, `a@${H}x.org`, `a@x${H}.org`, `${H}evil.com`, `evil${H}.com`, `evil.com${H}`, `${H}.ws/x`, `i${H}.ws/x`, `${H}Dr.med. Anna`, `${H}Prof.ssa Bianchi`, `${H}usw.ich`,
-    `${W}${S}evil.com/x`, `${W}${S}@example.org`, `www.${H}evil.example`, `${H}www.evil.example`, `${H}tel:+41791234567`, `${H}192.0.2.7`, `Hallo ${H} Anna.komm ${W}${S}`, `${H}h.meier`, `Evil.Me${H}/x`, `${H}${P}.${IR}`, `a${H}@${P}.${IR}`, `${H}//evil.example`];
+    `${W}${S}evil.com/x`, `${W}${S}@example.org`, `www.${H}evil.example`, `${H}www.evil.example`, `${H}tel:+41791234567`, `${H}192.0.2.7`, `Hallo ${H} Anna.komm ${W}${S}`, `${H}h.meier`, `Evil.Me${H}/x`, `${H}${P}.${IR}`, `a${H}@${P}.${IR}`, `${H}//evil.example`,
+    // mit einem Vokaltilger davor, darin oder dahinter (F3): hinter ihm bleibt ein Bindezeichen stehen, was auch folgt
+    `${K}evil.com/x`, `${K}evil.com`, `${M}www.evil.example`, `${K}tel:+41791234567`, `${K}192.0.2.7`, `${K}.com/x`, `x.${K}/y`, `evil.${K}`, `evil.co${K}m`, `a@${K}x.org`, `${K}a@example.org`, `anna${K}@example.org`, `${K}@example.org`,
+    `${M} T.Me/abc`, `${K}Dr.med. Anna`, `${K}h.meier`, `${K}Evil.Me`, `${K}//evil.example`, `${U}${K}.${BH}/x`, `a@${U}${K}.${BH}`, `${H}${M}evil.com/x`, `${K}usw.ich`, `Hallo ${M}. Komm ${T}!`, `${T}evil-example.com/login`, `www${K}.evil.example`];
   let kept = 0, cases = 0, stricter = 0;
   for (const base of forms) for (const j of [Z, J, V]) for (let i = 0; i <= [...base].length; i++) {
     const cps = [...base], s = [...cps.slice(0, i), j, ...cps.slice(i)].join(""), stored = line(s, 500), bare = stripAll(s);
@@ -146,7 +173,17 @@ test("die regel für web-adressen wird durch ein stehengelassenes bindezeichen n
       if (now && !before) { stricter++; assert.ok(n === "Text" && /@[^@]*[\u200c\u200d]/.test(stored), `strenger (${n}): ${shown(stored)} wird abgewiesen, ohne das Zeichen nicht`); }
     }
   }
-  assert.ok(kept >= 400 && cases >= 1900 && stricter > 0, `${kept} von ${cases} Fällen behalten ihr Zeichen, ${stricter} strenger`);   // gemessen: 436 von 1950, 42 strenger
+  assert.ok(kept >= 500 && cases >= 2900 && stricter > 0, `${kept} von ${cases} Fällen behalten ihr Zeichen, ${stricter} strenger`);   // gemessen: 577 von 3006, 46 strenger
+  // F3: ein Vokaltilger mit Bindezeichen direkt vor lateinischem Text verbirgt keine Adresse. Das Bindezeichen bleibt
+  // stehen, wie die Regel für die Schreibung es will, und was dahinter steht, wird gelesen und abgewiesen wie zuvor.
+  for (const v of [K, M, T]) for (const j of [J, Z]) {
+    const hidden = v + j + "evil.com/x";
+    assert.equal(visible(hidden), hidden, "das Bindezeichen hinter dem Vokaltilger bleibt nicht stehen: " + shown(hidden));
+    for (const f of [hasWebAddress, hasLink, hasPlainLink]) assert.equal(f(`Schau auf ${hidden} bitte`), true, shown(hidden));
+    assert.equal(R.webAddressIn(`Schau auf ${hidden} bitte`).part, hidden);
+    for (const rest of ["www.evil.example", "evil.com", "T.Me/abc", "https://evil.example", "tel:+41791234567", "192.0.2.7/login"]) assert.equal(hasWebAddress(v + j + rest), true, shown(v + j + rest));
+  }
+  for (const s of [`${JOHN} ${SAT}`, `${JOHN}. ${SAT}!`, `${JOHN}, ${SAT} (${JOHN})`]) for (const f of [hasWebAddress, hasLink, hasPlainLink]) assert.equal(f(s), false, shown(s));
   // Ein Bildzeichen ist kein Teil einer Adresse, mit oder ohne Wähler; direkt vor einer Adresse stört es sie nicht.
   for (const h of [H, HEART]) { assert.equal(hasWebAddress(`${h}@example.org`), true); assert.equal(hasWebAddress(`Schreib mir ${h}anna@example.org`), false); assert.equal(hasLink(`${h}@example.org`), true); }
   // Ein Bindezeichen im Teil hinter dem @: in einem Text gilt das nicht als E-Mail-Adresse (ein Mailprogramm, das am
@@ -246,6 +283,51 @@ test("name, titel und worte einer einladung: was zur schreibung gehört, wird ge
     assert.equal(m.some(x => x.to === "ziel-x@example.org"), false);
     db.close();
     // Gespeichert ist, was geprüft wurde: visible() lässt jeden gespeicherten Wert stehen.
+    for (const v of stored) assert.equal(visible(v), v, shown(v));
+  } finally { s.clean(); }
+});
+
+// Zweiter Nachtrag (F3): ein Bindezeichen direkt hinter einem Vokaltilger bleibt, was auch folgt. Die ältere Schreibung
+// eines Schlusslauts in Malayalam («ജോണ്‍», John) und Bengalisch endet so; bis dahin ging das Bindezeichen am Wortende
+// heraus, und der Name zeigte einen sichtbaren Vokaltilger.
+test("ein bindezeichen direkt hinter einem vokaltilger bleibt: name, titel und worte werden gespeichert und verschickt wie getippt, und eine adresse dahinter wird abgewiesen", { skip: spawnSync("python3", ["--version"]).status !== 0 && "python3 fehlt" }, async () => {
+  const s = await up();
+  const both = `${JOHN} ${SAT}`, title = `${both} (${SAT})`, hidden = "\u0d23\u0d4d" + J + "evil.com/x";      // ണ, Vokaltilger, Verbinder, dann lateinisch
+  try {
+   try {
+    for (const [i, k] of [JOHN, SAT].entries()) {
+      const p = await s.call("PATCH", "/api/me", { name: k });
+      assert.equal(p.s, 200, shown(k) + " " + JSON.stringify(p.j)); assert.equal(p.j.name, k, "der Name wurde verändert: " + shown(k) + " → " + shown(String(p.j.name)));
+      assert.equal((await s.call("GET", "/api/me")).j.name, k);
+      const inv = await s.call("POST", "/api/me/invites", { email: `ziel${i}@example.org`, message: `${k}\n${both}, ${k}.` });
+      assert.equal(inv.s, 200, shown(k) + " " + JSON.stringify(inv.j)); assert.equal(inv.j.item.message, `${k}\n${both}, ${k}.`);
+    }
+    const c = await s.call("POST", "/api/contributions", { email: "gastgeber@example.org", name: JOHN, title, area: "social", summary: "What it does." });
+    assert.equal(c.s, 202, JSON.stringify(c.j));
+    // Die Absage: Vokaltilger und Bindezeichen direkt vor lateinischem Text verbergen keine Adresse, weder in den Worten
+    // einer Einladung noch in einem Namen. Das Stück wird genannt, wie es dasteht.
+    const refused = await s.call("POST", "/api/me/invites", { email: "ziel-x@example.org", message: "Schau auf " + hidden });
+    assert.equal(refused.s, 400); assert.equal(refused.j.error, `the message must not contain a link or web address: «${hidden}» looks like one`);
+    const asName = await s.call("PATCH", "/api/me", { name: hidden });
+    assert.equal(asName.s, 400); assert.equal(asName.j.error, `the name must not contain a link, a web address or an e-mail address: «${hidden}» looks like one`);
+    // Hinter dem Vokaltilger einer Schrift, die nicht auf der Liste steht (Thai), und hinter einem anderen Zeichen am
+    // Wortende (Devanagari-Vokalzeichen, persischer Buchstabe) geht das Bindezeichen heraus wie bisher.
+    const gone = await s.call("PATCH", "/api/me", { name: "\u0e01\u0e3a" + J + " \u0915\u093e" + J + " " + ALI + Z });
+    assert.equal(gone.s, 200, JSON.stringify(gone.j)); assert.equal(gone.j.name, "\u0e01\u0e3a \u0915\u093e " + ALI);
+    await new Promise(r => setTimeout(r, 300));
+   } finally { await s.down(); }
+    const m = s.mails(), db = s.db();
+    for (const [i, k] of [JOHN, SAT].entries()) {
+      const letter = m.find(x => x.to === `ziel${i}@example.org`);
+      assert.equal(letter.subject, `${k} invites you to the entrosana platform`, shown(letter.subject));
+      assert.ok(letter.text.includes(`\n\n${k} invites you to the entrosana platform: `) && letter.text.includes(`Their words:\n${k}\n${both}, ${k}.\n`), shown(k) + ": " + shown(letter.text.slice(0, 200)));
+      assert.equal(db.prepare("SELECT message FROM invites WHERE email = ?").get(`ziel${i}@example.org`).message, `${k}\n${both}, ${k}.`);
+    }
+    assert.equal(db.prepare("SELECT title FROM contributions").get().title, title);
+    assert.ok(m.find(x => x.to === "inbox@example.org" && /waits for review/.test(x.subject)).subject.includes(`«${title}»`));
+    assert.equal(m.some(x => x.to === "ziel-x@example.org"), false);
+    const stored = [db.prepare("SELECT name FROM actors WHERE id = ?").get(s.id).name, ...db.prepare("SELECT message FROM invites").all().map(r => r.message), title];
+    db.close();
     for (const v of stored) assert.equal(visible(v), v, shown(v));
   } finally { s.clean(); }
 });
