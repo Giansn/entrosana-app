@@ -1221,8 +1221,14 @@ body{margin:0;background:#1B1E24;color:#E9EBE7;font-family:Calibri,Carlito,'Sego
 h1,h2{font-weight:600;letter-spacing:-.02em} h1{font-size:1.9rem} h2{font-size:1.25rem;margin:2.4rem 0 .8rem}
 .mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:.82rem;color:#8F95A1}
 a{color:#2BD4E8;text-decoration:none} a:hover{text-decoration:underline}
+/* Ein Verweis mitten im Text ist unterstrichen, nicht nur anders gefärbt (2026-12-27, sechste Durchsicht, Punkt 9). */
+p:not(.unterweg) a:not(.btn),ul:not([class]) a:not(.btn){text-decoration:underline;text-underline-offset:.16em}
 table{width:100%;border-collapse:collapse;margin-top:.6rem}
 td,th{padding:.6em .7em;border-bottom:1px solid #323843;vertical-align:top;text-align:left}
+/* Was Leute schreiben, kann ein einziges langes Wort sein: es bricht um, statt die Seite breiter zu machen. Verweise in Zellen sind 24 px hoch. */
+td,li,pre{overflow-wrap:anywhere} td.mono:first-child{overflow-wrap:normal}
+td:not(:first-child){min-width:min(7.5rem,12vw)}   /* sonst drückt ein langes Wort die Spalten daneben auf wenige Buchstaben zusammen */
+td a:not(.btn){display:inline-block;min-height:24px}
 th{color:#8F95A1;font-weight:400;font-size:.82rem}
 .btn{background:#2BD4E8;color:#071316;border:1px solid #2BD4E8;border-radius:999px;padding:.5em 1.1em;font:inherit;font-weight:600;cursor:pointer}
 .btn.ghost{background:none;color:#C6CAD1;border-color:#5A6273}
@@ -1556,7 +1562,7 @@ def dash():
     if z.get("dienste_ab"):
         tun.append((mz(z["dienste_ab"], "gestörten Dienst ansehen", "gestörte Dienste ansehen"), "/services"))
     if z["fehler"]:
-        zu_tun = ("<p class='fehler'><b>Die Hub-API antwortet nicht</b> (" + html.escape(z["fehler"]) + "). "
+        zu_tun = ("<p class='fehler'><b>Die API der Plattform antwortet nicht</b> (" + html.escape(z["fehler"]) + "). "
                   "Beiträge, Bewerbungen, Anfragen und Konten lassen sich gerade nicht lesen. Die Konsole erreicht die API "
                   "über den Tunnel nach Metanet; der Dienst heisst <span class='mono'>entrosana-api-tunnel</span>.</p>")
     elif tun:
@@ -1588,7 +1594,7 @@ def dash():
         "und auf der Detailseite des Eintrags.</p>"
         + katalog
         + "<h2 id='weitere'>Checklisten und Docs</h2><ul class='zl'>"
-        + _zeile("Checklisten", "Die Schritte der Projektvorlagen für Tools, Module und den Hub", "/checklists")
+        + _zeile("Checklisten", "Die Schritte der Projektvorlagen für Tools, Module und die Plattform", "/checklists")
         + _zeile("Docs", f"{len(docs_pages())} Seiten auf docs.entrosana.app, je eine live und eine in Entwicklung", "/docs")
         + "</ul>"
         "<h2 id='eingang'>Eingänge und Konten</h2>"
@@ -2082,13 +2088,14 @@ def cat_editor(slug, msg="", err=""):
 
 def design_editor():
     v = design_read()
+    # Der Name steht neben dem Feld, nicht daran (2026-12-27): aria-label nennt ihn, bei den Farben mit «dunkel» oder «hell», weil es sie zweimal gibt.
     def farbe(k, label):
         return (f"<div class='f'><div class='k'>{label}</div><div>"
-                f"<input type='color' data-k='{k}' value='{v[k]}' style='width:4rem;height:2.2rem;background:none;border:1px solid #323843;border-radius:6px'> "
+                f"<input type='color' data-k='{k}' aria-label='{label}, {'hell' if k.startswith('light_') else 'dunkel'}' value='{v[k]}' style='width:4rem;height:2.2rem;background:none;border:1px solid #323843;border-radius:6px'> "
                 f"<span class='mono'>{v[k]}</span></div></div>")
     def zahl(k, label, lo, hi, step, einheit):
         return (f"<div class='f'><div class='k'>{label}</div><div>"
-                f"<input type='number' data-k='{k}' value='{v[k]}' min='{lo}' max='{hi}' step='{step}' "
+                f"<input type='number' data-k='{k}' aria-label='{label}' value='{v[k]}' min='{lo}' max='{hi}' step='{step}' "
                 f"style='width:8rem'> <span class='mono'>{einheit}</span></div></div>")
     return page("Design · entrosana.app",
         "<h1>Gestaltung</h1>"
@@ -2688,7 +2695,7 @@ def accounts_list():
         pr = a.get("profile") or {}
         profil = " · ".join(x for x in [ROLE_DE.get(pr.get("role"), pr.get("role") or ""), pr.get("org") or "", ", ".join(pr.get("langs") or [])] if x)
         about = f"<br><span class='desc'>{html.escape(pr.get('about'))}</span>" if pr.get("about") else ""
-        web = f"<br><a class='act' href='{html.escape(pr.get('website'))}' target='_blank' rel='noopener'>{html.escape(pr.get('website'))}</a>" if pr.get("website") else ""
+        web = f"<br><a href='{html.escape(pr.get('website'))}' target='_blank' rel='noopener'>{html.escape(pr.get('website'))}</a>" if pr.get("website") else ""
         rollen = ", ".join(a.get("roles") or []) or "—"
         rows += (f"<tr><td class='mono'>#{a['id']}</td><td><b>{html.escape(a.get('name') or '—')}</b><br><span class='mono'>{html.escape(a.get('email') or a.get('kind'))}</span>{about}{web}</td>"
                  f"<td>{html.escape(STANDING_DE.get(a.get('standing'), a.get('standing')))}<br><span class='mono'>{html.escape(rollen)}</span></td>"
@@ -2789,9 +2796,9 @@ class H(BaseHTTPRequestHandler):
                                "Schlüssel hier eingeben und ein Lesezeichen, das ihn enthält, löschen.",
                     "wrong": "Dieser Schlüssel stimmt nicht."}.get(login_hint(u.query), "")
             self._send(200, page("entrosana.app admin · login",
-                "<h1>Zugang</h1>" + (f"<p class='note' role='status'>{satz}</p>" if satz else "") +
+                "<h1>Zugang</h1>" + (f"<p class='note' role='status' id='satz'>{satz}</p>" if satz else "") +
                 "<form method='post' action='/login'><input name='key' type='password' placeholder='Zugangsschlüssel' "
-                "aria-label='Zugangsschlüssel' autocomplete='current-password' "
+                "aria-label='Zugangsschlüssel' autocomplete='current-password' autofocus " + ("aria-describedby='satz' " if satz else "") +
                 "style='width:20rem'> <button class='btn'>Weiter</button></form>"), extra=LOGIN_HEADERS)
             return
         if not self._authed():

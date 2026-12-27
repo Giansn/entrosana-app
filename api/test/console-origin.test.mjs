@@ -68,6 +68,9 @@ test("konsole: schreiben nur mit JSON und von der eigenen seite; der katalog nim
     assert.equal(r.s, 403, "fremder Host (DNS-Rebinding)");
     r = await call("GET", "/catalogue/probe-modul", { host: `evil.example:${port}` });
     assert.equal(r.s, 403, "auch Lesen nur unter der eigenen Adresse");
+    // Die Anmeldung (Durchsicht 6, Punkt 9): der Fokus liegt im Feld, und nach einem falschen Schlüssel nennt das Feld den Satz dazu.
+    r = await call("GET", "/login"); assert.match(r.t, /<input name='key'[^>]* autofocus style=/);
+    r = await call("GET", "/login?hint=wrong"); assert.match(r.t, /id='satz'>Dieser Schlüssel stimmt nicht\.</); assert.match(r.t, /<input name='key'[^>]* autofocus aria-describedby='satz' /);
     assert.equal(readFileSync(cat, "utf8"), CATALOGUE);
     // 3. Von der eigenen Seite, aber kein Text: abgewiesen, nichts geschrieben.
     for (const title of [["+(globalThis.__pwned=1)+"], { a: "b" }, 7, null, true]) {

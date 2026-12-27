@@ -137,13 +137,18 @@
   // Derselbe Grund als ganzer Satz, wo er allein steht.
   function whySentence(r) { var s = String(why(r)); return s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : "."); }
 
+  // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): wer mit der Tastatur arbeitet, stand nach der Antwort oben
+  // auf der Seite. lock() sperrt und gibt zurück, was wieder öffnet; den Fokus bekommt der Knopf nur, wenn ihn seither nichts anderes hat.
+  function lock(btn) {
+    var had = document.activeElement === btn; btn.disabled = true;
+    return function () { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); };
+  }
+
   // Eine Änderung, deren Antwort zählt (2026-12-27, sechste Durchsicht, P2): was der Dienst nicht annahm, sagt die Seite, und das
   // Formular bleibt offen mit dem, was jemand getippt hat. Vorher zeichnete sie in jedem Fall neu, und der Text war weg.
-  // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): nach einer Absage bekommt er ihn zurück, wenn ihn seither nichts anderes hat.
   function change(path, opts, out, btn, done, no) {
-    var had = document.activeElement === btn;
-    btn.disabled = true; out.textContent = "";
-    var stop = function (text) { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); note(out, "warn", text); };
+    var unlock = lock(btn); out.textContent = "";
+    var stop = function (text) { unlock(); note(out, "warn", text); };
     api(path, opts).then(function (r) { if (r.s === 200) done(r); else stop(no ? no(why(r)) : t("me.notSaved", "Not saved: {error}.", { error: why(r) })); },
       function () { stop(t("me.unreachable", "The platform's server is not reachable right now.")); });
   }
@@ -209,16 +214,16 @@
       sent.scrollIntoView({ block: "center", behavior: "smooth" }); sent.focus({ preventScroll: true });
     }
     function send(btn, where) {
-      btn.disabled = true; note(where, "idle", t("me.sending", "Sending…"));
+      var unlock = lock(btn); note(where, "idle", t("me.sending", "Sending…"));
       api("/api/verify/request", { method: "POST", body: JSON.stringify(Object.assign({ email: email.value.trim(), name: name.value.trim(), purpose: "login", age_ok: true }, I18N.lang !== "en" ? { ui_lang: I18N.lang } : {})) })
         .then(function (r) {
-          btn.disabled = false;
+          unlock();
           if (r.s === 202) { if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }
           else if (r.s === 429 && r.j && r.j.reason === "address") note(where, "warn", t("me.sent.three", "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. You can ask for another one in about 20 minutes."));
           else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "The limit for this hour is reached: for your connection or the whole platform. Try again in an hour."));
           else note(where, "warn", t("me.sent.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
         })
-        .catch(function () { btn.disabled = false; note(where, "idle", t("me.unreachable", "The platform's server is not reachable right now.")); });
+        .catch(function () { unlock(); note(where, "idle", t("me.unreachable", "The platform's server is not reachable right now.")); });
     }
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -448,10 +453,10 @@
       if (v.length < 2) { bad(fN, I18N.t("me.edit.badName", "At least two characters.")); return; }
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
-      nb.disabled = true; note(nout, "idle", I18N.t("me.saving", "Saving…"));
+      var unlock = lock(nb); note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
-        .then(function (r) { nb.disabled = false; if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
-        .catch(function () { nb.disabled = false; note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+        .then(function (r) { unlock(); if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+        .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
     var pic = el("div", "actions me__pic"); var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.hidden = true; fileIn.setAttribute("aria-label", I18N.t("me.pic.choose", "Choose a picture"));
@@ -597,8 +602,8 @@
         });
       }).catch(function () { jl.textContent = ""; jl.appendChild(el("p", "quiet", I18N.t("me.journal.unreachable", "The platform's server is not reachable; entries wait."))); });
     }
-    jf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = jta.value.trim(); if (!v) { bad(fJ, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } jb.disabled = true; note(jout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { jb.disabled = false; if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); }).catch(function () { jb.disabled = false; note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
+    jf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = jta.value.trim(); if (!v) { bad(fJ, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } var unlock = lock(jb); note(jout, "idle", I18N.t("me.saving", "Saving…"));
+      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { unlock(); if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
@@ -688,12 +693,12 @@
       acts.appendChild(go); acts.appendChild(cancel); upForm.appendChild(acts);
       upForm.onsubmit = function (ev) {
         ev.preventDefault(); var t = ti.value.trim(); if (!t) { bad(fT, I18N.t("me.files.needTitle", "Give the file a title.")); return; }
-        go.disabled = true; note(fout, "idle", I18N.t("me.files.uploading", "Uploading {name} ({size})…", { name: f.name, size: fmt(f.size) }));
+        var unlock = lock(go); note(fout, "idle", I18N.t("me.files.uploading", "Uploading {name} ({size})…", { name: f.name, size: fmt(f.size) }));
         var h = headers(false); h["Content-Type"] = "application/octet-stream"; h["X-File-Name"] = encodeURIComponent(f.name); h["X-File-Label"] = encodeURIComponent(t); if (vis.input.checked) h["X-Public"] = "1";
         fetch("/api/me/files", { method: "PUT", headers: h, body: f })
           .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.status, j: {} }; }); })
-          .then(function (r) { go.disabled = false; if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public && held ? I18N.t("me.hold.stored", "Stored as «{name}» ({size}) and set to public. While the team's hold stands, only you can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
-          .catch(function () { go.disabled = false; note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+          .then(function (r) { unlock(); if (r.s === 201) { upForm.hidden = true; upForm.textContent = ""; note(fout, "ok", r.j.item.public && held ? I18N.t("me.hold.stored", "Stored as «{name}» ({size}) and set to public. While the team's hold stands, only you can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : r.j.item.public ? I18N.t("me.files.storedPublic", "Stored as «{name}» ({size}), public: anyone with the link can open it.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) }) : I18N.t("me.files.storedPrivate", "Stored as «{name}» ({size}), private until you set it visible.", { name: r.j.item.label || r.j.item.name, size: fmt(r.j.item.size) })); paintFiles(); } else note(fout, "warn", I18N.t("me.files.notStored", "Not stored: {error}.", { error: why(r) })); })
+          .catch(function () { unlock(); note(fout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
       };
       ti.focus(); ti.select();
     });
@@ -722,8 +727,8 @@
           ev.preventDefault(); var v = ta.value.trim();
           if (!me.name) { note(aout, "warn", I18N.t("me.apply.nameFirst", "Set your name first; approvals and publications carry it.")); edit.hidden = false; nameIn.focus(); return; }
           if (v.length < 20) { bad(fAp, I18N.t("me.apply.tooShort", "A few sentences, at least 20 characters.")); return; }
-          ab.disabled = true; note(aout, "idle", I18N.t("me.sending", "Sending…"));
-          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { ab.disabled = false; if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { ab.disabled = false; note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+          var unlock = lock(ab); note(aout, "idle", I18N.t("me.sending", "Sending…"));
+          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         });
       }
     } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "Propose a module under /contribute/submit.")));
@@ -768,12 +773,12 @@
     iform.addEventListener("submit", function (ev) {
       ev.preventDefault();
       if (!me.name) { note(iOut, "warn", I18N.t("me.invite.nameFirst", "Set your name first; the invitation carries it.")); return; }
-      note(iOut, "idle", I18N.t("me.sending", "Sending…")); iBtn.disabled = true;
+      note(iOut, "idle", I18N.t("me.sending", "Sending…")); var unlock = lock(iBtn);
       api("/api/me/invites", { method: "POST", body: JSON.stringify({ email: iEmail.value.trim(), message: iMsg.value.trim() }) }).then(function (r) {
-        iBtn.disabled = false;
+        unlock();
         if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); iEmail.value = ""; iMsg.value = ""; paintInvites(); }
         else note(iOut, "warn", I18N.t("me.invite.notSent", "Not sent: {error}.", { error: why(r) }));
-      }).catch(function () { iBtn.disabled = false; note(iOut, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+      }).catch(function () { unlock(); note(iOut, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     paintInvites();
 

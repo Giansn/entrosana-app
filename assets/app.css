@@ -2342,15 +2342,15 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .doc table{ width:100%; min-width:32rem; border-collapse:collapse; font-size:.92rem }
 .doc th, .doc td{ text-align:left; padding:.5em .65em; border-bottom:1px solid var(--line); vertical-align:top }
 .doc th{ color:var(--muted); font-weight:500; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase }
-.doc td:first-child{ white-space:nowrap }
-.doc td:first-child code{ white-space:normal }
+/* Die erste Spalte bricht um (2026-12-27): ohne Umbruch bestimmte eine einzige lange Zeile die Breite für alle, und die Texte daneben wurden schmal. */
+@media (min-width:760px){ .doc td:first-child{ min-width:8.5rem } }
 .doc blockquote{ margin:0 0 1rem; padding:.6rem 1rem; border-left:2px solid var(--seal) }
 .doc hr{ border:0; border-top:1px solid var(--line); margin:1.6rem 0 }
 .doc__toc{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .9rem; margin:0 0 1.4rem; font-size:.9rem }
 .doc__toc .eyebrow{ margin:0 }
 .doc__toc a{ color:var(--ink-2); text-decoration:none; border-bottom:1px solid var(--line) }
 .doc__toc a:hover{ color:var(--seal); border-color:var(--seal) }
-@media (max-width:759.98px){ .doc td:first-child{ white-space:normal } }
+
 .app--docs .rail__proj, .app--docs .nav__projects{ display:none }   /* die Docs haben keine Projekte; rail-projects.js schreibt sonst «none yet» */
 #docs .work__sub code{ font-family:var(--font-mono); font-size:.86em; color:var(--seal) }
 

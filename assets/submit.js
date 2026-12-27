@@ -24,6 +24,12 @@
   var seedDef = (window.__seeds || {})[seed] || null;
   var uid = 0, out;
 
+  // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): lock() sperrt und gibt zurück, was wieder öffnet; den Fokus
+  // bekommt der Knopf nur, wenn ihn seither nichts anderes hat. Dieselbe Funktion wie in me.js.
+  function lock(btn) {
+    var had = document.activeElement === btn; btn.disabled = true;
+    return function () { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); };
+  }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   // Ein Feld: Beschriftung, Eingabe, Hilfe. Beides hängt am Feld, damit es vorgelesen wird.
@@ -176,11 +182,11 @@
     if (I.lang !== "en") body.ui_lang = I.lang;   // Bestätigungsmail in der Sprache der Seite (ohne Konto)
     if (ageAsked) body.age_ok = true;             // nur mit dem Häkchen kommt die Seite bis hierher (validate)
     var headers = { "Content-Type": "application/json" }; if (tk) headers["Authorization"] = "Bearer " + tk.token;
-    go.disabled = true; say("idle", t("submit.sending", "Sending…"));
+    var unlock = lock(go); say("idle", t("submit.sending", "Sending…"));
     fetch("/api/contributions", { method: "POST", headers: headers, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (r) {
-        go.disabled = false;
+        unlock();
         if (r.s === 202 && r.j.id) {
           // mail === false: gespeichert, aber der Bestätigungsverweis ging nicht hinaus (etwa die Mailgrenze je Stunde).
           // Dann gibt es zu diesem Vorschlag keinen Verweis, er kann nie bestätigt werden und fällt nach sieben Tagen weg.
@@ -208,7 +214,7 @@
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })
       .catch(function () {
-        go.disabled = false;
+        unlock();
         say("idle", p ? t("submit.offline.withFile", "The platform's server is not reachable right now. Your file is safe on this device.") : t("submit.offline", "The platform's server is not reachable right now."));
         link("mailto:info@entrosana.com?subject=" + encodeURIComponent(t("submit.mail.subject", "Proposal: {title}", { title: title.value.trim() })), t("submit.mail.instead", "Mail it instead"));
       });

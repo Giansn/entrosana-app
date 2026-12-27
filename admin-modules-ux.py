@@ -199,7 +199,7 @@ def _sidebar_stellen(name: str) -> tuple[list, list]:
 
 
 def _apply_sidebar_to_all(new_values: list[str]) -> list[str]:
-    """Write sidebar labels to every Hub page. Backups via page_write each time.
+    """Write sidebar labels to every page of the platform. Backups via page_write each time.
 
     Canonical order is index.html. Pages with the same field count get a
     positional update. Pages with extras (e.g. modules.html glyph) match by
@@ -240,7 +240,7 @@ def _apply_sidebar_to_all(new_values: list[str]) -> list[str]:
 # ── CSS ───────────────────────────────────────────────────────────────────
 CSS = r"""
 :root{
-  --bg:#12151a; --panel:#1B1E24; --panel2:#21252C; --ink:#E9EBE7; --muted:#8F95A1;
+  --bg:#12151a; --panel:#1B1E24; --panel2:#21252C; --ink:#E9EBE7; --muted:#969CA8;
   --line:#323843; --line2:#262b33; --seal:#2BD4E8; --seal-ink:#071316;
   --ok:#35B36B; --err:#DC7A6E; --warn:#E0A354;
   --sidebar-accent:#7FE7F3; --header-accent:#C4B5FD;
@@ -251,6 +251,8 @@ CSS = r"""
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45}
 a{color:var(--seal);text-decoration:none} a:hover{text-decoration:underline}
+/* A link inside a text is underlined, not only coloured (2026-12-27, sixth review, point 9). */
+p a:not(.btn),.intro a:not(.btn){text-decoration:underline;text-underline-offset:.16em}
 button,input,textarea,select{font:inherit}
 .shell{display:grid;grid-template-rows:auto 1fr auto;height:100vh;min-height:0}
 .top{
@@ -607,7 +609,7 @@ def build_dashboard() -> str:
   <p class="lead">UX editor on Tailscale · page content per screen ·
   <strong style="color:var(--sidebar-accent)">Sidebar is one shared page</strong>
   (not repeated) · every save writes a backup.
-  Hub service: <span class="mono">{_esc(act)}</span></p>
+  Platform service: <span class="mono">{_esc(act)}</span></p>
   <table class="table">
     <thead><tr><th>Page</th><th>Fields</th><th></th><th></th></tr></thead>
     <tbody>{"".join(rows)}</tbody>
@@ -815,7 +817,7 @@ var SAVE_MODE='page';</script>
 
 
 def build_sidebar_editor() -> str:
-    """Shared left-rail editor — one place for all Hub pages."""
+    """Shared left-rail editor — one place for all pages of the platform."""
     full, side = _sidebar_stellen(SIDEBAR_CANON)
     if not side:
         return _shell(
@@ -850,7 +852,7 @@ def build_sidebar_editor() -> str:
     section = _section_block(
         "sidebar",
         "Sidebar (shared)",
-        f"{len(side)} fields · saves to every Hub page · each file backed up",
+        f"{len(side)} fields · saves to every page of the platform · each file backed up",
         "".join(field_chunks),
     )
     nav = []
@@ -882,7 +884,7 @@ def build_sidebar_editor() -> str:
       <div class="page-nav">{nav_bar}</div>
       <div class="fields-inner">
         <p class="intro">
-          <strong style="color:var(--sidebar-accent)">One sidebar for the whole Hub.</strong>
+          <strong style="color:var(--sidebar-accent)">One sidebar for the whole platform.</strong>
           Edit labels here once; save writes the same rail text into every page file
           (each write makes a backup). Page-specific content is under each page editor.
         </p>
@@ -1227,7 +1229,7 @@ LOGIN_HTML = f"""<!DOCTYPE html><html lang=en><head><meta charset=utf-8>
   <p>Full page editor (UX) · Tailscale · same key as app admin</p>
   __HINT__<form action="/login" method="post">
     <label for="key" style="font-size:.85rem;color:var(--muted)">Access key</label>
-    <input id="key" name="key" type="password" autocomplete="current-password" autofocus>
+    <input id="key" name="key" type="password" autocomplete="current-password" autofocus__DESC__>
     <button class="btn" type="submit">Continue</button>
   </form>
 </div>
@@ -1242,7 +1244,7 @@ LOGIN_HINTS = {
 
 def login_html(hint: str = "") -> str:
     text = LOGIN_HINTS.get(hint, "")
-    return LOGIN_HTML.replace("__HINT__", f'<p role="status" style="color:var(--ink)">{html.escape(text)}</p>\n  ' if text else "")
+    return LOGIN_HTML.replace("__HINT__", f'<p role="status" id="hint" style="color:var(--ink)">{html.escape(text)}</p>\n  ' if text else "").replace("__DESC__", ' aria-describedby="hint"' if text else "")
 
 
 # Unter welchen Adressen diese Konsole antwortet (2026-12-27, zweite Runde, D5): dieselben Regeln und Funktionen wie in

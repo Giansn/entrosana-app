@@ -3,8 +3,10 @@
 // den Treffer, den es nicht mehr gab.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { readFileSync, mkdtempSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
 
@@ -47,4 +49,21 @@ test("verwaltung: jedes feld eines textes hängt an seiner beschriftung", () => 
   for (const id of ["in-p-{i}", "in-c-{_esc(slug)}-{k}", "in-s-{ord_i}"]) { assert.equal(ux.split(`<label for="${id}">`).length, 2, id); assert.equal(ux.split(` id="${id}"`).length, 3, id + ": Zeile und Textfeld"); }
   const app = readFileSync(join(ROOT, "admin-app.py"), "utf8"), review = readFileSync(join(ROOT, "assets", "review.js"), "utf8");
   assert.ok(app.includes("<select id='next' aria-label=")); assert.match(review, /sel\.setAttribute\("aria-label"/);
+});
+
+// Punkt 9 der sechsten Durchsicht: die zehn Felder von «Gestaltung» hatten keinen Namen, nur eine Zeile daneben, und nach
+// einem falschen Schlüssel stand der Fokus auf der Seite. Beide Skripte laufen hier wirklich, mit einem eigenen HOME.
+test("verwaltung: die felder von «Gestaltung» haben einen namen, und die anmeldung sagt am feld, was nicht stimmt", { skip: spawnSync("python3", ["--version"]).status !== 0 && "python3 fehlt" }, () => {
+  const home = mkdtempSync(join(tmpdir(), "entrosana-console-form-"));
+  try {
+    mkdirSync(join(home, "entrosana-app", "assets"), { recursive: true }); copyFileSync(join(ROOT, "assets", "app.css"), join(home, "entrosana-app", "assets", "app.css"));
+    const r = spawnSync("python3", ["-c", `import importlib.util, json, sys
+s = importlib.util.spec_from_file_location("u", sys.argv[1] + "/admin-modules-ux.py"); u = importlib.util.module_from_spec(s); s.loader.exec_module(u)
+print(json.dumps({"design": u.aa.design_editor(), "wrong": u.login_html("wrong"), "plain": u.login_html("")}))`, ROOT], { encoding: "utf8", env: { ...process.env, HOME: home, PYTHONDONTWRITEBYTECODE: "1" } });
+    assert.equal(r.status, 0, r.stderr); const { design, wrong, plain } = JSON.parse(r.stdout);
+    const names = [...design.matchAll(/<input type='(?:color|number)'[^>]*>/g)].map(([x]) => /aria-label='([^']+)'/.exec(x)?.[1]);
+    assert.deepEqual(names, ["Akzent, dunkel", "Grund, dunkel", "Schrift, dunkel", "Akzent, hell", "Grund, hell", "Schrift, hell", "Satzbreite", "Rand", "Rundung", "Schriftgrösse"]);
+    assert.match(wrong, /<p role="status" id="hint"[^>]*>That key is not right\.<\/p>/); assert.match(wrong, /<input id="key"[^>]* autofocus aria-describedby="hint">/);
+    assert.match(plain, /<input id="key"[^>]* autofocus>/); assert.doesNotMatch(plain, /__\w+__|id="hint"/);
+  } finally { rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });

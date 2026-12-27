@@ -156,15 +156,19 @@ test("konto: zwei private dateien zugleich: die ankunft der zweiten löscht die 
   assert.equal(p.withText(/^«eins\.pdf» was not downloaded: internal error\.$/).length, 1, "die Absage der ersten Datei ist weg, bevor sie jemand lesen konnte");
 });
 
-test("konto: nach einer absage steht der fokus wieder auf dem knopf, der für die dauer der anfrage gesperrt war", async () => {
-  const src = read("assets", "me.js"), body = src.slice(src.indexOf("  function change(path, opts, out, btn, done, no) {"), src.indexOf("  function notDeleted("));
-  const run = async (elsewhere) => {
-    const p = await page({ script: { name: "change", text: `var t = I18N.t, out = document.createElement("div"), btn = document.createElement("button"); document.body.appendChild(btn); document.body.appendChild(out);
-      function note(o, k, x) { o.textContent = x; } function why(r) { return r.j.error; } function api() { return Promise.resolve({ s: 400, j: { error: "too long" } }); }
-      ${body}; btn.focus(); change("/x", {}, out, btn, function () {}); btn.blur(); ${elsewhere ? 'var other = document.createElement("input"); document.body.appendChild(other); other.focus();' : ""}` } });
-    assert.deepEqual(p.errors, []); return p.focused()?.tag;
-  };
-  assert.deepEqual([await run(false), await run(true)], ["button", "input"], "zurück zum Knopf, aber niemandem weggenommen, der schon weiter ist");
+test("formulare: nach einer absage steht der fokus wieder auf dem knopf, der für die dauer der anfrage gesperrt war", async () => {
+  // Im Browser verliert ein gesperrter Knopf den Fokus von selbst, hier tut es blur().
+  for (const file of ["me.js", "submit.js", "request.js"]) {
+    const src = read("assets", file), a = src.indexOf("  function lock(btn) {"), body = src.slice(a, src.indexOf("\n  }\n", a) + 5); assert.ok(a > 0, file + ": lock() fehlt");
+    const run = async (first, elsewhere) => {
+      const p = await page({ script: { name: "lock", text: `var btn = document.createElement("button"), other = document.createElement("input"); document.body.appendChild(btn); document.body.appendChild(other);
+        ${body} ${first ? "btn" : "other"}.focus(); var unlock = lock(btn); if (!btn.disabled) throw new Error("nicht gesperrt"); btn.blur(); ${elsewhere ? "other.focus();" : ""} unlock(); if (btn.disabled) throw new Error("bleibt gesperrt");` } });
+      assert.deepEqual(p.errors, [], file); return p.focused()?.tag;
+    };
+    assert.deepEqual([await run(true, false), await run(true, true), await run(false, false)], ["button", "input", "input"], file + ": zurück zum Knopf, aber niemandem weggenommen, der schon weiter ist");
+    // Kein Knopf wird an lock() vorbei gesperrt; «Sent» bleibt gesperrt, weil es nichts mehr zu senden gibt.
+    assert.deepEqual((src.replace(body, "").match(/\w+\.disabled = (?:true|false).{0,14}/g) || []).filter((x) => !/^go\.disabled = true; go\.textConte/.test(x)), [], file);
+  }
 });
 
 // ---------------------------------------------------------------- Menü, Schalter, Seitenköpfe
@@ -192,4 +196,13 @@ test("seitenköpfe: die vorschau eines verweises trägt überall denselben titel
     assert.equal(tag("twitter:title"), tag("og:title"), file); assert.equal(tag("twitter:description"), tag("og:description"), file);
   }
   assert.ok(n >= 10, "nur " + n + " Seiten geprüft");
+});
+
+test("seiten: ein knopf oder verweis, der nur ein zeichen zeigt, trägt einen namen, und der ist übersetzbar", () => {
+  let n = 0;
+  for (const file of readdirSync(ROOT).filter((f) => f.endsWith(".html"))) for (const [, tag, attrs, inner] of read(file).matchAll(/<(button|a)\b([^>]*)>([\s\S]*?)<\/\1>/g)) {
+    if (/[\p{L}\p{N}]/u.test(inner.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/&[a-z]+;/g, ""))) continue; n++;
+    assert.match(attrs, /\baria-label="[^"]+"/, `${file}: <${tag}${attrs.slice(0, 90)}>`); assert.match(attrs, /data-i18n-attr="[^"]*aria-label:/, `${file}: der Name ist nicht übersetzbar: ${attrs.slice(0, 90)}`);
+  }
+  assert.ok(n >= 40, "nur " + n + " solche Knöpfe gefunden");
 });

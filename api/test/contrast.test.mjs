@@ -135,3 +135,13 @@ test("verweise: mitten im text sind sie unterstrichen", () => {
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/text-decoration\s*:\s*underline/.test(body)) for (const s of sel.split(",")) lined.add(s.trim());
   for (const s of [".help a", ".submit__rule a", ".fine a", ".fold__body a", ".work__sub a", ".lp-end__t a:not(.btn)", ".note--idle a", ".rev__t a", "a.fine", ".doc p a", ".doc li a", ".doc td a", ".mcard__contact a"]) assert.ok(lined.has(s), s + " ist nur an der Farbe zu erkennen");
 });
+
+// Die zwei Konsolen des Teams (Durchsicht 6, Punkt 9). Die Hinweiszeile im Kopf eines Abschnitts lag bei 4.29.
+test("konsolen: der hinweis im kopf eines abschnitts hat 4.5:1, verweise im text sind unterstrichen, lange wörter brechen um", () => {
+  const ux = readFileSync(join(ROOT, "admin-modules-ux.py"), "utf8"), app = readFileSync(join(ROOT, "admin-app.py"), "utf8"), v = (k) => new RegExp(`--${k}:(#[0-9A-Fa-f]{6})`).exec(ux)[1];
+  const heads = [...ux.matchAll(/^\.sec--\w+>header\{background:rgba\((\d+),(\d+),(\d+),(\.\d+)\)\}/gm)]; assert.equal(heads.length, 2);
+  for (const [, r, g, b, a] of heads) { const x = ratio(rgb(v("muted")), mix(rgb(v("panel2")), [r, g, b].map(Number), Number(a))); assert.ok(x >= 4.5, "Hinweis im Kopf: " + x.toFixed(2)); }
+  for (const under of ["bg", "panel", "panel2"]) assert.ok(ratio(rgb(v("muted")), rgb(v(under))) >= 4.5, under);
+  assert.match(ux, /^p a:not\(\.btn\),\.intro a:not\(\.btn\)\{text-decoration:underline;/m); assert.match(app, /^p:not\(\.unterweg\) a:not\(\.btn\),ul:not\(\[class\]\) a:not\(\.btn\)\{text-decoration:underline;/m);
+  assert.match(app, /^td,li,pre\{overflow-wrap:anywhere\}/m); assert.match(app, /^td:not\(:first-child\)\{min-width:min\(7\.5rem,12vw\)\}/m); assert.match(app, /^td a:not\(\.btn\)\{display:inline-block;min-height:24px\}/m);
+});

@@ -20,6 +20,12 @@
          : k === "contribute" ? t("request.kind.contribute", "Contribute to a module") : k === "report" ? t("request.kind.report", "Report a module or tool")
          : t("request.kind.other", "Something else");
   }
+  // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): lock() sperrt und gibt zurück, was wieder öffnet; den Fokus
+  // bekommt der Knopf nur, wenn ihn seither nichts anderes hat. Dieselbe Funktion wie in me.js.
+  function lock(btn) {
+    var had = document.activeElement === btn; btn.disabled = true;
+    return function () { btn.disabled = false; if (had && (!document.activeElement || document.activeElement === document.body)) btn.focus(); };
+  }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function field(label, input, help, optional) {
     var id = "rq-" + (++uid), f = el("div", "field"), l = el("label", null, label);
@@ -75,7 +81,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { bad(fEmail, t("request.check.email", "An address we can answer to.")); fails.push(fEmail); }
     if (text.value.trim().length < 10) { bad(fText, t("request.check.text", "A few words on what you need.")); fails.push(fText); }
     if (fails.length) { note("warn", tn("request.check.fails", fails.length, "One field needs attention.", "{count} fields need attention.")); fails[0].input.focus(); return; }
-    go.disabled = true; note("idle", t("request.sending", "Sending…"));
+    var unlock = lock(go); note("idle", t("request.sending", "Sending…"));
     var asked = kind.value;   // die Art, wie sie jetzt gewählt ist: sie entscheidet über das Postfach und den Satz danach
     // Eingangsbestätigung in der Sprache der Seite, wenn die Adresse kein Konto hat (i18n).
     function withLang(b) { if (I.lang !== "en") b.ui_lang = I.lang; return b; }
@@ -89,10 +95,10 @@
                                           : t("request.result.received", "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
           go.textContent = t("request.sent", "Sent");
         }
-        else if (r.s === 429) { go.disabled = false; note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
-        else { go.disabled = false; note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
+        else if (r.s === 429) { unlock(); note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
+        else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: r.j.error || r.s })); }
       })
-      .catch(function () { go.disabled = false; note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
+      .catch(function () { unlock(); note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
   });
   // Meldung zu einem Modul (2026-09-09): der Verweis steht im Text, die Art ist vorgewählt.
   var mod = q.get("module");
