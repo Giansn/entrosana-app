@@ -1,12 +1,13 @@
 // Gate Phase 6: Eintrag anhängen, auswertbar bleiben, für den Editor lesbar
 // bleiben, wieder entfernen — und dann Byte für Byte die alte Datei sein.
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, readFileSync, mkdtempSync } from "node:fs";
+import { copyFileSync, readFileSync, mkdtempSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 const dir = mkdtempSync(join(tmpdir(), "cat-"));
+after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));   // blieb bis 2026-12-27 nach jedem Lauf in /tmp liegen
 process.env.CATALOGUE_BACKUPS = join(dir, "bak");
 const { appendEntry, removeEntry, readCatalogue, entryFor, slugify, ledeOf } = await import("../publish.mjs");
 const SRC = new URL("../../assets/catalogue.js", import.meta.url).pathname;
