@@ -11029,8 +11029,8 @@
   "at": "contribute.html:175"
  },
  "page.contribute.studentsAreWelcomeBring": {
-  "text": "Students are welcome. If you are under 18, a parent or guardian has to agree to your proposal; if you are under 13, a teacher or a parent sends it for you.",
-  "src": "ce030124",
+  "text": "Students are welcome. If you are under 18, a parent or guardian has to agree to your proposal; if you are under 13, a teacher or a parent sends it for you, and it appears under that person's name.",
+  "src": "741e6743",
   "where": [
    "contribute.html"
   ],

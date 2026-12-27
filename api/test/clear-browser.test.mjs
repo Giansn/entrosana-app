@@ -121,7 +121,7 @@ test("K16: «Download .md» schreibt, was auf dem brett abgehakt ist, mit umbena
   const later = filled(), file = { id: "hub/001", seed: "hub/001", title: "One", opened: "2026-12-20T09:00:00.000Z", sections: [], steps: [{ id: "t0", content: "First", labels: [] }, { id: "t1", content: "Second", labels: [] }] };
   later[TRAIL] = JSON.stringify({ created: null, projects: { "hub/001": file }, records: [] }); const write = async (board) => { const b = sameBrowser({ ...later, [BOARD]: board }), p = await tab(b); const hub = p.window.__hub, md = hub.markdown(hub.state().projects["hub/001"]); assert.deepEqual(p.errors, []); return md; };
   const card = (content, section_id, checked, order) => ({ id: content, content, section_id, checked, order, priority: 1, labels: [], description: "", instructions: "" });
-  const md = await write(JSON.stringify({ projects: { "hub/001": { name: "One, for my class", tasks: [card("First", "done", true, 0), card("Second", "pending", false, 0), card("My own step", "done", false, 1)] } } }));
+  const md = await write(JSON.stringify({ projects: { "hub/001": { name: "One, for my class", tasks: [card("First", "done", true, 1), card("Second", "pending", false, 0), card("My own step", "done", false, 0)] } } }));
   assert.match(md, /^# One, for my class\n/); assert.match(md, /progress: 2\/3/); assert.deepEqual(md.split("\n").filter((l) => l.startsWith("- [")), ["- [x] First", "- [ ] Second", "- [x] My own step"]);
   for (const none of ["null", "{kaputt", JSON.stringify({ projects: {} })]) { const plain = await write(none); assert.match(plain, /^# One\n/); assert.deepEqual(plain.split("\n").filter((l) => l.startsWith("- [")), ["- [ ] First", "- [ ] Second"], none); }
 });
