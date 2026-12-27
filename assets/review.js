@@ -37,7 +37,8 @@
     });
     // Kein Verweis mehr auf die Konsole (2026-12-27, Audit Fund 4): ihre Adresse liegt im privaten Netz des Eigentümers
     // und stand hier in einer Datei, die jeder Besucher laden kann. Wer sie braucht, hat sie; hier steht nur, dass es sie gibt.
-    chips.appendChild(el("span", "fine", t("review.nav.console", "The owner's console (port 8396) is reachable only inside the owner's private network.")));
+    // Ohne Port (zweite Runde, D1).
+    chips.appendChild(el("span", "fine", t("review.nav.console", "The owner's console is reachable only inside the owner's private network.")));
     return chips;
   }
 

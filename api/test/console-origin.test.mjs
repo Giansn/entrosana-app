@@ -95,3 +95,14 @@ test("ausgelieferte dateien nennen keine adresse aus einem privaten netz", () =>
   assert.ok(files.length > 60, "zu wenige Dateien gefunden: " + files.length);
   for (const f of files) { const m = PRIVATE.exec(readFileSync(join(ROOT, f), "utf8")); assert.equal(m && m[0], null, f); }
 });
+
+// Zweite Runde (D1): der Satz über die Konsole auf der Seite des Teams nannte noch ihren Port. Was eine Person auf den
+// Seiten liest (alle Texte stehen in assets/i18n/en.json, tools/i18n-extract.mjs zieht sie aus den Quellen), nennt
+// keinen Port der beiden Konsolen.
+test("die texte der seiten nennen keinen port der konsolen", () => {
+  const texts = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "en.json"), "utf8"));
+  const all = JSON.stringify(texts);
+  assert.match(all, /The owner's console is reachable only inside the owner's private network\./);
+  assert.doesNotMatch(all, /\b839[67]\b|\bport \d{2,5}\b/i);
+  assert.match(readFileSync(join(ROOT, "assets", "review.js"), "utf8"), /t\("review\.nav\.console", "The owner's console is reachable only inside the owner's private network\."\)/);
+});
