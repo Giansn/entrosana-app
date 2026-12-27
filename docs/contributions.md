@@ -432,7 +432,7 @@ Drei Timer unter `~/.config/systemd/user/` (Vorlagen in `deploy/`), alle mit
 | `entrosana-hub-backup.timer` | täglich 03:20 | `tools/hub-backup.sh`: `sqlite3 .backup` nach `api/db/hub.backup.sqlite`, `integrity_check`; zehn Minuten vor `entrosana-wp-backup.timer` (03:30, Streuung 300 s), das den Ordner verschlüsselt sichert |
 | `entrosana-hub-rotate.timer` | Montag 04:00 | `tools/rotate-logs.sh`: `entrosana-api.log` und `entrosana-services-snapshot.log` nach `.1`/`.2`, also 14 Tage |
 
-Zurückspielen der Datenbank: `docs/restore.md`, Abschnitt 5; Probe am
+Zurückspielen der Datenbank: `docs/restore.md`, «Restoring the database»; Probe am
 2026-09-08 gelaufen. Die Drosseln (5 je Stunde je Adresse und je IP,
 `MAIL_CAP` 60 Mails je Stunde) leben im Speicher des Prozesses und beginnen
 bei jedem Neustart bei null; das ist bekannt und für die erwartete Last
