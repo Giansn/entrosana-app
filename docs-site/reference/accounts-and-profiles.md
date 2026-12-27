@@ -101,7 +101,7 @@ A profile is public only while the account has switched its page on (`public_pag
 |---|---|
 | `GET /api/me/journal` | your entries, newest first: `{"items": [{"id", "text", "public", "created", "updated"}]}` |
 | `POST /api/me/journal` | `{"text": "…", "public": true}`; text 1 to 2000 characters; `public` defaults to false, so an entry stays private unless you send `true`; 60 entries an hour; answers 201 with `item` |
-| `PATCH /api/me/journal/<id>` | `text` and/or `public` |
+| `PATCH /api/me/journal/<id>` | `text` and/or `public`, which is `true` or `false`; anything else for `public` answers 400 |
 | `DELETE /api/me/journal/<id>` | removes it |
 
 ## Apply for contributor standing

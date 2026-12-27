@@ -25,12 +25,14 @@ export function addEntry(db, actor, text, pub) {
   append(db, { kind: "journal.add", actor_id: actor.id, resource: "journal:" + id, text: pub ? "entry added (public)" : "entry added (private)" });
   return db.prepare("SELECT id, text, public, created, updated FROM journal WHERE id = ?").get(id);
 }
+// Ja oder nein in einer Anfrage: nur true und false. Sonst gälte jeder Text als ja, auch "false" (2026-12-27, Fund D1).
+export function yesNo(v, name) { if (typeof v !== "boolean") throw err(400, name + " must be true or false"); return v ? 1 : 0; }
 export function updateEntry(db, actor, id, patch) {
   const row = db.prepare("SELECT * FROM journal WHERE id = ? AND actor_id = ?").get(Number(id), actor.id);
   if (!row) throw err(404, "not found");
   const text = patch.text !== undefined ? String(patch.text).trim() : row.text;
   if (text.length < 1 || text.length > MAX_TEXT) throw err(400, `text must be 1 to ${MAX_TEXT} characters`);
-  const pub = patch.public !== undefined ? (patch.public ? 1 : 0) : row.public;
+  const pub = patch.public !== undefined ? yesNo(patch.public, "public") : row.public;
   db.prepare("UPDATE journal SET text = ?, public = ?, updated = ? WHERE id = ?").run(text, pub, new Date().toISOString(), row.id);
   append(db, { kind: "journal.edit", actor_id: actor.id, resource: "journal:" + row.id, text: "entry edited" + (pub !== row.public ? (pub ? ", now public" : ", now private") : "") });
   return db.prepare("SELECT id, text, public, created, updated FROM journal WHERE id = ?").get(row.id);

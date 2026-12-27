@@ -22,7 +22,7 @@ import { takeBack } from "./gate.mjs";
 import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
-import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
+import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic, yesNo } from "./journal.mjs";
 import { PAGE_OPEN, holdOf, holdView, eraseHold } from "./hold.mjs";
 import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS, httpsLink } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
@@ -1023,7 +1023,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.website !== undefined) { const w = lift(() => httpsLink(body.website, "the website")); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }
   // Die öffentliche Seite (027, 2026-12-27, Audit Fund 10): true schaltet sie ein, false aus. Sie ist die Wahl der Person;
   // ein Name allein macht niemanden mehr öffentlich. Nur true oder false, damit kein Versehen sie einschaltet.
-  if (body.public_page !== undefined) { if (typeof body.public_page !== "boolean") throw new HttpError(400, "public_page must be true or false"); sets.push("public_page = ?"); vals.push(body.public_page ? 1 : 0); changed.push(body.public_page ? "public page on" : "public page off"); }
+  if (body.public_page !== undefined) { sets.push("public_page = ?"); vals.push(lift(() => yesNo(body.public_page, "public_page"))); changed.push(body.public_page ? "public page on" : "public page off"); }
   // Sprache der Oberfläche (i18n, 2026-12-01): en, de oder es; leer oder null löscht die Wahl.
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
@@ -1289,7 +1289,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
     const body = await readJson(ctx.req); const sets = [], vals = [], changed = [];
-    if (body.public !== undefined) { const v = body.public ? 1 : 0; sets.push("public = ?"); vals.push(v); if (v !== row.public) changed.push(v ? "now public" : "now private"); }
+    if (body.public !== undefined) { const v = lift(() => yesNo(body.public, "public")); sets.push("public = ?"); vals.push(v); if (v !== row.public) changed.push(v ? "now public" : "now private"); }
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
     if (body.label !== undefined) { const l = safeLabel(body.label); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
     if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }

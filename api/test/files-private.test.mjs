@@ -13,6 +13,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
+import { up } from "./api-stand-in.mjs";
 
 const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 
@@ -126,4 +127,22 @@ test("dateien: der eigene verweis einer datei geht auch für lange namen in jede
     const last = (await (await fetch(base + "/api/me/files", { headers: mine })).json()).items[0];
     for (const junk of [encodeURIComponent("园".repeat(117) + ".pdf"), "a".repeat(121), "a".repeat(1081), encodeURIComponent("园".repeat(120)) + "a"]) assert.equal(await get(`/api/files/${id}/${last.id}/${junk}`, mine), 404, junk.length + " Zeichen");
   } finally { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+// «public» ist ja oder nein, nichts sonst (2026-12-27, Fund D1 beim Übersetzen): beim Ändern galt jeder Text als ja, auch
+// "false". Ein Skript, das {"public": "false"} schickte, stellte einen privaten Eintrag oder eine private Datei öffentlich.
+test("öffentlich: nur true und false zählen; ein text wie \"false\" wird abgelehnt und ändert nichts", async () => {
+  const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Autorin", { page: 1 }) }) });
+  try {
+    const put = await s.raw("PUT", "/api/me/files", { token: s.anna.token, body: Buffer.from("%PDF-1.4 privat"), headers: { "Content-Type": "application/pdf", "X-File-Name": "privat.pdf" } });
+    const entry = await s.call("POST", "/api/me/journal", { text: "Nur für mich.", public: "false" }, s.anna.token); assert.deepEqual([put.s, entry.s, entry.j.item.public], [201, 201, 0]);
+    const at = ["/api/me/files/" + put.j.item.id, "/api/me/journal/" + entry.j.item.id];
+    const seen = async () => [(await s.call("GET", "/api/me/files", undefined, s.anna.token)).j.items[0], (await s.call("GET", "/api/me/journal", undefined, s.anna.token)).j.items[0]].map((x) => [!!x.public, x.label || x.text]);
+    const before = await seen(); assert.deepEqual(before, [[false, "privat.pdf"], [false, "Nur für mich."]].map(([p, t], i) => [p, i ? t : before[0][1]]));
+    for (const path of at) for (const v of ["false", "true", "", 0, 1, null, [], {}]) {
+      const r = await s.call("PATCH", path, { public: v, text: "anders", label: "anders" }, s.anna.token);
+      assert.deepEqual([r.s, r.j.error], [400, "public must be true or false"], path + " " + JSON.stringify(v)); }
+    assert.deepEqual(await seen(), before, "abgelehnt heisst: nichts geändert, auch nicht der Text daneben");
+    for (const path of at) for (const v of [true, false]) assert.equal((await s.call("PATCH", path, { public: v }, s.anna.token)).s, 200);
+    for (const path of at) assert.equal((await s.call("PATCH", path, { public: true }, s.anna.token)).s, 200); assert.deepEqual((await seen()).map((x) => x[0]), [true, true]);
+  } finally { await s.down(); s.clean(); }
 });
