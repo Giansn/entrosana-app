@@ -141,6 +141,9 @@ if (I18N_EXTRA_DIR && existsSync(I18N_EXTRA_DIR)) for (const f of readdirSync(I1
 const CSP = "default-src 'none'; style-src 'self'; script-src 'self'; connect-src 'self'; " +
             "img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self'; " +
             "form-action 'none'; frame-ancestors 'none'; base-uri 'none'";
+// Was die Seiten vom Gerät nie brauchen, ist ausdrücklich aus (2026-12-27, Audit Fund 18): Bewegungssensoren, Kamera,
+// Bildschirmaufnahme, Standort, Mikrofon, MIDI, Zahlung, USB. Gilt auch für alles, was in einem Rahmen der Seite liefe.
+const PERMISSIONS = "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()";
 
 // Die Regel läuft hier wie im Browser der .com-Seite: als Skript im Sandkasten (wie der Katalog unten).
 const LANG_RULE = (() => { const box = {}; vm.runInNewContext(readFileSync(join(ROOT, "lang-rule.js"), "utf8"), box, { timeout: 1000 }); return box.EntrosanaLangRule; })();
@@ -384,7 +387,7 @@ function sendSite(req, res, proto, cacheKey, known, build, type = HTML, lang = "
   const status = known ? 200 : 404;
   if (status === 200 && req.headers["if-none-match"] === e.etag) { res.writeHead(304, { ETag: e.etag, "Cache-Control": "no-cache" }).end(); return; }
   const headers = { "Content-Type": type, "Content-Length": e.body.length, "Cache-Control": "no-cache", "ETag": e.etag,
-    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP };
+    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP, "Permissions-Policy": PERMISSIONS };
   if (type === HTML) headers["Content-Language"] = lang;
   if (!INDEXABLE) headers["X-Robots-Tag"] = "noindex, nofollow";
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
@@ -527,6 +530,7 @@ createServer((req, res) => {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Content-Security-Policy": CSP,
+    "Permissions-Policy": PERMISSIONS,
   };
   // Sprache der Antwort. Kein Vary nötig: die Sprache steht in der Adresse (?lang=), nie in einem Kopf der
   // Anfrage; was im Browser gemerkt ist, setzt i18n.js dort um.

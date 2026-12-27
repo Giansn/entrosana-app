@@ -61,6 +61,10 @@ function log(obj) {
 log({ ev: "start", host: HOST, port: PORT, db: DB_PATH, migrations });
 
 // ---- Hilfen ------------------------------------------------------------------
+// Nichts unter /api/ gehört in einen Suchindex (2026-12-27, Audit Fund 10): weder die Antworten als JSON noch
+// öffentliche Dateien und Profilbilder. Der Schalter INDEXABLE in serve.mjs erreicht den Dienst nicht; ohne diese
+// Zeile war ein öffentlicher Lebenslauf unter /api/files/… für Suchmaschinen frei, sobald ihn jemand verlinkt.
+const NOINDEX = "noindex";
 function send(res, status, body, extra = {}) {
   const json = typeof body !== "string";
   const data = json ? JSON.stringify(body) : body;
@@ -70,6 +74,7 @@ function send(res, status, body, extra = {}) {
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
+    "X-Robots-Tag": NOINDEX,
     ...extra,
   });
   res.end(data);
@@ -967,7 +972,7 @@ patterns.push([/^\/api\/files\/(\d{1,12})\/(\d{1,12})\/([^/]{1,200})$/, {
     if (!row || (!row.public && !mine)) throw new HttpError(404, "no such file");
     const path = pathFor(FILES_ROOT, row);
     const inline = new URL(ctx.req.url || "/", "http://x").searchParams.get("inline") === "1";
-    ctx.res.writeHead(200, { "Content-Type": row.type, "Content-Length": row.size, "X-Content-Type-Options": "nosniff",
+    ctx.res.writeHead(200, { "Content-Type": row.type, "Content-Length": row.size, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX,
       ...disposition(row, inline),
       "Cache-Control": row.public ? "public, max-age=300" : "private, no-store", "Referrer-Policy": "no-referrer" });
     if (ctx.req.method === "HEAD") return ctx.res.end();
@@ -1009,8 +1014,8 @@ patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
     const r = db.prepare("SELECT avatar, avatar_type, avatar_updated FROM actors WHERE id = ? AND email IS NOT NULL").get(Number(id));
     if (!r || !r.avatar) throw new HttpError(404, "no picture");
     const etag = `"${Buffer.from(r.avatar_updated || "").toString("base64url")}"`;
-    if (ctx.req.headers["if-none-match"] === etag) { ctx.res.writeHead(304, { ETag: etag }); return ctx.res.end(); }
-    ctx.res.writeHead(200, { "Content-Type": r.avatar_type, "Content-Length": r.avatar.length, "Cache-Control": "public, max-age=300", ETag: etag, "X-Content-Type-Options": "nosniff" });
+    if (ctx.req.headers["if-none-match"] === etag) { ctx.res.writeHead(304, { ETag: etag, "X-Robots-Tag": NOINDEX }); return ctx.res.end(); }
+    ctx.res.writeHead(200, { "Content-Type": r.avatar_type, "Content-Length": r.avatar.length, "Cache-Control": "public, max-age=300", ETag: etag, "X-Content-Type-Options": "nosniff", "X-Robots-Tag": NOINDEX });
     ctx.res.end(Buffer.from(r.avatar));
   },
 }]);
