@@ -63,9 +63,14 @@ const LOOSE_RE = new RegExp(PRE + String.raw`t\(\s*"([a-z][a-zA-Z0-9.]+)"\s*,(?!
 const CONCAT_RE = new RegExp(PRE + String.raw`t\(\s*"([^"\\\n]+)"\s*,\s*` + STR + String.raw`\s*\+`, "g");
 const PLURAL_RE = new RegExp(PRE + String.raw`tn\(\s*"([^"\\\n]+)"\s*,\s*(?:[^,()]|\([^()]*\))+,\s*` + STR + String.raw`\s*,\s*` + STR + String.raw`\s*(?=[,)])`, "g");
 const PLURAL_LOOSE_RE = new RegExp(PRE + String.raw`tn\(\s*"([a-z][a-zA-Z0-9.]+)"`, "g");
+// Blockkommentare (Beispiele wie t("key", "English")) leeren, Zeilen bleiben. Zeichenketten, Suchmuster und Zeilenkommentare liest
+// das Muster mit und lässt sie stehen (2026-12-27): sonst gilt das «/*» in "image/*" als Anfang eines Kommentars, und alles bis zum
+// nächsten «*/» fehlt in der Liste. So fehlten 44 Texte der Kontoseite.
+const COMMENT_RE = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|(?<=[(,=:[!&|?{};]\s*|\breturn\s+)\/(?![*/])(?:[^\\/[\n]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+const blankComments = (src) => src.replace(COMMENT_RE, (c) => (c.startsWith("/*") ? c.replace(/[^\n]/g, " ") : c));
 export function fromJs(src, file) {
   const out = [];
-  src = src.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));   // Blockkommentare (Beispiele wie t("key", "English")) leeren, Zeilen bleiben
+  src = blankComments(src);
   const un = (s) => JSON.parse('"' + s + '"');
   const lineAt = (i) => src.slice(0, i).split("\n").length;
   for (const m of src.matchAll(CALL_RE)) out.push({ key: m[1], text: un(m[2]), file, how: "t()", line: lineAt(m.index) });

@@ -175,6 +175,26 @@ test("i18n-extract: t() und tn() in skripten, kommentare übersprungen, englisch
     ["tn.call", "1 tn() call(s) without literal one/other or with a complex count expression"]]);
 });
 
+test("i18n-extract: ein «/*» in einer zeichenkette, einem suchmuster oder hinter // beginnt keinen kommentar", () => {
+  const js = String.raw`f.accept = "image/*"; t("b.one", "One"); // assets/*.js, t("b.two", "Two")
+    g.accept = 'video/*'; t("b.three", "Three"); s.replace(/["'/*]/g, ""); h.accept = "audio/*"; t("b.four", "Four"); /* t("b.no", "No")
+    t("b.never", "Never") "*/ t("b.five", "Five"); return /"\/*/.test(s) ? t("b.six", "Six") : "";`;
+  const got = fromJs(js, "assets/x.js");
+  assert.deepEqual(got.map((e) => e.key), ["b.one", "b.two", "b.three", "b.four", "b.five", "b.six"]); assert.deepEqual(got.map((e) => e.line), [1, 1, 2, 2, 3, 3], "die Zeilen bleiben gezählt");
+});
+
+// Ohne das Werkzeug gezählt: am 27.12. fehlten 44 Texte der Kontoseite in der Liste, und keine Prüfung merkte es. Geprüft werden
+// nur die Schlüssel, nicht der Text (siehe oben).
+test("i18n: jeder schlüssel, den die seiten und skripte benutzen, steht in der liste für die übersetzung", () => {
+  const list = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "en.json"), "utf8")), missing = new Set(); let n = 0;
+  const need = (key, file) => { n++; if (!list[key]) missing.add(`${file}: ${key}`); }, read = (f) => readFileSync(join(ROOT, f), "utf8"), KEY = String.raw`[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+)+`;
+  for (const f of [...readdirSync(ROOT).filter((f) => f.endsWith(".html")), "docs-site/shell.html", "atrium-site/shell.html"]) for (const m of read(f).matchAll(/\sdata-i18n(-rich|-attr)?="([^"]*)"/g))
+    for (const p of m[2].split(";")) need(m[1] === "-attr" ? p.slice(p.indexOf(":") + 1) : p, f);
+  for (const f of [...readdirSync(join(ROOT, "assets")).filter((f) => f.endsWith(".js")).map((f) => "assets/" + f), "docs-render.mjs"]) for (const m of read(f).matchAll(new RegExp(String.raw`\bt(n?)\(\s*"(${KEY})"`, "g")))
+    for (const end of m[1] ? [".one", ".other"] : [""]) need(m[2] + end, f);
+  assert.deepEqual([...missing], []); assert.ok(n > 2000, "nur " + n + " Stellen gefunden");
+});
+
 test("i18n-extract und -check: sammlung, widersprüche, missing, stale, invalid, orphan, zwei wörterbücher", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-i18n-"));
   try {
