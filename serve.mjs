@@ -403,6 +403,9 @@ function carriesLink(url) {
 // docs.entrosana.app (2026-09-10): dieselbe Hülle, dieselben Assets, Text aus docs-site/<seite>.md. Unbekannte Pfade
 // liefern die erste Seite mit 404, wie beim Hub. Gehalten, bis Quelle, Hülle, Glyphen oder app.css sich ändern.
 const docsCache = new Map();
+// Ob eine Seite in den Suchindex darf, steckt im ETag, sobald der Schalter an ist (2026-12-27, Durchsicht F5). Sonst bekäme eine
+// Suchmaschine, die mit dem ETag von früher nachfragt, 304 ohne Kopf, und das alte «noindex» bliebe bei ihr stehen; umgekehrt ebenso.
+const marked = (etag, noindex) => INDEXABLE ? etag.replace(/"$/, noindex ? '-n"' : '-i"') : etag;
 // Gemeinsamer Weg für Markdown-Hosts: Seite rendern, halten, mit den Köpfen der App ausliefern.
 function sendSite(req, res, proto, cacheKey, known, build, type = HTML, lang = "en") {
   const stamp = build.stamp();
@@ -412,14 +415,14 @@ function sendSite(req, res, proto, cacheKey, known, build, type = HTML, lang = "
     e = { stamp, body, etag: `W/"${createHash("sha1").update(body).digest("base64url").slice(0, 16)}"` };
     docsCache.set(cacheKey, e);
   }
-  const status = known ? 200 : 404;
-  if (status === 200 && req.headers["if-none-match"] === e.etag) { res.writeHead(304, { ETag: e.etag, "Cache-Control": "no-cache" }).end(); return; }
-  const headers = { "Content-Type": type, "Content-Length": e.body.length, "Cache-Control": "no-cache", "ETag": e.etag,
-    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP, "Permissions-Policy": PERMISSIONS };
-  if (type === HTML) headers["Content-Language"] = lang;
   // Atrium zeigt die Docs noch einmal, in Entwicklung: es bleibt auch dann draussen, wenn die Plattform und die Docs in
   // Suchmaschinen stehen. Sonst fände jemand zuerst die Fassung, die noch nicht gilt.
-  if (!INDEXABLE || cacheKey.startsWith("atrium")) headers["X-Robots-Tag"] = "noindex, nofollow";
+  const status = known ? 200 : 404, noindex = !INDEXABLE || cacheKey.startsWith("atrium"), etag = marked(e.etag, noindex);
+  if (status === 200 && req.headers["if-none-match"] === etag) { res.writeHead(304, { ETag: etag, "Cache-Control": "no-cache" }).end(); return; }
+  const headers = { "Content-Type": type, "Content-Length": e.body.length, "Cache-Control": "no-cache", "ETag": etag,
+    "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": CSP, "Permissions-Policy": PERMISSIONS };
+  if (type === HTML) headers["Content-Language"] = lang;
+  if (noindex) headers["X-Robots-Tag"] = "noindex, nofollow";
   if (proto === "https") headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains";
   res.writeHead(status, headers);
   res.end(req.method === "HEAD" ? undefined : e.body);
@@ -564,8 +567,8 @@ createServer((req, res) => {
   const vary = isHtml && SUGGEST && LANGS_ON.length > 1 ? { "Vary": "Accept-Language, CF-IPCountry" } : {};
 
   // Die Antwort, sobald feststeht, ob sie aus dem Suchindex bleiben soll. Bei einer Profilseite hängt das am Konto
-  // (profileListed oben) und steckt darum auch im ETag: wer mit dem ETag der freigegebenen Fassung nachfragt, bekommt
-  // nach dem Ausschalten die ganze Antwort mit noindex und nicht 304.
+  // (profileListed oben) und steckt darum auch im ETag (marked oben): wer mit dem ETag der freigegebenen Fassung nachfragt,
+  // bekommt nach dem Ausschalten die ganze Antwort mit noindex und nicht 304.
   // Eine Seite, die mit einem Verweis aus einem Brief geöffnet wird (?verify=…: Anmeldung, Einladung, Bestätigung eines
   // Vorschlags), gibt ihre Adresse niemandem als Referer mit (dritte Runde, P11). Sonst reist der Verweis mit jeder
   // Datei, die die Seite lädt, und mit jedem Aufruf des Dienstes, bevor das Skript der Seite ihn aus der Adresse nehmen
@@ -576,7 +579,7 @@ createServer((req, res) => {
   // früher noch hat. Der Verlauf des Browsers ist davon nicht berührt: den schreibt er selbst, ohne zu fragen.
   const withLink = carriesLink(req.url);
   const answer = (noindex) => {
-    const etag = INDEXABLE && route === PROFILE ? entry.etag.replace(/"$/, noindex ? '-n"' : '-i"') : entry.etag;
+    const etag = marked(entry.etag, noindex);
     if (status === 200 && !withLink && req.headers["if-none-match"] === etag) {
       res.writeHead(304, Object.assign({ ETag: etag, "Cache-Control": "no-cache" }, vary)).end();
       return;
@@ -611,7 +614,7 @@ createServer((req, res) => {
     });
     return;
   }
-  answer(!INDEXABLE || !!(route && route.private));
+  answer(!INDEXABLE || host === ATRIUM_HOST || !!(route && route.private));   // unter dem Namen von Atrium auch die Dateien in /assets/
   } catch (e) {
     console.error("request failed:", req.url, e.message);
     if (!res.headersSent) res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" }).end("internal error\n");
