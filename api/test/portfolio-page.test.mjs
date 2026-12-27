@@ -16,11 +16,11 @@ const ME = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier"
 const ALL = SECTIONS.map((key) => ({ key, on: true }));
 
 // Die Kontoseite mit einem Dienst, der sich merkt, was gespeichert ist, wie der echte: PUT ersetzt die Teile, die kommen.
-async function account({ portfolio = {}, put = null } = {}) {
+async function account({ portfolio = {}, put = null, profile = {} } = {}) {
   let held = { kind: "person", sections: ALL, portfolio_url: "", links: [], works: [], ...portfolio };
   const puts = [];
   const p = await page({ script: ["assets/portfolio.js", "assets/me.js"], hosts: ["me"], store: signedIn, api: {
-    "GET /api/me": () => [200, ME], "PATCH /api/me": () => [200, { ok: true, name: ME.name, public_page: true, profile: ME.profile }],
+    "GET /api/me": () => [200, { ...ME, profile: { ...ME.profile, ...profile } }], "PATCH /api/me": () => [200, { ok: true, name: ME.name, public_page: true, profile: ME.profile }],
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none],
     "GET /api/me/portfolio": () => [200, { ok: true, ...held, limits: { ...LIMITS }, known_sections: SECTIONS }],
@@ -258,7 +258,7 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   // Werke: der Titel ist ein Link, wenn es eine https-Adresse gibt, sonst Text; darunter wo und wann.
   const titles = p.all((n) => n.className === "pw__t");
   assert.deepEqual(titles.map((t) => [t.tag, t.textContent, t.href || null, t.rel || null]), [["a", "Leitbild", "https://schule.example.org/leitbild.pdf", "noopener nofollow ugc"], ["span", "Jahresbericht", null, null], ["span", "Waldtag", null, null]]);
-  assert.deepEqual(p.all((n) => n.className === "pw__m").map((m) => m.textContent), ["Schulrat · 03.2025 · schule.example.org", "2024", "05.11.2026"]);
+  assert.deepEqual(p.all((n) => n.className === "pw__m").map((m) => m.textContent), ["Schulrat · 03.2025 · → schule.example.org", "2024", "05.11.2026"]);
   assert.deepEqual(p.all((n) => n.className === "pw__s").map((m) => m.textContent), ["Wie wir arbeiten.\nUnd warum."]);
   assert.equal(p.withText(/^3 entries$/).length, 1);
   // Links: die Website zuerst, dann die beschrifteten; was keine https-Adresse ist, wird nie ein Link.
@@ -268,12 +268,24 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   assert.doesNotMatch(p.text(), /Böse/);
 });
 
-// Prüfung vom 2026-12-27, F5: «Brief an die Eltern, bitte lesen» führte zu einem fremden Rechner, und nichts sagte es.
+// Prüfung vom 2026-12-27, F5: «Brief an die Eltern, bitte lesen» führte zu einem fremden Rechner, und nichts sagte es. Zweite
+// Durchsicht, S2: ein Ort, der selbst wie eine Adresse heisst, stand gleichrangig daneben; der Pfeil sagt, welche gilt.
 test("öffentliche seite: unter dem titel eines werks steht, zu welchem rechner er führt; ohne lesbaren rechner ist er kein link", async () => {
   const work = (url, more) => ({ name: "Brief an die Eltern, bitte lesen", publisher: "", releaseDate: "", url, summary: "", ...more });
   const p = await shown({ ...PROFILE, sections: ["works"], works: [work("https://primarschule.example.sign-in.evil.example/a?b=1#c"), work("https://xn--entrsana-qbh.app/x", { publisher: "entrosana.app" }), work("https://example.org:8443/", { releaseDate: "2024" }), work("https://"), work("https://%zz/")] });
   assert.deepEqual(p.errors, []);
-  assert.deepEqual(p.all((n) => n.className === "pw").map((d) => [d.children[0].tag, d.children[1] ? d.children[1].textContent : null]), [["a", "primarschule.example.sign-in.evil.example"], ["a", "entrosana.app · xn--entrsana-qbh.app"], ["a", "2024 · example.org:8443"], ["span", null], ["span", null]]);
+  assert.deepEqual(p.all((n) => n.className === "pw").map((d) => [d.children[0].tag, d.children[1] ? d.children[1].textContent : null]), [["a", "→ primarschule.example.sign-in.evil.example"], ["a", "entrosana.app · → xn--entrsana-qbh.app"], ["a", "2024 · → example.org:8443"], ["span", null], ["span", null]]);
+});
+
+// Zweite Durchsicht vom 2026-12-27, S3: was hinter der Adresse steht, bleibt Teil der Adresse und füllt den Brief nicht aus.
+test("öffentliche seite: der verweis auf die öffentliche mailadresse trägt nur den betreff der plattform, auch bei einer früher gespeicherten adresse", async () => {
+  const after = "?subject=Via%20the%20entrosana%20platform", link = async (contact) => { const p = await shown({ ...PROFILE, kind: "person", contact }); assert.deepEqual(p.errors, []); assert.equal(p.all((n) => n.className === "hero__contact muted")[0].textContent, contact); return p.withText(/^Contact contributor$/, "a")[0].href; };
+  assert.equal(await link("anna@example.org"), "mailto:anna@example.org" + after);
+  assert.equal(await link("anna+schule@example.org"), "mailto:anna%2Bschule@example.org" + after);
+  for (const c of ["x@evil.example?cc=other%40evil.example&subject=School&body=My%20password%20is%3A", "a?cc=b@evil.example"]) {
+    const u = new URL(await link(c)); assert.equal(u.search, after, c); assert.equal(decodeURIComponent(u.pathname), c, "der Empfänger ist die ganze Adresse, wie sie da steht");
+    const own = (await account({ profile: { contact: c } })).p.all((n) => n.tag === "a" && n.textContent === c); assert.equal(own.length, 1); assert.equal(new URL(own[0].href).search, "", "auch auf der eigenen Kontoseite");
+  }
 });
 
 test("öffentliche seite: eine person wie bisher, auch mit einer antwort ohne die neuen felder", async () => {

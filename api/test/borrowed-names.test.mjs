@@ -3,13 +3,13 @@
 // Regel, und mit dem echten Dienst jede Stelle, an der ein Konto zu seinem Namen kommt. Kein Netz ausser 127.0.0.1.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { borrowedName, borrowedMailbox, line } from "../contributions.mjs";
+import { borrowedName, borrowedMailbox, line, PUBLIC_MAIL } from "../contributions.mjs";
 import { up } from "./api-stand-in.mjs";
 
 // Namen, die es gibt oder geben kann. Die ersten fünf ergäben zusammengezogen «entrosana»: eine Regel, die Leerschläge
 // übergeht, wiese sie ab.
-const REAL = ["Centro San Antonio", "Centro San Angelo Lugano", "Encuentro San Andrés", "Dentro San Alberto", "Centrosana Therme", "Entro Sanabria", "Müller", "Đorđe Łukasz", "Мария Иванова", "Anna (Άννα)", "O’Brien", "Kaʻiulani", "Kim 민준", "NHK学園", "Tシャツ部", "Nguyễn Văn A", "ʿAbd al-Raḥmān", "Klasse 4b"];
-const OWN = ["entrosana", "Entrosana Team", "Friends of entrosana", "ENTROSANA", "EnTrOsAnA", "TeamEntrosana", "entrosanateam", "entrosana2", "2entrosana", "entro sana", "Entro-Sana", "e n t r o s a n a", "Entrosàna", "ｅｎｔｒｏｓａｎａ", "𝐞𝐧𝐭𝐫𝐨𝐬𝐚𝐧𝐚", "entr0sana", "entro\u200bsana", "Help desk for every school and every family in Switzerland and in the countries around it: entrosana"];
+const REAL = ["Centro San Antonio", "Centro San Angelo Lugano", "Encuentro San Andrés", "Dentro San Alberto", "Centrosana Therme", "Zentrosana AG", "ZENTROSANA", "Clínica Encuentrosana", "Dentrosana", "CentroSana", "Entro Sanabria", "Müller", "Đorđe Łukasz", "Мария Иванова", "Anna (Άννα)", "O’Brien", "Kaʻiulani", "Kim 민준", "NHK学園", "Tシャツ部", "Nguyễn Văn A", "ʿAbd al-Raḥmān", "Klasse 4b"];
+const OWN = ["entrosana", "Entrosana Team", "Friends of entrosana", "ENTROSANA", "EnTrOsAnA", "TeamEntrosana", "entrosanateam", "teamentrosana", "supportentrosana", "TEAMENTROSANA", "Das meinentrosanateam", "entrosana2", "2entrosana", "entro sana", "Entro-Sana", "e n t r o s a n a", "Entrosàna", "ｅｎｔｒｏｓａｎａ", "𝐞𝐧𝐭𝐫𝐨𝐬𝐚𝐧𝐚", "entr0sana", "entro\u200bsana", "Help desk for every school and every family in Switzerland and in the countries around it: entrosana"];
 const MIXED = [["\u0435ntrosana", "ein kyrillisches е"], ["entr\u0585sana", "ein armenisches օ"], ["Prim\u0430rschule Beispielwil", "ein kyrillisches а"], ["Sch\u03c5le", "ein griechisches υ"]];
 const NOT_YOURS = "the name must not contain «entrosana»: it would read as if the platform itself were speaking";
 
@@ -25,6 +25,22 @@ test("die öffentliche mailadresse: eine bei entrosana nur für das team", () =>
   for (const c of ["info@entrosana.com", "INFO@Entrosana.COM", "info@entrosana.app", "a@mail.entrosana.com", "info@entrosana.com.", "info@entrosana.com?cc=x", "info@entrosana.com.evil.example", "info@ｅｎｔｒｏｓａｎａ.com", "info@entro\u200bsana.com"]) {
     assert.equal(borrowedMailbox(c), "an address at entrosana is for the entrosana team", c); assert.equal(borrowedMailbox(c, true), null, c); }
   assert.match(borrowedMailbox("info@entr\u043esana.com"), /mixes letters of two alphabets/);
+});
+
+// Zweite Durchsicht vom 2026-12-27, S3: «x@evil.example?cc=…&body=…» war eine gültige öffentliche Adresse, und der Knopf
+// «Contact contributor» schrieb damit Kopie, Betreff und Text in den Brief des Besuchers.
+const PLAIN = ["anna@example.org", "anna+schule@example.org", "r&d@example.org", "o'brien@example.org", "jürg@schüle.example", "пошта@пример.рф", "info@xn--e1afmkfd.xn--p1ai"];
+const LOADED = ["x@evil.example?cc=other%40evil.example&subject=School&body=My%20password%20is%3A", "a?cc=b@evil.example", "a@example.org#x", "a@example.org/x", "a@example.org,b@example.org", "a,b@example.org", "Anna <a@example.org>", "mailto:a@example.org", "a@example.org\u202e", "a@example", "a".repeat(64) + "@" + "b.".repeat(94) + "org"];
+test("die öffentliche mailadresse: nur die adresse selbst, ohne etwas, das den brief des besuchers ausfüllt", async () => {
+  for (const c of PLAIN) assert.ok(PUBLIC_MAIL.test(c), c);
+  const s = await up({ prepare: (db, { account }) => ({ anna: account("anna@example.org", "Anna Meier") }) });
+  try {
+    const patch = (contact) => s.call("PATCH", "/api/me", { contact }, s.anna.token), stored = () => s.read((db) => db.prepare("SELECT contact_email c FROM actors WHERE id = ?").get(s.anna.id).c);
+    assert.equal((await patch("anna@example.org")).s, 200);
+    for (const c of LOADED) { const r = await patch(c); assert.deepEqual([r.s, r.j.error], [400, "contact must be an e-mail address"], c); assert.equal(stored(), "anna@example.org", c); }
+    for (const c of PLAIN) { assert.equal((await patch(c)).s, 200, c); assert.equal(stored(), c); }
+    assert.equal((await patch("")).s, 200); assert.equal(stored(), null);
+  } finally { await s.down(); s.clean(); }
 });
 
 test("der dienst: bei anmeldung, vorschlag und profil dieselbe absage, und nichts davon ist gespeichert oder verschickt", async () => {

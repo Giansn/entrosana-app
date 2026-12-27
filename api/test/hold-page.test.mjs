@@ -78,7 +78,7 @@ test("öffentliche seite: am fuss steht, dass entrosana sie nicht prüft und wie
     const profile = { id: 3, name: "Schule am See", slug: "schule_am_see", kind, sections: ["about"], standing: "contributor", since: "2026-12-01", avatar: null, contact: "", files: [], profile: { org: "", role: "", about: "", bio: "Wir.", place: "", website: "", langs: [] }, links: [], works: [], modules: [], journal: [] };
     const p = await page({ script: "assets/profile.js", path, hosts: ["profile"], globals: { __languages: [], __catalogue: {} }, api: { ["GET /api/profiles/" + (path === "/p/3" ? "3" : "slug/schule_am_see")]: () => [200, { ok: true, profile }] } });
     assert.deepEqual(p.errors, []);
-    const line = p.all((n) => n.className === "pfr"); assert.equal(line.length, 1); assert.equal(line[0].textContent, "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to info@entrosana.com.");
+    const line = p.all((n) => n.className === "pfr"); assert.equal(line.length, 1); assert.equal(line[0].textContent, "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to info@entrosana.com, a mailbox that a large language model (LLM) can read.");
     assert.equal(line[0].parentNode.children.at(-1), line[0], "die Zeile steht nicht am Fuss");
     // Eine Mail an das Postfach, das eine Person liest; der Betreff nennt die feste Adresse der Seite.
     assert.deepEqual(line[0].querySelectorAll("a").map((a) => a.href), ["mailto:info@entrosana.com?subject=Report%3A%20https%3A%2F%2Fentrosana.app%2Fp%2F3"]);

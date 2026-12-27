@@ -12,7 +12,7 @@ A name is needed before you propose or contribute, because work is published und
 | A line about you | public page and search | 280 |
 | Biography | public page | 4000 |
 | Place | public page | 120 |
-| Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address; one at entrosana is for the team |
+| Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address and nothing after it; one at entrosana is for the team |
 | Website | public page | an https link |
 | Languages | public page | up to the listed codes |
 | Picture | public page and the rail | stored as a 256 × 256 image |
@@ -33,7 +33,7 @@ Below the profile form, still under **Profile**, you add to your public page:
 - **Other links:** up to 12 addresses besides your website, each with a label, like «School website» or «Blog».
 - **Works and papers:** up to 30 entries for what you have written, made or presented. Only the title is needed; where it appeared, a year or date (`2025`, `2025-03` or `2025-03-17`), a link and a short summary are optional.
 
-A label, a title, a place of publication or a summary that contains a link, a web address or an e-mail address is refused, by the same rule as a name: an address belongs in the field made for it, which shows where it leads. Under the title of a work with an address, your page names the site the title leads to.
+A label, a title, a place of publication or a summary that contains a link, a web address or an e-mail address is refused, by the same rule as a name: an address belongs in the field made for it, which shows where it leads. Under the title of a work with an address, your page names the site the title leads to, after an arrow (→).
 
 Only `https://` addresses are accepted. The portfolio and the links are saved with one button, the works and papers with another; links and works can be put in any order. They appear on your public page under «Links» and «Works and papers» while the page and that section are switched on. The record trail gets one line per save, with the names of the parts and the number of entries, never their content.
 
@@ -53,7 +53,7 @@ An account stays one sign-in for one address; an organisation's page has no memb
 
 ## Report a page or a file
 
-To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object. Every public page carries this address at its foot, after the sentence «Whoever holds the account writes this page; entrosana does not check it.»
+To report a public page or a file, write to info@entrosana.com with its address and what is wrong with it. A person on our team decides about it. A large language model (LLM) can read the mail too. If we take something out of public view, the account holder gets the reason and can object. Every public page carries this address at its foot, after the sentence «Whoever holds the account writes this page; entrosana does not check it.», and says there that a large language model (LLM) can read the mailbox.
 
 The team can put a whole account on hold, not a part of it. While a hold stands, nobody else can open the account's public page, its public files or its picture; its public journal entries and its portfolio are not shown, the search does not find it, and its name on a module leads to no page. Published modules stay in the catalogue under the name. Until the team lifts the hold, no invitation goes out in the account's name, and its holder cannot change the text of a published module. Nothing in the account is changed or deleted: its holder signs in, reads, changes, downloads and erases what is in it as before, gets the reason by mail and sees it under **Profile**. Switching the public page on does not lift a hold. When the team lifts it, others see again what the account has set to public, and its holder gets a mail. A copy of a file or a picture that a browser or the delivery network fetched before the hold can still be served for about five minutes.
 

@@ -107,7 +107,9 @@
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
     // An einer Organisationsseite heisst er nach dem, den er erreicht: das Konto, nicht die Organisation.
     var cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
-    if (p.contact) { cb.href = "mailto:" + p.contact + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
+    // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
+    // Kopie, Betreff und Text im Brief des Besuchers aus.
+    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
     else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
     hero.appendChild(act); sec.appendChild(hero);
 
@@ -181,7 +183,8 @@
       });
     };
     // Werke und Arbeiten (028): der Titel (ein Link, wenn es einen gibt), darunter wo und wann und zuletzt der Rechner, zu
-    // dem der Titel führt (Prüfung vom 2026-12-27, F5: ein Titel sagt es nicht), dann die Zusammenfassung mit ihren
+    // dem der Titel führt (Prüfung vom 2026-12-27, F5: ein Titel sagt es nicht), nach einem Pfeil: ein Ort kann selbst wie eine
+    // Adresse heissen («primarschule.ch»), und ohne Zeichen stünden zwei da (S2). Dann die Zusammenfassung mit ihren
     // Zeilenumbrüchen.
     R.works = function () {
       if (!(p.works && p.works.length)) return;
@@ -190,7 +193,7 @@
         var d = el("div", "pw"), site = siteOf(w.url), h = el(site ? "a" : "span", "pw__t", w.name);
         if (site) { h.href = w.url; h.rel = "noopener nofollow ugc"; }
         d.appendChild(h);
-        var meta = [w.publisher, released(w.releaseDate), site].filter(Boolean).join(" · ");
+        var meta = [w.publisher, released(w.releaseDate), site && "→ " + site].filter(Boolean).join(" · ");
         if (meta) d.appendChild(el("p", "pw__m", meta));
         if (w.summary) d.appendChild(el("p", "pw__s", w.summary));
         wl.appendChild(d);
@@ -230,9 +233,10 @@
     // Am Fuss jeder Seite: dass niemand sie prüft, und wie man sie oder eine ihrer Dateien meldet (Entscheide 2026-12-27). Der
     // Satz oben bei einer Organisation steht nur auf einer ehrlichen Seite: wer «eine Person» stehen lässt und die Seite nach
     // einer Schule nennt, bekäme ihn nicht (Prüfung vom selben Tag, F4). Die Meldung geht an info@: darüber
-    // entscheidet eine Person. Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
+    // entscheidet eine Person, und ein LLM kann das Postfach lesen. Das steht dabei, denn wer eine Seite meldet, schreibt
+    // vielleicht über ein Kind (S4). Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
     // wechseln, und mit der Nummer nimmt das Team eine Seite aus der Öffentlichkeit (api/admin.mjs hold).
-    var say = t("profile.report", "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
+    var say = t("profile.report", "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}, a mailbox that a large language model (LLM) can read.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
     ra.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Report: https://entrosana.app/p/" + p.id);
     rep.appendChild(document.createTextNode(say[0])); rep.appendChild(ra); rep.appendChild(document.createTextNode(say[1] || "")); sec.appendChild(rep);
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }

@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox } from "./contributions.mjs";
+import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox, PUBLIC_MAIL } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
@@ -1018,7 +1018,8 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.place !== undefined) { sets.push("place = ?"); vals.push(str(body.place, 120) || null); changed.push("place"); }
   // Öffentliche Kontaktadresse: frei wählbar, darf leer sein, muss aber eine Adresse sein. Die Anmeldeadresse bleibt davon unberührt.
   // Eine bei entrosana trägt nur das Team: der Knopf «Contact contributor» auf der Seite eines Fremden führte sonst zu uns.
-  if (body.contact !== undefined) { const c = str(body.contact, 254), no = c && borrowedMailbox(c, isTeam(ctx.actor)); if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new HttpError(400, "contact must be an e-mail address"); if (no) throw new HttpError(400, no); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
+  // Nur die Adresse selbst (PUBLIC_MAIL, zweite Durchsicht S3), und nicht gekürzt: aus einer zu langen würde eine andere.
+  if (body.contact !== undefined) { const c = str(body.contact, 255), no = c && borrowedMailbox(c, isTeam(ctx.actor)); if (c && (c.length > 254 || !PUBLIC_MAIL.test(c))) throw new HttpError(400, "contact must be an e-mail address"); if (no) throw new HttpError(400, no); sets.push("contact_email = ?"); vals.push(c || null); changed.push("contact"); }
   // Dieselbe Regel wie für die Links (Prüfung vom 2026-12-27, F5): «https://www.schule.example@anderswo.example» zeigte
   // einen Namen und führte zu einem anderen.
   if (body.website !== undefined) { const w = lift(() => httpsLink(body.website, "the website")); sets.push("website = ?"); vals.push(w || null); changed.push("website"); }

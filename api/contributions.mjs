@@ -23,6 +23,10 @@ export const INVISIBLE = "\\u00ad\\u034f\\u061c\\u115f\\u1160\\u17b4\\u17b5\\u18
 // Die Liste gilt für die ganze Adresse (der Vorausblick am Anfang): einige der unsichtbaren Zeichen sind dem Unicode
 // nach Buchstaben (die Hangul-Füllzeichen) und kämen sonst nach dem «@» durch.
 export const EMAIL = new RegExp(`^(?!.*=\\?)(?![^]*[${INVISIBLE}])[^@\\s,;:<>"()\\[\\]\\\\\\u0000-\\u001f\\u007f-\\u009f]{1,64}@[\\p{L}\\p{N}.-]{1,189}\\.[A-Za-z]{2,}$`, "u");
+// Die öffentliche Adresse eines Profils (zweite Durchsicht, S3): nur die Adresse selbst. Nach einem «?» stünden in einem Verweis
+// «mailto:» Kopie, Betreff und Text, und der Knopf «Contact contributor» füllte damit den Brief eines Besuchers aus. Sonst wie
+// EMAIL, aber mit jeder Endung («.рф», «.xn--p1ai»): hier kommt kein Brief von uns an.
+export const PUBLIC_MAIL = new RegExp(`^(?![^]*[${INVISIBLE}])[^@\\s?,;:<>"()\\[\\]\\\\\\u0000-\\u001f\\u007f-\\u009f]{1,64}@[\\p{L}\\p{M}\\p{N}-]+(?:\\.[\\p{L}\\p{M}\\p{N}-]+)+$`, "u");
 export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);
@@ -256,14 +260,15 @@ export const looksLike = (f) => `«${f.part}» looks like one` + (f.form === "wo
 // ── Namen und Adressen, die etwas vorgeben (Prüfung vom 2026-12-27, F4 und F12) ─────────────────────────────────────
 // «entrosana invites you …», verschickt vom eigenen Postfach der Plattform; eine Seite «entrosana team» neben ihrem Zeichen:
 // einen solchen Namen trägt nur das Team. Gesucht wird das Wort, wie man es liest: gross oder klein, ohne Akzente, in voller
-// Breite oder in Zierbuchstaben (NFKD), mit einer Null als o, getrennt («entro sana», «e n t r o s a n a») und als Anfang
-// eines Worts («entrosanateam», «TeamEntrosana»). Nicht getroffen ist ein Name, in dem es erst beim Zusammenziehen entstünde:
-// «Centro San Antonio», «Encuentro San Andrés», «Centrosana».
+// Breite oder in Zierbuchstaben (NFKD), mit einer Null als o, getrennt («entro sana», «e n t r o s a n a») und als Teil eines
+// Worts («entrosanateam», «TeamEntrosana», und seit der zweiten Durchsicht auch «teamentrosana», S1). Nicht getroffen ist ein
+// Name, in dem es erst beim Zusammenziehen entstünde («Centro San Antonio», «Encuentro San Andrés»), und eines nach c, d, u
+// oder z: «Centrosana», «Zentrosana», «Dentrosana», «Encuentrosana» sind eigene Wörter.
 // Dazu ein Wort aus zwei Alphabeten, deren Buchstaben gleich aussehen («Primаrschule» mit kyrillischem а). Zwei Wörter in zwei
 // Alphabeten sind ein Name («Anna (Άννα)»), und Latein neben japanischen oder chinesischen Zeichen auch («NHK学園»).
 // Das hält die einfachen Fälle auf, nicht jede Nachahmung. Für den Rest sagt jede öffentliche Seite, dass entrosana sie nicht
 // prüft (assets/profile.js), und das Team kann ein Konto zurückhalten (hold.mjs).
-const OWN_WORD = /(?:^|_)(?:e_?n_?t_?r_?o_?s_?a_?n_?a(?:_|$)|entrosana)/;
+const OWN_WORD = /(?:^|_)e_?n_?t_?r_?o_?s_?a_?n_?a(?:_|$)|(?<![cduz])entrosana/;
 const folded = (s) => visible(s).replace(/(\p{Ll})(?=\p{Lu})/gu, "$1 ").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/0/g, "o").replace(/[^a-z]+/g, "_");
 const TWINS = /[\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Armenian}\p{Script=Coptic}\p{Script=Cherokee}\p{Script=Lisu}]/u;   // Alphabete mit Zwillingen lateinischer Buchstaben
 const mixedWord = (s) => (visible(s).match(/[\p{L}\p{M}]+/gu) || []).find((w) => /\p{Script=Latin}/u.test(w) && TWINS.test(w));

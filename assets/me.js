@@ -263,7 +263,7 @@
     if (pr.org) fact(I.org, el("span", null, pr.org));
     if (pr.role) fact(I.role, el("span", null, roleWord(pr.role)));
     if (pr.website) { var wa = el("a", null, pr.website.replace(/^https:\/\//, "")); wa.href = pr.website; wa.rel = "noopener"; fact(I.web, wa); }
-    if (pr.contact) { var cm = el("a", null, pr.contact); cm.href = "mailto:" + pr.contact; fact(I.mail, cm); }
+    if (pr.contact) { var cm = el("a", null, pr.contact); cm.href = "mailto:" + encodeURIComponent(pr.contact).replace("%40", "@"); fact(I.mail, cm); }
     var pm = el("span", "muted", I18N.t("me.id.emailPrivate", "{email} · private", { email: me.email })); fact(I.mail, pm);
     side.appendChild(facts);
     if (pr.langs && pr.langs.length) { var chips = el("div", "pf__chips"); pr.langs.forEach(function (c) { chips.appendChild(el("span", "chip", langName(c))); }); side.appendChild(chips); }
