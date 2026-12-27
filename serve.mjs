@@ -398,7 +398,9 @@ const assetsStamp = () => (assetTag("app.css") || "") + (assetTag("theme.js") ||
 function docsLang(rel) {
   const m = /^([a-z]{2})(?:\/(.*))?$/.exec(rel || "");
   if (!m || m[1] === "en" || !(LANGS_ON.includes(m[1]) || ["de", "es"].includes(m[1]))) return { lang: "en", rel, off: false };
-  return { lang: m[1], rel: m[2] || "", off: !LANGS_ON.includes(m[1]) };
+  // Der Rest ohne führende Schrägstriche (2026-12-27, Audit Fund 12). Aus «/de//fremd.example» wurde sonst die
+  // Weiterleitung «//fremd.example», und das liest ein Browser als fremden Rechner; mit «/de/\fremd.example» ebenso.
+  return { lang: m[1], rel: (m[2] || "").replace(/^[\/\\]+/, ""), off: !LANGS_ON.includes(m[1]) };
 }
 const docsOpts = (lang, host) => { const d = lang === "en" ? null : dictFor(lang); return { lang, langs: LANGS_ON, dict: d ? d.lookup : null, host, hub: "https://" + CANON, locale: LOCALES[lang] }; };
 const dictStamp = (lang) => (lang === "en" ? "" : assetTag(`i18n/${lang}.json`) || "") + ":" + LANGS_ON.join(",");
