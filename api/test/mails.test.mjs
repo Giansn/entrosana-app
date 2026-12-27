@@ -24,7 +24,7 @@ const only = (step) => { const m = byStep.get(step); assert.equal(m.length, 1, s
 
 test("mails: derselbe ablauf gegen server.mjs schickt dieselben englischen mails wie master", async () => {
   const steps = await run(join(HERE, "..", "server.mjs"), { kinds: true });   // mit Meldung und Mithilfe, seit 024-requests-kinds.sql
-  assert.equal(steps.length, 27);
+  assert.equal(steps.length, 25);   // 27 bis zur zweiten Runde: die zwei Schritte mit dem Zweck «address» sind entfallen (B5)
   for (const s of steps) assert.deepEqual(s.mails, byStep.get(s.step), s.step);
 });
 

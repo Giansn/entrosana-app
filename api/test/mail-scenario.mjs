@@ -88,8 +88,7 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     t = await signIn("anna@example.org", "", "anna login again");
     v = await step("anna verify, existing account", 1, () => call("GET", "/api/verify?token=" + t, undefined, { "CF-Connecting-IP": "203.0.113.77" }));
     const anna = { Authorization: "Bearer " + v.token };
-    await step("address confirmation, no name", 1, () => call("POST", "/api/verify/request", { email: "addr@example.org", purpose: "address" }));
-    await step("address confirmation, with name", 1, () => call("POST", "/api/verify/request", { email: "addr2@example.org", name: "Ada", purpose: "address" }));
+    // Die zwei Schritte «address confirmation» sind mit dem Zweck «address» entfallen (zweite Runde, B5).
     // Beitrag ohne Marke: Bestätigungsmail, dann Verweis → Postfach erfährt es.
     const summary = "A module that helps a class keep its records honest, step by step.";
     await step("contribution, anonymous", 1, () => call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary, files: [] }));

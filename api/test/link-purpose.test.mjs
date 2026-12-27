@@ -7,6 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
@@ -17,6 +18,7 @@ import { oldShape } from "./old-shape.mjs";
 import { page } from "./page-stand-in.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const ADDRESS_LINK = "adr-0123456789abcdefghijklmnopqrstuvwxyz";
 const SERVER = join(HERE, "..", "server.mjs");
 
 test("migration 026: offene und alte verweise bekommen ihren zweck aus laufzeit und vorschlag", () => {
@@ -38,7 +40,11 @@ async function up() {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-purpose-"));
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
   const host = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email','gastgeber@example.org','Gabi Gastgeber',?,?)").run(now, now).lastInsertRowid);
-  const hostToken = issueToken(db, host).token; db.close();
+  const hostToken = issueToken(db, host).token;
+  // Ein Verweis mit dem Zweck «address», wie er vor der zweiten Runde entstand (anfordern lässt er sich nicht mehr, B5).
+  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES ('nur-adresse@example.org', ?, ?, ?, 'address')")
+    .run(createHash("sha256").update(ADDRESS_LINK).digest("hex"), now, new Date(Date.now() + 3600e3).toISOString());
+  db.close();
   const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl");
   writeFileSync(stub, 'import os, sys\nwith open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:\n    f.write(sys.stdin.read().replace("\\n", " ") + "\\n")\n');
   const port = 40000 + Math.floor(Math.random() * 20000), base = `http://127.0.0.1:${port}`;
@@ -60,8 +66,7 @@ test("verweise: eine sitzung geben nur anmeldung und einladung; bestätigungen b
   const s = await up();
   try {
     // «Adresse bestätigen»: bestätigt, aber meldet kein Gerät an.
-    await s.call("POST", "/api/verify/request", { email: "nur-adresse@example.org", purpose: "address" });
-    let r = await s.call("GET", "/api/verify?token=" + s.link("nur-adresse@example.org"));
+    let r = await s.call("GET", "/api/verify?token=" + ADDRESS_LINK);
     assert.equal(r.s, 200); assert.equal(r.j.ok, true); assert.equal(r.j.token, null); assert.equal(r.j.expires, null); assert.equal(r.j.actor, null);
     // Vorschlag ohne Konto: der Verweis bestätigt ihn und sagt, welchen; keine Sitzung.
     r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary: "What it does, in enough words." });

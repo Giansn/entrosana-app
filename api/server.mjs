@@ -177,13 +177,10 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
   // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
   // (ui_lang im Rumpf, i18n 2026-12-01); sonst Englisch.
-  const known = db.prepare("SELECT name, ui_lang, confirmed FROM actors WHERE email = ?").get(email);
-  // Anrede (2026-12-27, Audit Fund 6): mit Namen nur für ein Konto, das seine Adresse schon einmal bestätigt hat
-  // (actors.confirmed, 025), und dann mit dem Namen des Kontos. Der Name aus der Anfrage reist weiter mit dem Verweis
-  // (022-verify-name.sql), steht aber nicht mehr im Brief: sonst schreibt, wer eine Adresse kennt, die erste Zeile
-  // eines Briefs der Plattform an sie.
-  const greet = known && known.confirmed && known.name ? known.name : null;
-  const m = compose("verify", (known && known.ui_lang) || pageLang, { name: greet, purpose, link });
+  const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
+  // Anrede: immer ohne Namen (mails.mjs, zweite Runde, B5). Der Name aus der Anfrage reist mit dem Verweis
+  // (022-verify-name.sql) und gilt bei der ersten Bestätigung; in einem Brief steht er nie.
+  const m = compose("verify", (known && known.ui_lang) || pageLang, { purpose, link });
   const r = await mail(email, m.subject, m.text);
   auditAppend(db, { kind: "verify.request", actor_id: null, resource: "email:" + sha(email).slice(0, 12),
     text: r.ok ? `verification mail sent (${purpose})` : "verification mail failed: " + (r.err || r.code) });
@@ -196,10 +193,14 @@ routes.set("POST /api/verify/request", async (ctx) => {
   const body = await readJson(ctx.req);
   const email = String(body.email || "").trim().toLowerCase();
   const name = line(body.name, 120);
-  const purpose = body.purpose === "login" ? "login" : "address";
+  // Nur noch der Zweck «login» (2026-12-27, zweite Runde, B5): «address» (eine Bestätigung ohne Anmeldung, eine
+  // Stunde gültig) benutzte keine Seite; es war ein zweiter Weg, einer fremden Adresse einen Brief mit einem Namen
+  // eigener Wahl zu schicken.
+  if (body.purpose !== "login") throw new HttpError(400, "purpose must be «login»");
+  const purpose = "login";
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (hasLink(name)) throw new HttpError(400, "the name must not contain a link");
-  if (purpose === "login" && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
+  if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");

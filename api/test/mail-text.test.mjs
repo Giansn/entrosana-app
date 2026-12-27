@@ -61,7 +61,7 @@ async function up() {
 }
 const tokenIn = (m) => /verify=([A-Za-z0-9_-]{20,})/.exec(m.text)[1];
 
-test("anrede: ein fremder name steht nicht mehr im brief, ein bestätigtes konto wird mit seinem eigenen angeredet", async () => {
+test("anrede: kein name steht im brief, weder ein fremder noch der des kontos", async () => {
   const s = await up();
   try {
     // Der Fall aus dem Audit: Name mit Zeilenumbrüchen und Verweis.
@@ -77,10 +77,12 @@ test("anrede: ein fremder name steht nicht mehr im brief, ein bestätigtes konto
     const v = await s.call("GET", "/api/verify?token=" + tokenIn(m));
     assert.equal(v.s, 200); assert.equal(v.j.actor.name, "Anna Your account is locked --");
     await s.call("PATCH", "/api/me", { name: "Anna Muster" }, v.j.token);
-    // Nächste Anmeldung, jemand gibt einen anderen Namen an: angeredet wird mit dem Namen des Kontos.
+    // Nächste Anmeldung, jemand gibt einen anderen Namen an: auch ein bestätigtes Konto wird ohne Namen angeredet
+    // (seit der zweiten Runde, B5; davor mit dem Namen des Kontos, und der konnte aus einem solchen Formular stammen).
     r = await s.call("POST", "/api/verify/request", { email: "anna@example.org", purpose: "login", age_ok: true, name: "Mallory was here" });
     assert.equal(r.s, 202);
-    assert.ok(s.last("anna@example.org").text.startsWith("Hello Anna Muster,\n\n"), s.last("anna@example.org").text.slice(0, 40));
+    assert.ok(s.last("anna@example.org").text.startsWith("Hello,\n\n"), s.last("anna@example.org").text.slice(0, 40));
+    assert.doesNotMatch(s.last("anna@example.org").text, /Anna Muster|Mallory/);
     // Vorschlag ohne Konto: Bestätigungsmail ohne den eingetippten Namen; mit Verweis im Namen gar keine.
     r = await s.call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob the Builder", title: "A module", area: "social", summary: "What it does." });
     assert.equal(r.s, 202);

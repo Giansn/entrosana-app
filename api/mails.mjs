@@ -21,7 +21,6 @@ const CONSOLE = "http://100.115.236.97:8396";   // die Konsole im Tailnet, nur i
 const DICT_DIR = process.env.MAIL_I18N_DIR || join(dirname(fileURLToPath(import.meta.url)), "i18n");   // MAIL_I18N_DIR nur für Tests
 
 export const MAIL_EN = {
-  "mail.hello": "Hello {name},",
   "mail.helloAnon": "Hello,",
   "mail.signature": "entrosana",
   "mail.unknown": "unknown",
@@ -105,7 +104,11 @@ function whenIn(when, lang) {
   if (isNaN(d.getTime())) return when;
   try { return new Intl.DateTimeFormat(LOCALES[lang] || lang, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(d); } catch { return when; }
 }
-const hello = (m, name) => name ? m("mail.hello", { name }) : m("mail.helloAnon");
+// Briefe an Personen grüssen ohne Namen, immer (2026-12-27, zweite Runde, B5). Ein Name ist Text, den irgendwer in
+// ein Formular getippt hat: als Name eines Vorschlags, einer Anfrage oder, wenn die Person den Verweis öffnete, als
+// Name ihres Kontos. Stand er in der Anrede, begann ein Brief der Plattform mit fremden Worten («Hello your account
+// is locked, call …»). Wer einlädt, steht weiter im Brief der Einladung: das ist ein Konto, das sich ausgewiesen hat.
+const hello = (m) => m("mail.helloAnon");
 const join2 = (...parts) => parts.filter((x) => x !== null && x !== undefined && x !== false).join("\n\n");
 
 // Die Vorlagen: (Werte, m = Baustein in der Sprache, lang) → { subject, text }.

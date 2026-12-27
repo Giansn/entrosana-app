@@ -5,7 +5,7 @@
    {
     "to": "old@example.org",
     "subject": "entrosana platform: your account has been quiet for two years",
-    "text": "Hello Olga,\n\nyour entrosana platform account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
+    "text": "Hello,\n\nyour entrosana platform account has not signed in for 24 months. If you want to keep it, sign in once within the next three months: https://entrosana.app/me\n\nWithout a sign-in the account is erased after that, the way a self-erasure works: address, name and profile go, published modules stay under your name only where you said so.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -31,7 +31,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your sign-in link",
-    "text": "Hello Anna,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\nsomeone (probably you) asked to sign in to the entrosana platform with this address.\nOpen this link within 20 minutes on the device you want to use to sign in:\n\nhttps://entrosana.app/me?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -42,29 +42,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: a new device signed in to your account",
-    "text": "Hello Anna,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
-    "reply_to": null
-   }
-  ]
- },
- {
-  "step": "address confirmation, no name",
-  "mails": [
-   {
-    "to": "addr@example.org",
-    "subject": "entrosana platform: confirm your address",
-    "text": "Hello,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
-    "reply_to": null
-   }
-  ]
- },
- {
-  "step": "address confirmation, with name",
-  "mails": [
-   {
-    "to": "addr2@example.org",
-    "subject": "entrosana platform: confirm your address",
-    "text": "Hello,\n\nsomeone (probably you) entered this address on entrosana.app.\nOpen this link within one hour to confirm it:\n\nhttps://entrosana.app/contribute/status?verify=TOKEN\n\nIf that was not you, ignore this mail; nothing happens.\n\nentrosana",
+    "text": "Hello,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -112,7 +90,7 @@
    {
     "to": "bob@example.org",
     "subject": "entrosana platform: your contribution «Honest records» was admitted",
-    "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was admitted — it waits for publication.\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "text": "Hello,\n\nyour contribution #1 «Honest records» was admitted — it waits for publication.\n\nReason given by the reviewer:\nFits the social area.\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -127,7 +105,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: your contribution «Garden lab» was rejected",
-    "text": "Hello Anna,\n\nyour contribution #2 «Garden lab» was rejected.\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
+    "text": "Hello,\n\nyour contribution #2 «Garden lab» was rejected.\n\nReason given by the reviewer:\nOut of scope for now.\n\nIts status page: https://entrosana.app/contribute/status?id=2\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -138,7 +116,7 @@
    {
     "to": "bob@example.org",
     "subject": "entrosana platform: your contribution «Honest records» was published",
-    "text": "Hello Bob,\n\nyour contribution #1 «Honest records» was published.\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
+    "text": "Hello,\n\nyour contribution #1 «Honest records» was published.\n\nReason given by the reviewer:\nReady for the catalogue.\n\nIt is listed as a draft under your name at https://entrosana.app/modules/honest-records\n\nIts status page: https://entrosana.app/contribute/status?id=1\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -182,7 +160,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: you can contribute",
-    "text": "Hello Anna,\n\nyour application to contribute was approved.\n\nReason given by the team:\nWelcome aboard.\n\nProposals you send can be published under your name once admitted: https://entrosana.app/contribute/submit\n\nentrosana",
+    "text": "Hello,\n\nyour application to contribute was approved.\n\nReason given by the team:\nWelcome aboard.\n\nProposals you send can be published under your name once admitted: https://entrosana.app/contribute/submit\n\nentrosana",
     "reply_to": null
    }
   ]
@@ -219,7 +197,7 @@
    {
     "to": "dora@example.org",
     "subject": "entrosana platform: about your contributor application",
-    "text": "Hello Dora,\n\nyour application to contribute was declined.\n\nReason given by the team:\nNot yet, sorry.\n\nYou keep everything a collector has, and you may apply again later: https://entrosana.app/me\n\nentrosana",
+    "text": "Hello,\n\nyour application to contribute was declined.\n\nReason given by the team:\nNot yet, sorry.\n\nYou keep everything a collector has, and you may apply again later: https://entrosana.app/me\n\nentrosana",
     "reply_to": null
    }
   ]

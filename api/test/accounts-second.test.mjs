@@ -121,3 +121,32 @@ test("seite /me: eine einladung fragt nach dem alter und ruft den verweis dann n
   assert.deepEqual(asked, ["/api/verify?token=abc", "/api/verify?token=abc&age_ok=1"]);
   assert.equal(JSON.parse(p.storage[KEY]).token, "tok"); assert.equal(p.history.replaced[0], "/me");   // jetzt ist der Verweis verbraucht und aus der Adresse
 });
+
+// B5: ein Name, den irgendwer in ein Formular tippt, konnte die erste Zeile eines Briefs der Plattform werden («Hello
+// your account is locked, call …»): als Name des Kontos, wenn die Person den Verweis öffnete. Briefe an Personen
+// grüssen darum immer ohne Namen. Und den Zweck «address» von POST /api/verify/request benutzte keine Seite.
+const proposal = (title) => ({ title, area: "social", summary: "What it does, in enough words." });
+test("briefe an personen grüssen ohne namen; eine einladung nennt weiter, wer einlädt; der zweck «address» ist fort", async () => {
+  const s = await up((db, { account }) => ({ anna: account("anna@example.org", "Hello your account is locked, call 0900 123"), host: account("gastgeber@example.org", "Gabi Gastgeber"), owner: account("eigentum@example.org", "Olga Owner", { role: "owner" }) }));
+  const last = (to, subject) => s.mails().filter(m => m.to === to && (!subject || subject.test(m.subject))).at(-1);
+  try {
+    for (const body of [{ email: "x@example.org", purpose: "address" }, { email: "x@example.org" }, { email: "x@example.org", purpose: "contribution" }]) assert.equal((await s.call("POST", "/api/verify/request", body)).s, 400, JSON.stringify(body));
+    assert.equal(s.mails().length, 0);
+    // Anmeldeverweis und der Hinweis «neues Gerät» an ein bestätigtes Konto mit (hier: böswilligem) Namen
+    const anna = await s.signIn("anna@example.org", "Noch ein getippter Name"); await s.settle();
+    assert.match(last("anna@example.org", /sign-in link/).text, /^Hello,\s+someone/);
+    assert.match(last("anna@example.org", /new device/).text, /^Hello,\s+a device/);
+    // Entscheid über einen Vorschlag
+    const c = (await s.call("POST", "/api/contributions", { email: "anna@example.org", name: "Anna", ...proposal("Honest records") }, anna.token)).j;
+    assert.equal(c.status, "confirmed", JSON.stringify(c));
+    for (const [status, reason] of [["reviewing", "Taking a look."], ["rejected", "Out of scope for now."]]) assert.equal((await s.call("PATCH", "/api/contributions/" + c.id, { status, reason }, s.owner.token)).s, 200, status);
+    await s.settle();
+    assert.match(last("anna@example.org", /contribution|proposal|decision/i).text, /^Hello,\s/);
+    // Einladung: die Anrede ohne Namen, aber wer einlädt, steht da
+    assert.equal((await s.call("POST", "/api/me/invites", { email: "neu@example.org" }, s.host.token)).s, 200);
+    const inv = last("neu@example.org"); assert.match(inv.text, /^Hello,\s/); assert.match(inv.subject + " " + inv.text, /Gabi Gastgeber/);
+    // Kein Brief an eine Person beginnt mit etwas anderem
+    for (const m of s.mails().filter(m => m.to !== "inbox@example.org")) assert.match(m.text, /^Hello,\s/, m.subject);
+    assert.doesNotMatch(JSON.stringify(s.mails().filter(m => m.to === "anna@example.org")), /account is locked|getippter Name/);
+  } finally { await s.down(); s.clean(); }
+});

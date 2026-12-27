@@ -6585,16 +6585,6 @@
   "bundle": "mail",
   "how": "mail"
  },
- "mail.hello": {
-  "text": "Hello {name},",
-  "src": "d6667ae4",
-  "where": [
-   "api/mails.mjs"
-  ],
-  "part": "mails",
-  "bundle": "mail",
-  "how": "mail"
- },
  "mail.helloAnon": {
   "text": "Hello,",
   "src": "a721c525",
