@@ -232,6 +232,12 @@ test("einladung: eine web-adresse kommt weder über den namen in den betreff noc
     // Ein solcher Name lässt sich nicht mehr setzen, und wer ihn von früher trägt, lädt damit niemanden ein.
     assert.equal((await s.call("PATCH", "/api/me", { name: "Account locked: visit evil-example.com" }, s.good.token)).s, 400);
     assert.equal((await s.call("PATCH", "/api/me", { name: "Visit @evil-example.com" }, s.good.token)).s, 400);
+    // Ein Name, der nur wie eine Adresse aussieht: die Absage sagt, wie er durchgeht, und so geht er durch.
+    const price = await s.call("PATCH", "/api/me", { name: "A.De Luca" }, s.good.token);
+    assert.equal(price.s, 400); assert.match(price.j.error, /must not contain a link or web address \(put a space after a full stop\)/);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "A. De Luca" }, s.good.token)).s, 200);
+    assert.equal((await s.call("PATCH", "/api/me", { name: "Prof.Dr. Gabi Gastgeber" }, s.good.token)).s, 200);
+    assert.match((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message: "inkl.mwst." }, s.good.token)).j.error, /put a space after a full stop/);
     assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org" }, s.bad.token)).s, 409);
     // Worte: echte Adressen nein, gewöhnliche Abkürzungen ja.
     for (const message of ["Besuche @evil-example.com", "Besuche .evil-example.com", "Melde dich auf 192.0.2.7/login an"]) assert.equal((await s.call("POST", "/api/me/invites", { email: "ziel@example.org", message }, s.good.token)).s, 400, message);

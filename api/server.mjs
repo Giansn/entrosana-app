@@ -207,7 +207,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   if (body.purpose !== "login") throw new HttpError(400, "purpose must be «login»");
   const purpose = "login";
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
-  if (hasLink(name)) throw new HttpError(400, "the name must not contain a link");
+  if (hasLink(name)) throw new HttpError(400, "the name must not contain a link or web address (put a space after a full stop)");
   if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
@@ -596,7 +596,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   const email = String(body.email || "").trim().toLowerCase();
   const message = String(body.message || "").trim().slice(0, 500);
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
-  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address");
+  if (hasWebAddress(message)) throw new HttpError(400, "the message must not contain a link or web address (put a space after a full stop)");
   if (email === ctx.actor.email) throw new HttpError(400, "that is your own address");
   // Die Grenze je Konto zählt jeden Versuch, auch den, der mit «already has an account» endet (2026-12-27, Audit
   // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche
@@ -784,7 +784,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (ctx.actor.kind !== "email") throw new HttpError(403, "not for service actors");
   const body = await readJson(ctx.req);
   const sets = [], vals = [], changed = [];
-  if (body.name !== undefined) { const name = line(body.name, 120); if (name.length < 2) throw new HttpError(400, "name too short"); if (hasLink(name)) throw new HttpError(400, "the name must not contain a link"); sets.push("name = ?"); vals.push(name); changed.push("name"); }
+  if (body.name !== undefined) { const name = line(body.name, 120); if (name.length < 2) throw new HttpError(400, "name too short"); if (hasLink(name)) throw new HttpError(400, "the name must not contain a link or web address (put a space after a full stop)"); sets.push("name = ?"); vals.push(name); changed.push("name"); }
   if (body.org !== undefined) { sets.push("org = ?"); vals.push(str(body.org, 200) || null); changed.push("org"); }
   if (body.role !== undefined) { const role = str(body.role, 40); if (role && !ROLES.includes(role)) throw new HttpError(400, "role unknown"); sets.push("role = ?"); vals.push(role || null); changed.push("role"); }
   if (body.about !== undefined) { sets.push("about = ?"); vals.push(str(body.about, 280) || null); changed.push("about"); }

@@ -49,6 +49,11 @@ test("regel: eine web-adresse steht weder in einem namen noch in den worten eine
   for (const s of no) assert.equal(hasWebAddress(s), false, "abgewiesen: " + JSON.stringify(s));
   // Bekannte Grenze: ein grosser Anfangsbuchstabe nach dem Punkt gilt als neues Wort, ausser bei den gängigen Endungen.
   assert.equal(hasWebAddress("Besuche Evil.Nr"), false);
+  // Der Preis der Regel: ohne Leerschlag nach dem Punkt sieht auch Harmloses wie eine Adresse aus, klein geschrieben
+  // («usw.ich», «inkl.mwst.») oder mit einer gängigen Endung («A.De Luca», «Max.Li»; sonst ginge «T.Co/abc» durch).
+  // Mit dem Leerschlag geht es durch, und die Absage sagt das.
+  for (const s of ["usw.ich melde mich", "inkl.mwst.", "A.De Luca", "Max.Li"]) assert.equal(hasWebAddress(s), true, s);
+  for (const s of ["usw. ich melde mich", "inkl. mwst.", "A. De Luca", "Max Li"]) assert.equal(hasWebAddress(s), false, s);
   assert.equal(hasLink, hasWebAddress, "hasLink ist nur noch ein zweiter Name derselben Regel");
 });
 

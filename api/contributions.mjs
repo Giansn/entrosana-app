@@ -64,7 +64,8 @@ export function validate(body) {
   if (!EMAIL.test(email)) return { ok: false, error: "email missing or malformed" };
   const name = line(body.name, LIMITS.name + 1);   // eine Zeile, ohne Steuerzeichen
   if (name.length < 2) return { ok: false, error: "name missing: contributions are published under the submitter's name" };
-  if (hasLink(name)) return { ok: false, error: "name must not contain a link" };
+  // Die Absage sagt, wie ein Punkt durchgeht (zweite Runde, C4): «A.De Luca» oder «usw.ich» sehen aus wie eine Adresse.
+  if (hasLink(name)) return { ok: false, error: "name must not contain a link or web address (put a space after a full stop)" };
   if (name.length > LIMITS.name) return { ok: false, error: `name longer than ${LIMITS.name}` };
   const title = line(body.title, LIMITS.title[1] + 1);   // ebenso: er steht im Betreff jedes Briefs zum Vorschlag
   if (title.length < LIMITS.title[0]) return { ok: false, error: `title missing or shorter than ${LIMITS.title[0]}` };

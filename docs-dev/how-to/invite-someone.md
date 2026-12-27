@@ -5,7 +5,7 @@ An invitation is a link that creates a collector account for the address you inv
 ## Steps
 
 1. Set your name first; the invitation carries it.
-2. On [your account page](https://entrosana.app/me), block **Invite**, enter the e-mail address and, if you like, a message of up to 500 characters. The message goes into the mail as your words, so it may not contain links or web addresses; an e-mail address, a phone number and ordinary abbreviations («Tel.Nr.», «z.B.») are fine.
+2. On [your account page](https://entrosana.app/me), block **Invite**, enter the e-mail address and, if you like, a message of up to 500 characters. The message goes into the mail as your words, so it may not contain links or web addresses; an e-mail address, a phone number and ordinary abbreviations («Tel.Nr.», «z.B.») are fine. Where a refusal surprises you, put a space after the full stop: «usw.ich» looks like a web address, «usw. ich» does not.
 3. Press **Send**. The person gets a mail with a link that is good for seven days.
 4. When they open it, a collector account exists and their device is signed in. Your account page shows the invitation as accepted.
 
