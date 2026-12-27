@@ -51,6 +51,29 @@ test("migration 025: confirmed steht für konten, die sich je bestätigt haben, 
   db.close();
 });
 
+// Zweite Runde (B1): Nummern von Konten werden wiederverwendet (SQLite vergibt die höchste Nummer neu, wenn ihr Konto
+// gelöscht ist), und die Kette vergisst nichts. Eine Zeile «verify.ok» eines früheren Kontos mit derselben Nummer galt
+// darum als Bestätigung des späteren: auf der echten Datenbank tragen zwei Konten Zeilen, die älter sind als sie selbst.
+// Es zählen nur Zeilen ab dem Tag, an dem das Konto entstand.
+test("migration 025: eine bestätigung in der kette zählt nur, wenn sie nicht älter ist als das konto", () => {
+  const db = oldShape(24);
+  const add = (email, name, created) => Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email',?,?,?)").run(email, name, created).lastInsertRowid);
+  let n = 0; const chain = (t, kind, actorId, resource) => db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('',?,?,?,?,?,'x')").run("r" + (++n), t, kind, actorId, resource);
+  const first = add("frueher@example.org", "Früher", "2026-09-10T08:00:00.000Z");
+  chain("2026-09-10T08:05:00.000Z", "verify.ok", first, "actor:" + first); chain("2026-09-10T08:06:00.000Z", "token.cli", null, "actor:" + first);
+  db.prepare("DELETE FROM actors WHERE id = ?").run(first);                                    // das Konto geht, seine Zeilen bleiben
+  const heir = add("opfer@example.org", "Name von einem Fremden", "2026-12-20T08:00:00.000Z"); // ein Platzhalter erbt die Nummer
+  assert.equal(heir, first, "die Nummer wurde nicht wiederverwendet: der Test prüft nichts");
+  db.prepare("INSERT INTO contributions(kind,status,actor_id,title,area,summary,created) VALUES ('module','received',?,'t','other','s','2026-12-20T08:00:00.000Z')").run(heir);
+  const own = add("eigene@example.org", "Eigene Zeile", "2026-12-21T08:00:00.000Z");            // ein Konto mit seiner eigenen Zeile, im selben Augenblick entstanden
+  chain("2026-12-21T08:00:00.000Z", "verify.ok", own, "actor:" + own);
+  assert.ok(migrate(db).applied >= 1);
+  const row = (id) => ({ ...db.prepare("SELECT name, confirmed FROM actors WHERE id = ?").get(id) });
+  assert.deepEqual(row(heir), { name: null, confirmed: null });                                // nicht bestätigt, und der fremde Name ist fort
+  assert.deepEqual(row(own), { name: "Eigene Zeile", confirmed: "2026-12-21T08:00:00.000Z" });
+  db.close();
+});
+
 async function up(seed) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-confirmed-"));
   const { db } = open(join(dir, "hub.sqlite")); const seeded = seed ? seed(db) : {}; db.close();

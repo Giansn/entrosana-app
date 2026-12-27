@@ -71,6 +71,22 @@ test("purge: was sich laut kette bestätigt hat, bleibt, auch wenn confirmed lee
   db.close();
 });
 
+// Zweite Runde (B1): eine Zeile der Kette, die älter ist als das Konto, gehört einem früheren Konto mit derselben
+// Nummer und schützt den Platzhalter nicht, der die Nummer geerbt hat.
+test("purge: eine bestätigung, die älter ist als das konto, schützt es nicht", () => {
+  const { db } = open(":memory:");
+  const first = account(db, "frueher@example.org", 300, null);
+  db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('','alt1',?,'verify.ok',?,?,'email confirmed')").run(ago(299), first, "actor:" + first);
+  db.prepare("DELETE FROM actors WHERE id = ?").run(first);
+  const heir = account(db, "platzhalter@example.org", 60, null);
+  assert.equal(heir, first, "die Nummer wurde nicht wiederverwendet: der Test prüft nichts");
+  const own = account(db, "eigene@example.org", 60, null);                              // von älterem Code bestätigt: eigene Zeile, leere Spalte
+  db.prepare("INSERT INTO audit(prev,hash,t,kind,actor_id,resource,text) VALUES ('','neu1',?,'verify.ok',?,?,'email confirmed')").run(ago(59), own, "actor:" + own);
+  assert.equal(purge(db, NOW).actors, 1);
+  assert.deepEqual(db.prepare("SELECT id FROM actors WHERE kind = 'email' ORDER BY id").all().map(r => r.id), [own]);
+  db.close();
+});
+
 test("purge: scheitert eine regel, laufen die anderen trotzdem, und der lauf meldet den fehler", () => {
   const { db } = open(":memory:");
   due(db);

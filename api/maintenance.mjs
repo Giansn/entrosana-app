@@ -41,13 +41,14 @@ export function purge(db, now = new Date()) {
   // «Nie bestätigt» heisst: confirmed ist leer UND die Kette kennt keine Bestätigung. Lief zwischendurch der ältere
   // Code (ein Schritt zurück nach 025), dann hat er Konten bestätigt, ohne confirmed zu setzen; die Kette weiss es
   // trotzdem (verify.ok, token.cli: dieselben Quellen wie in 025-confirmed.sql), und ein solches Konto geht hier nicht.
+  // Wie dort zählen nur Zeilen, die nicht älter sind als das Konto (zweite Runde, B1): Nummern werden wiederverwendet.
   const stuck = [];
   rule("actors", () => {
     const orphans = db.prepare(`SELECT id FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
       AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = a.id)
       AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id)
       AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM audit x WHERE (x.kind = 'verify.ok' AND x.actor_id = a.id) OR (x.kind = 'token.cli' AND x.resource = 'actor:' || a.id))`).all(cutoff);
+      AND NOT EXISTS (SELECT 1 FROM audit x WHERE x.t >= a.created AND ((x.kind = 'verify.ok' AND x.actor_id = a.id) OR (x.kind = 'token.cli' AND x.resource = 'actor:' || a.id)))`).all(cutoff);
     let n = 0;
     for (const a of orphans) { try { db.prepare("DELETE FROM actors WHERE id = ?").run(a.id); n++; } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
     return n;
