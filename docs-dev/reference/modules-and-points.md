@@ -17,7 +17,7 @@ Published modules are catalogue entries with contributors. This page covers edit
 
 ## Edit a module
 
-`PATCH /api/me/modules/<slug>` with any of the fields. The catalogue file is rewritten at once and `updated` is stamped.
+`PATCH /api/me/modules/<slug>` with any of the fields. The catalogue file is rewritten at once and `updated` is stamped. While the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file) the call answers 403; other contributors and the team can still change the module.
 
 | Field | Rule |
 |---|---|

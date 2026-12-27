@@ -6514,8 +6514,8 @@
   "how": "mail"
  },
  "mail.hold.yours": {
-  "text": "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase everything as before: {url}\nWhen the team lifts the hold, others see again what you have set to public. Switching your public page on does not lift it.",
-  "src": "4336eacc",
+  "text": "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase what is in it as before: {url}\nWhen the team lifts the hold, others see again what you have set to public. Until then no invitation goes out in your name, and you cannot change the text of a published module. Switching your public page on does not lift the hold.",
+  "src": "f8f7cefb",
   "where": [
    "api/mails.mjs"
   ],
@@ -8109,8 +8109,8 @@
   "at": "assets/me.js:664"
  },
  "me.hold.effect": {
-  "text": "Nobody else can open your page, your public files or your picture, and the search does not find you. Nothing was changed or deleted: you can still use, download and erase everything. This switch saves at once, but switching the page on does not lift the hold.",
-  "src": "aeb8f595",
+  "text": "Nobody else can open your page, your public files or your picture, and the search does not find you. Until the team lifts the hold, no invitation goes out in your name, and you cannot change the text of a published module. Nothing was changed or deleted: you can still read, change, download and erase what is in your account. This switch saves at once, but switching the page on does not lift the hold.",
+  "src": "c0a4f066",
   "where": [
    "assets/me.js"
   ],

@@ -32,7 +32,7 @@ test("kontoseite: sie sagt, dass die seite aus der öffentlichkeit genommen ist,
   assert.deepEqual(note().children.map((c) => c.textContent), [
     "Your public page is on hold: the team has taken it out of public view.",
     "Reason given by the team, 2026-12-27: " + HOLD.reason,
-    "Nobody else can open your page, your public files or your picture, and the search does not find you. Nothing was changed or deleted: you can still use, download and erase everything. This switch saves at once, but switching the page on does not lift the hold.",
+    "Nobody else can open your page, your public files or your picture, and the search does not find you. Until the team lifts the hold, no invitation goes out in your name, and you cannot change the text of a published module. Nothing was changed or deleted: you can still read, change, download and erase what is in your account. This switch saves at once, but switching the page on does not lift the hold.",
     "If you object, write to info@entrosana.com. A person on our team reads it."]);
   assert.deepEqual(note().querySelectorAll("a").map((a) => a.href), ["mailto:info@entrosana.com?subject=Hold%3A%20https%3A%2F%2Fentrosana.app%2Fp%2F3"]);
   // Er beschreibt den Schalter, anstelle des Satzes «a page anyone can open», und nichts verweist auf die eigene Seite.

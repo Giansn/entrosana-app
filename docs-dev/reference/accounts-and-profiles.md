@@ -113,7 +113,7 @@ A profile is public only while the account has switched its page on (`public_pag
 | Call | What it does |
 |---|---|
 | `GET /api/me/invites` | the ones you sent, with `accepted` and the resulting account number |
-| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); needs your name set; refuses your own address and addresses with an account; ten attempts an hour per account, refused ones included; the link lasts seven days and stops working as soon as the address has an account |
+| `POST /api/me/invites` | `{"email": "…", "message": "…"}`; message up to 500, without links or web addresses (400 otherwise); 403 while the team holds your account out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file); needs your name set; refuses your own address and addresses with an account; ten attempts an hour per account, refused ones included; the link lasts seven days and stops working as soon as the address has an account |
 
 ## Export and erase
 

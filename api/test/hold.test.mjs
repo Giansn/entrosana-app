@@ -204,7 +204,7 @@ test("der brief: grund und weg für einen widerspruch; geht er nicht hinaus, ble
     assert.deepEqual(mine(), [{ to: "schule@example.org", reply_to: "info@example.org", subject: "entrosana platform: your public page is on hold", text: [
       "Hello,", "the entrosana team has taken what your account shows to others out of public view.", "Reason given by the team:\nZweite Fassung.",
       "As long as this hold stands, nobody else can open your public page, your public files or your picture. Your public journal entries and your portfolio are not shown, the search does not find you, and your name on a module leads to no page. A published module stays in the catalogue under your name.",
-      "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase everything as before: https://entrosana.example/me\nWhen the team lifts the hold, others see again what you have set to public. Switching your public page on does not lift it.",
+      "Nothing in your account was changed or deleted. You can sign in, read, change, download and erase what is in it as before: https://entrosana.example/me\nWhen the team lifts the hold, others see again what you have set to public. Until then no invitation goes out in your name, and you cannot change the text of a published module. Switching your public page on does not lift the hold.",
       "If you object, write to info@example.org and say why. A person on our team reads it. A reply to this mail goes there too.", "entrosana"].join("\n\n") }]);
     // Was der Befehl nicht annimmt, ändert nichts und schreibt niemandem.
     const count = s.mails().length, lines = s.lines().length, was = row(), never = s.read((db) => db.prepare("SELECT id FROM actors WHERE email = 'offen@example.org'").get().id);
@@ -219,6 +219,26 @@ test("der brief: grund und weg für einen widerspruch; geht er nicht hinaus, ble
     // Die Adresse einer Seite oder einer Datei aus einer Meldung nennt das Konto ebenso, mit dem Rechner davor oder ohne.
     assert.equal(s.admin(["lift", `https://entrosana.example/api/files/${s.held.id}/${s.held.open.id}/x.pdf`]).code, 0); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
     assert.equal(s.hold(`/p/${s.held.id}?x=1#y`, "Grund").code, 0); assert.equal(s.admin(["lift", `https://ENTROSANA.example/p/${s.held.id}/`]).code, 0);
+  } finally { await s.down(); s.clean(); }
+});
+
+// Prüfung vom 2026-12-27, F3: die zwei Wege, auf denen die Worte eines zurückgehaltenen Kontos weiter zu Fremden kamen.
+test("zurückgehalten: keine einladung unter dem namen, und kein neuer text an einem veröffentlichten modul; frei geht beides wieder", async () => {
+  const s = await hold();
+  try {
+    const catalogue = () => readFileSync(join(s.dir, "catalogue.js"), "utf8"), count = (t) => s.read((db) => db.prepare(`SELECT COUNT(*) n FROM ${t}`).get().n), state = () => JSON.stringify([catalogue(), s.mails().length, s.lines().length, count("invites"), count("verifications")]);
+    const invite = (to, t) => s.call("POST", "/api/me/invites", { email: to, message: "Liebe Eltern, das Passwort bitte hier." }, t), edit = (title, t) => s.call("PATCH", "/api/me/modules/probe-modul", { title, lede: "Schreiben Sie uns sofort." }, t);
+    assert.equal((await invite("eltern1@example.org", s.held.token)).s, 200); assert.equal((await edit("Vorher", s.held.token)).s, 200); assert.match(catalogue(), /"title": ?"Vorher"/);
+    assert.equal(s.hold(s.held.id, REASON).code, 0); const was = state();
+    const no = "the team keeps your account out of public view; until it lifts the hold, ";
+    for (const [r, what] of [[await invite("eltern2@example.org", s.held.token), "no invitation goes out in your name"], [await edit("Wasser, Primarschule Beispielwil", s.held.token), "you cannot change the text of a published module"]]) assert.deepEqual([r.s, r.j.error], [403, no + what]);
+    assert.equal(state(), was, "eine Absage darf nichts schreiben und nichts verschicken");
+    // Es gilt diesem Konto, nicht dem Modul: wer sonst daran steht, und das Team, ändert es weiter. Und wer nicht daran steht,
+    // erfährt nichts davon.
+    assert.equal((await edit("Vom Nachbarn", s.other.token)).s, 200); assert.equal((await edit("Vom Team", s.owner.token)).s, 200); assert.equal((await invite("eltern3@example.org", s.other.token)).s, 200);
+    assert.deepEqual([(await edit("Fremd", s.visitor.token)).j.error], ["not a contributor of this module"]); assert.match(catalogue(), /"title": ?"Vom Team"/);
+    assert.equal(s.admin(["lift", s.held.id]).code, 0);
+    assert.equal((await invite("eltern2@example.org", s.held.token)).s, 200); assert.equal((await edit("Nachher", s.held.token)).s, 200); assert.match(catalogue(), /"title": ?"Nachher"/);
   } finally { await s.down(); s.clean(); }
 });
 

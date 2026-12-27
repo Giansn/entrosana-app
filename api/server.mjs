@@ -618,6 +618,13 @@ function moduleView(slug, e) {
            track: e.track || "", area: e.area || "", updated: e.updated || "", by: e.by || "", facts: Array.isArray(e.facts) ? e.facts : [], gets: Array.isArray(e.gets) ? e.gets : [],
            contributors: contributorsOf(slug), points: pointsCount(slug), url: `${PUBLIC}/modules/${slug}` };
 }
+// Was ein zurückgehaltenes Konto (029) nicht kann, bis das Team es freigibt (Prüfung vom 2026-12-27, F3): einladen, und den
+// Text eines veröffentlichten Moduls ändern. Es waren die zwei Wege, auf denen seine eigenen Worte weiter zu Fremden kamen,
+// der eine als Brief der Plattform, der andere als Karte im Katalog. Alles andere bleibt ihm. Sein Name an einem Modul
+// gehört dazu; ist er selbst das Ärgernis, nimmt das Team das Modul zurück.
+function notOnHold(ctx, what) {
+  if (holdOf(db, ctx.actor.id)) throw new HttpError(403, "the team keeps your account out of public view; until it lifts the hold, " + what);
+}
 // Bearbeiten darf, wer als Beitragende eingetragen ist, und das Team — seit 2026-09-09 auch bei
 // Originalen des Katalogs (der Eintrag muss als striktes JSON dastehen; updateEntry prüft das).
 function moduleAccess(ctx, slug) {
@@ -646,6 +653,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})$/, {
   GET: (ctx, [slug]) => { const e = moduleAccess(ctx, slug); send(ctx.res, 200, { item: moduleView(slug, e) }); },
   PATCH: async (ctx, [slug]) => {
     moduleAccess(ctx, slug);
+    notOnHold(ctx, "you cannot change the text of a published module");
     const body = await readJson(ctx.req), fields = {};
     if (body.title !== undefined) { const v = str(body.title, 120); if (v.length < 3) throw new HttpError(400, "title too short"); fields.title = v; }
     if (body.who !== undefined) fields.who = str(body.who, 160);
@@ -742,6 +750,7 @@ routes.set("GET /api/me/invites", (ctx) => {
 });
 routes.set("POST /api/me/invites", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
+  notOnHold(ctx, "no invitation goes out in your name");
   if (!ctx.actor.name) throw new HttpError(409, "set your name first; the invitation carries it");
   // Name und Worte stehen im Brief an eine fremde Adresse (2026-12-27, Audit Fund 6): der Name ohne Verweis (ein
   // Name von früher kann noch einen tragen), die Worte ohne Web-Adresse.
