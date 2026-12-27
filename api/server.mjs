@@ -557,7 +557,8 @@ async function svcCheckAndStore(r) {
   // endete der Dienst mittendrin, blieb das Feld leer, die Prüfuhr nahm denselben Eintrag 20 Sekunden nach jedem
   // Neustart wieder als ersten dran, und ein einziges Ziel hielt den Dienst in der Schleife.
   db.prepare("UPDATE services SET last_checked = ? WHERE id = ?").run(new Date().toISOString(), r.id);
-  const res = await runCheck(r);
+  // Der Zielschutz gilt bei jeder Prüfung (Fund 2): nur für Einträge des Eigentümers darf das Ziel privat sein.
+  const res = await runCheck(r, { owner: rolesOf(db, r.actor_id).has("owner") });
   db.prepare("UPDATE services SET last_state = ?, last_status = ?, last_checked = ?, last_ms = ? WHERE id = ?").run(res.state, String(res.status).slice(0, 160), new Date().toISOString(), res.ms | 0, r.id);
 }
 // Der Schnappschuss der Maschine (tools/services-snapshot.sh, alle zehn Minuten) gehört dem Eigentümer:

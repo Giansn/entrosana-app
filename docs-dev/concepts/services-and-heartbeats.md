@@ -21,7 +21,7 @@ Every 5 or 15 minutes, every hour, every 4 hours, once a day. For a check, this 
 
 ## What is checked from where
 
-The platform checks from its server in Switzerland. Addresses inside private networks, such as 10.x, 192.168.x, `.local` and tailnet names, are refused for everyone except the owner of the platform, whose machine sits in such a network.
+The platform checks from its server in Switzerland. Addresses inside private networks, such as 10.x, 192.168.x, `.local` and tailnet names, are refused for everyone except the owner of the platform, whose machine sits in such a network. That is looked at before every check, not only when you add the service, and again for every redirect an address answers with: a name that later points into a private network shows as off, with the reason.
 
 ## Who sees what
 

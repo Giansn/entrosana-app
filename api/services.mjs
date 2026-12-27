@@ -1,13 +1,16 @@
 /* Eigene Dienste (2026-09-10): Prüfvorschriften, Zielschutz und die Prüfungen selbst.
-   url:  GET mit Weiterleitungen, gut unter 400
+   url:  GET, bis zu fünf Weiterleitungen (jede einzeln geprüft), gut unter 400
    mcp:  JSON-RPC initialize + tools/list über Streamable HTTP; zählt die Werkzeuge
    tcp:  Verbindung zu host:port
    tls:  Zertifikat von host:443, warnt zwei Wochen vor Ablauf
    webhook: kein aktiver Test — der Dienst meldet sich an eine geheime Adresse
    Adressen im privaten Raum (LAN, Loopback, Tailnet) darf nur der Eigentümer messen
-   lassen: e14 ist sonst ein Sprungbrett in fremde Netze. Aufgelöst wird vor dem Test. */
-import { connect as tcpConnect } from "node:net";
+   lassen: e14 ist sonst ein Sprungbrett in fremde Netze. Aufgelöst wird vor jeder Prüfung
+   (vetTarget), und verbunden wird genau zu den Adressen, die dabei geprüft wurden. */
+import { connect as tcpConnect, isIP, BlockList } from "node:net";
 import { connect as tlsConnect } from "node:tls";
+import { request as httpRequest } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { lookup } from "node:dns/promises";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
@@ -47,94 +50,152 @@ export function parseCheck(check) {
   return { error: "unknown check" };
 }
 
+// Was nicht öffentlich ist, als Netze in einer net.BlockList (2026-12-27, Audit Fund 2). Vorher wurden Adressen als
+// Text verglichen: «::ffff:7f00:1» (127.0.0.1 in IPv6-Schreibweise) und «0:0:0:0:0:0:0:1» galten als öffentlich, weil
+// nur die Zeichenfolgen «::1» und «::ffff:<punktiert>» erkannt wurden. Die Liste prüft die Adresse, nicht ihre
+// Schreibweise, und ein in IPv6 eingepacktes IPv4 (::ffff:a.b.c.d) gegen die IPv4-Netze.
+const PRIVATE_NETS = new BlockList();
+for (const [net, bits] of [["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+  ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15], ["198.51.100.0", 24],
+  ["203.0.113.0", 24], ["224.0.0.0", 3]]) PRIVATE_NETS.addSubnet(net, bits, "ipv4");
+// ::/96 fasst «::», «::1» und das alte ::a.b.c.d; 64:ff9b::/96 und 2002::/16 tragen ein IPv4 in sich (NAT64, 6to4),
+// 2001::/23 sind Sonderzwecke (Teredo), fc00::/7 und fe80::/10 lokal, fec0::/10 das abgeschaffte site-local, ff00::/8 Multicast.
+for (const [net, bits] of [["::", 96], ["64:ff9b::", 96], ["64:ff9b:1::", 48], ["100::", 64], ["2001::", 23], ["2001:db8::", 32],
+  ["2002::", 16], ["3fff::", 20], ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8]]) PRIVATE_NETS.addSubnet(net, bits, "ipv6");
+const PRIVATE_MSG = "private address: only the owner may watch it from here";
 function privateIp(ip) {
-  if (!ip) return true;
-  if (ip.includes(":")) {   // IPv6
-    const l = ip.toLowerCase();
-    return l === "::1" || l === "::" || l.startsWith("fc") || l.startsWith("fd") || l.startsWith("fe80") || l.startsWith("::ffff:") && privateIp(l.slice(7));
-  }
-  const p = ip.split(".").map(Number);
-  if (p.length !== 4 || p.some(n => Number.isNaN(n))) return true;
-  return p[0] === 10 || p[0] === 127 || p[0] === 0 || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) || (p[0] === 192 && p[1] === 168) ||
-         (p[0] === 169 && p[1] === 254) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127) || p[0] >= 224;
+  const a = String(ip || ""), fam = isIP(a);
+  if (!fam) return true;   // keine Adresse: im Zweifel privat
+  try { return PRIVATE_NETS.check(a, fam === 6 ? "ipv6" : "ipv4"); } catch { return true; }
 }
+// Ziel prüfen und festlegen. Liefert { error } oder { addresses: [{ address, family }] }: die Adressen, zu denen die
+// Prüfung dann auch verbindet (pinned() unten). So kann ein Name zwischen Prüfen und Verbinden nicht woandershin
+// zeigen. Ohne Eigentümerrecht gilt ein Name nur, wenn keine seiner Adressen privat ist. resolve nur für Tests.
+export async function vetTarget(host, ownerMayUsePrivate, resolve = lookup) {
+  const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+  if (!h) return { error: "host missing" };
+  const fam = isIP(h);
+  if (fam) return !ownerMayUsePrivate && privateIp(h) ? { error: PRIVATE_MSG } : { addresses: [{ address: h, family: fam }] };
+  if (!ownerMayUsePrivate && (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".ts.net") || h.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
+  let rs;
+  try { rs = await resolve(h, { all: true }); } catch { return { error: "name does not resolve" }; }
+  if (!rs || !rs.length) return { error: "name does not resolve" };
+  if (!ownerMayUsePrivate && rs.some(r => privateIp(r.address))) return { error: "the name points into a private network" };
+  return { addresses: rs.map(r => ({ address: r.address, family: r.family })) };
+}
+// Beim Anlegen: null oder der Grund der Abweisung. Dem Eigentümer wird hier nichts aufgelöst, wie bisher.
 export async function guardTarget(host, ownerMayUsePrivate) {
-  const h = String(host || "").toLowerCase();
-  if (!h) return "host missing";
+  if (!String(host || "")) return "host missing";
   if (ownerMayUsePrivate) return null;
-  if (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".ts.net") || h.endsWith(".home.arpa")) return "private address: only the owner may watch it from here";
-  if (/^[\d.]+$/.test(h) || h.includes(":")) return privateIp(h.replace(/^\[|\]$/g, "")) ? "private address: only the owner may watch it from here" : null;
-  try {
-    const rs = await lookup(h, { all: true });
-    if (!rs.length) return "name does not resolve";
-    if (rs.some(r => privateIp(r.address))) return "the name points into a private network";
-  } catch { return "name does not resolve"; }
-  return null;
+  return (await vetTarget(host, false)).error || null;
 }
+// lookup() für net, tls und http: gibt nur heraus, was vetTarget() geprüft hat. Mit all (Happy Eyeballs) alle
+// geprüften Adressen, sonst die erste. Steht im Ziel schon eine Adresse, fragt Node gar nicht erst.
+const pinned = (v) => (host, opts, cb) => {
+  if (typeof opts === "function") { cb = opts; opts = {}; }
+  if (opts && opts.all) cb(null, v.addresses); else cb(null, v.addresses[0].address, v.addresses[0].family);
+};
 
 const withTimeout = (ms) => { const c = new AbortController(); const t = setTimeout(() => c.abort(), ms); return { signal: c.signal, done: () => clearTimeout(t) }; };
 const ago = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 90 ? s + " s" : s < 5400 ? Math.round(s / 60) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " d"; };
 
-async function checkUrl(target) {
+// Eine Anfrage an genau die geprüften Adressen (2026-12-27, Audit Fund 2). Vorher lief das über fetch: der Name
+// wurde dort ein zweites Mal aufgelöst, und Weiterleitungen wurden ungefragt verfolgt. Hier verbindet pinned() fest;
+// Host-Kopf, SNI und Zertifikatsprüfung bleiben beim Namen; eine Weiterleitung kommt als Antwort zurück, und wer
+// ihr folgt, lässt das neue Ziel erst prüfen. Gelesen wird höchstens max (0: nur der Status), dann ist Schluss.
+function request(url, v, { method = "GET", headers = {}, body = null, signal, max = 0 }) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(url);
+    const req = (u.protocol === "https:" ? httpsRequest : httpRequest)(u, { method, headers, signal, agent: false, lookup: pinned(v) }, (res) => {
+      const chunks = []; let size = 0;
+      const done = () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(chunks).subarray(0, max).toString("utf8") });
+      if (!max) { res.destroy(); return done(); }
+      res.on("data", (c) => { chunks.push(c); size += c.length; if (size >= max) { res.destroy(); done(); } });   // Rest wird nie abgeholt
+      res.on("end", done); res.on("error", reject);
+    });
+    req.on("error", reject);
+    req.end(body);
+  });
+}
+const MAX_HOPS = 5;
+const REDIRECT = [301, 302, 303, 307, 308];
+// Das Ziel einer Weiterleitung: nur http(s), ohne Zugangsdaten; sonst null.
+function nextUrl(location, from) {
+  try { const u = new URL(location, from); if (!/^https?:$/.test(u.protocol)) return null; u.username = ""; u.password = ""; return u.toString(); } catch { return null; }
+}
+class Refused extends Error {}   // der Zielschutz hat ein Ziel abgewiesen: die Meldung ist der Grund, kein Netzfehler
+const failed = (e, signal, t0) => ({ state: "off", status: e instanceof Refused ? e.message : (e.name === "AbortError" || signal.aborted) ? "no answer within 8 s" : "unreachable: " + String(e.cause?.code || e.code || e.message).slice(0, 60), ms: e instanceof Refused ? 0 : Date.now() - t0 });
+
+async function checkUrl(target, vet) {
   const t0 = Date.now(), w = withTimeout(TIMEOUT);
   try {
-    const r = await fetch(target, { method: "GET", redirect: "follow", signal: w.signal, headers: { "User-Agent": "entrosana-hub-check/1 (+https://entrosana.app/services)", Accept: "*/*" } });
-    const ms = Date.now() - t0; try { await r.body?.cancel(); } catch {}
+    let url = target, r;
+    for (let hop = 0; ; hop++) {
+      const v = await vet(new URL(url).hostname);
+      if (v.error) throw new Refused((hop ? "redirect refused: " : "") + v.error);
+      r = await request(url, v, { signal: w.signal, headers: { "User-Agent": "entrosana-hub-check/1 (+https://entrosana.app/services)", Accept: "*/*" } });
+      if (!REDIRECT.includes(r.status) || !r.headers.location) break;
+      if (hop >= MAX_HOPS) return { state: "off", status: "too many redirects", ms: Date.now() - t0 };
+      url = nextUrl(r.headers.location, url);
+      if (!url) throw new Refused("redirect refused: not an http(s) address");
+    }
+    const ms = Date.now() - t0;
     if (r.status === 401 || r.status === 403) return { state: "warn", status: `${r.status} · reachable, needs sign-in · ${ms} ms`, ms };
     return r.status < 400 ? { state: "ok", status: `${r.status} · ${ms} ms`, ms } : { state: "off", status: `${r.status} · ${ms} ms`, ms };
-  } catch (e) { return { state: "off", status: e.name === "AbortError" ? "no answer within 8 s" : "unreachable: " + String(e.cause?.code || e.message).slice(0, 60), ms: Date.now() - t0 }; }
+  } catch (e) { return failed(e, w.signal, t0); }
   finally { w.done(); }
 }
-// Stückweise lesen und bei max aufhören; cancel() schliesst die Verbindung, der Rest wird nie abgeholt (und nie entpackt).
-async function readCapped(r, max = MAX_BODY) {
-  if (!r.body) return "";
-  const reader = r.body.getReader(), chunks = []; let size = 0;
-  try {
-    while (size < max) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); size += value.length; }
-  } finally { try { await reader.cancel(); } catch { /* schon zu */ } }
-  return Buffer.concat(chunks).subarray(0, max).toString("utf8");
-}
-async function rpc(target, body, session, signal) {
-  // Accept-Encoding identity: die Antwort soll unkomprimiert kommen. Hält sich die Gegenstelle nicht daran, begrenzt readCapped() trotzdem.
-  const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "Accept-Encoding": "identity", "User-Agent": "entrosana-hub-check/1", "MCP-Protocol-Version": "2025-06-18" };
+async function rpc(target, body, session, signal, vet) {
+  // Accept-Encoding identity: die Antwort soll unkomprimiert kommen; entpackt wird hier ohnehin nichts, und request() liest höchstens MAX_BODY.
+  const payload = JSON.stringify(body);
+  const h = { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload), Accept: "application/json, text/event-stream", "Accept-Encoding": "identity", "User-Agent": "entrosana-hub-check/1", "MCP-Protocol-Version": "2025-06-18" };
   if (session) h["Mcp-Session-Id"] = session;
-  const r = await fetch(target, { method: "POST", headers: h, body: JSON.stringify(body), signal });
-  const sid = r.headers.get("mcp-session-id") || session;
-  const ct = r.headers.get("content-type") || "";
+  let url = target, r;
+  for (let hop = 0; ; hop++) {
+    const v = await vet(new URL(url).hostname);
+    if (v.error) throw new Refused((hop ? "redirect refused: " : "") + v.error);
+    r = await request(url, v, { method: "POST", headers: h, body: payload, signal, max: MAX_BODY });
+    // Nur 307 und 308 behalten Methode und Rumpf; alles andere ist keine Antwort eines MCP-Servers.
+    if ((r.status !== 307 && r.status !== 308) || !r.headers.location || hop >= MAX_HOPS) break;
+    url = nextUrl(r.headers.location, url);
+    if (!url) throw new Refused("redirect refused: not an http(s) address");
+  }
+  const sid = r.headers["mcp-session-id"] || session;
+  const ct = r.headers["content-type"] || "";
   let msg = null;
   if (r.status === 202 || r.status === 204) return { status: r.status, sid, msg: null };
-  const text = await readCapped(r);
+  const text = r.text;
   if (ct.includes("text/event-stream")) {
     for (const line of text.split("\n")) if (line.startsWith("data:")) { try { const j = JSON.parse(line.slice(5).trim()); if (j.id === body.id || j.result || j.error) { msg = j; break; } } catch {} }
   } else { try { msg = JSON.parse(text); } catch {} }
   return { status: r.status, sid, msg };
 }
-async function checkMcp(target) {
+async function checkMcp(target, vet) {
   const t0 = Date.now(), w = withTimeout(TIMEOUT);
   try {
-    const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, w.signal);
+    const init = await rpc(target, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "entrosana-hub-check", version: "1" } } }, null, w.signal, vet);
     if (init.status === 401 || init.status === 403) return { state: "warn", status: `${init.status} · reachable, needs auth · ${Date.now() - t0} ms`, ms: Date.now() - t0 };
     if (init.status >= 400 || !init.msg || !init.msg.result) return { state: "off", status: `not an MCP endpoint (${init.status})`, ms: Date.now() - t0 };
     const name = (init.msg.result.serverInfo && init.msg.result.serverInfo.name) || "server";
-    try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, w.signal); } catch {}
-    const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, w.signal);
+    try { await rpc(target, { jsonrpc: "2.0", method: "notifications/initialized" }, init.sid, w.signal, vet); } catch {}
+    const tools = await rpc(target, { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }, init.sid, w.signal, vet);
     const n = tools.msg && tools.msg.result && Array.isArray(tools.msg.result.tools) ? tools.msg.result.tools.length : null;
     const ms = Date.now() - t0;
     return { state: "ok", status: `${name} · ${n == null ? "tools not listed" : n + (n === 1 ? " tool" : " tools")} · ${ms} ms`, ms };
-  } catch (e) { return { state: "off", status: e.name === "AbortError" ? "no answer within 8 s" : "unreachable: " + String(e.cause?.code || e.message).slice(0, 60), ms: Date.now() - t0 }; }
+  } catch (e) { return failed(e, w.signal, t0); }
   finally { w.done(); }
 }
-function checkTcp(host, port) {
+function checkTcp(host, port, v) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tcpConnect({ host, port, timeout: TIMEOUT });
+    const t0 = Date.now(); const s = tcpConnect({ host, port, timeout: TIMEOUT, lookup: pinned(v) });
     s.once("connect", () => { const ms = Date.now() - t0; s.destroy(); resolve({ state: "ok", status: `port open · ${ms} ms`, ms }); });
     s.once("timeout", () => { s.destroy(); resolve({ state: "off", status: "no answer within 8 s", ms: Date.now() - t0 }); });
     s.once("error", (e) => { resolve({ state: "off", status: "closed: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
-function checkTls(host, port) {
+function checkTls(host, port, v) {
   return new Promise((resolve) => {
-    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, timeout: TIMEOUT, rejectUnauthorized: false });
+    const t0 = Date.now(); const s = tlsConnect({ host, port, servername: host, timeout: TIMEOUT, rejectUnauthorized: false, lookup: pinned(v) });
     s.once("secureConnect", () => {
       const c = s.getPeerCertificate(); const ms = Date.now() - t0; s.destroy();
       if (!c || !c.valid_to) return resolve({ state: "off", status: "no certificate", ms });
@@ -148,13 +209,20 @@ function checkTls(host, port) {
     s.once("error", (e) => { resolve({ state: "off", status: "unreachable: " + String(e.code || e.message).slice(0, 40), ms: Date.now() - t0 }); });
   });
 }
-export async function runCheck(svc) {
+// Jede Prüfung fragt den Zielschutz selbst, nicht nur das Anlegen (2026-12-27, Audit Fund 2): ein Eintrag von früher
+// oder ein Name, der inzwischen nach innen zeigt, wird für ein Konto ohne Eigentümerrecht «off» mit dem Grund.
+// owner: das Konto des Eintrags ist der Eigentümer. vet nur für Tests (ein gestellter Zielschutz, wie mailFn in dormantSweep).
+export async function runCheck(svc, { owner = false, vet = vetTarget } = {}) {
   const p = parseCheck(svc.kind + ":" + (svc.target || ""));
   if (p.error) return { state: "off", status: p.error, ms: 0 };
-  if (p.kind === "url") return checkUrl(p.target);
-  if (p.kind === "mcp") return checkMcp(p.target);
-  if (p.kind === "tcp") return checkTcp(p.host, p.port);
-  if (p.kind === "tls") return checkTls(p.host, p.port);
+  const ask = (host) => vet(host, owner);
+  if (p.kind === "url") return checkUrl(p.target, ask);
+  if (p.kind === "mcp") return checkMcp(p.target, ask);
+  if (p.kind === "tcp" || p.kind === "tls") {
+    const v = await ask(p.host);
+    if (v.error) return { state: "off", status: v.error, ms: 0 };
+    return p.kind === "tcp" ? checkTcp(p.host, p.port, v) : checkTls(p.host, p.port, v);
+  }
   return { state: "wait", status: "reports itself", ms: 0 };
 }
 // Zustand eines Lebenszeichens aus der letzten Meldung und dem Intervall.

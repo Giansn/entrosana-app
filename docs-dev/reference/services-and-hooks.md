@@ -75,4 +75,4 @@ An unknown key answers 404; 600 calls an hour per address, 429 beyond. The state
 
 ## How checks run
 
-A timer on the platform's server runs due checks every minute, at most three at a time. A check waits up to eight seconds for an answer, and of an MCP server's answer at most 1 MB is read. Results are kept per service: last state, last status text, time and duration.
+A timer on the platform's server runs due checks every minute, at most three at a time. A check waits up to eight seconds for an answer, and of an MCP server's answer at most 1 MB is read. Every check resolves the host again, refuses it if one of its addresses is private (unless the account is the owner) and connects to exactly the addresses it looked at; the service then shows `off` with the reason. An address check follows up to five redirects and looks at each new target the same way. Results are kept per service: last state, last status text, time and duration.

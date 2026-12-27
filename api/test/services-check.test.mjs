@@ -21,7 +21,7 @@ const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs")
 const MB = 1024 * 1024;
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
 // Eine Prüfung, wie der Dienst sie für das Konto des Eigentümers fährt (er darf 127.0.0.1 messen lassen).
-const check = (svc) => runCheck(svc);
+const check = (svc) => runCheck(svc, { owner: true });
 
 test("mcp-prüfung: eine riesige antwort wird nach der obergrenze abgebrochen, nicht zu ende gelesen", async () => {
   const TOTAL = 64 * MB; let sent = 0, early = false, enc = null;
