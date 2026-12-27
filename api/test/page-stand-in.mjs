@@ -29,6 +29,7 @@ class El {
   appendChild(n) { if (n.parentNode) n.parentNode.removeChild(n); n.parentNode = this; this.children.push(n); return n; }
   insertBefore(n, ref) { if (n.parentNode) n.parentNode.removeChild(n); n.parentNode = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(n); else this.children.splice(i, 0, n); return n; }
   removeChild(n) { const i = this.children.indexOf(n); if (i >= 0) this.children.splice(i, 1); n.parentNode = null; return n; }
+  replaceChild(n, old) { if (n.parentNode) n.parentNode.removeChild(n); const i = this.children.indexOf(old); if (i < 0) return old; n.parentNode = this; this.children.splice(i, 1, n); old.parentNode = null; return old; }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   get firstChild() { return this.children[0] || null; }
   get lastChild() { return this.children[this.children.length - 1] || null; }
@@ -89,14 +90,15 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // Eine Seite: script (ein Pfad ab der Wurzel des Repos oder mehrere, in dieser Reihenfolge; statt eines Pfads auch
 // { name, text }: ein Stück eines Skripts, wenn das ganze hier nicht läuft), ready (ruft danach, was sich für
 // «DOMContentLoaded» angemeldet hat; ohne ready geschieht das nie), search (der Teil der
-// Adresse ab «?»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
+// Adresse ab «?»), hash (der Teil ab «#»), hosts (ids leerer Elemente, in die das Skript zeichnet), prepare (legt weitere Elemente an),
 // store (localStorage zu Beginn), globals (was sonst an window hängt, etwa ein Katalog),
 // api ("GET /api/…" → (anfrage) => [status, antwort]; statt des Paars auch ein Promise darauf: eine Antwort, die erst
 // kommt, wenn der Test es will; lehnt es ab, ist das für die Seite ein Netzfehler),
 // clock (true: setTimeout der Seite läuft nicht von selbst; advance(ms) stellt die Uhr vor und ruft, was fällig ist).
 // Zurück kommt, was ein Test ansehen will; eine Anfrage ohne vorbereitete Antwort steht in unanswered und bekommt 599.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
-export async function page({ script, search = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
+// hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
+export async function page({ script, search = "", hash = "", hosts = [], prepare = null, store = {}, globals = {}, api = {}, ready = false, clock = false }) {
   const body = new El("body"), html = new El("html"); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
@@ -109,7 +111,7 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  const location = { search, hash: "", href: "https://entrosana.app/" + search, reload() {} };
+  const location = { search, hash, href: "https://entrosana.app/" + search + hash, reload() {} };
   const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
@@ -143,8 +145,9 @@ export async function page({ script, search = "", hosts = [], prepare = null, st
     now = end; await settle();
   };
   const fireWindow = (type) => { for (const fn of windowListeners[type] || []) { try { fn.call(window, { type }); } catch (e) { errors.push(e.message); } } };
+  const hashchange = (to) => { location.hash = to; try { if (typeof window.onhashchange === "function") window.onhashchange({ type: "hashchange" }); } catch (e) { errors.push(e.message); } fireWindow("hashchange"); };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, focused: () => El.active,
+  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, focused: () => El.active,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };
