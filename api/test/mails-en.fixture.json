@@ -81,14 +81,8 @@
   ]
  },
  {
-  "step": "bob verify, inbox notified (and a sign-in notice: the contribution created the account)",
+  "step": "bob verify, inbox notified",
   "mails": [
-   {
-    "to": "bob@example.org",
-    "subject": "entrosana platform: a new device signed in to your account",
-    "text": "Hello Bob,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 198.51.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under Devices, and request a fresh link.\n\nentrosana",
-    "reply_to": null
-   },
    {
     "to": "inbox@example.org",
     "subject": "entrosana platform: contribution #1 «Honest records» waits for review",

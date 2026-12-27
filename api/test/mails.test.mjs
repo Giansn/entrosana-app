@@ -6,6 +6,8 @@
 //   2026-12-27 die Anrede: mit Namen nur für ein Konto, das seine Adresse bestätigt hat, und dann mit dessen
 //   eigenem Namen; sonst «Hello,» (Audit Fund 6; fünf Schritte, je nur die erste Zeile).
 //   2026-12-27 ohne Änderung der Vorlage: die Schritte report und contribute laufen jetzt gegen den echten Dienst (Fund 17).
+//   2026-12-27 der Schritt «bob verify, inbox notified»: ohne den Hinweis «neues Gerät», denn das Konto entsteht erst mit
+//   dieser Bestätigung und nicht schon mit dem Vorschlag (Fund 1).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

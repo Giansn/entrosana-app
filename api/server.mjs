@@ -157,7 +157,7 @@ routes.set("GET /api/me", (ctx) => {
 
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
 // die Kette, nur ein Kürzel ihres Hashes.
-async function startVerification(email, name, purpose, pageLang = null) {
+async function startVerification(email, name, purpose, pageLang = null, contributionId = null) {
   const login = purpose === "login";
   const [capKey, cap] = login ? ["mail:signin", SIGNIN_CAP] : ["mail:global", MAIL_CAP];   // Anmeldelinks: eigener Zähler
   if (limited(capKey, cap)) {
@@ -166,17 +166,18 @@ async function startVerification(email, name, purpose, pageLang = null) {
   }
   const token = newToken(), now = new Date();
   // 2026-09-10 (OWASP): Anmeldelinks 20 Minuten; Bestätigungen zu Vorschlägen bleiben eine Stunde, die Person liest sie später.
-  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name) VALUES (?,?,?,?,?)")
-    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null);
+  // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen.
+  db.prepare("INSERT INTO verifications(email, token_hash, created, expires, name, contribution_id) VALUES (?,?,?,?,?,?)")
+    .run(email, sha(token), now.toISOString(), new Date(now.getTime() + (login ? 20 * 60e3 : 3600e3)).toISOString(), name || null, contributionId);
   const link = `${PUBLIC}${login ? "/me" : "/contribute/status"}?verify=${token}`;
   // Sprache: gibt es zur Adresse schon ein Konto, dessen Wahl; sonst die der Seite, von der die Anfrage kam
   // (ui_lang im Rumpf, i18n 2026-12-01); sonst Englisch.
-  const known = db.prepare("SELECT id, name, ui_lang FROM actors WHERE email = ?").get(email);
+  const known = db.prepare("SELECT name, ui_lang, confirmed FROM actors WHERE email = ?").get(email);
   // Anrede (2026-12-27, Audit Fund 6): mit Namen nur für ein Konto, das seine Adresse schon einmal bestätigt hat
-  // (Kettenzeile verify.ok), und dann mit dem Namen des Kontos. Der Name aus der Anfrage reist weiter mit dem Verweis
+  // (actors.confirmed, 025), und dann mit dem Namen des Kontos. Der Name aus der Anfrage reist weiter mit dem Verweis
   // (022-verify-name.sql), steht aber nicht mehr im Brief: sonst schreibt, wer eine Adresse kennt, die erste Zeile
   // eines Briefs der Plattform an sie.
-  const greet = known && known.name && db.prepare("SELECT 1 FROM audit WHERE kind = 'verify.ok' AND actor_id = ? LIMIT 1").get(known.id) ? known.name : null;
+  const greet = known && known.confirmed && known.name ? known.name : null;
   const m = compose("verify", (known && known.ui_lang) || pageLang, { name: greet, purpose, link });
   const r = await mail(email, m.subject, m.text);
   auditAppend(db, { kind: "verify.request", actor_id: null, resource: "email:" + sha(email).slice(0, 12),
@@ -213,13 +214,16 @@ routes.set("GET /api/verify", (ctx) => {
   try {
     db.prepare("UPDATE verifications SET used = ? WHERE id = ?").run(nowIso, row.id);
     actor = db.prepare("SELECT * FROM actors WHERE email = ?").get(row.email);
-    existed = !!actor;
+    // Das Konto entsteht mit der ersten Bestätigung (2026-12-27, Audit Fund 1): eine Zeile ohne confirmed ist nur der
+    // Platzhalter eines offenen Vorschlags. existed heisst darum «war schon bestätigt», nicht «die Zeile gab es».
+    existed = !!(actor && actor.confirmed);
     if (!actor) {
-      const id = db.prepare("INSERT INTO actors(kind, email, name, created) VALUES ('email', ?, ?, ?)").run(row.email, row.name || null, nowIso).lastInsertRowid;
+      const id = db.prepare("INSERT INTO actors(kind, email, name, created, confirmed) VALUES ('email', ?, ?, ?, ?)").run(row.email, row.name || null, nowIso, nowIso).lastInsertRowid;
       actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(id);
-    } else if (!actor.name && row.name) {
-      // Ein bestehendes Konto ohne Namen übernimmt den Namen aus dem Formular; einen gesetzten Namen überschreibt der Verweis nie.
-      db.prepare("UPDATE actors SET name = ? WHERE id = ?").run(row.name, actor.id);
+    } else if (!actor.confirmed) {
+      // Erste Bestätigung: der Name aus dem Formular gilt, wenn noch keiner steht. Später nie mehr: sonst benennt,
+      // wer für eine fremde Adresse einen Verweis mit einem Namen seiner Wahl anfordert, ein bestehendes Konto.
+      db.prepare("UPDATE actors SET confirmed = ?, name = COALESCE(name, ?) WHERE id = ?").run(nowIso, row.name || null, actor.id);
       actor = db.prepare("SELECT * FROM actors WHERE id = ?").get(actor.id);
     }
     db.exec("COMMIT");
@@ -231,8 +235,10 @@ routes.set("GET /api/verify", (ctx) => {
     db.prepare("UPDATE invites SET accepted = ?, accepted_id = ? WHERE id = ?").run(nowIso, actor.id, inv.id);
     auditAppend(db, { kind: "invite.accepted", actor_id: actor.id, resource: "actor:" + inv.inviter_id, text: `invitation #${inv.id} accepted` });
   }
-  // Offene Beiträge dieser Adresse gelten jetzt als eingereicht.
-  const pending = db.prepare("SELECT id, title, area FROM contributions WHERE actor_id = ? AND status = 'received'").all(actor.id);
+  // Der Vorschlag, zu dem dieser Verweis verschickt wurde, gilt jetzt als eingereicht; nur dieser (025). Vorher
+  // bestätigte jeder Verweis, auch eine gewöhnliche Anmeldung, alles, was unter der Adresse wartete: also auch, was
+  // ein Fremder dort abgelegt hatte.
+  const pending = row.contribution_id ? db.prepare("SELECT id, title, area FROM contributions WHERE id = ? AND actor_id = ? AND status = 'received'").all(row.contribution_id, actor.id) : [];
   for (const c of pending) {
     db.prepare("UPDATE contributions SET status = 'confirmed', confirmed = ? WHERE id = ?").run(nowIso, c.id);
     auditAppend(db, { kind: "contribution.confirmed", actor_id: actor.id, resource: "contribution:" + c.id, text: "confirmed by email link" });
@@ -262,14 +268,15 @@ routes.set("GET /api/audit/verify", (ctx) => {
 });
 
 // ---- Beiträge (Phase 3) ----------------------------------------------------
-function actorForEmail(email, name) {
+// Die Zeile, an der ein Vorschlag hängt. Gibt es zur Adresse noch keine, entsteht ein Platzhalter ohne Namen und
+// ohne confirmed: kein Konto, keine Seite, nach sieben Tagen ohne Bestätigung weg. Ein Name wird hier nie gesetzt
+// (2026-12-27, Audit Fund 1): bis dahin legte jeder, der eine Adresse kannte, unter ihr ein benanntes Konto an oder
+// gab einem bestehenden ohne Namen einen. Der eingetippte Name reist mit dem Verweis (startVerification).
+function actorForEmail(email) {
   let a = db.prepare("SELECT * FROM actors WHERE email = ?").get(email);
   if (!a) {
-    const id = db.prepare("INSERT INTO actors(kind, email, name, created) VALUES ('email', ?, ?, ?)")
-      .run(email, name || null, new Date().toISOString()).lastInsertRowid;
+    const id = db.prepare("INSERT INTO actors(kind, email, created) VALUES ('email', ?, ?)").run(email, new Date().toISOString()).lastInsertRowid;
     a = db.prepare("SELECT * FROM actors WHERE id = ?").get(id);
-  } else if (name && !a.name) {
-    db.prepare("UPDATE actors SET name = ? WHERE id = ?").run(name, a.id);
   }
   return a;
 }
@@ -301,9 +308,11 @@ routes.set("POST /api/contributions", async (ctx) => {
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
   if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
-  const actor = actorForEmail(email, name);
+  const actor = actorForEmail(email);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
+  // Angemeldet und noch ohne Namen: dann, und nur dann, setzt das Formular ihn gleich (es ist die Person selbst).
+  if (known && !actor.name) { db.prepare("UPDATE actors SET name = ? WHERE id = ?").run(name, actor.id); actor.name = name; }
   const now = new Date().toISOString();
   const id = Number(db.prepare(`INSERT INTO contributions(kind, status, actor_id, org_id, title, area, summary, files_json, trail_md, trail_json, trail_ok, created, confirmed, attribution)
     VALUES ('module', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
@@ -314,7 +323,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   if (known && !limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC }))
     .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   let mailed = null;
-  if (!known) mailed = (await startVerification(email, name, "contribution", parseUiLang(body.ui_lang) || null)).ok;
+  if (!known) mailed = (await startVerification(email, name, "contribution", parseUiLang(body.ui_lang) || null, id)).ok;
   send(ctx.res, 202, { ok: true, id, status: known ? "confirmed" : "received", mail: mailed, trail_ok: trailOk });
 });
 
@@ -554,7 +563,7 @@ routes.set("POST /api/me/invites", async (ctx) => {
   // Adressen ein Konto haben. Die Grenze je Adresse bleibt hinten, sie gilt den Briefen, und ein Versuch schickt keinen
   // (sonst sperrte, wer eine Adresse fünfmal abfragt, deren Anmeldung für eine Stunde).
   if (limited("invite:" + ctx.actor.id, 10)) throw new HttpError(429, "too many invitations; try again later");
-  if (db.prepare("SELECT 1 FROM actors WHERE email = ?").get(email)) throw new HttpError(409, "this address already has an account");
+  if (db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
   if (limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
@@ -871,7 +880,7 @@ routes.set("GET /api/actors", (ctx) => {
   send(ctx.res, 200, { ok: true, items: rows.map(r => { const roles = rolesOf(db, r.id); return { id: r.id, kind: r.kind, email: r.email, name: r.name, created: r.created, roles: [...roles], standing: r.kind === "email" ? standingOf(roles) : r.kind,
     profile: { org: r.org || "", role: r.role || "", about: r.about || "", bio: r.bio || "", place: r.place || "", contact: r.contact_email || "", website: r.website || "", langs: r.langs ? String(r.langs).split(",").filter(Boolean) : [] },
     contributions: r.contributions, open_applications: r.open_applications, devices: r.devices, invites_sent: r.invites_sent, invites_accepted: r.invites_accepted,
-    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null }; }), quota: QUOTA, max_file: MAX_FILE });
+    services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null }; }), quota: QUOTA, max_file: MAX_FILE });
 });
 // Alle Dienste aller Konten fürs Team (2026-09-10), dazu der Schnappschuss der Maschine: die Konsole :8396 zeigt beides.
 routes.set("GET /api/services", (ctx) => {

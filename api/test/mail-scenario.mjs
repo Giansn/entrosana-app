@@ -94,7 +94,8 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     const summary = "A module that helps a class keep its records honest, step by step.";
     await step("contribution, anonymous", 1, () => call("POST", "/api/contributions", { email: "bob@example.org", name: "Bob", title: "Honest records", area: "social", summary, files: [] }));
     t = tokenIn();
-    await step("bob verify, inbox notified (and a sign-in notice: the contribution created the account)", 2, () => call("GET", "/api/verify?token=" + t));
+    // Bis 2026-12-27 kam hier auch der Hinweis «neues Gerät»: der Vorschlag hatte das Konto schon angelegt. Seit Fund 1 entsteht es erst hier.
+    await step("bob verify, inbox notified", 1, () => call("GET", "/api/verify?token=" + t));
     // Beitrag mit Marke: sofort bestätigt, Postfach erfährt es direkt.
     await step("contribution, signed in", 1, () => call("POST", "/api/contributions", { email: "anna@example.org", name: "Anna", title: "Garden lab", area: "nature-based", summary, files: [] }, anna));
     // Entscheide: angenommen, abgelehnt, veröffentlicht.

@@ -20962,8 +20962,8 @@
   "at": "assets/submit.js:173"
  },
  "submit.result.signIn": {
-  "text": "Sign in to confirm",
-  "src": "9ced7958",
+  "text": "Sign in",
+  "src": "744be623",
   "where": [
    "assets/submit.js"
   ],
@@ -20984,8 +20984,8 @@
   "at": "assets/submit.js:177"
  },
  "submit.result.unsent": {
-  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} within 7 days to confirm it, or write to info@entrosana.com.",
-  "src": "e6653a97",
+  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} and send the proposal again within 7 days (signed in, it counts at once), or write to info@entrosana.com.",
+  "src": "9c4efee0",
   "where": [
    "assets/submit.js"
   ],

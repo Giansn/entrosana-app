@@ -11,9 +11,9 @@ test("profil-adresse: unterstrich, umlaute, gleiche namen, alte bindestrich-form
 
   const { db } = open(":memory:");
   const now = new Date().toISOString();
-  const ins = db.prepare("INSERT INTO actors(kind, email, name, created) VALUES ('email', ?, ?, ?)");
-  ins.run("a@example.org", "Anna Meier", now);
-  ins.run("b@example.org", "Anna Meier", now);
+  const ins = db.prepare("INSERT INTO actors(kind, email, name, created, confirmed) VALUES ('email', ?, ?, ?, ?)");   // bestätigte Konten: nur sie haben eine Adresse
+  ins.run("a@example.org", "Anna Meier", now, now);
+  ins.run("b@example.org", "Anna Meier", now, now);
   const [a, b] = db.prepare("SELECT id, name FROM actors ORDER BY id").all();
   assert.equal(slugOf(db, a), "anna_meier");
   assert.equal(slugOf(db, b), "anna_meier_" + b.id);

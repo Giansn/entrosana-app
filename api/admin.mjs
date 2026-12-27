@@ -51,6 +51,8 @@ try {
     const target = actorByEmail(a, false);
     const days = Number(b) > 0 ? Number(b) : 30;
     const t = issueToken(db, target.id, days);
+    // Wer auf der Maschine eine Marke bekommt, gilt als bestätigt (025): der Eigentümer bürgt für die Adresse.
+    db.prepare("UPDATE actors SET confirmed = COALESCE(confirmed, ?) WHERE id = ?").run(now(), target.id);
     append(db, { kind: "token.cli", actor_id: null, resource: "actor:" + target.id, text: `token issued on the machine for actor ${target.id}, ${days} days` });
     console.log(t.token);
   } else if (cmd === "publish" || cmd === "unpublish") {

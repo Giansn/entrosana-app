@@ -55,18 +55,20 @@ export function slugify(name) {
 }
 export function slugOf(db, actor) {
   const base = slugify(actor.name); if (!base) return null;
-  const earlier = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND name IS NOT NULL AND id < ?").all(actor.id)
+  const earlier = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND name IS NOT NULL AND id < ?").all(actor.id)
     .some(a => slugify(a.name) === base);
   return earlier ? base + "_" + actor.id : base;
 }
 export function publicProfileBySlug(db, slug) {
   slug = String(slug || "").toLowerCase().replace(/-/g, "_");
-  const rows = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND name IS NOT NULL").all();
+  const rows = db.prepare("SELECT id, name FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND name IS NOT NULL").all();
   const hit = rows.find(a => slugOf(db, a) === slug);
   return hit ? publicProfile(db, hit.id) : null;
 }
+// Nur für ein Konto, das seine Adresse bestätigt hat (actors.confirmed, 2026-12-27, Audit Fund 1): vorher genügten
+// Adresse und Name, und beides konnte ein Fremder mit einem Vorschlag ohne Konto setzen.
 export function publicProfile(db, id) {
-  const a = db.prepare("SELECT * FROM actors WHERE id = ? AND kind = 'email' AND email IS NOT NULL").get(Number(id));
+  const a = db.prepare("SELECT * FROM actors WHERE id = ? AND kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL").get(Number(id));
   if (!a || !a.name) return null;
   const roles = rolesOf(db, a.id);
   const modules = db.prepare("SELECT title, slug, published FROM contributions WHERE actor_id = ? AND status = 'published' AND slug IS NOT NULL ORDER BY published DESC").all(a.id);
@@ -81,9 +83,9 @@ export function searchPublic(db, q, limit = 8) {
   q = String(q || "").trim().slice(0, 80);
   if (q.length < 2) return { people: [], journal: [], modules: [] };
   const like = "%" + q.replace(/[%_]/g, " ") + "%";
-  const people = db.prepare("SELECT id, name, org, role, about FROM actors WHERE kind = 'email' AND email IS NOT NULL AND name IS NOT NULL AND (name LIKE ? OR org LIKE ? OR about LIKE ?) ORDER BY name LIMIT ?").all(like, like, like, limit)
+  const people = db.prepare("SELECT id, name, org, role, about FROM actors WHERE kind = 'email' AND email IS NOT NULL AND confirmed IS NOT NULL AND name IS NOT NULL AND (name LIKE ? OR org LIKE ? OR about LIKE ?) ORDER BY name LIMIT ?").all(like, like, like, limit)
     .map(a => ({ id: a.id, name: a.name, line: [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
-  const journal = db.prepare("SELECT j.id, j.text, j.created, j.actor_id, a.name FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND a.email IS NOT NULL AND a.name IS NOT NULL AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?").all(like, limit)
+  const journal = db.prepare("SELECT j.id, j.text, j.created, j.actor_id, a.name FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND a.email IS NOT NULL AND a.confirmed IS NOT NULL AND a.name IS NOT NULL AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?").all(like, limit)
     .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
   const modules = db.prepare("SELECT c.title, c.slug, a.name FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (c.title LIKE ? OR c.summary LIKE ?) ORDER BY c.published DESC LIMIT ?").all(like, like, limit)
     .map(c => ({ title: c.title, name: c.name, href: "/modules/" + c.slug }));

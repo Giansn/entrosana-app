@@ -16,7 +16,7 @@ curl -X POST https://entrosana.app/api/verify/request \
 {"ok": true, "sent": true}
 ```
 
-The answer is 202 whether or not the address exists. `purpose` is `login` for a sign-in link (20 minutes) or `address` for a plain confirmation (one hour). `age_ok: true` is required for `login`; it is not stored. Optional `name` (one line, without a link) sets the name of a new account; the mail itself greets by name only an account that has confirmed its address before, and then by the account's own name. Five requests an hour per address and per origin. An address is one mailbox: spaces and the characters `, ; : < > " ( ) [ ] \` are refused with 400, and `you+tag@example.org` counts as `you@example.org` for the limit.
+The answer is 202 whether or not the address exists. `purpose` is `login` for a sign-in link (20 minutes) or `address` for a plain confirmation (one hour). `age_ok: true` is required for `login`; it is not stored. Optional `name` (one line, without a link) becomes the account's name when the link is opened and the address is confirmed for the first time; an account that exists already keeps the name it has. The mail itself greets by name only an account that has confirmed its address before, and then by the account's own name. Five requests an hour per address and per origin. An address is one mailbox: spaces and the characters `, ; : < > " ( ) [ ] \` are refused with 400, and `you+tag@example.org` counts as `you@example.org` for the limit.
 
 **2. Open the link.** It ends on `/me?verify=<token>`. The page calls:
 
@@ -29,7 +29,7 @@ curl "https://entrosana.app/api/verify?token=<token>"
  "actor": {"id": 4, "email": "you@example.org", "name": "…", "created": "…", "roles": ["contributor"], "standing": "contributor"}}
 ```
 
-A link works once. `confirmed` is the number of pending proposals the confirmation also confirmed.
+A link works once. An account exists from the first link that is opened for its address; before that there is no account, no public page and no search result under it. A link that was sent for a proposal confirms that proposal and no other: `confirmed` is 1 then, and 0 for a sign-in link.
 
 **3. Send the token.** On every account call:
 

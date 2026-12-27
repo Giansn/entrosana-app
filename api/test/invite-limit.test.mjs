@@ -18,7 +18,7 @@ test("einladung: nach zehn versuchen in einer stunde ist schluss, auch wenn alle
   const dir = mkdtempSync(join(tmpdir(), "entrosana-invite-"));
   const { db } = open(join(dir, "hub.sqlite"));
   const now = new Date().toISOString();
-  const add = (email, name) => Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email',?,?,?)").run(email, name, now).lastInsertRowid);
+  const add = (email, name) => Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, name, now, now).lastInsertRowid);   // bestätigte Konten
   const asker = add("fragt@example.org", "Frida Fragt"), other = add("zweite@example.org", "Zoe Zweite");
   for (let i = 1; i <= 12; i++) add(`konto${i}@example.org`, "Konto " + i);
   const tAsker = issueToken(db, asker).token, tOther = issueToken(db, other).token;

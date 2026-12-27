@@ -169,9 +169,9 @@
           // derselben Adresse bestätigt offene Vorschläge ebenfalls (GET /api/verify).
           var unsent = r.j.status !== "confirmed" && r.j.mail === false;
           var msg = r.j.status === "confirmed" ? t("submit.result.confirmed", "Received and confirmed as contribution #{id}.", { id: r.j.id })
-                  : unsent ? t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} within 7 days to confirm it, or write to info@entrosana.com.", { id: r.j.id, email: email.value.trim() })
+                  : unsent ? t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Sign in on /me with {email} and send the proposal again within 7 days (signed in, it counts at once), or write to info@entrosana.com.", { id: r.j.id, email: email.value.trim() })
                   : t("submit.result.received", "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.", { id: r.j.id, email: email.value.trim() });
-          say(unsent ? "warn" : "ok", msg); link(unsent ? "/me" : "/contribute/status?id=" + r.j.id, unsent ? t("submit.result.signIn", "Sign in to confirm") : t("submit.result.follow", "Follow its status"));
+          say(unsent ? "warn" : "ok", msg); link(unsent ? "/me" : "/contribute/status?id=" + r.j.id, unsent ? t("submit.result.signIn", "Sign in") : t("submit.result.follow", "Follow its status"));
           go.disabled = true; go.textContent = t("submit.sent", "Sent");
           if (hub) hub.say(t("submit.toast.sent", "Sent to the platform."), "ok"); markDone();
         } else if (r.s === 429) say("warn", t("submit.result.tooMany", "Too many attempts from here; try again in an hour."));
