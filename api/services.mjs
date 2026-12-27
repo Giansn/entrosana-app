@@ -107,10 +107,18 @@ function request(url, v, { method = "GET", headers = {}, body = null, signal, ma
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const req = (u.protocol === "https:" ? httpsRequest : httpRequest)(u, { method, headers, signal, agent: false, lookup: pinned(v) }, (res) => {
-      const chunks = []; let size = 0;
-      const done = () => resolve({ status: res.statusCode, headers: res.headers, text: Buffer.concat(chunks).subarray(0, max).toString("utf8") });
+      // Gelesen wird in einen einzigen Puffer, der höchstens max gross wird (2026-12-27, zweite Runde, A1). Vorher
+      // wurde jedes Stück einzeln aufbewahrt und nur die Summe der Bytes gezählt: eine Antwort in Ein-Byte-Stücken
+      // (chunked) hielt für 1 MB Nutzlast eine Million Stücke fest, und ein einziges «check now» brachte den Prozess
+      // auf rund 490 MB (MemoryMax=256M). Die Stücke selbst sind jetzt nach dem Kopieren frei.
+      let buf = Buffer.allocUnsafe(Math.min(max, 16384)), size = 0;
+      const done = () => resolve({ status: res.statusCode, headers: res.headers, text: buf.toString("utf8", 0, size) });
       if (!max) { res.destroy(); return done(); }
-      res.on("data", (c) => { chunks.push(c); size += c.length; if (size >= max) { res.destroy(); done(); } });   // Rest wird nie abgeholt
+      res.on("data", (c) => {
+        if (size + c.length > buf.length && buf.length < max) { const grown = Buffer.allocUnsafe(Math.min(max, Math.max(buf.length * 2, size + c.length))); buf.copy(grown, 0, 0, size); buf = grown; }
+        size += c.copy(buf, size);                                  // copy() nimmt nur, was noch hineinpasst
+        if (size >= max) { res.destroy(); done(); }                 // der Rest wird nie abgeholt
+      });
       res.on("end", done); res.on("error", reject);
     });
     req.on("error", reject);

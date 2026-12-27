@@ -6,6 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { createServer as createRawServer } from "node:net";
 import { createGzip } from "node:zlib";
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -67,6 +68,30 @@ test("mcp-prüfung: wenige kilobyte gzip, die sich zu 96 MB entfalten, kosten de
     assert.ok(wire < MB, `auf der Leitung waren es ${Math.round(wire / 1024)} KB`);
     assert.ok(grown < 48, `der Höchststand an Speicher stieg um ${Math.round(grown)} MB`);
   } finally { srv.closeAllConnections(); srv.close(); }
+});
+
+// Zweite Runde (2026-12-27, Prüfung A1): die Obergrenze zählte Bytes, gehalten wurde aber jedes Stück einzeln. Eine
+// Antwort in Ein-Byte-Stücken (chunked) brachte den Prozess mit einem einzigen «check now» auf rund 490 MB, über
+// MemoryMax=256M hinaus. Jetzt wird in einen einzigen Puffer kopiert, der höchstens so gross wird wie die Obergrenze.
+test("mcp-prüfung: eine antwort in ein-byte-stücken kostet den dienst keinen speicher", async () => {
+  let wire = 0;
+  const srv = createRawServer((c) => {
+    c.on("error", () => {}); let got = "";
+    const head = (d) => { got += d.toString("latin1"); if (!got.includes("\r\n\r\n")) return; c.off("data", head);
+      c.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n");
+      const piece = Buffer.from("1\r\n \r\n".repeat(16384));                 // 16384 Stücke zu je einem Byte, so schnell die Prüfung liest
+      const pump = () => { while (!c.destroyed) { wire += piece.length; if (!c.write(piece)) return c.once("drain", pump); } }; pump(); };
+    c.on("data", head);
+  });
+  const port = await listen(srv);
+  try {
+    const before = process.resourceUsage().maxRSS;
+    const out = await check({ kind: "mcp", target: `http://127.0.0.1:${port}/` });
+    const grown = (process.resourceUsage().maxRSS - before) / 1024;
+    assert.equal(out.state, "off"); assert.match(out.status, /not an MCP endpoint \(200\)/);
+    assert.ok(wire >= 6 * MB, `die Gegenstelle hat nur ${Math.round(wire / 1024)} KB gesendet: die Obergrenze von 1 MB Nutzlast wurde nicht erreicht`);
+    assert.ok(grown < 64, `der Höchststand an Speicher stieg um ${Math.round(grown)} MB`);
+  } finally { srv.close(); }
 });
 
 // Die Uhrzeit steht, bevor die Prüfung läuft: stirbt der Dienst mittendrin, ist der Eintrag nicht gleich wieder fällig.
