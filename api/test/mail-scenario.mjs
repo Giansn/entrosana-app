@@ -124,8 +124,9 @@ export async function run(server, { dormant = false, kinds = false, keep = false
     // Anfragen: an info@ und an das Beitragspostfach, je mit Bestätigung an die anfragende Person.
     await step("request module with org", 2, () => call("POST", "/api/requests", { name: "Eva", email: "eva@example.org", org: "School A", kind: "module", text: "We need a module on gardens." }));
     await step("request other", 2, () => call("POST", "/api/requests", { name: "Hana", email: "hana@example.org", kind: "nonsense", text: "Just a question here." }));
-    // report und contribute scheitern auf master an der CHECK-Regel von requests (008-requests.sql kennt sie nicht,
-    // Fund 2026-12-01): nur mit kinds, gegen eine Kopie mit gelockerter Regel.
+    // report und contribute scheiterten bis 2026-12-27 an der CHECK-Regel von requests (008-requests.sql kannte sie
+    // nicht, Fund 2026-12-01); 024-requests-kinds.sql hat sie aufgenommen. kinds bleibt ein Schalter, damit der Ablauf
+    // auch gegen einen älteren Stand läuft; mails.test.mjs setzt ihn.
     if (kinds) {
       await step("request report with module", 2, () => call("POST", "/api/requests", { name: "Finn", email: "finn@example.org", kind: "report", module: "honest-records", text: "A link in it is broken." }));
       await step("request contribute", 2, () => call("POST", "/api/requests", { name: "Gil", email: "gil@example.org", kind: "contribute", text: "I would like to help out." }));

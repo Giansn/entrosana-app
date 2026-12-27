@@ -5,6 +5,7 @@
 // Seither mit Absicht geändert und in der Vorlage nachgeführt:
 //   2026-12-27 die Anrede: mit Namen nur für ein Konto, das seine Adresse bestätigt hat, und dann mit dessen
 //   eigenem Namen; sonst «Hello,» (Audit Fund 6; fünf Schritte, je nur die erste Zeile).
+//   2026-12-27 ohne Änderung der Vorlage: die Schritte report und contribute laufen jetzt gegen den echten Dienst (Fund 17).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,13 +21,14 @@ const SITE = "https://entrosana.app";
 const only = (step) => { const m = byStep.get(step); assert.equal(m.length, 1, step); return m[0]; };
 
 test("mails: derselbe ablauf gegen server.mjs schickt dieselben englischen mails wie master", async () => {
-  const steps = await run(join(HERE, "..", "server.mjs"));
-  assert.equal(steps.length, 25);
+  const steps = await run(join(HERE, "..", "server.mjs"), { kinds: true });   // mit Meldung und Mithilfe, seit 024-requests-kinds.sql
+  assert.equal(steps.length, 27);
   for (const s of steps) assert.deepEqual(s.mails, byStep.get(s.step), s.step);
 });
 
-// Was der Ablauf gegen den unveränderten Dienst nicht erreicht: der Hinweis an ruhende Konten
-// (erst nach 90 s) und Anfragen der Art report/contribute (scheitern an 008-requests.sql).
+// Was der Ablauf gegen den unveränderten Dienst nicht erreicht: der Hinweis an ruhende Konten (erst nach 90 s).
+// Anfragen der Art report/contribute scheiterten bis 2026-12-27 an 008-requests.sql; seit 024 schickt der Ablauf
+// oben sie wirklich, hier bleiben sie zusätzlich als Vorlage gerechnet.
 test("mails: ruhendes konto, meldung und mithilfe als vorlage gerechnet, gleich wie master", () => {
   const d = only("dormant notice");
   assert.deepEqual(compose("dormant", "en", { name: "Olga", site: SITE }), { subject: d.subject, text: d.text });
