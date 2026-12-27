@@ -121,6 +121,24 @@ function readJson(req) {
 // alle oder keiner; die Antwort ist der Schlüssel, der abweist, oder null. Eine abgewiesene Anfrage fügt nichts hinzu.
 const limits = limiter({ isVisitor: (key) => /^(?:ip|search|email|signin):/.test(key) });
 const limited = (key, limit) => limits.limited(key, limit);
+// Ein Konto, eine Stunde, ein Topf (2026-12-27, vierte Runde, N1b): jeder Aufruf mit einer Sitzung, der eine Zeile in
+// die Kette schreibt, nimmt daraus, 120 je Stunde für ein gewöhnliches Konto, 1200 für Eigentümer und Prüfende (und
+// die Konsole, die als Prüfende handelt). Die Kette ist dauerhaft; bis dahin schrieb ein Konto beliebig viele Zeilen
+// (400 von 400 in einer Viertelsekunde: Export, Profil, Bild, «andere Geräte abmelden»). Ist der Topf leer, antwortet
+// der Aufruf 429, und nichts ist geschrieben oder geändert: spend() steht vor dem ersten Schreiben, nach den Prüfungen
+// der Eingabe (beim Journal und bei der Bewerbung davor: ihre Prüfungen stehen in ihrem Modul). Hat die Route eine
+// eigene Grenze (own: [schlüssel, grenze, absage]), gelten beide, und genommen wird aus beiden oder aus keiner.
+// Nicht aus dem Topf, und nie an ihm abgewiesen: das Abmelden (dieses Gerät, andere Geräte, ein einzelnes, alle) und das
+// Löschen des Kontos. Wer eine fremde Sitzung in der Hand hat, könnte sonst den Topf leeren und der Person damit für
+// eine Stunde nehmen, was sie gegen ihn tun kann. Diese Aufrufe schreiben nur dann eine Zeile, wenn wirklich eine
+// Sitzung endete: ihre Zahl hängt so an der Zahl der Anmeldungen, und die hat ihre eigenen Grenzen.
+const TOO_MANY_CHANGES = "too many changes this hour; try again later";
+const budget = (actor) => ["acct:" + actor.id, isTeam(actor) ? LIMITS.team : LIMITS.account];
+function spend(ctx, own = null) {
+  const [key, limit, refusal] = own || [];
+  const full = limits.take(own ? [[key, limit], budget(ctx.actor)] : [budget(ctx.actor)]);
+  if (full) throw new HttpError(429, own && full === key ? refusal : TOO_MANY_CHANGES);
+}
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
@@ -397,9 +415,11 @@ routes.set("POST /api/contributions", async (ctx) => {
   const trail = "", trailJson = "[]", trailOk = null;
   // Ohne Sitzung für diese Adresse braucht der Vorschlag seinen Brief: der Topf gehört dann zu den Grenzen, und ist er
   // leer, wird hier abgewiesen, bevor ein Platzhalter, ein Vorschlag oder eine Zeile entsteht (vierte Runde, N1c).
-  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ...(own ? [] : [["mail:global", MAIL_CAP]])]);
+  // Mit Sitzung für diese Adresse schreibt er eine Zeile des Kontos: dann gehört dessen Topf dazu (N1b).
+  const acct = own ? budget(ctx.actor) : null;
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], acct || ["mail:global", MAIL_CAP]]);
   if (full === "mail:global") { capped("global", MAIL_CAP); throw new HttpError(429, "too many proposals this hour; try again later"); }
-  if (full) throw new HttpError(429, "too many requests");
+  if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const actor = actorForEmail(email);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
@@ -444,6 +464,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     const own = ctx.actor && ctx.actor.id === c.actor_id, owner = ctx.actor && ctx.actor.roles.has("owner");
     if (!own && !owner) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     if (!["received", "confirmed", "reviewing", "withdrawn", "rejected"].includes(c.status)) throw new HttpError(409, "only unpublished, undecided or closed contributions can be deleted");
+    spend(ctx);
     db.prepare("DELETE FROM contributions WHERE id = ?").run(c.id);
     auditAppend(db, { kind: "contribution.deleted", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: own ? "deleted by submitter" : "deleted by owner" });
     send(ctx.res, 200, { ok: true, deleted: c.id });
@@ -459,6 +480,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       if (!ctx.actor || ctx.actor.id !== c.actor_id) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
       if (tokenAgeMs(ctx) > FRESH_MS) { send(ctx.res, 409, { error: "fresh sign-in required: open a new link from your mail on this device, then change it", fresh_required: true }); return; }
       const a = body.attribution === "keep" ? "keep" : "remove";
+      spend(ctx);
       db.prepare("UPDATE contributions SET attribution = ? WHERE id = ?").run(a, c.id);
       auditAppend(db, { kind: "attribution", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: "attribution set to " + a });
       return send(ctx.res, 200, { ok: true, item: publicRow(getContribution(c.id), true) });
@@ -479,6 +501,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       const oneStep = c.status === "reviewing";   // 2026-09-09: Annahme und Veröffentlichung in einem Schritt
       const sameReviewer = oneStep || c.decided_by === ctx.actor.id;
       if (sameReviewer && FOUR_EYES) throw new HttpError(409, "second reading required: the same actor admitted this contribution");
+      spend(ctx);
       const r = appendEntry("modules", entryFor(c, submitter));
       db.prepare(`UPDATE contributions SET status = 'published', published = ?, published_by = ?, slug = ?, reason = ?,
                   decided = COALESCE(decided, ?), decided_by = COALESCE(decided_by, ?) WHERE id = ?`)
@@ -494,6 +517,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       // Ein Original des Katalogs (Spur nicht «contributed») wird nie über diesen Weg entfernt.
       if (c.slug) { const cat = readCatalogue(); const entry = ((cat.modules || {}).list || []).find(x => x.slug === c.slug);
         if (entry && entry.track !== "contributed") throw new HttpError(409, "original catalogue entry: it is edited in the catalogue, not taken back here"); }
+      spend(ctx);
       if (c.slug) { try { removeEntry("modules", c.slug); } catch (e) { auditAppend(db, { kind: "unpublish.failed", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: String(e.message).slice(0, 200) }); } }
       if (c.slug) { db.prepare("DELETE FROM module_contributors WHERE slug = ?").run(c.slug); db.prepare("DELETE FROM points WHERE slug = ?").run(c.slug); }
       db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL, reason = ? WHERE id = ?").run(reason, c.id);
@@ -502,6 +526,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     }
 
     const final = ["admitted", "rejected", "withdrawn"].includes(target);
+    spend(ctx);
     db.prepare(`UPDATE contributions SET status = ?, decided = COALESCE(?, decided), decided_by = COALESCE(?, decided_by),
                 reason = COALESCE(?, reason) WHERE id = ?`).run(target, final ? now : null, final ? ctx.actor.id : null, reason || null, c.id);
     auditAppend(db, { kind: "contribution." + target, actor_id: ctx.actor.id, resource: "contribution:" + c.id,
@@ -572,6 +597,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})$/, {
       fields.gets = gets.length ? gets : null;
     }
     if (!Object.keys(fields).length) throw new HttpError(400, "nothing to change");
+    spend(ctx);
     fields.updated = new Date().toISOString().slice(0, 10);
     lift(() => updateCatalogueEntry("modules", slug, fields));
     auditAppend(db, { kind: "module.edit", actor_id: ctx.actor.id, resource: "module:" + slug, text: "fields: " + Object.keys(fields).join(", ") });
@@ -589,6 +615,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors$/, {
     // roles ist ein Set (zweite Runde, B8): «roles.some» warf, und der Aufruf antwortete für jede Adresse mit einer Zeile 500.
     if (!["contributor", "reviewer", "owner"].some(r => roles.has(r))) throw new HttpError(409, "this account is not approved as contributor yet");
     if (!a.name) throw new HttpError(409, "this account has no name yet");
+    spend(ctx);
     db.prepare("INSERT OR IGNORE INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(slug, a.id, new Date().toISOString(), ctx.actor.id);
     lift(() => refreshBy(slug));
     auditAppend(db, { kind: "module.contributor", actor_id: ctx.actor.id, resource: "module:" + slug, text: `contributor added: actor ${a.id}` });
@@ -599,6 +626,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors\/(\d{1,12})
   DELETE: (ctx, [slug, id]) => {
     moduleAccess(ctx, slug);
     if (db.prepare("SELECT COUNT(*) n FROM module_contributors WHERE slug = ?").get(slug).n <= 1) throw new HttpError(409, "a module keeps at least one contributor");
+    spend(ctx);
     db.prepare("DELETE FROM module_contributors WHERE slug = ? AND actor_id = ?").run(slug, Number(id));
     lift(() => refreshBy(slug));
     auditAppend(db, { kind: "module.contributor", actor_id: ctx.actor.id, resource: "module:" + slug, text: `contributor removed: actor ${id}` });
@@ -666,8 +694,9 @@ routes.set("POST /api/me/invites", async (ctx) => {
   if (db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
-  const full = limits.take([[mailbox(email), LIMITS.mailbox], ["mail:global", MAIL_CAP]]);
-  if (full) throw new HttpError(429, full === "mail:global" ? "mail cap reached; try again later" : "too many invitations; try again later");
+  const acct = budget(ctx.actor);   // die Einladung schreibt eine Zeile des Kontos (N1b)
+  const full = limits.take([[mailbox(email), LIMITS.mailbox], ["mail:global", MAIL_CAP], acct]);
+  if (full) throw new HttpError(429, full === "mail:global" ? "mail cap reached; try again later" : full === acct[0] ? TOO_MANY_CHANGES : "too many invitations; try again later");
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES (?,?,?,?,'invite')")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
@@ -771,6 +800,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   // kamen zusammen an der Grenze vorbei.
   const n = db.prepare("SELECT COUNT(*) n FROM services WHERE actor_id = ?").get(ctx.actor.id).n;
   if (n >= SVC_MAX) throw new HttpError(409, `at most ${SVC_MAX} services per account`);
+  spend(ctx);
   const grp = SVC_GROUPS.includes(body.group) ? body.group : "Public";
   const place = SVC_PLACES.includes(body.place) ? body.place : "via tunnel";
   const interval = SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : 60;
@@ -803,6 +833,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
   DELETE: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const r = svcOf(ctx, id);
+    spend(ctx);
     db.prepare("DELETE FROM services WHERE id = ?").run(r.id);
     auditAppend(db, { kind: "service.remove", actor_id: ctx.actor.id, resource: "service:" + r.id, text: "service removed" });
     send(ctx.res, 200, { ok: true });
@@ -822,6 +853,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/rotate$/, {
   POST: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const r = svcOf(ctx, id); if (r.kind !== "webhook") throw new HttpError(409, "only webhooks have an address");
+    spend(ctx);
     const hook = newToken(); db.prepare("UPDATE services SET hook_hash = ?, updated = ? WHERE id = ?").run(sha(hook), new Date().toISOString(), r.id);
     auditAppend(db, { kind: "service.rotate", actor_id: ctx.actor.id, resource: "service:" + r.id, text: "webhook address renewed" });
     send(ctx.res, 200, { ok: true, hook_url: `${PUBLIC}/api/hooks/${hook}` });
@@ -906,6 +938,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
   if (!sets.length) throw new HttpError(400, "nothing to change");
+  spend(ctx);
   db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
   auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
@@ -933,7 +966,9 @@ routes.set("DELETE /api/me/devices", (ctx) => {
   const h = bearerHash(ctx), all = ctx.query.get("all") === "1";
   const n = all ? db.prepare("DELETE FROM actor_tokens WHERE actor_id = ?").run(ctx.actor.id).changes
                 : db.prepare("DELETE FROM actor_tokens WHERE actor_id = ? AND token_hash != ?").run(ctx.actor.id, h).changes;
-  auditAppend(db, { kind: "signout.all", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `${n} device(s) signed out${all ? " including this one" : ""}` });
+  // Kein Topf, und eine Zeile nur, wenn eine Sitzung endete (vierte Runde, N1b; siehe spend()). Vorher schrieb jeder
+  // Aufruf «0 device(s) signed out», beliebig oft.
+  if (n) auditAppend(db, { kind: "signout.all", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `${n} device(s) signed out${all ? " including this one" : ""}` });
   send(ctx.res, 200, { ok: true, removed: n });
 });
 patterns.push([/^\/api\/me\/devices\/(\d{1,12})$/, {
@@ -950,7 +985,7 @@ routes.set("DELETE /api/me/token", (ctx) => {
   const m = /^Bearer\s+(\S+)$/i.exec(ctx.req.headers.authorization || "");
   if (!m) throw new HttpError(400, "bearer token required");
   const n = db.prepare("DELETE FROM actor_tokens WHERE token_hash = ? AND actor_id = ?").run(sha(m[1]), ctx.actor.id).changes;
-  auditAppend(db, { kind: "signout", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: n ? "token revoked" : "token not found" });
+  if (n) auditAppend(db, { kind: "signout", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "token revoked" });   // kein Topf; eine Zeile nur, wenn eine Sitzung endete
   send(ctx.res, 200, { ok: true, revoked: n });
 });
 
@@ -959,6 +994,7 @@ routes.set("POST /api/me/apply", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
   if (!can(ctx.actor, "apply")) throw new HttpError(403, "not allowed");
   const body = await readJson(ctx.req);
+  spend(ctx);
   const a = lift(() => openApplication(db, ctx.actor, body.text));
   if (!limited("mail:global", MAIL_CAP)) later("application.mail", deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text })),
     r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
@@ -974,6 +1010,7 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
   PATCH: async (ctx, [id]) => {
     if (!can(ctx.actor, "decide-application")) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const body = await readJson(ctx.req);
+    spend(ctx);
     const { application, applicant } = lift(() => decideApplication(db, id, ctx.actor, String(body.outcome || ""), body.reason));
     if (applicant && applicant.email) {   // wie notify(): der Brief zu einem Entscheid steht unter keiner Stundengrenze (C8)
       const m = compose("application", applicant.ui_lang, { name: applicant.name, outcome: application.outcome, reason: application.reason, site: PUBLIC });
@@ -998,7 +1035,10 @@ routes.set("POST /api/requests", async (ctx) => {
   if (text.length < 10) throw new HttpError(400, "text too short");
   // Dazu eine Zahl für alle zusammen (vierte Runde, N1c): eine Anfrage wird auch ohne Brief gespeichert, und wer viele
   // Netze und Postfächer hat, füllte sonst die Tabelle (600 von 600 in der Prüfung).
-  if (limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests]])) throw new HttpError(429, "too many requests");
+  // Mit einer Sitzung trägt die Zeile das Konto: dann gehört dessen Topf dazu (N1b).
+  const acct = ctx.actor ? budget(ctx.actor) : null;
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests], ...(acct ? [acct] : [])]);
+  if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
@@ -1079,6 +1119,7 @@ patterns.push([/^\/api\/requests\/(\d{1,12})$/, {
     const r = db.prepare("SELECT * FROM requests WHERE id = ?").get(Number(id));
     if (!r) throw new HttpError(404, "not found");
     const handled = body.handled ? new Date().toISOString() : null;
+    spend(ctx);
     db.prepare("UPDATE requests SET handled = ? WHERE id = ?").run(handled, r.id);
     auditAppend(db, { kind: handled ? "request.handled" : "request.reopened", actor_id: ctx.actor.id, resource: "request:" + r.id, text: handled ? "marked handled" : "reopened" });
     send(ctx.res, 200, { ok: true, item: db.prepare("SELECT * FROM requests WHERE id = ?").get(r.id) });
@@ -1090,12 +1131,12 @@ routes.set("GET /api/me/journal", (ctx) => { if (!ctx.actor) throw new HttpError
 routes.set("POST /api/me/journal", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   const body = await readJson(ctx.req);
-  if (limited("journal:" + ctx.actor.id, LIMITS.journal)) throw new HttpError(429, "too many entries this hour");
+  spend(ctx, ["journal:" + ctx.actor.id, LIMITS.journal, "too many entries this hour"]);
   send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public)) });
 });
 patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
-  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
-  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
+  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); spend(ctx); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
+  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); spend(ctx); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
 }]);
 patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
   GET: (ctx, [id]) => { const p = publicProfile(db, id); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
@@ -1108,7 +1149,7 @@ patterns.push([/^\/api\/me\/files$/, {
     send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE, where: "on the platform's server in Switzerland" }); },
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
-    if (limited("files:" + ctx.actor.id, LIMITS.uploads)) throw new HttpError(429, "too many uploads this hour");
+    spend(ctx, ["files:" + ctx.actor.id, LIMITS.uploads, "too many uploads this hour"]);
     const name = safeName(decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")));
     const size = Number(ctx.req.headers["content-length"] || 0);
     const count = db.prepare("SELECT COUNT(*) AS n FROM files WHERE actor_id = ?").get(ctx.actor.id).n;
@@ -1142,6 +1183,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
     if (body.label !== undefined) { const l = String(body.label || "").replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
     if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }
+    if (changed.length) spend(ctx);   // nur was etwas ändert, schreibt eine Zeile
     if (sets.length) db.prepare("UPDATE files SET " + sets.join(", ") + " WHERE id = ?").run(...vals, row.id);
     if (changed.length) auditAppend(db, { kind: "file.change", actor_id: ctx.actor.id, resource: "file:" + row.id, text: changed.join(", ") });
     send(ctx.res, 200, { ok: true, item: listFiles(db, ctx.actor.id).find(f => f.id === row.id) });
@@ -1149,6 +1191,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
   DELETE: (ctx, [id]) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
+    spend(ctx);
     removeFile(db, FILES_ROOT, row);
     auditAppend(db, { kind: "file.delete", actor_id: ctx.actor.id, resource: "file:" + row.id, text: "file deleted" });
     send(ctx.res, 200, { ok: true, deleted: row.id, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
@@ -1202,12 +1245,14 @@ routes.set("POST /api/me/avatar", async (ctx) => {
   const kind = IMAGE_MAGIC.find(([, m]) => m.every((v, i) => buf[i] === v));
   if (!kind) throw new HttpError(400, "image must be JPEG, PNG or WebP");
   const now = new Date().toISOString();
+  spend(ctx);
   db.prepare("UPDATE actors SET avatar = ?, avatar_type = ?, avatar_updated = ? WHERE id = ?").run(buf, kind[0], now, ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `picture set (${kind[0]}, ${buf.length} B)` });
   send(ctx.res, 200, { ok: true, avatar: pictureKey(buf) });
 });
 routes.set("DELETE /api/me/avatar", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
+  spend(ctx);
   db.prepare("UPDATE actors SET avatar = NULL, avatar_type = NULL, avatar_updated = NULL WHERE id = ?").run(ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "picture removed" });
   send(ctx.res, 200, { ok: true, avatar: null });
@@ -1237,6 +1282,7 @@ patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
 // Alles über mich, als Datei. Nur mit Marke, nur Eigenes.
 routes.set("GET /api/me/export", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
+  spend(ctx);
   auditAppend(db, { kind: "export", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "self-service export" });
   send(ctx.res, 200, exportActor(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
 });

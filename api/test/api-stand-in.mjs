@@ -36,6 +36,10 @@ with open(os.environ["MAIL_OUT"], "a", encoding="utf-8") as f:
     f.write(json.dumps(json.loads(d)) + "\\n")
 `;
 
+// Ein eigener Katalog für jeden Test: ohne ihn schriebe ein Test, der ein Modul bearbeitet oder veröffentlicht, in die
+// Datei des Repositorys (assets/catalogue.js). Ein Eintrag, wie publish.mjs ihn schreibt.
+const CATALOGUE = `window.__catalogue = {\n "modules": {\n  "title": "Modules",\n  "list": [\n   {\n    "slug":"probe-modul",\n    "track":"contributed",\n    "title":"Probe",\n    "lede":"Ein Satz."\n   }\n  ]\n }\n};\n`;
+
 // prepare(db, { account, now, dir }) richtet die Datenbank ein, bevor der Dienst startet; was es zurückgibt, hängt am Ergebnis.
 // env: weitere Umgebungsvariablen für den Dienst (oder eine Funktion von dir, die sie liefert).
 export async function up({ prepare = () => ({}), env = {} } = {}) {
@@ -54,10 +58,11 @@ export async function up({ prepare = () => ({}), env = {} } = {}) {
     };
     const extra = (await prepare(db, { account, now, dir })) || {}; db.close();
     const stub = join(dir, "mail-stub.py"), out = join(dir, "mails.jsonl"), logFile = join(dir, "api.log");
-    writeFileSync(stub, STUB);
+    writeFileSync(stub, STUB); writeFileSync(join(dir, "catalogue.js"), CATALOGUE);
     const port = await freePort(), base = `http://127.0.0.1:${port}`;
     child = spawn(process.execPath, [SERVER], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: logFile,
-      MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", INFO_INBOX: "info@example.org", PYTHONDONTWRITEBYTECODE: "1", ...(typeof env === "function" ? env(dir) : env) } });
+      MAIL_SEND: stub, MAIL_OUT: out, INBOX: "inbox@example.org", INFO_INBOX: "info@example.org", PYTHONDONTWRITEBYTECODE: "1",
+      CATALOGUE: join(dir, "catalogue.js"), CATALOGUE_BACKUPS: join(dir, "backups"), ...(typeof env === "function" ? env(dir) : env) } });
     let said = ""; child.stdout.on("data", (d) => { said += d; }); child.stderr.on("data", (d) => { said += d; });
     let exit = null; const exited = new Promise((r) => child.once("exit", (code, signal) => { exit = { code, signal }; r(exit); }));
     await waitFor(async () => { if (exit) throw new Error(`der Dienst endete beim Start (${exit.code}): ${said.slice(-300)}`); try { return (await fetch(base + "/api/healthz")).ok; } catch { return false; } }, "der Dienst lauscht");
@@ -68,6 +73,12 @@ export async function up({ prepare = () => ({}), env = {} } = {}) {
       const r = await fetch(base + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
       return { s: r.status, j: await r.json().catch(() => ({})) };
     };
+    // Ein Aufruf mit eigenem Rumpf und eigenen Köpfen (eine Datei hochladen).
+    const raw = async (method, path, { headers = {}, body, token, from } = {}) => {
+      const r = await fetch(base + path, { method, headers: { "CF-Connecting-IP": from || "203.249.249.249", ...(token ? { Authorization: "Bearer " + token } : {}), ...headers }, body });
+      return { s: r.status, j: await r.json().catch(() => ({})) };
+    };
+    const catalogue = () => { live(); return readFileSync(join(dir, "catalogue.js"), "utf8"); };
     const mails = () => { live(); return existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; };
     const log = () => { live(); return existsSync(logFile) ? readFileSync(logFile, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return {}; } }) : []; };
     // Die Datenbank des Dienstes, von aussen: eine eigene Verbindung, die wartet, wenn der Dienst gerade schreibt.
@@ -78,6 +89,6 @@ export async function up({ prepare = () => ({}), env = {} } = {}) {
     const line = (kind, test = () => true) => waitFor(() => lines().filter((l) => l.kind === kind && test(l)).at(-1), "eine Zeile «" + kind + "» in der Kette");
     const link = async (to) => /verify=([A-Za-z0-9_-]{20,})/.exec((await letter(to, (m) => /verify=/.test(m.text))).text)[1];
     const down = async () => { if (exit) return; child.kill(); let t; await Promise.race([exited, new Promise((r) => { t = setTimeout(r, 5000); })]); clearTimeout(t); };
-    return { ...extra, dir, base, port, child, exited, alive: () => !exit, said: () => said, call, mails, log, lines, read, letter, line, link, down, clean };
+    return { ...extra, dir, base, port, child, exited, alive: () => !exit, said: () => said, call, raw, catalogue, mails, log, lines, read, letter, line, link, down, clean };
   } catch (e) { if (child) child.kill(); clean(); throw e; }
 }
