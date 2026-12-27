@@ -17,6 +17,6 @@ The lines in the record trail stay with your former account number, which then p
 
 ## Dormant accounts
 
-An account with no sign-in for 24 months gets a notice by mail. Without a sign-in in the three months after it, the account is erased the same way, with the attribution you set on each module.
+An account with no sign-in for 24 months gets a notice by mail. Without a sign-in in the three months after it, the account is erased the same way, with the attribution you set on each module. No notice, no erasure: the three months count from a letter that went out.
 
 > **Owner:** The owner account cannot erase itself; ownership is handed over on the server first.

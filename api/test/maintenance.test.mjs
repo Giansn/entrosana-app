@@ -62,16 +62,52 @@ test("ruhende konten: hinweis nach 24 monaten, loeschung nach 27, team ausgenomm
   db.prepare("INSERT INTO actor_tokens(actor_id, token_hash, created, expires, last_used) VALUES (?,?,?,?,?)").run(active, "ta", T0.toISOString(), "2027-01-01T00:00:00.000Z", "2026-08-01T00:00:00.000Z");
   const mails = [], erased = [];
   const at = (iso) => dormantSweep(db, new Date(iso), a => { mails.push(a.email); return Promise.resolve({ ok: true }); }, a => { erased.push(a.email); db.prepare("UPDATE actors SET email = NULL WHERE id = ?").run(a.id); });   // wie eraseActor: Adresse weg
-  assert.deepEqual(at("2026-01-01T00:00:00.000Z"), { noticed: 1, erased: 0, cleared: 0 });   // 24 Monate: Hinweis an quiet
+  assert.deepEqual(await at("2026-01-01T00:00:00.000Z"), { noticed: 1, erased: 0, cleared: 0 });   // 24 Monate: Hinweis an quiet
   assert.deepEqual(mails, ["quiet@x.ch"]);
-  assert.deepEqual(at("2026-02-01T00:00:00.000Z"), { noticed: 0, erased: 0, cleared: 0 });   // Frist läuft
-  assert.deepEqual(at("2026-04-10T00:00:00.000Z"), { noticed: 0, erased: 1, cleared: 0 });   // 92 Tage nach dem Hinweis: Löschung
+  assert.deepEqual(await at("2026-02-01T00:00:00.000Z"), { noticed: 0, erased: 0, cleared: 0 });   // Frist läuft
+  assert.deepEqual(await at("2026-04-10T00:00:00.000Z"), { noticed: 0, erased: 1, cleared: 0 });   // 92 Tage nach dem Hinweis: Löschung
   assert.deepEqual(erased, ["quiet@x.ch"]);
   // Rückkehr: ein anderes stilles Konto meldet sich nach dem Hinweis wieder
   const back = ins.run("back@x.ch", "B", T0.toISOString()).lastInsertRowid;
-  assert.equal(at("2026-05-01T00:00:00.000Z").noticed, 1);
+  assert.equal((await at("2026-05-01T00:00:00.000Z")).noticed, 1);
   db.prepare("INSERT INTO actor_tokens(actor_id, token_hash, created, expires, last_used) VALUES (?,?,?,?,?)").run(back, "tb", "2026-05-02T00:00:00.000Z", "2027-01-01T00:00:00.000Z", "2026-05-02T00:00:00.000Z");
-  assert.deepEqual(at("2026-06-01T00:00:00.000Z"), { noticed: 0, erased: 0, cleared: 1 });
+  assert.deepEqual(await at("2026-06-01T00:00:00.000Z"), { noticed: 0, erased: 0, cleared: 1 });
   assert.equal(db.prepare("SELECT dormant_notice FROM actors WHERE id = ?").get(back).dormant_notice, null);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM audit WHERE kind LIKE 'dormant.%'").get().n, 3);
+});
+
+// Zweite Runde, Nachtrag zu C8: das Konto wurde vermerkt und «notice sent» in die Kette geschrieben, bevor der Brief
+// hinausging, und sein Ausgang nicht angesehen. War die Stundengrenze der Briefe erreicht (sechzig anonyme Formulare
+// genügen) oder scheiterte der Versand, lief die Frist trotzdem: drei Monate später wurde das Konto gelöscht, ohne
+// dass die Person je einen Hinweis bekommen hatte. Die Frist beginnt erst mit einem Brief, der hinausgegangen ist.
+test("ruhende konten: ohne brief kein vermerk und keine frist; der nächste durchgang versucht es wieder", async () => {
+  const { dormantSweep } = await import("../maintenance.mjs");
+  const { db } = open(":memory:");
+  const T0 = "2024-01-01T00:00:00.000Z";
+  const quiet = Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','quiet@x.ch','Q',?)").run(T0).lastInsertRowid);
+  const sent = [], erased = [];
+  const erase = a => { erased.push(a.email); db.prepare("UPDATE actors SET email = NULL WHERE id = ?").run(a.id); };
+  const at = (iso, mail) => dormantSweep(db, new Date(iso), mail, erase);
+  const mark = () => db.prepare("SELECT dormant_notice FROM actors WHERE id = ?").get(quiet).dormant_notice;
+  const lines = () => db.prepare("SELECT COUNT(*) n FROM audit WHERE kind = 'dormant.notice'").get().n;
+  // Der Brief geht nicht hinaus (Stundengrenze erreicht), scheitert, oder der Versand wirft: kein Vermerk, keine Zeile.
+  assert.deepEqual(await at("2026-01-01T00:00:00.000Z", () => Promise.resolve({ ok: false })), { noticed: 0, erased: 0, cleared: 0, unsent: 1 });
+  assert.deepEqual(await at("2026-01-02T00:00:00.000Z", () => Promise.reject(new Error("smtp down"))), { noticed: 0, erased: 0, cleared: 0, unsent: 1 });
+  assert.deepEqual(await at("2026-01-03T00:00:00.000Z", () => { throw new Error("kein python"); }), { noticed: 0, erased: 0, cleared: 0, unsent: 1 });
+  assert.equal(mark(), null); assert.equal(lines(), 0);
+  // 92 Tage später: nach dem früheren Stand wäre jetzt gelöscht worden. Es gab keinen Brief, also keine Löschung.
+  assert.deepEqual(await at("2026-04-10T00:00:00.000Z", () => Promise.resolve({ ok: false })), { noticed: 0, erased: 0, cleared: 0, unsent: 1 });
+  assert.deepEqual(erased, []);
+  // Der Brief geht hinaus: jetzt der Vermerk und die Zeile, und erst von hier an läuft die Frist.
+  assert.deepEqual(await at("2026-04-11T00:00:00.000Z", a => { sent.push(a.email); return Promise.resolve({ ok: true }); }), { noticed: 1, erased: 0, cleared: 0 });
+  assert.deepEqual(sent, ["quiet@x.ch"]); assert.equal(mark(), "2026-04-11T00:00:00.000Z"); assert.equal(lines(), 1);
+  assert.deepEqual(await at("2026-07-01T00:00:00.000Z", () => Promise.resolve({ ok: true })), { noticed: 0, erased: 0, cleared: 0 });
+  assert.deepEqual(await at("2026-07-12T00:00:00.000Z", () => Promise.resolve({ ok: true })), { noticed: 0, erased: 1, cleared: 0 });
+  assert.deepEqual(erased, ["quiet@x.ch"]);
+  // Meldet sich die Person an, während der Brief unterwegs ist, bekommt ihr Konto keinen Vermerk.
+  const back = Number(db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','back@x.ch','B',?)").run(T0).lastInsertRowid);
+  const r = await at("2026-08-01T00:00:00.000Z", a => { db.prepare("INSERT INTO actor_tokens(actor_id, token_hash, created, expires, last_used) VALUES (?,?,?,?,?)").run(a.id, "tb", "2026-08-01T00:00:00.000Z", "2027-01-01T00:00:00.000Z", "2026-08-01T00:00:00.000Z"); return Promise.resolve({ ok: true }); });
+  assert.deepEqual(r, { noticed: 0, erased: 0, cleared: 0 });
+  assert.equal(db.prepare("SELECT dormant_notice FROM actors WHERE id = ?").get(back).dormant_notice, null); assert.equal(lines(), 1);
+  db.close();
 });

@@ -112,23 +112,37 @@ export function lastActivity(db, actorId) {
   const a = db.prepare("SELECT created FROM actors WHERE id = ?").get(actorId);
   return Math.max(r && r.t ? Date.parse(r.t) : 0, a && a.created ? Date.parse(a.created) : 0);
 }
-export function dormantSweep(db, now = new Date(), mailFn = () => Promise.resolve({ ok: true }), eraseFn = () => ({})) {
+// Erst der Brief, dann der Vermerk (2026-12-27, zweite Runde, Nachtrag zu C8). Vorher wurde das Konto vermerkt und
+// «notice sent» in die Kette geschrieben, bevor der Brief hinausging, und sein Ausgang nicht angesehen. War die
+// Stundengrenze der Briefe erreicht (der Dienst reicht dann { ok: false } herein) oder scheiterte der Versand, lief
+// die Frist trotzdem: 92 Tage später wurde das Konto gelöscht, ohne dass die Person je einen Hinweis bekommen hatte.
+// Jetzt beginnt die Frist erst mit einem Brief, der hinausgegangen ist. Scheitert er, bleibt das Konto ohne Vermerk
+// und ohne Zeile (out.unsent zählt es), und der nächste Durchgang versucht es wieder. Darum ist die Funktion
+// asynchron: Zurücknehmen und Löschen geschehen wie bisher im ersten Durchlauf, die Hinweise danach, einer nach dem
+// anderen. Meldet sich die Person an, während ihr Brief unterwegs ist, bekommt ihr Konto keinen Vermerk.
+export async function dormantSweep(db, now = new Date(), mailFn = () => Promise.resolve({ ok: true }), eraseFn = () => ({})) {
   const out = { noticed: 0, erased: 0, cleared: 0 };
   const rows = db.prepare(`SELECT a.* FROM actors a WHERE a.kind = 'email' AND a.email IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id AND r.role IN ('owner', 'reviewer'))`).all();
+  const due = [];
   for (const a of rows) {
     const idle = now.getTime() - lastActivity(db, a.id);
     if (a.dormant_notice && idle < DORMANT_NOTICE_MS) {   // hat sich nach dem Hinweis gemeldet
       db.prepare("UPDATE actors SET dormant_notice = NULL WHERE id = ?").run(a.id); out.cleared++; continue;
     }
-    if (!a.dormant_notice && idle >= DORMANT_NOTICE_MS) {
-      db.prepare("UPDATE actors SET dormant_notice = ? WHERE id = ?").run(now.toISOString(), a.id);
-      append(db, { kind: "dormant.notice", actor_id: a.id, resource: "actor:" + a.id, text: "no sign-in for 24 months; notice sent, 3 months to sign in" });
-      Promise.resolve(mailFn(a)).catch(() => {}); out.noticed++; continue;
-    }
+    if (!a.dormant_notice && idle >= DORMANT_NOTICE_MS) { due.push(a); continue; }
     if (a.dormant_notice && now.getTime() - Date.parse(a.dormant_notice) >= DORMANT_GRACE_MS && idle >= DORMANT_NOTICE_MS) {
       eraseFn(a); append(db, { kind: "dormant.erase", actor_id: a.id, resource: "actor:" + a.id, text: "no sign-in for 27 months; erased like a self-erasure" }); out.erased++;
     }
+  }
+  for (const a of due) {
+    let r = null; try { r = await mailFn(a); } catch { r = null; }
+    if (!r || !r.ok) { out.unsent = (out.unsent || 0) + 1; continue; }
+    const still = db.prepare("SELECT dormant_notice FROM actors WHERE id = ? AND email IS NOT NULL").get(a.id);
+    if (!still || still.dormant_notice || now.getTime() - lastActivity(db, a.id) < DORMANT_NOTICE_MS) continue;
+    db.prepare("UPDATE actors SET dormant_notice = ? WHERE id = ?").run(now.toISOString(), a.id);
+    append(db, { kind: "dormant.notice", actor_id: a.id, resource: "actor:" + a.id, text: "no sign-in for 24 months; notice sent, 3 months to sign in" });
+    out.noticed++;
   }
   return out;
 }

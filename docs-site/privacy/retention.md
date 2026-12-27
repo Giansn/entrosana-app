@@ -23,4 +23,4 @@ What stays in your browser, and only there: your projects, the board's record tr
 
 ## Dormant accounts
 
-No sign-in for 24 months brings a notice by mail; three months later without a sign-in the account is erased like a self-erasure, with the attribution set on each module.
+No sign-in for 24 months brings a notice by mail; three months later without a sign-in the account is erased like a self-erasure, with the attribution set on each module. The three months count from a notice that went out: if the letter cannot be sent, the platform tries again every six hours and erases nothing.

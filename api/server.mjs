@@ -766,11 +766,12 @@ async function svcTick() {
 setTimeout(() => { svcTick(); setInterval(svcTick, 60e3); }, 20e3);
 // Ruhende Konten (2026-09-10): alle 6 Stunden nachsehen; Hinweis per Mail, Löschung wie die Selbstlöschung.
 function dormantTick() {
-  try {
-    const r = dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : deliver(a.email, compose("dormant", a.ui_lang, { name: a.name, site: PUBLIC })),
-      (a) => eraseActor(a, new Set(), new Set(), "dormant account erased after 27 months without a sign-in"));
-    if (r.noticed || r.erased) console.log("dormant sweep:", JSON.stringify(r));
-  } catch (e) { console.error("dormant sweep failed:", e.message); }
+  // Ist die Stundengrenze der Briefe erreicht, geht der Hinweis nicht hinaus: dormantSweep vermerkt das Konto dann
+  // nicht und versucht es beim nächsten Durchgang wieder (2026-12-27, zweite Runde; vorher lief die Frist trotzdem).
+  dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : deliver(a.email, compose("dormant", a.ui_lang, { name: a.name, site: PUBLIC })),
+      (a) => eraseActor(a, new Set(), new Set(), "dormant account erased after 27 months without a sign-in"))
+    .then((r) => { if (r.noticed || r.erased || r.unsent) console.log("dormant sweep:", JSON.stringify(r)); })
+    .catch((e) => console.error("dormant sweep failed:", e.message));
 }
 setTimeout(() => { dormantTick(); setInterval(dormantTick, 6 * 3600e3); }, 90e3);
 
