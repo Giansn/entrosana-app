@@ -95,7 +95,8 @@ test("kopf: lädt das bild des kontos nicht, steht der anfangsbuchstabe da (leis
     const av = p.all(n => n.className.split(" ").includes("rail__avatar"))[0], img = av.querySelector("img");
     assert.ok(img, what + ": kein Bild gezeichnet"); assert.equal(img.src, "/api/avatars/3?v=2026-12-01T10%3A00%3A00.000Z");
     img.fire("error");
-    assert.equal(av.querySelector("img"), null, what + ": das Bild, das nicht lädt, steht noch da"); assert.equal(av.textContent, "A", what);
+    // Der Buchstabe steht seit der vierten Runde als Attribut am Kreis und wird vom Stylesheet gezeichnet (label-in-name.test.mjs).
+    assert.equal(av.querySelector("img"), null, what + ": das Bild, das nicht lädt, steht noch da"); assert.equal(av.getAttribute("data-initial"), "A", what); assert.equal(av.textContent, "", what);
   };
   // Die Leiste: der letzte Block von assets/app.js (das ganze Skript läuft im Ersatz nicht).
   const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "app.js"), "utf8"), at = app.indexOf("/* Konto in der Leiste");

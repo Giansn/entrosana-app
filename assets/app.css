@@ -245,6 +245,11 @@ p{ margin:0 0 var(--pad-para) }
   margin-left:auto; border:1px solid var(--line); border-radius:3px;
   padding:.05rem .3rem; font-size:.7rem; color:var(--muted);
 }
+/* Der Hinweis auf das Kürzel und der Anfangsbuchstabe im Kreis des Kontos sind Schmuck. Als Text im Knopf zählten sie
+   zu dem, was sichtbar auf ihm steht, und sein Name enthielt sie nicht (WCAG 2.5.3, 2026-12-27, vierte Runde, dritte
+   Prüfung N5). Sie stehen darum als Attribut am Element und werden hier gezeichnet (assets/search.js, assets/app.js). */
+.search kbd::before{ content:attr(data-kbd) }
+.rail__avatar[data-initial]::before{ content:attr(data-initial) }
 .iconbtn{
   width:2rem; height:2rem; border-radius:999px; border:1px solid var(--line-ui);
   background:none; color:var(--muted); display:grid; place-items:center; cursor:pointer;

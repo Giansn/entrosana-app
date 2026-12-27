@@ -1900,6 +1900,13 @@
     Array.prototype.forEach.call(document.querySelectorAll(".rail__acct"), function (a) {
       var name = a.querySelector(".rail__acctname"), sub = a.querySelector(".rail__acctsub"), av = a.querySelector(".rail__avatar");
       if (!name || !sub || !av) return;
+      // Der Name der Verknüpfung enthält, was sichtbar auf ihr steht (WCAG 2.5.3; vierte Runde, dritte Prüfung N5).
+      // Sichtbar stand «B Bruno Privat»: der Anfangsbuchstabe im Kreis zählte mit, und der Name («Your account: Bruno
+      // Privat») enthielt ihn nicht. Der Kreis ist Schmuck: der Buchstabe steht jetzt als Attribut data-initial am Kreis
+      // und wird vom Stylesheet gezeichnet, nicht als Text geschrieben. Oben im Kopf steht nur der Name der Person, in der
+      // Leiste auch die Zeile darunter: dort nennt der Name der Verknüpfung beides.
+      av.setAttribute("aria-hidden", "true"); av.removeAttribute("data-initial");
+      var top = !!(a.closest && a.closest(".top__acct"));
       if (tk) {
         var label = tk.name || tk.email || t("account.signedIn", "Signed in");
         name.textContent = label; sub.textContent = standing(tk.standing) + (tk.name && tk.email ? " · " + tk.email : "");
@@ -1908,9 +1915,9 @@
         // Lädt das Bild nicht, steht der Anfangsbuchstabe da (2026-12-27, zweite Runde, C11): ein Gerät, das noch den
         // alten Wert des Bildes hält, bekommt ohne öffentliche Seite 404 und zeigte das Zeichen für ein kaputtes Bild.
         if (tk.avatar && tk.id) { var im = document.createElement("img"); im.src = "/api/avatars/" + tk.id + "?v=" + encodeURIComponent(tk.avatar); im.alt = ""; im.className = "rail__avatarimg";
-          im.addEventListener("error", function () { av.textContent = initial; }); av.appendChild(im); }
-        else av.textContent = initial;
-        a.classList.add("is-in"); a.setAttribute("aria-label", t("account.yourAccount", "Your account: {name}", { name: label }));
+          im.addEventListener("error", function () { av.textContent = ""; av.setAttribute("data-initial", initial); }); av.appendChild(im); }
+        else av.setAttribute("data-initial", initial);
+        a.classList.add("is-in"); a.setAttribute("aria-label", t("account.yourAccount", "Your account: {name}", { name: top ? label : label + ", " + sub.textContent }));
         if (location.pathname === "/me") a.setAttribute("aria-current", "page");
       } else {
         name.textContent = t("account.notSignedIn", "Not signed in"); sub.textContent = t("account.localOnly", "local device only"); av.textContent = "?";
