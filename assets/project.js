@@ -120,8 +120,10 @@
      - Gespeichert wird nur das Projekt, das hier offen ist, in den Stand, der gerade gilt. Vorher schrieb jeder Reiter
        seinen ganzen Stand, und was im anderen dazugekommen war, war weg.
      - Nimmt der Browser nichts an (voll oder gesperrt), steht das über dem Brett. Vorher sah die Karte gespeichert aus.
+     - owed: die Projekte, die der Browser nicht annahm. Beim nächsten Speichern gehen sie alle mit, nicht nur das offene:
+       wer mit vollem Speicher zwei Projekte änderte, verlor sonst das eine, sobald ein zweiter Reiter gespeichert hatte.
      - Was sich nicht lesen lässt, wird beiseitegelegt und nicht überschrieben. */
-  var seen = null, unsaved = false, locked = false;
+  var seen = null, unsaved = false, locked = false, owed = {};
   function load() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return none(); }
@@ -146,10 +148,14 @@
       if (locked) throw new Error("locked");
       var raw = localStorage.getItem(KEY), now = null;
       if (raw && raw !== seen) { try { now = migrate(JSON.parse(raw)); } catch (e) {} }
-      if (now) { if (p) now.projects[state.active] = p; now.active = state.active; state = now; }
+      if (now) {
+        Object.keys(owed).forEach(function (id) { if (has(state.projects, id)) now.projects[id] = state.projects[id]; });
+        if (p) now.projects[state.active] = p;
+        now.active = state.active; state = now;
+      }
       var text = JSON.stringify(state);
-      localStorage.setItem(KEY, text); seen = text; unsaved = false;
-    } catch (e) { unsaved = true; }
+      localStorage.setItem(KEY, text); seen = text; unsaved = false; owed = {};
+    } catch (e) { unsaved = true; if (p) owed[state.active] = true; }
     tellUnsaved();
   }
   function tellUnsaved() {
@@ -180,7 +186,8 @@
 
   function project() { return state.projects[state.active] || null; }
   // Hat ein anderer Reiter gespeichert, sind Projekt und Karten neue Objekte: ein offenes Fenster sucht seines über die Kennung.
-  function live(p) { return state.projects[p.id] || p; }
+  // Hat er das Projekt gelöscht, gibt es keine mehr: vorher schrieb das Fenster ins alte Objekt und meldete «Details saved».
+  function live(p) { return has(state.projects, p.id) ? state.projects[p.id] : { tasks: [] }; }
   function liveTask(p, task) { return live(p).tasks.filter(function (x) { return x.id === task.id; })[0] || null; }
   function sections(p) {
     ensureLanes(p);
@@ -253,6 +260,7 @@
    * Browser, nicht der Seite. Gleiche Form wie das Details-Fenster.
    * Asynchron, deshalb bekommt jeder Aufrufer einen Rueckruf. */
   function ask(frage, vorgabe, weiter) {
+    if (document.querySelector(".modal-back")) return;   // eine gehaltene Taste drückt den Knopf mehrmals, bevor der Fokus im Fenster ist (2026-12-27)
     var back = el("div", "modal-back"), close;
     back.id = "ask-modal";
     back.setAttribute("role", "dialog");
@@ -281,7 +289,8 @@
     box.appendChild(foot);
     head.appendChild(x);
 
-    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); submit(); } });
+    // Eine gehaltene Taste ist keine Antwort (2026-12-27): sie kam noch vom «+» her und legte Projekte an, die niemand wollte.
+    inp.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); if (!ev.repeat) submit(); } });
     function submit() {
       var v = inp.value.trim();
       if (!v) { inp.focus(); return; }
@@ -297,12 +306,12 @@
 
   // Von Anfang an auf der Seite: Vorleser melden nur, was in einem Feld erscheint, das sie schon kennen.
   var said = document.body.appendChild(el("div", "toast")); said.id = "toast"; said.setAttribute("role", "status");
-  function toast(msg) {
+  function toast(msg, ms) {
     var n = said;
     n.textContent = msg;
     n.classList.add("on");
     clearTimeout(n._t);
-    n._t = setTimeout(function () { n.classList.remove("on"); }, 2000);
+    n._t = setTimeout(function () { n.classList.remove("on"); }, ms || 2000);
   }
 
   /* Beide Fenster (ask, openDetails) gleich (2026-12-27): Escape, ✕ und ein Klick daneben schliessen, Tab bleibt im
@@ -343,6 +352,7 @@
 
   /** Modal: short description + longer step-by-step instructions */
   function openDetails(p, task) {
+    if (document.querySelector(".modal-back")) return;   // wie bei ask()
     var backdrop = el("div", "modal-back"), closeDetails;
     backdrop.id = "task-modal";
     backdrop.setAttribute("role", "dialog");
@@ -420,10 +430,11 @@
       var title = titleIn.value.trim(), now = liveTask(p, task);
       if (!title) { toast(t("project.toast.titleEmpty", "Title can’t be empty")); return; }
       if (!now) { toast(t("project.toast.taskGone", "This task was deleted in another tab")); return; }
-      now.content = title;
-      now.description = descIn.value.trim();
-      now.instructions = instIn.value; // keep internal newlines
-      now.due = dueIn.value ? { date: dueIn.value, string: dueIn.value, is_recurring: false } : null;
+      // Nur, was in diesem Fenster geändert wurde (2026-12-27): sonst überschrieb es, was ein anderer Reiter in dieselbe Karte schrieb.
+      if (titleIn.value !== opened[0]) now.content = title;
+      if (descIn.value !== opened[1]) now.description = descIn.value.trim();
+      if (instIn.value !== opened[2]) now.instructions = instIn.value; // keep internal newlines
+      if (dueIn.value !== opened[3]) now.due = dueIn.value ? { date: dueIn.value, string: dueIn.value, is_recurring: false } : null;
       if (posIn && +posIn.value !== at) {
         var others = tops(live(p), laneOf(now)).filter(function (x) { return x !== now; });
         others.splice(+posIn.value, 0, now); reindex(others);
@@ -486,16 +497,19 @@
     var k = n && n.dataset ? n.dataset.k : null, col = n && n.closest ? n.closest("[data-section]") : null;
     var add = col ? "add:" + col.dataset.section : null, same = main.dataset.project === state.active;
     var text = k && /^(TEXTAREA|INPUT)$/.test(n.tagName) ? { v: n.value, a: n.selectionStart, b: n.selectionEnd } : null;
+    var line = main.querySelector(".addbar__input"), half = line ? line.value : "";   // auch ohne Fokus: wer dazwischen eine Karte abhakt, verlor den angefangenen Titel
     var board = main.querySelector(".board"), left = board ? board.scrollLeft : 0, y = window.scrollY, down = {};
     main.querySelectorAll(".col").forEach(function (c) { down[c.dataset.section] = c.querySelector(".col__body").scrollTop; });
     return function () {
       if (same) {
+        var l = main.querySelector(".addbar__input"); if (l) l.value = half;
         var b = main.querySelector(".board");
         if (b) { b.scrollLeft = left; b.querySelectorAll(".col").forEach(function (c) { c.querySelector(".col__body").scrollTop = down[c.dataset.section] || 0; }); }
         if (window.scrollY !== y) window.scrollTo({ top: y, behavior: "instant" });
       }
       var m = byKey(k) || (k && same ? byKey(add) : null);
       if (!m) return;
+      if (!same) text = null;   // getippt war es im anderen Projekt: der halbe Name eines gelöschten wurde sonst der des nächsten
       if (text && m.dataset.k === k && m.value !== text.v) { m.value = text.v; m.dispatchEvent(new Event("input")); }
       m.focus({ preventScroll: true });
       if (text && m.dataset.k === k && m.setSelectionRange) m.setSelectionRange(text.a, text.b);
@@ -698,7 +712,8 @@
     return key(b, "add:" + laneId);
   }
   function addTask(p, o) {
-    var q = live(p); o.id = uid("t"); o.order = q.tasks.length; q.tasks.push(taskObj(o)); save(); paint();
+    if (!has(state.projects, p.id)) { toast(t("project.toast.removedElsewhere", "This project was removed in another tab")); return false; }
+    var q = live(p); o.id = uid("t"); o.order = q.tasks.length; q.tasks.push(taskObj(o)); save(); paint(); return true;
   }
 
   /* Bahnenleiste für Telefone (2026-09-08): ein Tipp rollt das Brett zur Bahn,
@@ -939,7 +954,7 @@
       var at = document.elementFromPoint(x, y);
       if (touch.ghost) touch.ghost.style.display = "";
       if (!at || !at.closest) return null;
-      var col = at.closest(".col"); if (!col) return null;
+      var col = at.closest(".col, .sec__body"); if (!col) return null;   // Spalte im Brett, Abschnitt in der Liste: dort liess sich eine Karte aufheben, aber nicht ablegen
       var over = at.closest(".task"); if (over === row) over = null;
       var after = false;
       if (over) { var rr = over.getBoundingClientRect(); after = (y - rr.top) > rr.height / 2; }
@@ -1040,8 +1055,7 @@
       var title = inp.value.trim();
       if (ev.key !== "Enter" || !title) return;
       inp.value = "";                                   // sonst nähme das Zeichnen den Text mit ins neue Feld
-      addTask(p, { content: title, section_id: "pending" });
-      toast(t("project.toast.addedTo", "Added → {lane}", { lane: laneName("pending") }));
+      if (addTask(p, { content: title, section_id: "pending" })) toast(t("project.toast.addedTo", "Added → {lane}", { lane: laneName("pending") }));
     });
     wrap.appendChild(key(inp, "addbar"));
 
@@ -1081,7 +1095,8 @@
     try { hubP = window.__hub && window.__hub.state().projects[pid]; } catch (e) {}
     var steps = hubP && hubP.steps ? hubP.steps.filter(function (s) { return !s.parent_id; }).map(function (s) { return { t: s.content || s.t || "", n: s.note || s.description || "", done: !!(s.checked || s.done) }; })
               : (seed && seed.steps ? seed.steps.map(function (s) { return { t: s.t || s.content || "", n: s.n || s.note || "", i: s.i || "", done: false }; }) : null);
-    if (!steps || !steps.length) return;
+    // Vorher ging ohne ein Wort ein anderes Projekt auf (2026-12-27). Projekte liegen in dem Browser, in dem sie entstanden sind.
+    if (!steps || !steps.length) { toast(t("project.toast.notHere", "That project is not in this browser"), 8000); return; }
     var now = new Date().toISOString();
     var np = { id: pid, name: (hubP && hubP.title) || (seed && seed.title) || pid, seed: pid, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
       tasks: steps.map(function (s, i) { return taskObj({ id: uid("t"), content: s.t, description: s.n, instructions: s.i || "", section_id: s.done ? "done" : "pending", checked: s.done, order: i, added_at: now }); }) };

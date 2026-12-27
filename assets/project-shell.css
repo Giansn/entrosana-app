@@ -366,7 +366,6 @@ body{
   .view__tools{ flex:1 1 100%; gap:.4rem }
   .view__tools select{ flex:1 1 6rem; min-width:0 }
   .view__tools .seg button, .view__tools select, .view__tools .ghost{ min-height:2.75rem }
-  .lanebar{ flex-wrap:wrap; overflow:visible }
   .lanebar__b{ min-height:2.6rem }
 }
 
@@ -394,12 +393,14 @@ body{
 /* Bahnenleiste: nur am Telefon. */
 .lanebar{ display:none }
 @media (max-width:759.98px){
-  .lanebar{ display:flex; gap:.4rem; overflow-x:auto; margin:0 .6rem .5rem; padding:.1rem 0 .3rem; scrollbar-width:none }
+  /* Eine Reihe (2026-12-27): vier Knöpfe in zweien schoben die erste Karte um 46 px nach unten. Ab 360 px passen sie, darunter lässt sich die Reihe schieben. */
+  .lanebar{ display:flex; gap:.3rem; overflow-x:auto; margin:0 .6rem .5rem; padding:.1rem 0 .3rem; scrollbar-width:none }
   .lanebar__b{
-    flex:none; display:inline-flex; align-items:center; gap:.4rem; min-height:2.5rem; padding:.3rem .8rem;
+    flex:none; display:inline-flex; align-items:center; gap:.4rem; min-height:2.5rem; padding:.3rem .55rem;
     border:1px solid var(--line-ui); border-radius:999px; background:none; color:var(--ink-2);
-    font-family:var(--font-mono); font-size:.8rem; cursor:pointer;
+    font-family:var(--font-mono); font-size:.75rem; cursor:pointer;
   }
+  @media (max-width:374.98px){ .lanebar__b{ padding-inline:.4rem } }
   .lanebar__b.is-on{ border-color:var(--seal); color:var(--ink); background:color-mix(in srgb, var(--seal) 12%, transparent) }
   .lanebar__n{ color:var(--muted) }
   .lanebar__b.is-on .lanebar__n{ color:var(--ink) }

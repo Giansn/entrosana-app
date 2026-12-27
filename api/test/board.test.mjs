@@ -209,6 +209,95 @@ test("brett: ein termin steht auf der karte, solange sie offen ist, und meldunge
   assert.ok(p.at("pill--over", "x1")); p.at("check", "x1").click(); assert.equal(p.at("pill--over", "x1"), undefined); assert.equal(p.at("pill--due", "x1"), undefined); assert.ok(p.at("pill--over", "x2"));
 });
 
+// ---------------------------------------------------------------- Durchsicht vom Abend (launch/pruefung-release/review-board.md, 13 Punkte)
+test("brett: dieselbe karte in zwei reitern: das spätere speichern überschreibt nur, was dort geändert wurde", async () => {
+  const s = two(); Object.assign(s.projects.x.tasks[0], { description: "alt", instructions: "alt", due: { date: "2027-01-31", string: "2027-01-31", is_recurring: false } });
+  const p = await board(s), save = () => p.body.querySelector("#task-modal").querySelector(".btn-primary").click();
+  p.at("pill--detail", "x1").click();
+  p.other((o) => { Object.assign(o.projects.x.tasks[0], { content: "Book two buses", description: "Two offers", instructions: "Ask the head first", due: { date: "2027-02-14", string: "2027-02-14", is_recurring: false } }); });
+  p.fireWindow("storage", { key: KEY });
+  p.body.querySelector("#task-description").value = "Three offers"; save();
+  let c = p.stored().projects.x.tasks[0]; assert.deepEqual([c.content, c.description, c.instructions, c.due.date], ["Book two buses", "Three offers", "Ask the head first", "2027-02-14"]);
+  p.at("pill--detail", "x1").click(); p.other((o) => { o.projects.x.tasks[0].description = "Four offers"; }); p.fireWindow("storage", { key: KEY });
+  const w = p.body.querySelector("#task-modal"); w.querySelector(".modal__title").value = "Book a train"; w.querySelector("#task-instructions").value = ""; w.querySelector("#task-due").value = ""; save();
+  c = p.stored().projects.x.tasks[0]; assert.deepEqual([c.content, c.description, c.instructions, c.due], ["Book a train", "Four offers", "", null], "geleert ist auch geändert");
+});
+
+test("brett: ein angefangener titel unter dem brett übersteht das abhaken einer karte, aber keinen wechsel des projekts", async () => {
+  const p = await board(two());
+  type(p.at("addbar__input"), "Write to the par"); p.at("check", "x1").focus(); p.at("check", "x1").click();
+  assert.equal(p.at("addbar__input").value, "Write to the par", "der angefangene Titel ist weg");
+  p.all((n) => n.dataset.k === "project:y")[0].click(); assert.equal(p.at("addbar__input").value, "", "er gehört zum anderen Projekt");
+});
+
+test("brett: ein projekt, das ein anderer reiter löscht, während hier jemand tippt", async () => {
+  // Der halbe Name bleibt nicht beim nächsten Projekt, das Fenster meldet nicht «gespeichert», und «+ Add» legt nichts ins Leere.
+  const gone = (p) => { p.other((s) => { delete s.projects.x; s.active = "y"; }); p.fireWindow("storage", { key: KEY }); }, toast = (p) => p.body.querySelector("#toast").textContent;
+  let p = await board(two()); type(p.body.querySelector(".view__title").querySelector("input"), "Class tripX"); gone(p);
+  const name = p.body.querySelector(".view__title").querySelector("input"); assert.equal(name.value, "Reading week"); name.blur(); assert.equal(p.stored().projects.y.name, "Reading week");
+  p = await board(two()); p.at("pill--detail", "x1").click(); p.body.querySelector("#task-description").value = "Two offers"; gone(p); p.body.querySelector("#task-modal").querySelector(".btn-primary").click();
+  assert.equal(toast(p), "This task was deleted in another tab"); assert.ok(p.body.querySelector("#task-modal"), "das Fenster mit dem Text ist zu"); assert.deepEqual(Object.keys(p.stored().projects), ["y"]);
+  p = await board(two()); p.all((n) => n.dataset.k === "add:pending")[0].click(); gone(p); p.body.querySelector("#toast").textContent = ""; const w = p.body.querySelector("#ask-modal"); w.querySelector("input").value = "Ask the driver"; w.querySelector(".btn-primary").click();
+  assert.equal(toast(p), "This project was removed in another tab"); assert.deepEqual(p.stored().projects.y.tasks.map((t) => t.id), ["y1"]);
+});
+
+test("brett: mit vollem speicher gehen änderungen in zwei projekten mit, sobald wieder platz ist, auch nach einem zweiten reiter", async () => {
+  const p = await board(two()), open = (id) => p.all((n) => n.dataset.k === "project:" + id)[0].click();
+  let store = p.storage[KEY]; Object.defineProperty(p.storage, KEY, { configurable: true, get: () => store, set() { throw new Error("full"); } });
+  p.at("prio", "x1").click(); open("y"); p.at("prio", "y1").click(); assert.ok(p.body.querySelector("#unsaved"));
+  const other = JSON.parse(store); other.projects.z = project("z", "From the other tab", []); store = JSON.stringify(other);
+  Object.defineProperty(p.storage, KEY, { configurable: true, enumerable: true, writable: true, value: store });
+  p.at("check", "y1").click(); assert.equal(p.body.querySelector("#unsaved"), null);
+  const s = p.stored().projects; assert.notEqual(s.x.tasks[0].priority, 1, "die Änderung im Projekt, das nicht offen ist, ist weg"); assert.notEqual(s.y.tasks[0].priority, 1); assert.equal(s.y.tasks[0].section_id, "done"); assert.equal(s.z.name, "From the other tab");
+  // Danach ist nichts mehr offen: was der andere Reiter in x ändert, bleibt.
+  p.other((o) => { o.projects.x.name = "Trip"; }); p.at("prio", "y1").click(); assert.equal(p.stored().projects.x.name, "Trip");
+});
+
+test("brett: in der listenansicht lässt sich eine karte mit dem finger auch ablegen", async () => {
+  for (const [view, cls] of [["list", "sec__body"], ["board", "col"]]) {
+    const s = two(); s.projects.x.view = view; const p = await board(s);
+    const row = p.all((n) => n.dataset.id === "x1")[0], goal = p.all((n) => n.className.split(" ").includes(cls) && n.dataset.section === "audit")[0]; assert.ok(row && goal, view);
+    Object.getPrototypeOf(row).getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 60, right: 200 }); row.cloneNode = () => p.document.createElement("div");   // der Ersatz kennt keine Masse
+    p.document.elementFromPoint = () => goal.querySelector(".sec__empty") || goal;
+    const ev = (x, y) => ({ pointerType: "touch", pointerId: 1, clientX: x, clientY: y, cancelable: true });
+    row.fire("pointerdown", ev(50, 20)); await p.advance(400); row.fire("pointermove", ev(60, 300)); row.fire("pointerup", ev(60, 300));
+    assert.deepEqual(p.errors, []); assert.equal(p.stored().projects.x.tasks.find((t) => t.id === "x1").section_id, "audit", view + ": die Karte liess sich nicht ablegen");
+  }
+});
+
+test("brett: eine gehaltene eingabetaste legt kein projekt an", async () => {
+  const p = await board(two(), { search: "?new=1" }), inp = p.body.querySelector("#ask-modal").querySelector("input"); inp.value = "New project";
+  inp.fire("keydown", { key: "Enter", repeat: true }); assert.equal(Object.keys(p.stored().projects).length, 2); assert.ok(p.body.querySelector("#ask-modal"));
+  inp.fire("keydown", { key: "Enter", repeat: false }); assert.equal(Object.keys(p.stored().projects).length, 3);
+  // Dieselbe Taste drückt den Knopf mehrmals, bevor der Fokus im Fenster ist: es gibt trotzdem nur eines.
+  const q = await board(two()), windows = () => q.all((n) => n.className === "modal-back").length, add = q.all((n) => n.dataset.k === "add:pending")[0], details = q.at("pill--detail", "x1");
+  add.click(); add.click(); assert.equal(windows(), 1); q.body.querySelector(".modal__x").click(); assert.equal(windows(), 0); details.click(); details.click(); assert.equal(windows(), 1);
+});
+
+test("brett: die adresse eines projekts, das nicht in diesem browser ist, sagt das, lange genug zum lesen", async () => {
+  let p = await board(two(), { search: "?p=gone" }); const n = p.body.querySelector("#toast");
+  assert.equal(n.textContent, "That project is not in this browser"); await p.advance(5000); assert.ok(n.classList.contains("on")); await p.advance(4000); assert.equal(n.classList.contains("on"), false);
+  for (const search of ["", "?p=y", "?new=1"]) { p = await board(two(), { search }); assert.equal(p.body.querySelector("#toast").textContent, "", search); }
+});
+
+test("brett: gleich nach dem umbenennen fragt das löschen nach dem neuen namen, und «zurück» führt nicht zum gelöschten projekt", async () => {
+  const went = [], p = await page({ script: ["assets/dialog.js", "assets/project-head.js"], path: "/project", clock: true, store: { [KEY]: JSON.stringify(two()) }, globals: { MutationObserver: class { observe() {} } },
+    prepare: (body, make) => { body.appendChild(make("header", { class: "top" })); const crumb = make("span", { id: "proj-name" }); body.appendChild(crumb); const main = make("div", { id: "main" }); main.dataset.project = "x"; body.appendChild(main);
+      const head = make("div", { class: "view__head" }), title = make("div", { class: "view__title" }), input = make("input"); input.value = "Class trip"; title.appendChild(input); head.appendChild(title); main.appendChild(head); } });
+  assert.deepEqual(p.errors, []); p.window.location.replace = (to) => went.push("replace " + to); Object.defineProperty(p.window.location, "href", { set: (to) => went.push("href " + to), get: () => "" });
+  p.document.getElementById("proj-name").textContent = "Trip to the lake";          // was renamed() in project.js tut
+  p.body.querySelector(".top__more").click(); p.withText(/^Delete project$/, "button")[0].click();
+  assert.equal(p.body.querySelector(".dlg__title").textContent, "Delete “Trip to the lake”?"); p.body.querySelector(".dlg__ok").click();
+  assert.deepEqual([Object.keys(JSON.parse(p.storage[KEY]).projects), went], [["y"], ["replace /projects"]]);
+});
+
+test("brett: gestaltung: die bahnen am telefon stehen in einer reihe, der titel zeigt den fokus, der pfeil ist 24 px gross", () => {
+  const shell = read("assets", "project-shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), css = read("assets", "project.css").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, body] of shell.matchAll(/\.lanebar\{([^}]*)\}/g)) assert.doesNotMatch(body, /flex-wrap\s*:\s*wrap/);
+  assert.match(/\.task__content:focus\{([^}]*)\}/.exec(css)[1], /box-shadow:[^;]*var\(--seal\)/);
+  assert.match(/\.sec__chev\{([^}]*)\}/.exec(css)[1], /width:1\.5rem; height:1\.5rem/);
+});
+
 test("nachfrage: enter auf «cancel» löscht nichts, und tab bleibt im fenster", async () => {
   const p = await page({ script: "assets/dialog.js", clock: true }); assert.deepEqual(p.errors, []);
   let done = 0; const ask = () => p.window.__dlg.frage({ titel: "Delete “Class trip”?", knopf: "Delete", gefahr: true, weiter: () => { done++; } });

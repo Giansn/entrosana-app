@@ -111,7 +111,8 @@
     }
     punkte.push({ text: t("projectHead.menu.delete", "Delete project"), gefahr: true, tun: function () {
       window.__dlg.frage({
-        titel: t("projectHead.delete.title", "Delete “{name}”?", { name: name }),
+        // Der Name, der gerade dasteht (2026-12-27): das Menü wird nach dem Umbenennen nicht neu gezeichnet und fragte nach dem alten.
+        titel: t("projectHead.delete.title", "Delete “{name}”?", { name: (document.getElementById("proj-name") || {}).textContent || name }),
         text: t("projectHead.delete.text", "This removes the project and all its tasks from this device. It cannot be undone. To keep it without it being in the way, archive it instead."),
         knopf: t("projectHead.delete.button", "Delete"), gefahr: true,
         weiter: function () {
@@ -119,7 +120,7 @@
             delete st.projects[pid];
             if (st.active === pid) st.active = nachId(st);
           });
-          location.href = "/projects";
+          location.replace("/projects");                  // «Zurück» führt nicht mehr hierher: ein Projekt aus einer Checkliste legte sich sonst neu und leer an
         }
       });
     } });

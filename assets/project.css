@@ -180,7 +180,7 @@ button{ cursor:pointer }
   /* break long tokens only when needed; keep normal words intact */
   overflow-wrap:anywhere; word-break:normal;
 }
-.task__content:focus{ outline:none }
+.task__content:focus{ outline:none; background:var(--field-bg); box-shadow:0 0 0 .2rem var(--field-bg), 0 0 0 calc(.2rem + 1px) var(--seal) }   /* 2026-12-27: wie beim Namen des Projekts; vorher war nur der Zeiger im Text zu sehen */
 .task__content:not(:focus){ pointer-events:none }   /* die Karte lässt sich auch am Titel ziehen (project.js, row "click") */
 .task__content::placeholder{ color:var(--muted) }
 
@@ -363,8 +363,8 @@ button{ cursor:pointer }
   background:var(--bg-3); position:sticky; top:0; z-index:4;
   user-select:none;
 }
-.sec__chev{
-  border:0; background:transparent; color:var(--muted); width:1.4rem; height:1.4rem;
+.sec__chev{   /* 24 px: das kleinste Mass für ein Ziel (WCAG 2.5.8) */
+  border:0; background:transparent; color:var(--muted); width:1.5rem; height:1.5rem;
   border-radius:var(--r); display:grid; place-items:center; font-size:.75rem; flex:none;
 }
 .sec__chev:hover{ background:var(--bg-hover); color:var(--ink) }
