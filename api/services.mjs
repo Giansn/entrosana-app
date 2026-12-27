@@ -11,7 +11,7 @@ import { connect as tcpConnect, isIP, BlockList } from "node:net";
 import { connect as tlsConnect } from "node:tls";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { lookup } from "node:dns/promises";
+import { lookup, Resolver } from "node:dns/promises";
 
 export const KINDS = ["url", "mcp", "tcp", "tls", "webhook"];
 export const GROUPS = ["Public", "LAN and tailnet", "Data", "Jobs"];
@@ -68,17 +68,39 @@ function privateIp(ip) {
   if (!fam) return true;   // keine Adresse: im Zweifel privat
   try { return PRIVATE_NETS.check(a, fam === 6 ? "ipv6" : "ipv4"); } catch { return true; }
 }
+// Namen fremder Konten löst nicht der Systemresolver auf, sondern dieser (2026-12-27, zweite Runde, zu A3).
+// getaddrinfo (lookup) läuft in den vier Threads, die sich der ganze Prozess teilt (auch für Dateien), lässt sich
+// nicht abbrechen und wartet auf einen stummen Nameserver 20 bis 40 Sekunden: vier solche Namen genügten, und jede
+// andere Prüfung mit Namen wurde «no answer within 8 s». Hier werden die Nameserver direkt gefragt (c-ares, ohne
+// diese Threads), und die Frist der Prüfung bricht die Frage ab. Dieser Resolver kennt nur das DNS, keine
+// /etc/hosts und keine Suchdomäne: für den Eigentümer bleibt es darum beim Systemresolver.
+// SVC_DNS: andere Nameserver für diese Auflösung (mit Komma getrennt, auch als adresse:port), sonst die des Systems.
+const DNS_SERVERS = String(process.env.SVC_DNS || "").split(",").map(x => x.trim()).filter(Boolean);
+export async function resolveOutside(name, { signal, servers = DNS_SERVERS } = {}) {
+  const r = new Resolver({ timeout: 2500, tries: 2 });
+  if (servers.length) r.setServers(servers);
+  const stop = () => r.cancel();
+  if (signal) signal.addEventListener("abort", stop, { once: true });
+  try {
+    // Beide Familien; was eine von ihnen liefert, zählt (verbunden wird ohnehin nur zu geprüften Adressen). IPv4 zuerst.
+    const [a, b] = await Promise.allSettled([r.resolve4(name), r.resolve6(name)]);
+    return [...(a.status === "fulfilled" ? a.value.map((address) => ({ address, family: 4 })) : []),
+            ...(b.status === "fulfilled" ? b.value.map((address) => ({ address, family: 6 })) : [])];
+  } finally { if (signal) signal.removeEventListener("abort", stop); }
+}
+export const defaultResolver = (ownerMayUsePrivate) => ownerMayUsePrivate ? lookup : resolveOutside;
 // Ziel prüfen und festlegen. Liefert { error } oder { addresses: [{ address, family }] }: die Adressen, zu denen die
 // Prüfung dann auch verbindet (pinned() unten). So kann ein Name zwischen Prüfen und Verbinden nicht woandershin
-// zeigen. Ohne Eigentümerrecht gilt ein Name nur, wenn keine seiner Adressen privat ist. resolve nur für Tests.
-export async function vetTarget(host, ownerMayUsePrivate, resolve = lookup) {
+// zeigen. Ohne Eigentümerrecht gilt ein Name nur, wenn keine seiner Adressen privat ist. resolve nur für Tests;
+// signal: die Frist der Prüfung.
+export async function vetTarget(host, ownerMayUsePrivate, resolve = defaultResolver(ownerMayUsePrivate), signal) {
   const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
   if (!h) return { error: "host missing" };
   const fam = isIP(h);
   if (fam) return !ownerMayUsePrivate && privateIp(h) ? { error: PRIVATE_MSG } : { addresses: [{ address: h, family: fam }] };
   if (!ownerMayUsePrivate && (h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal") || h.endsWith(".ts.net") || h.endsWith(".home.arpa"))) return { error: PRIVATE_MSG };
   let rs;
-  try { rs = await resolve(h, { all: true }); } catch { return { error: "name does not resolve" }; }
+  try { rs = await resolve(h, { all: true, signal }); } catch { return { error: "name does not resolve" }; }
   if (!rs || !rs.length) return { error: "name does not resolve" };
   if (!ownerMayUsePrivate && rs.some(r => privateIp(r.address))) return { error: "the name points into a private network" };
   return { addresses: rs.map(r => ({ address: r.address, family: r.family })) };
@@ -89,8 +111,9 @@ export async function vetTarget(host, ownerMayUsePrivate, resolve = lookup) {
 export async function guardTarget(host, ownerMayUsePrivate, { resolve, timeout = TIMEOUT } = {}) {
   if (!String(host || "")) return "host missing";
   if (ownerMayUsePrivate) return null;
-  let t; const late = new Promise((r) => { t = setTimeout(r, timeout, { error: "the name does not resolve in time" }); });
-  try { return (await Promise.race([vetTarget(host, false, resolve), late])).error || null; } finally { clearTimeout(t); }
+  const stop = new AbortController();
+  let t; const late = new Promise((r) => { t = setTimeout(() => { stop.abort(); r({ error: "the name does not resolve in time" }); }, timeout); });
+  try { return (await Promise.race([vetTarget(host, false, resolve, stop.signal), late])).error || null; } finally { clearTimeout(t); }
 }
 // lookup() für net, tls und http: gibt nur heraus, was vetTarget() geprüft hat. Mit all (Happy Eyeballs) alle
 // geprüften Adressen, sonst die erste. Steht im Ziel schon eine Adresse, fragt Node gar nicht erst.
@@ -230,13 +253,13 @@ function checkTls(host, port, v, signal) {
 // Verbindung; der Zielschutz davor (die Namensauflösung) lief ohne Frist, und mit Namen, die langsam auflösen,
 // endete eine Prüfung nach 20 bis 40 Sekunden. Jetzt endet sie mit der Frist, was immer gerade läuft, und eine
 // Antwort des Zielschutzes, die erst danach kommt, verbindet nicht mehr. timeout nur für Tests.
-export async function runCheck(svc, { owner = false, vet = vetTarget, timeout = TIMEOUT } = {}) {
+export async function runCheck(svc, { owner = false, vet = (host, own, signal) => vetTarget(host, own, undefined, signal), timeout = TIMEOUT } = {}) {
   const p = parseCheck(svc.kind + ":" + (svc.target || ""));
   if (p.error) return { state: "off", status: p.error, ms: 0 };
   if (p.kind === "webhook") return { state: "wait", status: "reports itself", ms: 0 };
   const t0 = Date.now(), w = withTimeout(timeout);
   const late = new Promise((resolve) => w.signal.addEventListener("abort", () => resolve({ state: "off", status: LATE, ms: Date.now() - t0 }), { once: true }));
-  const ask = async (host) => { const v = await vet(host, owner); if (w.signal.aborted) throw Object.assign(new Error("the guard answered after the deadline"), { name: "AbortError" }); return v; };
+  const ask = async (host) => { const v = await vet(host, owner, w.signal); if (w.signal.aborted) throw Object.assign(new Error("the guard answered after the deadline"), { name: "AbortError" }); return v; };
   const work = async () => {
     if (p.kind === "url") return checkUrl(p.target, ask, w.signal);
     if (p.kind === "mcp") return checkMcp(p.target, ask, w.signal);

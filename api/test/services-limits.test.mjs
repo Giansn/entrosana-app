@@ -3,7 +3,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { runCheck, guardTarget } from "../services.mjs";
+import { lookup } from "node:dns/promises";
+import { runCheck, guardTarget, vetTarget, resolveOutside, defaultResolver } from "../services.mjs";
+import { dnsStandIn } from "./dns-stand-in.mjs";
 
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
 // Das Ergebnis einer Prüfung, oder «pending», wenn sie nach ms noch läuft (damit ein Test nicht hängt, wenn sie nie endet).
@@ -54,4 +56,29 @@ test("prüfung: die frist gilt für die ganze prüfung, auch für den zielschutz
     assert.ok(Date.now() - t0 < 1500);
     assert.equal(await guardTarget("public.example", false, { resolve: async () => [{ address: "93.184.216.34", family: 4 }] }), null);
   } finally { srv.close(); }
+});
+
+// Zu A3: die Frist beendet die Prüfung, aber ein langsamer Name hielt weiter einen der vier Threads fest, die sich
+// der ganze Prozess teilt (getaddrinfo lässt sich nicht abbrechen): vier solche Namen, und jede andere Prüfung mit
+// Namen wurde «no answer within 8 s», Dateien warteten mit. Namen fremder Konten löst darum ein eigener Resolver auf,
+// der die Nameserver direkt fragt, ohne diese Threads, und der mit der Frist abgebrochen wird.
+test("zielschutz: namen fremder konten löst ein eigener resolver auf, und die frist bricht ihn ab", async () => {
+  const dns = await dnsStandIn((name) => name === "public.test" ? ["93.184.216.34"] : name === "inside.test" ? ["93.184.216.34", "10.0.0.7"] : name.startsWith("stall") ? "stall" : undefined);
+  const via = (n, o) => resolveOutside(n, { ...o, servers: [dns.server] });
+  try {
+    assert.deepEqual(await vetTarget("public.test", false, via), { addresses: [{ address: "93.184.216.34", family: 4 }] });
+    assert.deepEqual(await vetTarget("inside.test", false, via), { error: "the name points into a private network" });
+    assert.deepEqual(await vetTarget("nobody.test", false, via), { error: "name does not resolve" });
+    // Ein Name, den kein Nameserver beantwortet: die Frist bricht die Frage ab, sie läuft nicht im Hintergrund weiter.
+    const stop = new AbortController(), t0 = Date.now(); setTimeout(() => stop.abort(), 300);
+    assert.deepEqual(await within(2500, vetTarget("stall.test", false, via, stop.signal)), { error: "name does not resolve" });
+    assert.ok(Date.now() - t0 < 1500, "die Frage lief nach der Frist weiter: " + (Date.now() - t0) + " ms");
+    // Acht solche Namen zugleich halten den Systemresolver nicht auf, den der Eigentümer und der Rest des Prozesses brauchen.
+    const many = Array.from({ length: 8 }, (_, i) => runCheck({ kind: "tcp", target: `stall${i}.test:9` }, { timeout: 600, vet: (h, o, s) => vetTarget(h, o, via, s) }));
+    const t1 = Date.now(), own = await within(2500, lookup("localhost"));
+    assert.notEqual(own, "pending"); assert.ok(Date.now() - t1 < 300, "der Systemresolver wartete " + (Date.now() - t1) + " ms");
+    for (const out of await Promise.all(many)) assert.deepEqual([out.state, out.status], ["off", "no answer within 8 s"]);
+    // Ohne eigene Angabe gehen Namen fremder Konten an diesen Resolver, die des Eigentümers an den des Systems.
+    assert.equal(defaultResolver(false), resolveOutside); assert.equal(defaultResolver(true), lookup);
+  } finally { await dns.close(); }
 });
