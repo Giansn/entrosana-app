@@ -4,24 +4,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { lookup } from "node:dns/promises";
-import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { DatabaseSync } from "node:sqlite";
-import { open } from "../db.mjs";
-import { issueToken } from "../auth.mjs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { runCheck, guardTarget, vetTarget, resolveOutside, defaultResolver, gate } from "../services.mjs";
 import * as svc from "../services.mjs";
 import { dnsStandIn } from "./dns-stand-in.mjs";
 import { program } from "./own-process.mjs";
-import { pathToFileURL } from "node:url";
+import { api } from "./services-api.mjs";
 
-const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
 const listen = (srv) => new Promise(r => srv.listen(0, "127.0.0.1", () => r(srv.address().port)));
-// Ein Port, auf dem gerade nichts lauscht (das System sucht ihn aus; die Probe ist wieder zu, bevor er benutzt wird).
-const freePort = () => new Promise((ok, bad) => { const s = createServer(); s.once("error", bad); s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
 // Das Ergebnis einer Prüfung, oder «pending», wenn sie nach ms noch läuft (damit ein Test nicht hängt, wenn sie nie endet).
 const within = (ms, p) => { let t; return Promise.race([p, new Promise(r => { t = setTimeout(r, ms, "pending"); })]).finally(() => clearTimeout(t)); };
 
@@ -167,27 +158,6 @@ test("schleuse: sechs zugleich; wer nicht warten will, bekommt nein, wer wartet,
   assert.equal(g.running, 0); assert.equal(await g.enter(), true);
 });
 
-async function api({ dns = null, prepare }) {
-  const dir = mkdtempSync(join(tmpdir(), "entrosana-svclimits-"));
-  const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
-  const account = (email, role) => { const id = Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed) VALUES ('email',?,?,?,?)").run(email, "N", now, now).lastInsertRowid); if (role) db.prepare("INSERT INTO roles(actor_id, role, granted) VALUES (?,?,?)").run(id, role, now); return { id, token: issueToken(db, id).token }; };
-  // Ein Eintrag, der für die Prüfuhr nicht fällig ist (eben geprüft, einmal am Tag).
-  const service = (a, kind, target) => Number(db.prepare("INSERT INTO services(actor_id,name,kind,target,interval_min,created,updated,last_checked) VALUES (?,?,?,?,1440,?,?,?)").run(a.id, "svc", kind, target, now, now, now).lastInsertRowid);
-  const extra = prepare({ account, service }); db.close();
-  // Ein freier Port vom System, kein gewürfelter: auf einem gewürfelten kann schon etwas lauschen, und dann antwortet
-  // dem Test ein fremder Dienst. Startet der eigene nicht, endet das hier mit einem Fehler und räumt auf.
-  const port = await freePort(), base = `http://127.0.0.1:${port}`;
-  const child = spawn(process.execPath, [SERVER], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"), MAIL_SEND: "/bin/true", ...(dns ? { SVC_DNS: dns } : {}) } });
-  const gone = (why) => { child.kill(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); return new Error(why); };
-  for (let i = 0; ; i++) {
-    if (child.exitCode !== null) throw gone("server exited at start (" + child.exitCode + ")");
-    try { await fetch(base + "/api/healthz"); break; } catch { if (i > 600) throw gone("server did not start"); await new Promise(r => setTimeout(r, 50)); }
-  }
-  const call = async (a, method, path, body) => { const r = await fetch(base + path, { method, headers: { Authorization: "Bearer " + a.token, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }); return { s: r.status, j: await r.json().catch(() => ({})) }; };
-  const rows = (sql, ...args) => { const ro = new DatabaseSync(join(dir, "hub.sqlite"), { readOnly: true }); try { return ro.prepare(sql).all(...args); } finally { ro.close(); } };
-  return { ...extra, call, rows, stop: async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } };
-}
-
 test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue einträge, und die zahl der einträge hält auch bei parallelen anfragen", async () => {
   // Eine Gegenstelle, die jede Verbindung offen hält, bis der Test sie loslässt.
   const held = []; const hold = createServer((c) => { c.on("error", () => {}); held.push(c); });
@@ -200,7 +170,7 @@ test("dienst: höchstens sechs prüfungen zugleich, eine stundengrenze für neue
   // öffentlich nennt, danach privat: der Zielschutz beim Anlegen lässt ihn durch, jede spätere Prüfung weist ihn ab,
   // und nichts verlässt die Maschine.
   dns = await dnsStandIn((name, family, n) => family === 6 ? [] : n === 1 ? ["93.184.216.34"] : ["10.0.0.7"], { delay: 120 });
-  s = await api({ dns: dns.server, prepare: ({ account, service }) => {
+  s = await api({ env: { SVC_DNS: dns.server }, prepare: ({ account, service }) => {
     const owner = account("eigentum@example.org", "owner"), user = account("nutzerin@example.org");
     const mine = Array.from({ length: 7 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/h${i}`));
     for (let i = 0; i < 28; i++) service(user, "tcp", "192.0.2.1:9");                 // 28 von 30 Einträgen sind schon da
