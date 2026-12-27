@@ -112,9 +112,24 @@ export const lines = (v, max) => cut(visible(head(v, max)).replace(/\r\n?|[\u008
 //     («datei.pdf») zählen nicht, Titel und stehende Abkürzungen ohne Leerschlag auch nicht («Prof.ssa», «Dr.med.», «p.ex.»);
 //   - eine IPv4-Adresse, ausser sie beginnt mit «0» und einer zweiten Ziffer (eine Telefonnummer: «079.123.45.67»),
 //     und eine IPv6-Adresse in Klammern.
-// Bekannte Grenze: «Evil.Me» ohne Pfad (grosser Anfangsbuchstabe, Endung nicht unter den gängigen) geht durch. Es hat
-// dieselbe Form wie «Tel.Nr» und «Hallo.Es»: jedes Wort aus zwei Buchstaben kann eine Länderendung sein.
+// Seit der vierten Runde (N4, sechs Schreibweisen aus der dritten unabhängigen Prüfung), alles in der strengen Regel:
+//   - was einen letzten Teil entschuldigt (ein neues Wort, eine Dateiendung), entschuldigt nur ihn: was davor steht,
+//     wird wieder beurteilt («evil-example.com.Danke», «evil-example.com.pdf»);
+//   - hinter der Endung zählen ein Bindestrich und eine Ziffer nicht mehr zum Wort («die evil-example.com-Seite»);
+//   - die Endung wird ohne ihre Akzente verglichen; wechselt im letzten Teil die Schrift, zählt sein lateinischer Anfang;
+//     ein Zeichen, das nur in der gelesenen Form ein Buchstabe ist (hochgestellt, «™»), ist eine Grenze (asTyped);
+//   - ein Punkt zwischen Endung und Pfad ändert nichts («T.Me./abc»; auch in der milden Regel), und mit einem Pfad ist
+//     auch «010.0.0.1/login» keine Telefonnummer (auch in der milden).
+// Bekannte Grenzen: «Evil.Me» ohne Pfad (grosser Anfangsbuchstabe, Endung nicht unter den gängigen) geht durch. Es hat
+// dieselbe Form wie «Tel.Nr» und «Hallo.Es»: jedes Wort aus zwei Buchstaben kann eine Länderendung sein. Ebenso eine
+// gängige Endung, gross begonnen, mit einem lateinischen Buchstaben mit Akzent oder Umlaut direkt dahinter
+// («Evil-Example.Comé»): es hat die Form von «morgen.Außerdem» und «fertig.Früher» (Au und Fr sind Länderendungen).
 const asRead = (s) => visible(String(s == null ? "" : s).normalize("NFKC")).replace(/[\u3002\uff61]/g, ".");
+// Eine zweite Lesart für das Wort mit Punkt (vierte Runde, N4): der Text, wie er getippt und gespeichert ist. Ein Zeichen,
+// das NFKC in etwas anderes verwandelt (ein hochgestellter Buchstabe, «™», eine römische Zahl als ein Zeichen), zählt
+// darin als Grenze, nicht als Buchstabe. In der ersten Lesart wird «Paypal.Com» mit einem hochgestellten m dahinter zu
+// «Paypal.Comm», einem neuen Wort; ein Mailprogramm sieht aber «Paypal.Com» und dahinter ein Zeichen.
+const asTyped = (s) => visible(String(s == null ? "" : s).normalize("NFC")).replace(/[\u3002\uff61]/g, ".").replace(/[^\u0000-\u007f]/gu, (c) => (c.normalize("NFKC") === c ? c : "\u2764"));
 // Ein Bindezeichen (U+200C, U+200D), das visible() stehen lässt, steht zwischen zwei Buchstaben derselben Schrift
 // (Nachtrag F1): für die Regel gehört es zum Wort wie ein Buchstabe, damit an ihm kein Wort entzweibricht und nichts
 // durchgeht, was ohne das Zeichen abgewiesen wird («نمونه.ا<U+200C>یران» bleibt ein Wort mit Punkt). Darum steht
@@ -139,10 +154,31 @@ const SCHEME_PLAIN = /(?:^|[^\p{L}\p{N}])(?:mailto:(?=\S)|(?:tel|sms|callto):(?=
 const WWW = /(?:^|[^\p{L}\p{N}])www\.(?=[\p{L}\p{N}])/iu;
 // wort.endung mit einem Pfad, einer Frage oder einem Port dahinter, mit jeder Endung; eine IPv4-Adresse ebenso.
 const PATHED = /[^\s.\/@:]\.(?:xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?=\/|[?#]\S|:\d)/iu;
+// Dasselbe mit einem Punkt zwischen Endung und Pfad (vierte Runde, N4): «T.Me./abc» ist dieselbe Adresse wie «T.Me/abc».
+// Hier zählt das ganze Wort davor, denn eine Kette von Titeln darf so enden («Dr.med./Dr.phil.»): pathedDot() unten.
+const PATHED_DOT = /(?:^|[^\p{L}\p{M}\p{N}\u200c\u200d.-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)\.(?=\/|[?#]\S|:\d)/giu;
 const IPV4 = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?![0-9]|\.\d)/;                   // keine Telefonnummer («079.123.45.67»)
-const IPV4_PATHED = /(^|[^0-9.])(?!0\d)\d{1,3}(?:\.\d{1,3}){3}(?=\/|:\d)/;
+// Mit einem Pfad oder Port dahinter ist es keine Telefonnummer (vierte Runde, N4d): «010.0.0.1/login», «0300.0.2.7/login»
+// (eine führende Null liest ein Browser als Oktalzahl, und es bleibt eine Adresse).
+const IPV4_PATHED = /(^|[^0-9.])\d{1,4}(?:\.\d{1,3}){3}(?=\/|:\d)/;
 const IPV6 = /\[[0-9a-f:.]*:[0-9a-f:.]*\]/i;
-const DOTTED = /(^|[^\p{L}\p{M}\p{N}\u200c\u200d-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?![\p{L}\p{M}\p{N}\u200c\u200d-])/giu;
+// Hinter der Endung setzt nur ein Buchstabe, ein Zeichen (\p{M}) oder ein Bindezeichen das Wort fort (vierte Runde, N4b).
+// Vorher auch eine Ziffer und ein Bindestrich: dann galt das Ganze nicht als Wort mit Punkt, und die Adresse davor blieb
+// unbesehen («die evil-example.com-Seite», «evil-example.com¹»).
+const DOTTED = /(^|[^\p{L}\p{M}\p{N}\u200c\u200d-])((?:[\p{L}\p{M}\p{N}\u200c\u200d-]+\.)+)(xn--[a-z0-9-]{2,}|\p{L}[\p{L}\p{M}\u200c\u200d]+)(?![\p{L}\p{M}\u200c\u200d])/giu;
+// Eine Endung ohne ihre Akzente und Bindezeichen, klein: «Com» mit einem Akzent dahinter ist immer noch «com» (N4e).
+const bare = (x) => x.toLowerCase().normalize("NFD").replace(/[\p{M}\u200c\u200d]/gu, "");
+// Ein neues Wort nach dem Punkt: gross begonnen, klein weiter, und keine der häufigen Endungen. Wechselt mitten im Wort
+// die Schrift («Com» mit einem chinesischen oder kyrillischen Buchstaben dahinter), zählt der lateinische Anfang: dort
+// hört für ein Mailprogramm die Endung auf (vierte Runde, N4).
+const LATIN_HEAD = /^[\p{Script=Latin}\p{M}\u200c\u200d]+/u;
+const newWord = (x) => {
+  if (!/^\p{Lu}\p{Ll}/u.test(x)) return false;
+  const latin = LATIN_HEAD.exec(x);
+  return !COMMON_ENDINGS.has(bare(latin && latin[0].length < x.length ? latin[0] : x));
+};
+// Was ein letzter Teil sein kann: Buchstaben (mit Zeichen und Bindezeichen), mindestens zwei.
+const WORD_PART = /^\p{L}[\p{L}\p{M}\u200c\u200d]+$/u;
 // Das Stück für die Absage: das Wort um die Stelle i (bis zum Leerraum), ohne Satzzeichen am Rand, höchstens 60 Zeichen.
 const clip = (w) => { const x = [...w.replace(/^[("'«‹„“‚<\[]+/u, "").replace(/[)"'»›“”’>\].,;:!?]+$/u, "")]; return x.length > 60 ? x.slice(0, 59).join("") + "…" : x.join(""); };
 // In einem sehr langen Wort beginnt es kurz vor der Stelle (nicht mitten in einem Zeichen aus zwei Hälften).
@@ -158,6 +194,7 @@ const last = (m) => m.index + m[0].length - 1;
 // «❤️@example.org» gälte als Adresse, «❤️Dr.med.» nicht mehr als Titel. Die Ausdrücke lesen darum eine gleich lange
 // Fassung (seen), in der an diesen Stellen ein Bildzeichen steht; die Stücke für die Absage kommen aus dem Text selbst.
 const PICTURE_PARTS = /\ufe0f|\u200d(?=\p{Extended_Pictographic})/gu;
+const pathedDot = (t) => { for (const d of t.matchAll(PATHED_DOT)) if (!isTitleChain(d[1].split(".").filter(Boolean), d[2])) return d; return null; };
 function find(s, strict) {
   const raw = asRead(s), seen = raw.replace(PICTURE_PARTS, "\u2764");
   let m;
@@ -165,20 +202,34 @@ function find(s, strict) {
   if ((m = WWW.exec(seen))) return { part: wordAt(raw, last(m)), form: "www" };
   if (!strict) {
     if ((m = MAILBOX_ANY.exec(seen))) return { part: clip(raw.slice(m.index, m.index + m[0].length)), form: "mail" };
-    if ((m = PATHED.exec(seen)) || (m = IPV4_PATHED.exec(seen))) return { part: wordAt(raw, last(m)), form: "path" };
+    if ((m = PATHED.exec(seen)) || (m = IPV4_PATHED.exec(seen)) || (m = pathedDot(seen))) return { part: wordAt(raw, last(m)), form: "path" };
     return null;
   }
   const t = seen.replace(MAILBOX, (a) => " ".repeat(a.length));   // gleich lang: die Stellen in t sind die in raw
-  if ((m = PATHED.exec(t))) return { part: wordAt(raw, last(m)), form: "path" };
+  if ((m = PATHED.exec(t)) || (m = IPV4_PATHED.exec(t)) || (m = pathedDot(t))) return { part: wordAt(raw, last(m)), form: "path" };
   if ((m = IPV4.exec(t))) return { part: wordAt(raw, last(m)), form: "address" };
   if ((m = IPV6.exec(t))) return { part: m[0], form: "address" };
+  return dotted(t) || dotted(asTyped(s).replace(PICTURE_PARTS, "\u2764").replace(MAILBOX, (a) => " ".repeat(a.length)));
+}
+// Ein Wort mit Punkt ohne Pfad («rechner.endung»), in einem Text ohne die erlaubten E-Mail-Adressen.
+function dotted(t) {
   for (const d of t.matchAll(DOTTED)) {
-    const ending = d[3].toLowerCase(), end = d.index + d[0].length;
-    if (t[end] === "@") return { part: wordAt(raw, end), form: "path" };              // «evil.com@…»: vor einem @, und keine E-Mail-Adresse
-    if (FILE_ENDINGS.has(ending)) continue;
-    if (isTitleChain(d[2].split(".").filter(Boolean), d[3])) continue;                 // «Prof.ssa», «Dr.med.dent.»
-    if (/^\p{Lu}\p{Ll}/u.test(d[3]) && !COMMON_ENDINGS.has(ending)) continue;          // ein neues Wort nach dem Punkt
-    return { part: clip(d[2] + d[3]), form: "words" };
+    const end = d.index + d[0].length;
+    if (t[end] === "@") return { part: wordAt(t, end), form: "path" };              // «evil.com@…»: vor einem @, und keine E-Mail-Adresse
+    // Ein entschuldigter letzter Teil entschuldigt nur sich selbst (vierte Runde, N4a; Vorschlag der dritten
+    // unabhängigen Prüfung, hier bis zum Anfang des Wortes fortgesetzt). Vorher entschuldigte er alles davor:
+    // «evil-example.com.Danke» und «evil-example.com.pdf» trugen eine ganze Adresse an der Regel vorbei. Jetzt wird, was
+    // vor ihm steht, wieder als Wort mit Punkt beurteilt, Teil um Teil von hinten. Eine Kette von Titeln gilt als
+    // Ganzes («Dr.med.dent.»), ein einzelner Buchstabe ist kein letzter Teil («z.B.Montag»).
+    for (let parts = [...d[2].split(".").filter(Boolean), d[3]]; parts.length >= 2; parts = parts.slice(0, -1)) {
+      const head = parts.slice(0, -1), tail = parts[parts.length - 1], puny = /^xn--[a-z0-9-]{2,}$/i.test(tail);
+      if (!WORD_PART.test(tail) && !puny) break;
+      if (isTitleChain(head, tail)) break;                                             // «Prof.ssa», «Dr.med.dent.»
+      // «datei.pdf»; ein neues Wort nach dem Punkt. Eine Endung in der Schreibweise «xn--…» ist nie ein Wort, auch gross
+      // begonnen nicht («Evil-Example.Xn--P1ai»).
+      if (!puny && (FILE_ENDINGS.has(tail.toLowerCase()) || newWord(tail))) continue;
+      return { part: clip(parts.join(".")), form: "words" };
+    }
   }
   return null;
 }

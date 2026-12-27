@@ -17,16 +17,17 @@ import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
 import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
-import { exportActor, dormantSweep, confirmFromChain } from "./maintenance.mjs";
+import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
 import { standingOf, currentApplication, openApplication, listApplications, decideApplication } from "./applications.mjs";
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic } from "./journal.mjs";
-import { QUOTA, MAX_FILE, checkUpload, safeName, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
+import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { KINDS as SVC_KINDS, GROUPS as SVC_GROUPS, PLACES as SVC_PLACES, INTERVALS as SVC_INTERVALS, MAX_PER_ACTOR as SVC_MAX, parseCheck, guardTarget, runCheck, heartbeatState, gate, outboundForAll, TEAM_ONLY as SVC_TEAM_ONLY } from "./services.mjs";
 import { serviceToken, ensureServiceActor, resolveActor, issueToken, withRoles, newToken, sha, same } from "./auth.mjs";
 import { compose, inbox, coarseOrigin } from "./mails.mjs";
 import { parseUiLang } from "./i18n.mjs";
 import { readTarget } from "./target.mjs";
+import { limiter, network, fromEnv, LIMITS, HOUR } from "./limiter.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4324);
@@ -40,13 +41,14 @@ const PHONE = "077 529 73 01";
 const REQUEST_KINDS = ["module", "track", "tool", "service", "report", "contribute", "other"];   // report/contribute (2026-09-09): zu einem Modul, gehen an sygnif@
 const MAIL = process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py");
 const BODY_CAP = 256 * 1024;  // Kette eines Geräts als Hashes passt hinein
-const RATE = { limit: 5, windowMs: 3600e3 };   // docs/contributions.md, Entscheid 5
-const MAIL_CAP = Number(process.env.MAIL_CAP || 60);       // Briefe je Stunde ohne die Anmeldelinks, gegen Verstärkung
+// Die Stundengrenzen stehen in limiter.mjs (LIMITS), jede zwischen 5 und 1200 (vierte Runde, N1e). Die drei hier lassen
+// sich über die Umgebung setzen: eine ganze Zahl ab 1, höchstens 1200; alles andere ist die Vorgabe.
+const MAIL_CAP = fromEnv(process.env.MAIL_CAP, LIMITS.mail);       // Briefe je Stunde ohne die Anmeldelinks, gegen Verstärkung
 // Anmeldelinks zählen für sich (2026-12-27, Audit Fund 5). Vorher teilten sie die 60 Briefe mit den Formularen ohne
 // Konto (Vorschlag, Anfrage, Kontakt) und den Einladungen: sechzig solche Anfragen in einer Stunde, und niemand kam
 // mehr hinein, denn die Anmeldung geht nur per Mail.
-const SIGNIN_CAP = Number(process.env.SIGNIN_CAP || 60);
-const CONTACT_CAP = Number(process.env.CONTACT_CAP || 20);   // davon höchstens so viele vom Formular auf entrosana.com: die Anmeldung behält ihren Anteil
+const SIGNIN_CAP = fromEnv(process.env.SIGNIN_CAP, LIMITS.signinMail);
+const CONTACT_CAP = fromEnv(process.env.CONTACT_CAP, LIMITS.contactMail);   // davon höchstens so viele vom Formular auf entrosana.com: die Anmeldung behält ihren Anteil
 const FOUR_EYES = process.env.FOUR_EYES === "strict";   // strict: veröffentlichen darf nicht, wer angenommen hat
 
 mkdirSync(dirname(LOG), { recursive: true });
@@ -61,6 +63,19 @@ function log(obj) {
   try { appendFileSync(LOG, JSON.stringify({ t: new Date().toISOString(), ...obj }) + "\n"); } catch {}
 }
 log({ ev: "start", host: HOST, port: PORT, db: DB_PATH, migrations });
+// Was nach der Antwort noch läuft, beendet den Dienst nicht (2026-12-27, vierte Runde, N3). Ein Brief geht hinaus, wenn
+// die Anfrage schon beantwortet ist, und sobald er zurück ist, schreibt ein Aufruf seine Zeile in die Kette. Wirft der
+// (während des nächtlichen Aufräumens war es «database is locked»), hängt daran keine Anfrage mehr, die den Wurf fängt:
+// als unbehandelte Ablehnung beendete er den ganzen Dienst, und mit ihm jede Stundengrenze, die nur im Speicher steht.
+// Dasselbe gilt für jeden Zeitgeber. Darum läuft alles, was nicht an einer Anfrage hängt, durch eine dieser zwei:
+//   later(where, versprechen, fn)   fn mit dem Ergebnis, wenn es da ist
+//   aside(where, fn)                der Rumpf eines Zeitgebers oder eines Signals
+// Beide fangen jeden Wurf und schreiben ihn ins Protokoll (ev «error», where sagt, wo). Die letzte Zeile ist das Netz
+// für alles, was später einmal ohne sie dazukommt.
+const report = (where) => (e) => log({ ev: "error", where, err: String((e && e.message) || e).slice(0, 300) });
+const later = (where, promise, fn = () => {}) => { Promise.resolve(promise).then(fn).catch(report(where)); };
+const aside = (where, fn) => () => { try { const r = fn(); if (r && typeof r.then === "function") r.then(null, report(where)); } catch (e) { report(where)(e); } };
+process.on("unhandledRejection", report("unhandled"));
 
 // ---- Hilfen ------------------------------------------------------------------
 // Nichts unter /api/ gehört in einen Suchindex (2026-12-27, Audit Fund 10): weder die Antworten als JSON noch
@@ -81,6 +96,36 @@ function send(res, status, body, extra = {}) {
   });
   res.end(data);
 }
+// Eine Antwort Stück um Stück (2026-12-27, vierte Runde, N2): für den Export, der beliebig lang werden kann. pieces
+// liefert den Text in Stücken, jedes aus höchstens einer kurzen Abfrage (maintenance.mjs, exportPieces); zwischen zwei
+// Stücken ist keine Abfrage offen. Nach jedem Stück kommen andere Anfragen an die Reihe, und geschrieben wird nur so
+// schnell, wie die Gegenseite liest: im Speicher steht nie mehr als ein Stück. Liest sie STALL_MS lang gar nicht, oder
+// ist sie gegangen, endet die Antwort. Ohne Content-Length (die Länge steht erst am Ende fest); wer die Antwort ganz
+// liest, liest dasselbe JSON wie zuvor. Wirft ein Stück, nachdem die Antwort begonnen hat, wird die Verbindung
+// geschlossen (der Abnehmer unten): eine abgebrochene Übertragung, kein halber Export, der wie ein ganzer aussieht.
+const STALL_MS = 60e3;
+async function sendPieces(ctx, pieces, extra = {}) {
+  const res = ctx.res;
+  res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin", "X-Robots-Tag": NOINDEX, ...extra });
+  if (ctx.req.method === "HEAD") return res.end();
+  let gone = false; res.once("close", () => { gone = true; });
+  for (const piece of pieces) {
+    if (gone) return;
+    if (piece && !res.write(piece)) {
+      const stalled = await new Promise((done) => {
+        const end = (late) => { clearTimeout(timer); res.off("drain", flowing); res.off("close", flowing); done(late); };
+        const flowing = () => end(false), timer = setTimeout(end, STALL_MS, true);
+        res.once("drain", flowing); res.once("close", flowing);
+      });
+      if (stalled) { res.destroy(); return; }
+    }
+    // Immer einen Umlauf abgeben, auch nach «drain»: liest die Gegenseite schnell, kommt «drain» ohne Umweg über die
+    // Ereignisschleife zurück, und der Dienst schriebe den ganzen Export, ohne eine einzige andere Anfrage anzusehen.
+    await new Promise(setImmediate);
+  }
+  res.end();
+}
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 // Ein Textfeld aus dem Rumpf: ohne Rand, höchstens max Zeichen; fehlt es, leer.
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
@@ -99,42 +144,67 @@ function readJson(req) {
   });
 }
 
-// Zähler je Schlüssel (ip:… und email:…), Fenster eine Stunde, im Speicher.
-const hits = new Map();
-function limited(key, limit = RATE.limit) {
-  const now = Date.now(), arr = (hits.get(key) || []).filter(t => now - t < RATE.windowMs);
-  if (arr.length >= limit) { hits.set(key, arr); return true; }
-  arr.push(now); hits.set(key, arr); return false;
+// Zähler je Schlüssel, Fenster eine Stunde, im Speicher: seit der vierten Runde (N1d) in limiter.mjs, mit einer
+// Obergrenze für die Tabelle. Schlüssel, die ein Besucher ohne Sitzung benennt, sind das Netz (ip:, search:) und das
+// Postfach (email:, signin:); ihnen steht nur ein Teil der Tabelle offen, damit eine Flut solcher Schlüssel kein
+// angemeldetes Konto aussperrt. limited(): ein Schlüssel; true heisst abgewiesen. limits.take(): mehrere Schlüssel,
+// alle oder keiner; die Antwort ist der Schlüssel, der abweist, oder null. Eine abgewiesene Anfrage fügt nichts hinzu.
+const limits = limiter({ isVisitor: (key) => /^(?:ip|search|email|signin):/.test(key) });
+const limited = (key, limit) => limits.limited(key, limit);
+// Ein Konto, eine Stunde, ein Topf (2026-12-27, vierte Runde, N1b): jeder Aufruf mit einer Sitzung, der eine Zeile in
+// die Kette schreibt, nimmt daraus, 120 je Stunde für ein gewöhnliches Konto, 1200 für Eigentümer und Prüfende (und
+// die Konsole, die als Prüfende handelt). Die Kette ist dauerhaft; bis dahin schrieb ein Konto beliebig viele Zeilen
+// (400 von 400 in einer Viertelsekunde: Export, Profil, Bild, «andere Geräte abmelden»). Ist der Topf leer, antwortet
+// der Aufruf 429, und nichts ist geschrieben oder geändert: spend() steht vor dem ersten Schreiben, nach den Prüfungen
+// der Eingabe (beim Journal und bei der Bewerbung davor: ihre Prüfungen stehen in ihrem Modul). Hat die Route eine
+// eigene Grenze (own: [schlüssel, grenze, absage]), gelten beide, und genommen wird aus beiden oder aus keiner.
+// Nicht aus dem Topf, und nie an ihm abgewiesen: das Abmelden (dieses Gerät, andere Geräte, ein einzelnes, alle) und das
+// Löschen des Kontos. Wer eine fremde Sitzung in der Hand hat, könnte sonst den Topf leeren und der Person damit für
+// eine Stunde nehmen, was sie gegen ihn tun kann. Diese Aufrufe schreiben nur dann eine Zeile, wenn wirklich eine
+// Sitzung endete: ihre Zahl hängt so an der Zahl der Anmeldungen, und die hat ihre eigenen Grenzen.
+const TOO_MANY_CHANGES = "too many changes this hour; try again later";
+const budget = (actor) => ["acct:" + actor.id, isTeam(actor) ? LIMITS.team : LIMITS.account];
+function spend(ctx, own = null) {
+  const [key, limit, refusal] = own || [];
+  const full = limits.take(own ? [[key, limit], budget(ctx.actor)] : [budget(ctx.actor)]);
+  if (full) throw new HttpError(429, own && full === key ? refusal : TOO_MANY_CHANGES);
 }
 // Schlüssel einer Adresse für die Stundengrenze: ohne «+zusatz» vor dem @ (2026-12-27, Audit Fund 5). «box+1@» bis
 // «box+99@» landen im selben Postfach, zählten aber je für sich. Nur der Schlüssel; die Adresse bleibt, wie sie ist.
 const mailbox = (email) => "email:" + String(email).replace(/\+[^@]*@/, "@");
-setInterval(() => { const now = Date.now(); for (const [k, v] of hits) { const a = v.filter(t => now - t < RATE.windowMs); a.length ? hits.set(k, a) : hits.delete(k); } }, 600e3).unref();
+setInterval(aside("limiter", () => limits.sweep()), 600e3).unref();
 
 // Die Form dessen, was vom Mailskript über einen Fehler in Kette und Protokoll darf: ein Klassenname, dahinter höchstens
 // die Zahl des Mailservers. Ein grosser Anfangsbuchstabe: Adressen kommen hier nur klein geschrieben an.
 const MAIL_FAILURE = /^[A-Z][A-Za-z0-9_]{0,60}(?: [1-5][0-9]{2})?$/;
 // replyTo (2026-11-16): nur das Kontaktformular setzt es, damit «Antworten» im Postfach zur anfragenden Person führt.
+// Das Versprechen wird nie abgelehnt (vierte Runde, N3). Lässt sich der Mailbefehl gar nicht starten, dann wirft
+// spawn() selbst (kein Speicher), oder es gibt die drei Ströme nicht (keine freie Dateinummer): das ist ein
+// gescheiterter Brief wie jeder andere, mit seiner Zeile im Protokoll, und kein Wurf an einer Stelle, an der niemand
+// ihn fängt. Der Aufschub um einen Umlauf lässt dem «error» des Prozesses den Vortritt: er nennt den Grund.
 function mail(to, subject, text, replyTo) {
   return new Promise((resolve) => {
-    const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
-    let err = "";
-    p.stderr.on("data", d => { if (err.length < 4000) err += d; });
+    let err = "", settled = false;
     // Ein gescheiterter Brief hinterlässt nur seine Art (2026-12-27, dritte Runde, E4). Das Mailskript nennt bei einem
     // Fehler eine Zeile: die Klasse des Fehlers und, wo der Mailserver eine Zahl nannte, diese («SMTPRecipientsRefused
     // 550»). Nur genau diese Form kommt in die Kette («… mail failed: …») und ins Protokoll; alles andere wird «send
     // failure». Vorher stand hier der Wortlaut des Mailservers, um Adressen bereinigt (zweite Runde, D2): ein Empfänger
     // mit Buchstaben ausserhalb von ASCII kommt von Python aber als «\x..» zurück, und Stücke davon blieben stehen.
     const done = (code, said) => {
+      if (settled) return; settled = true;
       const line = String(said == null ? "" : said).replace(/\r?\n$/, "");
       const err = line === "" ? "" : MAIL_FAILURE.test(line) ? line : "send failure";
       if (code !== 0) log({ ev: "mail.failed", code, err: err || String(code) });
       resolve({ ok: code === 0, code, err });
     };
-    p.on("error", e => done(-1, e && e.code));
-    p.on("close", code => done(code, err));
-    p.stdin.on("error", () => {});
-    p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
+    try {
+      const p = spawn("python3", [MAIL], { stdio: ["pipe", "pipe", "pipe"] });
+      p.on("error", e => done(-1, e && e.code));
+      p.on("close", code => done(code, err));
+      p.stderr.on("data", d => { if (err.length < 4000) err += d; });
+      p.stdin.on("error", () => {});
+      p.stdin.end(JSON.stringify(replyTo ? { to, subject, text, reply_to: replyTo } : { to, subject, text }));
+    } catch (e) { setImmediate(() => done(-1, e && e.code)); }
   });
 }
 
@@ -150,7 +220,7 @@ const deliver = (to, m, replyTo) => mail(to, m.subject, m.text, replyTo);
 function notify(submitter, c, what, reason, url) {
   if (!submitter || !submitter.email) return;
   const m = compose("decision", submitter.ui_lang, { name: submitter.name, id: c.id, title: c.title, what, reason, url, site: PUBLIC });
-  mail(submitter.email, m.subject, m.text).then(r => {
+  later("decision.mail", mail(submitter.email, m.subject, m.text), r => {
       auditAppend(db, { kind: "decision.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? `${what}: decision mail sent` : "decision mail failed: " + (r.err || r.code) });
     });
 }
@@ -176,15 +246,24 @@ routes.set("GET /api/me", (ctx) => {
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
 });
 
+// Ist der Topf der Briefe für diese Stunde leer, wird eine Anfrage, die ohne ihren Brief nichts ausrichtet, abgewiesen,
+// bevor irgendetwas gespeichert oder geschrieben ist (2026-12-27, vierte Runde, N1c): der Anmeldelink und der Vorschlag
+// ohne Sitzung. Vorher lief beides weiter: jede Anfrage über dem Topf schrieb eine Zeile «mail.capped» in die Kette,
+// und der Vorschlag blieb dazu mit einem Platzhalter und einer Zeile liegen (600 von 600 in der Prüfung). Die Zeile
+// gibt es jetzt höchstens einmal je Stunde und Art (sign-in, global): sie sagt dem Team, dass der Topf leer war, nicht
+// wie oft jemand angeklopft hat. Den Topf nimmt die Route zusammen mit ihren anderen Grenzen (limits.take): alle oder
+// keine.
+const cappedAt = new Map();
+function capped(kind, cap) {
+  const now = Date.now();
+  if (now - (cappedAt.get(kind) ?? -Infinity) < HOUR) return;
+  cappedAt.set(kind, now);
+  auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${kind} mail cap ${cap}/h reached, verification not sent` });
+}
 // Bestätigung anlegen und den Verweis verschicken. Die Adresse kommt nicht in
-// die Kette, nur ein Kürzel ihres Hashes.
+// die Kette, nur ein Kürzel ihres Hashes. Den Brief hat die Route schon vom Topf der Stunde genommen.
 async function startVerification(email, name, purpose, pageLang = null, contributionId = null) {
   const login = purpose === "login";
-  const [capKey, cap] = login ? ["mail:signin", SIGNIN_CAP] : ["mail:global", MAIL_CAP];   // Anmeldelinks: eigener Zähler
-  if (limited(capKey, cap)) {
-    auditAppend(db, { kind: "mail.capped", actor_id: null, resource: null, text: `${login ? "sign-in" : "global"} mail cap ${cap}/h reached, verification not sent` });
-    return { ok: false, code: 429, err: "mail cap" };
-  }
   const token = newToken(), now = new Date();
   // 2026-09-10 (OWASP): Anmeldelinks 20 Minuten; Bestätigungen zu Vorschlägen bleiben eine Stunde, die Person liest sie später.
   // contribution_id (025): der Verweis zu einem Vorschlag bestätigt nur diesen einen. purpose (026): login, address
@@ -205,6 +284,10 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
   return r;
 }
 
+// Die Antwort, wo die Bestätigung des Alters fehlt: der Satz, und daneben das Feld age_required (2026-12-27, vierte
+// Runde, N9). Die Einladung trug es schon (409); jetzt auch der Vorschlag ohne Sitzung und die Anmeldung (400), damit
+// eine Seite das Feld liest und nicht den englischen Satz.
+const AGE_FIRST = Object.freeze({ error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
 // Schritt 1: Adresse nennen, Verweis per Mail erhalten. Antwort verrät nicht,
 // ob die Adresse bekannt ist.
 routes.set("POST /api/verify/request", async (ctx) => {
@@ -220,10 +303,13 @@ routes.set("POST /api/verify/request", async (ctx) => {
   // Die milde Regel (2026-12-27, dritte Runde, E3): nur die eindeutigen Formen, und die Absage nennt das Stück.
   const nameLink = plainLinkIn(name);
   if (nameLink) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(nameLink));
-  if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
+  if (body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
-  if (limited("ip:" + ctx.ip) || limited("signin:" + mailbox(email))) throw new HttpError(429, "too many requests");
+  // Dazu der Topf der Anmeldelinks (vierte Runde, N1c): ist er leer, wird hier abgewiesen und nichts geschrieben.
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], ["signin:" + mailbox(email), LIMITS.signin], ["mail:signin", SIGNIN_CAP]]);
+  if (full === "mail:signin") { capped("sign-in", SIGNIN_CAP); throw new HttpError(429, "too many sign-in requests this hour; try again later"); }
+  if (full) throw new HttpError(429, "too many requests");
   const r = await startVerification(email, name, purpose, parseUiLang(body.ui_lang) || null);
   if (!r.ok) throw new HttpError(502, "mail failed");
   send(ctx.res, 202, { ok: true, sent: true });
@@ -251,7 +337,7 @@ routes.set("GET /api/verify", (ctx) => {
   // Eine Einladung, die hier ankommt, legt ein neues Konto an: dafür braucht es dieselbe Bestätigung des Alters wie im
   // Anmeldeformular (2026-12-27, zweite Runde, B2; vorher entstand das Konto ohne die Frage). Ohne «age_ok=1» ist der
   // Verweis nicht verbraucht: /me stellt die Frage und ruft noch einmal. Nichts davon wird gespeichert.
-  if (purpose === "invite" && ctx.query.get("age_ok") !== "1") return send(ctx.res, 409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
+  if (purpose === "invite" && ctx.query.get("age_ok") !== "1") return send(ctx.res, 409, AGE_FIRST);
   db.exec("BEGIN IMMEDIATE");
   let actor, existed = false;
   try {
@@ -289,8 +375,8 @@ routes.set("GET /api/verify", (ctx) => {
     auditAppend(db, { kind: "contribution.confirmed", actor_id: actor.id, resource: "contribution:" + c.id, text: "confirmed by email link" });
     // Das Team erfährt es im Postfach: ein bestätigter Beitrag wartet auf Prüfung.
     const im = inbox("confirmed", { name: actor.name, email: actor.email, id: c.id, title: c.title, area: c.area, site: PUBLIC });
-    if (!limited("mail:global", MAIL_CAP)) mail(INBOX, im.subject, im.text)
-      .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
+    if (!limited("mail:global", MAIL_CAP)) later("review.mail", mail(INBOX, im.subject, im.text),
+      r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + c.id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   }
   const t = session ? issueToken(db, actor.id) : null;
   // Hinweis (2026-09-10): ein bestehendes Konto erfährt jede neue Anmeldung per Mail, mit dem Weg zum Abmelden.
@@ -299,8 +385,8 @@ routes.set("GET /api/verify", (ctx) => {
   if (session && existed && actor.email) {
     // Die Herkunft grob, bei IPv4 und bei IPv6 (dritte Runde, E11; coarseOrigin in mails.mjs).
     const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: coarseOrigin(ctx.ip), site: PUBLIC });
-    mail(actor.email, m.subject, m.text)
-      .then(r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
+    later("signin.mail", mail(actor.email, m.subject, m.text),
+      r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }
   const roles = rolesOf(db, actor.id);
   // Ohne Sitzung steht in der Antwort nur, was der Verweis getan hat: welchen Vorschlag er bestätigt hat, nichts über das Konto.
@@ -357,11 +443,17 @@ routes.set("POST /api/contributions", async (ctx) => {
   // niemand). Vor jeder Grenze und bevor irgendetwas angelegt wird; nichts davon wird gespeichert. Wer mit dieser
   // Adresse angemeldet ist, hat die Frage beim Anmelden beantwortet.
   const own = !!(ctx.actor && ctx.actor.email && ctx.actor.email === email);
-  if (!own && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");
+  if (!own && body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
+  // Ohne Sitzung für diese Adresse braucht der Vorschlag seinen Brief: der Topf gehört dann zu den Grenzen, und ist er
+  // leer, wird hier abgewiesen, bevor ein Platzhalter, ein Vorschlag oder eine Zeile entsteht (vierte Runde, N1c).
+  // Mit Sitzung für diese Adresse schreibt er eine Zeile des Kontos: dann gehört dessen Topf dazu (N1b).
+  const acct = own ? budget(ctx.actor) : null;
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], acct || ["mail:global", MAIL_CAP]]);
+  if (full === "mail:global") { capped("global", MAIL_CAP); throw new HttpError(429, "too many proposals this hour; try again later"); }
+  if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const actor = actorForEmail(email);
   // Wer schon eine gültige Marke für dieselbe Adresse trägt, hat sie bestätigt.
   const known = !!(ctx.actor && ctx.actor.id === actor.id);
@@ -374,8 +466,8 @@ routes.set("POST /api/contributions", async (ctx) => {
   // Kette pseudonym (2026-10-31): kein Titel, keine Begründung in audit.text; beides steht auf der Beitragszeile.
   auditAppend(db, { kind: known ? "contribution.confirmed" : "contribution.received", actor_id: actor.id, resource: "contribution:" + id, text: `module contribution (${area})` });
   // Mit Marke eingereicht heisst sofort bestätigt: das Postfach erfährt es hier, nicht erst über den Verweis.
-  if (known && !limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC }))
-    .then(r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
+  if (known && !limited("mail:global", MAIL_CAP)) later("review.mail", deliver(INBOX, inbox("submitted", { name: actor.name || name, email, id, title, area, site: PUBLIC })),
+    r => auditAppend(db, { kind: "review.mail", actor_id: null, resource: "contribution:" + id, text: r.ok ? "inbox notified of confirmed contribution" : "inbox mail failed: " + (r.err || r.code) }));
   let mailed = null;
   if (!known) mailed = (await startVerification(email, name, "contribution", parseUiLang(body.ui_lang) || null, id)).ok;
   send(ctx.res, 202, { ok: true, id, status: known ? "confirmed" : "received", mail: mailed, trail_ok: trailOk });
@@ -406,6 +498,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     const own = ctx.actor && ctx.actor.id === c.actor_id, owner = ctx.actor && ctx.actor.roles.has("owner");
     if (!own && !owner) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     if (!["received", "confirmed", "reviewing", "withdrawn", "rejected"].includes(c.status)) throw new HttpError(409, "only unpublished, undecided or closed contributions can be deleted");
+    spend(ctx);
     db.prepare("DELETE FROM contributions WHERE id = ?").run(c.id);
     auditAppend(db, { kind: "contribution.deleted", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: own ? "deleted by submitter" : "deleted by owner" });
     send(ctx.res, 200, { ok: true, deleted: c.id });
@@ -421,6 +514,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       if (!ctx.actor || ctx.actor.id !== c.actor_id) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
       if (tokenAgeMs(ctx) > FRESH_MS) { send(ctx.res, 409, { error: "fresh sign-in required: open a new link from your mail on this device, then change it", fresh_required: true }); return; }
       const a = body.attribution === "keep" ? "keep" : "remove";
+      spend(ctx);
       db.prepare("UPDATE contributions SET attribution = ? WHERE id = ?").run(a, c.id);
       auditAppend(db, { kind: "attribution", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: "attribution set to " + a });
       return send(ctx.res, 200, { ok: true, item: publicRow(getContribution(c.id), true) });
@@ -441,6 +535,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       const oneStep = c.status === "reviewing";   // 2026-09-09: Annahme und Veröffentlichung in einem Schritt
       const sameReviewer = oneStep || c.decided_by === ctx.actor.id;
       if (sameReviewer && FOUR_EYES) throw new HttpError(409, "second reading required: the same actor admitted this contribution");
+      spend(ctx);
       const r = appendEntry("modules", entryFor(c, submitter));
       db.prepare(`UPDATE contributions SET status = 'published', published = ?, published_by = ?, slug = ?, reason = ?,
                   decided = COALESCE(decided, ?), decided_by = COALESCE(decided_by, ?) WHERE id = ?`)
@@ -456,6 +551,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
       // Ein Original des Katalogs (Spur nicht «contributed») wird nie über diesen Weg entfernt.
       if (c.slug) { const cat = readCatalogue(); const entry = ((cat.modules || {}).list || []).find(x => x.slug === c.slug);
         if (entry && entry.track !== "contributed") throw new HttpError(409, "original catalogue entry: it is edited in the catalogue, not taken back here"); }
+      spend(ctx);
       if (c.slug) { try { removeEntry("modules", c.slug); } catch (e) { auditAppend(db, { kind: "unpublish.failed", actor_id: ctx.actor.id, resource: "contribution:" + c.id, text: String(e.message).slice(0, 200) }); } }
       if (c.slug) { db.prepare("DELETE FROM module_contributors WHERE slug = ?").run(c.slug); db.prepare("DELETE FROM points WHERE slug = ?").run(c.slug); }
       db.prepare("UPDATE contributions SET status = 'admitted', published = NULL, published_by = NULL, slug = NULL, reason = ? WHERE id = ?").run(reason, c.id);
@@ -464,6 +560,7 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     }
 
     const final = ["admitted", "rejected", "withdrawn"].includes(target);
+    spend(ctx);
     db.prepare(`UPDATE contributions SET status = ?, decided = COALESCE(?, decided), decided_by = COALESCE(?, decided_by),
                 reason = COALESCE(?, reason) WHERE id = ?`).run(target, final ? now : null, final ? ctx.actor.id : null, reason || null, c.id);
     auditAppend(db, { kind: "contribution." + target, actor_id: ctx.actor.id, resource: "contribution:" + c.id,
@@ -534,6 +631,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})$/, {
       fields.gets = gets.length ? gets : null;
     }
     if (!Object.keys(fields).length) throw new HttpError(400, "nothing to change");
+    spend(ctx);
     fields.updated = new Date().toISOString().slice(0, 10);
     lift(() => updateCatalogueEntry("modules", slug, fields));
     auditAppend(db, { kind: "module.edit", actor_id: ctx.actor.id, resource: "module:" + slug, text: "fields: " + Object.keys(fields).join(", ") });
@@ -551,6 +649,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors$/, {
     // roles ist ein Set (zweite Runde, B8): «roles.some» warf, und der Aufruf antwortete für jede Adresse mit einer Zeile 500.
     if (!["contributor", "reviewer", "owner"].some(r => roles.has(r))) throw new HttpError(409, "this account is not approved as contributor yet");
     if (!a.name) throw new HttpError(409, "this account has no name yet");
+    spend(ctx);
     db.prepare("INSERT OR IGNORE INTO module_contributors(slug, actor_id, added, added_by) VALUES (?,?,?,?)").run(slug, a.id, new Date().toISOString(), ctx.actor.id);
     lift(() => refreshBy(slug));
     auditAppend(db, { kind: "module.contributor", actor_id: ctx.actor.id, resource: "module:" + slug, text: `contributor added: actor ${a.id}` });
@@ -561,6 +660,7 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})\/contributors\/(\d{1,12})
   DELETE: (ctx, [slug, id]) => {
     moduleAccess(ctx, slug);
     if (db.prepare("SELECT COUNT(*) n FROM module_contributors WHERE slug = ?").get(slug).n <= 1) throw new HttpError(409, "a module keeps at least one contributor");
+    spend(ctx);
     db.prepare("DELETE FROM module_contributors WHERE slug = ? AND actor_id = ?").run(slug, Number(id));
     lift(() => refreshBy(slug));
     auditAppend(db, { kind: "module.contributor", actor_id: ctx.actor.id, resource: "module:" + slug, text: `contributor removed: actor ${id}` });
@@ -589,7 +689,7 @@ patterns.push([/^\/api\/modules\/([a-z0-9-]{1,80})\/point$/, {
   POST: (ctx, [slug]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(401, "sign in to give a point");
     if (!moduleEntry(slug)) throw new HttpError(404, "module not found");
-    if (limited("points:" + ctx.actor.id, 120)) throw new HttpError(429, "too many changes; try again later");
+    if (limited("points:" + ctx.actor.id, LIMITS.points)) throw new HttpError(429, "too many changes; try again later");
     const had = db.prepare("SELECT 1 FROM points WHERE slug = ? AND actor_id = ?").get(slug, ctx.actor.id);
     if (had) db.prepare("DELETE FROM points WHERE slug = ? AND actor_id = ?").run(slug, ctx.actor.id);
     else db.prepare("INSERT INTO points(slug, actor_id, created) VALUES (?,?,?)").run(slug, ctx.actor.id, new Date().toISOString());
@@ -624,12 +724,13 @@ routes.set("POST /api/me/invites", async (ctx) => {
   // Fund 13). Vorher stand sie hinter dieser Antwort, und die liess sich beliebig oft abfragen: als Auskunft, welche
   // Adressen ein Konto haben. Die Grenze je Adresse bleibt hinten, sie gilt den Briefen, und ein Versuch schickt keinen
   // (sonst sperrte, wer eine Adresse fünfmal abfragt, deren Anmeldung für eine Stunde).
-  if (limited("invite:" + ctx.actor.id, 10)) throw new HttpError(429, "too many invitations; try again later");
+  if (limited("invite:" + ctx.actor.id, LIMITS.invitations)) throw new HttpError(429, "too many invitations; try again later");
   if (db.prepare("SELECT 1 FROM actors WHERE email = ? AND confirmed IS NOT NULL").get(email)) throw new HttpError(409, "this address already has an account");
   const recent = db.prepare("SELECT created FROM invites WHERE email = ? AND accepted IS NULL ORDER BY id DESC LIMIT 1").get(email);
   if (recent && Date.now() - Date.parse(recent.created) < 86400e3) throw new HttpError(429, "this address was invited within the last day");
-  if (limited(mailbox(email))) throw new HttpError(429, "too many invitations; try again later");
-  if (limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
+  const acct = budget(ctx.actor);   // die Einladung schreibt eine Zeile des Kontos (N1b)
+  const full = limits.take([[mailbox(email), LIMITS.mailbox], ["mail:global", MAIL_CAP], acct]);
+  if (full) throw new HttpError(429, full === "mail:global" ? "mail cap reached; try again later" : full === acct[0] ? TOO_MANY_CHANGES : "too many invitations; try again later");
   const token = newToken(), now = new Date();
   db.prepare("INSERT INTO verifications(email, token_hash, created, expires, purpose) VALUES (?,?,?,?,'invite')")
     .run(email, sha(token), now.toISOString(), new Date(now.getTime() + 7 * 86400e3).toISOString());
@@ -733,6 +834,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   // kamen zusammen an der Grenze vorbei.
   const n = db.prepare("SELECT COUNT(*) n FROM services WHERE actor_id = ?").get(ctx.actor.id).n;
   if (n >= SVC_MAX) throw new HttpError(409, `at most ${SVC_MAX} services per account`);
+  spend(ctx);
   const grp = SVC_GROUPS.includes(body.group) ? body.group : "Public";
   const place = SVC_PLACES.includes(body.place) ? body.place : "via tunnel";
   const interval = SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : 60;
@@ -765,6 +867,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
   DELETE: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const r = svcOf(ctx, id);
+    spend(ctx);
     db.prepare("DELETE FROM services WHERE id = ?").run(r.id);
     auditAppend(db, { kind: "service.remove", actor_id: ctx.actor.id, resource: "service:" + r.id, text: "service removed" });
     send(ctx.res, 200, { ok: true });
@@ -773,7 +876,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
 patterns.push([/^\/api\/me\/services\/(\d{1,12})\/check$/, {
   POST: async (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
-    if (limited("svc-check:" + ctx.actor.id, 60)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
+    if (limited("svc-check:" + ctx.actor.id, LIMITS.checks)) throw new HttpError(429, "too many checks; the timer keeps checking on its own");
     const r = svcOf(ctx, id), ran = await svcCheckAndStore(r);
     if (ran === null) throw new HttpError(403, SVC_TEAM_ONLY);
     if (!ran) throw new HttpError(429, "six checks are running already; try again in a moment");
@@ -784,6 +887,7 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})\/rotate$/, {
   POST: (ctx, [id]) => {
     if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const r = svcOf(ctx, id); if (r.kind !== "webhook") throw new HttpError(409, "only webhooks have an address");
+    spend(ctx);
     const hook = newToken(); db.prepare("UPDATE services SET hook_hash = ?, updated = ? WHERE id = ?").run(sha(hook), new Date().toISOString(), r.id);
     auditAppend(db, { kind: "service.rotate", actor_id: ctx.actor.id, resource: "service:" + r.id, text: "webhook address renewed" });
     send(ctx.res, 200, { ok: true, hook_url: `${PUBLIC}/api/hooks/${hook}` });
@@ -802,7 +906,7 @@ patterns.push([/^\/api\/hooks\/([A-Za-z0-9_-]{20,80})$/, {
 function hookBeat(ctx, tok, body) {
   const r = db.prepare("SELECT * FROM services WHERE hook_hash = ? AND kind = 'webhook'").get(sha(tok));
   if (!r) throw new HttpError(404, "unknown address");
-  if (limited("hook:" + r.id, 600)) throw new HttpError(429, "too many heartbeats");
+  if (limited("hook:" + r.id, LIMITS.heartbeats)) throw new HttpError(429, "too many heartbeats");
   const status = body && body.status != null ? String(body.status).trim().slice(0, 120) : (ctx.query.get("status") || "").slice(0, 120);
   db.prepare("UPDATE services SET last_beat = ?, last_status = ?, last_checked = ? WHERE id = ?").run(new Date().toISOString(), status || null, new Date().toISOString(), r.id);
   send(ctx.res, 200, { ok: true, service: r.name, received: new Date().toISOString() });
@@ -821,10 +925,10 @@ async function svcTick() {
     const due = db.prepare(SVC_DUE).all()
       .filter(r => !r.last_checked || now - Date.parse(r.last_checked) >= r.interval_min * 60e3).slice(0, 30);
     for (let i = 0; i < due.length; i += 3) await Promise.all(due.slice(i, i + 3).map(r => svcCheckAndStore(r, true).catch(() => {})));
-  } catch (e) { console.error("service check failed:", e.message); }
+  } catch (e) { console.error("service check failed:", e && e.message); }
   finally { svcTicking = false; }
 }
-setTimeout(() => { svcTick(); setInterval(svcTick, 60e3); }, 20e3);
+setTimeout(aside("services", () => { setInterval(aside("services", svcTick), 60e3); return svcTick(); }), 20e3);
 // Ruhende Konten (2026-09-10): alle 6 Stunden nachsehen; Hinweis per Mail, Löschung wie die Selbstlöschung.
 function dormantTick() {
   // Ist die Stundengrenze der Briefe erreicht, geht der Hinweis nicht hinaus: dormantSweep vermerkt das Konto dann
@@ -832,9 +936,9 @@ function dormantTick() {
   dormantSweep(db, new Date(), (a) => limited("mail:global", MAIL_CAP) ? Promise.resolve({ ok: false }) : deliver(a.email, compose("dormant", a.ui_lang, { name: a.name, site: PUBLIC })),
       (a) => eraseActor(a, new Set(), new Set(), "dormant account erased after 27 months without a sign-in"))
     .then((r) => { if (r.noticed || r.erased || r.unsent) console.log("dormant sweep:", JSON.stringify(r)); })
-    .catch((e) => console.error("dormant sweep failed:", e.message));
+    .catch((e) => { report("dormant")(e); console.error("dormant sweep failed:", e && e.message); });
 }
-setTimeout(() => { dormantTick(); setInterval(dormantTick, 6 * 3600e3); }, 90e3);
+setTimeout(aside("dormant", () => { setInterval(aside("dormant", dormantTick), 6 * 3600e3); dormantTick(); }), 90e3);
 
 function lift(fn) { try { return fn(); } catch (e) { if (e && e.status) throw new HttpError(e.status, e.message); throw e; } }
 
@@ -868,6 +972,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
   if (!sets.length) throw new HttpError(400, "nothing to change");
+  spend(ctx);
   db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
   auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
@@ -895,7 +1000,9 @@ routes.set("DELETE /api/me/devices", (ctx) => {
   const h = bearerHash(ctx), all = ctx.query.get("all") === "1";
   const n = all ? db.prepare("DELETE FROM actor_tokens WHERE actor_id = ?").run(ctx.actor.id).changes
                 : db.prepare("DELETE FROM actor_tokens WHERE actor_id = ? AND token_hash != ?").run(ctx.actor.id, h).changes;
-  auditAppend(db, { kind: "signout.all", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `${n} device(s) signed out${all ? " including this one" : ""}` });
+  // Kein Topf, und eine Zeile nur, wenn eine Sitzung endete (vierte Runde, N1b; siehe spend()). Vorher schrieb jeder
+  // Aufruf «0 device(s) signed out», beliebig oft.
+  if (n) auditAppend(db, { kind: "signout.all", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `${n} device(s) signed out${all ? " including this one" : ""}` });
   send(ctx.res, 200, { ok: true, removed: n });
 });
 patterns.push([/^\/api\/me\/devices\/(\d{1,12})$/, {
@@ -912,7 +1019,7 @@ routes.set("DELETE /api/me/token", (ctx) => {
   const m = /^Bearer\s+(\S+)$/i.exec(ctx.req.headers.authorization || "");
   if (!m) throw new HttpError(400, "bearer token required");
   const n = db.prepare("DELETE FROM actor_tokens WHERE token_hash = ? AND actor_id = ?").run(sha(m[1]), ctx.actor.id).changes;
-  auditAppend(db, { kind: "signout", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: n ? "token revoked" : "token not found" });
+  if (n) auditAppend(db, { kind: "signout", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "token revoked" });   // kein Topf; eine Zeile nur, wenn eine Sitzung endete
   send(ctx.res, 200, { ok: true, revoked: n });
 });
 
@@ -921,9 +1028,10 @@ routes.set("POST /api/me/apply", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
   if (!can(ctx.actor, "apply")) throw new HttpError(403, "not allowed");
   const body = await readJson(ctx.req);
+  spend(ctx);
   const a = lift(() => openApplication(db, ctx.actor, body.text));
-  if (!limited("mail:global", MAIL_CAP)) deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text }))
-    .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
+  if (!limited("mail:global", MAIL_CAP)) later("application.mail", deliver(INBOX, inbox("application", { name: ctx.actor.name, email: ctx.actor.email, id: a.id, text: a.text })),
+    r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + a.id, text: r.ok ? "inbox notified" : "inbox mail failed: " + (r.err || r.code) }));
   send(ctx.res, 202, { ok: true, application: { id: a.id, created: a.created } });
 });
 
@@ -936,11 +1044,12 @@ patterns.push([/^\/api\/applications\/(\d{1,12})$/, {
   PATCH: async (ctx, [id]) => {
     if (!can(ctx.actor, "decide-application")) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     const body = await readJson(ctx.req);
+    spend(ctx);
     const { application, applicant } = lift(() => decideApplication(db, id, ctx.actor, String(body.outcome || ""), body.reason));
     if (applicant && applicant.email) {   // wie notify(): der Brief zu einem Entscheid steht unter keiner Stundengrenze (C8)
       const m = compose("application", applicant.ui_lang, { name: applicant.name, outcome: application.outcome, reason: application.reason, site: PUBLIC });
-      mail(applicant.email, m.subject, m.text)
-        .then(r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
+      later("application.mail", mail(applicant.email, m.subject, m.text),
+        r => auditAppend(db, { kind: "application.mail", actor_id: null, resource: "application:" + application.id, text: r.ok ? "decision mail sent" : "decision mail failed: " + (r.err || r.code) }));
     }
     send(ctx.res, 200, { ok: true, application });
   },
@@ -958,20 +1067,25 @@ routes.set("POST /api/requests", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (text.length < 10) throw new HttpError(400, "text too short");
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
+  // Dazu eine Zahl für alle zusammen (vierte Runde, N1c): eine Anfrage wird auch ohne Brief gespeichert, und wer viele
+  // Netze und Postfächer hat, füllte sonst die Tabelle (600 von 600 in der Prüfung).
+  // Mit einer Sitzung trägt die Zeile das Konto: dann gehört dessen Topf dazu (N1b).
+  const acct = ctx.actor ? budget(ctx.actor) : null;
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["requests:all", LIMITS.requests], ...(acct ? [acct] : [])]);
+  if (full) throw new HttpError(429, acct && full === acct[0] ? TOO_MANY_CHANGES : "too many requests");
   const now = new Date().toISOString();
   const id = db.prepare("INSERT INTO requests(name, email, org, kind, text, created) VALUES (?,?,?,?,?,?)").run(name, email, org || null, kind, text, now).lastInsertRowid;
   auditAppend(db, { kind: "request.received", actor_id: ctx.actor ? ctx.actor.id : null, resource: "request:" + id, text: `${kind} request received` });
   if (!limited("mail:global", MAIL_CAP)) {
     const im = inbox("request", { kind, id, name, email, org, module: moduleSlug, text, site: PUBLIC });
     const box = (kind === "report" || kind === "contribute") ? INBOX : INFO;   // die Bestätigung unten nennt dasselbe Postfach (dritte Runde, E12)
-    mail(box, im.subject, im.text)
-      .then(r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
+    later("request.mail", mail(box, im.subject, im.text),
+      r => { if (r.ok) db.prepare("UPDATE requests SET mailed = ? WHERE id = ?").run(new Date().toISOString(), id);
         auditAppend(db, { kind: "request.mail", actor_id: null, resource: "request:" + id, text: r.ok ? "info inbox notified" : "info mail failed: " + (r.err || r.code) }); });
     // Sprache: hat die Adresse ein Konto, dessen Wahl; sonst die der Seite (ui_lang im Rumpf); sonst Englisch.
     const known = db.prepare("SELECT ui_lang FROM actors WHERE email = ?").get(email);
     const m = compose("requestReceived", (known && known.ui_lang) || parseUiLang(body.ui_lang) || null, { id, phone: PHONE, mailbox: box });
-    mail(email, m.subject, m.text);
+    later("request.confirmation", mail(email, m.subject, m.text));
   }
   send(ctx.res, 202, { ok: true, id });
 });
@@ -988,8 +1102,8 @@ routes.set("POST /api/contact", async (ctx) => {
   if (name.length < 2) throw new HttpError(400, "name missing");
   if (!EMAIL.test(email) || email.length > 254) throw new HttpError(400, "bad email");
   if (!interest) throw new HttpError(400, "interest missing");
-  if (limited("ip:" + ctx.ip) || limited(mailbox(email))) throw new HttpError(429, "too many requests");
-  if (limited("mail:contact", CONTACT_CAP) || limited("mail:global", MAIL_CAP)) throw new HttpError(429, "mail cap reached; try again later");
+  const full = limits.take([["ip:" + ctx.net, LIMITS.visitor], [mailbox(email), LIMITS.mailbox], ["mail:contact", CONTACT_CAP], ["mail:global", MAIL_CAP]]);
+  if (full) throw new HttpError(429, full.startsWith("mail:") ? "mail cap reached; try again later" : "too many requests");
   const im = inbox("contact", { name, email, org, interest, msg });
   const r = await mail(INFO, im.subject, im.text, email);
   auditAppend(db, { kind: "contact.mail", actor_id: null, resource: null, text: r.ok ? "website form relayed to the info inbox" : "website form mail failed: " + (r.err || r.code) });
@@ -1039,6 +1153,7 @@ patterns.push([/^\/api\/requests\/(\d{1,12})$/, {
     const r = db.prepare("SELECT * FROM requests WHERE id = ?").get(Number(id));
     if (!r) throw new HttpError(404, "not found");
     const handled = body.handled ? new Date().toISOString() : null;
+    spend(ctx);
     db.prepare("UPDATE requests SET handled = ? WHERE id = ?").run(handled, r.id);
     auditAppend(db, { kind: handled ? "request.handled" : "request.reopened", actor_id: ctx.actor.id, resource: "request:" + r.id, text: handled ? "marked handled" : "reopened" });
     send(ctx.res, 200, { ok: true, item: db.prepare("SELECT * FROM requests WHERE id = ?").get(r.id) });
@@ -1050,12 +1165,12 @@ routes.set("GET /api/me/journal", (ctx) => { if (!ctx.actor) throw new HttpError
 routes.set("POST /api/me/journal", async (ctx) => {
   if (!ctx.actor || ctx.actor.kind !== "email") throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   const body = await readJson(ctx.req);
-  if (limited("journal:" + ctx.actor.id, 60)) throw new HttpError(429, "too many entries this hour");
+  spend(ctx, ["journal:" + ctx.actor.id, LIMITS.journal, "too many entries this hour"]);
   send(ctx.res, 201, { ok: true, item: lift(() => addEntry(db, ctx.actor, body.text, body.public)) });
 });
 patterns.push([/^\/api\/me\/journal\/(\d{1,12})$/, {
-  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
-  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
+  PATCH: async (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); const body = await readJson(ctx.req); spend(ctx); send(ctx.res, 200, { ok: true, item: lift(() => updateEntry(db, ctx.actor, id, body)) }); },
+  DELETE: (ctx, [id]) => { if (!ctx.actor) throw new HttpError(401, "no actor"); spend(ctx); lift(() => deleteEntry(db, ctx.actor, id)); send(ctx.res, 200, { ok: true, deleted: Number(id) }); },
 }]);
 patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
   GET: (ctx, [id]) => { const p = publicProfile(db, id); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
@@ -1068,16 +1183,20 @@ patterns.push([/^\/api\/me\/files$/, {
     send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE, where: "on the platform's server in Switzerland" }); },
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
-    if (limited("files:" + ctx.actor.id, 60)) throw new HttpError(429, "too many uploads this hour");
-    const name = safeName(decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")));
+    spend(ctx, ["files:" + ctx.actor.id, LIMITS.uploads, "too many uploads this hour"]);
+    // Der Name kommt URL-kodiert im Kopf. Eine kaputte Kodierung («%E0%A4%A», ein einzelnes «%») ist eine falsche
+    // Eingabe (2026-12-27, vierte Runde, N10): bis dahin warf decodeURIComponent() ungefangen, und die Antwort war 500.
+    let typed; try { typed = decodeURIComponent(String(ctx.req.headers["x-file-name"] || "")); } catch { ctx.req.resume(); throw new HttpError(400, "the file name could not be read"); }
+    const name = safeName(typed);
     const size = Number(ctx.req.headers["content-length"] || 0);
     const count = db.prepare("SELECT COUNT(*) AS n FROM files WHERE actor_id = ?").get(ctx.actor.id).n;
     const chk = checkUpload({ name, size, used: usedBytes(db, ctx.actor.id), count });
     if (!chk.ok) { ctx.req.resume(); throw new HttpError(chk.status, chk.error); }
     const now = new Date().toISOString();
-    // Titel beim Hochladen (2026-09-11): X-File-Label, URL-kodiert, höchstens 60 Zeichen, ohne Steuerzeichen.
+    // Titel beim Hochladen (2026-09-11): X-File-Label, URL-kodiert, höchstens 60 Zeichen, ohne Steuerzeichen und seit
+    // der vierten Runde (N8) ohne unsichtbare und richtungsumkehrende Zeichen (safeLabel in files.mjs).
     let label = ""; try { label = decodeURIComponent(String(ctx.req.headers["x-file-label"] || "")); } catch { label = ""; }
-    label = label.replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+    label = safeLabel(label);
     const id = db.prepare("INSERT INTO files(actor_id, name, ext, type, size, sha256, public, created, label) VALUES (?,?,?,?,?,?,?,?,?)")
       .run(ctx.actor.id, chk.name, chk.ext, chk.type, size, "", String(ctx.req.headers["x-public"] || "") === "1" ? 1 : 0, now, label).lastInsertRowid;
     const row = { id, actor_id: ctx.actor.id, ext: chk.ext };
@@ -1100,8 +1219,9 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
     const body = await readJson(ctx.req); const sets = [], vals = [], changed = [];
     if (body.public !== undefined) { const v = body.public ? 1 : 0; sets.push("public = ?"); vals.push(v); if (v !== row.public) changed.push(v ? "now public" : "now private"); }
     // Beschriftung (2026-09-10): kurzer Titel für die öffentliche Seite, höchstens 60 Zeichen, ohne Steuerzeichen.
-    if (body.label !== undefined) { const l = String(body.label || "").replace(/[\x00-\x1f\x7f]/g, "").replace(/\s+/g, " ").trim().slice(0, 60); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
+    if (body.label !== undefined) { const l = safeLabel(body.label); sets.push("label = ?"); vals.push(l); if (l !== (row.label || "")) changed.push("label changed"); }
     if (body.name !== undefined) { const n = safeName(body.name); if (!n || !n.toLowerCase().endsWith("." + row.ext)) throw new HttpError(400, "the name must keep its ending ." + row.ext); sets.push("name = ?"); vals.push(n); if (n !== row.name) changed.push("renamed"); }
+    if (changed.length) spend(ctx);   // nur was etwas ändert, schreibt eine Zeile
     if (sets.length) db.prepare("UPDATE files SET " + sets.join(", ") + " WHERE id = ?").run(...vals, row.id);
     if (changed.length) auditAppend(db, { kind: "file.change", actor_id: ctx.actor.id, resource: "file:" + row.id, text: changed.join(", ") });
     send(ctx.res, 200, { ok: true, item: listFiles(db, ctx.actor.id).find(f => f.id === row.id) });
@@ -1109,6 +1229,7 @@ patterns.push([/^\/api\/me\/files\/(\d{1,12})$/, {
   DELETE: (ctx, [id]) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     const row = fileRow(db, ctx.actor.id, id); if (!row) throw new HttpError(404, "no such file");
+    spend(ctx);
     removeFile(db, FILES_ROOT, row);
     auditAppend(db, { kind: "file.delete", actor_id: ctx.actor.id, resource: "file:" + row.id, text: "file deleted" });
     send(ctx.res, 200, { ok: true, deleted: row.id, used: usedBytes(db, ctx.actor.id), quota: QUOTA });
@@ -1147,7 +1268,7 @@ patterns.push([/^\/api\/profiles\/slug\/([a-z0-9_-]{1,80})$/, {
   GET: (ctx, [slug]) => { const p = publicProfileBySlug(db, slug); if (!p) throw new HttpError(404, "no public profile"); send(ctx.res, 200, { ok: true, profile: p }); },
 }]);
 routes.set("GET /api/search", (ctx) => {
-  if (limited("search:" + ctx.ip, 1200)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je IP: eine Klasse hinter einem NAT sucht viel
+  if (limited("search:" + ctx.net, LIMITS.search)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je Netz: eine Klasse hinter einem NAT sucht viel
   send(ctx.res, 200, { ok: true, ...searchPublic(db, ctx.query.get("q") || "") });
 });
 
@@ -1162,12 +1283,14 @@ routes.set("POST /api/me/avatar", async (ctx) => {
   const kind = IMAGE_MAGIC.find(([, m]) => m.every((v, i) => buf[i] === v));
   if (!kind) throw new HttpError(400, "image must be JPEG, PNG or WebP");
   const now = new Date().toISOString();
+  spend(ctx);
   db.prepare("UPDATE actors SET avatar = ?, avatar_type = ?, avatar_updated = ? WHERE id = ?").run(buf, kind[0], now, ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: `picture set (${kind[0]}, ${buf.length} B)` });
   send(ctx.res, 200, { ok: true, avatar: pictureKey(buf) });
 });
 routes.set("DELETE /api/me/avatar", (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
+  spend(ctx);
   db.prepare("UPDATE actors SET avatar = NULL, avatar_type = NULL, avatar_updated = NULL WHERE id = ?").run(ctx.actor.id);
   auditAppend(db, { kind: "profile.avatar", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "picture removed" });
   send(ctx.res, 200, { ok: true, avatar: null });
@@ -1195,10 +1318,12 @@ patterns.push([/^\/api\/avatars\/(\d{1,12})$/, {
 }]);
 
 // Alles über mich, als Datei. Nur mit Marke, nur Eigenes.
-routes.set("GET /api/me/export", (ctx) => {
+routes.set("GET /api/me/export", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
+  spend(ctx);
   auditAppend(db, { kind: "export", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "self-service export" });
-  send(ctx.res, 200, exportActor(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
+  // Stück um Stück, mit begrenztem Speicher (vierte Runde, N2): dasselbe JSON wie zuvor für den, der es ganz liest.
+  await sendPieces(ctx, exportPieces(db, ctx.actor), { "Content-Disposition": `attachment; filename="entrosana-hub-export-${ctx.actor.id}.json"` });
 });
 
 // Löschen der eigenen Daten. Veröffentlichte Module bleiben nur, wenn die Person
@@ -1285,14 +1410,18 @@ createServer(async (req, res) => {
     }
     const actor = resolveActor(db, req, TOKEN);
     actorId = actor ? actor.id : null;
-    await handler({ req, res, ip, actor, query: url.searchParams }, params);
+    // net: das Netz der Anfrage, der Schlüssel jeder Grenze je Netz (limiter.mjs: IPv4 für sich, IPv6 nach /64).
+    await handler({ req, res, ip, net: network(ip), actor, query: url.searchParams }, params);
   } catch (e) {
+    // Hat die Antwort schon begonnen, lässt sich kein Status mehr schicken (vierte Runde, N3): send() würfe dann hier,
+    // ausserhalb jedes try, und beendete den Dienst. Die Verbindung wird geschlossen; wer liest, sieht den Abbruch.
+    if (res.headersSent) { if (!(e instanceof HttpError)) log({ ev: "error", p: logPath(path), err: String(e && e.message || e).slice(0, 300) }); try { res.destroy(); } catch {} return; }
     if (e instanceof HttpError) return send(res, e.status, { error: e.message });
     log({ ev: "error", p: logPath(path), err: String(e && e.message || e).slice(0, 300) });
-    if (!res.headersSent) send(res, 500, { error: "internal" });
+    send(res, 500, { error: "internal" });
   }
 }).listen(PORT, HOST, () => {
   console.log(`entrosana-api on http://${HOST}:${PORT}, migrations ${migrations.applied}/${migrations.total} applied`);
 });
 
-process.on("SIGTERM", () => { log({ ev: "stop" }); db.close(); process.exit(0); });
+process.on("SIGTERM", () => { log({ ev: "stop" }); try { db.close(); } catch {} process.exit(0); });

@@ -36,16 +36,17 @@ test("100 schreibweisen: jede mit schema, «www.», einem pfad hinter einem wort
   }
   // Was die Form einer E-Mail-Adresse hat, ist als Name abgewiesen und in einem Text erlaubt wie jede Adresse.
   for (const d of F.disguises.filter(d => d.form === "mail")) { assert.equal(hasLink(d.text), true, d.text); assert.equal(hasWebAddress(d.text), false, d.text); }
-  // Die übrigen 55: gemessen gehen 26 als Name durch und 26 als Text (dazu die eine E-Mail-Adresse). Nicht mehr.
+  // Die übrigen 55: gemessen gehen 25 als Name durch und 25 als Text (dazu die eine E-Mail-Adresse). Nicht mehr.
+  // (Bis zur vierten Runde 26: «evil.com.pdf» ging mit, die Dateiendung entschuldigte die Adresse davor, N4.)
   const rest = F.disguises.filter(d => !d.form);
   const asName = rest.filter(d => !hasLink(d.text)).map(d => d.text), asText = rest.filter(d => !hasWebAddress(d.text)).map(d => d.text);
-  assert.ok(asName.length <= 26, `${asName.length} der übrigen gehen als Name durch, gemessen waren 26: ${asName.join(" | ")}`);
-  assert.ok(asText.length <= 26, `${asText.length} der übrigen gehen als Text durch, gemessen waren 26: ${asText.join(" | ")}`);
+  assert.ok(asName.length <= 25, `${asName.length} der übrigen gehen als Name durch, gemessen waren 25: ${asName.join(" | ")}`);
+  assert.ok(asText.length <= 25, `${asText.length} der übrigen gehen als Text durch, gemessen waren 25: ${asText.join(" | ")}`);
   // Darunter keine, die ein Mailprogramm anklickbar macht, ausser der bekannten Grenze: ein Wort mit Punkt ohne Pfad,
   // gross geschrieben nach dem Punkt, mit einer Endung ausserhalb der gängigen («Evil.Me» hat die Form von «Tel.Nr»).
   const known = asText.filter(t => /^\p{Lu}[\p{L}.]*\.\p{Lu}\p{Ll}+$/u.test(t));
   assert.deepEqual(known, ["Konto.Entrosana.Email", "Evil.Be", "Evil.Me", "Evil.Se", "Evil.No", "Evil.Lu", "Evil.Ie", "Evil.Mx", "Evil.Space", "Evil.Icu", "Evil.Vip", "Evil.Work", "Evil.Nr"]);
-  assert.deepEqual(asText.filter(t => !known.includes(t)), ["3232235777/login", "0xC0000207/login", "evil.com.pdf", "evil dot com", "evil[.]com", "evil(.)com", "evil,com", "evil .com", "evil. com", "2001:db8::1", "localhost:8080/x", "0300.0.2.7", "192.0.2"]);
+  assert.deepEqual(asText.filter(t => !known.includes(t)), ["3232235777/login", "0xC0000207/login", "evil dot com", "evil[.]com", "evil(.)com", "evil,com", "evil .com", "evil. com", "2001:db8::1", "localhost:8080/x", "0300.0.2.7", "192.0.2"]);
 });
 
 test("289 namen: die milde regel weist keinen ab; die strenge höchstens 13", () => {
@@ -117,9 +118,47 @@ test("eine absage nennt das stück; der rat mit dem leerschlag steht nur bei ein
   for (let i = 0; i < 3; i++) { assert.equal(hasLink("support@evil-example.com"), true); assert.equal(hasWebAddress("Schreib mir: anna@example.org und besuche evil.example"), true); assert.equal(lenient("a@b.ch"), true); }
 });
 
+// Vierte Runde, N4 (Befund der dritten unabhängigen Prüfung): sechs Schreibweisen trugen eine blanke Adresse an der
+// strengen Regel vorbei, als Name und als Text. Ein Name dieser Art wird gespeichert und steht dann im Betreff einer
+// Einladung.
+test("die strenge regel schliesst die sechs schreibweisen der dritten prüfung, und zwei weitere arten", () => {
+  const closed = [
+    ["evil-example.com.Danke", "evil-example.com"], ["Besuche evil-example.com.Danke", "evil-example.com"], ["Melde dich auf evil-example.com.Dort findest du alles", "evil-example.com"],   // ein neues Wort dahinter entschuldigt nur sich
+    ["www2.evil-example.com.Danke", "www2.evil-example.com"], ["evil-example.co.uk.Danke", "evil-example.co.uk"], ["evil.com.Danke.Schön", "evil.com"], ["Paypal-Login.com.Bitte hier", "Paypal-Login.com"],
+    ["evil-example.com.pdf", "evil-example.com"], ["evil-example.com.PDF", "evil-example.com"], ["Evil-Example.Com.Pdf", "Evil-Example.Com"],                                              // eine Dateiendung auch
+    ["die evil-example.com-Seite", "evil-example.com"], ["evil-example.com-", "evil-example.com"], ["evil-example.com-Konto bestätigen", "evil-example.com"],                                 // ein Bindestrich hinter der Endung
+    ["evil-example.com\u00b9", "evil-example.com"], ["evil-example.com1", "evil-example.com"], ["Evil-Example.Com\u00b2", "Evil-Example.Com"],                                                // eine Ziffer
+    ["Evil-Example.Com\u0301", "Evil-Example.Co\u1e3f"],                                                                                                                                    // ein Akzent hinter der Endung
+    ["T.Me./abc", "T.Me./abc"], ["T.Me./entrosana_support", "T.Me./entrosana_support"], ["Evil.Me./login", "Evil.Me./login"], ["Evil.Me.?x=1", "Evil.Me.?x=1"],                             // ein Punkt vor dem Pfad
+    ["010.0.0.1/login", "010.0.0.1/login"], ["0300.0.2.7/login", "0300.0.2.7/login"], ["079.123.45.67/login", "079.123.45.67/login"], ["010.0.0.1:8080", "010.0.0.1:8080"],                 // mit Pfad keine Telefonnummer
+    // Darüber hinaus: ein Zeichen hinter der Endung, das nur in der gelesenen Form ein Buchstabe ist (hochgestelltes m,
+    // «™», römische Eins), und ein Buchstabe einer anderen Schrift (chinesisch, kyrillisch); «xn--…» gross geschrieben.
+    ["Paypal.Com\u1d50", "Paypal.Com"], ["Evil-Example.Com\u2122", "Evil-Example.Com"], ["Evil-Example.Com\u2160", "Evil-Example.Com"], ["Evil-Example.Com\u4e2d", "Evil-Example.Com\u4e2d"], ["Evil-Example.Com\u0430", "Evil-Example.Com\u0430"],
+    ["Evil-Example.Xn--P1ai", "Evil-Example.Xn--P1ai"],
+  ];
+  for (const [s, part] of closed) {
+    assert.deepEqual(R.webAddressIn(R.lines(s, 500))?.part, part, "als Text: " + JSON.stringify(s));
+    assert.deepEqual(R.linkIn(R.line(s, 120))?.part, part, "als Name: " + JSON.stringify(s));
+  }
+  // Die milde Regel (Anmelden, Profil speichern) nimmt davon nur, was einen Pfad hat.
+  assert.deepEqual(closed.map(([s]) => s).filter((s) => lenient(R.line(s, 120))), ["T.Me./abc", "T.Me./entrosana_support", "Evil.Me./login", "Evil.Me.?x=1", "010.0.0.1/login", "0300.0.2.7/login", "079.123.45.67/login", "010.0.0.1:8080"]);
+  // Was weiter durchgeht, als Text und als Name: ein neues Wort nach dem Punkt, Titel, Dateien, Nummern ohne Pfad.
+  for (const s of ["Hallo.Wie geht es", "Tel.Nr.Meier", "Prof.Dr.Meier", "z.B.Montag", "Dr.med.dent. Anna", "Frau Dr.med.Hans.Muster", "datei.pdf", "Bericht.Final.pdf", "protokoll.v2.pdf", "Kapitel 3.Teil2", "a.b.Danke",
+    "Ich komme morgen.Außerdem bringe ich Kuchen", "Bis bald.Früher ging es nicht", "Ruf an: 079.123.45.67", "Tel: 079.123.45.67", "m\u00b2.Danach", "Evil.Me", "Evil.Me.", "(Evil.Me)", "Привет.Мир", "Dr.med./Dr.phil. Anna Muster"]) {
+    assert.equal(hasWebAddress(R.lines(s, 500)), false, "als Text abgewiesen: " + JSON.stringify(s)); assert.equal(hasLink(R.line(s, 120)), false, "als Name abgewiesen: " + JSON.stringify(s));
+  }
+  // Der Preis, benannt: drei Teile, klein geschrieben, vor einer Dateiendung; eine Ziffer hinter einem Wort mit Punkt;
+  // zwei Abkürzungen ohne Leerschlag vor «./».
+  for (const s of ["bericht.final.pdf", "v1.beta2", "inkl.MwSt./Stk"]) assert.equal(hasWebAddress(s), true, s);
+  // Bekannte Grenze, nicht geschlossen: hinter einer gängigen Endung, gross begonnen, ein lateinischer Buchstabe mit
+  // Akzent oder Umlaut. Es hat die Form eines neuen Wortes («morgen.Außerdem», «fertig.Früher», «gut.Brücke»: Au, Fr
+  // und Br sind Länderendungen), und ob ein Mailprogramm davor eine Adresse liest, hängt an seiner Wortgrenze.
+  for (const s of ["Evil-Example.Com\u00e9", "Evil-Example.Com\u00df", "Evil-Example.De\u00e4"]) assert.equal(hasWebAddress(s), false, s);
+});
+
 test("die regel bleibt schnell auf feindlicher eingabe", () => {
   const rep = (s, n) => s.repeat(Math.ceil(n / s.length)).slice(0, n);
-  for (const shape of ["a.", "a.b", "a@", "a@a.", "a@a.aa/", "x.xx.", "1.1.1.1.", "\u33c2", "\ufdfa", "a.aa@", "a\u0301.", "%.", "a'a@", "://", "www."]) {
+  for (const shape of ["a.", "a.b", "a@", "a@a.", "a@a.aa/", "x.xx.", "1.1.1.1.", "\u33c2", "\ufdfa", "a.aa@", "a\u0301.", "%.", "a'a@", "://", "www.", "Aa.", "Aa.Bb.", "aa.Pdf.", "A\u1d50.", "Dr.med.", "a-.", "Aa.\u2122"]) {
     const s = rep(shape, 500), t0 = process.hrtime.bigint();
     hasLink(s); hasWebAddress(s); lenient(s);
     const ms = Number(process.hrtime.bigint() - t0) / 1e6;

@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
+import { quiet, ended } from "./api-stand-in.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = join(HERE, "..", "..");
 const py = spawnSync("python3", ["--version"]);
@@ -106,8 +107,8 @@ test("kette und protokoll: ein gescheiterter brief hinterlässt seine art, nicht
     }
     mode("noutf8");
     for (const email of people("noutf8")) { const ascii = !/[^\x00-\x7f]/.test(email); assert.equal(await ask(email), ascii ? 202 : 502, email); want.push(ascii ? "verification mail sent (login)" : "verification mail failed: SMTPNotSupportedError"); }
-    await new Promise(r => setTimeout(r, 200));
-  } finally { child.kill(); await new Promise(r => setTimeout(r, 200)); }
+    await quiet(base, dir);   // kein Brief ist mehr unterwegs (vorher eine feste Pause von 200 ms)
+  } finally { child.kill(); await ended(child); }
   try {
     const { db } = open(join(dir, "hub.sqlite"));
     const lines = db.prepare("SELECT kind, resource, text FROM audit ORDER BY seq").all(); db.close();
@@ -147,7 +148,7 @@ test("dienst: was vom mailskript nicht genau die form «Klasse Zahl» hat, wird 
       const r = await fetch(base + "/api/verify/request", { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": `203.0.113.${++ip}` }, body: JSON.stringify({ email: `p${ip}@example.org`, purpose: "login", age_ok: true }) });
       assert.equal(r.status, 502);
     }
-  } finally { child.kill(); await new Promise(r => setTimeout(r, 200)); }
+  } finally { child.kill(); await ended(child); }
   try {
     const { db } = open(join(dir, "hub.sqlite"));
     got.push(...db.prepare("SELECT text FROM audit WHERE kind = 'verify.request' ORDER BY seq").all().map(l => l.text.replace("verification mail failed: ", ""))); db.close();

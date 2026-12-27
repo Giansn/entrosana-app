@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import * as R from "../contributions.mjs";
+import { quiet, ended } from "./api-stand-in.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const { visible, line, lines, EMAIL, INVISIBLE } = R;
@@ -226,7 +227,8 @@ runpy.run_path(os.environ["REAL_MAIL"], run_name="__main__")
   const port = await freePort(), base = `http://127.0.0.1:${port}`;
   const child = spawn(process.execPath, [join(HERE, "..", "server.mjs")], { stdio: "ignore", env: { ...process.env, HOME: dir, PORT: String(port), DB_PATH: join(dir, "hub.sqlite"), LOG: join(dir, "api.log"),
     MAIL_SEND: stub, MAIL_OUT: out, REAL_MAIL: join(HERE, "..", "..", "tools", "mail-send.py"), PYTHONDONTWRITEBYTECODE: "1", INBOX: "inbox@example.org" } });
-  const down = async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); };
+  const down = async () => { child.kill(); await ended(child); };
+  const settle = () => quiet(base, dir);   // kein Brief ist mehr unterwegs (vierte Runde; vorher eine feste Pause von 300 ms)
   const clean = () => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   for (let i = 0; ; i++) {
     if (child.exitCode !== null) { clean(); throw new Error("server exited at start (" + child.exitCode + ")"); }
@@ -239,7 +241,7 @@ runpy.run_path(os.environ["REAL_MAIL"], run_name="__main__")
     return { s: r.status, j: await r.json().catch(() => ({})) };
   };
   const mails = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
-  return { id, call, mails, down, clean, db: () => open(join(dir, "hub.sqlite")).db };
+  return { id, call, mails, down, settle, clean, db: () => open(join(dir, "hub.sqlite")).db };
 }
 
 test("name, titel und worte einer einladung: was zur schreibung gehört, wird gespeichert und verschickt, wie es getippt wurde", { skip: spawnSync("python3", ["--version"]).status !== 0 && "python3 fehlt" }, async () => {
@@ -266,7 +268,7 @@ test("name, titel und worte einer einladung: was zur schreibung gehört, wird ge
     assert.equal(refused.s, 400); assert.equal(refused.j.error, "the message must not contain a link or web address: «evil.com/x» looks like one");
     const mixed = await s.call("POST", "/api/me/invites", { email: "ziel-y@example.org", message: "An" + J + "na kommt" + Z + " auch, " + "\u{1f469}" + J + "a, a" + V + ", " + "\u0639" + Z + Z + "\u0631, a" + Z + "\u0639" });
     assert.equal(mixed.s, 200, JSON.stringify(mixed.j)); assert.equal(mixed.j.item.message, "Anna kommt auch, \u{1f469}a, a, \u0639\u0631, a\u0639");
-    await new Promise(r => setTimeout(r, 300));
+    await s.settle();
    } finally { await s.down(); }
     const m = s.mails(), db = s.db();
     for (const [i, k] of words.entries()) {
@@ -314,7 +316,7 @@ test("ein bindezeichen direkt hinter einem vokaltilger bleibt: name, titel und w
     // Wortende (Devanagari-Vokalzeichen, persischer Buchstabe) geht das Bindezeichen heraus wie bisher.
     const gone = await s.call("PATCH", "/api/me", { name: "\u0e01\u0e3a" + J + " \u0915\u093e" + J + " " + ALI + Z });
     assert.equal(gone.s, 200, JSON.stringify(gone.j)); assert.equal(gone.j.name, "\u0e01\u0e3a \u0915\u093e " + ALI);
-    await new Promise(r => setTimeout(r, 300));
+    await s.settle();
    } finally { await s.down(); }
     const m = s.mails(), db = s.db();
     for (const [i, k] of [JOHN, SAT].entries()) {

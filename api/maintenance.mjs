@@ -14,6 +14,7 @@
 import { append } from "./audit.mjs";
 
 export const DAYS = 7;
+export const PURGE_STEP = 200;   // so viele Platzhalter löscht das Aufräumen in einer Transaktion (siehe unten)
 
 // Jede Regel läuft in ihrer eigenen Transaktion (2026-12-27, Audit Fund 8). Vorher liefen alle in einer, und als
 // verwaist galt jedes Konto ohne Beitrag, Rolle und gültige Marke: also jede Person, die sich 30 Tage nicht
@@ -26,9 +27,10 @@ export function purge(db, now = new Date()) {
   const cutoff = new Date(now.getTime() - DAYS * 86400e3).toISOString();
   const out = { contributions: 0, actors: 0, verifications: 0, tokens: 0, requests: 0, applications: 0, invites: 0 };
   const failed = [];
+  // Eine Regel kann in mehreren Transaktionen laufen (die Platzhalter unten): was eine davon geräumt hat, zählt dazu.
   const rule = (name, fn) => {
     db.exec("BEGIN IMMEDIATE");
-    try { out[name] = fn(); db.exec("COMMIT"); } catch (e) { db.exec("ROLLBACK"); out[name] = 0; failed.push(`${name}: ${e.message}`); }
+    try { const n = fn(); db.exec("COMMIT"); out[name] += n; } catch (e) { db.exec("ROLLBACK"); failed.push(`${name}: ${e.message}`); }
   };
   rule("contributions", () => db.prepare("DELETE FROM contributions WHERE status = 'received' AND created < ?").run(cutoff).changes);
   rule("verifications", () => db.prepare("DELETE FROM verifications WHERE (used IS NOT NULL AND used < ?) OR (used IS NULL AND expires < ?)").run(cutoff, cutoff).changes);
@@ -42,22 +44,52 @@ export function purge(db, now = new Date()) {
   // Code (ein Schritt zurück nach 025), dann hat er Konten bestätigt, ohne confirmed zu setzen; die Kette weiss es
   // trotzdem (verify.ok, token.cli: dieselben Quellen wie in 025-confirmed.sql), und ein solches Konto geht hier nicht.
   // Wie dort zählen nur Zeilen, die nicht älter sind als das Konto (zweite Runde, B1): Nummern werden wiederverwendet.
+  // In einem Durchgang über die Kette, und der ausserhalb der Schreibsperre (2026-12-27, vierte Runde, N3; Vorschlag
+  // der dritten unabhängigen Prüfung, hier um zwei Dinge erweitert). Die eine Anweisung, die hier stand, fragte die
+  // Kette für jeden Kandidaten einzeln (NOT EXISTS … FROM audit, kein Index passt), und das in ihrer Schreibtransaktion:
+  // 1000 fällige Platzhalter bei 400 000 Zeilen hielten die Datenbank 29,9 Sekunden. Jeder Schreibzugriff des Dienstes
+  // wartete in dieser Zeit fünf Sekunden und scheiterte dann, und ein Brief, der währenddessen zurückkam, beendete ihn.
+  // Jetzt: erst die Kandidaten ohne die Kette; dann ein Durchgang über die Zeilen der zwei Arten, wie in
+  // confirmFromChain(); beides nur lesend. Gesperrt wird erst zum Löschen, in Stücken von PURGE_STEP Zeilen, je in einer
+  // eigenen Transaktion: zwischen zwei Stücken kommt jeder andere Schreibzugriff an die Reihe, wie viele Platzhalter es
+  // auch sind (das Löschen einer Zeile durchsucht jede Tabelle, die auf Konten zeigt und dafür keinen Index hat).
+  // Zwischen Lesen und Löschen kann sich etwas ändern: darum prüft das Löschen selbst noch einmal, was sich ohne die
+  // Kette prüfen lässt (dieselbe Zeile, noch nicht bestätigt, kein Vorschlag, keine Rolle, keine Marke). Eine
+  // Bestätigung, die in dieser Zeit geschieht, setzt confirmed (GET /api/verify, admin.mjs token).
+  // Dieselbe Entscheidung wie vorher: die Ressource wird als ganzes Wort verglichen («actor:12», nicht «actor:012»),
+  // die Zeit als Zeichenkette.
   const stuck = [];
-  rule("actors", () => {
-    const orphans = db.prepare(`SELECT id FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
+  let due = [];
+  try {
+    const candidates = db.prepare(`SELECT id, created FROM actors a WHERE a.kind = 'email' AND a.confirmed IS NULL AND a.created < ?
       AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = a.id)
       AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)
-      AND NOT EXISTS (SELECT 1 FROM audit x WHERE x.t >= a.created AND ((x.kind = 'verify.ok' AND x.actor_id = a.id) OR (x.kind = 'token.cli' AND x.resource = 'actor:' || a.id)))`).all(cutoff);
-    let n = 0;
-    for (const a of orphans) { try { db.prepare("DELETE FROM actors WHERE id = ?").run(a.id); n++; } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
-    return n;
-  });
+      AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = a.id)`).all(cutoff);
+    if (candidates.length) {   // ohne Kandidaten wird die Kette gar nicht gelesen
+      const since = new Map(candidates.map((a) => [a.id, a.created])), byResource = new Map(candidates.map((a) => ["actor:" + a.id, a.id])), confirmed = new Set();
+      for (const x of db.prepare("SELECT kind, actor_id, resource, t FROM audit WHERE kind IN ('verify.ok', 'token.cli')").iterate()) {
+        const id = x.kind === "verify.ok" ? x.actor_id : byResource.get(x.resource), created = since.get(id);
+        if (created !== undefined && x.t >= created) confirmed.add(id);
+      }
+      due = candidates.filter((a) => !confirmed.has(a.id));
+    }
+  } catch (e) { failed.push(`actors: ${e.message}`); }
+  for (let i = 0; i < due.length; i += PURGE_STEP) {
+    rule("actors", () => {
+      const gone = db.prepare(`DELETE FROM actors WHERE id = ? AND created = ? AND kind = 'email' AND confirmed IS NULL
+        AND NOT EXISTS (SELECT 1 FROM contributions c WHERE c.actor_id = actors.id)
+        AND NOT EXISTS (SELECT 1 FROM roles r WHERE r.actor_id = actors.id)
+        AND NOT EXISTS (SELECT 1 FROM actor_tokens t WHERE t.actor_id = actors.id)`);
+      let n = 0;
+      for (const a of due.slice(i, i + PURGE_STEP)) { try { n += Number(gone.run(a.id, a.created).changes); } catch (e) { stuck.push(`actor ${a.id}: ${e.message}`); } }
+      return n;
+    });
+  }
   if (stuck.length) failed.push("actors: " + stuck.join(", "));
   if (Object.values(out).some(n => n > 0) || failed.length) {
     append(db, { kind: "purge", actor_id: null, resource: null,
       text: `retention ${DAYS}d: ${out.invites} unanswered invitation(s), ${out.contributions} unconfirmed contribution(s), ${out.actors} orphan actor(s), ${out.verifications} verification(s), ${out.tokens} token(s), ${out.requests} request(s), ${out.applications} decided application(s) removed`
-        + (failed.length ? ` · failed: ${failed.map(f => f.split(":")[0]).join(", ")}` : "") });
+        + (failed.length ? ` · failed: ${[...new Set(failed.map(f => f.split(":")[0]))].join(", ")}` : "") });
   }
   if (failed.length) throw Object.assign(new Error("purge: " + failed.join("; ")), { out, failed });
   return out;
@@ -88,37 +120,75 @@ export function confirmFromChain(db) {
 }
 
 // Alles, was der Hub über einen Akteur hält, als eine Antwort.
-export function exportActor(db, actor) {
-  const contributions = db.prepare("SELECT * FROM contributions WHERE actor_id = ? ORDER BY id").all(actor.id)
-    .map(c => ({ ...c, files: JSON.parse(c.files_json || "[]"), records: JSON.parse(c.trail_json || "[]"), files_json: undefined, trail_json: undefined }));
-  const ids = contributions.map(c => "contribution:" + c.id);
-  // Nur Zeilen aus der eigenen Zeit (2026-12-27, dritte Runde, E8): Nummern werden wieder vergeben, die Kette vergisst
-  // nichts. Ohne die Bedingung enthielt der Export eines Kontos mit wiederverwendeter Nummer die Zeilen des früheren
-  // Kontos, und zu einem Vorschlag mit wiederverwendeter Nummer die des früheren Vorschlags. Eine Zeile zum Konto zählt
-  // ab dessen Entstehen, eine zu einem Vorschlag ab dessen Entstehen (dieselbe Bedingung wie in 025 und im Aufräumen).
-  const since = new Map(contributions.map(c => ["contribution:" + c.id, c.created]));
-  since.set("actor:" + actor.id, (db.prepare("SELECT created FROM actors WHERE id = ?").get(actor.id) || actor).created);
-  const audit = (ids.length
-    ? db.prepare(`SELECT seq, t, kind, actor_id, resource, text FROM audit WHERE resource IN (${ids.map(() => "?").join(",")}) OR resource = ? ORDER BY seq`).all(...ids, "actor:" + actor.id)
-    : db.prepare("SELECT seq, t, kind, actor_id, resource, text FROM audit WHERE resource = ? ORDER BY seq").all("actor:" + actor.id))
-    .filter(l => l.t >= (since.get(l.resource) || ""));
-  const tokens = db.prepare("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?").all(actor.id);
-  const applications = db.prepare("SELECT id, text, created, decided, outcome, reason FROM applications WHERE actor_id = ? ORDER BY id").all(actor.id);
-  const requests = actor.email ? db.prepare("SELECT id, name, org, kind, text, created FROM requests WHERE email = ? ORDER BY id").all(actor.email) : [];
-  const journal = db.prepare("SELECT id, text, public, created, updated FROM journal WHERE actor_id = ? ORDER BY id").all(actor.id);
-  const invites = db.prepare("SELECT id, email, message, created, accepted FROM invites WHERE inviter_id = ? ORDER BY id").all(actor.id);
-  const services = db.prepare("SELECT id, name, what, grp, place, kind, target, interval_min, created, last_state, last_status, last_checked, last_beat FROM services WHERE actor_id = ? ORDER BY id").all(actor.id);
+// In Stücken, mit begrenztem Speicher (2026-12-27, vierte Runde, N2; Befund der dritten unabhängigen Prüfung). Bis
+// dahin holte der Export jede Zeile der Kette zum Konto auf einmal in den Speicher und sortierte danach aus, was vor
+// dessen Zeit lag (E8), dann wurde alles als ein Stück JSON gesetzt: ein Konto mit 400 000 eigenen Zeilen brachte den
+// Dienst von 70 auf 574 MB, und für 1,7 Sekunden antwortete er niemandem.
+// exportPieces() liefert denselben Text Stück um Stück (wer ihn ganz liest, liest dasselbe JSON, Zeichen für Zeichen;
+// die Schlüssel in derselben Folge). Jedes Stück kostet höchstens eine kurze Abfrage:
+//   · die Kette in Abschnitten von EXPORT_SPAN Zeilennummern, mit der Bedingung von E8 in der Abfrage: eine Zeile zum
+//     Konto zählt ab dessen Entstehen, eine zu einem Vorschlag des Kontos ab dessen Entstehen. Kein Index der Kette
+//     passt zur Frage; in Abschnitten gelesen, hält auch ein Konto mit wenigen Zeilen in einer langen Kette den Dienst
+//     nie länger an als für einen Abschnitt. Bis zur letzten Nummer beim Beginn: die Kette wächst nur hinten.
+//   · Anfragen ebenso (kein Index auf der Adresse); Vorschläge, Journal und Einladungen in Seiten von EXPORT_PAGE Zeilen
+//     nach ihrer Nummer; was klein bleibt (Bewerbungen, Dienste, Dateien, Punkte, Module, Sitzungen), auf einmal.
+// Zwischen zwei Stücken ist keine Abfrage offen: der Dienst (server.mjs, sendPieces) schreibt das Stück hinaus und
+// lässt andere Anfragen an die Reihe. Nichts wird gekürzt: der Export ist das Recht der Person auf das Ganze.
+// Ein Stück ist höchstens EXPORT_PIECE Zeichen und eine Zeile lang, was immer eine Seite hält: kleine Stücke räumt die
+// Speicherverwaltung von Node sofort wieder ab (gemessen an 1,2 Millionen Zeilen: der Dienst blieb unter 135 MB; mit
+// Stücken von einer Viertelmillion Zeichen stieg er auf 185).
+export const EXPORT_PAGE = 200, EXPORT_SPAN = 1000, EXPORT_PIECE = 32768;
+export function* exportPieces(db, actor, { now = new Date(), page = EXPORT_PAGE, span = EXPORT_SPAN, piece = EXPORT_PIECE } = {}) {
   // 2026-10-31 (Gap 1.6): Profilfelder aus der Zeile, nicht aus dem mitgegebenen Objekt; dazu Bild, Dateien, Punkte, Module.
   const row = db.prepare("SELECT * FROM actors WHERE id = ?").get(actor.id) || actor;
   const langs = String(row.langs || "").split(",").filter(Boolean);   // gespeichert als «de,fr»
   const avatar = row.avatar ? { type: row.avatar_type, updated: row.avatar_updated, base64: Buffer.from(row.avatar).toString("base64") } : null;
-  const files = db.prepare("SELECT id, name, label, type, size, sha256, public, created FROM files WHERE actor_id = ? ORDER BY id").all(actor.id)
-    .map(f => ({ ...f, public: !!f.public, download: `/api/files/${actor.id}/${f.id}/${encodeURIComponent(f.name)}` }));
-  const points = db.prepare("SELECT slug, created FROM points WHERE actor_id = ? ORDER BY created").all(actor.id);
-  const modules = db.prepare("SELECT slug, added FROM module_contributors WHERE actor_id = ? ORDER BY added").all(actor.id);
-  return { exported: new Date().toISOString(), actor: { id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar },
-           contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens };
+  yield `{"exported":${JSON.stringify(now.toISOString())},"actor":` + JSON.stringify({ id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar });
+  // Eine Liste: ihr Name, dann Seite um Seite, jede Seite in Stücken. Nach jeder Seite ein Stück, auch ein leeres: so
+  // kommt der Dienst zum Atmen, auch wenn Abschnitt um Abschnitt nichts für dieses Konto enthält.
+  function* list(name, pages, shape = (r) => r) {
+    yield `,${JSON.stringify(name)}:[`;
+    let first = true;
+    for (const rows of pages) {
+      let out = "";
+      for (const r of rows) { out += (first ? "" : ",") + JSON.stringify(shape(r)); first = false; if (out.length >= piece) { yield out; out = ""; } }
+      yield out;
+    }
+    yield "]";
+  }
+  // Jede Abfrage wird einmal vorbereitet und je Seite neu gestellt; zwischen zwei Seiten ist sie zurückgesetzt, nicht offen.
+  const all = function* (sql, ...args) { yield db.prepare(sql).all(...args); };
+  // sql endet auf «AND id > ? ORDER BY id LIMIT ?»: jede Seite beginnt hinter der letzten Nummer der vorigen.
+  const paged = function* (sql, ...args) { const st = db.prepare(sql); for (let last = 0; ;) { const rows = st.all(...args, last, page); yield rows; if (rows.length < page) return; last = rows[rows.length - 1].id; } };
+  // sql enthält «> ? AND … <= ?» für die Nummer: Abschnitt um Abschnitt bis max.
+  const spanned = function* (sql, max, ...args) { const st = db.prepare(sql); for (let from = 0; from < max; from += span) yield st.all(from, Math.min(from + span, max), ...args); };
+  const top = (table, column) => db.prepare(`SELECT COALESCE(MAX(${column}), 0) n FROM ${table}`).get().n;
+  yield* list("contributions", paged("SELECT * FROM contributions WHERE actor_id = ? AND id > ? ORDER BY id LIMIT ?", actor.id),
+    (c) => ({ ...c, files: JSON.parse(c.files_json || "[]"), records: JSON.parse(c.trail_json || "[]"), files_json: undefined, trail_json: undefined }));
+  yield* list("applications", all("SELECT id, text, created, decided, outcome, reason FROM applications WHERE actor_id = ? ORDER BY id", actor.id));
+  yield* list("requests", actor.email ? spanned("SELECT id, name, org, kind, text, created FROM requests WHERE id > ? AND id <= ? AND email = ? ORDER BY id", top("requests", "id"), actor.email) : []);
+  yield* list("journal", paged("SELECT id, text, public, created, updated FROM journal WHERE actor_id = ? AND id > ? ORDER BY id LIMIT ?", actor.id));
+  yield* list("invites", paged("SELECT id, email, message, created, accepted FROM invites WHERE inviter_id = ? AND id > ? ORDER BY id LIMIT ?", actor.id));
+  yield* list("services", all("SELECT id, name, what, grp, place, kind, target, interval_min, created, last_state, last_status, last_checked, last_beat FROM services WHERE actor_id = ? ORDER BY id", actor.id));
+  yield* list("files", all("SELECT id, name, label, type, size, sha256, public, created FROM files WHERE actor_id = ? ORDER BY id", actor.id),
+    (f) => ({ ...f, public: !!f.public, download: `/api/files/${actor.id}/${f.id}/${encodeURIComponent(f.name)}` }));
+  yield* list("points", all("SELECT slug, created FROM points WHERE actor_id = ? ORDER BY created", actor.id));
+  yield* list("modules", all("SELECT slug, added FROM module_contributors WHERE actor_id = ? ORDER BY added", actor.id));
+  // Nur Zeilen aus der eigenen Zeit (2026-12-27, dritte Runde, E8): Nummern werden wieder vergeben, die Kette vergisst
+  // nichts. Ohne die Bedingung enthielt der Export eines Kontos mit wiederverwendeter Nummer die Zeilen des früheren
+  // Kontos, und zu einem Vorschlag mit wiederverwendeter Nummer die des früheren Vorschlags. Eine Zeile zum Konto zählt
+  // ab dessen Entstehen, eine zu einem Vorschlag ab dessen Entstehen (dieselbe Bedingung wie in 025 und im Aufräumen).
+  // Seit der vierten Runde steht sie in der Abfrage: der Vorschlag wird über seine Nummer aus der Ressource gefunden
+  // (ein Griff je Zeile, wie viele Vorschläge das Konto auch hat) und muss dem Konto gehören.
+  yield* list("audit", spanned(`SELECT seq, t, kind, actor_id, resource, text FROM audit x WHERE seq > ? AND seq <= ?
+    AND ((resource = ? AND t >= ?) OR (substr(resource, 1, 13) = 'contribution:' AND EXISTS (SELECT 1 FROM contributions c
+      WHERE c.id = CAST(substr(x.resource, 14) AS INTEGER) AND c.actor_id = ? AND x.resource = 'contribution:' || c.id AND x.t >= c.created)))
+    ORDER BY seq`, top("audit", "seq"), "actor:" + actor.id, row.created, actor.id));
+  yield* list("tokens", all("SELECT created, expires, last_used FROM actor_tokens WHERE actor_id = ?", actor.id));
+  yield "}";
 }
+// Der ganze Export als ein Objekt: für Tests und für alles, was klein ist. Der Dienst schickt die Stücke.
+export function exportActor(db, actor, options) { return JSON.parse([...exportPieces(db, actor, options)].join("")); }
 
 // Ruhende Konten (2026-09-10): letzte Regung = jüngste Marke (last_used oder created), die jüngste Anmeldung laut Kette
 // (seit der dritten Runde, siehe lastActivity) oder das Konto selbst.

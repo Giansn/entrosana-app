@@ -12,6 +12,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { append } from "../audit.mjs";
 import { page } from "./page-stand-in.mjs";
+import { quiet, ended } from "./api-stand-in.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SERVER = join(HERE, "..", "server.mjs");
@@ -50,9 +51,11 @@ async function up(prepare = () => ({}), env = {}) {
   };
   const mails = () => existsSync(out) ? readFileSync(out, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l)) : [];
   const link = (to, n = -1) => /verify=([A-Za-z0-9_-]{20,})/.exec(mails().filter(m => m.to === to && /verify=/.test(m.text)).at(n).text)[1];
-  const settle = () => new Promise(r => setTimeout(r, 250));                         // Briefe gehen nach der Antwort hinaus
+  // Briefe gehen nach der Antwort hinaus: gewartet wird, bis keiner mehr unterwegs ist (vierte Runde; vorher 250 ms,
+  // und auf einer Maschine mit einem Kern ist ein Brief nach 250 ms nicht immer geschrieben).
+  const settle = () => quiet(base, dir);
   const signIn = async (email, name) => { await call("POST", "/api/verify/request", { email, purpose: "login", age_ok: true, name }); return (await call("GET", "/api/verify?token=" + link(email))).j; };
-  const down = async () => { child.kill(); await new Promise(r => setTimeout(r, 150)); };
+  const down = async () => { child.kill(); await ended(child); };
   return { ...extra, dir, call, mails, link, settle, signIn, down, db: () => open(join(dir, "hub.sqlite")).db, clean: () => rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) };
 }
 
