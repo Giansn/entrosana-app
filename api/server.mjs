@@ -284,6 +284,10 @@ async function startVerification(email, name, purpose, pageLang = null, contribu
   return r;
 }
 
+// Die Antwort, wo die Bestätigung des Alters fehlt: der Satz, und daneben das Feld age_required (2026-12-27, vierte
+// Runde, N9). Die Einladung trug es schon (409); jetzt auch der Vorschlag ohne Sitzung und die Anmeldung (400), damit
+// eine Seite das Feld liest und nicht den englischen Satz.
+const AGE_FIRST = Object.freeze({ error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
 // Schritt 1: Adresse nennen, Verweis per Mail erhalten. Antwort verrät nicht,
 // ob die Adresse bekannt ist.
 routes.set("POST /api/verify/request", async (ctx) => {
@@ -299,7 +303,7 @@ routes.set("POST /api/verify/request", async (ctx) => {
   // Die milde Regel (2026-12-27, dritte Runde, E3): nur die eindeutigen Formen, und die Absage nennt das Stück.
   const nameLink = plainLinkIn(name);
   if (nameLink) throw new HttpError(400, "the name must not contain a link, a web address or an e-mail address: " + looksLike(nameLink));
-  if (body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");   // 2026-09-10; nichts davon wird gespeichert
+  if (body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);   // 2026-09-10; nichts davon wird gespeichert
   // Die Anmeldung zählt je Postfach für sich (2026-12-27, zweite Runde, B7). Vorher teilte sie den Topf mit Vorschlag,
   // Anfrage, Kontakt und Einladung: fünf anonyme Formulare unter einer Adresse sperrten der Person die Anmeldung.
   // Dazu der Topf der Anmeldelinks (vierte Runde, N1c): ist er leer, wird hier abgewiesen und nichts geschrieben.
@@ -333,7 +337,7 @@ routes.set("GET /api/verify", (ctx) => {
   // Eine Einladung, die hier ankommt, legt ein neues Konto an: dafür braucht es dieselbe Bestätigung des Alters wie im
   // Anmeldeformular (2026-12-27, zweite Runde, B2; vorher entstand das Konto ohne die Frage). Ohne «age_ok=1» ist der
   // Verweis nicht verbraucht: /me stellt die Frage und ruft noch einmal. Nichts davon wird gespeichert.
-  if (purpose === "invite" && ctx.query.get("age_ok") !== "1") return send(ctx.res, 409, { error: "confirm that you are 13 or older, or register on behalf of a younger learner", age_required: true });
+  if (purpose === "invite" && ctx.query.get("age_ok") !== "1") return send(ctx.res, 409, AGE_FIRST);
   db.exec("BEGIN IMMEDIATE");
   let actor, existed = false;
   try {
@@ -439,7 +443,7 @@ routes.set("POST /api/contributions", async (ctx) => {
   // niemand). Vor jeder Grenze und bevor irgendetwas angelegt wird; nichts davon wird gespeichert. Wer mit dieser
   // Adresse angemeldet ist, hat die Frage beim Anmelden beantwortet.
   const own = !!(ctx.actor && ctx.actor.email && ctx.actor.email === email);
-  if (!own && body.age_ok !== true) throw new HttpError(400, "confirm that you are 13 or older, or register on behalf of a younger learner");
+  if (!own && body.age_ok !== true) return send(ctx.res, 400, AGE_FIRST);
   // A proposal carries no record trail (owner 2026-11-01): the device's trail stays on the device.
   // Whatever an older cached page still sends in trail/records/chain is ignored, not stored.
   const trail = "", trailJson = "[]", trailOk = null;
