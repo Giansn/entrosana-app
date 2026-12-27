@@ -2777,6 +2777,11 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 
 /* Verweise in grauem Hinweistext waren nur an der Farbe zu erkennen (WCAG 1.4.1) */
 .help a, .submit__rule a, .fine a{ text-decoration:underline; text-underline-offset:.16em }
+/* Ebenso im Fliesstext der Docs und in der Zeile der Beitragenden unter einer Modulkarte (2026-12-27, vierte Runde,
+   dritte Prüfung N5): das Cyan des Verweises hebt sich vom Text daneben nur 1.17:1 bis 1.27:1 ab, verlangt sind 3:1
+   oder ein Zeichen, das nicht Farbe ist. Überschriften, das Inhaltsverzeichnis und «Previous/Next» sind kein
+   Fliesstext und bleiben, wie sie sind. */
+.doc p a, .doc li a, .doc td a, .mcard__contact a{ text-decoration:underline; text-underline-offset:.16em }
 
 /* Kleine Ziele: mindestens 24 px hoch (WCAG 2.2, 2.5.8). Fusszeile der Leiste und der Landeseite, «‹ All modules». */
 .rail__end a, .solo__foot a{ display:inline-block; padding-block:.32rem }
