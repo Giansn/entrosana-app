@@ -102,6 +102,8 @@
     if (pr.langs && pr.langs.length) meta.appendChild(el("span", null, pr.langs.map(langName).join(" · ")));
     mid.appendChild(meta); hero.appendChild(mid);
     var act = el("div", "hero__act");
+    // Klein beim Knopf steht, wohin er führt. Am Telefon steht es neben ihm (portfolio.css); was dafür zu lang ist, auch der Satz über das Postfach, darunter über die ganze Breite.
+    var where = function (cls, text) { return el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : ""), text); };
     // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
     // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
@@ -109,8 +111,8 @@
     var cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
     // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
     // Kopie, Betreff und Text im Brief des Besuchers aus.
-    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
-    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"))); }
+    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(where("hero__contact", p.contact)); }
+    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(where("hero__contact", t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"))); }
     hero.appendChild(act); sec.appendChild(hero);
 
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
@@ -120,7 +122,7 @@
     // Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
     if (HTTPS.test(p.portfolio_url || "")) {
       var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb", t("profile.portfolio.button", "Portfolio")), ar = el("span", "pfb__i", "↗");
-      var at = el("span", "pfb__a muted", to.length > 48 ? to.split(/[/?#]/)[0] : to); at.id = "pf-to";
+      var at = where("pfb__a", to.length > 48 ? to.split(/[/?#]/)[0] : to); at.id = "pf-to";
       pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; pb.setAttribute("aria-describedby", "pf-to"); ar.setAttribute("aria-hidden", "true");
       pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.insertBefore(at, cb);
       hero.className = "hero hero--pf"; cb.className = "btn btn--ghost";

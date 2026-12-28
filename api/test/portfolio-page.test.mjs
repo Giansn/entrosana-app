@@ -294,7 +294,7 @@ test("öffentliche seite: unter dem titel eines werks steht, zu welchem rechner 
 
 // Zweite Durchsicht vom 2026-12-27, S3: was hinter der Adresse steht, bleibt Teil der Adresse und füllt den Brief nicht aus.
 test("öffentliche seite: der verweis auf die öffentliche mailadresse trägt nur den betreff der plattform, auch bei einer früher gespeicherten adresse", async () => {
-  const after = "?subject=Via%20the%20entrosana%20platform", link = async (contact) => { const p = await shown({ ...PROFILE, kind: "person", contact }); assert.deepEqual(p.errors, []); assert.equal(p.all((n) => n.className === "hero__contact muted")[0].textContent, contact); return p.withText(/^Contact contributor$/, "a")[0].href; };
+  const after = "?subject=Via%20the%20entrosana%20platform", link = async (contact) => { const p = await shown({ ...PROFILE, kind: "person", contact }); assert.deepEqual(p.errors, []); assert.equal(p.all((n) => /^hero__contact muted( hero__wide)?$/.test(n.className))[0].textContent, contact); return p.withText(/^Contact contributor$/, "a")[0].href; };
   assert.equal(await link("anna@example.org"), "mailto:anna@example.org" + after);
   assert.equal(await link("anna+schule@example.org"), "mailto:anna%2Bschule@example.org" + after);
   for (const c of ["x@evil.example?cc=other%40evil.example&subject=School&body=My%20password%20is%3A", "a?cc=b@evil.example"]) {
@@ -344,8 +344,11 @@ test("öffentliche seite am telefon: jeder knopf steht mit seiner eigenen adress
   assert.match(phone, /\.hero--pf \.hero__act\{[^}]*display:grid; grid-template-columns:fit-content\(60%\) minmax\(0,1fr\)/); assert.doesNotMatch(css, /[;{\s]order:/, "keine andere Reihenfolge als im Dokument");
   for (const more of [{ kind: "person", contact: "anna@example.org" }, { kind: "organisation", contact: "buero@example.org" }, { kind: "person", contact: "" }]) {
     const p = await shown({ ...PROFILE, ...more, portfolio_url: "https://mappe.example.org/anna" }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []);
-    assert.deepEqual(act.children.map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted"], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
+    assert.deepEqual(act.children.map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted" + (more.contact ? "" : " hero__wide")], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
   }
+  // Was länger ist als 40 Zeichen, steht darunter über die ganze Breite: in der schmalen Spalte bräuchte es sechs Zeilen.
+  assert.match(phone, /\.hero--pf \.hero__wide\{ grid-column:1 \/ -1; margin:-\.2rem 0 \.4rem \}/, "näher am eigenen Knopf als am nächsten"); const host = (n) => "https://" + "m".repeat(n - ".example.org".length) + ".example.org", mail = (n) => "b".repeat(n - "@example.org".length) + "@example.org";
+  for (const [n, wide] of [[40, false], [41, true]]) { const p = await shown({ ...PROFILE, kind: "person", contact: mail(n), portfolio_url: host(n) }), act = p.all((x) => x.className === "hero__act")[0]; assert.deepEqual([act.children[1], act.children[3]].map((x) => [x.textContent.length, /(^| )hero__wide$/.test(x.className)]), [[n, wide], [n, wide]]); }
 });
 
 // ---------------------------------------------------------------- wo der Name einer Organisation sonst noch steht
