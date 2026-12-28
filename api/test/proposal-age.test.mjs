@@ -89,7 +89,7 @@ test("vorschlag: ob die bestätigung des alters fehlt, sagt das feld age_require
   const asked = async (body, what) => {
     const k = await form({ store, answer: refusing(body) }); assert.equal(k.label.length, 0); k.fill(); await k.send(); const q = k.ask();
     assert.equal(k.posts.length, 1); assert.equal(q.label.length, 1, what + ": die Seite zeigt die Frage nicht"); assert.equal(q.alert[0].textContent, "Please confirm this first."); assert.equal(k.p.focused(), q.box, what);
-    assert.doesNotMatch(k.p.text(), /Not sent/, what); assert.match(k.p.text(), /One field needs attention\./);
+    assert.doesNotMatch(k.p.text(), /Not sent/, what); assert.match(k.p.text(), /Your sign-in on this device has ended; sign in again in a second tab, then try again here\./);   // seit 28.12. steht da auch, warum gefragt wird
     q.box.checked = true; q.box.fire("change"); await k.send(); assert.equal(k.posts.length, 2, what); assert.equal(k.posts[1].age_ok, true); assert.match(k.p.text(), /Received as #9\./);
   };
   const notAsked = async (body, says, what) => {

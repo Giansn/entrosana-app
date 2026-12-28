@@ -191,3 +191,25 @@ test("anmeldung zu ende: der text bleibt, der satz schickt in einen zweiten tab,
   // Das Fenster für einen Dienst steht in services.html; hier zählt, dass es denselben Satz sagt. Bedient wird es im Browser geprüft.
   assert.match(readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8"), /I\.sentence\(r\.s === 401 \? I\.t\("me\.why\.signedOut",/);
 });
+
+// Der Vorschlag ist der eine Weg, auf dem der Dienst nicht 401 sagt: wer nicht angemeldet ist, darf ihn auch schicken und wird nach dem Alter gefragt. Die Seite las die
+// Anmeldung nur beim Öffnen und schickte darum auch nach der zweiten die alte.
+const proposal = async ({ store = signed(), answer }) => { const posts = [], p = await open(["assets/submit.js"], { hosts: ["submit"], path: "/contribute/submit", store, api: { "POST /api/contributions": (r) => { posts.push([r.headers.Authorization || null, r.body.age_ok === true]); return answer(r); } } });
+  const f = p.all((n) => n.tag === "form")[0], inputs = f.querySelectorAll("input"), text = f.querySelectorAll("textarea")[0], T = "Was es tut, in genug Worten."; const mail = inputs.filter((i) => i.type === "email")[0];
+  inputs.filter((i) => i.type === "text")[0].value = "Anna Meier"; mail.value = "anna@example.org"; inputs.filter((i) => i.type === "text")[1].value = "Ein Titel"; for (const s of f.querySelectorAll("select")) s.value = "social"; p.type(text, T);
+  const age = () => p.withText(/^I am 13 or older\.$/, "span").map((n) => n.parentNode.querySelector("input"))[0]; return { p, posts, text, T, mail, age, send: async () => { f.fire("submit"); await p.settle(); } }; };
+const service = (r) => (r.headers.Authorization === "Bearer neu" ? [202, { ok: true, id: 7, status: "confirmed", mail: null }] : r.body.age_ok === true ? [202, { ok: true, id: 8, status: "received", mail: true }] : [400, { error: "confirm that you are 13 or older", age_required: true }]);
+
+test("vorschlag mit beendeter anmeldung: die seite sagt es, und nach der anmeldung in einem zweiten tab geht er angemeldet hinaus, ohne die frage nach dem alter", async () => {
+  let k = await proposal({ answer: service }); assert.equal(k.age(), undefined); await k.send();
+  assert.deepEqual([k.posts, k.text.value, !!k.age(), k.p.focused() === k.age()], [[["Bearer tok", false]], k.T, true, true]); assert.match(k.p.text(), ENDED, "warum gefragt wird, steht nicht da");
+  signInElsewhere(k.p); await k.send(); assert.deepEqual([k.posts[1], k.age()], [["Bearer neu", false], undefined]); assert.match(k.p.text(), /Received and confirmed as contribution #7\./);
+  // Wer sich nicht wieder anmeldet, bestätigt das Alter und sendet mit einem Link per Mail, wie bisher. Ohne das Häkchen geht nichts hinaus: dieselbe beendete Anmeldung zählt nicht als neue.
+  k = await proposal({ answer: service }); await k.send(); await k.send(); assert.equal(k.posts.length, 1); assert.ok(k.age()); k.age().checked = true; await k.send(); assert.deepEqual(k.posts[1], ["Bearer tok", true]); assert.match(k.p.text(), /Received as #8\./);
+  // Abgemeldet geöffnet und inzwischen angemeldet: dasselbe. Unter einer anderen Adresse als der im Formular bleibt die Frage.
+  for (const [email, asked] of [["anna@example.org", false], ["bruno@example.org", true]]) { k = await proposal({ store: {}, answer: service }); assert.ok(k.age()); k.p.storage[TOKEN] = JSON.stringify({ token: "neu", expires: LATER, id: 3, email }); await k.send(); assert.deepEqual([k.posts.length, !!k.age()], asked ? [0, true] : [1, false], email); }
+  // Eine andere Adresse im Formular: der Dienst fragt nach dem Alter, aber die Anmeldung ist nicht zu Ende, und die Seite behauptet es nicht.
+  k = await proposal({ answer: service }); k.mail.value = "bruno@example.org"; await k.send(); assert.ok(k.age()); assert.doesNotMatch(k.p.text(), /has ended/); assert.match(k.p.text(), /One field needs attention\./);
+  // Ein 401 gibt der Dienst hier heute nicht; käme eines, stünde derselbe Satz da und keine Zahl.
+  k = await proposal({ answer: () => [401, { error: "no actor" }] }); await k.send(); assert.match(k.p.text(), ENDED); assert.doesNotMatch(k.p.text(), /401/); assert.equal(k.text.value, k.T);
+});
