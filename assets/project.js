@@ -1161,6 +1161,7 @@
     var now = new Date().toISOString();
     var np = { id: pid, name: (hubP && hubP.title) || (seed && seed.title) || pid, seed: pid, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
       tasks: steps.map(function (s, i) { return taskObj({ id: uid("t"), content: s.t, description: s.n, instructions: s.i || "", section_id: s.done ? "done" : "pending", checked: s.done, order: i, added_at: now }); }) };
+    if (window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage({ now: np });   // gibt ihr das Kürzel ihrer Texte (app.js, sum)
     state.projects[pid] = np; state.active = pid; save();
     try { if (window.__hub && !hubP) window.__hub.record("open", t("app.line.opened", "Project opened from the checklist «{title}»", { title: np.name }), pid); } catch (e) {}
   });

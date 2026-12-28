@@ -181,7 +181,7 @@
       sections: [],
       steps: seed.steps.map(function (s, i) { return normTask({ content: s.t, description: s.n }, i); })
     };
-    state.projects[seedId] = p;
+    p.sum = sum(p); state.projects[seedId] = p;
     if (!state.created) state.created = p.opened;
     save(state);
     return record("open", I.t("app.line.opened", "Project opened from the checklist «{title}»", { title: seed.title }), seedId).then(function () { return p; });
@@ -297,26 +297,51 @@
   var PROPOSED = ["hub/004", "hub/005", "hub/006"], PROPOSED_FLAG = "entrosana-proposed:v2", OLD_STARTER = "contribute/003";
   function projectFromSeed(id, seed) {
     var now = new Date().toISOString(), stamp = Date.now().toString(36) + id.replace(/\W/g, "");
-    return { id: id, name: seed.title, seed: id, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
+    var p = { id: id, name: seed.title, seed: id, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
       tasks: seed.steps.map(function (s, i) { return { id: "t" + stamp + i, content: s.t || "", description: s.n || "", instructions: s.i || "", priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null }; }) };
+    p.sum = sum(p); return p;
   }
-  // Eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite (2026-12-28). Gespeichert ist ihr Text, wie er beim Anlegen war:
-  // wer die Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten. Unberührt heisst: alle Texte sind
-  // die der Plattform, alle in derselben Sprache, einer, die dieser Browser kennt, und sonst steht nichts an den Karten. Hat jemand abgehakt, verschoben, umgeschrieben, etwas
-  // dazugelegt oder weggenommen, bleibt die Checkliste ganz, wie sie ist. Dafür wird nichts Neues gespeichert: verglichen wird mit den Texten der Seite, dem
-  // Englischen darunter und den Wörterbüchern, die i18n.js sich merkt. Gilt für das Brett (name, tasks) und für die Kopie von openProject (title, steps).
+  // Eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite und im heutigen Wortlaut (2026-12-28). Gespeichert ist ihr Text, wie er beim
+  // Anlegen war: wer die Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten. Unberührt heisst: die Texte
+  // sind noch die, die die Plattform hineinschrieb, und sonst steht nichts an den Karten. Hat jemand abgehakt, verschoben, umgeschrieben, etwas dazugelegt oder
+  // weggenommen, bleibt die Checkliste ganz, wie sie ist. Gilt für das Brett (name, tasks) und für die Kopie von openProject (title, steps).
+  // sum an der Checkliste ist das Kürzel ihrer Texte, wie die Plattform sie zuletzt hineinschrieb. Stimmt es noch, hat niemand ein Wort geändert, gleich was das Team
+  // seither an der Vorlage tat: einen Schritt anders gesagt, eine Übersetzung erneuert, einen Schritt dazugelegt oder weggenommen. Vorher wurde nur der Wortlaut
+  // verglichen, und nach einer solchen Änderung blieb eine deutsche Checkliste auf englischen Seiten deutsch (dritte Durchsicht). Das Kürzel steht in dem Eintrag, den
+  // es ohnehin gibt, und sagt nichts über die Person: es ist aus unseren eigenen Texten gerechnet.
+  var CARD = [["content", "t"], ["description", "n"], ["instructions", "i"]];   // Feld der Karte, Feld der Vorlage
+  function sum(p) {
+    return I.hash(JSON.stringify([p.tasks ? p.name : p.title].concat((p.tasks || p.steps).map(function (x) { return CARD.map(function (c) { return x[c[0]] || ""; }); }))));
+  }
+  // Ohne stimmendes Kürzel (angelegt vor dieser Fassung, oder die Fassung davor hat die Texte umgestellt) entscheidet der Wortlaut: jeder Text neben dem, was die
+  // Plattform an seiner Stelle sagt oder sagte, verglichen mit den Texten der Seite, dem Englischen darunter und den Wörterbüchern, die i18n.js sich merkt.
   // WAS sind die Kürzel englischer Texte, die seit August an diesen Stellen standen und heute anders lauten; der Test nennt sie im Wortlaut.
   var WAS = ("dac59de9 57866857 57b64afe b2f9662b c40bf48b d308ec15 e999b71d a475773f fb09995b 4b78d851 3b258a55 65c68c60 1b69341a c9517392 3436848e be5aa8a9 " +
              "bca76982 0ee33e53 fc6d54a5 be858ea1 e293d7d6 d4542512 df749973 949ab84a a33acbe3 fde3e83b 0b10fc20 7845d2f5 3817c7bb 526c752e bbe43575 54f44579").split(" ");
-  var books = null;   // die gemerkten Wörterbücher der anderen Sprachen; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
-  function others() {
-    return (books = books || I.known.filter(function (l) { return l !== "en" && l !== I.lang; }).map(function (l) {
+  var books = null;   // die gemerkten Wörterbücher; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
+  function known() {
+    return (books = books || I.known.filter(function (l) { return l !== "en"; }).map(function (l) {
       try { return JSON.parse(localStorage.getItem("entrosana-app:i18n:" + l)).d || {}; } catch (e) { return {}; }
     }));
   }
+  function ours(p, seed, list, title, full) {
+    if (list.length !== seed.steps.length) return false;
+    var key = "seed." + p.seed.replace(/\//g, "."), all = [];
+    function add(text, s, g, at) { var now = s[g] || ""; all.push({ text: text || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
+    function said(d, a) { var v = d[a.key]; return v && typeof v === "object" ? v : { text: v }; }
+    add(p[title], seed, "title", ".title");
+    list.forEach(function (x, i) { CARD.forEach(function (c) { if (c[1] !== "i" || full) add(x[c[0]], seed.steps[i], c[1], ".steps." + i + "." + c[1]); }); });
+    // src ist das Kürzel des Englischen, aus dem eine Übersetzung entstand: ist sie überholt, das frühere.
+    function english(a) { var h = I.hash(a.text); return a.text === a.en || WAS.indexOf(h) >= 0 || known().some(function (d) { return said(d, a).src === h; }); }
+    // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
+    // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28). Wo die Übersetzung fehlt oder überholt ist, steht auf Seiten dieser Sprache das Englische.
+    return all.every(function (a) { return a.text === a.now; }) || all.every(english) || known().some(function (d) {
+      return all.every(function (a) { var v = said(d, a); return v.text === a.text || ((!v.text || (v.src && v.src !== I.hash(a.en))) && english(a)); });
+    });
+  }
   function turn(p) {
     var seed = p && seeds[p.seed], list = p && (p.tasks || p.steps), title = p && p.tasks ? "name" : "title";
-    if (!seed || !seed.steps || !Array.isArray(list) || list.length !== seed.steps.length) return false;
+    if (!seed || !seed.steps || !Array.isArray(list)) return false;
     if (I.lang !== "en" && !seed.__en) return false;       // ohne Wörterbuch ist auch die Vorlage englisch
     // Zuerst, was sich ohne Wörterbuch sehen lässt: an einer unberührten Karte steht neben ihren Texten nur, was jede hat.
     var own = list.some(function (x, i) {
@@ -327,24 +352,19 @@
       });
     });
     if (own) return false;
-    // Dann jeder Text neben dem, was die Plattform an seiner Stelle sagt; die Kopie hat keine Anleitungen.
-    var full = list.some(function (x) { return x.instructions; }), key = "seed." + p.seed.replace(/\//g, "."), all = [];
-    function add(o, f, s, g, at) { var now = s[g] || ""; all.push({ o: o, f: f, text: o[f] || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
-    add(p, title, seed, "title", ".title");
-    list.forEach(function (x, i) {
-      var s = seed.steps[i], at = ".steps." + i + ".";
-      add(x, "content", s, "t", at + "t"); add(x, "description", s, "n", at + "n"); if (full) add(x, "instructions", s, "i", at + "i");
+    var was = p.sum, full = list.some(function (x) { return x.instructions; });   // die Kopie hat keine Anleitungen
+    if (was !== sum(p) && !ours(p, seed, list, title, full)) return false;
+    p[title] = seed.title || "";
+    var cards = seed.steps.map(function (s, i) {
+      // Ein Schritt mehr als beim Anlegen: an einer unberührten Karte steht nichts Eigenes, also ist die erste das Muster. Der Name folgt aus ihrem: zwei Reiter legen dieselbe Karte an.
+      var x = list[i] || Object.assign(JSON.parse(JSON.stringify(list[0])), { id: list[0].id + "-" + i });
+      ["order", "child_order"].forEach(function (k) { if (k in x) x[k] = i; });
+      CARD.forEach(function (c) { if (c[1] !== "i" || full) x[c[0]] = s[c[1]] || ""; });
+      return x;
     });
-    function english(a) { return a.text === a.en || WAS.indexOf(I.hash(a.text)) >= 0; }
-    if (all.every(function (a) { return a.text === a.now; })) return false;             // steht schon in der Sprache der Seite
-    // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
-    // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28).
-    if (all.every(english)) { if (I.lang === "en") return false; }                        // auf einer englischen Seite ist auch ein früherer englischer Wortlaut in ihrer Sprache
-    else if (!others().some(function (d) {
-      return all.every(function (a) { var v = d[a.key]; if (v && typeof v === "object") v = v.text; return v ? v === a.text : english(a); });
-    })) return false;
-    all.forEach(function (a) { a.o[a.f] = a.now; });
-    return true;
+    if (p.tasks) p.tasks = cards; else p.steps = cards;
+    p.sum = sum(p);
+    return p.sum !== was;
   }
   // Alle in projects, an denen noch niemand etwas getan hat. Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
   function turnAll(projects) {
