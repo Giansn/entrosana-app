@@ -92,6 +92,12 @@ test("karten: die letzte zeile einer karte bricht um, statt mit «…» zu enden
   assert.doesNotMatch(line, /nowrap|ellipsis|overflow:hidden/); assert.match(line, /overflow-wrap:anywhere/); assert.match(line, /min-width:0/);
 });
 
+// Seit 28.12. nennt eine Meldung das Konto, mit dem man sich wieder anmelden soll. Eine lange Adresse schob /me/modules auf einem Telefon auf 499 px (Fenster: 320 und 390 px).
+// Wo der Satz stehen kann, prüft other-account.test.mjs: in einem p.note oder neben einem Knopf. Ein Schild (span.note) bleibt ausgenommen.
+test("meldungen: eine lange adresse in einem satz bricht um, statt die seite seitwärts zu schieben", () => {
+  assert.match(rule("p.note, .actions > .fine") || "", /overflow-wrap:anywhere/); assert.doesNotMatch(rule(".note"), /overflow-wrap/);
+});
+
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
 // hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). In die Spalte (108 px) passen 13 Zeichen; «Eigene Sprache» mit 14 bricht schon um.
 test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vorleseprogramme zu", () => {

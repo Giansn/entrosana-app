@@ -31,6 +31,9 @@ async function open(scripts, { answer = {}, reads = {}, standing = "contributor"
     foreign: () => p.calls.filter((r) => who(r) === "bruno").map((r) => r.method + " " + r.path) };
 }
 const named = (p, re) => p.all((n) => (n.tag === "input" || n.tag === "textarea") && p.all((l) => l.tag === "label" && l.htmlFor === n.id && re.test(l.textContent)).length)[0];
+// Der Satz nennt eine Adresse, und die kann lang sein. Umbrechen darf sie nur, wo app.css es erlaubt: in einem p.note, in der Zeile neben einem Knopf (page-style.test.mjs)
+// und in den Zeilen eines Vorschlags (.status__row).
+const breaks = (n) => (n.tag === "p" && /(^| )note( |$)/.test(n.className)) || (/(^| )fine( |$)/.test(n.className) && /(^| )actions( |$)/.test(n.parentNode.className)) || !!n.closest(".status__row");
 const button = (p, re) => { const b = p.withText(re, "button")[0]; assert.ok(b, "kein Knopf " + re + " in: " + p.text().slice(0, 300)); return b; };
 
 const account = (answer, { reads = {}, ...more } = {}) => open(["assets/app.js", "assets/portfolio.js", "assets/me.js"], { hosts: ["me"], path: "/me", answer, ...more, reads: {
@@ -68,7 +71,9 @@ test("eine offene seite ändert nichts in dem konto, das sich in einem zweiten t
   for (const [why, c] of Object.entries(cases)) {
     const k = await c.open({ [c.call]: c.fine || ok }), f = c.type ? c.type(k.p) : null; if (c.type) { assert.ok(f, why + ": kein Feld"); k.p.type(f, T); }
     k.other(); c.act(k.p, f); await k.p.settle();
-    assert.deepEqual([k.sent, k.foreign()], [[[c.call, null]], []], why + ": die Seite gehört Anna"); assert.match(k.p.text(), OTHER, why + ": die Seite sagt nicht, warum"); assert.doesNotMatch(k.p.text(), ENDED, why); assert.equal((k.stored() || {}).token, "bruno", why + ": die Anmeldung im zweiten Tab bleibt");
+    assert.deepEqual([k.sent, k.foreign()], [[[c.call, null]], []], why + ": die Seite gehört Anna"); assert.match(k.p.text(), OTHER, why + ": die Seite sagt nicht, warum"); assert.doesNotMatch(k.p.text(), ENDED, why);
+    const at = k.p.all((n) => OTHER.test(n.textContent)).filter((n, i, all) => !all.some((m) => m !== n && n.contains(m))); assert.ok(at.length && at.every(breaks), why + ": eine lange Adresse schiebt hier die Seite seitwärts: " + at.map((n) => n.tag + "." + n.className));
+    assert.equal((k.stored() || {}).token, "bruno", why + ": die Anmeldung im zweiten Tab bleibt");
     if (f) assert.deepEqual([f.isConnected, f.value], [true, T], why + ": der Text bleibt");
     k.again(); c.act(k.p, f); await k.p.settle(); assert.deepEqual([k.sent.at(-1), k.foreign()], [[c.call, "neu"], []], why + ": wieder als Anna angemeldet"); if (c.done) assert.match(k.p.text(), c.done, why);
     if (c.body) assert.deepEqual(k.p.calls.filter((r) => r.method + " " + r.path === c.call).map((r) => r.body), [c.body, c.body], why + ": beide Anfragen nennen das Konto der Seite"); assert.deepEqual(k.p.errors, [], why);

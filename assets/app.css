@@ -444,6 +444,9 @@ html{ scroll-padding-block:6rem 2rem }
 .note--ok{ color:var(--verify-text) }
 .note--warn{ color:var(--warn) }
 .note--idle{ color:var(--muted) }
+/* Ein Satz, der etwas meldet, kann eine E-Mail-Adresse nennen («… sign in as anna@…», 2026-12-28). Ist sie breiter als das Telefon, bricht sie, statt die Seite seitwärts zu
+   schieben. Das gilt für Absätze und für die Zeile neben einem Knopf; ein Schild wie «done» (span.note) soll nicht in Buchstaben zerfallen. */
+p.note, .actions > .fine{ overflow-wrap:anywhere }
 
 .skel{ background:var(--line); border-radius:3px; height:.8rem; animation:pulse 1.6s ease-in-out infinite }
 .skel--w70{ width:70% } .skel--w45{ width:45% } .skel--w90{ width:90% }
