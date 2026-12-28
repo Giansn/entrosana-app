@@ -163,6 +163,11 @@
   // Gehören zwei Anmeldungen demselben Konto? Eine Seite bleibt bei dem Konto, für das sie gezeichnet ist (2026-12-28). Wer sich in einem zweiten Tab selbst neu
   // anmeldet, hat eine andere Marke und dieselbe Nummer. Bis zum 27.12. legte /contribute/status Anmeldungen ohne Nummer ab, sie gelten noch: dort zählt die Adresse.
   function sameAccount(a, b) { return !!a && !!b && (a.token === b.token || (a.id && b.id ? a.id === b.id : !!a.email && a.email === b.email)); }
+  // Steht im Browser inzwischen die Anmeldung eines anderen Kontos (now), sagt eine offene Seite das und nennt ihr eigenes (own; 2026-12-28, neunter Leser). «Ihre Anmeldung
+  // ist beendet; melden Sie sich wieder an» schickte auf die Kontoseite, und dort steht das andere Konto, ohne ein Formular zum Anmelden. Sonst "".
+  function otherAccount(now, own) {
+    return now && own && own.email && !sameAccount(now, own) ? t("me.why.other", "this browser is now signed in with another account; in a second tab, sign out and sign in as {email}, then try again here", { email: own.email }) : "";
+  }
   // Ein Zeitpunkt, wie ihn die Uhr dessen zeigt, der liest: «2026-12-28 01:26» (G1, 2026-12-28). Bis dahin standen auf den Seiten die Zeiten
   // des Dienstes, in UTC: eine Stunde hinter der Schweizer Uhr, im Sommer zwei, und kurz nach Mitternacht hiess «heute» noch «gestern».
   // Gespeichert, in der Schnittstelle und im Export bleibt UTC. Ein Datum ohne Uhrzeit ist kein Zeitpunkt und bleibt, was es ist.
@@ -514,6 +519,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
                   typed: typed, sending: sending, contentKeys: contentKeys, hash: hash };
 })();

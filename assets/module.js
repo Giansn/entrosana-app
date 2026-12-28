@@ -41,7 +41,7 @@
   // Module auf der Seite stehen.
   var fid = 0;
   // Warum etwas nicht ging (2026-12-27): hier stand «no actor» oder «HTTP 502».
-  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
+  function why(r) { return r.s === 401 ? I.otherAccount(token(), first) || t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
   function field(label, input, help) {
     var w = el("div", "field"), l = el("label", null, label); input.id = "mod-f" + (++fid); l.htmlFor = input.id; w.appendChild(l); w.appendChild(input);
     if (help) { var h = el("span", "help", help); h.id = input.id + "-help"; input.setAttribute("aria-describedby", h.id); w.appendChild(h); }
@@ -112,7 +112,8 @@
   api("/api/me/modules").then(function (r) {
     out.textContent = "";
     if (r.s === 401) {   // 2026-10-31: abgelaufen oder abgemeldet, wie /me: Marke weg, Anmeldung anbieten
-      if (mine()) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} } if (window.__account && window.__account.paint) window.__account.paint();
+      if (first && (token() || {}).token === first.token) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }   // nur die Anmeldung, mit der die Seite gefragt hat: wer sich inzwischen neu angemeldet hat, bleibt es
+      if (window.__account && window.__account.paint) window.__account.paint();
       host.textContent = ""; var s1 = block(t("module.eyebrow", "Your modules"), t("module.expired.title", "Sign in again"), t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")); var a1 = el("a", "btn", t("module.signIn", "Sign in")); a1.href = "/me"; s1.appendChild(a1); return;
     }
     if (r.s !== 200) { out.appendChild(el("p", "note note--warn", t("module.loadFailed", "Your modules could not be loaded. Try again in a moment."))); return; }

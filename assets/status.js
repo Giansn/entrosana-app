@@ -17,7 +17,7 @@
   var first;
   function mine() { var t = token(); if (first === undefined) first = t; return I.sameAccount(t, first) ? t : null; }
   function headers() { var h = {}; var t = mine(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
-  function ended(r, text) { return r.s === 401 ? I.sentence(t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again")) : text; }
+  function ended(r, text) { return r.s === 401 ? I.sentence(I.otherAccount(token(), first) || t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again")) : text; }
   function api(path, opts) {
     return fetch(path, Object.assign({ headers: headers() }, opts || {})).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); });
   }
@@ -47,7 +47,8 @@
   // Die Anmeldung auf diesem Gerät ist zu Ende (2026-12-27): hier stand «Could not read your contributions (401).», bei einem einzelnen
   // Beitrag, dass nur die Person ihn lesen könne. Jetzt wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
   function signedOut(sec) {
-    if (mine()) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} } if (window.__account && window.__account.paint) window.__account.paint();
+    if (first && (token() || {}).token === first.token) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }   // nur die Anmeldung, mit der die Seite gefragt hat: wer sich inzwischen neu angemeldet hat, bleibt es
+    if (window.__account && window.__account.paint) window.__account.paint();
     sec.appendChild(el("p", "note note--idle", t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")));
     var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; again.style.marginTop = "1rem"; sec.appendChild(again);
   }
@@ -153,7 +154,7 @@
       fetch("/api/me/export", { headers: headers() }).then(function (r) {
         return r.json().then(function (j) {   // eine Absage ist nicht die Datei (2026-12-27, wie auf der Kontoseite)
           if (r.status !== 200) {
-            exNo(r.status === 401 ? t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (I.said(j) || r.status));
+            exNo(r.status === 401 ? I.otherAccount(token(), first) || t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again") : (I.said(j) || r.status));
             return;
           }
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));

@@ -325,7 +325,7 @@
           btn.disabled = false; btn.textContent = saveLabel();
           if (r.s === 200 && r.j.hook_url) { dlg.querySelector(".pick__box").appendChild(hookView(name, r.j.hook_url)); dlg.classList.add("is-hook"); load(); }
           else if (r.s === 200) { dlg.close(); load(); }
-          else { var m = el("p", "note note--warn svc__msg", I.sentence(r.s === 401 ? I.t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j)) || I.t("services.unreachable", "The platform's server is not reachable right now.")); dlg.querySelector(".actions").before(m); }
+          else { var m = el("p", "note note--warn svc__msg", I.sentence(r.s === 401 ? I.otherAccount(token(), first) || I.t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j)) || I.t("services.unreachable", "The platform's server is not reachable right now.")); dlg.querySelector(".actions").before(m); }
         }).catch(function () { btn.disabled = false; btn.textContent = saveLabel(); say(I.t("services.unreachable", "The platform's server is not reachable right now.")); });
     });
     dlg.querySelector("[data-act='svc-cancel']").addEventListener("click", function () { dlg.close(); });

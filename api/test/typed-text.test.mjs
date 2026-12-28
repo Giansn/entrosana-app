@@ -258,7 +258,7 @@ test("anmeldung zu ende: der text bleibt, der satz schickt in einen zweiten tab,
     signInElsewhere(p); c.save(p, f); await p.settle(); assert.deepEqual([sent(), c.done(p, f)], [["Bearer tok", "Bearer neu"], true], why + ": nach der zweiten Anmeldung"); assert.deepEqual([p.errors, p.unanswered], [[], []], why);
   }
   // Das Fenster für einen Dienst steht in services.html; hier zählt, dass es denselben Satz sagt. Bedient wird es im Browser geprüft.
-  assert.match(readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8"), /I\.sentence\(r\.s === 401 \? I\.t\("me\.why\.signedOut",/);
+  assert.match(readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8"), /I\.sentence\(r\.s === 401 \? I\.otherAccount\(token\(\), first\) \|\| I\.t\("me\.why\.signedOut",/);
 });
 
 // Der Vorschlag ist der eine Weg, auf dem der Dienst nicht 401 sagt: wer nicht angemeldet ist, darf ihn auch schicken und wird nach dem Alter gefragt. Die Seite las die

@@ -3375,6 +3375,10 @@
   "text": "Die Plattform hat nicht wie erwartet geantwortet; versuchen Sie es in einem Moment noch einmal",
   "src": "e0cf36bd"
  },
+ "me.why.other": {
+  "text": "Dieser Browser ist jetzt mit einem anderen Konto angemeldet; melden Sie sich in einem zweiten Tab ab, dann als {email} wieder an, und versuchen Sie es hier noch einmal",
+  "src": "df947bd8"
+ },
  "me.why.signedOut": {
   "text": "Ihre Anmeldung auf diesem Gerät ist beendet; melden Sie sich in einem zweiten Tab wieder an und versuchen Sie es hier noch einmal",
   "src": "b5cfaeea"

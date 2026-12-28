@@ -32,7 +32,8 @@
 
   // over: die Anmeldung auf diesem Gerät ist zu Ende. Dann dasselbe wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
   function signedOut(over) {
-    if (over) { if (mine()) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} } if (window.__account && window.__account.paint) window.__account.paint(); host.textContent = ""; }
+    if (over) { if (first && (token() || {}).token === first.token) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }   // nur die Anmeldung, mit der die Seite gefragt hat: wer sich inzwischen neu angemeldet hat, bleibt es
+      if (window.__account && window.__account.paint) window.__account.paint(); host.textContent = ""; }
     var s0 = over ? block(t("review.eyebrow", "Team"), t("module.expired.title", "Sign in again"), t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link."))
       : block(t("review.eyebrow", "Team"), t("review.signedOut.title", "Sign in first"), t("review.signedOut.sub", "The review queue is for the owner and the reviewers."));
     var a0 = el("a", "btn", t("review.signIn", "Sign in")); a0.href = "/me"; s0.appendChild(a0);
@@ -54,7 +55,7 @@
 
   // Warum etwas nicht ging, als Satz (2026-12-27, Durchsicht der Barrierefreiheit): hier stand «no actor» oder «HTTP 502».
   function why(r) {
-    return I.sentence(r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"));
+    return I.sentence(r.s === 401 ? I.otherAccount(token(), first) || t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"));
   }
   // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
   // seither nichts anderes hat; sonst stand, wer mit der Tastatur arbeitet, wieder oben auf der Seite.
