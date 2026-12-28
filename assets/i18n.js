@@ -412,17 +412,37 @@
     var saved = save(l); if (!words && !saved) { once(); return; }
     setTimeout(once, 1500); Promise.all([words, saved]).then(once);
   }
-  // Die Wahl ans Konto. Bis das Konto sie bestätigt, steht ui_lang_open in der Marke: die Kontoseite übernimmt dann nicht die alte Sprache des Kontos,
-  // sondern schickt die Wahl noch einmal (me.js). Vorher sprang die Sprache wortlos zurück, wenn das Speichern einmal scheiterte (2026-12-28).
+  // Die Wahl ans Konto. Bis das Konto sie bestätigt, steht in der Marke ui_lang_open: die Sprache, die das Konto davor hatte («» für keine). Vorher sprang die Sprache
+  // wortlos zurück, wenn das Speichern einmal scheiterte (2026-12-28). Bestätigt ist sie mit der Antwort auf das letzte Speichern, wenn kein früheres mehr unterwegs ist:
+  // wer DE, EN, DE drückte, verlor den Vermerk schon mit der ersten Zusage (dritte Durchsicht).
+  var saves = 0, under = 0;
   function save(l) {
     var tk = token(); if (!tk) return null;
-    tk.ui_lang = l; tk.ui_lang_open = true; set(TOKEN, JSON.stringify(tk));
+    if (tk.ui_lang_open === undefined) tk.ui_lang_open = tk.ui_lang || "";
+    tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
+    var mine = ++saves; under++;
     try {
       return fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).then(function (r) {
-        var now = token(); if (r.ok && now && now.token === tk.token && now.ui_lang === l) { delete now.ui_lang_open; set(TOKEN, JSON.stringify(now)); }
-      }).catch(function () {});
-    } catch (e) { return null; }
+        under--; var now = token(); if (r.ok && mine === saves && !under && now && now.token === tk.token && now.ui_lang === l) { delete now.ui_lang_open; set(TOKEN, JSON.stringify(now)); }
+      }, function () { under--; });
+    } catch (e) { under--; return null; }
   }
+  // Das Konto nennt seine Sprache. Hat es noch die von vor der Wahl, kam die Wahl nie an und geht noch einmal hinaus. Sonst gilt das Konto: es hat sie, oder ein anderes
+  // Gerät hat seither gewählt. Wurde auf dieser Seite schon gewählt, ist die Auskunft älter als die Wahl.
+  function heard(l) {
+    var tk = token(); if (!tk || saves) return;
+    l = l || "";
+    if (tk.ui_lang_open !== undefined && l === tk.ui_lang_open && l !== (tk.ui_lang || "")) { save(tk.ui_lang); return; }
+    tk.ui_lang = l || null; delete tk.ui_lang_open; set(TOKEN, JSON.stringify(tk));
+  }
+  // Blieb die Antwort aus, etwa weil die Seite schon neu lud, fragt die nächste Seite nach, gleich welche. Bis dahin wartete das auf die Kontoseite (die fragt ohnehin,
+  // me.js): wer in der Zwischenzeit auf einem anderen Gerät wählte, bekam die alte Wahl von hier zurück.
+  domReady(function () {
+    var tk = token(); if (!tk || tk.ui_lang_open === undefined || location.pathname === "/me") return;
+    fetch("/api/me", { headers: { "Authorization": "Bearer " + tk.token } }).then(function (r) { return r.ok ? r.json() : null; }).then(function (me) {
+      var now = token(); if (me && now && now.token === tk.token) heard(me.ui_lang);
+    }).catch(function () { /* das Konto ist nicht erreichbar: der Vermerk bleibt für die nächste Seite */ });
+  });
   function again() { drop(); location.reload(); }
   // «Zurück» nach einem Wechsel auf einer anderen Seite (2026-12-28): der Browser hält eine verlassene Seite fertig gezeichnet bereit, in der Sprache von vorher; wer DE
   // gedrückt hatte und zurückging, las wieder Englisch. Sie lädt neu, wenn sich die Wahl geändert hat, seit sie verlassen wurde. Ist auf ihr etwas getippt, bleibt sie.
@@ -485,6 +505,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, save: save, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
                   typed: typed, sending: sending, contentKeys: contentKeys, hash: hash };
 })();

@@ -4955,7 +4955,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:469"
+  "at": "assets/i18n.js:489"
  },
  "lang.hint.go": {
   "text": "Read it in English",
@@ -4966,7 +4966,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:468"
+  "at": "assets/i18n.js:488"
  },
  "lang.hint.text": {
   "text": "This page is also available in English.",
@@ -4977,7 +4977,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:468"
+  "at": "assets/i18n.js:488"
  },
  "lang.label": {
   "text": "Language",
@@ -4989,7 +4989,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:441"
+  "at": "assets/i18n.js:461"
  },
  "lang.typed": {
   "text": "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?",
@@ -6673,7 +6673,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:982"
+  "at": "assets/me.js:979"
  },
  "me.explain.collector": {
   "text": "You keep projects and records on this device, send proposals and follow them. Publishing under your name needs contributor standing, which the team grants.",
@@ -7433,7 +7433,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1018"
+  "at": "assets/me.js:1015"
  },
  "me.invited.confirmFirst": {
   "text": "Please confirm this first.",
@@ -7445,7 +7445,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1034"
+  "at": "assets/me.js:1031"
  },
  "me.invited.create": {
   "text": "Create my account",
@@ -7456,7 +7456,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1029"
+  "at": "assets/me.js:1026"
  },
  "me.invited.keep": {
   "text": "The link from your mail has not been used yet. If you reload or leave this page before you confirm, open the link in the mail again.",
@@ -7467,7 +7467,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1031"
+  "at": "assets/me.js:1028"
  },
  "me.invited.sub": {
   "text": "One question before your account is created. The platform stores no age; it only asks.",
@@ -7478,7 +7478,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1014"
+  "at": "assets/me.js:1011"
  },
  "me.invited.title": {
   "text": "You were invited",
@@ -7489,7 +7489,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1014"
+  "at": "assets/me.js:1011"
  },
  "me.journal.add": {
   "text": "Add entry",
@@ -7897,7 +7897,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:984"
+  "at": "assets/me.js:981"
  },
  "me.notSaved": {
   "text": "Not saved: {error}.",
@@ -9553,7 +9553,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:984"
+  "at": "assets/me.js:981"
  },
  "me.verify.bad": {
   "text": "This link does not work. Ask for a new one below.",
@@ -9564,7 +9564,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1008"
+  "at": "assets/me.js:1005"
  },
  "me.verify.confirmedOnly": {
   "text": "Your address is confirmed. This link does not sign a device in; ask for a sign-in link below.",
@@ -9575,7 +9575,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1002"
+  "at": "assets/me.js:999"
  },
  "me.verify.expired": {
   "text": "This link has expired. Ask for a new one below.",
@@ -9586,7 +9586,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1007"
+  "at": "assets/me.js:1004"
  },
  "me.verify.eyebrow": {
   "text": "Signing in",
@@ -9597,7 +9597,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:990"
+  "at": "assets/me.js:987"
  },
  "me.verify.later": {
   "text": "The platform's server did not answer. Open the link from the mail again in a moment.",
@@ -9609,7 +9609,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:999"
+  "at": "assets/me.js:996"
  },
  "me.verify.title": {
   "text": "One moment…",
@@ -9620,7 +9620,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:990"
+  "at": "assets/me.js:987"
  },
  "me.verify.used": {
   "text": "This link was already used; a link works once. Ask for a new one below.",
@@ -9631,7 +9631,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1006"
+  "at": "assets/me.js:1003"
  },
  "me.verify.void": {
   "text": "This invitation no longer works: this address has an account already. Ask for a sign-in link below.",
@@ -9642,7 +9642,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/me.js:1005"
+  "at": "assets/me.js:1002"
  },
  "me.why.noAnswer": {
   "text": "the platform did not answer as expected; try again in a moment",

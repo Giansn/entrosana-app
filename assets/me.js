@@ -970,10 +970,7 @@
       if (r.s === 200) {
         if (tk) {
           tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null;
-          // Eine Wahl, die das Konto noch nicht bestätigt hat (save in i18n.js), gilt weiter und geht noch einmal hinaus.
-          var open = !!tk.ui_lang_open && tk.ui_lang !== r.j.ui_lang;
-          if (!open) { tk.ui_lang = r.j.ui_lang || null; delete tk.ui_lang_open; }
-          saveToken(tk); if (open) I18N.save(tk.ui_lang);
+          saveToken(tk); I18N.heard(r.j.ui_lang);   // eine Wahl, die das Konto noch nicht hat, gilt weiter und geht noch einmal hinaus (i18n.js)
         }
         paintRail(); profile(r.j);
       }

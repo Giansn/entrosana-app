@@ -85,18 +85,46 @@ test("i18n.js: die marke sagt, ob das konto die gewählte sprache schon hat; die
   };
   const sent = [[{ ui_lang: "de" }, true]];
   assert.deepEqual(await choose(() => [200, { ok: true }]), { soon: 1, later: 1, lang: "de", open: undefined, name: "Anna", sent });
-  assert.deepEqual(await choose(() => [503, { error: "x" }]), { soon: 1, later: 1, lang: "de", open: true, name: "Anna", sent }); assert.deepEqual(await choose(() => Promise.reject(new Error("weg"))), { soon: 1, later: 1, lang: "de", open: true, name: "Anna", sent });
-  assert.deepEqual(await choose(() => new Promise(() => {})), { soon: 0, later: 1, lang: "de", open: true, name: "Anna", sent }, "der Dienst antwortet nicht");
+  assert.deepEqual(await choose(() => [503, { error: "x" }]), { soon: 1, later: 1, lang: "de", open: "en", name: "Anna", sent }); assert.deepEqual(await choose(() => Promise.reject(new Error("weg"))), { soon: 1, later: 1, lang: "de", open: "en", name: "Anna", sent });
+  assert.deepEqual(await choose(() => new Promise(() => {})), { soon: 0, later: 1, lang: "de", open: "en", name: "Anna", sent }, "der Dienst antwortet nicht");
   assert.deepEqual(await choose(() => [200, {}], { store: {} }), { soon: 1, later: 1, lang: null, open: null, name: null, sent: [] }, "ohne Konto");
   // Dieselbe Sprache noch einmal: nichts lädt neu, aber eine Wahl, die noch aussteht, geht hinaus.
-  assert.deepEqual(await choose(() => [200, {}], { to: "en", store: { [TOKEN]: marke({ ui_lang: "en", ui_lang_open: true, name: "Anna" }) } }), { soon: 0, later: 0, lang: "en", open: undefined, name: "Anna", sent: [[{ ui_lang: "en" }, true]] });
+  assert.deepEqual(await choose(() => [200, {}], { to: "en", store: { [TOKEN]: marke({ ui_lang: "en", ui_lang_open: "de", name: "Anna" }) } }), { soon: 0, later: 0, lang: "en", open: undefined, name: "Anna", sent: [[{ ui_lang: "en" }, true]] });
 });
 
 test("i18n.js: kommt die bestätigung erst, wenn eine andere sprache gewählt oder jemand anderes angemeldet ist, ändert sie nichts", async () => {
-  for (const [why, now] of Object.entries({ "andere Wahl": { token: "t", ui_lang: "en", ui_lang_open: true }, "andere Anmeldung": { token: "u", ui_lang: "de", ui_lang_open: true } })) {
+  for (const [why, now] of Object.entries({ "andere Wahl": { token: "t", ui_lang: "en", ui_lang_open: "en" }, "andere Anmeldung": { token: "u", ui_lang: "de", ui_lang_open: "en" } })) {
     let answer; const p = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "PATCH /api/me": () => new Promise((ok) => { answer = ok; }), "GET /assets/i18n/de.json": () => [200, {}] } });
     p.window.I18N.set("de"); await p.settle(); const later = marke(now); p.storage[TOKEN] = later; answer([200, { ok: true }]); await p.settle(); assert.equal(p.storage[TOKEN], later, why);
   }
+});
+
+// Dritte Durchsicht (2026-12-28): wer rasch DE, EN, DE drückte, verlor die letzte Wahl, wenn gerade sie nicht ankam: die Zusage auf die erste nahm den Vermerk weg.
+test("i18n.js: rasch hintereinander gewählt: erst die zusage auf die letzte wahl nimmt den vermerk weg, und nur, wenn keine frühere mehr unterwegs ist", async () => {
+  const YES = [200, { ok: true }], NO = [503, { error: "x" }], run = async (order) => {
+    const waits = [], p = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "PATCH /api/me": () => new Promise((ok) => { waits.push(ok); }), "GET /assets/i18n/de.json": () => [200, {}] } });
+    for (const l of ["de", "en", "de"]) p.window.I18N.set(l); await p.settle(); assert.deepEqual(p.calls.filter((c) => c.method === "PATCH").map((c) => c.body.ui_lang), ["de", "en", "de"]);
+    const seen = []; for (const [i, answer] of order) { waits[i](answer); await p.settle(); const m = JSON.parse(p.storage[TOKEN]); assert.equal(m.ui_lang, "de"); seen.push(m.ui_lang_open); } return seen;
+  };
+  assert.deepEqual(await run([[0, YES], [1, YES], [2, NO]]), ["en", "en", "en"], "die letzte kam nicht an"); assert.deepEqual(await run([[0, YES], [1, YES], [2, YES]]), ["en", "en", undefined]);
+  assert.deepEqual(await run([[0, YES], [2, YES], [1, YES]]), ["en", "en", "en"], "die mittlere kam zuletzt an: im Konto steht vielleicht Englisch, die nächste Seite sieht nach");
+  assert.deepEqual(await run([[1, NO], [0, NO], [2, YES]]), ["en", "en", undefined]);
+});
+
+// Kam die Zusage erst, als die Seite schon neu lud, blieb der Vermerk bis zum nächsten Besuch der Kontoseite: wer dazwischen auf einem anderen Gerät wählte, bekam die alte Wahl von hier zurück.
+test("i18n.js: steht die zusage aus, fragt die nächste seite das konto, gleich welche; die wahl geht nur noch einmal hinaus, wenn das konto noch die sprache von davor hat", async () => {
+  const next = async (mark, answer, { path = "/modules", patch = () => [200, { ok: true }] } = {}) => {
+    const p = await page({ script: "assets/i18n.js", path, store: mark ? { [TOKEN]: marke(mark) } : {}, globals: { CustomEvent: class {} }, prepare: german, api: { "GET /api/me": answer, "PATCH /api/me": patch, "GET /assets/i18n/de.json": () => [200, {}] } }); await p.settle(); assert.deepEqual(p.errors, []);
+    const m = JSON.parse(p.storage[TOKEN] || "{}"), calls = p.calls.filter((c) => c.path === "/api/me"); return [m.ui_lang, m.ui_lang_open, calls.map((c) => c.method + (c.body ? " " + c.body.ui_lang : "")).join(", "), p.reloads()];
+  }, has = (l) => () => [200, { ui_lang: l }], open = { ui_lang: "de", ui_lang_open: "en" }, first = { ui_lang: "de", ui_lang_open: "" };
+  assert.deepEqual(await next(open, has("de")), ["de", undefined, "GET", 0], "sie war angekommen"); assert.deepEqual(await next(open, has("en")), ["de", undefined, "GET, PATCH de", 0], "sie kam nie an"); assert.deepEqual(await next(first, has(null)), ["de", undefined, "GET, PATCH de", 0], "die erste Wahl überhaupt");
+  assert.deepEqual(await next(first, has("en")), ["en", undefined, "GET", 0], "ein anderes Gerät hat seither gewählt"); assert.deepEqual(await next(open, has("es")), ["es", undefined, "GET", 0]); assert.deepEqual(await next({ ui_lang: "en", ui_lang_open: "en" }, has("en")), ["en", undefined, "GET", 0], "hin und zurück");
+  assert.deepEqual(await next(open, has("en"), { patch: () => [503, {}] }), ["de", "en", "GET, PATCH de", 0], "wieder nicht: die übernächste Seite versucht es noch einmal"); for (const answer of [() => [503, {}], () => [401, {}], () => Promise.reject(new Error("weg"))]) assert.deepEqual(await next(open, answer), ["de", "en", "GET", 0]);
+  assert.deepEqual(await next({ ui_lang: "de" }, has("en")), ["de", undefined, "", 0], "ohne Vermerk keine Anfrage"); assert.deepEqual(await next(null, has("en")), [undefined, undefined, "", 0]); assert.deepEqual(await next(open, has("en"), { path: "/me" }), ["de", "en", "", 0], "die Kontoseite fragt selbst");
+  // Antwortet das Konto erst, nachdem auf dieser Seite gewählt oder jemand anderes angemeldet ist, ist seine Auskunft überholt.
+  let tell; const slow = () => new Promise((ok) => { tell = ok; }), p = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke(open) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "GET /api/me": slow, "PATCH /api/me": () => [503, {}], "GET /assets/i18n/de.json": () => [200, {}] } });
+  await p.settle(); p.window.I18N.set("en"); await p.settle(); tell([200, { ui_lang: "de" }]); await p.settle(); const m = JSON.parse(p.storage[TOKEN]); assert.deepEqual([m.ui_lang, m.ui_lang_open], ["en", "en"]);
+  const q = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke(open) }, globals: { CustomEvent: class {} }, prepare: german, api: { "GET /api/me": slow, "GET /assets/i18n/de.json": () => [200, {}] } }); await q.settle(); const other = marke({ token: "u", ui_lang: "de", ui_lang_open: "en" }); q.storage[TOKEN] = other; tell([200, { ui_lang: "es" }]); await q.settle(); assert.equal(q.storage[TOKEN], other);
 });
 
 test("i18n.js: en tut nichts (kein abruf, keine klasse, lang bleibt), t() fällt auf englisch zurück", () => {
