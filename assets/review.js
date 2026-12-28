@@ -184,8 +184,26 @@
     sec.appendChild(nav("applications"));
     read(sec, "/api/applications?all=1", function (r, out) {
       var items = r.j.items || [], open = items.filter(function (a) { return !a.decided; }), done = items.filter(function (a) { return a.decided; });
-      out.appendChild(el("span", "eyebrow", t("review.apps.open", "Open ({n})", { n: open.length })));
-      if (!open.length) out.appendChild(el("p", "fine", t("review.none", "none")));
+      var openHead = el("span", "eyebrow"), doneHead = el("span", "eyebrow");
+      function heads() {
+        openHead.textContent = t("review.apps.open", "Open ({n})", { n: open.length }); doneHead.textContent = t("review.apps.decided", "Decided ({n})", { n: done.length });
+        if (!open.length) out.insertBefore(el("p", "fine", t("review.none", "none")), openHead.nextSibling);
+        if (done.length && !doneHead.parentNode) out.appendChild(doneHead);
+      }
+      function closed(a) {
+        var row = el("div", "rev rev--done"); row.appendChild(el("div", "rev__id", "#" + a.id));
+        var c2 = el("div"); c2.appendChild(el("p", "rev__t", a.actor_name || "—")); c2.appendChild(el("span", "fine", a.actor_email || "")); row.appendChild(c2);
+        var st2 = el("div"); var dm2 = el("span", "note note--ok rev__done"); dm2.appendChild(el("span", "led")); dm2.appendChild(document.createTextNode(t("review.done", "done"))); st2.appendChild(dm2); st2.appendChild(document.createTextNode(" · "));
+        st2.appendChild(el("span", a.outcome === "approved" ? "note note--ok" : "note note--warn", a.outcome === "approved" ? t("review.apps.approved", "approved") : t("review.apps.declined", "declined"))); row.appendChild(st2);
+        row.appendChild(el("div", "fine", when(a.decided))); row.appendChild(el("div", "fine", a.reason || "")); return row;
+      }
+      // Nach einem Entscheid zieht nur diese Zeile um. Bis 28.12. lud die ganze Seite neu, und ein Grund, der für jemand anderen schon begonnen war, war weg.
+      function decided(a, row, now) {
+        var at = document.activeElement, had = !at || at === document.body || row.contains(at);
+        Object.assign(a, now); open = open.filter(function (x) { return x !== a; }); done.push(a); row.remove(); heads(); out.insertBefore(closed(a), doneHead.nextSibling);
+        if (had) { openHead.tabIndex = -1; openHead.focus(); }   // der gedrückte Knopf ist weg
+      }
+      out.appendChild(openHead);
       open.forEach(function (a) {
         var row = el("div", "rev"); var c1 = el("div", "rev__id", "#" + a.id); row.appendChild(c1);
         var c2 = el("div"); c2.appendChild(el("p", "rev__t", a.actor_name || "—")); c2.appendChild(el("span", "fine", a.actor_email || "")); c2.appendChild(el("pre", "rev__pre", a.text || "")); row.appendChild(c2);
@@ -196,23 +214,14 @@
           var b = el("button", o[2], o[1]); b.type = "button";
           b.addEventListener("click", function () {
             var rs = reason.value.trim(); if (rs.length < 3) { msg.textContent = t("review.reasonMissing", "Reason missing."); reason.focus(); return; } msg.textContent = "…"; var unlock = lock(b);
-            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) location.reload(); else { unlock(); msg.textContent = why(rr); } }, function () { unlock(); msg.textContent = unreachable(); });
+            api("/api/applications/" + a.id, { method: "PATCH", body: JSON.stringify({ outcome: o[0], reason: rs }) }).then(function (rr) { if (rr.s === 200) decided(a, row, rr.j.application); else { unlock(); msg.textContent = why(rr); } }, function () { unlock(); msg.textContent = unreachable(); });
           });
           bar.appendChild(b);
         });
         bar.appendChild(msg); form.appendChild(bar); c2.appendChild(form);
         row.appendChild(el("div")); row.appendChild(el("div")); out.appendChild(row);
       });
-      if (done.length) {
-        out.appendChild(el("span", "eyebrow", t("review.apps.decided", "Decided ({n})", { n: done.length })));
-        done.forEach(function (a) {
-          var row = el("div", "rev rev--done"); row.appendChild(el("div", "rev__id", "#" + a.id));
-          var c2 = el("div"); c2.appendChild(el("p", "rev__t", a.actor_name || "—")); c2.appendChild(el("span", "fine", a.actor_email || "")); row.appendChild(c2);
-          var st2 = el("div"); var dm2 = el("span", "note note--ok rev__done"); dm2.appendChild(el("span", "led")); dm2.appendChild(document.createTextNode(t("review.done", "done"))); st2.appendChild(dm2); st2.appendChild(document.createTextNode(" · "));
-          st2.appendChild(el("span", a.outcome === "approved" ? "note note--ok" : "note note--warn", a.outcome === "approved" ? t("review.apps.approved", "approved") : t("review.apps.declined", "declined"))); row.appendChild(st2);
-          row.appendChild(el("div", "fine", when(a.decided))); row.appendChild(el("div", "fine", a.reason || "")); out.appendChild(row);
-        });
-      }
+      heads(); done.forEach(function (a) { out.appendChild(closed(a)); });
     });
   }
 

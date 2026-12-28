@@ -55,12 +55,12 @@ test("module: ohne netz sagt es die zeile neben dem knopf, beim speichern, hinzu
   assert.deepEqual([p.errors, p.unanswered], [[], []]);
 });
 
-test("module: zwei module auf der seite und eine neu gezeichnete karte: keine id kommt zweimal vor", async () => {
+test("module: zwei module auf der seite und eine neu gezeichnete liste der beitragenden: keine id kommt zweimal vor", async () => {
   const { p, posts, controls, nameOf } = await form([mod("water", "Water", [{ id: 3, name: "Anna Meier" }]), mod("forest", "Forest", [{ id: 3, name: "Anna Meier" }])]);
   let all = controls(); assert.equal(all.length, 20);
   const unique = () => { const ids = p.all((n) => !!n.id).map((n) => n.id); return ids.length - new Set(ids).size; };
   assert.equal(unique(), 0, "eine id kommt auf der Seite zweimal vor"); for (const c of all) assert.ok(nameOf(c), "ein Feld ohne Namen im zweiten Modul");
-  // Eine Person hinzufügen zeichnet die Karte neu.
+  // Eine Person hinzufügen zeichnet die Liste der Beitragenden neu.
   all[9].value = "bruno@example.org"; p.withText(/^Add contributor$/, "button")[0].click(); await p.settle();
   assert.deepEqual(posts, [{ email: "bruno@example.org" }]); assert.match(p.text(), /Bruno/);
   all = controls(); assert.equal(all.length, 20); assert.equal(unique(), 0, "nach dem Neuzeichnen kommt eine id zweimal vor"); for (const c of all) assert.ok(nameOf(c), "nach dem Neuzeichnen ein Feld ohne Namen");

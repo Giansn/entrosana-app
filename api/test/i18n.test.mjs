@@ -48,9 +48,10 @@ test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs; ohne data-i18n-on nur en", ()
 test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seite: die aufbewahrte seite lädt neu, ohne ?lang=; mit getipptem bleibt sie", async () => {
   // Der Browser hält eine verlassene Seite fertig gezeichnet bereit: wer dort Englisch las, auf der nächsten DE drückte und zurückging, las wieder Englisch (2026-12-28).
   const LANG = "entrosana-app:lang", token = (ui_lang) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang });
-  const back = async (before, after, { search = "", typed = false, persisted = true, fixed = false } = {}) => {
+  const back = async (before, after, { search = "", typed = false, persisted = true, fixed = false, field = null } = {}) => {
     const b = sameBrowser(before), p = await page({ script: "assets/i18n.js", path: "/modules", search, hash: "#a", browser: b, globals: { CustomEvent: class {}, fetch: () => new Promise(() => {}) },
-      prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); } });
+      ready: true, prepare: (body, el) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); if (field) body.appendChild(el("textarea")); } });
+    if (field) field(p, p.all((n) => n.tag === "textarea")[0]);
     if (typed) for (const fn of p.document.listeners.input) fn({ type: "input", target: p.body }); p.fireWindow("pagehide"); for (const k of Object.keys(b.storage)) delete b.storage[k]; Object.assign(b.storage, after); p.fireWindow("pageshow", { persisted });
     assert.deepEqual(p.errors, []); return [p.reloads(), ...p.history.replaced];
   };
@@ -58,7 +59,10 @@ test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seit
   assert.deepEqual(await back({}, { [LANG]: "en" }, { search: "?lang=de&area=x" }), [1, "/modules?area=x#a"], "die Adresse nennt noch die alte Sprache und gälte wieder");
   for (const [why, args] of Object.entries({ "nichts gewählt": [{}, {}], "dieselbe Wahl": [{ [LANG]: "de" }, { [LANG]: "de" }], "gewählt ist, was dasteht": [{}, { [LANG]: "en" }], "getippt": [{}, { [LANG]: "de" }, { typed: true }], "nicht aufbewahrt": [{}, { [LANG]: "de" }, { persisted: false }],
     "eine Sprache, die nicht an ist": [{}, { [LANG]: "es" }], "geleert: das macht theme.js": [{ [LANG]: "de" }, {}], "der Verweis verlangte Deutsch, das Konto steht auf Englisch, und niemand hat etwas gewählt": [{ [TOKEN]: token("en") }, { [TOKEN]: token("en"), [LANG]: "de" }, { search: "?lang=de" }],
-    "die Docs nennen die Sprache in der Adresse": [{}, { [LANG]: "de" }, { fixed: true }] })) assert.deepEqual(await back(...args), [0], why);
+    "die Docs nennen die Sprache in der Adresse": [{}, { [LANG]: "de" }, { fixed: true }],
+    // Den Text hatte der Browser selbst wieder eingesetzt, ohne ein Ereignis: nach zehn Seiten hält er die Seite nicht mehr bereit und lädt sie neu, mit dem Text (siebter Leser).
+    "der Browser hat Text wieder eingesetzt": [{}, { [LANG]: "de" }, { field: (p, f) => { f.value = "Vor dem Weggehen geschrieben."; } }], "die Seite weiss selbst, dass etwas offen ist": [{}, { [LANG]: "de" }, { field: (p) => { p.window.__typed = () => true; } }] })) assert.deepEqual(await back(...args), [0], why);
+  assert.deepEqual(await back({}, { [LANG]: "de" }, { field: () => {} }), [1], "ein leeres Feld hält nichts auf");
 });
 
 // «Zurück» lud eine Adresse mit ?lang=en noch einmal, und sie überschrieb die Wahl, die seither getroffen war (2026-12-28).

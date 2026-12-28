@@ -88,13 +88,18 @@ test("abmelden gilt dem gerät: «Sign out on this device» beendet die anmeldun
 test("kommt die antwort über das eigene konto erst, wenn in einem zweiten tab schon jemand anderes angemeldet ist, bleibt dessen anmeldung, wie sie ist", async () => {
   for (const [answer, text] of [[[200, ME], /anna@example\.org/], [[401, { error: "no actor" }], /Your sign-in on this device has expired\. Ask for a new link\./]]) {
     let go; const k = await account({ "POST /api/me/journal": ok }, { reads: { "GET /api/me": () => new Promise((done) => { go = done; }) } });
-    k.other(); go(answer); await k.p.settle(); assert.deepEqual(k.stored(), sign("bruno", 4, "Bruno"), String(answer[0])); assert.match(k.p.text(), text); assert.doesNotMatch(k.p.text(), /bruno/i);
+    k.other(); go(answer); await k.p.settle(); assert.deepEqual([k.stored(), k.p.window.I18N.heardOf], [sign("bruno", 4, "Bruno"), []], String(answer[0])); assert.match(k.p.text(), text); assert.doesNotMatch(k.p.text(), /bruno/i);
     assert.deepEqual(k.p.calls.filter((r) => who(r)).map(who), ["anna"], "nach dem zweiten Anmelden fragt die Seite nichts mehr mit einer Anmeldung");
     if (answer[0] === 200) { const f = named(k.p, /^New entry/); k.p.type(f, T); f.closest("form").fire("submit"); await k.p.settle(); assert.deepEqual(k.sent, [["POST /api/me/journal", null]]); }
   }
   // Gespeichert ist noch im eigenen Konto; der Name daraus kommt nicht in die Anmeldung der anderen Person.
   let go; const k = await account({ "PATCH /api/me": () => new Promise((done) => { go = done; }) }); const about = k.p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0]; k.p.type(about, T); about.closest("form").fire("submit"); await k.p.settle();
   k.other(); go([200, { ok: true }]); await k.p.settle(); assert.deepEqual([k.sent, k.stored(), k.foreign()], [[["PATCH /api/me", "anna"]], sign("bruno", 4, "Bruno"), []]);
+  // Dasselbe nach dem Löschen (der Dienst ist ersetzt, gelöscht wird nichts): mit dem Konto geht nur die eigene Anmeldung aus dem Browser.
+  for (const switched of [true, false]) {
+    let go; const k = await status({ "DELETE /api/me": () => new Promise((done) => { go = done; }) }); button(k.p, /^Erase my data$/).click(); await k.p.settle(); assert.ok(go, "die Anfrage ging nicht hinaus: " + JSON.stringify(k.sent));
+    if (switched) k.other(); go([200, { ok: true, kept: 0, unpublished: 0, deleted: 1 }]); await k.p.settle(); assert.match(k.p.text(), /Your account is erased\./); assert.equal((k.stored() || {}).token, switched ? "bruno" : undefined); assert.deepEqual([k.sent, k.foreign(), k.p.errors], [[["DELETE /api/me", "anna"]], [], []]);
+  }
   // Eine späte Absage: weggenommen wird auf jeder Seite nur die eigene Anmeldung, nicht die, die inzwischen da ist.
   for (const [script, host, path, call, standing] of [["assets/me.js", "me", "/me", "GET /api/me"], ["assets/status.js", "status", "/contribute/status", "GET /api/contributions"], ["assets/module.js", "mymods", "/me/modules", "GET /api/me/modules"], ["assets/review.js", "review", "/review", "GET /api/contributions", "reviewer"]])
     for (const switched of [true, false]) {

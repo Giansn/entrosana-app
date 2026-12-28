@@ -458,7 +458,7 @@
   var left = "", touched = false;   // touched: etwas getippt oder gewählt, gespeichert oder nicht
   function wish() { var tk = token(); return (tk && tk.ui_lang) || get(KEY) || ""; }
   window.addEventListener("pagehide", function () { left = wish(); });
-  window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !touched && l !== left && l !== lang && on(l)) again(); });
+  window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !touched && !(window.__typed || typed)() && l !== left && l !== lang && on(l)) again(); });
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den
   // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
   // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf

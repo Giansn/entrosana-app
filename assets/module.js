@@ -37,8 +37,8 @@
   // Jedes Feld gehört zu seiner Beschriftung (vierte Runde, dritte Prüfung N5: acht Felder und eine Auswahl ohne Namen).
   // Die Beschriftung stand schon über dem Feld, war aber nicht mit ihm verbunden: wer die Seite hört, hörte «Eingabefeld»
   // und sonst nichts, und ein Klick auf das Wort setzte den Zeiger nicht ins Feld. Jetzt nennt die Beschriftung ihr Feld
-  // (for) und das Feld seinen Hinweis (aria-describedby). Die ids zählen durch: eine Karte wird nach dem Speichern der
-  // Beitragenden neu gezeichnet, und es können mehrere Module auf der Seite stehen.
+  // (for) und das Feld seinen Hinweis (aria-describedby). Die ids zählen durch: es können mehrere
+  // Module auf der Seite stehen.
   var fid = 0;
   // Warum etwas nicht ging (2026-12-27): hier stand «no actor» oder «HTTP 502».
   function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"); }
@@ -80,17 +80,22 @@
         .catch(function () { unlock(); msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
     });
     c.appendChild(form);
-    // Beitragende
+    // Beitragende. Kommt jemand dazu oder geht, ändern sich nur die Liste und die Zeile am Schluss. Bis 28.12. wurde die ganze Karte neu gezeichnet, und was im Formular
+    // darüber geschrieben und noch nicht gespeichert war, war weg.
     c.appendChild(el("span", "eyebrow", t("module.contributors", "Contributors")));
-    var cl = el("ul", "measure");
-    (m.contributors || []).forEach(function (p) {
-      var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
-      if ((m.contributors || []).length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
-        api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
-      }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
-      cl.appendChild(li);
-    });
-    c.appendChild(cl);
+    var cl = el("ul", "measure"), foot = el("p", "fine"); c.appendChild(cl);
+    function people(now) {
+      var list = now.contributors || [], had = cl.contains(document.activeElement); cl.textContent = "";
+      list.forEach(function (p) {
+        var li = el("li"); li.appendChild(document.createTextNode(p.name || t("module.actor", "actor {id}", { id: p.id })));
+        if (list.length > 1) { var rm = el("button", "btn btn--quiet", t("module.remove", "remove")); rm.type = "button"; rm.addEventListener("click", function () {
+          api("/api/me/modules/" + m.slug + "/contributors/" + p.id, { method: "DELETE" }).then(function (r) { if (r.s === 200) { cmsg.textContent = ""; people(r.j.item); } else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
+        }); li.appendChild(document.createTextNode(" ")); li.appendChild(rm); }
+        cl.appendChild(li);
+      });
+      foot.textContent = t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: now.by || "" }) + " " + tn("module.card.points", now.points, "{count} point given so far.", "{count} points given so far.");
+      if (had) addb.focus();   // der gedrückte Knopf ist weg
+    }
     var addf = el("div", "actions"); var em = el("input"); em.type = "email"; em.placeholder = t("module.add.placeholder", "e-mail of an approved contributor"); em.className = "field__in";
     em.setAttribute("aria-label", t("module.add.placeholder", "e-mail of an approved contributor"));   // der Platzhalter verschwindet beim Tippen, der Name bleibt
     var addb = el("button", "btn btn--ghost", t("module.add.button", "Add contributor")); addb.type = "button"; var cmsg = el("span", "fine", ""); cmsg.setAttribute("role", "status");
@@ -98,13 +103,11 @@
     function offline() { cmsg.textContent = t("module.unreachable", "The platform's server is not reachable."); }
     addb.addEventListener("click", function () {
       var v = em.value.trim(); if (!v) { cmsg.textContent = t("module.add.missing", "Address missing."); return; } cmsg.textContent = "…";
-      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) render(r.j.item, c); else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
+      api("/api/me/modules/" + m.slug + "/contributors", { method: "POST", body: JSON.stringify({ email: v }) }).then(function (r) { if (r.s === 200) { em.value = ""; cmsg.textContent = ""; people(r.j.item); } else cmsg.textContent = I.sentence(why(r)); }).catch(offline);
     });
-    addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf);
-    c.appendChild(el("p", "fine", t("module.card.editors", "Everyone listed may edit this module; the card says «by {by}».", { by: m.by || "" }) + " " + tn("module.card.points", m.points, "{count} point given so far.", "{count} points given so far.")));
+    addf.appendChild(em); addf.appendChild(addb); addf.appendChild(cmsg); c.appendChild(addf); c.appendChild(foot); people(m);
     return c;
   }
-  function render(m, oldCard) { var n = card(m); if (oldCard && oldCard.parentNode) oldCard.parentNode.replaceChild(n, oldCard); else out.appendChild(n); }
 
   api("/api/me/modules").then(function (r) {
     out.textContent = "";
@@ -116,7 +119,7 @@
     var items = r.j.items || [];
     if (r.j.team) out.appendChild(el("p", "fine", t("module.team", "You are on the team: every module of the catalogue is listed, not only your own. Area descriptions are edited in the console.")));
     if (!items.length) { var p = el("p", "fine"); p.appendChild(document.createTextNode(t("module.empty.before", "No published module under your name yet. "))); var a = el("a", null, t("module.empty.link", "Propose a module")); a.href = "/contribute/submit"; p.appendChild(a); p.appendChild(document.createTextNode(t("module.empty.after", " to start one."))); out.appendChild(p); return; }
-    items.forEach(function (m) { render(m, null); });
+    items.forEach(function (m) { out.appendChild(card(m)); });
     if (location.hash) { var target = document.getElementById("m-" + location.hash.slice(1)); if (target) target.scrollIntoView(); }
   }).catch(function () { out.textContent = ""; out.appendChild(el("p", "note note--warn", t("module.unreachableNow", "The platform's server is not reachable right now."))); });
   });
