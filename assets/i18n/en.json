@@ -4955,7 +4955,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:489"
+  "at": "assets/i18n.js:498"
  },
  "lang.hint.go": {
   "text": "Read it in English",
@@ -4966,7 +4966,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:488"
+  "at": "assets/i18n.js:497"
  },
  "lang.hint.text": {
   "text": "This page is also available in English.",
@@ -4977,7 +4977,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:488"
+  "at": "assets/i18n.js:497"
  },
  "lang.label": {
   "text": "Language",
@@ -4989,7 +4989,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:461"
+  "at": "assets/i18n.js:470"
  },
  "lang.typed": {
   "text": "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?",
@@ -5000,7 +5000,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:401"
+  "at": "assets/i18n.js:409"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",

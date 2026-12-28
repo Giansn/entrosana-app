@@ -372,9 +372,10 @@
   }
 
   // Getippt und noch nicht gespeichert (2026-12-28). Je Feld steht in __was, was darin stand, bevor jemand tippte; offen ist, was davon abweicht und zu sehen ist. Das
-  // Suchfeld zählt nicht. Die Seite sagt, was gespeichert ist: var kept = I18N.sending(form) beim Senden, kept() nach der Zusage; was seither dazukam, bleibt offen.
+  // Suchfeld zählt nicht, ein Kästchen auch nicht (Safari gibt ihm beim Klick keinen Fokus; sein Wert «on» galt dort als getippt), ebenso wenig das Feld, das niemand sieht.
+  // Die Seite sagt, was gespeichert ist: var kept = I18N.sending(form) beim Senden, kept() nach der Zusage; was seither dazukam, bleibt offen.
   // Eine Seite, die es genauer weiss, legt window.__typed an (me.js, project.js). Im Browser wird dafür nichts gespeichert.
-  function note(f, was) { if (/^(INPUT|TEXTAREA)$/.test(f.tagName) && f.type !== "search" && f.__was === undefined) f.__was = was; }
+  function note(f, was) { if (/^(INPUT|TEXTAREA)$/.test(f.tagName) && !/^(search|checkbox|radio)$/.test(f.type) && f.getAttribute("aria-hidden") !== "true" && f.__was === undefined) f.__was = was; }
   function meet(ev) {
     var f = ev.target; if (ev.type === "input") touched = true;
     note(f, ev.type === "input" ? f.defaultValue || "" : f.value);   // ohne Fokus füllt nur der Browser selbst ein Feld aus
@@ -393,20 +394,28 @@
   // Neu laden verwirft, was getippt und noch nicht gespeichert ist; das geschah ohne ein Wort (2026-12-28). Gefragt wird, bevor die Wahl gemerkt ist: wer ablehnt,
   // behält Text und Sprache, auch auf der nächsten Seite. Der Umschalter fragt selbst, denn «beforeunload» kennt Safari auf dem iPhone nicht. Nach einem Ja fragt
   // die Seite nicht noch einmal (__cleared). may() gilt auch unmittelbar vor dem Laden: bis das Wörterbuch da ist, kann jemand zu tippen beginnen.
+  // Dann war die Wahl schon gemerkt und geschickt, und trotz des Neins sprach die nächste Seite die andere Sprache (dritte Durchsicht). stay() stellt zurück, was vor der
+  // Wahl galt; before hält es fest, bis die Seite lädt: [im Browser, die Marke]. picks: nur die letzte Wahl lädt und fragt, sonst fragte jeder Druck auf DE für sich.
+  var picks = 0, before = null;
+  function stay() {
+    var was = before, now = token(); picks++; before = null; if (!was) return;
+    set(KEY, was[0]); if (was[1] && now && now.token === was[1].token) save(was[1].ui_lang || null);
+  }
   function pick(l) {
     if (!on(l)) return;
-    var loads = l !== lang || asked, yes = false;
+    var loads = l !== lang, yes = false;   // steht die Seite schon in dieser Sprache, bleibt sie; nur ?lang= fällt aus der Adresse
     function may() {
       if (yes || !(window.__typed || typed)()) return true;
       yes = confirm(t("lang.typed", "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?"));
       if (yes) window.__cleared = true;
       return yes;
     }
-    if (loads && !may()) return;
-    set(KEY, l);
+    if (loads && !may()) { stay(); return; }
+    var mine = ++picks; before = loads ? before || [get(KEY), token()] : null;
+    set(KEY, l); if (!loads) drop();
     // Vor dem Neuladen auf zweierlei warten, höchstens anderthalb Sekunden: auf das Wörterbuch, damit die neue Seite sofort übersetzt zeichnet, und auf das Konto.
     var ver = root.getAttribute("data-i18n-v") || "0", done = false;
-    var once = function () { if (!done) { done = true; if (loads && may()) again(); } };
+    var once = function () { if (done) return; done = true; if (!loads || mine !== picks) return; if (may()) again(); else stay(); };
     var words = l === "en" ? null : fetch("/assets/i18n/" + l + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && typeof d === "object") set(CACHE + l, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
     var saved = save(l); if (!words && !saved) { once(); return; }

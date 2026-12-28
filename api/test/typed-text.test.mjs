@@ -26,7 +26,7 @@ async function open(scripts, { answer = true, prepare = null, api = {}, globals 
   assert.deepEqual(p.errors, []);
   const press = async (l) => { p.all((n) => n.className === "rail__langbtn" && n.lang === l)[0].click(); await p.settle(); };
   const button = (re) => p.withText(re, "button")[0], fields = (tag) => p.all((n) => n.tag === tag);
-  return { ...p, asked, press, button, fields };
+  return { ...p, asked, press, button, fields, sent: () => p.calls.filter((c) => c.method === "PATCH" && c.path === "/api/me").map((c) => c.body.ui_lang) };
 }
 // Drückt DE und sagt, wie oft gefragt wurde. Mit answer: false bleibt die Seite, wie sie ist, und lässt sich weiter prüfen.
 const asks = async (p) => { const before = p.asked.length; await p.press("de"); return p.asked.length - before; };
@@ -46,13 +46,13 @@ test("sprache wechseln: steht getipptes da, wird zuerst gefragt; ohne ein ja ist
   }
 });
 
-test("sprache wechseln: auch «auf deutsch lesen» in der hinweiszeile fragt, und auch, wo nur die adresse eine andere sprache verlangt", async () => {
+test("sprache wechseln: auch «auf deutsch lesen» in der hinweiszeile fragt; steht die seite schon in der gewählten sprache, lädt nichts neu, und niemand fragt", async () => {
   const hint = await open([], area({ answer: false, attrs: { "data-i18n-suggest": "de" }, api: { "GET /assets/i18n/de.json": () => [200, BOOK] } })); await hint.settle();
   hint.type(hint.fields("textarea")[0], "Ein langer Text"); const go = hint.withText(/^Auf Deutsch lesen$/)[0]; assert.ok(go, "die Hinweiszeile fehlt"); go.click(); await hint.settle();
   assert.deepEqual([hint.asked, hint.reloads(), hint.storage[LANG]], [[EN], 0, undefined]);
-  // Das Konto steht auf Englisch, die Adresse verlangte Deutsch: DE lädt die deutsche Seite neu, ohne ?lang=.
-  const same = await open([], area({ answer: false, search: "?lang=de", store: signed() })); same.type(same.fields("textarea")[0], "Ein langer Text"); const before = JSON.stringify(same.storage); await same.press("de");
-  assert.deepEqual([same.asked.length, same.reloads(), JSON.stringify(same.storage), same.calls.filter((c) => c.method === "PATCH").length], [1, 0, before, 0], "auch hier wird gefragt, bevor etwas gemerkt oder geschickt ist");
+  // Das Konto steht auf Englisch, die Adresse verlangte Deutsch: DE merkt sich Deutsch und nimmt ?lang= aus der Adresse, der Text bleibt.
+  const same = await open([], area({ answer: false, search: "?lang=de", store: signed() })); same.type(same.fields("textarea")[0], "Ein langer Text"); await same.press("de"); await same.advance(2000);
+  assert.deepEqual([same.asked, same.reloads(), same.storage[LANG], JSON.parse(same.storage[TOKEN]).ui_lang, same.sent(), same.history.replaced, same.fields("textarea")[0].value], [[], 0, "de", "de", ["de"], ["/"], "Ein langer Text"]);
 });
 
 test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () => {
@@ -62,7 +62,10 @@ test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () =>
     "das Feld ist nicht mehr da": (p, f) => { p.type(f, "x"); f.remove(); }, "das Feld ist versteckt": (p, f) => { p.type(f, "x"); f.parentNode.hidden = true; },
     "gesendet": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode)(); }, "gesendet, das Feld allein": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); },
     "eine Auswahl": (p, f) => { p.type(f, "2"); }, "die Seite weiss es genauer": (p, f) => { p.type(f, "x"); p.window.__typed = () => false; },
+    // Beide kamen erst nach dem Laden, und niemand hat sie berührt, bevor ihr Ereignis kam: Safari gibt einem Kästchen beim Klick keinen Fokus, und das unsichtbare Feld füllt nur ein Programm.
+    "ein Kästchen, ohne Fokus angekreuzt": (p, f) => quiet(p, f, { type: "checkbox", value: "on" }), "ein Knopf einer Auswahl, ohne Fokus": (p, f) => quiet(p, f, { type: "radio", value: "person" }), "das Feld, das niemand sieht": (p, f) => quiet(p, f, { type: "text", value: "https://example.org", hidden: true }),
   };
+  function quiet(p, f, { hidden, ...more }) { const g = f.parentNode.appendChild(p.document.createElement("input")); Object.assign(g, more); if (hidden) g.setAttribute("aria-hidden", "true"); for (const fn of p.document.listeners.input) fn({ type: "input", target: g }); }
   const other = { "das Suchfeld": { tag: "input", type: "search" }, "eine Auswahl": { tag: "select" } };
   for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ was: /dastand/.test(why) ? "Anna" : "", ...other[why] })); act(p, p.fields((other[why] || {}).tag || "textarea")[0]); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG]], [[], 1, "de"], why); }
   const p = await open([], area()); p.type(p.fields("textarea")[0], "x"); await p.press("en"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads()], [[], 0], "dieselbe Sprache lädt nichts neu");
@@ -91,6 +94,25 @@ test("sprache wechseln: wer zu tippen beginnt, während das wörterbuch noch unt
   }
   const p = await open([], area({ api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } })), f = p.fields("textarea")[0];
   p.type(f, "x"); await p.press("de"); p.type(f, "x und y"); await p.advance(1500); assert.deepEqual([p.asked, p.reloads()], [[EN], 1]);
+});
+
+// Kam die Frage erst vor dem Laden, war die Wahl schon gemerkt und ans Konto geschickt: nach dem Nein blieb die Seite englisch, die nächste war deutsch, und die Briefe auch.
+// Und wer zweimal gedrückt hatte, wurde zweimal gefragt (dritte Durchsicht, 28.12.).
+test("sprache wechseln: ein nein kurz vor dem laden stellt alles zurück, hier und im konto; gefragt wird einmal, auch nach zwei drücken", async () => {
+  const slow = { "GET /assets/i18n/de.json": () => new Promise(() => {}) }, ES = { [LANG]: "es" };
+  for (const [why, store, back] of [["ohne Konto", {}, []], ["ohne Konto, gemerkt war eine andere", ES, []], ["mit Konto", signed(), ["de", "en"]], ["mit Konto, das noch keine Sprache hatte", signed({ ui_lang: null }), ["de", null]]]) for (const presses of [1, 2]) {
+    const p = await open([], area({ store: { ...store }, answer: false, api: slow })), f = p.fields("textarea")[0]; for (let i = 0; i < presses; i++) await p.press("de"); assert.equal(p.storage[LANG], "de", why);
+    p.type(f, "Ein Satz"); await p.advance(2000); await p.settle(); const mark = JSON.parse(p.storage[TOKEN] || "{}");
+    assert.deepEqual([p.asked, p.reloads(), f.value, p.storage[LANG], mark.ui_lang, mark.ui_lang_open], [[EN], 0, "Ein Satz", store[LANG], store[TOKEN] ? back[1] : undefined, undefined], why + ", " + presses); assert.deepEqual(p.sent(), presses === 2 && back.length ? ["de", ...back] : back, why);
+    p.type(f, ""); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked.length, p.reloads(), p.storage[LANG]], [1, 1, "de"], why + ": danach geht es wie immer");
+  }
+  // Das Nein gilt auch, wenn es beim zweiten Druck kommt: der erste ist noch unterwegs und lädt nun nicht mehr. Ein Ja gilt für beide.
+  for (const answer of [false, true]) { const p = await open([], area({ answer, store: signed(), api: slow })); await p.press("de"); p.type(p.fields("textarea")[0], "Ein Satz"); await p.press("de"); await p.advance(2000); await p.settle(); assert.deepEqual([p.asked, p.reloads(), JSON.parse(p.storage[TOKEN]).ui_lang], answer ? [[EN], 1, "de"] : [[EN], 0, "en"]); }
+  // Wer es sich anders überlegt und die Sprache der Seite drückt, bleibt auf ihr, ohne Frage und ohne Laden.
+  const p = await open([], area({ store: signed(), answer: false, api: slow })); await p.press("de"); p.type(p.fields("textarea")[0], "Ein Satz"); await p.press("en"); await p.advance(2000); await p.settle(); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG], p.sent()], [[], 0, "en", ["de", "en"]]);
+  await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG], p.sent()], [[EN], 0, "en", ["de", "en"]], "das war eine Wahl: ein Nein danach nimmt sie nicht zurück");
+  // Inzwischen ist in einem zweiten Tab jemand anderes angemeldet: dessen Konto bleibt, wie es ist.
+  const q = await open([], area({ store: signed(), answer: false, api: slow })); await q.press("de"); const other = signed({ token: "anders", id: 4, ui_lang: "de" })[TOKEN]; q.storage[TOKEN] = other; q.type(q.fields("textarea")[0], "Ein Satz"); await q.advance(2000); await q.settle(); assert.deepEqual([q.storage[TOKEN], q.sent()], [other, ["de"]]);
 });
 
 // Chromium setzt nach «Zurück» den Text wieder ein, erst nach dem Laden und ohne ein Ereignis. Was die Seite selbst eingetragen hat (Name und Adresse des Kontos), zählt nicht.
