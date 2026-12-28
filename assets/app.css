@@ -2306,7 +2306,8 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .acct .block{ padding-top:1.2rem }
 @media (max-width:900px){
   .pf{ grid-template-columns:minmax(0,1fr); gap:1.6rem } .pf__id{ position:static } .pf__av{ width:5rem; height:5rem; font-size:1.8rem }
-  .hero{ grid-template-columns:auto minmax(0,1fr) } .hero__act{ grid-column:1/-1; flex-direction:row } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem }
+  .hero{ grid-template-columns:auto minmax(0,1fr); align-items:start }   /* das Bild auf der Höhe des Namens: am Telefon stand es auf der halben Höhe des Textes (2026-12-28) */
+  .hero__act{ grid-column:1/-1; flex-direction:row } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem }
 }
 .psect > .tl__t{ margin-bottom:.85rem; max-width:70ch }
 .pf__main > .tabs{ margin-bottom:1.6rem }

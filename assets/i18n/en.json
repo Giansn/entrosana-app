@@ -15716,7 +15716,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:155"
+  "at": "assets/profile.js:162"
  },
  "profile.about.titleOrg": {
   "text": "About",
@@ -15727,7 +15727,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:155"
+  "at": "assets/profile.js:162"
  },
  "profile.card.published": {
   "text": "published {date}",
@@ -15738,7 +15738,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:215"
+  "at": "assets/profile.js:222"
  },
  "profile.contact.button": {
   "text": "Contact contributor",
@@ -15749,7 +15749,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:111"
+  "at": "assets/profile.js:118"
  },
  "profile.contact.buttonHolder": {
   "text": "Contact the account holder",
@@ -15760,7 +15760,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:111"
+  "at": "assets/profile.js:118"
  },
  "profile.contact.subject": {
   "text": "Via the entrosana platform",
@@ -15771,7 +15771,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:114"
+  "at": "assets/profile.js:121"
  },
  "profile.contact.subjectHub": {
   "text": "For {name} (entrosana platform)",
@@ -15782,7 +15782,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:115"
+  "at": "assets/profile.js:122"
  },
  "profile.contact.via": {
   "text": "via info@entrosana.com, a mailbox that a large language model (LLM) can read",
@@ -15793,7 +15793,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:115"
+  "at": "assets/profile.js:122"
  },
  "profile.contrib.count": {
   "text": "{n} published",
@@ -15804,7 +15804,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:208"
+  "at": "assets/profile.js:215"
  },
  "profile.contrib.sub": {
   "text": "Modules published under this name.",
@@ -15815,7 +15815,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:209"
+  "at": "assets/profile.js:216"
  },
  "profile.contrib.title": {
   "text": "Contributions",
@@ -15826,7 +15826,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:208"
+  "at": "assets/profile.js:215"
  },
  "profile.day.today": {
   "text": "Today",
@@ -15859,7 +15859,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:162"
+  "at": "assets/profile.js:169"
  },
  "profile.docs.count.other": {
   "text": "{count} files",
@@ -15870,7 +15870,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:162"
+  "at": "assets/profile.js:169"
  },
  "profile.docs.title": {
   "text": "Documents",
@@ -15881,7 +15881,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:162"
+  "at": "assets/profile.js:169"
  },
  "profile.eyebrow": {
   "text": "Profile",
@@ -15903,7 +15903,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:139"
+  "at": "assets/profile.js:146"
  },
  "profile.facts.entries.other": {
   "text": "public entries",
@@ -15914,7 +15914,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:139"
+  "at": "assets/profile.js:146"
  },
  "profile.facts.published": {
   "text": "published",
@@ -15925,7 +15925,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:138"
+  "at": "assets/profile.js:145"
  },
  "profile.facts.since": {
   "text": "on the platform since",
@@ -15936,7 +15936,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:138"
+  "at": "assets/profile.js:145"
  },
  "profile.file.download": {
   "text": "download",
@@ -15947,7 +15947,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:169"
+  "at": "assets/profile.js:176"
  },
  "profile.file.noExt": {
   "text": "file",
@@ -15958,7 +15958,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:165"
+  "at": "assets/profile.js:172"
  },
  "profile.file.preview": {
   "text": "preview",
@@ -15969,7 +15969,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:169"
+  "at": "assets/profile.js:176"
  },
  "profile.journal.edited": {
   "text": "edited",
@@ -15980,7 +15980,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:229"
+  "at": "assets/profile.js:236"
  },
  "profile.journal.sub": {
   "text": "public entries",
@@ -15991,7 +15991,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:225"
+  "at": "assets/profile.js:232"
  },
  "profile.journal.title": {
   "text": "Journal",
@@ -16002,7 +16002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:225"
+  "at": "assets/profile.js:232"
  },
  "profile.kind.notChecked": {
   "text": "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.",
@@ -16035,7 +16035,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:181"
+  "at": "assets/profile.js:188"
  },
  "profile.links.website": {
   "text": "Website",
@@ -16046,7 +16046,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:179"
+  "at": "assets/profile.js:186"
  },
  "profile.meta.since": {
   "text": "on the platform since {date}",
@@ -16156,7 +16156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:124"
+  "at": "assets/profile.js:131"
  },
  "profile.report": {
   "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}, a mailbox that a large language model (LLM) can read.",
@@ -16167,7 +16167,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:242"
+  "at": "assets/profile.js:249"
  },
  "profile.role.developer": {
   "text": "Developer",
@@ -16310,7 +16310,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:246"
+  "at": "assets/profile.js:253"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -16321,7 +16321,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:246"
+  "at": "assets/profile.js:253"
  },
  "profile.works.count.one": {
   "text": "{count} entry",
@@ -16332,7 +16332,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/profile.js:194"
+  "at": "assets/profile.js:201"
  },
  "profile.works.count.other": {
   "text": "{count} entries",
@@ -16343,7 +16343,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/profile.js:194"
+  "at": "assets/profile.js:201"
  },
  "profile.works.title": {
   "text": "Works and papers",
@@ -16354,7 +16354,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:194"
+  "at": "assets/profile.js:201"
  },
  "project.addbar.hint": {
   "text": "The circle marks a task as done. p1 to p4 is its priority, p1 the most urgent. Drag a card to move it.",

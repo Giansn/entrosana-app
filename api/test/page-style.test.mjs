@@ -109,6 +109,10 @@ test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder s
   const shell = read("assets", "project-shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), one = shell.indexOf("\n.top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }"), two = shell.indexOf("@media (min-width:760px) and (max-width:1199.98px){ .top .crumb{ white-space:normal; overflow-wrap:anywhere } }");
   assert.ok(one > 0 && two > one, "die Ausnahme muss nach der Regel stehen");
 });
+// Am Telefon und am Tablet stand das Bild eines Profils auf der halben Höhe des Textes daneben (2026-12-28).
+test("öffentliche seite: bis 900 px steht das bild auf der höhe des namens", () => {
+  assert.match(plain, /@media \(max-width:900px\)\{[^@]*\.hero\{ grid-template-columns:auto minmax\(0,1fr\); align-items:start \}/);
+});
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
 // hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). Seit der Zähler daneben keinen Abstand mehr dazu hält, passen 14 Zeichen in die Spalte (114 px): zwei Zeilen genügen.

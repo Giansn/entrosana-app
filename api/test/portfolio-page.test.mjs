@@ -351,6 +351,23 @@ test("öffentliche seite am telefon: jeder knopf steht mit seiner eigenen adress
   for (const [n, wide] of [[40, false], [41, true]]) { const p = await shown({ ...PROFILE, kind: "person", contact: mail(n), portfolio_url: host(n) }), act = p.all((x) => x.className === "hero__act")[0]; assert.deepEqual([act.children[1], act.children[3]].map((x) => [x.textContent.length, /(^| )hero__wide$/.test(x.className)]), [[n, wide], [n, wide]]); }
 });
 
+// Bei 375 px stand «vorname@beispielschule.co» und darunter «m» (vom Manager auf der Live-Seite gesehen, 2026-12-28).
+test("öffentliche seite: eine adresse bricht nach «@», «/» und einem punkt, nie vor der endung des rechners und nicht mitten in einem wort; der text bleibt derselbe", async () => {
+  const lines = (n) => n.childNodes.reduce((all, c) => { if (c.tag === "wbr") all.push(""); else all[all.length - 1] += c.textContent; return all; }, [""]);
+  const seen = async (contact, portfolio_url) => { const p = await shown({ ...PROFILE, kind: "person", contact, portfolio_url }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []); return [act.children[1], act.children[3]]; };
+  for (const [contact, url, there, mail] of [
+    ["anna@example.org", "https://mappe.example.org/anna", ["mappe.", "example.org/", "anna"], ["anna@", "example.org"]],
+    ["anna.meier@schule.example.org", "https://a-1.host.example.org/mappe/2026/", ["a-1.", "host.", "example.org/", "mappe/", "2026"], ["anna.", "meier@", "schule.", "example.org"]],
+    ["a@example.org", "https://example.org", ["example.org"], ["a@", "example.org"]],
+    ["a@example.org", "https://example.org:8443/x.y?q=1.2", ["example.org:8443/", "x.y?q=1.2"], ["a@", "example.org"]],
+  ]) { const [at, who] = await seen(contact, url); assert.deepEqual([lines(at), lines(who)], [there, mail]); assert.deepEqual([at.textContent, who.textContent], [there.join(""), contact]); }
+  // Eine Adresse, die eine andere vortäuscht: die letzte Zeile nennt den Rechner, zu dem es geht. Und nichts davon wird zu Markup.
+  assert.deepEqual(lines((await seen("a@example.org", "https://schule.example.sign-in.evil.example"))[0]), ["schule.", "example.", "sign-in.", "evil.example"]);
+  const [, odd] = await seen("a<b>.c@example.org", "https://example.org"); assert.ok(odd.childNodes.every((n) => n.nodeType === 3 || n.tag === "wbr"), "Text, kein Element"); assert.equal(odd.textContent, "a<b>.c@example.org");
+  // Der Satz über das Postfach ist keine Adresse: er bricht an seinen Leerzeichen.
+  const [, via] = await seen("", "https://example.org"); assert.deepEqual(lines(via), ["via info@entrosana.com, a mailbox that a large language model (LLM) can read"]);
+});
+
 // ---------------------------------------------------------------- wo der Name einer Organisation sonst noch steht
 const CATALOGUE = { modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "self-implementation" }],
   list: [{ slug: "ein-modul", by: "Schule am See, Beate Beitrag", track: "available", area: "social", updated: "2026-09-09", state: "development", title: "Ein Modul", who: "social", lede: "Worum es geht.", meta: "m", facts: [], gets: [] }] } };

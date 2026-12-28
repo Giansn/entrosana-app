@@ -103,7 +103,14 @@
     mid.appendChild(meta); hero.appendChild(mid);
     var act = el("div", "hero__act");
     // Klein beim Knopf steht, wohin er führt. Am Telefon steht es neben ihm (portfolio.css); was dafür zu lang ist, auch der Satz über das Postfach, darunter über die ganze Breite.
-    var where = function (cls, text) { return el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : ""), text); };
+    // Eine Adresse bricht an ihren Fugen: nach «@», nach «/» und nach jedem Punkt, ausser dem vor der Endung des Rechnernamens (<wbr>). Am schmalen Telefon stand sonst
+    // «vorname@beispielschule.co» und darunter ein einzelnes «m» (Manager, 2026-12-28). Der Satz über das Postfach hat Leerzeichen und bricht dort.
+    var where = function (cls, text) {
+      var n = el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : "")), m = /^(\S*@)?([^\s\/?#]*)(\S*)$/.exec(text);
+      (m ? (m[1] || "").replace(/[.@]/g, "$&\n") + m[2].replace(/\.(?=[^.]*\.)/g, ".\n") + m[3].replace(/\//g, "/\n") : text).split("\n").filter(Boolean)
+        .forEach(function (part, i) { if (i) n.appendChild(document.createElement("wbr")); n.appendChild(document.createTextNode(part)); });
+      return n;
+    };
     // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
     // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
