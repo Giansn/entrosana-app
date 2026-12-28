@@ -244,7 +244,9 @@ test("dienst: nach jeder prüfung ist ihr platz wieder frei, auch nach einer ges
   const h = holding(), a = answering(); let s = null;
   try {
     const [holdPort, okPort] = [await listen(h.srv), await listen(a.srv)];
-    const closed = createServer(); const closedPort = await listen(closed); await new Promise(r => closed.close(r));   // ein Port, an dem nichts lauscht
+    // Ein Port, an dem nichts lauscht. Vorher einer vom System, gleich wieder geschlossen: am 28.12.2026 bekam ihn ein anderer Vorgang, und die Prüfung
+    // sagte acht Mal «port open». Ports unter 1024 vergibt das System nicht von selbst.
+    const closedPort = 1;
     s = await api({ prepare: ({ account, service }) => { const owner = account("eigentum@example.org", "owner");
       return { owner, good: Array.from({ length: 8 }, (_, i) => service(owner, "url", `http://127.0.0.1:${okPort}/${i}`)), bad: Array.from({ length: 8 }, () => service(owner, "tcp", `127.0.0.1:${closedPort}`)),
         hang: Array.from({ length: 8 }, (_, i) => service(owner, "url", `http://127.0.0.1:${holdPort}/${i}`)) }; } });

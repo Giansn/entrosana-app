@@ -33,8 +33,11 @@ test("downloads: vierzig zugleich, der nächste hört wann wieder; wer abbricht,
     for (const x of open) x.end();
     await waitFor(() => held(s, "/files/") === 0, "die Dateien abgebrochener Downloads sind geschlossen", 10000);
     // Zweihundert Abbrüche nacheinander hinterlassen nichts, und ein ganzer Download kommt danach vollständig an.
-    for (let i = 0; i < 5; i++) for (const x of await Promise.all(Array.from({ length: 40 }, () => slow(s, path)))) { assert.equal(x.s, 200, "Runde " + i); x.end(); await new Promise((ok) => setTimeout(ok, 1)); if (i < 5) await waitFor(() => true); }
-    await waitFor(() => held(s, "/files/") === 0, "nach zweihundert Abbrüchen ist nichts offen", 10000);
+    for (let i = 1; i <= 5; i++) {
+      for (const x of await Promise.all(Array.from({ length: 40 }, () => slow(s, path)))) { assert.equal(x.s, 200, "Runde " + i); x.end(); await new Promise((ok) => setTimeout(ok, 1)); }
+      // Die nächste Runde braucht alle vierzig Plätze: ohne dieses Warten bekam sie auf einer beschäftigten Maschine 503 (2026-12-28).
+      await waitFor(() => held(s, "/files/") === 0, `nach ${i * 40} Abbrüchen ist nichts offen`, 10000);
+    }
     const whole = await fetch(s.base + path); assert.equal(whole.status, 200); assert.equal((await whole.arrayBuffer()).byteLength, SIZE);
     await waitFor(() => held(s, "/files/") === 0, "auch der ganze Download schliesst seine Datei", 10000); assert.ok(s.alive());
   } finally { await s.down(); s.clean(); }
