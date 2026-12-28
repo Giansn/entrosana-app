@@ -5,14 +5,16 @@
 // es ist. Neues wird dafür nicht gespeichert. Hier laufen i18n.js, seeds.js und app.js selbst, mit dem deutschen Wörterbuch, das ausgeliefert wird.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { page, sameBrowser } from "./page-stand-in.mjs";
+import { page, sameBrowser, sealing } from "./page-stand-in.mjs";
 import { hashOf, readGlobal } from "../../tools/i18n-extract.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", ".."), DE = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8"));
 const SEEDS = readGlobal(join(ROOT, "assets", "seeds.js"), "__seeds"), BOARD = "entrosana-todo-demo:v3", HUB = "entrosana-app:v1", BOOK = "entrosana-app:i18n:de", THREE = ["hub/004", "hub/005", "hub/006"];
+const sha = (text) => createHash("sha256").update(text).digest("hex");
 const german = (id, at, english) => { const v = DE["seed." + id.replace("/", ".") + "." + at]; assert.equal(v.src, hashOf(english), id + " " + at + ": die Übersetzung gehört zu diesem Englisch"); return v.text; };
 // Was auf dem Brett steht: der Name, dann je Karte Titel, Erklärung und Anleitung.
 const texts = (p) => [p.name, ...p.tasks.flatMap((x) => [x.content, x.description, x.instructions])];
@@ -20,11 +22,17 @@ const want = (id, l) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap(
 // Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz.
 async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], ...rest } = {}) {
   browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify({ v: "v1", d: DE }); else delete browser.storage[BOOK];
-  const p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { CustomEvent: class {}, ...globals }, ...rest,
+  let p = null; const own = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); } };   // was die Seite sich selbst meldet («entrosana:i18n»)
+  p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
     prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); } });
   assert.deepEqual(p.errors, []); return p;
 }
 const board = (browser) => JSON.parse(browser.storage[BOARD]);
+// Dasselbe auf dem Brett (/project). ticks: die Knöpfe zum Abhaken; shown: was in den Titelfeldern der Karten steht.
+const open = (b, lang, search, rest = {}) => visit(b, lang, { more: ["assets/project.js"], hosts: ["projects", "main"], path: "/project", search, clock: true,
+  globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class {}, confirm: () => true, scrollY: 0, scrollTo() {} }, ...rest });
+const ticks = (p) => p.all((n) => n.tag === "button" && /(^| )check( |$)/.test(n.className)), shown = (p) => p.all((n) => n.tag === "textarea" && /task__content/.test(n.className)).map((n) => n.value);
+const steps = (id, l) => want(id, l).filter((_, i) => i % 3 === 1);
 
 test("zuerst englisch, dann DE: titel, schritte, erklärungen und anleitungen sind deutsch, auch in der leiste; mit EN ist alles wieder, wie es war", async () => {
   const b = sameBrowser(); await visit(b, "en"); const first = board(b); for (const id of THREE) assert.deepEqual(texts(first.projects[id]), want(id, "en"), id);
@@ -132,8 +140,6 @@ test("die kopie, die «Open the checklist» anlegt, wechselt mit; mit einem häk
 });
 
 test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine checkliste aus «Open the checklist» wechseln; nach einem häkchen auf dem brett bleibt sie", async () => {
-  const open = (b, lang, search) => visit(b, lang, { more: ["assets/project.js"], hosts: ["projects", "main"], path: "/project", search, clock: true,
-    globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class {}, confirm: () => true, scrollY: 0, scrollTo() {} } });
   const b = sameBrowser(); await visit(b, "en"); for (const id of ["hub/004", "tools/000"]) await open(b, "en", "?p=" + encodeURIComponent(id));
   assert.equal(board(b).active, "tools/000"); assert.deepEqual(texts(board(b).projects["tools/000"]), want("tools/000", "en"));
   let p = await open(b, "de", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
@@ -144,4 +150,77 @@ test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine ch
   p = await open(b, "en", ""); const tick = p.all((n) => n.tag === "button" && /check|tick|box/.test(n.className) && n.closest("[data-id]"))[0]; assert.ok(tick, "ein Knopf zum Abhaken"); tick.click(); await p.settle(); await p.advance(2000);
   assert.equal(board(b).projects["tools/000"].tasks.filter((x) => x.checked).length, 1); const mine = texts(board(b).projects["tools/000"]);
   await open(b, "de", ""); assert.deepEqual(texts(board(b).projects["tools/000"]), mine); assert.deepEqual(texts(board(b).projects["hub/004"]), want("hub/004", "de"));
+});
+
+// ---------------------------------------------------------------- Zweite Durchsicht am Stand 1e03fd3 (2026-12-28)
+test("ein schritt, der umgeschrieben wörtlich wie unserer in der anderen sprache heisst, bleibt: alle texte in einer sprache, nicht jeder in irgendeiner", async () => {
+  const id = "hub/006", put = (p, i, text) => { if (!i) p.name = text; else p.tasks[Math.floor((i - 1) / 3)][["content", "description", "instructions"][(i - 1) % 3]] = text; }; let tried = 0;
+  for (const [from, to] of [["en", "de"], ["de", "en"]]) for (const i of want(id, "en").keys()) {
+    const mineIn = want(id, to)[i]; if (mineIn === want(id, from)[i]) continue;   // gleich in beiden, etwa leer: nichts umgeschrieben
+    const b = sameBrowser(); await visit(b, from); const s = board(b); put(s.projects[id], i, mineIn); const mine = JSON.stringify(s.projects[id]); b.storage[BOARD] = JSON.stringify(s); tried++;
+    for (const l of [from, to, from]) { await visit(b, l, { hosts: [] }); assert.equal(JSON.stringify(board(b).projects[id]), mine, `${from}, umgeschrieben zu «${mineIn}», dann eine Seite auf ${l}`); }
+    assert.deepEqual(texts(board(b).projects["hub/005"]), want("hub/005", from), "die daneben wechselt weiter");
+  }
+  assert.ok(tried > 20, "zu wenige Stellen, an denen sich die Sprachen unterscheiden: " + tried);
+});
+
+// Ein Wörterbuch, das erst kommt, wenn der Test es will; bis dahin wartet die Seite, nach einer Sekunde steht sie englisch da.
+const late = () => { let come; const answer = new Promise((ok) => { come = () => ok([200, DE]); }); return { come, rest: { book: false, clock: true, api: { "GET /assets/i18n/de.json": () => answer } } }; };
+
+test("record trail: was ein anderer reiter schreibt, solange das wörterbuch unterwegs ist, bleibt; vor und nach der wartezeit", async () => {
+  const id = "tools/000", LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), sealed = () => ({ crypto: sealing().crypto, TextEncoder });
+  const step = (s, i) => ({ id: "t" + i, content: s.t, description: s.n || "", priority: 1, due: null, labels: [], parent_id: null, section_id: null, child_order: i, checked: false, added_at: "2026-12-28T03:00:00.000Z", completed_at: null, instructions: "", note: "" });
+  for (const wait of [0, 1500]) {
+    const b = sameBrowser({ "entrosana-app:token": JSON.stringify({ token: "t", expires: LATER, ui_lang: "de" }), "entrosana-proposed:v2": "1",
+      [HUB]: JSON.stringify({ created: "2026-12-28T03:00:00.000Z", projects: { [id]: { id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps: SEEDS[id].steps.map(step) } }, records: [] }) });
+    const book = late(), p = await visit(b, "de", { ...book.rest, hosts: [], path: "/workspace", globals: sealed() }); await p.advance(wait);
+    const two = await page({ script: ["assets/app.js"], path: "/tools", browser: b, globals: sealed() }); for (const line of ["eins", "zwei"]) await two.window.__hub.record("view", line);
+    const before = JSON.parse(b.storage[HUB]).records; assert.deepEqual(before.map((r) => r.text).slice(-2), ["eins", "zwei"]); assert.ok(before.length >= 3);
+    book.come(); await p.settle(); await p.settle(); const now = JSON.parse(b.storage[HUB]);
+    assert.equal(now.projects[id].title, german(id, "title", SEEDS[id].title), "die Kopie ist umgestellt, also hat die Seite geschrieben");
+    assert.deepEqual(now.records.slice(0, before.length), before, `Zeilen des anderen Reiters sind weg, Wörterbuch nach ${wait} ms`);
+    // Nur die eigene Zeile dieser Seite kommt dazu, und die Kette hält.
+    assert.equal(now.records.length, before.length + (wait ? 0 : 1)); let prev = ""; for (const r of now.records) { assert.equal(r.h, sha(prev + "|" + [r.t, r.kind, r.project || "", r.text].join("|"))); prev = r.h; }
+  }
+});
+
+test("kommt das wörterbuch erst nach der wartezeit, folgen leiste und brett noch auf derselben seite, und ein häkchen danach gilt der deutschen checkliste", async () => {
+  const b = sameBrowser(); await visit(b, "en"); let book = late(), p = await visit(b, "de", book.rest); await p.advance(1100);
+  const named = (q, l) => THREE.every((id) => q.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, l)[0]).length === 1);
+  assert.ok(named(p, "en"), "nach einer Sekunde steht die Leiste englisch da"); book.come(); await p.settle(); assert.ok(named(p, "de"), "die Leiste folgt"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
+  const c = sameBrowser(); await visit(c, "en"); await open(c, "en", "?p=hub%2F006"); book = late(); p = await open(c, "de", "", book.rest); await p.advance(1100); assert.deepEqual(shown(p), steps("hub/006", "en"));
+  book.come(); await p.settle(); assert.deepEqual(shown(p), steps("hub/006", "de"), "das Brett folgt"); assert.ok(named(p, "de"));
+  ticks(p)[0].click(); await p.settle(); await p.advance(2000); assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "de")); assert.equal(board(c).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
+});
+
+test("zwei reiter in zwei sprachen: jeder zeigt unberührte checklisten in seiner, keiner schreibt den anderen um, und ein häkchen gilt dem, was dasteht", async () => {
+  const b = sameBrowser(); await visit(b, "en"); const one = await open(b, "en", "?p=hub%2F006"), two = await open(b, "de", ""); await one.settle(); await two.settle();
+  assert.deepEqual(shown(one), steps("hub/006", "en"), "der englische Reiter bleibt englisch"); assert.deepEqual(shown(two), steps("hub/006", "de"));
+  const quiet = b.storage[BOARD]; for (let i = 0; i < 5; i++) { await one.settle(); await two.settle(); await one.advance(6000); await two.advance(6000); } assert.equal(b.storage[BOARD], quiet, "die Reiter schreiben einander um");
+  ticks(one)[0].click(); await one.settle(); await one.advance(2000); await two.settle();
+  assert.deepEqual(texts(board(b).projects["hub/006"]), want("hub/006", "en")); assert.equal(board(b).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
+  assert.deepEqual(shown(two).sort(), steps("hub/006", "en").sort(), "berührt bleibt berührt, auch auf der deutschen Seite"); for (const id of ["hub/004", "hub/005"]) assert.ok(two.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "de")[0]).length, "die unberührten daneben stehen dort deutsch: " + id);
+});
+
+test("zwei reiter in zwei sprachen: was der andere umschrieb, bevor dieser es hörte, bleibt neben dem häkchen von hier", async () => {
+  const b = sameBrowser(); await visit(b, "en"); const one = await open(b, "en", "?p=hub%2F006"); await open(b, "de", ""); await one.settle();
+  // Direkt in den Speicher, ohne Meldung: der englische Reiter weiss noch nichts davon.
+  const s = board(b), p = s.projects["hub/006"]; assert.deepEqual(texts(p), want("hub/006", "de")); p.tasks[2].content = "Meine Karte"; b.storage[BOARD] = JSON.stringify(s);
+  ticks(one)[0].click(); await one.settle(); await one.advance(2000); const now = board(b).projects["hub/006"], should = want("hub/006", "de"); should[1 + 3 * 2] = "Meine Karte";
+  assert.deepEqual(texts(now), should, "die Sprache dieses Reiters gilt nicht als Änderung"); assert.deepEqual(now.tasks.map((x) => x.checked), now.tasks.map((_, i) => i === 0));
+  // Hat der andere nur umgestellt und sonst nichts getan, gilt das Häkchen dem, was hier dasteht.
+  const c = sameBrowser(); await visit(c, "en"); const q = await open(c, "en", "?p=hub%2F006"), g = sameBrowser({ ...c.storage }); await visit(g, "de"); c.storage[BOARD] = g.storage[BOARD]; assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "de"));
+  ticks(q)[0].click(); await q.settle(); await q.advance(2000); assert.deepEqual(shown(q).sort(), steps("hub/006", "en").sort()); assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "en")); assert.equal(board(c).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
+});
+
+test("zwei reiter in zwei sprachen: das wörterbuch, das erst der andere holt, kennt auch dieser", async () => {
+  const b = sameBrowser(); await visit(b, "en", { book: false }); const s = board(b); s.projects["hub/004"].tasks[0].content = "Mein Schritt"; b.storage[BOARD] = JSON.stringify(s);   // eine umgeschriebene: an ihr sieht dieser Reiter gleich nach
+  const p = await visit(b, "en", { book: false }); await visit(b, "de"); await p.settle(); for (const id of ["hub/005", "hub/006"]) { assert.deepEqual(texts(board(b).projects[id]), want(id, "de")); assert.ok(p.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "en")[0]).length, "in der Leiste dieses Reiters: " + id); }
+});
+
+test("zwei reiter in zwei sprachen: leiste und übersicht bleiben in der sprache ihrer seite, wenn der andere speichert", async () => {
+  const b = sameBrowser(); await visit(b, "en"); const p = await visit(b, "en", { more: ["assets/dialog.js", "assets/overview.js"], hosts: ["projects", "overview"], path: "/projects", clock: true });
+  const has = (l) => THREE.map((id) => p.all((n) => n.textContent === want(id, l)[0] && n.children.length <= 1).length > 1);   // je Name einmal in der Leiste, einmal in der Übersicht
+  assert.deepEqual(has("en"), [true, true, true]); await visit(b, "de"); await p.settle(); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"));
+  assert.deepEqual(has("en"), [true, true, true], "englische Namen auf der englischen Seite"); for (const id of THREE) assert.ok(!p.text().includes(want(id, "de")[0]), "deutsch auf der englischen Seite: " + want(id, "de")[0]);
 });

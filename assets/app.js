@@ -301,19 +301,18 @@
       tasks: seed.steps.map(function (s, i) { return { id: "t" + stamp + i, content: s.t || "", description: s.n || "", instructions: s.i || "", priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null }; }) };
   }
   // Eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite (2026-12-28). Gespeichert ist ihr Text, wie er beim Anlegen war:
-  // wer die Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten. Unberührt heisst: jeder Text ist
-  // der der Plattform, in einer Sprache, die dieser Browser kennt, und sonst steht nichts an den Karten. Hat jemand abgehakt, verschoben, umgeschrieben, etwas
+  // wer die Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten. Unberührt heisst: alle Texte sind
+  // die der Plattform, alle in derselben Sprache, einer, die dieser Browser kennt, und sonst steht nichts an den Karten. Hat jemand abgehakt, verschoben, umgeschrieben, etwas
   // dazugelegt oder weggenommen, bleibt die Checkliste ganz, wie sie ist. Dafür wird nichts Neues gespeichert: verglichen wird mit den Texten der Seite, dem
   // Englischen darunter und den Wörterbüchern, die i18n.js sich merkt. Gilt für das Brett (name, tasks) und für die Kopie von openProject (title, steps).
   // WAS sind die Kürzel englischer Texte, die seit August an diesen Stellen standen und heute anders lauten; der Test nennt sie im Wortlaut.
   var WAS = ("dac59de9 57866857 57b64afe b2f9662b c40bf48b d308ec15 e999b71d a475773f fb09995b 4b78d851 3b258a55 65c68c60 1b69341a c9517392 3436848e be5aa8a9 " +
              "bca76982 0ee33e53 fc6d54a5 be858ea1 e293d7d6 d4542512 df749973 949ab84a a33acbe3 fde3e83b 0b10fc20 7845d2f5 3817c7bb 526c752e bbe43575 54f44579").split(" ");
-  var books = null;   // die gemerkten Wörterbücher der anderen Sprachen; gelesen erst, wenn es darauf ankommt
-  function elsewhere(key, text) {
-    books = books || I.known.filter(function (l) { return l !== "en" && l !== I.lang; }).map(function (l) {
+  var books = null;   // die gemerkten Wörterbücher der anderen Sprachen; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
+  function others() {
+    return (books = books || I.known.filter(function (l) { return l !== "en" && l !== I.lang; }).map(function (l) {
       try { return JSON.parse(localStorage.getItem("entrosana-app:i18n:" + l)).d || {}; } catch (e) { return {}; }
-    });
-    return books.some(function (d) { var v = d[key]; return (v && typeof v === "object" ? v.text : v) === text; });
+    }));
   }
   function turn(p) {
     var seed = p && seeds[p.seed], list = p && (p.tasks || p.steps), title = p && p.tasks ? "name" : "title";
@@ -328,29 +327,37 @@
       });
     });
     if (own) return false;
-    var full = list.some(function (x) { return x.instructions; }), put = [], other = false, key = "seed." + p.seed.replace(/\//g, ".");   // die Kopie hat keine Anleitungen
-    function ours(o, f, s, g, at) {
-      var text = o[f] || "", now = s[g] || "", en = (s.__en && s.__en[g]) || now;
-      if (text === now) return true;
-      var old = text === en || WAS.indexOf(I.hash(text)) >= 0; if (!old && !elsewhere(key + at, text)) return false;
-      if (I.lang !== "en" || !old) other = true;           // auf einer englischen Seite ist auch ein früherer englischer Wortlaut in ihrer Sprache
-      put.push(function () { o[f] = now; }); return true;
-    }
-    if (!ours(p, title, seed, "title", ".title") || !list.every(function (x, i) {
+    // Dann jeder Text neben dem, was die Plattform an seiner Stelle sagt; die Kopie hat keine Anleitungen.
+    var full = list.some(function (x) { return x.instructions; }), key = "seed." + p.seed.replace(/\//g, "."), all = [];
+    function add(o, f, s, g, at) { var now = s[g] || ""; all.push({ o: o, f: f, text: o[f] || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
+    add(p, title, seed, "title", ".title");
+    list.forEach(function (x, i) {
       var s = seed.steps[i], at = ".steps." + i + ".";
-      return ours(x, "content", s, "t", at + "t") && ours(x, "description", s, "n", at + "n") && (!full || ours(x, "instructions", s, "i", at + "i"));
-    }) || !other) return false;
-    put.forEach(function (fn) { fn(); });
+      add(x, "content", s, "t", at + "t"); add(x, "description", s, "n", at + "n"); if (full) add(x, "instructions", s, "i", at + "i");
+    });
+    function english(a) { return a.text === a.en || WAS.indexOf(I.hash(a.text)) >= 0; }
+    if (all.every(function (a) { return a.text === a.now; })) return false;             // steht schon in der Sprache der Seite
+    // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
+    // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28).
+    if (all.every(english)) { if (I.lang === "en") return false; }                        // auf einer englischen Seite ist auch ein früherer englischer Wortlaut in ihrer Sprache
+    else if (!others().some(function (d) {
+      return all.every(function (a) { var v = d[a.key]; if (v && typeof v === "object") v = v.text; return v ? v === a.text : english(a); });
+    })) return false;
+    all.forEach(function (a) { a.o[a.f] = a.now; });
     return true;
   }
+  // Alle in projects, an denen noch niemand etwas getan hat. Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
+  function turnAll(projects) {
+    books = null;
+    return Object.keys(projects || {}).filter(function (id) { try { return turn(projects[id]); } catch (e) { return false; } }).length > 0;
+  }
   function inPageLanguage() {
-    // Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
-    function some(all) { return Object.keys(all || {}).filter(function (id) { try { return turn(all[id]); } catch (e) { return false; } }).length > 0; }
     try {
       var board = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null");
-      if (board && some(board.projects)) { localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(board)); if (window.__rail) window.__rail(); }
+      if (board && turnAll(board.projects)) { localStorage.setItem("entrosana-todo-demo:v3", JSON.stringify(board)); if (window.__rail) window.__rail(); }
     } catch (e) { /* gesperrt, voll oder unlesbar: dann bleibt, was da ist */ }
-    if (some(state.projects)) save(state);
+    // Erst nachlesen, dann schreiben (2026-12-28): das Wörterbuch kann eine Sekunde brauchen, und was ein anderer Reiter in der Zeit an die Spur hängte, war danach weg.
+    sync(); if (turnAll(state.projects)) save(state);
   }
   function ensureStarter() {
     if (!document.getElementById("oversight")) return false;
@@ -614,6 +621,8 @@
 
   // ---------------------------------------------------------------- Start
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vor 2026-12-01.
+  // Kommt das Wörterbuch erst nach der Wartezeit an, stellt i18n.js die festen Texte noch um; die Namen der Checklisten in der Leiste folgen (2026-12-28).
+  window.addEventListener("entrosana:i18n", inPageLanguage);
   I.ready(function () {
     inPageLanguage();
     paintRail();
@@ -644,7 +653,11 @@
     save: function () { sync(); save(state); },
     // Angefangene Projekte, wie der Arbeitsplatz sie zählt: ohne die Vorschläge, die noch niemand angerührt hat (K6, 2026-12-27).
     projects: function () { return activeProjects().filter(function (p) { return !p.fresh; }); },
-    record: record, say: say, markdown: markdown, download: download, clear: clear, mayClear: mayClear
+    record: record, say: say, markdown: markdown, download: download, clear: clear, mayClear: mayClear,
+    // Für Brett, Übersicht und Leiste, wenn sie den Speicher neu lesen: was unberührt ist, in die Sprache dieser Seite, nur im Gelesenen (2026-12-28). Ein zweiter
+    // Reiter in einer anderen Sprache speichert es in seiner; ein Häkchen hier hielt die Checkliste dann in ihr fest. Geschrieben wird deswegen nichts: sonst
+    // schrieben zwei Reiter in zwei Sprachen einander ohne Ende um.
+    inPageLanguage: function (projects) { turnAll(projects); return projects; }
   };
 })();
 

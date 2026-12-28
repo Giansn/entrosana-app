@@ -33,6 +33,7 @@
     if (!box) return;
     box.textContent = "";
     var s = read(PROJ);
+    if (s && window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage(s.projects);   // ein zweiter Reiter in einer anderen Sprache (app.js)
     var ids = (s ? Object.keys(s.projects || {}) : []).filter(function (id) {
       // Abgelegtes stört hier nicht mehr; es steht auf /projects im Archiv.
       // Das gerade offene Projekt bleibt sichtbar, auch wenn es abgelegt ist,

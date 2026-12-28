@@ -37,7 +37,9 @@
     return n;
   }
   function load() {
-    try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+    var s = null; try { s = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+    if (s && window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage(s.projects);   // ein zweiter Reiter in einer anderen Sprache (app.js)
+    return s;
   }
   function write(fn) {
     // Immer frisch lesen, schreiben, zurücklegen: die Verwaltung hält ihren

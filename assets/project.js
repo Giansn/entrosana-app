@@ -119,12 +119,20 @@
        Ist wieder Platz, wird es nachgeholt, solange die Seite offen ist (again).
      - Was sich nicht lesen lässt, wird beiseitegelegt und nicht überschrieben. */
   var seen = null, unsaved = false, locked = false, waiting = null;
+  /* Eine unberührte Checkliste steht hier in der Sprache dieser Seite, auch wenn ein zweiter Reiter sie in seiner gespeichert hat (2026-12-28, zweite
+     Durchsicht). Vorher wurden die Karten auf einer englischen Seite deutsch, und ein Häkchen darauf hielt sie so fest. Jeder gelesene Stand geht hier
+     durch, auch der, mit dem store() vergleicht: sonst gälte die andere Sprache als Änderung von hier. */
+  function read(raw) {
+    var b = migrate(JSON.parse(raw));
+    if (window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage(b.projects);
+    return b;
+  }
   function load() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return none(); }
     seen = raw;
     if (raw) {
-      try { return migrate(JSON.parse(raw)); } catch (e) {
+      try { return read(raw); } catch (e) {
         try { localStorage.setItem(KEY + ":unreadable", raw); } catch (e2) { locked = true; }
         return none();
       }
@@ -171,10 +179,10 @@
     var came = false;
     try {
       var raw = localStorage.getItem(KEY), now = null;
-      if (raw && (raw !== seen || locked)) { try { now = migrate(JSON.parse(raw)); } catch (e) {} }
+      if (raw && (raw !== seen || locked)) { try { now = read(raw); } catch (e) {} }
       if (locked) { if (raw && !now) localStorage.setItem(KEY + ":unreadable", raw); locked = false; }   // ohne Platz wirft es: dann bleibt alles, wie es ist
       if (now) {
-        var base = none(); try { base = migrate(JSON.parse(seen)); } catch (e) {}
+        var base = none(); try { base = read(seen); } catch (e) {}
         Object.keys(state.projects).forEach(function (id) {
           var old = has(base.projects, id);
           if (old && !has(now.projects, id)) return;      // dort gelöscht
@@ -220,6 +228,7 @@
     if (ev.key === null || (ev.key === KEY && ev.newValue === null)) unsaved = false;   // der Browser wurde geleert (T24): was hier keinen Platz fand, wird nicht nachgeholt
     if (unsaved || ev.key === KEY || ev.key === null) refresh();
   });
+  window.addEventListener("entrosana:i18n", refresh);   // das Wörterbuch kam nach dem ersten Zeichnen: app.js hat die unberührten Checklisten gerade umgestellt (2026-12-28)
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   window.addEventListener("beforeunload", function (ev) { if (!window.__cleared && ((unsaved && changes > 0) || (typedIn && typedIn()))) ev.preventDefault(); });
