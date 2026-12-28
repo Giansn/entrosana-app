@@ -52,7 +52,7 @@ test("export enthält profil, bild, dateien, punkte und module; löschung räumt
     assert.deepEqual(ex.points.map(p => p.slug).sort(), ["anderes", "fremd"]);
     assert.deepEqual(ex.modules.map(m => m.slug), ["fremd"]);
 
-    const d = await fetch(`http://127.0.0.1:${port}/api/me`, { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });
+    const d = await fetch(`http://127.0.0.1:${port}/api/me`, { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: '{"account":"me@x.ch"}' });
     assert.equal(d.status, 200);
   } finally { child.kill(); await ended(child); }   // sonst schreibt er noch in den Ordner, der gleich weggeräumt wird (ENOTEMPTY)
 

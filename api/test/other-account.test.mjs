@@ -64,14 +64,14 @@ test("eine offene seite ändert nichts in dem konto, das sich in einem zweiten t
     assert.deepEqual([k.sent, k.foreign()], [[[c.call, null]], []], why + ": die Seite gehört Anna"); assert.match(k.p.text(), ENDED, why + ": die Seite sagt nicht, warum"); assert.equal((k.stored() || {}).token, "bruno", why + ": die Anmeldung im zweiten Tab bleibt");
     if (f) assert.deepEqual([f.isConnected, f.value], [true, T], why + ": der Text bleibt");
     k.again(); c.act(k.p, f); await k.p.settle(); assert.deepEqual([k.sent.at(-1), k.foreign()], [[c.call, "neu"], []], why + ": wieder als Anna angemeldet"); if (c.done) assert.match(k.p.text(), c.done, why);
-    if (c.body) assert.deepEqual(k.p.calls.filter((r) => r.method + " " + r.path === c.call).at(-1).body, c.body, why + ": die Anfrage nennt das Konto der Seite"); assert.deepEqual(k.p.errors, [], why);
+    if (c.body) assert.deepEqual(k.p.calls.filter((r) => r.method + " " + r.path === c.call).map((r) => r.body), [c.body, c.body], why + ": beide Anfragen nennen das Konto der Seite"); assert.deepEqual(k.p.errors, [], why);
   }
 });
 
 test("eine offene seite liest auch nichts mit der anmeldung von jemand anderem: nicht die daten zum herunterladen, keine datei, und kein neuer link geht an dessen adresse", async () => {
   const all = { "GET /api/me/export": () => [200, { account: "anna" }] }, file = { id: 7, name: "cv.pdf", label: "CV", size: 2048, type: "application/pdf", public: false, created: own.created }, download = (p) => p.withText(/^Download my data$/)[0].click();
   for (const [why, k, act] of [["alle Daten, auf /me", await account(all), download], ["alle Daten, auf /contribute/status", await status(all), download],
-    ["eine eigene Datei", await account({ "GET /api/files/3/7/cv.pdf": () => [200, "Inhalt"] }, { reads: { "GET /api/me/files": () => [200, { ok: true, items: [file], used: 1, quota: 1, max_file: 1 }] } }), (p) => p.all((n) => n.tag === "a" && String(n.href).startsWith("/api/files/3/7/"))[0].click()]]) {
+    ["eine eigene Datei", await account({ "GET /api/files/3/7/cv.pdf": () => [200, "Inhalt"] }, { clock: true, reads: { "GET /api/me/files": () => [200, { ok: true, items: [file], used: 1, quota: 1, max_file: 1 }] } }), (p) => p.all((n) => n.tag === "a" && String(n.href).startsWith("/api/files/3/7/"))[0].click()]]) {
     k.other(); act(k.p); await k.p.settle(); assert.deepEqual([k.sent.map((x) => x[1]), k.foreign(), k.saved.length], [[null], [], 0], why); assert.match(k.p.text(), ENDED, why);
     k.again(); act(k.p); await k.p.settle(); assert.deepEqual([k.sent.map((x) => x[1]), k.foreign(), k.saved.length], [[null, "neu"], [], 1], why); assert.deepEqual(k.p.errors, [], why);
   }
@@ -92,6 +92,9 @@ test("kommt die antwort über das eigene konto erst, wenn in einem zweiten tab s
     assert.deepEqual(k.p.calls.filter((r) => who(r)).map(who), ["anna"], "nach dem zweiten Anmelden fragt die Seite nichts mehr mit einer Anmeldung");
     if (answer[0] === 200) { const f = named(k.p, /^New entry/); k.p.type(f, T); f.closest("form").fire("submit"); await k.p.settle(); assert.deepEqual(k.sent, [["POST /api/me/journal", null]]); }
   }
+  // Gespeichert ist noch im eigenen Konto; der Name daraus kommt nicht in die Anmeldung der anderen Person.
+  let go; const k = await account({ "PATCH /api/me": () => new Promise((done) => { go = done; }) }); const about = k.p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0]; k.p.type(about, T); about.closest("form").fire("submit"); await k.p.settle();
+  k.other(); go([200, { ok: true }]); await k.p.settle(); assert.deepEqual([k.sent, k.stored(), k.foreign()], [[["PATCH /api/me", "anna"]], sign("bruno", 4, "Bruno"), []]);
   // Eine späte Absage: weggenommen wird auf jeder Seite nur die eigene Anmeldung, nicht die, die inzwischen da ist.
   for (const [script, host, path, call, standing] of [["assets/me.js", "me", "/me", "GET /api/me"], ["assets/status.js", "status", "/contribute/status", "GET /api/contributions"], ["assets/module.js", "mymods", "/me/modules", "GET /api/me/modules"], ["assets/review.js", "review", "/review", "GET /api/contributions", "reviewer"]])
     for (const switched of [true, false]) {
@@ -100,9 +103,11 @@ test("kommt die antwort über das eigene konto erst, wenn in einem zweiten tab s
     }
 });
 
-test("anmeldungen ohne nummer, wie /contribute/status sie bis zum 27.12. ablegte: dieselbe adresse ist dasselbe konto, eine andere nicht; wer sich dort jetzt anmeldet, hat die nummer", async () => {
+test("wessen anmeldung es ist, sagt die nummer, auch wenn die adresse gleich ist; ohne nummer, wie /contribute/status sie bis zum 27.12. ablegte, sagt es die adresse; wer sich dort jetzt anmeldet, hat die nummer", async () => {
   const { id, ...old } = sign("anna", 3, "Anna"), k = await status({ "PATCH /api/contributions/7": ok }, { search: "?id=7", stored: old }), press = async () => { button(k.p, /^Withdraw$/).click(); await k.p.settle(); };
   assert.equal(id, 3); await press(); k.other(); await press(); k.again(); await press(); assert.deepEqual(k.sent.map((x) => x[1]), ["anna", null, "neu"]);
+  // Gelöscht und mit derselben Adresse neu angelegt ist ein anderes Konto.
+  const n = await status({ "PATCH /api/contributions/7": ok }, { search: "?id=7" }); n.p.storage[TOKEN] = JSON.stringify(sign("neues", 9, "Anna")); button(n.p, /^Withdraw$/).click(); await n.p.settle(); assert.deepEqual(n.sent, [["PATCH /api/contributions/7", null]]);
   const v = await status({}, { search: "?verify=abc", stored: sign("bruno", 4, "Bruno"), reads: { "GET /api/verify": () => [200, { ok: true, token: "neu", expires: LATER, actor: { id: 3, email: "anna@example.org", name: "Anna", standing: "contributor" } }] } });
   assert.equal(v.stored().id, 3); assert.deepEqual(v.p.calls.filter((r) => r.path === "/api/contributions").map(who), ["neu"], "die Liste danach gehört dem, der den Link geöffnet hat");
 });

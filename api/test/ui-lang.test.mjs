@@ -59,7 +59,7 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
     assert.equal(m.subject, "entrosana-Plattform: Ihr Anmeldelink");
     r = await patch({ ui_lang: "" }); assert.equal((await r.json()).ui_lang, null);   // leer löscht die Wahl
     await patch({ ui_lang: "es" });
-    const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });
+    const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: '{"account":"me@example.org"}' });
     assert.equal(d.status, 200);
   } finally { child.kill(); await ended(child); }
   ({ db } = open(join(dir, "hub.sqlite")));

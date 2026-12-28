@@ -106,6 +106,7 @@
   // sie ab, und die Seite sagt, dass die eigene Anmeldung zu Ende ist. anyone: was dem Gerät gilt und nicht dem Konto, also das Abmelden.
   var shown = null;
   function mine() { var t = token(); return t && (!shown || I.sameAccount(t, shown)) ? t : null; }
+  function inSign(what, value) { var t = mine(); if (t) { t[what] = value; saveToken(t); } }   // Name und Bild stehen auch in der Anmeldung, für die Leiste
   function headers(json, anyone) { var h = json ? { "Content-Type": "application/json" } : {}; var t = anyone ? token() : mine(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
   // Eine Antwort gilt nur, solange die Seite steht, von der aus gefragt wurde (2026-12-28, zweiter Blick). Kam sie erst, nachdem sich jemand abgemeldet oder den
   // Browser geleert hatte, standen Name und Adresse wieder da und blieben. round zählt, wie oft die Seite abgemeldet gezeichnet wurde.
@@ -215,7 +216,7 @@
   // msg: { kind, text }; focus dazu, wenn die Person eben selbst abgemeldet hat: ihr Knopf ist weg, der Fokus geht zu dem Satz, der sagt, was geschehen ist.
   // Gibt den Absatz mit dem Satz zurück.
   function signedOut(msg) {
-    host.textContent = ""; target = host; round++; shown = null;
+    host.textContent = ""; target = host; round++;
     typed = null; drafts = {}; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
     var said = null; if (msg) { said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
@@ -519,14 +520,14 @@
       Object.keys(send).forEach(function (k) { if (typeof send[k] === "string") send[k] = send[k].trim(); });
       var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify(send) })
-        .then(function (r) { unlock(); if (r.s === 200) { var tk = mine(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+        .then(function (r) { unlock(); if (r.s === 200) { inSign("name", v); pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
     var pic = el("div", "actions me__pic"); var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.hidden = true; fileIn.setAttribute("aria-label", I18N.t("me.pic.choose", "Choose a picture"));
     var pb = el("button", "btn btn--ghost", me.avatar ? I18N.t("me.pic.change", "Change picture") : I18N.t("me.pic.add", "Add a picture")); pb.type = "button"; pb.addEventListener("click", function () { fileIn.click(); });
     var pout = live(); pic.appendChild(pb);
-    if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" }).then(function (r) { if (r.s === 200) { var tk = mine(); if (tk) { tk.avatar = null; saveToken(tk); } refresh(); } }); }); pic.appendChild(rb); }
+    if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" }).then(function (r) { if (r.s === 200) { inSign("avatar", null); refresh(); } }); }); pic.appendChild(rb); }
     pic.appendChild(fileIn); edit.insertBefore(pout, edit.firstChild); edit.insertBefore(pic, edit.firstChild);   // Bild zuoberst (2026-12-26): der Knopf stand unter «Save profile» am Ende des Formulars
     fileIn.addEventListener("change", function () {
       var f = fileIn.files && fileIn.files[0]; if (!f) return;
@@ -545,7 +546,7 @@
           var data; try { data = c.toDataURL("image/jpeg", 0.85); } catch (e) { note(pout, "warn", I18N.t("me.pic.convert", "The browser could not convert that image.")); return; }
           note(pout, "idle", I18N.t("me.pic.uploading", "Uploading…"));
           api("/api/me/avatar", { method: "POST", body: JSON.stringify({ data: data, type: "image/jpeg" }) })
-            .then(function (r) { if (r.s === 200) { var tk = mine(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+            .then(function (r) { if (r.s === 200) { inSign("avatar", r.j.avatar); refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
             .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         };
         im.onerror = function () { note(pout, "warn", I18N.t("me.pic.formats", "The browser could not read that image. JPEG, PNG or WebP work best.")); };
