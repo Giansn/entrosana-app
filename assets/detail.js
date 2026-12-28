@@ -97,8 +97,10 @@
   if (e.downloads && e.downloads.length) {
     var bd = block();
     bd.appendChild(el("span", "eyebrow", I.t("detail.downloads.eyebrow", "Take it with you")));
-    bd.appendChild(el("p", "work__sub measure",
-      I.t("detail.downloads.where", "The files sit on entrosana.com.")));
+    // Dateien aus einem Vorschlag liegen dort, wo die Person sie abgelegt hat (publish.mjs); der Satz nannte immer entrosana.com (2026-12-28).
+    var hosts = [];
+    e.downloads.forEach(function (g) { g.files.forEach(function (f) { try { var h = new URL(f[1], location.href).host; if (h && hosts.indexOf(h) < 0) hosts.push(h); } catch (x) { /* keine Adresse */ } }); });
+    if (hosts.length) bd.appendChild(el("p", "work__sub measure", I.t("detail.downloads.where", "The files sit on {hosts}.", { hosts: hosts.join(", ") })));
     e.downloads.forEach(function (g) {
       bd.appendChild(el("p", "dl__lang", g.lang));
       var row = el("div", "actions");

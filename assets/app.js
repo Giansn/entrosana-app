@@ -57,6 +57,12 @@
     try { localStorage.clear(); localStorage.setItem("entrosana-cleared", new Date().toISOString()); } catch (e) { /* gesperrt: dann liegt dort auch nichts */ }
     paintRail(); if (window.__rail) window.__rail();
   }
+  // Die Rückfrage davor, für beide Seiten mit einem solchen Knopf. Einträge der früheren Seite «Running services» gehen mit; sie nennt sie, wenn es welche gibt
+  // (gezählt wie in services-ui.js, legacyItems).
+  function mayClear(question) {
+    var old = 0; try { old = JSON.parse(localStorage.getItem("entrosana-services:v1")).items.filter(function (i) { return i && i.name; }).length; } catch (e) { /* keine */ }
+    return confirm(question + (old ? " " + I18N.tn("me.data.signOutClearOld", old, "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.", "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.") : ""));
+  }
 
   // ---------------------------------------------------------------- Aufgaben
   // Volle Struktur nach dem Vorbild von Todoist: Abschnitt, Unteraufgabe,
@@ -638,7 +644,7 @@
     save: function () { sync(); save(state); },
     // Angefangene Projekte, wie der Arbeitsplatz sie zählt: ohne die Vorschläge, die noch niemand angerührt hat (K6, 2026-12-27).
     projects: function () { return activeProjects().filter(function (p) { return !p.fresh; }); },
-    record: record, say: say, markdown: markdown, download: download, clear: clear
+    record: record, say: say, markdown: markdown, download: download, clear: clear, mayClear: mayClear
   };
 })();
 

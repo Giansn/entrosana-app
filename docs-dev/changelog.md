@@ -4,6 +4,8 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-28
 
+- After you have erased your account, the page has a button that also deletes what is stored in this browser, such as projects and the record trail. Until now it sent you to the browser's settings for that. The bar at the top shows at once that nobody is signed in.
+- If your account cannot save the language you choose with EN or DE at that moment, your choice stays, and your account page saves it the next time you open it. Until now the old language came back there. A link that opens the platform in one language no longer overrides a choice you make later.
 - The platform can now be read in German: its pages, the checklists, the docs and the letters it sends. You choose the language with EN and DE in the menu; on pages without a menu they stand at the top or the bottom. If you are signed in, your account remembers it, and your letters come in that language. What people contributed stays in the language they wrote it in, and a checklist you have already worked on stays as it is.
 - If you change the language with EN or DE while the page holds text that you typed and have not saved or sent yet, the platform now asks first. In the first hours of the German version, most forms lost such text without a question.
 - If your sign-in ends while you are writing, the message after «Save» now tells you how to keep your text: sign in again in a second tab, then press the same button. Until now it told you to reload the page or to ask for a new link, and the text was lost on the way. The proposal form says so too; until now it went on using the sign-in that had ended.

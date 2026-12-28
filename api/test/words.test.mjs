@@ -77,6 +77,19 @@ test("module: «alle module» und die liste der checklisten nennen den bereich, 
   assert.deepEqual(p.errors, []); assert.deepEqual(p.all((n) => n.className === "pick__sec").map((n) => n.textContent), ["Werkzeuge"]);
 });
 
+// Bei einem Modul aus einem Vorschlag liegen die Dateien dort, wo die Person sie abgelegt hat; der Satz nannte immer entrosana.com (2026-12-28).
+test("module: der satz über den dateien nennt, wo sie liegen", async () => {
+  const open = async (groups, words = null) => {
+    const eins = { slug: "eins", title: "Eins", track: "contributed", state: "running", area: "social", who: "x", lede: "y", meta: "z", facts: [], downloads: groups.map((files, i) => ({ lang: "L" + i, files })) };
+    const p = await page({ script: "assets/detail.js", path: "/modules/eins", hosts: ["detail"], words, globals: { __catalogue: { modules: { title: "Modules", tracks: [], list: [eins] }, tools: { title: "Tools", list: [] } } }, api: { "GET /api/modules/meta": () => [200, { items: {} }], "GET /api/points": () => [200, none], "GET /api/points/eins": () => [200, none] } });
+    assert.deepEqual(p.errors, []); return p.all((n) => n.tag === "p" && /^(The files sit|Die Dateien liegen)/.test(n.textContent)).map((n) => n.textContent);
+  };
+  const a = ["Slides", "https://entrosana.com/a.pdf"], b = ["Sheet", "https://entrosana.com/b.pdf"], c = ["Data", "https://files.example.org/c.zip"];
+  assert.deepEqual(await open([[a, b], [a]]), ["The files sit on entrosana.com."]); assert.deepEqual(await open([[c]]), ["The files sit on files.example.org."]); assert.deepEqual(await open([[a], [c, b]]), ["The files sit on entrosana.com, files.example.org."]);
+  assert.deepEqual(await open([[["Own", "/api/files/3/1/x.pdf"]]]), ["The files sit on entrosana.app."]); assert.deepEqual(await open([[["Mail", "mailto:x"]]]), [], "keine Adresse mit einem Rechner");
+  assert.deepEqual(await open([[c]], { "detail.downloads.where": "Die Dateien liegen auf {hosts}." }), ["Die Dateien liegen auf files.example.org."]);
+});
+
 test("eigene module: das gebiet steht als wort im kopf der karte", async () => {
   const mod = { slug: "water", url: "/modules/water", title: "Water", track: "contributed", area: "nature-based", state: "development", lede: "", about: "", who: "", meta: "", facts: [], downloads: [], contributors: [], points: [] };
   const open = async (words) => (await page({ script: "assets/module.js", hosts: ["mymods"], store: signed("contributor"), words, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod] }] } })).text();

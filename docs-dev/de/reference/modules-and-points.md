@@ -1,4 +1,4 @@
-<!-- i18n-src: e35b2d65 -->
+<!-- i18n-src: 6b83277f -->
 # Module und Punkte
 
 Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten. Diese Seite beschreibt das Bearbeiten, die Beitragenden, die Punkte, die Suche und die öffentlichen Angaben zum Katalog.
@@ -68,4 +68,4 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 {"ok": true, "people": [{"id", "name", "kind", "line", "href"}], "journal": [{"id", "text", "name", "kind", "created", "href"}], "modules": [{"title", "name", "kind", "href"}]}
 ```
 
-Durchsucht wird nur Öffentliches: Konten, deren öffentliche Seite eingeschaltet und nicht aus der Öffentlichkeit genommen ist, deren öffentliche Journaleinträge und veröffentlichte Module. `kind` ist, was die öffentliche Seite des Kontos vorstellt, `person` oder `organisation`; ein Modul enthält es nur, solange die Seite der Person eingeschaltet ist, von der es stammt. `line` ist bei einer Person Rolle und Organisation oder Schule, bei einer Organisation der Ort. 1’200 Suchen in der Stunde je Herkunft. Die entrosana-Plattform protokolliert den Suchtext nicht.
+Durchsucht wird nur Öffentliches: Konten, deren öffentliche Seite eingeschaltet und nicht aus der Öffentlichkeit genommen ist, deren öffentliche Journaleinträge und veröffentlichte Module. Gross- und Kleinschreibung und Akzente zählen nicht: `zurich` findet «Zürich». `kind` ist, was die öffentliche Seite des Kontos vorstellt, `person` oder `organisation`; ein Modul enthält es nur, solange die Seite der Person eingeschaltet ist, von der es stammt. `line` ist bei einer Person Rolle und Organisation oder Schule, bei einer Organisation der Ort. 1’200 Suchen in der Stunde je Herkunft. Die entrosana-Plattform protokolliert den Suchtext nicht.

@@ -5,18 +5,19 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { up, waitFor } from "./api-stand-in.mjs";
-import { page } from "./page-stand-in.mjs";
+import { page, sealing } from "./page-stand-in.mjs";
 
 const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
-const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Meier"), bea: account("bea@example.org", "Bea Frei"), olga: account("olga@example.org", "Olga Keller", { role: "owner" }) }) });
+const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Meier"), bea: account("bea@example.org", "Bea Frei"), berta: account("berta@example.org", "Berta Huber"), olga: account("olga@example.org", "Olga Keller", { role: "owner" }) }) });
 after(async () => { await s.down(); s.clean(); });
 
-async function status(who, standing) {
+// scripts, store, prepare: für den Test des geleerten Browsers läuft auch das Skript der Plattform mit, das ihn leert; yes: die Antwort auf jede Rückfrage.
+async function status(who, standing, { scripts = ["assets/status.js"], store = { "entrosana-todo-demo:v3": "{}", "entrosana-app:v1": "{}" }, prepare = null, globals = {}, yes = () => true } = {}) {
   const asked = [];
   // Jede Anfrage der Seite geht an den Dienst, mit der Marke, die die Seite selbst mitschickt.
   const pass = async (req) => { const r = await s.call(req.method, req.url, req.body, (req.headers.Authorization || "").replace(/^Bearer /, "")); return [r.s, r.j]; };
-  const p = await page({ script: "assets/status.js", hosts: ["status"], store: { "entrosana-todo-demo:v3": "{}", "entrosana-app:v1": "{}", [KEY]: JSON.stringify({ token: who.token, expires: LATER, id: who.id, email: who.email, standing }) },
-    globals: { confirm: (text) => { asked.push(text); return true; } }, api: { "GET /api/contributions": pass, "DELETE /api/me": pass } });
+  const p = await page({ script: scripts, hosts: ["status"], path: "/contribute/status", prepare, store: { ...store, [KEY]: JSON.stringify({ token: who.token, expires: LATER, id: who.id, email: who.email, standing }) },
+    globals: { confirm: (text) => { asked.push(text); return yes(asked.length); }, ...globals }, api: { "GET /api/contributions": pass, "DELETE /api/me": pass } });
   await waitFor(() => p.withText(/^Nothing submitted from this address yet\.$/)[0], "die leere Liste");
   assert.deepEqual(p.errors, []);
   return { p, asked, button: () => p.withText(/^Erase my data$/).find((n) => n.tag === "button") };
@@ -29,7 +30,7 @@ test("konto löschen: wer nie etwas vorgeschlagen hat, sieht den knopf, löscht 
   assert.equal(p.all((n) => n.type === "checkbox").length, 0, "die Seite fragt nach einem Modul, das es nicht gibt");
   button().fire("click"); await waitFor(() => p.withText(/^Your account is erased\.$/)[0], "die Bestätigung");
   // Projekte und Record Trail bleiben im Browser liegen, und die Seite sagt es (2026-12-28: «Your data is gone.» stimmte nicht).
-  assert.ok("entrosana-todo-demo:v3" in p.storage && "entrosana-app:v1" in p.storage); assert.ok(p.withText(/^What this browser has kept, such as projects and the record trail, is still here\. To remove it, delete the data of entrosana\.app in your browser's settings\.$/)[0]); assert.doesNotMatch(p.text(), /data is gone/);
+  assert.ok("entrosana-todo-demo:v3" in p.storage && "entrosana-app:v1" in p.storage); assert.ok(p.withText(/^What is stored in this browser, such as projects and the record trail, is still here\.$/)[0]); assert.equal(p.withText(/^Clear this browser$/).length, 0, "das Skript, das leert, läuft hier nicht mit: dann gibt es auch keinen Knopf"); assert.doesNotMatch(p.text(), /data is gone/);
   assert.equal(asked.length, 1, "gelöscht ohne Rückfrage"); assert.match(asked[0], /^anna@example\.org\n\nErase your data now\? This cannot be undone\./, "die Frage nennt das Konto"); assert.deepEqual(p.calls.at(-1).body, { account: "anna@example.org", keep: [], remove: [] });
   assert.equal(KEY in p.storage, false, "die Marke liegt noch im Browser");
   assert.equal((await s.call("GET", "/api/me", undefined, s.anna.token)).s, 401);
@@ -53,4 +54,21 @@ test("konto löschen: der dienst löscht nur das konto, das die anfrage nennt, u
 test("konto löschen: das inhaberkonto liest, warum es hier nicht geht, und hat keinen knopf", async () => {
   const { p, button } = await status(s.olga, "owner");
   assert.ok(p.withText(/^The owner account cannot erase itself\./)[0]); assert.equal(!!button(), false);
+});
+
+// Die Leiste zeigte bis zur nächsten Seite Namen und «Sign out», und wer auch die Projekte weghaben wollte, wurde in die Einstellungen des Browsers geschickt (2026-12-28).
+test("konto löschen: danach ist auch die leiste abgemeldet, der fokus steht auf der überschrift, und ein knopf leert den browser", async () => {
+  const CLEARED = "entrosana-cleared", store = { "entrosana-todo-demo:v3": '{"projects":{"x":{"name":"Schulreise"}}}', "entrosana-app:v1": '{"created":null,"projects":{},"records":[{"text":"Seite"}]}', "entrosana-services:v1": '{"items":[{"name":"alt"}]}', "entrosana-app:lang": "en" };
+  const bar = (body, make) => { const top = make("div", { class: "top__acct" }), a = make("a", { class: "rail__acct" }); for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); top.appendChild(a); body.appendChild(top); };
+  const { p, asked, button } = await status(s.berta, "collector", { scripts: ["assets/theme.js", "assets/app.js", "assets/status.js"], store, prepare: bar, globals: { crypto: sealing().crypto, TextEncoder, __seeds: {} }, yes: (n) => n !== 2 });
+  const name = () => p.all((n) => n.className === "rail__acctname")[0].textContent, bars = () => p.all((n) => n.className.includes("rail__authbtn")).map((n) => n.textContent), clear = () => p.all((n) => n.tag === "button" && n.textContent === "Clear this browser")[0];
+  assert.notEqual(name(), "Not signed in"); assert.deepEqual(bars(), ["Sign out"]); assert.equal(!!clear(), false, "vor dem Löschen steht der Knopf nicht da");
+  button().fire("click"); await waitFor(() => p.withText(/^Your account is erased\.$/)[0], "die Bestätigung");
+  assert.equal(name(), "Not signed in"); assert.deepEqual(bars(), ["Login"], "die Leiste zeigt noch die gelöschte Person"); assert.equal(p.focused().tag, "h1"); assert.equal(p.focused().tabIndex, -1);
+  // Erst nein, dann ja: die Frage sagt, was weg ist, und verspricht keinen Export der Aufzeichnung (ohne Anmeldung zeigt die Plattform sie nicht).
+  const before = JSON.stringify(p.storage); clear().click(); assert.equal(JSON.stringify(p.storage), before, "nein, und trotzdem geleert"); assert.ok(clear()); assert.equal(asked.length, 2);
+  assert.equal(asked[1], "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. Anything typed and not yet saved in other open tabs of the platform is lost too. It also deletes 1 entry from the earlier version of «Running services» that was never moved to an account.");
+  clear().click(); await p.settle(); assert.deepEqual(Object.keys(p.storage), [CLEARED]); assert.equal(!!clear(), false, "der Knopf steht noch da");
+  assert.equal(p.focused().textContent, "Everything entrosana.app kept in this browser is deleted. Only the time of the clearing stays, so that «Back» shows nothing from before."); assert.equal(p.focused().tabIndex, -1); assert.equal(p.withText(/is still here/).length, 0);
+  assert.ok(p.withText(/^Your account is erased\.$/)[0]); assert.deepEqual(p.errors, []);
 });

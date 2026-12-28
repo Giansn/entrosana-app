@@ -1,10 +1,12 @@
-<!-- i18n-src: 2bc4c07b -->
+<!-- i18n-src: 37f3c3bc -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 28. Dezember 2026
 
+- Wenn Sie Ihr Konto gelöscht haben, können Sie auf derselben Seite auch löschen, was in diesem Browser gespeichert ist, etwa Projekte und den Record Trail. Bisher verwies die Seite dafür auf die Einstellungen des Browsers. Die Leiste oben zeigt sofort, dass niemand mehr angemeldet ist.
+- Kann Ihr Konto die Sprache, die Sie mit EN oder DE wählen, gerade nicht speichern, bleibt Ihre Wahl bestehen, und Ihre Kontoseite speichert sie beim nächsten Öffnen. Bisher galt dort wieder die alte Sprache. Ein Link, der die Plattform in einer bestimmten Sprache öffnet, setzt sich nicht mehr über eine Sprache hinweg, die Sie später wählen.
 - Die Plattform gibt es jetzt auch auf Deutsch: die Seiten, die Checklisten, das Handbuch und die Mails, die sie verschickt. Die Sprache wählen Sie mit EN und DE im Menü; auf Seiten ohne Menü stehen sie oben oder unten. Sind Sie angemeldet, merkt sich Ihr Konto die Wahl, und auch die Mails an Sie kommen in dieser Sprache. Was andere beigetragen haben, bleibt in der Sprache, in der sie es geschrieben haben, und eine Checkliste, an der Sie schon gearbeitet haben, bleibt, wie sie ist.
 - Wenn Sie mit EN oder DE die Sprache wechseln und auf der Seite Text steht, den Sie eingegeben und noch nicht gespeichert oder gesendet haben, fragt die Plattform jetzt zuerst nach. In den ersten Stunden der deutschen Version ging solcher Text in den meisten Formularen ohne Rückfrage verloren.
 - Geht Ihre Anmeldung zu Ende, während Sie schreiben, sagt Ihnen die Meldung nach einem Klick auf «Speichern» jetzt, wie Ihr Text erhalten bleibt: Melden Sie sich in einem zweiten Tab wieder an und drücken Sie dann dieselbe Schaltfläche. Bisher riet sie, die Seite neu zu laden oder einen neuen Link anzufordern, und dabei ging der Text verloren. Auch das Vorschlagsformular sagt es jetzt; bisher benutzte es weiter die beendete Anmeldung.
