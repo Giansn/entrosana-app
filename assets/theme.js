@@ -118,7 +118,12 @@ document.addEventListener("DOMContentLoaded", function () {
   // Seite; darum bleibt der Zusatz, solange sie offen ist, auch wo ein Skript die Adresse umschreibt. Die Reiter von /me tun das beim Zeichnen, und der Text von vorher stünde im
   // Formular der nächsten Person. «autocomplete» bleibt, wie es ist: es hilft beim Ausfüllen, und Firefox fragt hier nicht danach.
   var extra = (/[?&](fresh=[12])(?=&|$)/.exec(location.search) || [])[1], put = history.replaceState;
-  function fresh() { window.__cleared = true; document.documentElement.hidden = true; location.replace(location.pathname + "?fresh=" + (extra === "fresh=1" ? 2 : 1)); }
+  // Bis die neue Seite da ist, läuft die alte weiter: eine Antwort, die erst dann kommt, legte die Zahl der Dienste oder die Nummer eines Vorschlags wieder in den eben
+  // geleerten Browser (Fund des unabhängigen Blicks, 28.12.). Darum legt sie ab hier nichts mehr ab, welches Skript es auch versucht.
+  function fresh() {
+    window.__cleared = true; document.documentElement.hidden = true; try { Object.getPrototypeOf(localStorage).setItem = function () {}; } catch (e) { /* kein Speicher: dann liegt dort auch nichts */ }
+    location.replace(location.pathname + "?fresh=" + (extra === "fresh=1" ? 2 : 1));
+  }
   if (extra) history.replaceState = function (state, title, to) {
     if (to == null) return put.call(history, state, title);
     to = String(to); return put.call(history, state, title, /[?&]fresh=/.test(to) ? to : to.replace(/^([^?#]*)(\?[^#]*)?/, function (m, path, q) { return path + (q ? q + "&" : "?") + extra; }));

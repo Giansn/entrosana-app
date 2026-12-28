@@ -127,8 +127,8 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
   const calls = [], unanswered = [], errors = [], storage = browser.storage;
   const tell = (key, newValue) => { for (const other of browser.tabs) if (other !== fireWindow) setImmediate(() => other("storage", { key, newValue })); };
-  const localStorage = { getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { const same = storage[k] === String(v); storage[k] = String(v); if (!same) tell(k, String(v)); },
-    removeItem: (k) => { if (k in storage) { delete storage[k]; tell(k, null); } }, clear: () => { const keys = Object.keys(storage); for (const k of keys) delete storage[k]; if (keys.length) tell(null, null); } };
+  const localStorage = Object.create({ getItem: (k) => (k in storage ? storage[k] : null), setItem: (k, v) => { const same = storage[k] === String(v); storage[k] = String(v); if (!same) tell(k, String(v)); },
+    removeItem: (k) => { if (k in storage) { delete storage[k]; tell(k, null); } }, clear: () => { const keys = Object.keys(storage); for (const k of keys) delete storage[k]; if (keys.length) tell(null, null); } });   // die Funktionen am Prototyp, wie bei Storage im Browser; jede Seite hat ihren eigenen
   El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
     body, head, documentElement: html, title: "", readyState: "complete", get activeElement() { return El.active || body; },

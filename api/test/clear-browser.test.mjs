@@ -197,6 +197,24 @@ test("firefox: eine von vorn geladene seite behält ihre andere adresse, solange
   for (const to of s.p.history.replaced) assert.match(to, /^\/me\?fresh=1(#\w+)?$/);
 });
 
+test("browser leeren: eine antwort, die einen anderen reiter erst danach erreicht, legt nichts mehr ab: weder die zahl der dienste noch die nummer eines vorschlags", async () => {
+  const later = () => { let give; const wait = new Promise((r) => { give = r; }); return { wait, give }; };
+  // Ohne das Leeren legt dieselbe Antwort etwas ab: sonst bewiese ein leerer Speicher nichts.
+  for (const cleared of [false, true]) {
+    const services = later(), a = sameBrowser(filled()), p = await page({ script: ["assets/theme.js", "assets/services-ui.js"], hosts: ["svc-ui"], path: "/services", browser: a, api: { "GET /api/me/services": () => services.wait } });
+    if (cleared) { (await tab(a)).window.__hub.clear(); await p.settle(); assert.deepEqual(p.went(), ["/services?fresh=1"]); }
+    services.give([200, { items: [{ id: 1, name: "one", kind: "webhook", state: "ok", status: "", group: "Public", place: "cloud", interval: 60 }], team: false, machine: null, kinds: ["webhook"], outbound: false, groups: ["Public"], places: ["cloud"], intervals: [60], max: 30 }]); await p.settle();
+    if (cleared) emptied(a, "die Zahl der Dienste liegt wieder da"); else assert.equal(a.storage["entrosana-svc-own:v1"], "1", "die Seite legt keine Zahl mehr ab: der Test prüft nichts"); assert.deepEqual(p.errors, []);
+
+    const sent = later(), b = sameBrowser(filled()), q = await page({ script: ["assets/theme.js", "assets/submit.js"], hosts: ["submit"], path: "/contribute/submit", browser: b, api: { "POST /api/contributions": () => sent.wait, "GET /api/me": () => [200, ME] } });
+    const f = q.all((x) => x.tag === "form")[0]; for (const i of f.querySelectorAll("input")) { if (i.type === "text" && !i.value) i.value = "Honest records"; if (i.type === "email") i.value = "anna@example.org"; if (i.type === "checkbox") i.checked = true; }
+    f.querySelectorAll("textarea")[0].value = "What it does, in enough words, and how it is checked."; for (const x of f.querySelectorAll("select")) if (!x.value) x.value = "social"; f.fire("submit"); await q.settle();
+    if (cleared) { (await tab(b)).window.__hub.clear(); await q.settle(); assert.deepEqual(q.went(), ["/contribute/submit?fresh=1"]); }
+    sent.give([202, { ok: true, id: 7, status: "confirmed", mail: false, trail_ok: null }]); await q.settle();
+    if (cleared) emptied(b, "die Nummer des Vorschlags liegt wieder da"); else assert.equal(b.storage["entrosana-app:submissions"], "[7]", "der Vorschlag ging nicht hinaus: der Test prüft nichts"); assert.deepEqual(q.errors, []);
+  }
+});
+
 test("nach dem leeren im selben reiter: erst wer darin tippt, macht den eintrag im verlauf zu einem von danach", async () => {
   // Vorher blieb er für immer einer von vorher: wer dort seine Adresse tippte, einem Verweis folgte und zurückkam, fand das Feld leer (Fund des unabhängigen Blicks, 2026-12-28).
   // Früher als beim Tippen darf es nicht sein: Firefox merkt sich Getipptes nur dann neu, und hält bis dahin für diesen Reiter den Text von vorher fest.
