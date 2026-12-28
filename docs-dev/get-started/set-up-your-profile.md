@@ -21,9 +21,9 @@ Change any of them under **Profile** on [your account page](https://entrosana.ap
 
 ## Your texts in several languages
 
-The line about you, the place and the biography can stand in up to five languages; everything else in your profile exists once. Above these three fields you say which language they are in. **Add another language** adds a version, and from then on each language has its own tab. **Save profile** saves them all at once, and **Remove this version** takes one away.
+The line about you, the place and the biography can stand in up to five languages; everything else in your profile exists once. Above these three fields you say which language they are in. **Add another language** adds a version, and from then on each language has its own tab. **Remove this version** takes one away. **Save profile** saves all of this at once.
 
-Visitors see the version in the language of the page they open. Where there is none, or where one of the three texts is missing in it, they see the first version. If you have more than one, your public page names the others after «Also in»; a click swaps only these texts and leaves the rest of the page as it is. The search finds the line about you in every language.
+Visitors see the version in the language of the page they open, or the first version if there is none. Where one of the three texts is missing in a version, that text comes from the first. If you have more than one, your public page names the others after «Also in»; a click swaps only these texts and leaves the rest of the page as it is. The search finds the line about you in every language.
 
 The entrosana platform does not translate your texts, and it does not guess their language. As long as you have not said it, your page shows them as they are, without naming a language. A version you empty is gone once you save; if you empty the first one, the oldest of the others takes its place.
 

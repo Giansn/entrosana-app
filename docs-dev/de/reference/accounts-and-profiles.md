@@ -33,7 +33,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `bio` | bis 4’000 |
 | `place` | bis 120 |
 | `text_lang` | die Sprache, in der `about`, `place` und `bio` sind: ein Sprachcode aus der Liste der entrosana-Plattform; `null` oder eine leere Zeichenfolge heisst, dass sie nicht bekannt ist. 400, wenn schon eine andere Fassung diese Sprache hat |
-| `texts` | `about`, `place` und `bio` in weiteren Sprachen, nach Sprachcode: `{"de": {"bio": "…"}, "es": null}`. Was fehlt, bleibt, wie es ist, `null` entfernt eine Fassung, und der Code in `text_lang` meint die erste Fassung. Zusammen höchstens fünf Fassungen; ohne `text_lang` gibt es keine zweite |
+| `texts` | `about`, `place` und `bio` in weiteren Sprachen, nach Sprachcode: `{"de": {"bio": "…"}, "es": null}`. Was fehlt, bleibt, wie es ist; `null` entfernt eine Fassung, und der Code in `text_lang` meint die erste Fassung. Zusammen höchstens fünf Fassungen; ohne `text_lang` gibt es keine zweite |
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |
@@ -102,7 +102,7 @@ Ein Profil ist nur öffentlich, solange das Konto seine Seite eingeschaltet hat 
 
 `sections` nennt die Abschnitte, die das Konto zeigt, in seiner Reihenfolge. Ein ausgeschalteter Abschnitt wird nicht gesendet: `bio` kommt leer ohne `about`, `files` ohne `documents`, `website` und `links` ohne `links`, `works` ohne `works`, `modules` ohne `contributions`, `journal` ohne `journal`. `portfolio_url` gehört zu keinem Abschnitt. Bei `kind` `organisation` kommen `org` und `role` leer.
 
-`text_lang` und `texts` sind dieselben wie in `GET /api/me`; nur kommt ohne den Abschnitt `about` jede `bio` leer, und eine Fassung, von der nichts bleibt, wird nicht gesendet. Die öffentliche Seite zeigt jeden der drei Texte in der Sprache der Seite, und wo er fehlt, den der ersten Fassung.
+`text_lang` und `texts` sind dieselben wie in `GET /api/me`. Ist der Abschnitt `about` ausgeschaltet, kommt `bio` aber in jeder Fassung leer, und eine Fassung, von der nichts bleibt, wird nicht gesendet. Die öffentliche Seite zeigt jeden der drei Texte in der Sprache der Seite, und wo er fehlt, den der ersten Fassung.
 
 `slug` ist der Name in einfachen Buchstaben, und `/contributors/<slug>` ist die zweite Adresse der Seite. Unter den Konten, deren Seite eingeschaltet ist, behält das früheste mit einem Namen die einfache Form; ein späteres erhält `_<number>` angehängt. Konten, deren Seite ausgeschaltet oder aus der Öffentlichkeit genommen ist, zählen nicht. Die Adresse mit dem Namen kann sich deshalb ändern, wenn ein früheres Konto mit demselben Namen seine Seite ein- oder ausschaltet, wenn das Team es aus der Öffentlichkeit nimmt oder diesen Entscheid aufhebt. Die Adresse mit der Nummer, `/p/<id>`, ändert sich nie: Verwende sie, wo ein Link lange halten soll.
 

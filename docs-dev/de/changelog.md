@@ -1,11 +1,11 @@
-<!-- i18n-src: 558fca8f -->
+<!-- i18n-src: 79505a0e -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 28. Dezember 2026
 
-- Dein Profil kann jetzt mehrere Sprachen sprechen: die Zeile über dich, der Ort und die Biographie, in bis zu fünf Sprachen. Gib auf deiner Kontoseite unter «Profil» an, in welcher Sprache diese Texte sind, und wähle dann «Weitere Sprache hinzufügen». Wer deine öffentliche Seite öffnet, sieht die Fassung in der Sprache der Seite, und «Auch in» zeigt die anderen. Du schreibst jede Fassung selbst; die Plattform übersetzt nicht und rät nicht. Änderst du nichts, bleibt deine Seite, wie sie ist.
+- Dein Profil kann jetzt mehrere Sprachen sprechen: die Zeile über dich, der Ort und die Biographie, in bis zu fünf Sprachen. Gib auf deiner Kontoseite unter «Profil» an, in welcher Sprache diese Texte sind, und wähle dann «Weitere Sprache hinzufügen». Wer deine öffentliche Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst die erste; «Auch in» führt zu den anderen. Du schreibst jede Fassung selbst; die Plattform übersetzt nicht und rät nicht. Änderst du nichts, bleibt deine Seite, wie sie ist.
 - Weitere kleine Korrekturen. Auf dem Handy stehen EN und DE auf einer öffentlichen Seite jetzt oben; bisher standen sie nur ganz unten. Bei einer langsamen Verbindung wartet die erste Seite, die du auf Deutsch öffnest, jetzt etwas länger auf ihre Texte; bisher konnten Teile davon bis zur nächsten Seite englisch bleiben. War die Plattform in zwei Tabs offen, konnte in seltenen Fällen unser eigener Wortlaut ersetzen, was du gerade in eine Checkliste geschrieben hattest; das geschieht nicht mehr.
 - Auf Deutsch spricht dich die Plattform jetzt mit «du» an: auf ihren Seiten, in den Checklisten, in diesem Handbuch und in ihren Mails. Eine Checkliste, an der du noch nicht gearbeitet hast, übernimmt den neuen Wortlaut; eine, an der du schon gearbeitet hast, bleibt, wie sie ist.
 - Kleine Korrekturen für Handy und Tablet. Auf einer öffentlichen Seite steht das Bild jetzt neben dem Namen, und die Adressen bei den Schaltflächen sind besser zu lesen. Auf den meisten Tablets im Hochformat nennt die Leiste oben nur noch die Rubrik, in der du bist; bisher endete der Pfad dort oft mit «…».

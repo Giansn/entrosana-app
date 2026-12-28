@@ -3344,16 +3344,16 @@
   "src": "8f2d9eeb"
  },
  "me.texts.dropped": {
-  "text": "Ohne Text und darum nicht behalten: {langs}.",
+  "text": "Ohne Text, darum nicht gespeichert: {langs}.",
   "src": "4d4472ad"
  },
  "me.texts.helpFirst": {
-  "text": "Auf deiner Seite steht die Fassung in der Sprache, in der jemand sie öffnet. Fehlt sie oder einer ihrer Texte, steht diese hier da.",
-  "src": "338765d0"
+  "text": "Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst diese. Was in einer anderen Fassung leer ist, kommt von hier.",
+  "src": "b71b3db8"
  },
  "me.texts.helpOne": {
-  "text": "Mit einer weiteren Sprache erscheinen diese Texte in der Sprache, in der jemand die Seite öffnet.",
-  "src": "1a6e4e17"
+  "text": "Du kannst diese Texte auch in weiteren Sprachen schreiben. Wer deine Seite öffnet, sieht dann die Fassung in der Sprache der Seite, sonst diese.",
+  "src": "35ad76d5"
  },
  "me.texts.helpOther": {
   "text": "Was du hier leer lässt, kommt aus der Fassung «{lang}».",
@@ -4360,11 +4360,11 @@
   "src": "957fe264"
  },
  "msg.texts.twice": {
-  "text": "in dieser Sprache hast du schon eine Fassung",
+  "text": "In dieser Sprache hast du schon eine Fassung",
   "src": "4320e172"
  },
  "msg.texts.unknown": {
-  "text": "gib zuerst an, in welcher Sprache deine bisherigen Texte sind",
+  "text": "Gib zuerst an, in welcher Sprache deine bisherigen Texte sind",
   "src": "537649e0"
  },
  "msg.tooLarge": {

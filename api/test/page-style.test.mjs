@@ -122,6 +122,14 @@ test("öffentliche seite: bis 900 px steht das bild auf der höhe des namens", (
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
 // hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). Seit der Zähler daneben keinen Abstand mehr dazu hält, passen 14 Zeichen in die Spalte (114 px): zwei Zeilen genügen.
+// Drei Sprachen sind der häufige Fall. Mit der allgemeinen Regel für schmale Geräte (8rem je Reiter) stand die dritte allein in einer zweiten Zeile und füllte sie.
+test("profil: die reiter der sprachen sind am handy so breit wie ihr wort, und die regel steht nach der allgemeinen", () => {
+  const general = plain.indexOf("@media (max-width:559.98px){ .tabs__b{"), own = plain.indexOf("@media (max-width:559.98px){ .pft__tabs .tabs__b{");
+  assert.ok(general > 0, "die allgemeine Regel hat sich geändert: dieser Test muss neu überlegt werden"); assert.ok(own > general, "die Regel für die Sprachen fehlt oder steht zu früh");
+  const body = plain.slice(plain.indexOf(".tabs__b{", own) + 9, plain.indexOf("}", own)).replace(/\s+/g, ""); assert.equal(value(body, "flex"), "none"); assert.equal(value(body, "max-width"), "100%");
+  assert.ok(px(value(rule(".tabs__b"), "min-height")) >= 44, "die Höhe für den Finger");
+});
+
 test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vorleseprogramme zu", () => {
   assert.equal(value(rule(".rail__proj.is-closed > .nav__projects"), "visibility"), "hidden", "nur die Höhe 0 lässt die Verweise in der Reihe von Tab");
   assert.match(rule(".rail__proj > .nav__projects"), /transition:visibility\.22s/, "ohne den Übergang ist die Liste beim Zuklappen weg, bevor sie zugefahren ist"); assert.match(rule(".rail__proj"), /transition:grid-template-rows\.22s/);

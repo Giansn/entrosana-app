@@ -1,4 +1,4 @@
-<!-- i18n-src: cf5f2f7f -->
+<!-- i18n-src: ad9859f0 -->
 # Profil einrichten
 
 Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -22,9 +22,9 @@ Alle Felder änderst du unter **Profil** auf [deiner Kontoseite](https://entrosa
 
 ## Deine Texte in mehreren Sprachen
 
-Die Zeile über dich, den Ort und die Biographie kannst du in bis zu fünf Sprachen angeben; alles andere im Profil gibt es einmal. Über diesen drei Feldern gibst du an, in welcher Sprache sie sind. **Weitere Sprache hinzufügen** legt eine Fassung dazu, und von da an hat jede Sprache ihren eigenen Reiter. **Profil speichern** speichert alle auf einmal, und **Diese Fassung entfernen** nimmt eine weg.
+Die Zeile über dich, den Ort und die Biographie kannst du in bis zu fünf Sprachen angeben; alles andere im Profil gibt es nur einmal. Über diesen drei Feldern gibst du an, in welcher Sprache sie sind. **Weitere Sprache hinzufügen** legt eine weitere Fassung an, und von da an hat jede Sprache ihren eigenen Reiter. **Diese Fassung entfernen** nimmt eine weg. **Profil speichern** speichert das alles auf einmal.
 
-Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite. Gibt es keine, oder fehlt darin einer der drei Texte, erscheint die erste Fassung. Hast du mehr als eine, nennt deine öffentliche Seite die anderen nach «Auch in»; ein Klick tauscht nur diese Texte aus und lässt den Rest der Seite, wie er ist. Die Suche findet die Zeile über dich in jeder Sprache.
+Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst die erste. Fehlt in einer Fassung einer der drei Texte, kommt dieser Text aus der ersten. Hast du mehr als eine, nennt deine öffentliche Seite die anderen nach «Auch in»; ein Klick tauscht nur diese Texte aus und lässt den Rest der Seite, wie er ist. Die Suche findet die Zeile über dich in jeder Sprache.
 
 Die entrosana-Plattform übersetzt deine Texte nicht, und sie rät nicht, in welcher Sprache sie sind. Solange du es nicht angegeben hast, zeigt deine Seite sie, wie sie sind, ohne eine Sprache zu nennen. Eine Fassung, die du leerst, ist nach dem Speichern weg; leerst du die erste, tritt die älteste der anderen an ihre Stelle.
 

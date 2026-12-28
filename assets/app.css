@@ -2911,6 +2911,8 @@ html[data-rail="short"] .rail__list > .rail__fold{ display:none }
 /* Was es je Sprache gibt (030): ein Rahmen zeigt, für welche Felder die Zeile «These texts are in» und die Reiter gelten */
 .pft{ border:1px solid var(--line); border-radius:var(--radius); padding:1rem } .pft__pane{ display:grid; gap:1rem } .pft__tabs{ margin:0 0 1rem } .pft__tabs[hidden]{ display:none }
 .pft__act{ display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; margin-top:-.35rem }
+/* Sprachreiter so breit wie ihr Wort, auch am Handy: mit der allgemeinen Regel (8rem je Reiter) füllte der dritte allein eine zweite Zeile */
+@media (max-width:559.98px){ .pft__tabs .tabs__b{ flex:none; max-width:100% } }
 .me__pane .fold__body p{ margin:0 0 .8rem }
 /* «Sign out everywhere else» blieb am Handy auch mit nur einem Gerät stehen: eine Regel für .btn überschrieb das hidden */
 .btn[hidden]{ display:none }

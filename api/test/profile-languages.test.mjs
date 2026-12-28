@@ -17,6 +17,9 @@ const DE = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL("..
 const LANGS = JSON.parse(readFileSync(new URL("../../assets/languages.js", import.meta.url), "utf8").match(/__languages\s*=\s*(\[[^]*\]);/)[1]);
 const EN = { about: "Head teacher", place: "Biel", bio: "I teach outdoors." }, GERMAN = { about: "Schulleitung", place: "", bio: "Ich unterrichte draussen." };
 
+// Eine neue Fassung schickt nur, was darin steht.
+const written = (v) => Object.fromEntries(Object.entries(v).filter(([, x]) => x));
+
 // Das Konto von Anna und eine Seite davon. have: was schon gespeichert ist. sent: was die Seite schickt. device(body): ein anderes Gerät speichert. gate: hält die Antwort auf,
 // bis der Test sie freigibt. after: was statt des Kontos kommt, wenn die Seite nach dem Speichern liest.
 async function account(t, { have = null, words = null, confirm = () => true } = {}) {
@@ -64,7 +67,7 @@ test("eine zweite sprache: erst die der ersten sagen, dann tippen, wechseln, und
   a.choose("de"); assert.deepEqual([a.names(), a.tabs()[1].lang, a.says()], [["English", "Deutsch"], "de", "What you leave empty here is taken from the version «English»."]);
   a.p.type(a.about(), "Schulleitung"); a.tab("English"); assert.deepEqual([a.shows(), a.on(), a.p.focused()], [EN, "English", a.tabs()[0]]); a.p.type(a.about(), "Head of school"); a.tab("Deutsch"); assert.deepEqual(a.shows(), { about: "Schulleitung", place: "", bio: "" }, "das Getippte übersteht den Wechsel");
   a.p.type(a.bio(), "Ich unterrichte draussen."); assert.equal(a.open(), true); await a.save();
-  assert.deepEqual(a.sent, [{ text_lang: "en", about: "Head of school", texts: { de: GERMAN } }]); assert.deepEqual(a.stored(), { lang: "en", main: { ...EN, about: "Head of school" }, texts: { de: GERMAN } });
+  assert.deepEqual(a.sent, [{ text_lang: "en", about: "Head of school", texts: { de: written(GERMAN) } }]); assert.deepEqual(a.stored(), { lang: "en", main: { ...EN, about: "Head of school" }, texts: { de: GERMAN } });
   assert.deepEqual([a.names(), a.on(), a.shows(), a.open()], [["English", "Deutsch"], "Deutsch", GERMAN, false], "neu gezeichnet: der Reiter bleibt offen");
   // Ohne eine Änderung geht nichts mehr hinaus, und eine Änderung an einem Feld schickt dieses Feld.
   await a.save(); assert.equal(a.sent.length, 1); a.p.type(a.place(), " Biel/Bienne "); await a.save(); assert.deepEqual(a.sent[1], { texts: { de: { place: "Biel/Bienne" } } });
@@ -85,13 +88,13 @@ test("eine fassung wegnehmen fragt nur, wenn etwas darin steht, und gilt erst mi
   a.asked.length = 0; a.add(); a.remove(); assert.deepEqual([a.asked, a.names()], [[], ["English", "Español"]], "leer: keine Frage"); assert.equal(a.open(), false);
   a.tab("English"); a.remove(); assert.deepEqual([a.tabs().length, a.shows().about, a.p.focused()], [0, "Directora", a.sel()]); await a.save(); assert.deepEqual(a.sent[1], { texts: { en: null } }); assert.deepEqual(a.stored(), { lang: "es", main: { about: "Directora", place: "", bio: "" }, texts: {} });
   // Die erste, deren Sprache nie gesagt war, gegen eine neue getauscht: beides in einem Aufruf.
-  const b = await account(t, { have: EN }); b.choose("en"); b.add(); b.choose("de"); b.p.type(b.about(), "Neu"); b.tab("English"); b.remove(); await b.save(); assert.deepEqual(b.sent, [{ about: "", place: "", bio: "", texts: { de: { about: "Neu", place: "", bio: "" } } }]);
+  const b = await account(t, { have: EN }); b.choose("en"); b.add(); b.choose("de"); b.p.type(b.about(), "Neu"); b.tab("English"); b.remove(); await b.save(); assert.deepEqual(b.sent, [{ about: "", place: "", bio: "", texts: { de: { about: "Neu" } } }]);
   assert.deepEqual(b.stored(), { lang: "de", main: { about: "Neu", place: "", bio: "" }, texts: {} });
 });
 
 test("eine andere sprache für eine fassung: die alte geht, die neue kommt ganz; auch zwei getauschte", async (t) => {
-  const a = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); a.tab("Deutsch"); a.choose("gsw"); await a.save(); assert.deepEqual(a.sent, [{ texts: { de: null, gsw: GERMAN } }]); assert.deepEqual(a.stored().texts, { gsw: GERMAN });
-  a.choose("fr"); a.tab("English"); a.choose("gsw"); a.tab("Français"); a.choose("en"); await a.save(); assert.deepEqual(a.sent[1], { text_lang: "gsw", texts: { gsw: null, en: GERMAN } }); assert.deepEqual(a.stored(), { lang: "gsw", main: EN, texts: { en: GERMAN } });
+  const a = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); a.tab("Deutsch"); a.choose("gsw"); await a.save(); assert.deepEqual(a.sent, [{ texts: { de: null, gsw: written(GERMAN) } }]); assert.deepEqual(a.stored().texts, { gsw: GERMAN });
+  a.choose("fr"); a.tab("English"); a.choose("gsw"); a.tab("Français"); a.choose("en"); await a.save(); assert.deepEqual(a.sent[1], { text_lang: "gsw", texts: { gsw: null, en: written(GERMAN) } }); assert.deepEqual(a.stored(), { lang: "gsw", main: EN, texts: { en: GERMAN } });
 });
 
 test("eine geleerte fassung ist nach dem speichern weg, und die seite nennt sie, ohne es einen fehler zu nennen; text ohne sprache geht nicht hinaus", async (t) => {
@@ -99,7 +102,7 @@ test("eine geleerte fassung ist nach dem speichern weg, und die seite nennt sie,
   assert.deepEqual(a.sent, [{ texts: { de: { about: "", bio: "" } } }]); assert.deepEqual([a.stored().texts, a.tabs().length], [{}, 0]); await new Promise((r) => setTimeout(r, 350)); assert.equal(a.out(), "Saved. Without text, and so not kept: Deutsch.");
   // Eine neue ohne Text wird gar nicht erst geschickt; mit Text, aber ohne Sprache, sagt die Seite, was fehlt, und zeigt den Reiter.
   a.add(); a.choose("es"); assert.equal(a.open(), false); a.tab("English"); a.p.type(a.about(), "Head"); await a.save(); assert.deepEqual(a.sent[1], { texts: { en: { about: "Head" } } }); await new Promise((r) => setTimeout(r, 350)); assert.equal(a.out(), "Saved. Without text, and so not kept: Español.");
-  a.add(); a.p.type(a.about(), "Ohne Sprache"); a.tab("English"); await a.save(); assert.deepEqual([a.sent.length, a.on(), a.says(), a.p.focused()], [2, "New language", "Say which language these texts are in.", a.sel()]); a.choose("de"); await a.save(); assert.deepEqual(a.sent[2], { texts: { de: { about: "Ohne Sprache", place: "", bio: "" } } });
+  a.add(); a.p.type(a.about(), "Ohne Sprache"); a.tab("English"); await a.save(); assert.deepEqual([a.sent.length, a.on(), a.says(), a.p.focused()], [2, "New language", "Say which language these texts are in.", a.sel()]); a.choose("de"); await a.save(); assert.deepEqual(a.sent[2], { texts: { de: { about: "Ohne Sprache" } } });
 });
 
 test("höchstens fünf fassungen: danach steht statt des knopfs, wie viele es sein dürfen", async (t) => {
@@ -113,10 +116,15 @@ test("neu gezeichnet: das getippte bleibt in jeder fassung; was ein anderes ger�
   a.p.type(a.about(), "Head of school"); a.tab("Deutsch"); a.p.type(a.about(), "Leitung"); a.tab("Français"); a.remove(); a.add(); a.choose("it"); a.p.type(a.about(), "Direttrice");
   a.device({ texts: { en: { bio: "Anew." }, de: { bio: "Neu vom Handy." }, es: null, rm: { about: "Scola" } } }); await a.redraw(); assert.deepEqual(a.names(), ["English", "Deutsch", "Rumantsch grischun", "Italiano"].map((x, i) => (i === 2 ? a.names()[2] : x))); assert.equal(a.on(), "Italiano"); assert.equal(a.open(), true);
   assert.match(a.out(), /^Not saved yet: what you typed here is still only on this page\.$/); a.tab("English"); assert.deepEqual(a.shows(), { about: "Head of school", place: "Biel", bio: "Anew." }); a.tab("Deutsch"); assert.deepEqual(a.shows(), { about: "Leitung", place: "", bio: "Neu vom Handy." });
-  await a.save(); assert.deepEqual(a.sent, [{ texts: { fr: null, en: { about: "Head of school" }, de: { about: "Leitung" }, it: { about: "Direttrice", place: "", bio: "" } } }]); assert.deepEqual(a.stored().texts, { de: { about: "Leitung", place: "", bio: "Neu vom Handy." }, rm: { about: "Scola", place: "", bio: "" }, it: { about: "Direttrice", place: "", bio: "" } });
+  await a.save(); assert.deepEqual(a.sent, [{ texts: { fr: null, en: { about: "Head of school" }, de: { about: "Leitung" }, it: { about: "Direttrice" } } }]); assert.deepEqual(a.stored().texts, { de: { about: "Leitung", place: "", bio: "Neu vom Handy." }, rm: { about: "Scola", place: "", bio: "" }, it: { about: "Direttrice", place: "", bio: "" } });
   // Woran hier getippt wurde, kommt wieder, auch wenn ein anderes Gerät die Fassung weggenommen hat; und wurde dort gesagt, in welcher Sprache die erste ist, gilt es hier.
   const b = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); b.tab("Deutsch"); b.p.type(b.about(), "Noch da"); b.device({ texts: { de: null } }); await b.redraw(); assert.deepEqual([b.on(), b.shows()], ["Deutsch", { ...GERMAN, about: "Noch da" }]); await b.save(); assert.deepEqual(b.stored().texts, { de: { ...GERMAN, about: "Noch da" } });
   const c = await account(t, { have: EN }); c.p.type(c.about(), "Head"); c.device({ text_lang: "en" }); await c.redraw(); assert.deepEqual([c.sel().value, c.shows().about, c.open()], ["en", "Head", true]); await c.save(); assert.deepEqual(c.sent, [{ texts: { en: { about: "Head" } } }]);
+});
+
+test("zwei tabs legen dieselbe sprache an: ein leeres feld des zweiten löscht nicht, was der erste gespeichert hat", async (t) => {
+  const a = await account(t, { have: { ...EN, text_lang: "en" } }); a.add(); a.choose("de"); a.p.type(a.about(), "Zwei"); a.device({ texts: { de: { about: "Eins", bio: "Aus dem ersten." } } });
+  await a.save(); assert.deepEqual(a.sent, [{ texts: { de: { about: "Zwei" } } }]); assert.deepEqual(a.stored().texts, { de: { about: "Zwei", place: "", bio: "Aus dem ersten." } }); assert.equal(a.shows().bio, "Aus dem ersten.");
 });
 
 test("getippt, während gespeichert wird: gespeichert gilt, was beim drücken dastand, der rest bleibt offen, in jeder fassung", async (t) => {

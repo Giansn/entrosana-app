@@ -133,9 +133,9 @@
       LANGS.filter(close).sort(by).forEach(opt); sel.appendChild(el("hr")); LANGS.filter(function (l) { return !close(l); }).sort(by).forEach(opt); sel.value = v.lang;
       TEXTS.forEach(function (k) { var n = fields[k].input; n.value = v[k]; n.dir = "auto"; n.setAttribute("lang", v.lang); });
       add.hidden = V.length >= MAX_VERSIONS; full.hidden = !add.hidden; rem.hidden = !many;
-      help(!many ? t("me.texts.helpOne", "Add another language, and these texts appear in the language of the page a visitor opens.")
+      help(!many ? t("me.texts.helpOne", "You can write these texts in other languages too. Visitors then see the version in the language of the page they open, or this one if there is none.")
         : at ? t("me.texts.helpOther", "What you leave empty here is taken from the version «{lang}».", { lang: langName(V[0].lang) })
-        : t("me.texts.helpFirst", "Visitors see the version in the language of the page they open. Where it is missing, or one of its texts is, they see this one."));
+        : t("me.texts.helpFirst", "Visitors see the version in the language of the page they open, or this one if there is none. A text left empty in another version is taken from here."));
     }
     function help(text) { fL.baseHelp = text; fL.classList.remove("is-bad"); sel.removeAttribute("aria-invalid"); fL.help.textContent = text; fL.help.hidden = false; }
     // keep() liest, was in den Feldern steht, und nicht nur, was der Browser als Tippen meldet: was er selbst ausfüllt, zählt auch. show() zeigt eine andere Fassung darin.
@@ -165,8 +165,9 @@
         S.forEach(function (s, i) { var v = of(s); if (v && (!i || v.lang === s.lang)) return; if (s.lang) texts[s.lang] = null; else TEXTS.forEach(function (k) { if (s[k]) out[k] = ""; }); });
         if (moved) out.text_lang = one.lang || null;
         V.forEach(function (v) {
-          var to = {}, whole = !v.was || (v !== one && v.lang !== v.was.lang); if (whole && !(has(v) && v.lang)) return;   // ganz, weil unter dieser Sprache noch nichts steht oder etwas anderes
-          TEXTS.forEach(function (k) { var x = v[k].trim(); if (whole || x !== v.was[k]) to[k] = x; }); if (!Object.keys(to).length) return;
+          var to = {}, whole = !v.was || (v !== one && v.lang !== v.was.lang); if (whole && !(has(v) && v.lang)) return;   // hier neu unter dieser Sprache: alles, was dasteht
+          // Ein leeres Feld einer neuen Fassung geht nicht mit: hat ein zweiter Tab dieselbe Sprache schon angelegt, löschte es dessen Text.
+          TEXTS.forEach(function (k) { var x = v[k].trim(); if (whole ? x : x !== v.was[k]) to[k] = x; }); if (!Object.keys(to).length) return;
           if (v === one && (moved || !v.lang)) Object.keys(to).forEach(function (k) { out[k] = to[k]; }); else texts[v.lang] = to;
         });
         if (Object.keys(texts).length) out.texts = texts;
