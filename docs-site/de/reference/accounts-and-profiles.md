@@ -1,4 +1,4 @@
-<!-- i18n-src: 631219b9 -->
+<!-- i18n-src: 92a8b9a0 -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -9,7 +9,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 
 ```json
 {"id": 12, "kind": "email", "email": "you@example.org", "name": "Anna Meier", "created": "2026-11-03T08:15:00.000Z",
- "roles": ["contributor"], "standing": "contributor", "slug": "anna-meier", "public_page": false, "hold": null,
+ "roles": ["contributor"], "standing": "contributor", "slug": "anna-meier", "public_page": false, "ui_lang": "de", "hold": null,
  "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
 ```
 
@@ -32,6 +32,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |
+| `ui_lang` | die Sprache, in der Sie die Plattform lesen, `en` oder `de`; auch Ihre Mails kommen in dieser Sprache. Eine leere Zeichenfolge löscht die Wahl, und bei der nächsten Anmeldung übernimmt das Konto die Sprache der Seite |
 | `public_page` | `true` oder `false`: ob es Ihre öffentliche Seite gibt. Bei einem neuen Konto ausgeschaltet, bis Sie `true` senden; bei jedem anderen Wert ist die Antwort 400 |
 
 ```bash
