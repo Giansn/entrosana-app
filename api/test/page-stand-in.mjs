@@ -136,7 +136,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
     body, head, documentElement: html, title: "", readyState: ready ? "loading" : "complete", get activeElement() { return El.active || body; },
-    createElement: (t) => new El(t), createTextNode: textNode,
+    createElement: (t) => new El(t), createElementNS: (_ns, t) => new El(t), createTextNode: textNode,
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };

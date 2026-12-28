@@ -135,6 +135,19 @@ test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vo
   assert.match(rule(".rail__proj > .nav__projects"), /transition:visibility\.22s/, "ohne den Übergang ist die Liste beim Zuklappen weg, bevor sie zugefahren ist"); assert.match(rule(".rail__proj"), /transition:grid-template-rows\.22s/);
 });
 
+// In einem niedrigen Fenster rollt die Liste des Menüs für sich (2026-12-27); gemessen in drei Browsern von 560 bis 1000 px Höhe. Ohne diese Regeln wurden die Einträge gestaucht, lag der Fokus in der
+// Ausblendung am Rand oder war sein Rahmen abgeschnitten, und mit offener Gruppe fehlte eine Zeile (Lücke in den Tests, die der zehnte Leser fand).
+test("leiste: in einem niedrigen fenster wird kein eintrag gestaucht, der fokus liegt nicht in der ausblendung, sein rahmen ist ganz zu sehen, und eine offene gruppe rechnet mit", () => {
+  const from = plain.indexOf("@supports (height:100dvh){ @media (min-width:760px){"); assert.ok(from > 0, "der Block für niedrige Fenster fehlt");
+  const body = (selector) => { const k = plain.indexOf(" " + selector + "{", from); return k < 0 ? null : plain.slice(plain.indexOf("{", k) + 1, plain.indexOf("}", k)).replace(/\s+/g, " ").replace(/\s*;\s*/g, ";").trim(); }, list = body(".rail__list");
+  assert.equal(value(body(".rail__list > *"), "flex-shrink"), "0"); assert.equal(value(list, "min-height"), "0"); assert.equal(value(list, "overflow"), "hidden auto");
+  const fade = [value(body(".rail.is-more .rail__list"), "--unten"), value(body(".rail.is-past .rail__list"), "--oben")]; for (const f of fade) assert.ok(px(value(list, "scroll-padding-block")) >= px(f), "der Fokus läge in der Ausblendung");
+  const [up, side] = value(list, "padding").split(" "); assert.equal(value(list, "margin"), `-${up} -${side}`, "der Kasten reicht nicht bis an den Rand der Leiste"); assert.ok(px(up) >= 3, "der Rahmen um den Fokus wäre abgeschnitten");
+  // «Record trail» offen sind vier Zeilen mehr: die Abstände werden schon in einem höheren Fenster kleiner, und der Umschalter teilt sich die Zeile mit den Verweisen am Fuss.
+  const start = (b) => Number(/100dvh - ([\d.]+)rem/.exec(value(b, "--luft"))[1]); assert.ok(start(body(".rail:has(.rail__fold[open])")) > start(body(".rail")));
+  const low = plain.indexOf("@media (min-width:760px) and (max-height:41rem){ .rail:has(.rail__fold[open]) .rail__end .rail__lang{"); assert.ok(low > from, "die Regel für den Umschalter fehlt"); assert.match(plain.slice(low, plain.indexOf("}", low)), /flex-basis:auto; padding:0/);
+});
+
 test("leiste: die namen der checklisten, die jedes konto von anfang an hat, stehen in jeder sprache ganz da", () => {
   const allowed = /\n\.nav__projects \.navitem__t\{[^}]*-webkit-line-clamp:(\d+); line-clamp:(\d+);/.exec(css); assert.ok(allowed, "die Regel für die Namen hat sich geändert: dieser Test muss neu überlegt werden");
   assert.equal(allowed[1], allowed[2]);

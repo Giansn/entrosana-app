@@ -26,15 +26,15 @@ async function account(t, { have = null, words = null, confirm = () => true } = 
   const dir = mkdtempSync(join(tmpdir(), "entrosana-langs-")), { db } = open(join(dir, "x.sqlite")); t.after(() => { db.close(); removeDir(dir); });
   const id = Number(db.prepare("INSERT INTO actors(kind, created, email, name, confirmed) VALUES ('email', ?, 'anna@example.org', 'Anna Meier', ?)").run("2026-12-01T10:00:00.000Z", "2026-12-01T10:00:00.000Z").lastInsertRowid);
   let clock = Date.parse("2026-12-02T10:00:00.000Z"); const device = (body) => writeTexts(db, id, planTexts(db, id, body), new Date(clock += 1000).toISOString()); if (have) device(have);
-  const a = { sent: [], asked: [], gate: null, after: null, device };
+  const a = { sent: [], asked: [], gate: null, after: null, device }, rest = { org: "", role: "", contact: "", website: "", langs: [] };
   const me = () => { const r = db.prepare("SELECT text_lang, about, place, bio FROM actors WHERE id = ?").get(id);
     return { id, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "contributor", slug: "anna_meier", ui_lang: null, public_page: false, avatar: "x", application: null,
-      profile: { org: "", role: "", about: r.about || "", bio: r.bio || "", place: r.place || "", contact: "", website: "", langs: [] }, text_lang: r.text_lang, texts: readTexts(db, id) }; };
+      profile: { ...rest, about: r.about || "", bio: r.bio || "", place: r.place || "" }, text_lang: r.text_lang, texts: readTexts(db, id) }; };
   a.stored = () => { const m = me(); return { lang: m.text_lang, main: { about: m.profile.about, place: m.profile.place, bio: m.profile.bio }, texts: m.texts }; };
   const p = a.p = await page({ script: ["assets/portfolio.js", "assets/me.js"], hosts: ["me"], path: "/me", words, store: { [TOKEN]: JSON.stringify({ token: "tok", expires: LATER, id, name: "Anna Meier", email: "anna@example.org", standing: "contributor" }) },
     globals: { __languages: LANGS, confirm: (x) => { a.asked.push(x); return confirm(); } }, api: {
       "GET /api/me": () => (a.after && a.sent.length ? a.after() : [200, me()]),
-      "PATCH /api/me": async (r) => { a.sent.push(r.body); if (a.gate) await a.gate; try { const plan = planTexts(db, id, r.body); if (plan) writeTexts(db, id, plan, new Date(clock += 1000).toISOString()); return [200, { ok: true, name: "Anna Meier" }]; } catch (e) { return [e.status, { error: e.message }]; } },
+      "PATCH /api/me": async (r) => { a.sent.push(r.body); if (a.gate) await a.gate; try { const plan = planTexts(db, id, r.body); if (plan) writeTexts(db, id, plan, new Date(clock += 1000).toISOString()); for (const k in rest) if (k in r.body) rest[k] = r.body[k]; return [200, { ok: true, name: "Anna Meier" }]; } catch (e) { return [e.status, { error: e.message }]; } },
       "DELETE /api/me/avatar": () => [200, { ok: true }], "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
       "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], "GET /api/me/portfolio": () => [200, { ok: true, kind: "person", portfolio_url: "", sections: [], links: [], works: [] }] } });
   assert.deepEqual(p.errors, []);
@@ -76,7 +76,7 @@ test("eine zweite sprache: erst die der ersten sagen, dann tippen, wechseln, und
 test("zuerst steht die fassung in der sprache der seite da, sonst die erste; mit den pfeiltasten wechselt sie", async (t) => {
   const have = { ...EN, text_lang: "en", texts: { es: { about: "Directora" }, de: GERMAN } }, key = (a, k, extra = {}) => { let taken = false; a.p.focused().fire("keydown", { key: k, preventDefault() { taken = true; }, ...extra }); return [taken, a.on()]; };
   let a = await account(t, { have }); assert.deepEqual([a.names(), a.on()], [["English", "Español", "Deutsch"], "English"]); a = await account(t, { have, words: DE }); assert.deepEqual([a.on(), a.shows()], ["Deutsch", GERMAN]);
-  a = await account(t, { have: { ...EN, text_lang: "en", texts: { es: { about: "Directora" } } }, words: DE }); assert.equal(a.on(), "English"); assert.match(a.says(), /^Auf deiner Seite steht die Fassung in der Sprache, in der jemand sie öffnet\./);
+  a = await account(t, { have: { ...EN, text_lang: "en", texts: { es: { about: "Directora" } } }, words: DE }); assert.equal(a.on(), "English"); assert.match(a.says(), /^Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst diese\./);
   a = await account(t, { have }); a.tabs()[0].focus(); assert.deepEqual([key(a, "ArrowRight"), key(a, "ArrowRight"), key(a, "ArrowRight"), key(a, "ArrowLeft"), key(a, "Home"), key(a, "End")], [[true, "Español"], [true, "Deutsch"], [true, "English"], [true, "Deutsch"], [true, "English"], [true, "Deutsch"]]);
   assert.deepEqual([key(a, "a"), key(a, "ArrowLeft", { altKey: true })], [[false, "Deutsch"], [false, "Deutsch"]]); assert.deepEqual(a.tabs().map((x) => x.tabIndex), [-1, -1, 0]); assert.equal(a.open(), false, "wechseln ist keine Änderung");
 });
@@ -134,6 +134,21 @@ test("getippt, während gespeichert wird: gespeichert gilt, was beim drücken da
   // Auch wenn sich die Seite nach dem Speichern nicht neu lesen lässt: der alte Text, wieder hingeschrieben, ist eine Änderung.
   const b = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); b.after = () => Promise.reject(new Error("offline")); b.tab("Deutsch"); b.p.type(b.about(), "Neu"); await b.save(); assert.equal(b.open(), false); assert.match(b.out(), /^Saved\. /);
   b.p.type(b.about(), GERMAN.about); await b.save(); assert.deepEqual(b.sent[1], { texts: { de: { about: GERMAN.about } } }); b.remove(); await b.save(); assert.deepEqual(b.sent[2], { texts: { de: null } });
+});
+
+// Die Felder, die es nur einmal gibt, hält das Formular neben den Fassungen (IN und clean in assets/me.js). Die Lücke fand der zehnte Leser: der Code war richtig, kein Test hätte einen Fehler gemerkt.
+test("die felder, die es nur einmal gibt: weitergetippt beim speichern, danach nicht neu lesbar, leerzeichen am ende, nichts geändert", async (t) => {
+  const field = (a, name) => { const l = a.p.all((n) => n.tag === "label" && n.textContent.startsWith(name))[0]; assert.ok(l, "kein Feld " + name); return a.p.document.getElementById(l.htmlFor); }, offline = () => Promise.reject(new Error("offline"));
+  for (const down of [false, true]) {   // dasselbe Feld und ein anderes, getippt, während gespeichert wird
+    const a = await account(t); let go; a.gate = new Promise((r) => { go = r; }); if (down) a.after = offline;
+    a.p.type(field(a, "School or organisation"), "Eins"); await a.save(); a.p.type(field(a, "School or organisation"), "Eins und zwei"); a.p.type(field(a, "Role"), "Später"); go(); a.gate = null; await a.p.settle();
+    assert.deepEqual([field(a, "School or organisation").value, field(a, "Role").value, a.open()], ["Eins und zwei", "Später", true], down ? "nicht neu lesbar" : "neu gelesen"); await a.save(); assert.deepEqual(a.sent, [{ org: "Eins" }, { org: "Eins und zwei", role: "Später" }]); assert.equal(a.open(), false);
+  }
+  // Zwei Felder gespeichert, dann ist der Dienst weg: beide gelten. Eines zurückgeschrieben ist eine Änderung und geht allein hinaus.
+  const b = await account(t); b.after = offline; b.p.type(field(b, "School or organisation"), "Schule"); b.p.type(field(b, "Role"), "Leitung"); await b.save(); assert.equal(b.open(), false); b.p.type(field(b, "Role"), ""); assert.equal(b.open(), true); await b.save(); assert.deepEqual(b.sent, [{ org: "Schule", role: "Leitung" }, { role: "" }]);
+  const c = await account(t); c.after = offline; c.p.type(field(c, "School or organisation"), "Schule "); await c.save(); assert.deepEqual([c.sent, c.open()], [[{ org: "Schule" }], false], "das Leerzeichen am Ende ist nichts Offenes");
+  // Ohne Änderung geht nichts hinaus, und die Seite sagt nicht, es sei etwas gespeichert.
+  const d = await account(t); d.sent.push("(vorher)"); d.after = offline; await d.save(); assert.deepEqual(d.sent, ["(vorher)"]); assert.match(d.out(), /not reachable right now/); assert.doesNotMatch(d.out(), /Saved\./);
 });
 
 test("was der browser selbst in ein feld schreibt, ohne es zu melden, wird auch gespeichert, und beim wechseln geht es nicht verloren", async (t) => {

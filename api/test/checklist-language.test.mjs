@@ -344,6 +344,7 @@ test("zwei reiter in zwei sprachen: leiste und übersicht bleiben in der sprache
 // Eine erfundene Checkliste in mehreren Fassungen; keine der Plattform, denn deren Texte ändern sich ohne diesen Test. Je Schritt: Titel, Erklärung, Anleitung, englisch und deutsch.
 const PICNIC = "tools/900", STEP = { place: [["Choose a place", "Shade helps.", "Look for a table."], ["Einen Ort wählen", "Schatten hilft.", "Suchen Sie einen Tisch."]], bread: [["Bring bread", "Enough for all.", "Ask who eats what."], ["Brot mitbringen", "Genug für alle.", "Fragen Sie, wer was isst."]],
   breadNew: [["Bring bread and cheese", "Enough for all.", "Ask who eats what."], ["Brot und Käse mitbringen", "Genug für alle.", "Fragen Sie, wer was isst."]], tidy: [["Tidy up", "Leave nothing behind.", ""], ["Aufräumen", "Lassen Sie nichts liegen.", ""]], song: [["Sing a song", "Any song.", ""], ["Ein Lied singen", "Irgendeines.", ""]],
+  breadAsk: [["Bring bread", "Enough for all.", "Ask who cannot eat what."], ["Brot mitbringen", "Genug für alle.", "Fragen Sie, wer was nicht isst."]],   // nur die Anleitung ist neu
   cheese: [["Bring cheese", "One kind is enough.", "Ask who eats what."], ["Käse mitbringen", "Eine Sorte genügt.", "Fragen Sie, wer was isst."]] };
 const seed = (names) => ({ title: "Plan a picnic", section: "tools", steps: names.map((n) => ({ t: STEP[n][0][0], n: STEP[n][0][1], i: STEP[n][0][2] })) });
 // Das Wörterbuch zu einer Fassung. old: Schritte, deren Übersetzung noch zum früheren Englisch gehört, { neuer Name: alter Name }.
@@ -433,7 +434,7 @@ test("ein gelöschter letzter schritt kommt nicht zurück, wenn das team danach 
 });
 
 test("die erste deutsche seite nach einer änderung hat noch das wörterbuch von vorher: die unberührte checkliste wartet, statt halb englisch dazustehen, und die nächste seite stellt sie um", async () => {
-  for (const fresh of ["breadNew", "cheese"]) for (const first of ["en", "de"]) for (const bare of [false, true]) {
+  for (const fresh of ["breadNew", "cheese", "breadAsk"]) for (const first of ["en", "de"]) for (const bare of [false, true]) {
     const NEW = ["place", fresh, "tidy"], early = team(NEW, {}, undefined, book(ONE)), today = team(NEW), what = `${fresh}, ${first}, ${bare ? "ohne" : "mit"} Kürzel`;   // cheese: auch die Erklärung ist neu
     const start = async () => { const b = await begin(first), s = board(b); if (bare) delete s.projects[PICNIC].sum; b.storage[BOARD] = JSON.stringify(s); return b; };
     let b = await start(); await early(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, first), what + ": sie wartet"); assert.ok(picnic(b).sum, what + ": das Kürzel hat sie schon");
@@ -444,6 +445,8 @@ test("die erste deutsche seite nach einer änderung hat noch das wörterbuch von
     b = await start(); const p = await early(b, "de", open, "?p=" + encodeURIComponent(PICNIC)); assert.deepEqual(shown(p), ONE.map((n) => STEP[n][first === "de" ? 1 : 0][0]), what); ticks(p)[1].click(); await p.settle(); await p.advance(2000);
     await today(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, first), what + ": berührt"); assert.deepEqual(picnic(b).tasks.map((x) => x.checked), [false, true, false], what);
   }
+  // Fehlt im früheren Wörterbuch nur der Titel, wartet sie auch: sonst stünden deutsche Schritte unter einem englischen Titel.
+  { const b = await begin("en"), noTitle = book(ONE); delete noTitle["seed.tools.900.title"]; await team(ONE, {}, undefined, noTitle)(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, "en"), "ohne den Titel wartet sie"); await v1(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, "de")); }
   // Ist nur die Übersetzung besser geworden, fehlt der Vorlage nichts: die Liste wechselt gleich die Sprache, noch mit dem früheren Wortlaut, und die nächste Seite hat den neuen.
   for (const first of ["en", "de"]) { const b = await begin(first); await team(ONE, {}, "Picknick planen", book(ONE))(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, "de"), first); await team(ONE, {}, "Picknick planen")(b, "de"); assert.deepEqual(texts(picnic(b)), ["Picknick planen", ...says(ONE, "de").slice(1)], first); }
 });

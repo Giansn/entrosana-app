@@ -278,3 +278,18 @@ test("seiten: ein knopf oder verweis, der nur ein zeichen zeigt, trägt einen na
   }
   assert.ok(n >= 40, "nur " + n + " solche Knöpfe gefunden");
 });
+
+// Das kurze Menü (assets/theme.js): wer nicht angemeldet ist, sieht Tools, Modules und Contribute, darunter «More». Ohne ein Ziel für den Fokus stünde die Tastatur nach dem Druck am Anfang der Seite,
+// denn der Knopf verschwindet (Lücke in den Tests, die der zehnte Leser fand).
+test("kurzes menü: «More» steht gleich unter «Contribute»; gedrückt steht das ganze menü da, der fokus auf seinem ersten eintrag, und die nächste seite zeigt es gleich ganz", async () => {
+  const PATHS = ["/workspace", "/services", "/tools", "/modules", "/contribute", "/records"], menu = (body, make) => { const list = body.appendChild(make("div", { class: "rail__list" })); for (const href of PATHS) list.appendChild(make("a", { class: "rail__item", href })); };
+  const open = async (store = {}, path = "/modules") => { const p = await page({ script: "assets/theme.js", ready: true, path, prepare: menu, store }); assert.deepEqual(p.errors, []); return { p, html: p.document.documentElement, list: p.document.querySelector(".rail__list"), more: p.document.querySelector(".rail__more") }; };
+  const a = await open(); assert.equal(a.html.getAttribute("data-rail"), "short"); assert.equal(a.more.textContent.trim(), "More"); assert.deepEqual([a.more.tag, a.more.type], ["button", "button"]);
+  assert.equal(a.list.children.indexOf(a.more), PATHS.indexOf("/contribute") + 1, "gleich nach «Contribute», vor dem, was noch zu ist");
+  a.more.focus(); a.more.click(); assert.equal(a.html.getAttribute("data-rail"), null); assert.equal(a.p.document.querySelector(".rail__more"), null); assert.equal(a.p.focused(), a.list.children[0], "der Fokus steht nirgends"); assert.equal(a.p.focused().getAttribute("href"), "/workspace");
+  const b = await open({ ...a.p.storage }); assert.deepEqual([b.html.getAttribute("data-rail"), b.more], [null, null]);
+  // Auf den Seiten, deren Eintrag sonst fehlte, und angemeldet ist das Menü von Anfang an ganz.
+  for (const path of ["/workspace", "/projects", "/project", "/records", "/services"]) { const c = await open({}, path); assert.deepEqual([c.html.getAttribute("data-rail"), c.more], [null, null], path); }
+  const d = await open({ "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 864e5).toISOString() }) }); assert.deepEqual([d.html.getAttribute("data-rail"), d.more], [null, null]);
+  const e = await open({ "entrosana-app:token": JSON.stringify({ token: "tok", expires: "2026-01-01T00:00:00.000Z" }) }); assert.equal(e.html.getAttribute("data-rail"), "short", "eine abgelaufene Anmeldung ist keine");
+});
