@@ -3,15 +3,25 @@
 // die Daten einer Seite dort nicht selbst löschen. Der Knopf fragt einmal, leert den Speicher und meldet das Gerät ab. Gelöscht heisst hier auch:
 // nichts, was noch offen ist, schreibt es zurück. Vor dieser Fassung tat das jeder andere Reiter mit seinem nächsten Schritt (gefunden von COM).
 // Die Skripte der Seite laufen ganz, im Seitenersatz (page-stand-in.mjs), zwei Seiten im selben Browser wie zwei Reiter.
+// 2026-12-28, nach dem zweiten Blick: «Zurück» zeigte nach dem Leeren wieder Name, Adresse und Getipptes; das Konto stand bis zu zehn Sekunden da oder kam mit
+// einer späten Antwort wieder; abgemeldet wurde, ohne nach Getipptem zu fragen; und ein Reiter, der ein Abmelden und Anmelden im anderen überstand, legte keine
+// Zeile mehr ab. Wie echte Browser sich mit «Zurück» verhalten, prüft launch/pruefung-release/zurueck-taste.cjs vor einer Auslieferung.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { page, sameBrowser, sealing } from "./page-stand-in.mjs";
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", ".."), read = (...p) => readFileSync(join(ROOT, ...p), "utf8");
 const TOKEN = "entrosana-app:token", TRAIL = "entrosana-app:v1", BOARD = "entrosana-todo-demo:v3", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
-const ASK = "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects.";
-const DONE = "Signed out, and everything entrosana.app kept in this browser is deleted. Other devices stay signed in.";
-const UNSURE = "Everything entrosana.app kept in this browser is deleted. The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.";
+const ASK = "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects. Anything typed and not yet saved is lost too, here and in other open tabs of the platform.";
+const STAYS = "Only the time of the clearing stays, so that «Back» shows nothing from before. ";
+const DONE = "Signed out, and everything entrosana.app kept in this browser is deleted. " + STAYS + "Other devices stay signed in.";
+const WAIT = "Everything entrosana.app kept in this browser is deleted. Signing this device out…";
+const LOSES = "What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?";
+const UNSURE = "Everything entrosana.app kept in this browser is deleted. " + STAYS + "The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.";
 const none = { ok: true, items: [] }, SEEDS = { "hub/001": { title: "One", steps: [{ t: "First", n: "why" }, { t: "Second", n: "" }] }, "hub/002": { title: "Two", steps: [{ t: "Only", n: "" }] } };
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 // Eine Spur, wie app.js sie schreibt: jede Zeile an die vorige gesiegelt.
@@ -25,19 +35,27 @@ const filled = () => ({ [TOKEN]: JSON.stringify({ token: "tok", expires: LATER, 
 const globals = (more = {}) => ({ crypto: sealing().crypto, TextEncoder, __seeds: SEEDS, ...more });
 const tab = (browser, path = "/contribute", crypto = sealing().crypto) => page({ script: ["assets/theme.js", "assets/app.js"], path, browser, globals: globals({ crypto }) });
 const texts = (browser) => (JSON.parse(browser.storage[TRAIL] || "{}").records || []).map((r) => r.text);
+// Nach dem Leeren liegt genau eines da: seine Zeit, und sonst nichts.
+const MARK = "entrosana-cleared", emptied = (browser, why) => { assert.deepEqual(Object.keys(browser.storage), [MARK], why); assert.match(browser.storage[MARK], /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/); };
 
-// /me, wie die Seite es lädt; signOut ist die Antwort des Dienstes auf DELETE /api/me/token, asks sammelt die Fragen.
-async function account({ browser = sameBrowser(filled()), signOut = () => [200, { ok: true, revoked: true }], yes = true, clock = false, standing = "collector" } = {}) {
-  const asks = [];
-  const p = await page({ script: ["assets/theme.js", "assets/app.js", "assets/portfolio.js", "assets/me.js"], hosts: ["me"], path: "/me", browser, clock, globals: globals({ confirm: (q) => { asks.push(q); return yes; } }), api: {
-    "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing, slug: "anna_meier", ui_lang: null, public_page: false,
-      profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
+// /me, wie die Seite es lädt; signOut ist die Antwort des Dienstes auf DELETE /api/me/token, asks sammelt die Fragen, yes die Antwort darauf (auch als Funktion).
+// api: weitere oder andere Antworten; ME, was der Dienst über das Konto sagt. saved: was als Datei beim Browser ankam. bar: der Knopf «Sign out» in der Leiste oben.
+const ME = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
+  profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
+async function account({ browser = sameBrowser(filled()), signOut = () => [200, { ok: true, revoked: true }], yes = true, clock = false, standing = "collector", api = {} } = {}) {
+  const asks = [], saved = [], URL_ = class extends URL { static createObjectURL(b) { saved.push(b.parts.join("")); return "blob:probe"; } static revokeObjectURL() {} };
+  const top = (body, make) => { const bar = make("div", { class: "top__acct" }), a = make("a", { class: "rail__acct" }); for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); bar.appendChild(a); body.appendChild(bar); };
+  const p = await page({ script: ["assets/theme.js", "assets/app.js", "assets/portfolio.js", "assets/me.js"], hosts: ["me"], prepare: top, path: "/me", browser, clock,
+    globals: globals({ confirm: (q) => { asks.push(q); return typeof yes === "function" ? yes() : yes; }, URL: URL_, Blob: class { constructor(parts) { this.parts = parts; } } }), api: {
+    "GET /api/me": () => [200, { ...ME, standing }],
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
     "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], "GET /api/me/portfolio": () => [200, { sections: [], links: [], works: [] }],
-    "DELETE /api/me/token": signOut } });
+    "DELETE /api/me/token": signOut, ...api } });
   assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
   const button = (t) => p.all((n) => n.tag === "button" && n.textContent === t)[0], sent = () => p.calls.filter((c) => c.method === "DELETE");
-  return { p, browser, asks, sent, plain: button("Sign out on this device"), clear: button("Sign out and clear this browser"), said: () => p.all((n) => n.tag === "p" && /(^| )note( |$)/.test(n.className)).map((n) => [n.className, n.textContent]) };
+  const about = () => p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0], type = (field, text) => { field.value = text; field.fire("input"); };
+  const leave = () => { let n = 0; p.fireWindow("beforeunload", { preventDefault() { n++; } }); return n; };   // fragt die Seite, wenn jemand sie verlässt?
+  return { p, browser, asks, saved, sent, button, about, type, leave, bar: p.all((n) => n.className.includes("rail__authbtn"))[0], plain: button("Sign out on this device"), clear: button("Sign out and clear this browser"), said: () => p.all((n) => n.tag === "p" && /(^| )note( |$)/.test(n.className)).map((n) => [n.className, n.textContent]) };
 }
 
 test("browser leeren: der knopf steht neben «Sign out on this device», fragt einmal, und bei «nein» geschieht nichts", async () => {
@@ -55,8 +73,8 @@ test("browser leeren: die frage nennt alte einträge der dienste, wenn es welche
 
 test("browser leeren: jeder schlüssel ist weg, das gerät ist mit seiner marke abgemeldet, und der satz darüber hat den fokus", async () => {
   const s = await account(); s.clear.click();
-  assert.deepEqual(s.browser.storage, {}, "geleert wird sofort, nicht erst nach der Antwort");
-  await s.p.settle(); assert.equal(s.asks.length, 1); assert.deepEqual(s.browser.storage, {});
+  emptied(s.browser, "geleert wird sofort, nicht erst nach der Antwort");
+  await s.p.settle(); assert.equal(s.asks.length, 1); emptied(s.browser);
   const [req, ...more] = s.sent(); assert.deepEqual(more, []); assert.equal(req.path, "/api/me/token"); assert.equal(req.headers.Authorization, "Bearer tok"); assert.equal(req.keepalive, true, "wer die Seite gleich schliesst, bleibt sonst angemeldet");
   assert.deepEqual(s.said(), [["note note--ok", DONE]]); assert.equal(s.p.focused().textContent, DONE); assert.equal(s.p.focused().tabIndex, -1);
   assert.equal(!!s.p.document.getElementById("me-pane-account"), false, "Name und Adresse stehen noch da"); assert.deepEqual(s.p.errors, []);
@@ -65,13 +83,13 @@ test("browser leeren: jeder schlüssel ist weg, das gerät ist mit seiner marke 
 });
 
 test("browser leeren: bestätigt der dienst das abmelden nicht, ist trotzdem alles weg, und die seite sagt es", async () => {
-  const say = async (signOut) => { const s = await account({ signOut }); s.clear.click(); await s.p.settle(); assert.deepEqual(s.browser.storage, {}); assert.deepEqual(s.p.errors, []); return s.said(); };
+  const say = async (signOut) => { const s = await account({ signOut }); s.clear.click(); await s.p.settle(); emptied(s.browser); assert.deepEqual(s.p.errors, []); return s.said(); };
   assert.deepEqual(await say(() => [500, { error: "internal" }]), [["note note--warn", UNSURE]]); assert.deepEqual(await say(() => [429, { error: "too many" }]), [["note note--warn", UNSURE]]);
   assert.deepEqual(await say(() => Promise.reject(new TypeError("offline"))), [["note note--warn", UNSURE]]);
   // 401: die Marke gilt nicht mehr, das Gerät ist also abgemeldet.
   assert.deepEqual(await say(() => [401, { error: "no actor" }]), [["note note--ok", DONE]]);
   // Keine Antwort: nach zehn Sekunden steht der Satz da; was danach noch kommt, ändert nichts mehr.
-  let answer; const s = await account({ clock: true, signOut: () => new Promise((go) => { answer = go; }) }); s.clear.click(); await s.p.advance(9900); assert.deepEqual(s.said(), []); assert.deepEqual(s.browser.storage, {});
+  let answer; const s = await account({ clock: true, signOut: () => new Promise((go) => { answer = go; }) }); s.clear.click(); await s.p.advance(9900); assert.deepEqual(s.said(), [["note note--idle", WAIT]]); emptied(s.browser);
   await s.p.advance(200); assert.deepEqual(s.said(), [["note note--warn", UNSURE]]); answer([200, { ok: true }]); await s.p.settle(); assert.deepEqual(s.said(), [["note note--warn", UNSURE]]);
 });
 
@@ -81,13 +99,13 @@ test("browser leeren: ein anderer offener reiter lädt neu, ohne nach getipptem 
   // Der andere Reiter hat die Meldung noch nicht, und jemand tut dort etwas: nichts von vorher kommt zurück, und auch dieser Schritt bleibt nicht liegen.
   hub.save(); assert.deepEqual(JSON.parse(s.browser.storage[TRAIL]).projects, {}, "die gelöschte Checkliste ist wieder da");
   await hub.record("done", "in between"); assert.deepEqual(texts(s.browser), [], "die gelöschte Spur ist wieder da, oder eine Zeile ohne Anmeldung");
-  await other.settle(); assert.ok(other.reloads() >= 1, "der andere Reiter zeigt weiter, was gelöscht ist"); assert.equal(other.document.documentElement.hidden, true);
+  await other.settle(); assert.deepEqual(other.went(), ["/contribute"], "der andere Reiter zeigt weiter, was gelöscht ist"); assert.equal(other.document.documentElement.hidden, true);
   assert.deepEqual(other.errors, []);
   // Ein Reiter mit getipptem Text: vorher fragt er, nach dem Leeren nicht mehr. Dasselbe für einen Verweis unter «Links».
   const a = await account(), typed = await account({ browser: a.browser }), asks = () => { let n = 0; typed.p.fireWindow("beforeunload", { preventDefault() { n++; } }); return n; };
   const about = typed.p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0]; about.value = "half a"; about.fire("input"); assert.equal(asks(), 1, "der getippte Text zählt nicht: der Test prüft nichts");
   typed.p.all((n) => n.tag === "button" && n.textContent === "Add a link")[0].click(); const [label] = typed.p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); label.value = "Blog"; label.fire("input"); assert.equal(asks(), 2);
-  a.clear.click(); await typed.p.settle(); assert.equal(asks(), 0, "die Frage nach getipptem Text hält das Neuladen auf, und der Reiter bleibt mit Namen und Profil stehen"); assert.ok(typed.p.reloads() >= 1);
+  a.clear.click(); await typed.p.settle(); assert.equal(asks(), 0, "die Frage nach getipptem Text hält das Neuladen auf, und der Reiter bleibt mit Namen und Profil stehen"); assert.deepEqual(typed.p.went(), ["/me"]);
 });
 
 test("abmelden: nach einem getippten verweis unter «Links» fragt die seite beim schliessen nicht mehr, wenn sein formular weg ist", async () => {
@@ -117,7 +135,7 @@ test("spur: eine zeile hängt an dem, was gespeichert ist; ein einzelner schlüs
 
 test("browser leeren: auch eine zeile, die ein anderer reiter gerade siegelt, bringt nichts zurück; und zwei reiter im selben augenblick behalten beide zeilen", async () => {
   const s = await account(), seal = sealing(), other = await tab(s.browser, "/contribute", seal.crypto); seal.hold();
-  const line = other.window.__hub.record("done", "being sealed"); await other.settle(); s.clear.click(); assert.deepEqual(s.browser.storage, {}); seal.go(); await line; await s.p.settle();
+  const line = other.window.__hub.record("done", "being sealed"); await other.settle(); s.clear.click(); emptied(s.browser); seal.go(); await line; await s.p.settle();
   assert.deepEqual(texts(s.browser), [], "die Zeile, die unterwegs war, hat die alte Spur zurückgeschrieben"); assert.doesNotMatch(JSON.stringify(s.browser.storage), /old|Class trip|being sealed|hub\/001/);
   const b = sameBrowser(filled()), x = sealing(), y = sealing(), one = await tab(b, "/tools", x.crypto), two = await tab(b, "/tools", y.crypto); x.hold(); y.hold();
   const both = [one.window.__hub.record("done", "left"), two.window.__hub.record("done", "right")]; await one.settle(); x.go(); y.go(); await Promise.all(both);
@@ -139,4 +157,104 @@ test("spur: «zurück» zeigt nicht den stand von damals, und ein voller browser
   const f = sameBrowser(filled()), q = await tab(f), put = q.window.localStorage.setItem; q.window.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
   await q.window.__hub.record("done", "no room"); assert.equal(texts(f).includes("no room"), false); q.window.localStorage.setItem = put;
   await q.window.__hub.record("done", "room again"); assert.deepEqual(texts(f).slice(-2), ["no room", "room again"]);
+});
+
+// ---------------------------------------------------------------- der zweite Blick, 2026-12-28
+const T1 = "2026-12-28T00:10:00.000Z", T2 = "2026-12-28T00:20:00.000Z";
+
+test("«zurück» nach dem leeren: eine seite von vorher lädt von vorn; eine von danach behält, was getippt ist; wer nie geleert hat, merkt nichts", async () => {
+  const open = async ({ mark = T2, state = null, nav = "back_forward", globals = {} } = {}) => {
+    const p = await page({ script: "assets/theme.js", path: "/request", search: "?module=garten", hash: "#form", store: mark ? { [MARK]: mark } : {}, state, nav, globals });
+    assert.deepEqual(p.errors, []); assert.deepEqual(p.storage, mark ? { [MARK]: mark } : {}, "ein gewöhnlicher Besuch hat im Browser etwas abgelegt");
+    return [p.went(), p.document.documentElement.hidden === true, p.window.__cleared === true, p.history.state];
+  };
+  const stays = (state) => [[], false, false, state], fresh = (state = null) => [["/request"], true, true, state];   // ohne den Teil ab «?»: er nennt, was die Person von vorher offen hatte
+  for (const nav of ["back_forward", "reload"]) assert.deepEqual(await open({ nav }), fresh(), nav + ": die Seite von vorher bleibt stehen, mit allem, was der Browser wieder einfüllt");
+  assert.deepEqual(await open({ nav: "navigate" }), stays({ cleared: T2 }), "ein gewöhnlicher Aufruf gilt als alt: dann lüde die Seite ohne Ende");
+  for (const nav of ["back_forward", "reload"]) assert.deepEqual(await open({ nav, state: { cleared: T2 } }), stays({ cleared: T2 }), nav + ": was nach dem Leeren getippt wurde, ist weg");
+  assert.deepEqual(await open({ state: { cleared: T1 } }), fresh({ cleared: T1 }), "seither wurde noch einmal geleert");
+  assert.deepEqual(await open({ mark: "", state: { cleared: T1 } }), fresh({ cleared: T1 }), "seither wurden die Daten der Seite im Browser gelöscht");
+  for (const nav of ["navigate", "back_forward", "reload"]) assert.deepEqual(await open({ mark: "", nav }), stays(null), nav + ": in diesem Browser wurde nie geleert");
+  assert.deepEqual(await open({ nav: "navigate", state: { other: 1 } }), stays({ other: 1, cleared: T2 }), "der Vermerk hat einen anderen im selben Eintrag gelöscht");
+  // Ältere Browser sagen es nur mit performance.navigation; einer, der gar nichts sagt, lädt nicht ohne Ende.
+  assert.deepEqual(await open({ globals: { performance: { navigation: { type: 2 } } } }), fresh()); assert.deepEqual(await open({ globals: { performance: { navigation: { type: 0 } } } }), stays({ cleared: T2 }));
+  assert.deepEqual(await open({ globals: { performance: undefined } }), stays({ cleared: T2 }));
+});
+
+test("«zurück» nach dem leeren: auch eine aufbewahrte seite lädt von vorn, auf der nie jemand angemeldet war", async () => {
+  for (const [then, now, persisted, old] of [["", T2, true, true], [T1, T2, true, true], [T1, "", true, true], [T2, T2, true, false], ["", "", true, false], ["", T2, false, false]]) {
+    const p = await page({ script: "assets/theme.js", path: "/contribute/submit", store: then ? { [MARK]: then } : {} });
+    if (now) p.storage[MARK] = now; else delete p.storage[MARK];   // solange der Browser die Seite aufbewahrt, hört sie nichts davon
+    p.fireWindow("pageshow", { persisted }); assert.deepEqual(p.errors, []); assert.deepEqual([p.went(), p.reloads()], [old ? ["/contribute/submit"] : [], 0], JSON.stringify([then, now, persisted]));
+  }
+});
+
+test("der vermerk im verlauf: ein sprung in der seite bekommt ihn auch, und keine stelle, die die adresse umschreibt, löscht ihn", async () => {
+  const p = await page({ script: "assets/theme.js", store: { [MARK]: T2 } }); p.history.state = null; p.hashchange("#unten"); assert.deepEqual(p.history.state, { cleared: T2 });
+  const q = await page({ script: "assets/theme.js" }); q.hashchange("#unten"); assert.equal(q.history.state, null); assert.deepEqual(q.storage, {});
+  let n = 0; for (const f of readdirSync(join(ROOT, "assets")).filter((x) => x.endsWith(".js"))) for (const [call] of read("assets", f).matchAll(/history\.(?:replace|push)State\([^,]*/g)) { n++; assert.match(call, /^history\.replaceState\((?:history\.state|Object\.assign\(\{\})$/, f); }
+  assert.ok(n >= 8, "die Suche findet die Stellen nicht mehr: der Test prüft nichts");
+});
+
+test("browser leeren: das konto geht sofort vom bildschirm, auch wenn der server nicht antwortet; mit der antwort ändert sich nur der satz, und wer schon tippt, tippt weiter", async () => {
+  let answer; const s = await account({ signOut: () => new Promise((go) => { answer = go; }) }); assert.match(s.p.text(), /Anna Meier/); s.clear.click();
+  assert.equal(!!s.p.document.getElementById("me-pane-account"), false, "das Konto steht noch da, solange der Server nicht antwortet"); assert.doesNotMatch(s.p.text(), /Anna|example\.org/);
+  const line = s.p.focused(); assert.equal(line.textContent, WAIT, "der Fokus ist mit dem Knopf verschwunden"); assert.equal(line.getAttribute("role"), "status", "ändert sich der Satz, hört es niemand");
+  const [email] = s.p.all((n) => n.tag === "input" && n.type === "email"); s.type(email, "naechste@example.org"); email.focus(); await s.p.settle(); answer([200, { ok: true }]); await s.p.settle();
+  assert.deepEqual(s.said(), [["note note--ok", DONE]]); assert.equal(line.textContent, DONE); assert.equal(line.isConnected, true);
+  assert.equal(email.isConnected, true, "mit der Antwort wurde das Formular neu gezeichnet, in dem schon jemand tippt"); assert.equal(email.value, "naechste@example.org"); assert.equal(s.p.focused() === email, true); assert.deepEqual(s.p.errors, []);
+});
+
+test("abmelden und leeren: eine antwort, die erst danach kommt, zeichnet das konto nicht wieder und legt nichts ab; nach dem leeren kommt auch keine datei mehr an", async () => {
+  const CV = { id: 7, name: "cv.pdf", label: "CV", size: 2048, type: "application/pdf", public: false, created: "2026-12-01T10:00:00.000Z" };
+  for (const [which, arrives] of [["plain", true], ["clear", true], ["plain", false], ["clear", false]]) {   // arrives: die Antwort kommt noch, sonst bricht das Netz ab
+    const late = [], hold = (answer) => () => new Promise((go, fail) => late.push(() => (arrives ? go([200, answer]) : fail(new TypeError("Failed to fetch"))))); let first = true;
+    const s = await account({ clock: true, api: { "GET /api/me": () => { if (!first) return hold(ME)(); first = false; return [200, ME]; }, "PATCH /api/me": hold({ ok: true }), "GET /api/me/export": hold({ account: { id: 3 } }),
+      "GET /api/me/files": () => [200, { ok: true, items: [CV], used: 1, quota: 1, max_file: 1 }], "GET /api/files/3/7/cv.pdf": hold("%PDF privat") } });
+    const form = s.button("Save profile").closest("form"); form.fire("submit"); s.type(s.about(), "New line"); form.fire("submit");   // ohne Änderung liest die Seite neu (GET), mit einer speichert sie (PATCH)
+    s.p.withText(/^Download my data$/)[0].fire("click"); s.p.document.querySelectorAll("a").find((a) => String(a.href).startsWith("/api/files/3/7/")).fire("click", { button: 0 });
+    await s.p.settle(); assert.equal(late.length, 4, "es ist nicht alles unterwegs: der Test prüft zu wenig"); s[which].click(); await s.p.settle(); const said = s.said(), kept = JSON.stringify(s.browser.storage); assert.equal(said.length, 1);
+    for (const go of late) go(); await s.p.settle();
+    assert.equal(!!s.p.document.getElementById("me-pane-account"), false, which + ": die späte Antwort hat das Konto wieder gezeichnet"); assert.doesNotMatch(s.p.text(), /Anna|example\.org/); assert.deepEqual(s.said(), said, which); assert.equal(JSON.stringify(s.browser.storage), kept, which);
+    // Wer sich nur abmeldet, bekommt noch, was er eben angefordert hat.
+    assert.equal(s.saved.length, arrives && which === "plain" ? 2 : 0, which); assert.deepEqual(s.p.errors, []);
+  }
+});
+
+test("abmelden mit getipptem: jeder der drei knöpfe fragt, bevor etwas hinausgeht, und genau einmal; «nein» lässt alles stehen; ist nichts getippt, fragt keiner danach", async () => {
+  const EVERY = "Sign out on every device, including this one?", every = (s) => s.button("Sign out everywhere"), api = { "DELETE /api/me/devices": () => [200, { ok: true, removed: 1 }] };
+  const profile = (s) => s.type(s.about(), "half a"), link = (s) => { s.button("Add a link").click(); const [label] = s.p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); s.type(label, "Blog"); return label; };
+  for (const [name, press, question, after] of [["Leiste", (s) => s.bar, "", (s) => assert.equal(s.p.reloads(), 1)], ["dieses Gerät", (s) => s.plain, "", (s) => assert.match(s.said()[0][1], /^Signed out on this device/)], ["überall", every, EVERY, (s) => assert.equal(s.p.window.location.href, "/me")]]) {
+    for (const fill of [profile, link]) {
+      let yes = false; const s = await account({ yes: () => yes, api }); assert.equal(press(s).tag, "button", name); fill(s); assert.equal(s.leave(), 1, "der Entwurf zählt nicht: der Test prüft nichts"); const shown = s.p.text();
+      press(s).click(); await s.p.settle(); assert.deepEqual(s.asks, [(question + " " + LOSES).trim()], name + ": keine Frage, oder nicht diese"); assert.deepEqual(s.sent(), [], name + ": abgemeldet, bevor die Person geantwortet hat");
+      assert.ok(s.browser.storage[TOKEN], name); assert.equal(s.leave(), 1, name + ": der Entwurf ist weg"); assert.equal(s.p.text(), shown); assert.equal(s.p.reloads(), 0);
+      yes = true; press(s).click(); await s.p.settle(); assert.equal(s.asks.length, 2, name); assert.equal(s.sent().length, 1); assert.equal(TOKEN in s.browser.storage, false); assert.equal(s.leave(), 0, name + ": der Browser fragt nach dem Abmelden noch einmal"); after(s); assert.deepEqual(s.p.errors, []);
+    }
+    const s = await account({ api }); press(s).click(); await s.p.settle(); assert.deepEqual(s.asks, question ? [question] : [], name); assert.equal(s.sent().length, 1);
+  }
+});
+
+test("spur: meldet sich jemand in einem anderen reiter ab und wieder an, legt ein offener reiter seine zeilen wieder ab, und keine von dazwischen", async () => {
+  const chain = (b) => { let prev = ""; for (const r of JSON.parse(b.storage[TRAIL]).records) { assert.equal(r.h, hash(prev + "|" + [r.t, r.kind, r.project || "", r.text].join("|"))); prev = r.h; } };
+  const b = sameBrowser(filled()), token = b.storage[TOKEN], p = await tab(b), hub = p.window.__hub; await hub.record("done", "before"); delete b.storage[TOKEN]; await hub.record("done", "in between"); b.storage[TOKEN] = token; await hub.record("done", "after");
+  assert.deepEqual(texts(b), ["old one", "old two", "old three", "Page opened — /contribute", "before", "after"]); chain(b);
+  const start = filled(); delete start[TOKEN]; const c = sameBrowser(start), q = await tab(c); await q.window.__hub.record("done", "only here"); c.storage[TOKEN] = token; await q.window.__hub.record("done", "kept");
+  assert.deepEqual(texts(c), ["old one", "old two", "old three", "kept"]); chain(c); assert.deepEqual([...p.errors, ...q.errors], []);
+});
+
+test("spur: ein reiter, für den der browser keinen platz hatte, holt nach dem leeren nichts nach", async () => {
+  const f = sameBrowser(filled()), q = await tab(f), put = q.window.localStorage.setItem; q.window.localStorage.setItem = () => { throw new Error("QuotaExceededError"); };
+  await q.window.__hub.record("done", "no room"); assert.equal(texts(f).includes("no room"), false); q.window.localStorage.setItem = put;
+  for (const k of Object.keys(f.storage)) delete f.storage[k]; f.storage[MARK] = T2;   // im anderen Reiter geleert; dieser hat die Meldung noch nicht
+  await q.window.__hub.record("done", "after"); assert.deepEqual(texts(f), []); assert.doesNotMatch(JSON.stringify(f.storage), /old one|no room|hub\/001|Class trip/, "die gelöschte Spur ist wieder da"); assert.deepEqual(q.errors, []);
+});
+
+test("K16: unterschritte, termine und kürzel aus dem früheren brett stehen in der datei, auch wenn das heutige brett die liste kennt", async () => {
+  const card = (content, checked, order) => ({ id: content, content, section_id: checked ? "done" : "pending", checked, order, priority: 1, labels: [], description: "", instructions: "" });
+  const write = async (steps, tasks) => { const b = sameBrowser({ ...filled(), [TRAIL]: JSON.stringify({ created: null, projects: { "hub/001": { id: "hub/001", seed: "hub/001", title: "One", opened: "2026-08-20T09:00:00.000Z", sections: [], steps } }, records: [] }), [BOARD]: JSON.stringify({ projects: { "hub/001": { name: "One", tasks } } }) }), p = await tab(b), hub = p.window.__hub, md = hub.markdown(hub.state().projects["hub/001"]); assert.deepEqual(p.errors, []); return md.split("\n").filter((l) => /^ *- \[/.test(l)); };
+  const step = (id, content, more = {}) => ({ id, content, labels: [], ...more }), cards = [card("First", true, 0), card("Second", true, 1)];
+  assert.deepEqual(await write([step("t0", "First", { due: { date: "2026-08-30" }, labels: ["class"] }), step("t1", "Ask the caretaker", { parent_id: "t0" }), step("t2", "Second")], cards), ["- [ ] First  2026-08-30 @class", "  - [ ] Ask the caretaker", "- [ ] Second"]);
+  // «Erledigt am» allein hält das Brett nicht auf: sonst fehlten in der Datei wieder die Haken, die dort seither dazukamen.
+  assert.deepEqual(await write([step("t0", "First", { checked: true, completed_at: "2026-08-21T09:00:00.000Z" }), step("t1", "Second")], cards), ["- [x] First", "- [x] Second"]);
 });

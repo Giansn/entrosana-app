@@ -100,10 +100,15 @@
   function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); } catch (e) {} if (window.__railFull) window.__railFull(); }
   function dropToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
   function headers(json) { var h = json ? { "Content-Type": "application/json" } : {}; var t = token(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
+  // Eine Antwort gilt nur, solange die Seite steht, von der aus gefragt wurde (2026-12-28, zweiter Blick). Kam sie erst, nachdem sich jemand abgemeldet oder den
+  // Browser geleert hatte, standen Name und Adresse wieder da und blieben. round zählt, wie oft die Seite abgemeldet gezeichnet wurde.
+  // cleared zählt die Leerungen: danach kommt auch keine Datei mehr an, die vorher angefordert wurde (die eigenen Dateien, der Export des Kontos).
+  var round = 0, cleared = 0;
   function api(path, opts) {
-    opts = opts || {};
+    opts = opts || {}; var asked = round, never = new Promise(function () {});
     return fetch(path, Object.assign({ headers: headers(!!opts.body) }, opts))
-      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); });
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); })
+      .then(function (r) { return asked === round ? r : never; }, function (e) { if (asked === round) throw e; return never; });
   }
   // Seit 2026-09-10 hat /me Reiter: block() hängt in das gerade gewählte Fach.
   // Abgemeldet bleibt target === host, dort ändert sich nichts.
@@ -172,16 +177,26 @@
 
   // Im Profilformular getippt und noch nicht gespeichert (K1, 2026-12-27): { id, v }, sonst null. Wer die Seite damit verlässt, wird gefragt, wie bei Links
   // und Werken (portfolio.js), und der Text übersteht es, wenn die Seite sich neu zeichnet (ein neues Bild, eine Bewerbung). Vorher war er ohne ein Wort weg.
+  // In v stehen nur die geänderten Felder (2026-12-28): mit allen stellte die neu gezeichnete Seite auch alte Werte über neuere von einem anderen Gerät.
   var typed = null;
   window.addEventListener("beforeunload", function (ev) { if (!typed || window.__cleared) return; ev.preventDefault(); ev.returnValue = ""; });
 
+  // Wer sich abmeldet, wird vorher gefragt, wenn solcher Text offen ist (2026-12-28): hier und vom Knopf in der Leiste (app.js). Vorher war er mit dem einen Knopf
+  // ohne ein Wort weg, und der andere fragte erst, als schon abgemeldet war. question: was der Knopf ohnehin fragt; es bleibt bei einer Frage.
+  window.__mayLeave = function (question) {
+    var form = window.__portfolioForm, open = typed || (form && form.typed && form.typed());
+    var ask = [question, open && t("me.typed.signOut", "What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?")].filter(Boolean).join(" ");
+    return !ask || confirm(ask);
+  };
+
   // Abgemeldet: die Adresse nennen, der Verweis kommt per Mail und meldet dieses Gerät an.
   // msg: { kind, text }; focus dazu, wenn die Person eben selbst abgemeldet hat: ihr Knopf ist weg, der Fokus geht zu dem Satz, der sagt, was geschehen ist.
+  // Gibt den Absatz mit dem Satz zurück.
   function signedOut(msg) {
-    host.textContent = ""; target = host;
+    host.textContent = ""; target = host; round++;
     typed = null; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
-    if (msg) { var said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
+    var said = null; if (msg) { said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
     var email = el("input"); email.type = "email"; email.autocomplete = "email"; email.inputMode = "email"; email.maxLength = 254; email.required = true;
     var name = el("input"); name.type = "text"; name.autocomplete = "name"; name.maxLength = 120;
@@ -242,6 +257,7 @@
     sec.appendChild(el("p", "fine", t("me.signIn.files", "With an account you can keep up to 400 MB of files on the platform's server in Switzerland: worksheets, slides, concepts, CVs. Each file is private unless you set it public. Up to 50 MB per file.")));
     var p = el("p", "fine");   // nur noch der Datenschutz-Verweis; der Gerätehinweis davor ist weg (Eigentümer 2026-09-11: solche Vorspanne verwirren)
     var a = el("a", null, t("me.signIn.privacy", "How the platform treats your data")); a.href = "https://entrosana.com/privacy/"; a.rel = "noopener"; p.appendChild(a); p.appendChild(document.createTextNode(".")); sec.appendChild(p);
+    return said;
   }
 
   // Angemeldet: das Profil als Portfolio (2026-09-10). Links die Person mit
@@ -461,13 +477,14 @@
     function now() { var x = { langs: picker.value() }; Object.keys(IN).forEach(function (k) { x[k] = IN[k].value; }); return x; }
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     var clean = now();
+    function changed() { var x = now(), v = {}; Object.keys(x).forEach(function (k) { if (!same(x[k], clean[k])) v[k] = x[k]; }); return Object.keys(v).length ? v : null; }
     function touched() {
-      var before = !!typed; typed = same(now(), clean) ? null : { id: me.id, v: now() };
+      var before = !!typed, v = changed(); typed = v && { id: me.id, v: v };
       if (typed && !before) note(nout, "idle", I18N.t("me.portfolio.dirty", "Not saved yet.")); else if (!typed && before) nout.textContent = "";
     }
     if (typed && typed.id === me.id) {   // die Seite hat sich neu gezeichnet, während hier etwas getippt war
-      Object.keys(IN).forEach(function (k) { IN[k].value = typed.v[k]; }); picker.set(typed.v.langs);
-      if (same(now(), clean)) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
+      Object.keys(IN).forEach(function (k) { if (k in typed.v) IN[k].value = typed.v[k]; }); if (typed.v.langs) picker.set(typed.v.langs);
+      if (!changed()) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
     } else typed = null;
     Object.keys(IN).forEach(function (k) { IN[k].addEventListener("input", touched); }); picker.changed = touched;
     nf.addEventListener("submit", function (ev) {
@@ -475,8 +492,11 @@
       if (v.length < 2) { bad(fN, I18N.t("me.edit.badName", "At least two characters.")); return; }
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
+      // Hinaus geht nur, was hier geändert wurde (2026-12-28): sonst schriebe diese Seite über, was inzwischen auf einem anderen Gerät gespeichert wurde.
+      var send = changed(); if (!send) return refresh();
+      Object.keys(send).forEach(function (k) { if (typeof send[k] === "string") send[k] = send[k].trim(); });
       var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me", { method: "PATCH", body: JSON.stringify({ name: v, org: orgIn.value.trim(), role: roleIn.value, place: placeIn.value.trim(), about: aboutIn.value.trim(), bio: bioIn.value.trim(), contact: cmail, website: w, langs: picker.value() }) })
+      api("/api/me", { method: "PATCH", body: JSON.stringify(send) })
         .then(function (r) { unlock(); if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
@@ -541,7 +561,7 @@
     function show(key, anchor) {
       if (!panes[key]) key = "work";
       TABS.forEach(function (d) { var on = d[0] === key; panes[d[0]].hidden = !on; tabBtn[d[0]].classList.toggle("is-on", on); tabBtn[d[0]].setAttribute("aria-selected", String(on)); tabBtn[d[0]].tabIndex = on ? 0 : -1; });
-      try { history.replaceState(null, "", "/me" + (key === "work" ? "" : "#" + key)); } catch (e) {}
+      try { history.replaceState(history.state, "", "/me" + (key === "work" ? "" : "#" + key)); } catch (e) {}
       if (anchor) { var a = document.getElementById(anchor); if (a) a.scrollIntoView({ block: "start" }); }
     }
     var pane = panes.profile;
@@ -658,7 +678,7 @@
         ev.preventDefault(); if (busy) return; busy = true;
         var no = function (error) { note(fout, "warn", I18N.t("me.files.notFetched", "«{name}» was not downloaded: {error}.", { name: f.name, error: error })); };
         note(fout, "idle", I18N.t("me.files.fetching", "Downloading «{name}» ({size})…", { name: f.name, size: fmt(f.size) }));
-        var mine = fout.firstChild;   // die Zeile gehört allen Dateien: geleert wird sie nur, solange die eigene Meldung dasteht (2026-12-27)
+        var mine = fout.firstChild, before = cleared;   // die Zeile gehört allen Dateien: geleert wird sie nur, solange die eigene Meldung dasteht (2026-12-27)
         fetch(a.href, { headers: headers() }).then(function (r) {
           // Ohne gültige Anmeldung sagt der Dienst 404, wie zu einer Datei, die es nicht gibt. Darum fragt die Seite nach, bevor sie
           // jemandem sagt, die eigene Datei sei weg (sechste Durchsicht, P1).
@@ -667,6 +687,7 @@
             return api("/api/me").then(function (m) { no(why(m.s === 401 ? m : a)); });
           });
           return r.blob().then(function (b) {
+            if (before !== cleared) return;
             var s = document.createElement("a"); s.href = URL.createObjectURL(b); s.download = f.name; document.body.appendChild(s); s.click(); s.remove();
             setTimeout(function () { URL.revokeObjectURL(s.href); }, 60000); if (fout.firstChild === mine) fout.textContent = "";
           });
@@ -834,12 +855,12 @@
     }
     function notOut() { return I18N.t("me.devices.notConfirmed", "The server did not confirm this: devices may still be signed in. Try again."); }
     dvAll.addEventListener("click", function () { api("/api/me/devices", { method: "DELETE" }).then(function (r) { dvMsg.textContent = r.s === 200 ? I18N.t("me.devices.removed", "{n} signed out.", { n: String(r.j.removed) }) : r.s === 401 ? whySentence(r) : notOut(); if (r.s === 200) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); });
-    dvEvery.addEventListener("click", function () { if (!confirm(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; dvMsg.textContent = "";
+    dvEvery.addEventListener("click", function () { if (!window.__mayLeave(I18N.t("me.devices.signOutAllConfirm", "Sign out on every device, including this one?"))) return; dvMsg.textContent = "";
       // Nur wenn der Dienst es bestätigt, geht die Seite weiter: sonst sähe ein Fehler aus wie ein Erfolg, und jede Anmeldung gälte noch
       // (sechste Durchsicht, P3). Auch 401 heisst nur, dass dieses Gerät abgemeldet ist, nicht die anderen.
       api("/api/me/devices?all=1", { method: "DELETE" }).then(function (r) {
         if (r.s !== 200) { dvMsg.textContent = r.s === 401 ? whySentence(r) : notOut(); return; }
-        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} location.href = "/me";
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} window.__cleared = true; location.href = "/me";
       }, function () { dvMsg.textContent = notOut(); }); });
     paintDevices();
 
@@ -853,9 +874,10 @@
     var exOut = el("div"); exOut.setAttribute("role", "status");
     var exNo = function (why) { note(exOut, "warn", I18N.t("me.data.notDownloaded", "Nothing was downloaded: {error}.", { error: why })); };
     ex.addEventListener("click", function (ev) {
-      ev.preventDefault(); exOut.textContent = "";
+      ev.preventDefault(); exOut.textContent = ""; var before = cleared;
       fetch("/api/me/export", { headers: headers() }).then(function (r) {
         return r.json().then(function (j) {
+          if (before !== cleared) return;
           if (r.status !== 200) return exNo(why({ s: r.status, j: j }));
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: "application/json" }));
           a.download = "entrosana-export.json"; document.body.appendChild(a); a.click(); a.remove();
@@ -864,25 +886,30 @@
     });
     var so2 = el("button", "btn btn--ghost", I18N.t("me.data.signOut", "Sign out on this device")); so2.type = "button";
     so2.addEventListener("click", function () {
+      if (!window.__mayLeave()) return;
       var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", focus: true, text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
       api("/api/me/token", { method: "DELETE" }).then(done, done);
     });
     // Abmelden und den Browser leeren (T24, 2026-12-27): Projekte und Spur bleiben nach dem Abmelden liegen, und auf einem Schulrechner sah sie die
     // nächste Person. Geleert wird sofort und in jedem Fall; die Marke steht dann nur noch in der Anfrage, und die geht auch hinaus, wenn jemand die
     // Seite gleich schliesst (keepalive). Dann sagt die Seite, ob der Dienst das Abmelden bestätigt hat; 401 heisst, dass die Anmeldung schon zu Ende war.
+    // Name und Adresse gehen sofort vom Bildschirm (2026-12-28), nicht erst mit der Antwort: antwortete der Server nicht, standen sie zehn Sekunden da, und der Fokus
+    // war auf der leeren Seite. Mit der Antwort ändert sich nur der Satz; das Formular darunter bleibt, wer schon tippt, tippt weiter.
     var so3 = el("button", "btn btn--ghost", I18N.t("me.data.signOutClear", "Sign out and clear this browser")); so3.type = "button";
     // Einträge der früheren Seite «Running services» gehen mit; die Frage nennt sie, wenn es welche gibt (gezählt wie in services-ui.js, legacyItems).
     function oldServices() { try { return JSON.parse(localStorage.getItem("entrosana-services:v1")).items.filter(function (i) { return i && i.name; }).length; } catch (e) { return 0; } }
     so3.addEventListener("click", function () {
       var old = oldServices();
-      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects.")
+      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects. Anything typed and not yet saved is lost too, here and in other open tabs of the platform.")
         + (old ? " " + I18N.tn("me.data.signOutClearOld", old, "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.", "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.") : ""))) return;
-      var h = headers(), over = false, timer; lock(so3); hub.clear();
+      var h = headers(), over = false, timer; hub.clear(); cleared++; paintRail();
+      var said = signedOut({ kind: "idle", focus: true, text: I18N.t("me.data.signingOutClear", "Everything entrosana.app kept in this browser is deleted. Signing this device out…") });
+      said.setAttribute("role", "status");
       var done = function (r) {
-        if (over) return; over = true; clearTimeout(timer); paintRail();
-        signedOut(r && (r.s === 200 || r.s === 401)
-          ? { kind: "ok", focus: true, text: I18N.t("me.data.signedOutClear", "Signed out, and everything entrosana.app kept in this browser is deleted. Other devices stay signed in.") }
-          : { kind: "warn", focus: true, text: I18N.t("me.data.signedOutClearNoServer", "Everything entrosana.app kept in this browser is deleted. The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.") });
+        if (over) return; over = true; clearTimeout(timer); var ok = !!r && (r.s === 200 || r.s === 401);
+        said.className = "note note--" + (ok ? "ok" : "warn");
+        said.textContent = ok ? I18N.t("me.data.signedOutClear", "Signed out, and everything entrosana.app kept in this browser is deleted. Only the time of the clearing stays, so that «Back» shows nothing from before. Other devices stay signed in.")
+          : I18N.t("me.data.signedOutClearNoServer", "Everything entrosana.app kept in this browser is deleted. Only the time of the clearing stays, so that «Back» shows nothing from before. The server did not confirm the sign-out: this device may still be listed under «Devices and sign-out». If it is, you can sign it out there the next time you sign in.");
       };
       timer = setTimeout(done, PAGE_WAIT);
       api("/api/me/token", { method: "DELETE", headers: h, keepalive: true }).then(done, function () { done(null); });
@@ -935,7 +962,7 @@
       // dem Alter fragt (dritte Runde, P11): dort ist er noch nicht verbraucht, und in der Adresse bliebe er bis zu sieben
       // Tage im Verlauf des Browsers und reiste als Referer mit jeder Anfrage der Seite. Die Seite behält ihn selbst
       // (linkToken) und löst ihn mit der Bestätigung ein; wer vorher neu lädt, öffnet den Verweis aus dem Brief noch einmal.
-      history.replaceState(null, "", "/me");
+      history.replaceState(history.state, "", "/me");
       if (r.s === 409 && r.j.age_required) { askAge(linkToken); return; }
       // Der Dienst antwortet nicht oder nimmt gerade nichts an: über den Verweis sagt das nichts.
       if (r.s >= 500 || r.s === 429) { sec.querySelector("h1").textContent = t("me.notReachable", "Not reachable"); sec.appendChild(el("p", "sub", t("me.verify.later", "The platform's server did not answer. Open the link from the mail again in a moment."))); return; }

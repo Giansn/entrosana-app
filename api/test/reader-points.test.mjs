@@ -78,6 +78,18 @@ test("K6: die kontoseite zählt, was angefangen ist: keine unberührten vorschl�
   assert.match(await count({ ...suggested, "hub/004": { name: "Four", tasks: [task("in_progress"), task("pending")] } }), /steps1 · 2 open$/);
 });
 
+// Zweiter Blick, 2026-12-28: der Entwurf merkte sich alle Felder, und «Save profile» schickte alle. Beides schrieb alte Werte über neuere von einem anderen Gerät.
+test("K1: gespeichert wird nur, was hier geändert wurde; was inzwischen ein anderes gerät gespeichert hat, bleibt, auch wenn die seite sich neu zeichnet", async () => {
+  const open = async () => { const sent = [], s = await account({ patch: (r, me) => { sent.push(r.body); const { name, ...rest } = r.body; if (name) me.name = name; Object.assign(me.profile, rest); return [200, { ok: true }]; } });
+    return { ...s, sent, place: () => s.pane().querySelectorAll("input").find((n) => n.autocomplete === "address-level2"), save: async () => { s.button("Save profile").closest("form").fire("submit"); await s.p.settle(); assert.deepEqual(s.p.errors, []); } }; };
+  let s = await open(); s.type(s.about(), " Only this "); s.me.profile.place = "Bern"; await s.save(); assert.deepEqual(s.sent, [{ about: "Only this" }]); assert.equal(s.me.profile.place, "Bern", "der Ort vom anderen Gerät ist überschrieben"); assert.equal(s.place().value, "Bern"); assert.equal(s.asks(), 0);
+  // Dazwischen zeichnet die Seite sich neu: sie zeigt den neuen Ort und behält, was hier getippt ist.
+  s = await open(); s.type(s.about(), "Typed here"); s.me.profile.place = "Bern"; const before = s.about(); s.button("Remove picture").click(); await s.p.settle(); assert.equal(s.about() === before, false, "die Seite hat sich nicht neu gezeichnet: der Test prüft nichts");
+  assert.equal(s.about().value, "Typed here"); assert.equal(s.place().value, "Bern", "der Entwurf hat den alten Ort zurückgebracht"); assert.equal(s.asks(), 1); await s.save(); assert.deepEqual(s.sent, [{ about: "Typed here" }]); assert.equal(s.me.profile.place, "Bern");
+  // Nur eine Sprache; und ohne Änderung geht nichts hinaus, die Seite liest nur neu.
+  s = await open(); s.p.all((n) => n.className === "langpick__x")[0].click(); await s.save(); assert.deepEqual(s.sent, [{ langs: [] }]); await s.save(); assert.equal(s.sent.length, 1); assert.deepEqual(s.said(), []);
+});
+
 test("K9: «School head» steht in jeder liste der rollen, und die listen sind dieselben", () => {
   const keys = (s) => [...s.matchAll(/"([a-z-]+)"/g)].map((m) => m[1]);
   const service = keys(/const ROLES = \[([^\]]+)\]/.exec(read("api", "server.mjs"))[1]); assert.ok(service.includes("school-head"));
@@ -99,8 +111,15 @@ test("K15: eine anfrage bittet, keine daten von kindern zu senden, und sagt vor 
   const PRICE = "You get a priced proposal before anything starts. We agree on the price together, according to your income; no one should have to go without our services for lack of money.";
   const see = (p) => { const line = p.all((n) => n.textContent === PRICE && n.tag === "p")[0], send = p.all((n) => n.tag === "button" && n.type === "submit")[0]; assert.ok(!!line, "der Satz fehlt"); return [!line.hidden, send.getAttribute("aria-describedby") === line.id]; };
   const p = await form(), select = p.all((n) => n.tag === "select")[0], text = p.all((n) => n.tag === "textarea")[0]; assert.match(text.closest(".field").textContent, /Never send personal data of children; name the group, not the child\./);
-  for (const o of select.children) { select.value = o.value; select.fire("change"); const pays = !["report", "contribute"].includes(o.value); assert.deepEqual(see(p), [pays, pays], o.value); }
+  for (const o of select.children) { select.value = o.value; select.fire("change"); const pays = !["report", "contribute", "other"].includes(o.value); assert.deepEqual(see(p), [pays, pays], o.value); }   // «Something else» (2026-12-28): dorthin schickt eine Checkliste, wer übersetzen will
   assert.deepEqual(see(await form("report")), [false, false], "wer von einem Modul kommt und es melden will, liest vom Preis"); assert.deepEqual(see(await form("module")), [true, true]);
+});
+
+test("anfrage: von einer gebietsseite aus nennt sie ein gebiet, von einem modul aus ein modul", async () => {
+  const items = [...readCatalogue(join(ROOT, "assets", "catalogue.js")).modules.list], first = async (slug) => { const p = await page({ script: ["assets/catalogue.js", "assets/request.js"], hosts: ["request"], path: "/request", search: "?kind=module&module=" + slug }); assert.deepEqual(p.errors, []); return p.all((n) => n.tag === "textarea")[0].value; };
+  for (const e of items) assert.equal(await first(e.slug), `About the ${e.track === "onrequest" ? "area" : "module"} https://entrosana.app/modules/${e.slug}\n\n`); assert.ok(items.some((e) => e.track !== "onrequest"));
+  assert.equal(await first("not-in-the-catalogue"), "About the module https://entrosana.app/modules/not-in-the-catalogue\n\n");
+  const html = read("request.html"); assert.ok(html.indexOf("/assets/catalogue.js") > 0 && html.indexOf("/assets/catalogue.js") < html.indexOf("/assets/request.js"), "die Seite lädt den Katalog nicht, oder zu spät");
 });
 
 test("vorschlag: wer den stand «contributor» nicht hat, liest vor der lizenz, dass es ihn braucht", async () => {

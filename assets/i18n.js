@@ -320,7 +320,7 @@
       tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
       try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).catch(function () {}); } catch (e) {}
     }
-    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {} }
+    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
     if (l !== lang || asked) location.reload();
   }
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den

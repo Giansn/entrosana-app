@@ -189,8 +189,8 @@ test("kontoseite: der schalter speichert sofort und für sich, sagt es, und spri
   assert.equal(v.box.checked, false); assert.deepEqual(v.view, []); assert.match(p.text(), /Not saved: internal error\. Your public page is off\./);
   // «Save profile» schickt den Schalter nicht mehr mit.
   fail = false; sent.length = 0;
-  p.withText(/^Save profile$/, "button")[0].closest("form").fire("submit"); await p.settle();
-  assert.equal(sent.length, 1); assert.equal(sent[0].name, "Anna Meier"); assert.equal("public_page" in sent[0], false, "«Save profile» schickt public_page noch mit");
+  const form = p.withText(/^Save profile$/, "button")[0].closest("form"); form.querySelectorAll("textarea")[0].value = "A new line"; form.fire("submit"); await p.settle();
+  assert.deepEqual(sent, [{ about: "A new line" }], "«Save profile» schickt public_page noch mit, oder Felder, die niemand geändert hat");
   assert.deepEqual(p.errors, []); assert.deepEqual(p.unanswered, []);
 });
 

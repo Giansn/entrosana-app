@@ -246,7 +246,7 @@
       a.mods.forEach(function (e) { grid.appendChild(item("modules", e)); });
       if (!a.mods.length) { var empty = document.createElement("p"); empty.className = "note note--idle"; empty.textContent = EMPTY[a.id] || I.t("cards.empty", "Nothing here yet."); grid.appendChild(empty); }
       panel.appendChild(grid);
-      if (remember) { try { localStorage.setItem(K, a.id); } catch (e) {} if (history.replaceState) history.replaceState(null, "", "/modules?area=" + a.id); }
+      if (remember) { try { localStorage.setItem(K, a.id); } catch (e) {} if (history.replaceState) history.replaceState(history.state, "", "/modules?area=" + a.id); }
     }
     var want = new URLSearchParams(location.search).get("area") || (location.hash || "").replace("#", "");
     if (!want) { try { want = localStorage.getItem(K); } catch (e) {} }

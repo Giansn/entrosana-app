@@ -211,6 +211,7 @@
   function refresh() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (raw === null && seen !== null) unsaved = false;   // geleert, während diese Seite im Speicher des Browsers lag: auch dann wird nichts nachgeholt
     if (unsaved) { again(); return; }
     if (raw === seen) return;
     var mine = state.active;
@@ -565,7 +566,7 @@
     var q = new URLSearchParams(location.search);
     q.delete("new"); if (project()) q.set("p", state.active); else q.delete("p");
     var s = q.toString(); s = s ? "?" + s : "";
-    if (s !== location.search) history.replaceState(null, "", location.pathname + s + location.hash);
+    if (s !== location.search) history.replaceState(history.state, "", location.pathname + s + location.hash);
   }
   /* Noch kein Projekt (2026-12-27). Vorher stand beim ersten Besuch ein Beispiel da, das niemand angelegt hatte, und nach
      dem Löschen des letzten nur «No project.» */

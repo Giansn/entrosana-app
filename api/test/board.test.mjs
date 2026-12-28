@@ -393,8 +393,9 @@ test("aufzeichnung: zwei schritte im selben augenblick und ein zweiter reiter la
 
 // T24 (2026-12-28): leert jemand den Browser, holt ein Reiter, dessen Änderungen keinen Platz fanden, sie nicht nach.
 test("brett: wurde der browser geleert, schreibt ein reiter mit nicht gespeicherten änderungen nichts zurück", async () => {
-  for (const event of [{ key: null, newValue: null }, { key: KEY, newValue: null }]) {
-    const p = await board(two()), f = full(p); p.at("prio", "x1").click(); assert.ok(p.body.querySelector("#unsaved")); f.room(); delete p.storage[KEY]; p.fireWindow("storage", event); await p.advance(60000);
+  // Der dritte Weg (2026-12-28): der Browser hielt die Seite aufbewahrt, sie hörte nichts vom Leeren und kommt mit «Zurück» wieder.
+  for (const [type, event] of [["storage", { key: null, newValue: null }], ["storage", { key: KEY, newValue: null }], ["pageshow", { persisted: true }]]) {
+    const p = await board(two()), f = full(p); p.at("prio", "x1").click(); assert.ok(p.body.querySelector("#unsaved")); f.room(); delete p.storage[KEY]; p.fireWindow(type, event); await p.advance(60000);
     assert.doesNotMatch(p.storage[KEY] || "", /Class trip|Reading week/); assert.doesNotMatch(p.text(), /Book the bus/); let asked = 0; p.fireWindow("beforeunload", { preventDefault() { asked++; } }); assert.equal(asked, 0); assert.deepEqual(p.errors, []);
   }
 });

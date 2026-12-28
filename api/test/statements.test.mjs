@@ -93,7 +93,8 @@ test("changelog: einträge für den 26. und 27. dezember 2026, in beiden doku-or
 test("datenschutz: konto, browser und kontenliste stehen so da, wie der code es hält", () => {
   for (const [name, text] of both("privacy/retention.md")) for (const part of [
     "| Account | e-mail address, time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |",
-    "the area you last opened on the Modules page, and how many services you watch.",
+    "the area you last opened on the Modules page, and how many services you watch; and, if you have used «Sign out and clear this browser», the time of it.",
+    "**Sign out and clear this browser** on your account page removes it and everything else named here except that time, and so does clearing the browser's site data, which removes the time too.",
     "If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account, discard them or clear this browser; anyone who signs in with this browser sees them.",
     "The record trail lists the pages and projects you opened and the steps you ticked, moved or reopened, with their wording.",
   ]) assert.ok(text.includes(part), name + ": es fehlt «" + part + "»");
@@ -109,4 +110,7 @@ test("datenschutz: konto, browser und kontenliste stehen so da, wie der code es 
   const kinds = scripts.flatMap((f) => [...read("assets", f).matchAll(/\brecord\((?:"(\w+)"|(\w+)), /g)].map((m) => f + " " + (m[1] || m[2]))).sort();
   assert.deepEqual(kinds, ["app.js kind", "app.js open", "app.js view", "project.js kind", "project.js open", "submit.js done"], "die Aufzeichnung im Browser hält eine neue Art von Zeile");
   assert.equal([...read("assets", "project.js").matchAll(/(?<![\w.])note\((?!kind)/g)].length, 1, "das Brett schreibt an einer zweiten Stelle eine Zeile");
+  // Die Zeit der Leerung (2026-12-28) legt nur der eine Knopf ab: geschrieben wird sie an einer Stelle, und die ruft nur er. theme.js liest sie.
+  const where = (re) => scripts.flatMap((f) => [...read("assets", f).matchAll(re)].map(() => f));
+  assert.deepEqual(where(/setItem\((?:"entrosana-cleared"|CLEARED)/g), ["app.js"]); assert.deepEqual(where(/entrosana-cleared/g), ["app.js", "theme.js"]); assert.deepEqual(where(/\bhub\.clear\(\)/g), ["me.js"]);
 });

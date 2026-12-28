@@ -68,11 +68,11 @@
   var fName = field(t("request.name.label", "Your name"), name, null), fEmail = field(t("request.email.label", "Your e-mail"), email, t("request.email.help", "For the answer and a short confirmation.")), fOrg = field(t("request.org.label", "School or organisation"), org, null, true);
   var fKind = field(t("request.kind.label", "What you ask for"), kind, whereTo(kind.value)), fText = field(t("request.text.label", "Your request"), text, t("page.contribute.neverSendPersonalData", "Never send personal data of children; name the group, not the child."));   // derselbe Satz wie auf /contribute (K15)
   // Was eine Anfrage kostet und wozu sie verpflichtet (2026-12-27; die Worte von entrosana.com): vorher stand hier kein Wort über Geld. Nicht bei einer
-  // Meldung und nicht bei einem Angebot mitzuarbeiten: dort zahlt niemand. Der Knopf nennt die Zeile, damit sie auch hört, wer von Feld zu Feld geht.
+  // Meldung und nicht bei einem Angebot mitzuarbeiten: dort zahlt niemand. Auch nicht bei «Something else» (2026-12-28): dorthin schickt die Checkliste, wer übersetzen will. Der Knopf nennt die Zeile, damit sie auch hört, wer von Feld zu Feld geht.
   var price = el("p", "submit__licence", t("request.price", "You get a priced proposal before anything starts. We agree on the price together, according to your income; no one should have to go without our services for lack of money.")); price.id = "request-price";
   function forKind() {
     fKind.baseHelp = whereTo(kind.value); fKind.help.textContent = fKind.baseHelp;
-    price.hidden = toSygnif(kind.value); if (price.hidden) go.removeAttribute("aria-describedby"); else go.setAttribute("aria-describedby", price.id);
+    price.hidden = toSygnif(kind.value) || kind.value === "other"; if (price.hidden) go.removeAttribute("aria-describedby"); else go.setAttribute("aria-describedby", price.id);
   }
   kind.addEventListener("change", forKind);
   var fs = el("fieldset"); [fName, fEmail, fOrg, fKind, fText].forEach(function (f) { fs.appendChild(f); }); form.appendChild(fs);   // Gruppe: gleicher Abstand wie im Vorschlagsformular
@@ -110,6 +110,9 @@
   });
   // Meldung zu einem Modul (2026-09-09): der Verweis steht im Text, die Art ist vorgewählt.
   var mod = q.get("module");
-  if (mod && /^[a-z0-9-]{1,80}$/.test(mod) && !text.value) { text.value = t("request.aboutModule", "About the module {url}", { url: location.origin + "/modules/" + mod }) + "\n\n"; }
+  if (mod && /^[a-z0-9-]{1,80}$/.test(mod) && !text.value) {
+    var url = { url: location.origin + "/modules/" + mod }, area = (((window.__catalogue || {}).modules || {}).list || []).some(function (e) { return e.slug === mod && e.track === "onrequest"; });   // eine Gebietsseite, kein Modul
+    text.value = (area ? t("request.aboutArea", "About the area {url}", url) : t("request.aboutModule", "About the module {url}", url)) + "\n\n";
+  }
   });
 })();

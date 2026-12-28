@@ -98,18 +98,35 @@ document.addEventListener("DOMContentLoaded", function () {
 // jede Seite es lädt. Ist die Anmeldung dieselbe, geschieht nichts: getippter Text bleibt stehen.
 // Gemerkt wird die letzte Anmeldung, die diese Seite kannte, schon beim Klick: «überall abmelden» löscht sie, bevor die
 // Seite verlassen wird, und dann wäre beim Verlassen niemand mehr da. Bis die neue Seite steht, ist die alte unsichtbar.
+//
+// Nach «Sign out and clear this browser» (T24) reicht das nicht (2026-12-28, zweiter Blick): war beim Tippen niemand angemeldet, sieht die Anmeldung vorher und
+// nachher gleich aus; und lädt der Browser die Seite neu, füllt Chromium ihre Felder wieder mit dem, was beim Verlassen darin stand, auch mit Name und Adresse.
+// Darum legt der Knopf die Zeit der Leerung ab (app.js, clear), sonst nichts, und nur er. Eine Seite, die danach aufgerufen wird, trägt diese Zeit in ihrem Eintrag
+// des Verlaufs; kommt eine ohne sie, und nicht mit einem gewöhnlichen Aufruf (also mit «Zurück», «Vorwärts», «Neu laden» oder in einem wieder geöffneten Reiter), ist
+// sie von vorher und wird von vorn geladen. Im Speicher eines Reiters (sessionStorage) wüsste davon nicht, wer unterdessen auf einer anderen Seite war, etwa im
+// Postfach mit dem Anmeldeverweis: dort kommt keine Meldung an.
 (function () {
-  function who() { try { return (JSON.parse(localStorage.getItem("entrosana-app:token") || "null") || {}).token || ""; } catch (e) { return ""; } }
-  var was = who(), note = function () { was = who() || was; };
+  var CLEARED = "entrosana-cleared";
+  function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function who() { try { return (JSON.parse(get("entrosana-app:token") || "null") || {}).token || ""; } catch (e) { return ""; } }
+  // Von vorn: ein neuer Eintrag an der Stelle des alten, denn nur zu einem neuen merkt sich der Browser keine Felder. Ohne den Teil ab «?»: er nennt, was offen war,
+  // und «/project?p=…» legte die Checkliste im geleerten Browser gleich wieder an (gefunden von COM). Ohne Rückfrage wegen getipptem Text: speichern
+  // liesse er sich nicht mehr, und bliebe die Seite wegen der Frage stehen, sähe die nächste Person, was hier eben gelöscht wurde. Wer mit «beforeunload» fragt
+  // (me.js, portfolio.js, project.js), sieht darum auf __cleared; ihm zuvorkommen lässt sich nicht: Chromium ruft diese Zuhörer in der Reihenfolge, in der sie dazukamen.
+  function fresh() { window.__cleared = true; document.documentElement.hidden = true; location.replace(location.pathname); }
+  var at = get(CLEARED), was = who(), note = function () { was = who() || was; };
+  function stamp() { if (at && (history.state || {}).cleared !== at) try { history.replaceState(Object.assign({}, history.state, { cleared: at }), ""); } catch (e) { /* ohne Vermerk: dann lädt sie einmal zu viel */ } }
+  // Nach einem gewöhnlichen Aufruf gilt eine Seite nie als alt, sonst lüde sie ohne Ende: auch fresh() ist einer.
+  function called() { var p = window.performance, n = p && p.getEntriesByType && p.getEntriesByType("navigation")[0]; return n ? n.type === "navigate" : !(p && p.navigation && p.navigation.type); }
+  var then = (history.state || {}).cleared;
+  if (then ? then !== at : at && !called()) fresh(); else stamp();
+  window.addEventListener("hashchange", stamp);   // ein Sprung in der Seite macht einen neuen Eintrag, ohne Vermerk
   document.addEventListener("click", note, true); window.addEventListener("pagehide", note);
-  window.addEventListener("pageshow", function (ev) { if (ev.persisted && who() !== was) { document.documentElement.hidden = true; location.reload(); } });
-  // In einem anderen Reiter wurde dieser Browser geleert (T24, «Sign out and clear this browser»): hier stünden Projekte, Spur und Konto noch da, und der
-  // nächste Schritt schriebe sie zurück. Darum lädt auch diese Seite neu. Nur localStorage.clear() meldet sich ohne Namen eines Schlüssels.
-  // Ohne Rückfrage wegen getipptem Text: speichern liesse er sich nicht mehr, und bliebe die Seite wegen der Frage stehen, sähe die nächste Person, was hier
-  // eben gelöscht wurde. Wer mit «beforeunload» fragt (me.js, portfolio.js, project.js), sieht darum auf __cleared; ihm zuvorkommen lässt sich nicht: Chromium
-  // ruft diese Zuhörer in der Reihenfolge, in der sie dazukamen.
-  window.addEventListener("storage", function (ev) {
-    if (ev.key !== null) return;
-    window.__cleared = true; document.documentElement.hidden = true; location.reload();
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev.persisted) return;
+    if (get(CLEARED) !== at) fresh(); else if (who() !== was) { document.documentElement.hidden = true; location.reload(); }
   });
+  // In einem anderen Reiter wurde dieser Browser geleert: hier stünden Projekte, Spur und Konto noch da, und der nächste Schritt schriebe sie zurück. Darum lädt
+  // auch diese Seite von vorn. Nur localStorage.clear() meldet sich ohne Namen eines Schlüssels.
+  window.addEventListener("storage", function (ev) { if (ev.key === null) fresh(); });
 })();

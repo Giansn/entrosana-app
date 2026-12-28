@@ -71,7 +71,7 @@
     if (p.slug) {
       var canon = "https://entrosana.app/contributors/" + p.slug;
       // /p/<id> und Adressen von früher mit Bindestrich zeigen die gültige Form in der Adresszeile
-      if (slug !== p.slug) { try { history.replaceState(null, "", "/contributors/" + p.slug); } catch (e) {} }
+      if (slug !== p.slug) { try { history.replaceState(history.state, "", "/contributors/" + p.slug); } catch (e) {} }
       var lc = document.querySelector('link[rel="canonical"]') || document.head.appendChild(el("link")); lc.rel = "canonical"; lc.href = canon;
       var og = document.querySelector('meta[property="og:url"]') || document.head.appendChild(el("meta")); og.setAttribute("property", "og:url"); og.content = canon;
       var ot = document.querySelector('meta[property="og:title"]') || document.head.appendChild(el("meta")); ot.setAttribute("property", "og:title"); ot.content = p.name + " | entrosana";

@@ -31,26 +31,30 @@
   // Ohne Anmeldung bleibt die gespeicherte Spur, wie sie jetzt daliegt (T24, 2026-12-27). Vorher merkte sich die Seite beim Laden, was da lag, und
   // schrieb es mit dem nächsten Schritt zurück: eine inzwischen gelöschte Spur war wieder da.
   var refused = false;   // der Browser nahm das letzte Mal nichts an (voll): nur dann weiss diese Seite mehr als er
+  var stored = !!read();   // lag oder liegt hier etwas von ihr?
   function save(s) {
     var out = KEEP ? s : Object.assign({}, s, { records: (read() || {}).records || [] });
-    try { localStorage.setItem(KEY, JSON.stringify(out)); refused = false; } catch (e) { refused = true; }
+    try { localStorage.setItem(KEY, JSON.stringify(out)); refused = false; stored = true; } catch (e) { refused = true; }
   }
   var state = load();
   // Bevor diese Seite schreibt, gilt, was gespeichert ist, auch wenn dort nichts mehr liegt (T24): ein anderer Reiter hat Zeilen oder eine Checkliste dazugelegt,
   // oder der Browser wurde geleert. Vorher schrieb ein Reiter, der noch offen war, die gelöschte Spur mit seiner nächsten Zeile zurück.
-  // Die Checklisten bleiben dieselben Objekte: submit.js hält eine davon fest. Ist inzwischen niemand mehr angemeldet, speichert auch diese Seite keine Zeile mehr.
+  // Die Checklisten bleiben dieselben Objekte: submit.js hält eine davon fest. Ist inzwischen niemand mehr angemeldet, speichert auch diese Seite keine Zeile mehr;
+  // hat sich in einem anderen Reiter wieder jemand angemeldet, speichert sie von da an wieder (2026-12-28: vorher nie mehr, bis sie neu lud).
+  // Liegt nichts mehr da, wo etwas lag, ist der Browser geleert, auch wenn er voll war.
   function sync() {
-    if (refused) return;
-    var now = read() || {}, files = now.projects || {};
-    if (KEEP) { state.records = now.records || []; KEEP = signedIn(); }
+    var now = read(), had = KEEP; if (refused && (now || !stored)) return;
+    stored = !!now; now = now || {}; KEEP = signedIn(); var files = now.projects || {};
+    if (had || KEEP) state.records = now.records || [];
     Object.keys(state.projects).forEach(function (id) { if (!files[id]) delete state.projects[id]; });
     Object.keys(files).forEach(function (id) { if (!state.projects[id]) state.projects[id] = files[id]; });
   }
   // «Sign out and clear this browser» (T24): alles, was die Plattform hier abgelegt hat. Unter dieser Adresse liegt nur Eigenes, darum clear() und
   // keine Liste von Schlüsseln, in der der nächste neue fehlte. Auch diese Seite vergisst, was sie im Speicher hält; die anderen offenen lädt theme.js neu.
+  // Liegen bleibt die Zeit der Leerung und sonst nichts: an ihr erkennt theme.js Seiten von vorher, die mit «Zurück» wiederkommen (2026-12-28).
   function clear() {
     KEEP = false; state = { created: null, projects: {}, records: [] };
-    try { localStorage.clear(); } catch (e) { /* gesperrt: dann liegt dort auch nichts */ }
+    try { localStorage.clear(); localStorage.setItem("entrosana-cleared", new Date().toISOString()); } catch (e) { /* gesperrt: dann liegt dort auch nichts */ }
     paintRail(); if (window.__rail) window.__rail();
   }
 
@@ -387,7 +391,10 @@
 
   // Abgehakt wird auf dem Brett; die Datei hält die Checkliste, wie sie geöffnet wurde. «Download .md» schrieb darum «progress: 0/7», auch wenn alles
   // erledigt war (K16, 2026-12-28). Steht dieselbe Checkliste auf dem Brett, gilt sein Stand: Titel, Karten, Haken.
+  // Unterschritte, Termine und Kürzel aus dem früheren Brett übernimmt das heutige nicht, wenn es die Liste öffnet; sie stehen nur in der Datei. Eine solche
+  // Liste wird geschrieben, wie sie daliegt (2026-12-28): sonst fehlten sie in der Datei ohne ein Wort.
   function current(p) {
+    if (p.steps.some(function (s) { return s.parent_id || s.due || s.labels.length; })) return p;
     var b = null; try { b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3")).projects[p.id || p.seed]; } catch (e) { /* kein Brett, oder unlesbar */ }
     if (!b || !b.tasks) return p;
     return Object.assign({}, p, { title: b.name || p.title, sections: [], steps: b.tasks.map(function (t, i) { return normTask(Object.assign({}, t, { section_id: null, child_order: i, checked: isDone(t) }), i); }) });
@@ -625,8 +632,9 @@
       if (tk) {
         var out = document.createElement("button"); out.type = "button"; out.className = "btn btn--ghost rail__authbtn"; out.textContent = t("account.signOut", "Sign out");
         out.addEventListener("click", function () {
+          if (window.__mayLeave && !window.__mayLeave()) return;   // getippt und nicht gespeichert (me.js): erst fragen, dann abmelden
           var h = { "Authorization": "Bearer " + tk.token };
-          var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} paint(); if (location.pathname === "/me") location.reload(); };
+          var done = function () { try { localStorage.removeItem(KEY); } catch (e) {} paint(); if (location.pathname === "/me") { window.__cleared = true; location.reload(); } };   // gefragt ist schon
           fetch("/api/me/token", { method: "DELETE", headers: h }).then(done, done);
         });
         row.appendChild(out);

@@ -316,4 +316,5 @@
   };
   // Die Entwürfe vergessen: me.js ruft es beim Abmelden (T24). Sonst fragte die Seite beim Schliessen nach einem Text, den niemand mehr sieht.
   window.__portfolioForm.drop = function () { draft = { id: null, links: null, works: null }; };
+  window.__portfolioForm.typed = function () { return !!(draft.links || draft.works); };   // me.js fragt vor dem Abmelden
 })();

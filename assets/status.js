@@ -187,7 +187,7 @@
       if (r.s >= 500 || r.s === 429) return later(sec);
       sec.querySelector("h1").textContent = r.s === 200 ? t("status.verify.ok", "Address confirmed.") : t("status.verify.bad", "This link does not work.");
       if (r.s === 200) {
-        history.replaceState(null, "", "/contribute/status");
+        history.replaceState(history.state, "", "/contribute/status");
         // Seit 2026-12-27 (Audit Fund 9) meldet ein Bestätigungsverweis kein Gerät mehr an: er bestätigt die Adresse und
         // den einen Vorschlag, zu dem er verschickt wurde. Eine Marke kommt nur noch von einem Anmelde- oder Einladungsverweis.
         if (r.j.token) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} if (window.__railFull) window.__railFull();

@@ -4,18 +4,20 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-28
 
-- «Sign out and clear this browser» is new on your account page, for a computer that other people use too. It asks once, signs this device out and deletes everything entrosana.app keeps in this browser: all projects, the record trail and the settings. Until now projects and record trail stayed there after you signed out. Other open tabs of the platform load again, so that nothing comes back from them.
+- «Sign out and clear this browser» is new on your account page, for a computer that other people use too. It asks once, signs this device out and deletes everything entrosana.app keeps in this browser: all projects, the record trail and the settings. Only the time of the clearing stays. If you only sign out, projects and the record trail stay there, as before. Other open tabs of the platform load again, so that nothing comes back from them.
+- Corrected on the same day: after «Sign out and clear this browser», «Back» could show the name, the e-mail address and typed text from before again. A page from before the clearing is now loaded afresh; the time of the clearing stays in the browser so that the platform can tell. When the server was slow to answer, your account could also stay on the screen for up to ten seconds; now it goes at once.
 - By sending a proposal you agree that it appears under the licence AGPL-3.0 and under your name if it is published. The sentence stands directly above the button; until now the form only named the licence. If you are under 18, a parent or guardian has to agree too. The form also says that you need contributor standing for your module to be published.
 - The box about the age asks one thing only: that you are 13 or older. Until now it also let you register on behalf of a younger learner. Younger learners take part through a teacher or a parent, who holds the account. That you accept the guidelines by creating an account now stands directly above the button.
-- What you typed in your profile is no longer lost without a word: the page asks before you leave it, and your text stays when the page draws itself again, for example after you change your picture.
+- What you typed in your profile is no longer lost without a word: the page asks before you leave it (Safari on iPhone and iPad does not show this question) and, since later the same day, before you sign out; and your text stays when the page draws itself again, for example after you change your picture.
+- «Save profile» saves only the fields you changed. Until now it wrote all of them, and could put an old value over a newer one from another device.
 - Your account page counts the projects that are begun, as the workspace does. Until now it also counted the three suggestions that nobody had started, and could count a checklist twice.
 - Your role can now be «School head».
 - The request form says how a price is found: we agree on it together, according to your income. It also asks you never to send personal data of children.
 - The button on the three pages about an area says «Request a module in this area».
-- Your account page says what happens to an account that nobody uses: we write to you after 24 months without a sign-in, and three months later the account is erased.
+- Your account page says what happens to an account that nobody uses: we write to you after 24 months without a sign-in; if nobody signs in during the three months after that either, the account is erased.
 - On a phone the names of archived projects can be read. When you are signed in, the start page no longer offers to create an account.
-- When two tabs write to the record trail at the same moment, both lines stay.
-- «Download .md» gives a checklist with the steps you have ticked on the board. Until now the file left those ticks out.
+- A tab that has been open for a while no longer writes over the lines that another tab has added to the record trail. Only when two tabs write at the very same moment can one of the two lines still be lost. If you sign out and in again in one tab, the others record your steps again.
+- «Download .md» gives a checklist with the steps you have ticked on the board. Until now the file left those ticks out. A checklist from before September 2026 that holds sub-steps, dates or labels comes out as it was stored.
 - About ninety sentences on the platform, in its letters and on these pages are plainer or more exact.
 
 ## 2026-12-27

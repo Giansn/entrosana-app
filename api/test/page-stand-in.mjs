@@ -105,6 +105,9 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // browser (aus sameBrowser(store), statt store): mehrere Seiten im selben Browser, also zwei Reiter. Sie teilen sich den Speicher, und was die eine
 // schreibt oder löscht, meldet er jeder anderen als «storage», wie im Browser erst danach (settle() wartet es ab). clear() meldet sich mit key null.
 // reloads() sagt, wie oft die Seite sich neu laden wollte; der Ersatz lädt nicht, sie läuft weiter wie ein Reiter, der noch nicht dazu kam.
+// went() nennt ebenso die Adressen, zu denen sie mit location.replace gehen wollte.
+// state und nav (2026-12-28): was der Browser zu dieser Seite schon weiss: der Vermerk in ihrem Eintrag des Verlaufs (history.state) und wie sie aufgerufen
+// wurde («navigate», «reload», «back_forward»), wie performance es nennt.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
 // hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
 // path (seit 028): der Pfad der Adresse, für Skripte, die ihn lesen (assets/profile.js liest die Nummer aus «/p/3»).
@@ -113,7 +116,7 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 export function sealing() { const held = []; let wait = false; return { hold: () => { wait = true; }, go: () => { wait = false; for (const f of held.splice(0)) f(); },
   crypto: { subtle: { digest: (_name, data) => new Promise((ok) => { const done = () => ok(createHash("sha256").update(data).digest()); if (wait) held.push(done); else done(); }) } } }; }
 export const sameBrowser = (store = {}) => ({ storage: { ...store }, tabs: [] });
-export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, browser = sameBrowser(store), globals = {}, api = {}, ready = false, clock = false }) {
+export async function page({ script, search = "", path = "/", hash = "", hosts = [], prepare = null, store = {}, browser = sameBrowser(store), globals = {}, api = {}, ready = false, clock = false, state = null, nav = "navigate" }) {
   const body = new El("body"), head = new El("head"), html = new El("html"); html.appendChild(head); html.appendChild(body);
   for (const id of hosts) { const h = new El("div"); h.setAttribute("id", id); body.appendChild(h); }
   if (prepare) prepare(body, (tag, attrs = {}) => { const n = new El(tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; });
@@ -128,8 +131,10 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  let reloads = 0; const location = { search, pathname: path, hash, href: "https://entrosana.app" + path + search + hash, reload() { reloads++; } };
-  const history = { replaced: [], replaceState(_state, _title, url) { this.replaced.push(url); } };
+  let reloads = 0; const went = [], location = { search, pathname: path, hash, origin: "https://entrosana.app", href: "https://entrosana.app" + path + search + hash, reload() { reloads++; }, replace(to) { went.push(to); } };
+  const plain = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)));
+  const history = { state: plain(state), replaced: [], replaceState(next, _title, url) { this.state = plain(next); if (url !== undefined) this.replaced.push(url); } };
+  const performance = { getEntriesByType: (type) => (type === "navigation" ? [{ type: nav }] : []) };
   const fetch = (url, opts = {}) => {
     const method = (opts.method || "GET").toUpperCase(), path = String(url).split("?")[0];
     let sent = opts.body; try { sent = JSON.parse(opts.body); } catch { /* kein JSON: bleibt, wie es kam */ }
@@ -151,7 +156,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const I18N = { lang: "en", locale: undefined, t: (_key, en, v) => fill(en, v), tn: (_key, n, one, other, v) => fill(n === 1 ? one : other, { count: String(n), ...(v || {}) }),
     date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
-  const window = { I18N, localStorage, location, history, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
+  const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
@@ -165,7 +170,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   };
   const hashchange = (to) => { location.hash = to; try { if (typeof window.onhashchange === "function") window.onhashchange({ type: "hashchange" }); } catch (e) { errors.push(e.message); } fireWindow("hashchange"); };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, reloads: () => reloads, focused: () => El.active, window, document,
+  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, reloads: () => reloads, went: () => went, focused: () => El.active, window, document,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };

@@ -56,7 +56,8 @@ async function open({ stored = false, name = "Anna Meier" } = {}) {
   const said = []; { const o = see().out, orig = o.appendChild.bind(o); o.appendChild = (n) => { said.push(n.textContent); return orig(n); }; }
   const gotMe = () => p.calls.filter(c => c.method === "GET" && c.path === "/api/me").length;
   const switches = () => sent.filter(b => "public_page" in b).map(b => b.public_page);
-  const saveProfile = async (newName) => { if (newName !== undefined) p.withText(/^Your name$/, "label")[0].parentNode.querySelector("input").value = newName; p.withText(/^Save profile$/, "button")[0].closest("form").fire("submit"); await p.settle(); };
+  // Hinaus geht nur, was geändert ist (2026-12-28): ohne neuen Namen ändert der Test die Zeile über die Person.
+  const saveProfile = async (newName) => { const form = p.withText(/^Save profile$/, "button")[0].closest("form"); if (newName !== undefined) p.withText(/^Your name$/, "label")[0].parentNode.querySelector("input").value = newName; else form.querySelectorAll("textarea")[0].value = "Line " + sent.length; form.fire("submit"); await p.settle(); };
   return { p, srv, sent, patches, hold, see, toggle, said, gotMe, switches, saveProfile };
 }
 const line = (v, srv) => `zeigt ${v.checked ? "AN" : "AUS"} · gespeichert ${srv.public_page ? "AN" : "AUS"} · Knopf ${v.view.length ? "da" : "weg"} · busy ${v.busy} · «${v.status}»`;
