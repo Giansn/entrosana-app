@@ -7,7 +7,7 @@ A name is needed before you propose or contribute, because work is published und
 | Field | Where it shows | Limit |
 |---|---|---|
 | Name | everywhere your work appears | 2 to 120 characters; only the team's names contain «entrosana» |
-| Organisation or school | public page and search | 200 |
+| School or organisation | public page and search | 200 |
 | Role | public page and search: teacher, school head, student, parent, social worker, developer, researcher, other | one of the list |
 | A line about you | public page and search | 280 in each language |
 | Biography | public page | 4000 in each language |
@@ -53,7 +53,7 @@ Switching a section off takes it off your page, and the platform's search no lon
 
 ## A page for an organisation
 
-Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own, and the platform's record notes it. An organisation's page says «organisation» above the name; while the page is on, the word also stands as a tag in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
+Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own, and the platform's record notes it. An organisation's page says «organisation» above the name; while the page is on, the word also stands in the search, and on modules in brackets after the name. The page leaves out the role and the «School or organisation» of a person; both stay stored in case you switch back.
 
 A public page presents you, or an organisation you may speak for. You state this yourself, and entrosana does not check it. Every organisation's page therefore carries this line below the name: «This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.»
 

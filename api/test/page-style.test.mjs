@@ -160,9 +160,13 @@ test("öffentliche seite: fehlt neben den texten der platz, weichen die knöpfe 
   // Ohne eigene Mindestbreite verlangt die Spalte die Breite ihres längsten Wortes, höchstens die ganze Reihe; «anywhere» beim Namen oder «min-width:0» an der Spalte nähme ihr das.
   assert.match(own(".hero__id"), /max-width:100%/); assert.doesNotMatch(own(".hero__id"), /min-width/); assert.match(own(".hero__name"), /overflow-wrap:break-word/); assert.match(own(".hero__act .btn"), /white-space:normal/, "auch ein langer Knopf bricht um, statt hinauszuragen");
   const asked = [...pageCss.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)/g)].filter(([, , body]) => /\.hero|\.pfact|\.solo--page/.test(body)).map((m) => m[1]);
-  assert.deepEqual(asked, ["(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:30em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
+  assert.deepEqual(asked, ["(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:30em) and (max-height:26em)", "(min-width:30em) and (max-width:44.99em) and (max-height:26em)", "(min-width:45em) and (max-width:59.99em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
   // Ein Telefon quer: das Bild ist klein und steht nah bei den Texten. Mit dem grossen fiel ein langer Name darunter, und der Satz über die Organisation lag bei 568 × 320 unter dem Rand (Leser, 2026-12-28).
   const low = at("(min-width:30em) and (max-height:26em)"); assert.match(own(".hero", low), /column-gap:1\.4rem/); assert.match(own(".hero__av", low), /width:4\.6rem; height:4\.6rem/); assert.match(own(".hero__id", low), /flex-basis:14rem/);
+  // Dort stehen die Knöpfe unter den Texten, sonst nehmen sie ihnen den Platz und der Satz ist auch bei gewöhnlichen Namen abgeschnitten. Über 45em nur bei einer Organisation: eine Person behält
+  // «Portfolio» auf der Höhe des Namens.
+  assert.equal(at("(min-width:30em) and (max-width:44.99em) and (max-height:26em)").trim(), ".hero__act{ flex-basis:100% }"); assert.equal(at("(min-width:45em) and (max-width:59.99em) and (max-height:26em)").trim(), ".hero--org .hero__act{ flex-basis:100%; margin-top:1rem }");
+  assert.match(readFileSync(join(ROOT, "assets", "profile.js"), "utf8"), /org = p\.kind === "organisation", hero = el\("div", org \? "hero hero--org" : "hero"\)/);
 });
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache

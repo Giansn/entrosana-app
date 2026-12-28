@@ -268,7 +268,7 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   assert.deepEqual(p.all((n) => n.tag === "h2").map((h) => h.textContent), ["Works and papers", "Links", "About"]);
   // Der Satz des Entscheids vom 2026-12-27, wörtlich, gleich unter dem Namen und vor allem, was das Konto geschrieben hat; darüber klein, was die Seite vorstellt und der Stand.
   const h1 = p.all((n) => n.tag === "h1")[0], at = h1.parentNode.children.indexOf(h1), above = h1.parentNode.children[at - 1], below = h1.parentNode.children[at + 1];
-  assert.deepEqual([above.className, above.textContent, at], ["hero__kind", "organisation · contributor", 1]);
+  assert.deepEqual([above.className, above.textContent, at, h1.parentNode.parentNode.className], ["hero__kind", "organisation · contributor", 1, "hero hero--org"]);
   assert.equal(below.textContent, "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names."); assert.equal(below.className, "pfn");
   // Der Knopf nennt, wen er erreicht: das Konto, nicht die Organisation.
   assert.equal(p.withText(/^Contact the account holder$/, "a").length, 1); assert.equal(p.withText(/^Contact contributor$/).length, 0); assert.doesNotMatch(p.text(), /Contact the organisation/);

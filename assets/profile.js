@@ -81,7 +81,7 @@
 
     // Der Kopf: Bild, Stand, Name, die eine Zeile, die Knöpfe. Fehlt die Zeile, springt die Rolle ein,
     // und dann steht sie in den Angaben darunter nicht ein zweites Mal.
-    var hero = el("div", "hero"), av = el("div", "hero__av"), org = p.kind === "organisation";
+    var org = p.kind === "organisation", hero = el("div", org ? "hero hero--org" : "hero"), av = el("div", "hero__av");
     if (p.avatar) { var img = el("img"); img.src = "/api/avatars/" + p.id + "?v=" + encodeURIComponent(p.avatar); img.alt = ""; av.appendChild(img); }
     else av.textContent = p.name.trim().charAt(0).toUpperCase();
     hero.appendChild(av);

@@ -136,6 +136,10 @@
 /* Ein Telefon quer hat wenig Höhe: das Bild ist klein und steht schon ab 30em neben den Texten, nah bei ihnen, damit auch ein langes Wort im Namen daneben Platz hat. Sonst liegt der
    Satz unter dem Namen einer Organisation unter dem Rand (568 × 320). Zuletzt, denn das gilt auch über 45em. */
 @media (min-width:30em) and (max-height:26em){ .hero{ column-gap:1.4rem } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem } .hero__id{ flex-basis:14rem } }
+/* Neben dem kleinen Bild fänden ab etwa 640 px auch die Knöpfe Platz und drückten die Texte auf 224 px zusammen: der Satz einer Organisation war dann auf gewöhnlichen Telefonen
+   abgeschnitten (Leser und Manager, 2026-12-28). Darum stehen sie quer unter den Texten, über 45em nur bei einer Organisation: bei einer Person bleibt «Portfolio» auf der Höhe des Namens. */
+@media (min-width:30em) and (max-width:44.99em) and (max-height:26em){ .hero__act{ flex-basis:100% } }
+@media (min-width:45em) and (max-width:59.99em) and (max-height:26em){ .hero--org .hero__act{ flex-basis:100%; margin-top:1rem } }
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */
 .pfr{ margin:0; padding-top:1.6rem; border-top:1px solid var(--line-ui); font-size:.88rem; color:var(--muted) }
