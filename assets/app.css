@@ -2833,9 +2833,9 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 .solo__foot{ align-items:baseline }
 .mod__back{ display:inline-block; padding-block:.2rem }
 
-/* Projektnamen in der Leiste: zwei Zeilen statt «Add your o…» */
+/* Projektnamen in der Leiste: drei Zeilen statt «Add your o…»; mit zweien stand auf Deutsch «Eigene Sprache…» (2026-12-28) */
 .nav__projects .navitem .cnt{ padding-left:.35rem }   /* der Spalte des Namens fehlte ein Pixel: «Zweitmeinung» brach vor dem letzten Buchstaben (2026-12-28) */
-.nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.25 }
+.nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; line-height:1.25 }
 
 /* Kurzes Menü für Besuchende (2026-12-26, theme.js setzt data-rail="short"): nur Tools, Modules, Contribute und «More».
    Vorher standen elf Einträge da, acht davon für Leute, die schon mitarbeiten (Projekte, Dienste, Spur). */
