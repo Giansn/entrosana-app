@@ -83,7 +83,7 @@ The answer is the stored state, as `GET` returns it, without the limits. A refus
 `GET /api/profiles/<id>` and `GET /api/profiles/slug/<name>` return:
 
 ```json
-{"ok": true, "profile": {"id": 4, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
+{"ok": true, "profile": {"id": 12, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
   "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "", "files": [],
   "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []},
   "portfolio_url": "", "links": [{"label": "…", "url": "https://…"}], "works": [{"name": "…", "publisher": "", "releaseDate": "", "url": "", "summary": ""}],

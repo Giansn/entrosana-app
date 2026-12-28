@@ -1,4 +1,4 @@
-<!-- i18n-src: bd561a7b -->
+<!-- i18n-src: a1b67c26 -->
 # Authentifizierung
 
 Angemeldet wird mit einem Link per E-Mail, auch für die API. Ein Link erzeugt ein Token für ein Gerät; dieses Token senden Sie danach mit.
@@ -27,7 +27,7 @@ curl "https://entrosana.app/api/verify?token=<token>"
 
 ```json
 {"ok": true, "token": "…", "expires": "2026-10-11T14:02:10.421Z", "confirmed": 0, "proposal": null,
- "actor": {"id": 4, "email": "you@example.org", "name": "…", "created": "…", "roles": ["contributor"], "standing": "contributor"}}
+ "actor": {"id": 12, "email": "you@example.org", "name": "…", "created": "…", "roles": ["contributor"], "standing": "contributor"}}
 ```
 
 Ein Link funktioniert einmal. Ein Konto gibt es ab dem ersten Link, der für seine E-Mail-Adresse geöffnet wird; vorher gibt es darunter weder ein Konto noch eine öffentliche Seite noch ein Suchergebnis. Ein Link, der für einen Vorschlag gesendet wurde, bestätigt diesen Vorschlag und keinen anderen: `confirmed` ist dann 1, bei einem Anmeldelink 0.

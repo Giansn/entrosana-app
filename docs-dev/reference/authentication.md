@@ -26,7 +26,7 @@ curl "https://entrosana.app/api/verify?token=<token>"
 
 ```json
 {"ok": true, "token": "…", "expires": "2026-10-11T14:02:10.421Z", "confirmed": 0, "proposal": null,
- "actor": {"id": 4, "email": "you@example.org", "name": "…", "created": "…", "roles": ["contributor"], "standing": "contributor"}}
+ "actor": {"id": 12, "email": "you@example.org", "name": "…", "created": "…", "roles": ["contributor"], "standing": "contributor"}}
 ```
 
 A link works once. An account exists from the first link that is opened for its address; before that there is no account, no public page and no search result under it. A link that was sent for a proposal confirms that proposal and no other: `confirmed` is 1 then, and 0 for a sign-in link.

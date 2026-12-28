@@ -1,4 +1,4 @@
-<!-- i18n-src: 08dd81d1 -->
+<!-- i18n-src: 260e5288 -->
 # Dateien
 
 Jedes Konto hat bis zu 400 MB auf dem Server der entrosana-Plattform: bis zu 200 Dateien mit je bis zu 50 MB. Alle Aufrufe brauchen ein Bearer-Token, nur das Lesen einer öffentlichen Datei nicht.
@@ -8,7 +8,7 @@ Jedes Konto hat bis zu 400 MB auf dem Server der entrosana-Plattform: bis zu 200
 `GET /api/me/files`
 
 ```json
-{"ok": true, "items": [{"id": 3, "name": "worksheet-a.pdf", "label": "Worksheet A", "type": "application/pdf", "size": 184220, "public": true, "created": "…", "sha256": "…", "url": "/api/files/4/3/worksheet-a.pdf"}],
+{"ok": true, "items": [{"id": 3, "name": "worksheet-a.pdf", "label": "Worksheet A", "type": "application/pdf", "size": 184220, "public": true, "created": "…", "sha256": "…", "url": "/api/files/12/3/worksheet-a.pdf"}],
  "used": 184220, "quota": 419430400, "max_file": 52428800, "where": "on the platform's server in Switzerland"}
 ```
 

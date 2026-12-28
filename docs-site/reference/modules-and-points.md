@@ -9,7 +9,7 @@ Published modules are catalogue entries with contributors. This page covers edit
 ```json
 {"items": [{"slug": "values-and-community", "title": "…", "who": "…", "lede": "…", "about": "…", "note": null, "meta": "…",
             "state": "development", "track": "…", "area": "social", "updated": "2026-09-10", "by": "…",
-            "facts": [["Age", "10 to 12"]], "gets": ["Worksheet A"], "contributors": [{"id": 4, "name": "…"}], "points": 3, "url": "/modules/values-and-community"}],
+            "facts": [["Age", "10 to 12"]], "gets": ["Worksheet A"], "contributors": [{"id": 12, "name": "…"}], "points": 3, "url": "/modules/values-and-community"}],
  "team": false}
 ```
 
@@ -54,7 +54,7 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 `GET /api/modules/meta` returns, per slug, the contributors and the point count:
 
 ```json
-{"items": {"values-and-community": {"contributors": [{"id": 4, "name": "…", "page": true, "kind": "person"}], "points": 3}}}
+{"items": {"values-and-community": {"contributors": [{"id": 12, "name": "…", "page": true, "kind": "person"}], "points": 3}}}
 ```
 
 `page` says whether the contributor has a public page: switched on, and not on hold by the team; the cards link the name only then, and only then the entry carries `id`, the account number, and `kind`, what that page presents (`person` or `organisation`): `{"name": "…", "page": false}` otherwise. Beside the name of an organisation the platform prints the word. The card texts themselves are in the catalogue file the pages load; this call carries only what changes without a publication.

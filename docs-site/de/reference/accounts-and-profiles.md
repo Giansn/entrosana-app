@@ -1,4 +1,4 @@
-<!-- i18n-src: 92a8b9a0 -->
+<!-- i18n-src: d269a7e1 -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -84,7 +84,7 @@ Die Antwort ist der gespeicherte Stand, wie ihn `GET` zurückgibt, nur ohne die 
 `GET /api/profiles/<id>` und `GET /api/profiles/slug/<name>` geben zurück:
 
 ```json
-{"ok": true, "profile": {"id": 4, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
+{"ok": true, "profile": {"id": 12, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
   "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "", "files": [],
   "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []},
   "portfolio_url": "", "links": [{"label": "…", "url": "https://…"}], "works": [{"name": "…", "publisher": "", "releaseDate": "", "url": "", "summary": ""}],

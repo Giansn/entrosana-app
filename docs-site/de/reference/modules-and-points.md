@@ -1,4 +1,4 @@
-<!-- i18n-src: 548f639d -->
+<!-- i18n-src: e35b2d65 -->
 # Module und Punkte
 
 Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten. Diese Seite beschreibt das Bearbeiten, die Beitragenden, die Punkte, die Suche und die öffentlichen Angaben zum Katalog.
@@ -10,7 +10,7 @@ Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten
 ```json
 {"items": [{"slug": "values-and-community", "title": "…", "who": "…", "lede": "…", "about": "…", "note": null, "meta": "…",
             "state": "development", "track": "…", "area": "social", "updated": "2026-09-10", "by": "…",
-            "facts": [["Age", "10 to 12"]], "gets": ["Worksheet A"], "contributors": [{"id": 4, "name": "…"}], "points": 3, "url": "/modules/values-and-community"}],
+            "facts": [["Age", "10 to 12"]], "gets": ["Worksheet A"], "contributors": [{"id": 12, "name": "…"}], "points": 3, "url": "/modules/values-and-community"}],
  "team": false}
 ```
 
@@ -55,7 +55,7 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 `GET /api/modules/meta` gibt je Slug die Beitragenden und die Zahl der Punkte zurück:
 
 ```json
-{"items": {"values-and-community": {"contributors": [{"id": 4, "name": "…", "page": true, "kind": "person"}], "points": 3}}}
+{"items": {"values-and-community": {"contributors": [{"id": 12, "name": "…", "page": true, "kind": "person"}], "points": 3}}}
 ```
 
 `page` sagt, ob die beitragende Person eine öffentliche Seite hat: eingeschaltet und nicht vom Team aus der Öffentlichkeit genommen. Nur dann verlinken die Karten den Namen, und nur dann enthält der Eintrag `id`, die Kontonummer, und `kind`, was die Seite vorstellt (`person` oder `organisation`); sonst lautet er `{"name": "…", "page": false}`. Neben den Namen einer Organisation schreibt die Plattform «Organisation». Die Texte der Karten selbst stehen in der Katalogdatei, die die Seiten laden; dieser Aufruf enthält nur, was sich ohne eine Veröffentlichung ändert.
