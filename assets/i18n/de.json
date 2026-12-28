@@ -2864,8 +2864,8 @@
   "src": "323b05da"
  },
  "me.portfolio.kind.help": {
-  "text": "Das gibst du selbst an; entrosana prüft es nicht. Wählst du «Organisation», steht unter dem Namen, dass entrosana die Angabe nicht geprüft hat. Die Seite trägt dann den Zusatz «Organisation»; solange sie eingeschaltet ist, steht er auch in der Suche und bei Modulen neben dem Namen. Rolle und Schule erscheinen auf der Seite einer Organisation nicht. Die Auswahl wird von selbst gespeichert.",
-  "src": "cd039f5a"
+  "text": "Das gibst du selbst an; entrosana prüft es nicht. Wählst du «Organisation», steht unter dem Namen, dass entrosana die Angabe nicht geprüft hat. Über dem Namen steht dann «Organisation»; ist die Seite eingeschaltet, steht das Wort auch in der Suche und bei Modulen neben dem Namen. Rolle und Schule erscheinen auf der Seite einer Organisation nicht. Die Auswahl wird von selbst gespeichert.",
+  "src": "ebc2f2bb"
  },
  "me.portfolio.kind.legend": {
   "text": "Diese Seite stellt vor",

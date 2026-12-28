@@ -1,11 +1,11 @@
-<!-- i18n-src: 500f32dd -->
+<!-- i18n-src: 05189203 -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 28. Dezember 2026
 
-- Öffentliche Seiten haben mehr Luft und klarer getrennte Teile. Oben stehen das Bild, der Name, die Zeile über dich und die Schaltflächen, darunter eine Liste mit Beschriftungen: Rolle, Ort, Sprachen, Kontakt, Portfolio und seit wann du dabei bist. Danach beginnt jeder Abschnitt unter einer eigenen Linie. Bisher stand vieles davon klein und grau dicht beieinander.
+- Öffentliche Seiten haben mehr Luft und klarer getrennte Teile. Oben stehen das Bild, der Name, die Zeile über dich und die Schaltflächen, darunter eine Liste mit Beschriftungen: Portfolio, Kontakt, Rolle, Ort, Sprachen und seit wann du dabei bist. Danach beginnt jeder Abschnitt unter einer eigenen Linie, und die Zahl der Einträge neben der Überschrift fällt weg. Bisher stand vieles davon klein und grau dicht beieinander. Eine Schule oder Organisation, die du ohne Rolle angegeben hast, steht jetzt auch da; bisher fehlte sie, sobald es eine Zeile über dich gab.
 - Dein Profil kann jetzt mehrere Sprachen sprechen: die Zeile über dich, der Ort und die Biographie, in bis zu fünf Sprachen. Gib auf deiner Kontoseite unter «Profil» an, in welcher Sprache diese Texte sind, und wähle dann «Weitere Sprache hinzufügen». Wer deine öffentliche Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst die erste; «Auch in» führt zu den anderen. Du schreibst jede Fassung selbst; die Plattform übersetzt nicht und rät nicht. Änderst du nichts, bleibt deine Seite, wie sie ist.
 - Weitere kleine Korrekturen. Auf dem Handy stehen EN und DE auf einer öffentlichen Seite jetzt oben; bisher standen sie nur ganz unten. Bei einer langsamen Verbindung wartet die erste Seite, die du auf Deutsch öffnest, jetzt etwas länger auf ihre Texte; bisher konnten Teile davon bis zur nächsten Seite englisch bleiben. War die Plattform in zwei Tabs offen, konnte in seltenen Fällen unser eigener Wortlaut ersetzen, was du gerade in eine Checkliste geschrieben hattest; das geschieht nicht mehr.
 - Auf Deutsch spricht dich die Plattform jetzt mit «du» an: auf ihren Seiten, in den Checklisten, in diesem Handbuch und in ihren Mails. Eine Checkliste, an der du noch nicht gearbeitet hast, übernimmt den neuen Wortlaut; eine, an der du schon gearbeitet hast, bleibt, wie sie ist.

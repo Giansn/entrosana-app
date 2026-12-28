@@ -1,4 +1,4 @@
-<!-- i18n-src: af2a688f -->
+<!-- i18n-src: c4e75303 -->
 # Profil einrichten
 
 Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -54,7 +54,7 @@ Ein ausgeschalteter Abschnitt verschwindet von deiner Seite, und solange «Journ
 
 ## Eine Seite für eine Organisation
 
-Unter **Diese Seite stellt vor** wählst du, ob deine öffentliche Seite eine Person oder eine Organisation vorstellt, zum Beispiel eine Schule, einen Verein oder eine Firma. Die Wahl wird von selbst gespeichert, und die Aufzeichnung der Plattform hält sie fest. Die Seite einer Organisation trägt den Zusatz «Organisation»; solange sie eingeschaltet ist, steht er auch in der Suche und bei Modulen neben dem Namen. Die Rolle und die «Schule oder Organisation» einer Person zeigt eine solche Seite nicht; beides bleibt gespeichert, falls du zurückwechselst.
+Unter **Diese Seite stellt vor** wählst du, ob deine öffentliche Seite eine Person oder eine Organisation vorstellt, zum Beispiel eine Schule, einen Verein oder eine Firma. Die Wahl wird von selbst gespeichert, und die Aufzeichnung der Plattform hält sie fest. Auf der Seite einer Organisation steht über dem Namen «Organisation»; solange die Seite eingeschaltet ist, steht das Wort auch in der Suche und bei Modulen neben dem Namen. Die Rolle und die «Schule oder Organisation» einer Person zeigt eine solche Seite nicht; beides bleibt gespeichert, falls du zurückwechselst.
 
 Eine öffentliche Seite stellt dich vor oder eine Organisation, für die du sprechen darfst. Das gibst du selbst an; entrosana prüft es nicht. Jede Seite einer Organisation trägt deshalb unter dem Namen diesen Hinweis: «Diese Seite wurde von der Person eingerichtet, der das Konto gehört. entrosana hat nicht geprüft, ob sie für die Organisation spricht, die sie nennt.»
 

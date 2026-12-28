@@ -3,7 +3,7 @@
 // Zeilen an einem Modul von Beitragenden, «(erased)». Die Worte einer Person werden nie übersetzt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
@@ -105,6 +105,11 @@ test("eigene module: das gleis heisst im kopf der karte wie im katalog, in der s
   assert.match(readFileSync(join(ROOT, "module.html"), "utf8"), /src="\/assets\/catalogue\.js"[\s\S]*src="\/assets\/module\.js"/, "die Seite lädt den Katalog vor ihrem Skript");
 });
 
+// In der Schweiz schreibt man «ss». Die Texte der Module (cat.…) schreibt der Eigentümer; in sie redet dieser Test nicht hinein.
+test("deutsch: in unseren texten, im handbuch und im atrium steht kein ß", () => {
+  const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), pages = ["docs-site/de", "docs-dev/de", "atrium-site/de"].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true }).filter((f) => /\.(md|html|json)$/.test(f)).map((f) => join(dir, f))); assert.ok(pages.length > 50, "Seiten gefunden: " + pages.length);
+  assert.deepEqual([...Object.keys(d).filter((k) => !k.startsWith("cat.") && d[k].text.includes("ß")), ...pages.filter((f) => readFileSync(join(ROOT, f), "utf8").includes("ß"))], []);
+});
 // Eigentümer 2026-12-28: «nimm genderung weg. ich bin gründer. ersetzte inhaber mit gründer», und wo es alle meint, die Mehrzahl statt der Doppelform.
 test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und wer die plattform führt, heisst «Gründer»", () => {
   const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), say = (k) => d[k].text, names = Object.keys(d).filter((k) => /^(account|me|profile|review)\.(standing|role)\.\w+$/.test(k)); assert.equal(names.length, 32);

@@ -347,7 +347,7 @@ test("öffentliche seite: die angaben stehen beschriftet in einer liste, jede ei
   const person = { ...PROFILE, kind: "person", contact: "anna@example.org", portfolio_url: "https://mappe.example.org/anna", journal: [{ id: 1, text: "Ein Tag", created: "2026-11-02T10:00:00.000Z" }], modules: [{ slug: "wald", title: "Wald", published: "2026-11-03T10:00:00.000Z" }],
     profile: { ...PROFILE.profile, role: "teacher", org: "Schule am See", langs: ["de", "fr"] } };
   const p = await shown(person); assert.deepEqual(p.errors, []);
-  assert.deepEqual(facts(p), [["Role", "Teacher · Schule am See"], ["Place", "Biel"], ["Languages", "de\u00a0· fr"], ["Contact", "anna@example.org"], ["Portfolio", "mappe.example.org/anna"], ["Joined", "01.12.2026"]]);
+  assert.deepEqual(facts(p), [["Portfolio", "mappe.example.org/anna"], ["Contact", "anna@example.org"], ["Role", "Teacher · Schule am See"], ["Place", "Biel"], ["Languages", "de\u00a0· fr"], ["Joined", "01.12.2026"]]);
   const list = p.all((n) => n.className === "pfacts"); assert.equal(list.length, 1); assert.equal(list[0].tag, "dl"); for (const d of list[0].children) assert.deepEqual([d.tag, ...d.children.map((c) => c.tag)], ["div", "dt", "dd"]);
   assert.equal(p.text().split("01.12.2026").length, 2, "das Datum des Beitritts steht einmal da"); assert.doesNotMatch(p.text(), /on the platform since|public entr|\d published/);
   // Die Liste steht zwischen dem Kopf und dem ersten Abschnitt.
@@ -356,9 +356,17 @@ test("öffentliche seite: die angaben stehen beschriftet in einer liste, jede ei
   const bare = await shown({ ...PROFILE, kind: "person", sections: [], links: [], works: [], profile: { org: "", role: "", about: "", bio: "", place: "", website: "", langs: [] } }); assert.deepEqual(bare.errors, []);
   assert.deepEqual(facts(bare), [["Contact", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"], ["Joined", "01.12.2026"]]);
   // Nur die Schule, ohne Rolle: die Zeile trägt das Wort ihres Feldes. Bisher fehlte die Angabe, sobald jemand eine Zeile über sich hatte, und das Handbuch sagt, dass sie da steht.
-  const school = await shown({ ...PROFILE, kind: "person", profile: { ...PROFILE.profile, org: "Schule am See" } }); assert.deepEqual(facts(school)[0], ["School or organisation", "Schule am See"]);
+  const school = await shown({ ...PROFILE, kind: "person", profile: { ...PROFILE.profile, org: "Schule am See" } }); assert.deepEqual(facts(school).slice(0, 2), [["Contact", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"], ["School or organisation", "Schule am See"]]);
   // Ohne eine Zeile über sich steht die Rolle gross unter dem Namen, und dann nicht noch einmal in der Liste.
-  const role = await shown({ ...person, profile: { ...person.profile, about: "" } }); assert.equal(role.all((n) => n.className === "hero__line")[0].textContent, "Teacher · Schule am See"); assert.equal(facts(role)[0][0], "Place");
+  const role = await shown({ ...person, profile: { ...person.profile, about: "" } }); assert.equal(role.all((n) => n.className === "hero__line")[0].textContent, "Teacher · Schule am See"); assert.deepEqual(facts(role).map(([label]) => label), ["Portfolio", "Contact", "Place", "Languages", "Joined"]);
+});
+// Wohin ein Knopf führt, soll man lesen können, bevor man ihn drückt. Am Telefon war «Portfolio» auf dem ersten Bildschirm und seine Adresse vier Zeilen tiefer, unter dem Rand (Leser, 2026-12-28).
+test("öffentliche seite: zuoberst in der liste stehen die adressen der knöpfe, in der reihenfolge der knöpfe", async () => {
+  for (const kind of ["person", "organisation"]) for (const contact of ["anna@example.org", ""]) for (const portfolio_url of ["https://mappe.example.org/anna", ""]) {
+    const p = await shown({ ...PROFILE, kind, contact, portfolio_url, profile: { ...PROFILE.profile, role: "teacher", langs: ["de"] } }); assert.deepEqual(p.errors, []);
+    const buttons = p.all((n) => n.className === "hero__act")[0].children.filter((n) => !n.hidden).map((n) => n.textContent.split(" ")[0]); assert.deepEqual(buttons, portfolio_url ? ["Portfolio", "Contact"] : ["Contact"]);
+    assert.deepEqual(facts(p).map(([label]) => label), [...buttons, "Role", "Place", "Languages", "Joined"], JSON.stringify({ kind, contact, portfolio_url }));
+  }
 });
 
 // Der Satz über das Postfach stand unter dem Knopf; jetzt steht er in der Zeile «Contact». Wer die Seite hört, bekommt ihn weiter mit dem Knopf (Regel: jeder Weg zu info@ sagt, dass ein LLM das Postfach lesen kann).

@@ -290,7 +290,7 @@ test("öffentliche seite: gibt es einen text nur in einer anderen fassung, ersch
 test("öffentliche seite: eine angabe ohne wert in dieser fassung verschwindet samt ihrer beschriftung und kommt mit der anderen zurück", async () => {
   for (const words of [null, DE]) {
     const s = await shown({ profile: { ...PERSON.profile, place: "" }, text_lang: "fr", texts: { it: { about: "", place: "Bienna", bio: "" } } }, words), [role, place, contact, since] = words ? ["Rolle", "Ort", "Kontakt", "Dabei seit"] : ["Role", "Place", "Contact", "Joined"];
-    assert.deepEqual(s.labels(), [role, contact, since]); assert.doesNotMatch(s.p.all((n) => n.className === "pfacts")[0].children.filter((n) => !n.hidden).map((n) => n.textContent).join(), /Bienna/); s.swap("Italiano"); assert.deepEqual([s.labels(), s.head().place], [[role, place, contact, since], ["Bienna", "it"]]); s.swap("Français"); assert.deepEqual(s.labels(), [role, contact, since]);
+    assert.deepEqual(s.labels(), [contact, role, since]); assert.doesNotMatch(s.p.all((n) => n.className === "pfacts")[0].children.filter((n) => !n.hidden).map((n) => n.textContent).join(), /Bienna/); s.swap("Italiano"); assert.deepEqual([s.labels(), s.head().place], [[contact, role, place, since], ["Bienna", "it"]]); s.swap("Français"); assert.deepEqual(s.labels(), [contact, role, since]);
   }
 });
 test("öffentliche seite einer organisation: der satz, dass niemand sie geprüft hat, bleibt in der sprache der seite, gleich welche fassung dasteht", async () => {

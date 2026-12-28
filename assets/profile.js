@@ -1,8 +1,8 @@
 /* profile.js — /p/<id>: das öffentliche Profil einer Person, als Portfolio.
  *
  * Ohne Marke lesbar. Oben Bild, Stand, Name, die eine Zeile und die Knöpfe;
- * darunter die Angaben als Liste mit Beschriftung (Rolle, Ort, Sprachen, Kontakt,
- * Portfolio, Beitritt); dann die Abschnitte, jeder unter einer eigenen Linie: die
+ * darunter die Angaben als Liste mit Beschriftung (Portfolio, Kontakt, Rolle, Ort,
+ * Sprachen, Beitritt); dann die Abschnitte, jeder unter einer eigenen Linie: die
  * Biographie als Prosa, Dokumente, Links, Werke, die veröffentlichten Module als
  * Schaufenster, angereichert aus dem Katalog per Slug, und die öffentlichen
  * Journaleinträge als Zeitleiste. So seit 2026-12-28 (Eigentümer: «too squished.
@@ -117,10 +117,6 @@
     // Beitritt ein zweites Mal nannte. Was die Person nicht angegeben hat, fehlt mitsamt der Beschriftung; Aufzeichnungen liegen auf ihrem Gerät und stehen nie hier.
     var facts = el("dl", "pfacts");
     function fact(label, value) { var d = el("div", "pfact"), v = el("dd"); d.appendChild(el("dt", null, label)); v.appendChild(value); d.appendChild(v); facts.appendChild(d); return d; }
-    // Die Beschriftung ist das Wort des Feldes auf /me: «Rolle» passt auch zu Eltern und Lernenden, «Arbeit» nicht.
-    var fWork = any("about") && job ? fact(role ? t("profile.fact.role", "Role") : t("profile.fact.org", "School or organisation"), el("span", null, job)) : null;
-    var fPlace = any("place") ? fact(t("profile.fact.place", "Place"), place) : null;
-    if (pr.langs && pr.langs.length) fact(t("profile.fact.langs", "Languages"), el("span", null, pr.langs.map(langName).join("\u00a0· ")));   // der Punkt bleibt am Ende der Zeile, wenn sie umbricht
     // Eine Adresse bricht an ihren Fugen: nach «@», nach «/» und nach jedem Punkt, ausser dem vor der Endung des Rechnernamens (<wbr>). Am schmalen Telefon stand sonst
     // «vorname@beispielschule.co» und darunter ein einzelnes «m» (Manager, 2026-12-28).
     function where(text) {
@@ -129,21 +125,9 @@
         .forEach(function (part, i) { if (i) n.appendChild(document.createElement("wbr")); n.appendChild(document.createTextNode(part)); });
       return n;
     }
-    // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
-    // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
-    // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
-    // An einer Organisationsseite heisst er nach dem, den er erreicht: das Konto, nicht die Organisation.
-    // An wen er geht, steht in der Zeile «Kontakt»; dass ein LLM das Postfach lesen kann, wird mit dem Knopf auch vorgelesen.
+    // Zwei Knöpfe, und zuoberst in der Liste die zwei Zeilen, die zu ihnen gehören, in derselben Reihenfolge: am Telefon steht die Adresse so gleich unter den Knöpfen und
+    // meistens noch auf dem ersten Bildschirm (Leser, 2026-12-28: bei 390 × 664 endete «Portfolio» bei 454 px und seine Adresse erst bei 782).
     var act = el("div", "hero__act"), cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
-    // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
-    // Kopie, Betreff und Text im Brief des Besuchers aus.
-    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); fact(t("profile.fact.contact", "Contact"), where(p.contact)); }
-    else {
-      var via = el("span", null, t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read")); via.id = "pf-via";
-      cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); cb.setAttribute("aria-describedby", "pf-via"); fact(t("profile.fact.contact", "Contact"), via);
-    }
-    act.appendChild(cb); hero.appendChild(act); sec.appendChild(hero);
-
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
     // link»): der erste Knopf im Kopf, und nur, wenn das Konto eine Adresse eingetragen hat. Er steht über «Contact» auf der
     // Höhe des Namens (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»), am Telefon neben ihm.
@@ -155,9 +139,28 @@
       // Vorgelesen wird die Adresse am Stück: aus der gezeigten, mit ihren Fugen, wurde «mappe. example.org/ anna» (elfter Leser, 2026-12-28).
       var whole = el("span", null, to); whole.id = "pf-to"; whole.hidden = true;
       pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; pb.setAttribute("aria-describedby", "pf-to"); ar.setAttribute("aria-hidden", "true");
-      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.appendChild(whole);
+      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.appendChild(pb); act.appendChild(whole);
       cb.className = "btn btn--ghost"; fact(t("profile.fact.portfolio", "Portfolio"), where(to));
     }
+
+    // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
+    // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
+    // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
+    // An einer Organisationsseite heisst er nach dem, den er erreicht: das Konto, nicht die Organisation.
+    // An wen er geht, steht in der Zeile «Kontakt»; dass ein LLM das Postfach lesen kann, wird mit dem Knopf auch vorgelesen.
+    // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
+    // Kopie, Betreff und Text im Brief des Besuchers aus.
+    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); fact(t("profile.fact.contact", "Contact"), where(p.contact)); }
+    else {
+      var via = el("span", null, t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read")); via.id = "pf-via";
+      cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); cb.setAttribute("aria-describedby", "pf-via"); fact(t("profile.fact.contact", "Contact"), via);
+    }
+    act.appendChild(cb); hero.appendChild(act); sec.appendChild(hero);
+
+    // Die Beschriftung ist das Wort des Feldes auf /me: «Rolle» passt auch zu Eltern und Lernenden, «Arbeit» nicht.
+    var fWork = any("about") && job ? fact(role ? t("profile.fact.role", "Role") : t("profile.fact.org", "School or organisation"), el("span", null, job)) : null;
+    var fPlace = any("place") ? fact(t("profile.fact.place", "Place"), place) : null;
+    if (pr.langs && pr.langs.length) fact(t("profile.fact.langs", "Languages"), el("span", null, pr.langs.map(langName).join("\u00a0· ")));   // der Punkt bleibt am Ende der Zeile, wenn sie umbricht
     if (p.since) fact(t("profile.fact.since", "Joined"), el("span", null, dmy(p.since)));
     sec.appendChild(facts);
 

@@ -53,7 +53,7 @@ Switching a section off takes it off your page, and the platform's search no lon
 
 ## A page for an organisation
 
-Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own, and the platform's record notes it. An organisation's page carries the tag «organisation»; while the page is on, the tag also stands in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
+Under **This page presents** you choose whether your public page presents a person or an organisation, such as a school, an association or a company. The choice saves on its own, and the platform's record notes it. An organisation's page says «organisation» above the name; while the page is on, the word also stands as a tag in the search and beside the name on modules. The page leaves out the role and the «organisation or school» of a person; both stay stored in case you switch back.
 
 A public page presents you, or an organisation you may speak for. You state this yourself, and entrosana does not check it. Every organisation's page therefore carries this line below the name: «This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.»
 

@@ -115,8 +115,6 @@
 .solo--page .cards{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) }   /* so viele Karten, wie in den Teil neben der Überschrift passen */
 .bio{ max-width:62ch; margin:0; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
 
-/* Ein Telefon quer hat wenig Höhe: dort steht das Bild schon neben den Texten, sonst liegt der Satz unter dem Namen einer Organisation unter dem Rand (568 × 320). */
-@media (min-width:30em) and (max-height:26em){ .hero__id{ flex-basis:14rem } }
 @media (min-width:45em){
   .hero{ padding-top:1.8rem }
   .hero__av{ width:7.5rem; height:7.5rem; margin-bottom:0; font-size:2.6rem }
@@ -135,6 +133,9 @@
   .solo--page .psect > .psect__h{ grid-column:1; grid-row:1 / span 2; margin:0 }
   .solo--page .psect__s{ margin:0 0 1.1rem }
 }
+/* Ein Telefon quer hat wenig Höhe: das Bild ist klein und steht schon ab 30em neben den Texten, nah bei ihnen, damit auch ein langes Wort im Namen daneben Platz hat. Sonst liegt der
+   Satz unter dem Namen einer Organisation unter dem Rand (568 × 320). Zuletzt, denn das gilt auch über 45em. */
+@media (min-width:30em) and (max-height:26em){ .hero{ column-gap:1.4rem } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem } .hero__id{ flex-basis:14rem } }
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */
 .pfr{ margin:0; padding-top:1.6rem; border-top:1px solid var(--line-ui); font-size:.88rem; color:var(--muted) }

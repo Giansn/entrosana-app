@@ -114,7 +114,7 @@
         r.addEventListener("change", function () { if (!r.checked || want === k[0]) return; want = k[0]; apply(want); run(); });
         radios[k[0]] = r; l.appendChild(r); l.appendChild(el("span", null, k[1])); set.appendChild(l);
       });
-      set.appendChild(el("p", "help", t("me.portfolio.kind.help", "You state this yourself; entrosana does not check it, and an organisation's page says so below the name. The page carries the tag «organisation», which also stands in the search and beside the name on modules while the page is on. The role and school of a person are left out. The choice saves on its own.")));
+      set.appendChild(el("p", "help", t("me.portfolio.kind.help", "You state this yourself; entrosana does not check it, and an organisation's page says so below the name. Above the name it says «organisation»; while the page is on, the word also stands in the search and beside the name on modules. The role and school of a person are left out. The choice saves on its own.")));
       kindBox.appendChild(set); kindBox.appendChild(out);
       apply(stored.kind);
     }

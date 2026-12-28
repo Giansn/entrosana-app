@@ -8246,8 +8246,8 @@
   "at": "assets/portfolio.js:228"
  },
  "me.portfolio.kind.help": {
-  "text": "You state this yourself; entrosana does not check it, and an organisation's page says so below the name. The page carries the tag «organisation», which also stands in the search and beside the name on modules while the page is on. The role and school of a person are left out. The choice saves on its own.",
-  "src": "cd039f5a",
+  "text": "You state this yourself; entrosana does not check it, and an organisation's page says so below the name. Above the name it says «organisation»; while the page is on, the word also stands in the search and beside the name on modules. The role and school of a person are left out. The choice saves on its own.",
+  "src": "ebc2f2bb",
   "where": [
    "assets/portfolio.js"
   ],
@@ -15903,7 +15903,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:179"
+  "at": "assets/profile.js:182"
  },
  "profile.about.titleOrg": {
   "text": "About",
@@ -15914,7 +15914,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:179"
+  "at": "assets/profile.js:182"
  },
  "profile.also": {
   "text": "Also in:",
@@ -15947,7 +15947,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:239"
+  "at": "assets/profile.js:242"
  },
  "profile.contact.button": {
   "text": "Contact contributor",
@@ -15958,7 +15958,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:137"
+  "at": "assets/profile.js:130"
  },
  "profile.contact.buttonHolder": {
   "text": "Contact the account holder",
@@ -15969,7 +15969,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:137"
+  "at": "assets/profile.js:130"
  },
  "profile.contact.subject": {
   "text": "Via the entrosana platform",
@@ -15980,7 +15980,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:140"
+  "at": "assets/profile.js:153"
  },
  "profile.contact.subjectHub": {
   "text": "For {name} (entrosana platform)",
@@ -15991,7 +15991,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:143"
+  "at": "assets/profile.js:156"
  },
  "profile.contact.via": {
   "text": "via info@entrosana.com, a mailbox that a large language model (LLM) can read",
@@ -16002,7 +16002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:142"
+  "at": "assets/profile.js:155"
  },
  "profile.contrib.sub": {
   "text": "Modules published under this name.",
@@ -16013,7 +16013,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:233"
+  "at": "assets/profile.js:236"
  },
  "profile.contrib.title": {
   "text": "Contributions",
@@ -16024,7 +16024,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:232"
+  "at": "assets/profile.js:235"
  },
  "profile.day.today": {
   "text": "Today",
@@ -16057,7 +16057,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:186"
+  "at": "assets/profile.js:189"
  },
  "profile.eyebrow": {
   "text": "Profile",
@@ -16079,7 +16079,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:140"
+  "at": "assets/profile.js:153"
  },
  "profile.fact.langs": {
   "text": "Languages",
@@ -16090,7 +16090,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:123"
+  "at": "assets/profile.js:163"
  },
  "profile.fact.org": {
   "text": "School or organisation",
@@ -16101,7 +16101,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:121"
+  "at": "assets/profile.js:161"
  },
  "profile.fact.place": {
   "text": "Place",
@@ -16112,7 +16112,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:122"
+  "at": "assets/profile.js:162"
  },
  "profile.fact.portfolio": {
   "text": "Portfolio",
@@ -16123,7 +16123,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:159"
+  "at": "assets/profile.js:143"
  },
  "profile.fact.role": {
   "text": "Role",
@@ -16134,7 +16134,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:121"
+  "at": "assets/profile.js:161"
  },
  "profile.fact.since": {
   "text": "Joined",
@@ -16145,7 +16145,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:161"
+  "at": "assets/profile.js:164"
  },
  "profile.file.download": {
   "text": "download",
@@ -16156,7 +16156,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:193"
+  "at": "assets/profile.js:196"
  },
  "profile.file.noExt": {
   "text": "file",
@@ -16167,7 +16167,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:189"
+  "at": "assets/profile.js:192"
  },
  "profile.file.preview": {
   "text": "preview",
@@ -16178,7 +16178,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:193"
+  "at": "assets/profile.js:196"
  },
  "profile.journal.edited": {
   "text": "edited",
@@ -16189,7 +16189,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:253"
+  "at": "assets/profile.js:256"
  },
  "profile.journal.title": {
   "text": "Journal",
@@ -16200,7 +16200,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:249"
+  "at": "assets/profile.js:252"
  },
  "profile.kind.notChecked": {
   "text": "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.",
@@ -16233,7 +16233,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:205"
+  "at": "assets/profile.js:208"
  },
  "profile.links.website": {
   "text": "Website",
@@ -16244,7 +16244,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:203"
+  "at": "assets/profile.js:206"
  },
  "profile.none.sub": {
   "text": "The address needs a number, like /p/2, or a name, like /contributors/anna_meier.",
@@ -16343,7 +16343,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:153"
+  "at": "assets/profile.js:137"
  },
  "profile.report": {
   "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}, a mailbox that a large language model (LLM) can read.",
@@ -16354,7 +16354,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:266"
+  "at": "assets/profile.js:269"
  },
  "profile.role.developer": {
   "text": "Developer",
@@ -16497,7 +16497,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:270"
+  "at": "assets/profile.js:273"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -16508,7 +16508,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:270"
+  "at": "assets/profile.js:273"
  },
  "profile.works.title": {
   "text": "Works and papers",
@@ -16519,7 +16519,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:218"
+  "at": "assets/profile.js:221"
  },
  "project.addbar.hint": {
   "text": "The circle marks a task as done. p1 to p4 is its priority, p1 the most urgent. Drag a card to move it.",
