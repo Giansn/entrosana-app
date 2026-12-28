@@ -168,6 +168,7 @@
 (function () {
   var rail = document.querySelector(".rail"), list = rail && rail.querySelector(".rail__list");
   if (!list) return;
+  list.tabIndex = -1;   // Firefox hielt mit Tab sonst auch auf dem Kasten selbst; die Einträge darin sind der Halt
 
   var MIN = 26;
   var bar = document.createElement("div");

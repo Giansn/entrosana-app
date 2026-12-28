@@ -111,6 +111,11 @@ test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und we
   for (const k of [...names, "cards.contact.contributors.one", "page.contributor.title"]) assert.doesNotMatch(say(k), /\/|\*|:|_|\bInhaber|[a-zäöü]In(nen)?\b|(er|or)in(nen)?\b/, k);
   for (const at of ["account", "me", "profile", "review"]) assert.deepEqual(["owner", "collector", "contributor", "reviewer"].map((k) => say(at + ".standing." + k)), ["Gründer", "Sammler", "Beitragende", at === "review" ? "Prüfende" : "Team"], at);
   for (const at of ["me", "profile"]) assert.deepEqual(["developer", "researcher", "socialWorker", "student", "teacher"].map((k) => say(at + ".role." + k)), ["Entwickler", "Forscher", "Sozialarbeiter", "Lernende", "Lehrperson"], at);
+  // Das Handbuch zählt die Auswahl der Kontoseite auf: in derselben Reihenfolge und mit denselben Worten, in beiden Sprachen.
+  const me = readFileSync(join(ROOT, "assets", "me.js"), "utf8"), keys = [...me.slice(me.indexOf("var ROLES"), me.indexOf("var ROLES") + 1500).matchAll(/t\("(me\.role\.\w+)"/g)].map((m) => m[1]); assert.equal(keys.length, 8, "die Auswahl der Rollen steht nicht mehr, wo dieser Test sie sucht");
+  for (const h of ["docs-site", "docs-dev"]) for (const [file, words, start] of [["get-started/set-up-your-profile.md", EN, "| Role |"], ["de/get-started/set-up-your-profile.md", d, "| Rolle |"]]) {
+    const row = readFileSync(join(ROOT, h, file), "utf8").split("\n").find((l) => l.startsWith(start)); assert.ok(row, h + "/" + file); assert.ok(row.toLowerCase().includes(keys.map((k) => words[k].text).join(", ").toLowerCase()), h + "/" + file + ": " + row);
+  }
 });
 
 // G3: beim zweiten Besuch ist das Wörterbuch da, bevor die Seite selbst übersetzt ist. Die Übersicht nahm die Worte verborgener Absätze aus dem Element

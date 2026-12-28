@@ -164,7 +164,7 @@ const rolling = async (inside, outside, { active = false, top = 0 } = {}) => {
   return { p, list, rail, on, seen, roll, marks: () => ["is-more", "is-past", "has-scroll", "is-scrolling"].filter((c) => rail.classList.contains(c)), moved: () => scrolled };
 };
 test("leiste: passt alles, ist nichts angezeigt; sonst sagt die liste, wo es weitergeht, und nach dem rollen verschwindet der griff wieder", async () => {
-  assert.ok(C > 0, "das Stück für die Liste fehlt"); let k = await rolling(400, 400); assert.deepEqual(k.marks(), []); assert.deepEqual(k.seen[0].of, [k.list, ...k.list.children], "wächst ein Eintrag, sieht die Leiste nach");
+  assert.ok(C > 0, "das Stück für die Liste fehlt"); let k = await rolling(400, 400); assert.deepEqual(k.marks(), []); assert.deepEqual(k.seen[0].of, [k.list, ...k.list.children], "wächst ein Eintrag, sieht die Leiste nach"); assert.equal(k.list.tabIndex, -1, "Firefox hielte mit Tab auch auf dem Kasten, ohne einen Namen dafür");
   k = await rolling(500, 400); assert.deepEqual(k.marks(), ["is-more", "has-scroll"]); k.roll(40); assert.deepEqual(k.marks(), ["is-more", "is-past", "has-scroll", "is-scrolling"]); k.roll(100); assert.deepEqual(k.marks(), ["is-past", "has-scroll", "is-scrolling"], "am Ende kommt nichts mehr");
   const grip = k.rail.children[0].children[0].style; assert.deepEqual([k.rail.children[0].className, grip.height, grip.transform], ["rail__scroll", "320px", "translateY(170px)"], "der Griff steht am Ende der Liste, unter der Marke"); await k.p.advance(800); assert.deepEqual(k.marks(), ["is-past", "has-scroll"]);
   // Das Fenster wird höher, oder eine Gruppe klappt zu: alles passt wieder.

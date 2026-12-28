@@ -9,7 +9,7 @@ Einen Namen brauchen Sie, bevor Sie etwas vorschlagen oder beitragen, denn Ihre 
 |---|---|---|
 | Name | überall, wo Ihre Arbeit erscheint | 2 bis 120 Zeichen; «entrosana» darf nur in den Namen des Teams vorkommen |
 | Schule oder Organisation | öffentliche Seite und Suche | 200 |
-| Rolle | öffentliche Seite und Suche: Lehrperson, Schulleitung, Lernende/r, Elternteil, Sozialarbeiter/in, Entwickler/in, Forscher/in, Andere Rolle | eine aus der Liste |
+| Rolle | öffentliche Seite und Suche: Lehrperson, Schulleitung, Lernende, Elternteil, Sozialarbeiter, Entwickler, Forscher, Andere Rolle | eine aus der Liste |
 | Eine Zeile über Sie | öffentliche Seite und Suche | 280 |
 | Biographie | öffentliche Seite | 4’000 |
 | Ort | öffentliche Seite; bei einer Organisation auch die Suche | 120 |

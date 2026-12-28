@@ -338,10 +338,9 @@
   function turn(p) {
     var seed = p && seeds[p.seed], list = p && (p.tasks || p.steps), title = p && p.tasks ? "name" : "title";
     if (!seed || !seed.steps || !Array.isArray(list)) return false;
-    var book = I.lang === "en" ? 2 : I.book(); if (!book) return false;       // ohne Wörterbuch ist auch die Vorlage englisch
-    // Mit dem Wörterbuch eines früheren Stands steht ein Schritt, den das Team seither in beiden Sprachen neu sagte, auf dieser Seite englisch zwischen deutschen, und ein
-    // Häkchen hielt ihn dort fest (zehnter Leser). Fehlt der Vorlage so eine Übersetzung, wartet die Liste auf die nächste Seite, die das heutige Wörterbuch hat.
-    var waits = book < 2 && [seed].concat(seed.steps).some(function (s, i) { return (i ? ["t", "n", "i"] : ["title"]).some(function (f) { return s[f] && !(s.__en && s.__en[f]); }); });
+    // Ohne Wörterbuch ist auch die Vorlage englisch. Mit dem eines früheren Stands steht ein Schritt, den das Team seither in beiden Sprachen neu sagte, auf dieser Seite
+    // englisch zwischen deutschen, und ein Häkchen hielt ihn dort fest (zehnter Leser). Fehlt der Vorlage so eine Übersetzung, wartet die Liste auf die nächste Seite.
+    var waits = I.lang !== "en" && I.book() < 2 && [seed].concat(seed.steps).some(function (s, i) { return (i ? ["t", "n", "i"] : ["title"]).some(function (f) { return s[f] && !(s.__en && s.__en[f]); }); });
     // Zuerst, was sich ohne Wörterbuch sehen lässt: an einer unberührten Karte steht neben ihren Texten nur, was jede hat.
     var own = list.some(function (x, i) {
       var as = { order: i, child_order: i, priority: 1, section_id: "pending" };
