@@ -308,7 +308,7 @@
   "src": "70cbec8a"
  },
  "cards.contact.contributors.other": {
-  "text": "Beitragende",
+  "text": "Beigetragen von",
   "src": "8a060bfb"
  },
  "cards.contact.files.one": {
@@ -468,7 +468,7 @@
   "src": "c30a51cf"
  },
  "cat.contribute.work-out-a-module.facts.0.1": {
-  "text": "Lehrpersonen, Sozialarbeitende und alle, die mit Lernenden Unterricht oder Projekte durchführen",
+  "text": "Lehrpersonen, Sozialarbeiter und alle, die mit Lernenden Unterricht oder Projekte durchführen",
   "src": "06fd9601"
  },
  "cat.contribute.work-out-a-module.facts.1.0": {
@@ -2432,7 +2432,7 @@
   "src": "f7fedd80"
  },
  "me.hold.object": {
-  "text": "Wenn du widersprechen möchtest, schreib an {mail} und sag, warum. Eine Person aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen.",
+  "text": "Wenn du widersprechen möchtest, schreib an {mail} und sag, warum. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen.",
   "src": "88d20401"
  },
  "me.hold.public": {
@@ -2512,7 +2512,7 @@
   "src": "791eff3c"
  },
  "me.info.where": {
-  "text": "Wo deine Daten liegen und wo sie verarbeitet werden: Deine Daten liegen auf einem virtuellen Server in der Schweiz, den wir bei Infomaniak Network SA (Genf) mieten. Die nächtliche Sicherung liegt verschlüsselt bei GitHub (USA), das sie nicht lesen kann. Weitere Kopien, nicht alle davon verschlüsselt, liegen auf unseren eigenen Rechnern in der Schweiz. Die Auslieferung läuft über Cloudflare (USA), unser Code liegt bei GitHub (USA), und Mail an uns kann Claude lesen, ein grosses Sprachmodell (LLM), das Anthropic (USA) betreibt, bevor eine Person entscheidet. Hinweise aus unseren Postfächern können über Telegram laufen, einen Anbieter ausserhalb des EWR.",
+  "text": "Wo deine Daten liegen und wo sie verarbeitet werden: Deine Daten liegen auf einem virtuellen Server in der Schweiz, den wir bei Infomaniak Network SA (Genf) mieten. Die nächtliche Sicherung liegt verschlüsselt bei GitHub (USA), das sie nicht lesen kann. Weitere Kopien, nicht alle davon verschlüsselt, liegen auf unseren eigenen Rechnern in der Schweiz. Die Auslieferung läuft über Cloudflare (USA), unser Code liegt bei GitHub (USA), und Mail an uns kann Claude lesen, ein grosses Sprachmodell (LLM), das Anthropic (USA) betreibt, bevor ein Mensch entscheidet. Hinweise aus unseren Postfächern können über Telegram laufen, einen Anbieter ausserhalb des EWR.",
   "src": "75f502fa"
  },
  "me.invite.accepted": {
@@ -3228,7 +3228,7 @@
   "src": "8114c195"
  },
  "me.signIn.ageHelp": {
-  "text": "Pflicht. Die Plattform speichert kein Alter; sie fragt nur danach. Jüngere Lernende nehmen über Lehrpersonen oder Eltern teil, die das Konto führen.",
+  "text": "Pflicht. Die Plattform speichert kein Alter; sie fragt nur danach. Jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
   "src": "39dd1c17"
  },
  "me.signIn.badAge": {
@@ -4764,11 +4764,11 @@
   "src": "d16321ca"
  },
  "page.guidelines.aPersonDecidesWith": {
-  "text": "Eine Person entscheidet, mit Begründung; veröffentlichen kann nur der Gründer.",
+  "text": "Ein Mensch entscheidet, mit Begründung; veröffentlichen kann nur der Gründer.",
   "src": "09540a33"
  },
  "page.guidelines.aPersonOnOurTeam": {
-  "text": "Über jeden Vorschlag entscheidet eine Person aus unserem Team; wir veröffentlichen nichts, was Menschenrechte verletzt.",
+  "text": "Über jeden Vorschlag entscheidet ein Mensch aus unserem Team; wir veröffentlichen nichts, was Menschenrechte verletzt.",
   "src": "5ac9fe2b"
  },
  "page.guidelines.accountsAndData": {
@@ -4784,7 +4784,7 @@
   "src": "62535e8a"
  },
  "page.guidelines.anyoneWithAnE2": {
-  "text": "Alle mit einer E-Mail-Adresse. Für die Registrierung genügt eine Mail, ohne Passwort. Konten sind für Personen ab 13 Jahren; jüngere Lernende nehmen über Lehrpersonen oder Eltern teil, die das Konto führen.",
+  "text": "Alle mit einer E-Mail-Adresse. Für die Registrierung genügt eine Mail, ohne Passwort. Konten sind für Personen ab 13 Jahren; jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
   "src": "60174076"
  },
  "page.guidelines.conduct": {
@@ -4800,7 +4800,7 @@
   "src": "33ea2828"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Kritisiere die Arbeit, nicht die Person. Meldungen zu einem Modul gehen über das Formular auf der Seite des Moduls an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann; über die Antwort entscheiden Personen aus unserem Team. Eine öffentliche Seite stellt dich vor oder eine Organisation, für die du sprechen darfst. Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Eine Person aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen.",
+  "text": "Kritisiere die Arbeit, nicht die Person. Meldungen zu einem Modul gehen über das Formular auf der Seite des Moduls an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann; über die Antwort entscheiden Menschen aus unserem Team. Eine öffentliche Seite stellt dich vor oder eine Organisation, für die du sprechen darfst. Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen.",
   "src": "eb8c12cb"
  },
  "page.guidelines.everythingInTheHub": {
@@ -5180,7 +5180,7 @@
   "src": "ed4d765c"
  },
  "page.start.entrosanaBringsLessonsInto": {
-  "text": "Eine erste Lektion kannst du heute schon ausprobieren, mit Folien und einem Arbeitsblatt. Weitere entstehen auf Anfrage gemeinsam mit Schulen und Familien, zu Natur, Technik und Zusammenleben.",
+  "text": "Eine erste Lektion könnt ihr heute schon ausprobieren, mit Folien und einem Arbeitsblatt. Weitere entstehen auf Anfrage gemeinsam mit Schulen und Familien, zu Natur, Technik und Zusammenleben.",
   "src": "ef3416f4"
  },
  "page.start.entrosanaHome": {

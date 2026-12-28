@@ -22,6 +22,6 @@ Von der Idee zu einem Vorschlag, den das Team lesen kann. Senden kannst du ihn, 
 
 - **Zurückziehen** kannst du den Vorschlag auf der Statusseite, solange er nicht entschieden ist.
 - **Namensnennung wählen:** Du bestimmst, was mit dem Modul geschieht, falls du dein Konto einmal löschst: Es bleibt unter deinem Namen im Katalog, oder es wird mitgelöscht. Das Formular fragt schon danach; schaltest du es dort nicht ein, wird das Modul mitgelöscht.
-- **Um den Stand «Beitragende» bewerben** kannst du dich auf deiner Kontoseite, falls du ihn noch nicht hast; ohne ihn wird dein Modul nicht veröffentlicht.
+- **Deine Bewerbung** um den Stand «Beitragende» schreibst du auf deiner Kontoseite, falls du ihn noch nicht hast; ohne ihn wird dein Modul nicht veröffentlicht.
 
 > **Warning:** Mit dem Senden bist du einverstanden, dass dein Vorschlag unter der Lizenz AGPL-3.0 und unter deinem Namen erscheint, wenn er veröffentlicht wird. Bist du noch nicht 18, muss auch deine gesetzliche Vertretung, in der Regel ein Elternteil, einverstanden sein. Sende nur, woran du die Rechte hast.

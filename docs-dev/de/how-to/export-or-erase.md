@@ -20,4 +20,4 @@ Die Zeilen in der Aufzeichnung der Plattform bleiben, mit deiner Kontonummer und
 
 Ein Konto, bei dem sich 24 Monate lang niemand anmeldet, erhält einen Hinweis per Mail. Meldet sich in den drei Monaten danach niemand an, wird das Konto auf dieselbe Weise gelöscht; für deine Module gilt die Wahl, die auf der Statusseite steht. Ohne Hinweis wird nichts gelöscht: Die drei Monate zählen ab der Mail, die hinausging.
 
-> **Owner:** Das Konto des Gründers lässt sich hier nicht löschen; zuerst muss die Plattform auf dem Server jemand anderem übergeben werden.
+> **Owner:** Das Konto des Gründers lässt sich hier nicht löschen; zuerst muss er auf dem Server seine Rechte an ein anderes Konto weitergeben.

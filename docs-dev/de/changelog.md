@@ -1,10 +1,11 @@
-<!-- i18n-src: 11dccad1 -->
+<!-- i18n-src: 608ef506 -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 28. Dezember 2026
 
+- Auf Deutsch spricht dich die Plattform jetzt mit «du» an: auf ihren Seiten, in den Checklisten, in diesem Handbuch und in ihren Mails. Eine Checkliste, an der du noch nicht gearbeitet hast, übernimmt den neuen Wortlaut; eine, an der du schon gearbeitet hast, bleibt, wie sie ist.
 - Lässt sich die Sprache, die du mit EN oder DE wählst, gerade nicht in deinem Konto speichern, bleibt deine Wahl in diesem Browser erhalten, und die nächste Seite, die du öffnest, versucht es noch einmal. Bisher galt wieder die alte Sprache, sobald du deine Kontoseite geöffnet hast. Hast du die Plattform ohne Anmeldung über einen Link geöffnet, der die Sprache vorgibt, und wählst du später eine andere, bleibt es jetzt bei deiner Wahl.
 - Kleinere Korrekturen. Hast du einen Schritt einer Checkliste umgeschrieben, bleibt er, wie du ihn geschrieben hast, auch wenn er jetzt genauso lautet wie unserer in der anderen Sprache. Eine Checkliste, an der du noch nicht gearbeitet hast, übernimmt es jetzt, wenn wir einen Schritt ändern, hinzufügen oder weglassen. Der Titel eines Schritts wird nur noch gespeichert, wenn du darin etwas geschrieben hast; bisher konnte schon ein Klick in das Feld einen älteren Wortlaut zurückholen. Zeilen, die ein anderer Tab in den Record Trail schreibt, während eine deutsche Seite ihre Texte noch lädt, gehen nicht mehr verloren. Kommen diese Texte spät an, wechseln jetzt auch die Karten im Arbeitsbereich und in der Projektübersicht auf Deutsch. Und die Tabulatortaste überspringt die Projektliste im Menü, solange sie zugeklappt ist.
 - Was du geschrieben hast, bleibt jetzt an weiteren Stellen stehen. Wenn du bei deinem Modul eine Person hinzufügst oder entfernst, bleiben deine noch nicht gespeicherten Änderungen im Formular. Und wenn du auf einer anderen Seite die Sprache wechselst und dann zurückgehst, bleibt eine Seite, auf der dein Text steht, wie sie ist. Drückst du auf deiner Kontoseite «Profil speichern», ohne etwas geändert zu haben, geht ein angefangener Eintrag im Journal nicht mehr verloren, auch wenn deine Anmeldung beendet ist oder die Plattform nicht antwortet.
@@ -116,7 +117,7 @@ Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datu
 - Ein Link zu einem Projekt öffnet dieses Projekt, auch aus der Suche und in einem neuen Tab. **+** und **Neues Projekt** fragen gleich nach einem Namen, und niemand erhält ein Beispielprojekt, das nicht verlangt war.
 - Die Seite «Projekte» sagt, wo deine Projekte sind: nur in diesem Browser, nicht in einem Konto.
 - Die Startseite sagt, wo deine Daten liegen: auf einem Server in der Schweiz; die Datenschutzerklärung nennt die anderen Unternehmen, die sie bearbeiten.
-- Die Leitlinien sagen es in einem Satz: Über jeden Vorschlag entscheidet eine Person aus unserem Team; wir veröffentlichen nichts, was Menschenrechte verletzt.
+- Die Leitlinien sagen es in einem Satz: Über jeden Vorschlag entscheidet ein Mensch aus unserem Team; wir veröffentlichen nichts, was Menschenrechte verletzt.
 - Die Seiten zum Datenschutz folgen der Datenschutzerklärung vom 27. Dezember 2026: wo deine Daten liegen, wie lange Sicherungen bleiben und was das Besuchsprotokoll des Webservers enthält.
 
 ## 26. Dezember 2026

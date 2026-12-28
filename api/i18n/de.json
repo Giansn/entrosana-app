@@ -32,7 +32,7 @@
   "src": "41004d8a"
  },
  "mail.decision.body.admitted": {
-  "text": "Dein Beitrag #{id} wurde angenommen. Veröffentlicht werden kann er, sobald du den Stand «Beitragende» hast; hast du ihn noch nicht, bewirb dich auf deiner Kontoseite.",
+  "text": "Dein Beitrag #{id} wurde angenommen. Veröffentlicht werden kann er, sobald du den Stand «Beitragende» hast; wenn du ihn noch nicht hast, bewirb dich auf deiner Kontoseite.",
   "src": "9989523c"
  },
  "mail.decision.body.other": {
@@ -104,7 +104,7 @@
   "src": "e3111bda"
  },
  "mail.hold.object": {
-  "text": "Wenn du widersprechen möchtest, schreib an {mailbox} und sag, warum. Auch eine Antwort auf diese Mail geht dorthin. Über deinen Widerspruch entscheidet eine Person aus unserem Team. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen.",
+  "text": "Wenn du widersprechen möchtest, schreib an {mailbox} und sag, warum. Auch eine Antwort auf diese Mail geht dorthin. Über deinen Widerspruch entscheidet ein Mensch aus unserem Team. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen.",
   "src": "8f4a1d23"
  },
  "mail.hold.subject": {
