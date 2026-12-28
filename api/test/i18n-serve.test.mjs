@@ -67,7 +67,7 @@ test("serve: testbau mit de — umschalter an, ?lang=de übersetzt im HTML, href
     assert.equal(r.status, 200); assert.equal(r.headers.get("content-language"), "de");
     assert.match(h, /<html [^>]*lang="de" data-i18n-fixed="de"/);
     assert.match(h, /Auf dieser Seite/);
-    assert.match(h, /This page is not translated yet/);
+    assert.doesNotMatch(h, /This page is not translated yet/);   // seit es die deutsche Seite gibt; der Hinweis: Test darunter
     assert.match(h, /href="\/de\/how-to\//);
     assert.match(h, /href="https:\/\/entrosana\.app\/\?lang=de"/);
     assert.match(h, /<a class="rail__langbtn" href="\/how-to\/propose-a-module" hreflang="en"/);
@@ -76,4 +76,12 @@ test("serve: testbau mit de — umschalter an, ?lang=de übersetzt im HTML, href
     r = await get(base, "/es/how-to/propose-a-module", "docs.test");   // es nicht an
     assert.equal(r.status, 302);
   } finally { p.kill(); rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+});
+
+test("serve: eine sprache ohne übersetzte docs zeigt die englische seite mit hinweis", async () => {
+  const { p, base } = await start({ I18N_ENABLED: "en,es" });
+  try {
+    const r = await get(base, "/es/how-to/propose-a-module", "docs.test"), h = await r.text();
+    assert.equal(r.status, 200); assert.match(h, /This page is not translated yet/);
+  } finally { p.kill(); }
 });

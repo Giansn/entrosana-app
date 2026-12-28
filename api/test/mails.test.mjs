@@ -68,10 +68,11 @@ test("mails: jede englische vorlage kommt in der vorlage von master vor", () => 
 test("mails: sprache des kontos, rückfall auf englisch", () => {
   const v = { name: "Anna", when: "2026-12-01 10:00", from: "203.0.x.x", site: SITE };
   const en = compose("signin", "en", v);
-  assert.deepEqual(compose("signin", "de", v), en);          // de ist noch leer
+  assert.deepEqual(compose("signin", "es", v), en);          // es ist noch leer
   assert.deepEqual(compose("signin", "fr", v), en);          // unbekannt
   assert.deepEqual(compose("signin", null, v), en);
-  assert.deepEqual(compose("signin", " DE ", v), en);
+  assert.notDeepEqual(compose("signin", "de", v), en);       // de gibt es
+  assert.deepEqual(compose("signin", " DE ", v), compose("signin", "de", v));
   const dict = { ...MAILS, de: { signin: ({ name }) => ({ subject: "Neues Gerät", text: `Hallo ${name}` }) } };
   assert.deepEqual(compose("signin", "de", v, dict), { subject: "Neues Gerät", text: "Hallo Anna" });
   assert.deepEqual(compose("dormant", "de", { name: "Anna", site: SITE }, dict), compose("dormant", "en", { name: "Anna", site: SITE }));   // Vorlage fehlt in de

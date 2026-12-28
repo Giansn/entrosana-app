@@ -246,9 +246,15 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
 // Befund 8 der Durchsicht vom 27.12.2026: wer zu einem unserer Postfächer geführt wird, erfährt dort, dass ein grosses Sprachmodell mitlesen kann.
 test("postfächer: wer info@ oder sygnif@ nennt, sagt dazu, dass ein grosses sprachmodell mitlesen kann", async () => {
   const BOX = /(info|sygnif)@entrosana\.com/, NOTE = /large language model \(LLM\)/, NOTE_LINK = ", a mailbox that a large language model (LLM) can read";
+  const IN_LANG = { de: /grosse[ns]? Sprachmodell \(LLM\)/, es: /modelo de lenguaje( \w+)? \(LLM\)/ };
   for (const [k, v] of Object.entries(EN)) if (BOX.test(v.text)) assert.match(v.text, NOTE, k);
   for (const f of readdirSync(ROOT).filter((x) => x.endsWith(".html"))) read(f).split("\n").forEach((l, i) => { if (BOX.test(l)) assert.match(l, NOTE, f + ":" + (i + 1)); });
-  for (const d of ["docs-site", "docs-dev", "atrium-site"]) for (const f of readdirSync(join(ROOT, d), { recursive: true }).filter((x) => x.endsWith(".md"))) { const t = read(d, f); if (BOX.test(t)) assert.match(t, NOTE, d + "/" + f); }
+  for (const d of ["docs-site", "docs-dev", "atrium-site"]) for (const f of readdirSync(join(ROOT, d), { recursive: true }).filter((x) => x.endsWith(".md"))) { const t = read(d, f), l = (/^(de|es)[\\/]/.exec(f) || [])[1]; if (BOX.test(t)) assert.match(t, l ? IN_LANG[l] : NOTE, d + "/" + f); }
+  // Die übersetzten Texte sagen dasselbe in ihrer Sprache, Satz für Satz: wer das Postfach nennt, nennt auch das Sprachmodell.
+  for (const l of Object.keys(IN_LANG)) for (const f of [["assets", "i18n", l + ".json"], ["api", "i18n", l + ".json"]]) {
+    let j; try { j = JSON.parse(read(...f)); } catch (e) { continue; }   // für diese Sprache gibt es die Datei noch nicht
+    for (const [k, v] of Object.entries(j.strings || j)) { const t = typeof v === "string" ? v : (v && v.text) || ""; if (BOX.test(t)) assert.match(t, IN_LANG[l], f.join("/") + ": " + k); }
+  }
   assert.match(read("README.md"), /info@entrosana\.com\), a mailbox that a large language model \(LLM\) can read/);
   // Verweise, deren Adresse das Skript setzt: die Karte eines Moduls und der Weg per Brief, wenn der Dienst nicht antwortet.
   const entry = { slug: "x", title: "X", lede: "", meta: "", track: "available", area: "social", by: "entrosana" };

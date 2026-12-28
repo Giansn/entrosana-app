@@ -51,12 +51,12 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
     r = await patch({ ui_lang: "de" }); assert.equal(r.status, 200);
     const ex = await (await fetch(base + "/api/me/export", { headers: auth })).json();
     assert.equal(ex.actor.ui_lang, "de");
-    // Die Mail an ein Konto mit de: Englisch, solange MAILS.de leer ist.
+    // Die Mail an ein Konto mit de: Deutsch, seit es die deutschen Briefe gibt.
     r = await fetch(base + "/api/verify/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: "me@example.org", purpose: "login", age_ok: true }) });
     assert.equal(r.status, 202);
     for (let i = 0; i < 100 && !existsSync(out); i++) await new Promise(r => setTimeout(r, 25));
     const m = JSON.parse(readFileSync(out, "utf8").trim().split("\n")[0]);
-    assert.equal(m.subject, "entrosana platform: your sign-in link");
+    assert.equal(m.subject, "entrosana-Plattform: Ihr Anmeldelink");
     r = await patch({ ui_lang: "" }); assert.equal((await r.json()).ui_lang, null);   // leer löscht die Wahl
     await patch({ ui_lang: "es" });
     const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: "{}" });

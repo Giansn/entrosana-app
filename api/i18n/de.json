@@ -1,1 +1,226 @@
-{}
+{
+ "mail.application.body.approved": {
+  "text": "Ihre Bewerbung um den Stand «Beitragende/r» wurde angenommen.",
+  "src": "86c1f6ca"
+ },
+ "mail.application.body.declined": {
+  "text": "Ihre Bewerbung um den Stand «Beitragende/r» wurde abgelehnt.",
+  "src": "47e2104d"
+ },
+ "mail.application.body.other": {
+  "text": "Zu Ihrer Bewerbung um den Stand «Beitragende/r»: {outcome}.",
+  "src": "fbcd5783"
+ },
+ "mail.application.next.approved": {
+  "text": "Wird ein Vorschlag von Ihnen angenommen, kann er jetzt unter Ihrem Namen veröffentlicht werden. Modul vorschlagen: {url}",
+  "src": "59536be8"
+ },
+ "mail.application.next.declined": {
+  "text": "Sie behalten alles, was der Stand «Sammler/in» bietet, und können sich später wieder bewerben: {url}",
+  "src": "7f8d7a06"
+ },
+ "mail.application.reason": {
+  "text": "Begründung des Teams:\n{reason}",
+  "src": "a42c6c13"
+ },
+ "mail.application.subject.approved": {
+  "text": "entrosana-Plattform: Sie können beitragen",
+  "src": "b9a41911"
+ },
+ "mail.application.subject.declined": {
+  "text": "entrosana-Plattform: zu Ihrer Bewerbung als Beitragende/r",
+  "src": "41004d8a"
+ },
+ "mail.decision.body.admitted": {
+  "text": "Ihr Beitrag #{id} wurde angenommen. Veröffentlicht werden kann er, sobald Sie den Stand «Beitragende/r» haben; haben Sie ihn noch nicht, bewerben Sie sich auf Ihrer Kontoseite.",
+  "src": "9989523c"
+ },
+ "mail.decision.body.other": {
+  "text": "Ihr Beitrag #{id}: {what}.",
+  "src": "36a1d94f"
+ },
+ "mail.decision.body.published": {
+  "text": "Ihr Beitrag #{id} wurde veröffentlicht.",
+  "src": "3d764e29"
+ },
+ "mail.decision.body.rejected": {
+  "text": "Ihr Beitrag #{id} wurde abgelehnt.",
+  "src": "01f1508f"
+ },
+ "mail.decision.listed": {
+  "text": "Er steht im Katalog unter Ihrem Namen, mit dem Hinweis «noch in Entwicklung»: {url}",
+  "src": "3226f320"
+ },
+ "mail.decision.reason": {
+  "text": "Begründung der prüfenden Person:\n{reason}",
+  "src": "6dad6439"
+ },
+ "mail.decision.status": {
+  "text": "Zum Status: {url}",
+  "src": "d35ba7b7"
+ },
+ "mail.decision.subject.admitted": {
+  "text": "entrosana-Plattform: Ihr Beitrag #{id} wurde angenommen",
+  "src": "e4039abf"
+ },
+ "mail.decision.subject.other": {
+  "text": "entrosana-Plattform, Ihr Beitrag #{id}: {what}",
+  "src": "46c820cb"
+ },
+ "mail.decision.subject.published": {
+  "text": "entrosana-Plattform: Ihr Beitrag #{id} wurde veröffentlicht",
+  "src": "18ea3acd"
+ },
+ "mail.decision.subject.rejected": {
+  "text": "entrosana-Plattform: Ihr Beitrag #{id} wurde abgelehnt",
+  "src": "06af2ecb"
+ },
+ "mail.decision.title": {
+  "text": "Titel:\n{title}",
+  "src": "52cae8f1"
+ },
+ "mail.dormant.body": {
+  "text": "Ihr Konto auf der entrosana-Plattform wurde seit 24 Monaten nicht mehr benutzt. Wenn Sie es behalten möchten, melden Sie sich in den nächsten drei Monaten einmal an: {url}",
+  "src": "81bb3486"
+ },
+ "mail.dormant.erase": {
+  "text": "Melden Sie sich nicht an, wird das Konto danach endgültig gelöscht, mit allem, was dazugehört: E-Mail-Adresse, Name, Profil, Dateien, Journal, Portfolio, Vorschläge und Dienste. Veröffentlichte Module bleiben nur dort, wo Sie festgelegt haben, dass sie unter Ihrem Namen bleiben. Das ist die einzige Mail dazu.",
+  "src": "c5a52c72"
+ },
+ "mail.dormant.subject": {
+  "text": "entrosana-Plattform: Ihr Konto wurde seit zwei Jahren nicht mehr benutzt",
+  "src": "e88cfab6"
+ },
+ "mail.helloAnon": {
+  "text": "Guten Tag",
+  "src": "a721c525"
+ },
+ "mail.hold.body": {
+  "text": "Das Team von entrosana hat aus der Öffentlichkeit genommen, was Ihr Konto anderen zeigt.",
+  "src": "63749fd8"
+ },
+ "mail.hold.effect": {
+  "text": "Solange dieser Entscheid gilt, kann niemand sonst Ihre öffentliche Seite, Ihre öffentlichen Dateien oder Ihr Bild öffnen. Ihre öffentlichen Journaleinträge und Ihr Portfolio werden nicht gezeigt, die Suche findet Sie nicht, und Ihr Name bei einem Modul führt auf keine Seite. Ein veröffentlichtes Modul bleibt unter Ihrem Namen im Katalog.",
+  "src": "e3111bda"
+ },
+ "mail.hold.object": {
+  "text": "Wenn Sie widersprechen möchten, schreiben Sie an {mailbox} und sagen Sie, warum. Auch eine Antwort auf diese Mail geht dorthin. Über Ihren Widerspruch entscheidet eine Person aus unserem Team. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen.",
+  "src": "8f4a1d23"
+ },
+ "mail.hold.subject": {
+  "text": "entrosana-Plattform: Ihre Seite ist zurzeit aus der Öffentlichkeit genommen",
+  "src": "bef5998c"
+ },
+ "mail.hold.yours": {
+  "text": "In Ihrem Konto wurde nichts geändert oder gelöscht. Sie können sich anmelden und alles darin lesen, ändern, herunterladen und löschen wie zuvor: {url}\nHebt das Team seinen Entscheid auf, sehen andere wieder, was Sie öffentlich gestellt haben. Bis dahin geht keine Einladung in Ihrem Namen hinaus, und Sie können den Text eines veröffentlichten Moduls nicht ändern. Die öffentliche Seite einzuschalten hebt den Entscheid nicht auf.",
+  "src": "f8f7cefb"
+ },
+ "mail.invite.body": {
+  "text": "{inviter} lädt Sie auf die entrosana-Plattform ein. Dort finden Sie Module, Werkzeuge und Ihren Record Trail: eine Liste Ihrer eigenen Arbeitsschritte, die Sie in Ihrem Browser prüfen und exportieren können.",
+  "src": "464c490f"
+ },
+ "mail.invite.ignore": {
+  "text": "Wenn Sie das nicht möchten, können Sie diese Mail ignorieren; es geschieht nichts. Ihre E-Mail-Adresse bleibt dann 180 Tage lang als unbeantwortete Einladung gespeichert.",
+  "src": "600bc174"
+ },
+ "mail.invite.open": {
+  "text": "Öffnen Sie diesen Link innert sieben Tagen auf dem Gerät, das Sie benutzen möchten. Damit registrieren Sie sich unter dieser E-Mail-Adresse, ohne Passwort, mit dem Stand «Sammler/in»:",
+  "src": "89bf73d5"
+ },
+ "mail.invite.reply": {
+  "text": "Eine Antwort auf diese Mail geht an sygnif@entrosana.com, das Postfach des Teams von entrosana, das ein grosses Sprachmodell (LLM) lesen kann; sie geht nicht an {inviter}.",
+  "src": "b5555dfc"
+ },
+ "mail.invite.subject": {
+  "text": "{inviter} lädt Sie auf die entrosana-Plattform ein",
+  "src": "83781eef"
+ },
+ "mail.invite.words": {
+  "text": "Die Person, die Sie einlädt, schreibt Ihnen:\n{message}",
+  "src": "0831dec9"
+ },
+ "mail.lift.body": {
+  "text": "Das Team von entrosana hat seinen Entscheid aufgehoben, Ihr Konto aus der Öffentlichkeit zu nehmen; andere sehen wieder, was Sie öffentlich gestellt haben.",
+  "src": "7b3c2487"
+ },
+ "mail.lift.subject": {
+  "text": "entrosana-Plattform: Andere sehen wieder, was Sie öffentlich gestellt haben",
+  "src": "66cb56ee"
+ },
+ "mail.requestReceived.body": {
+  "text": "Ihre Anfrage #{id} ist bei entrosana angekommen. Sie geht an {mailbox}, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann; Sie können auch anrufen: {phone}.",
+  "src": "99b28070"
+ },
+ "mail.requestReceived.ignore": {
+  "text": "Wenn Sie entrosana.app nichts geschickt haben, können Sie diese Mail ignorieren.",
+  "src": "706ac700"
+ },
+ "mail.requestReceived.subject": {
+  "text": "entrosana: Ihre Anfrage ist angekommen",
+  "src": "e8ce6b9d"
+ },
+ "mail.signature": {
+  "text": "entrosana",
+  "src": "7aaa19ac"
+ },
+ "mail.signin.action": {
+  "text": "Wenn Sie das waren, müssen Sie nichts tun. Wenn nicht, öffnen Sie {url}, drücken Sie im Reiter «Konto» unter «Geräte und Abmelden» auf «Überall abmelden», und fordern Sie einen neuen Link an.",
+  "src": "10bc68a4"
+ },
+ "mail.signin.body": {
+  "text": "Gerade hat sich ein Gerät bei Ihrem Konto auf der entrosana-Plattform angemeldet, mit einem Link, der an diese E-Mail-Adresse ging.",
+  "src": "d6e967ec"
+ },
+ "mail.signin.subject": {
+  "text": "entrosana-Plattform: Ein neues Gerät hat sich bei Ihrem Konto angemeldet",
+  "src": "6146ea04"
+ },
+ "mail.signin.when": {
+  "text": "Wann: {when} Uhr, Schweizer Zeit\nIP-Adresse, gekürzt: {from}",
+  "src": "532a566d"
+ },
+ "mail.takenBack.body": {
+  "text": "Das Modul aus Ihrem Beitrag #{id} wurde zurückgenommen: Es steht nicht mehr im Katalog.",
+  "src": "eeedf18e"
+ },
+ "mail.takenBack.effect": {
+  "text": "Die Seite des Moduls mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden sind gelöscht. Ihr Beitrag bleibt, wie Sie ihn eingereicht haben: angenommen, aber nicht mehr veröffentlicht.",
+  "src": "11f51056"
+ },
+ "mail.takenBack.subject": {
+  "text": "entrosana-Plattform: Das Modul aus Ihrem Beitrag #{id} wurde zurückgenommen",
+  "src": "99095a4e"
+ },
+ "mail.unknown": {
+  "text": "unbekannt",
+  "src": "9b759fb9"
+ },
+ "mail.verify.body.address": {
+  "text": "Jemand (vermutlich Sie) hat diese E-Mail-Adresse auf entrosana.app eingegeben.\nUm sie zu bestätigen, öffnen Sie diesen Link innert einer Stunde:",
+  "src": "a6fdf0e7"
+ },
+ "mail.verify.body.contribution": {
+  "text": "Jemand (vermutlich Sie) hat der entrosana-Plattform mit dieser E-Mail-Adresse einen Beitrag geschickt. Gibt es unter dieser Adresse noch kein Konto, entsteht eines, wenn Sie den Link öffnen.\nUm den Beitrag zu bestätigen, öffnen Sie diesen Link innert einer Stunde:",
+  "src": "b583aa25"
+ },
+ "mail.verify.body.login": {
+  "text": "Jemand (vermutlich Sie) möchte sich mit dieser E-Mail-Adresse bei der entrosana-Plattform anmelden. Gibt es unter dieser Adresse noch kein Konto, entsteht eines, wenn Sie den Link öffnen.\nUm sich anzumelden, öffnen Sie diesen Link innert 20 Minuten auf dem Gerät, das Sie benutzen möchten:",
+  "src": "b767f8ad"
+ },
+ "mail.verify.ignore": {
+  "text": "Wenn Sie das nicht waren, können Sie diese Mail ignorieren; es geschieht nichts.",
+  "src": "9d44d6fc"
+ },
+ "mail.verify.subject.address": {
+  "text": "entrosana-Plattform: Bestätigen Sie Ihre E-Mail-Adresse",
+  "src": "0103ba1e"
+ },
+ "mail.verify.subject.contribution": {
+  "text": "entrosana-Plattform: Bestätigen Sie Ihren Beitrag",
+  "src": "0c8223ac"
+ },
+ "mail.verify.subject.login": {
+  "text": "entrosana-Plattform: Ihr Anmeldelink",
+  "src": "7c904beb"
+ }
+}

@@ -4153,7 +4153,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:175"
+  "at": "docs-render.mjs:179"
  },
  "docs.nav.changelog.desc": {
   "text": "What changed on the platform, by date.",
@@ -4814,7 +4814,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:156"
+  "at": "docs-render.mjs:159"
  },
  "docs.onThisPage": {
   "text": "On this page",
@@ -4825,7 +4825,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:151"
+  "at": "docs-render.mjs:154"
  },
  "docs.prevNext": {
   "text": "Previous and next",
@@ -4836,7 +4836,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:156"
+  "at": "docs-render.mjs:159"
  },
  "docs.previous": {
   "text": "Previous",
@@ -4847,7 +4847,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:156"
+  "at": "docs-render.mjs:159"
  },
  "docs.search.none": {
   "text": "Nothing found.",
@@ -4933,7 +4933,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "docs-render.mjs:137"
+  "at": "docs-render.mjs:140"
  },
  "lang.hint.dismiss": {
   "text": "Dismiss",
