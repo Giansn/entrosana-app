@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-async function open() {
-  const p = await page({ script: "assets/search.js", clock: true, globals: { __catalogue: {} }, api: { "GET /api/search": () => [200, { people: [], journal: [], modules: [] }] } });
+async function open(catalogue = {}) {
+  const p = await page({ script: "assets/search.js", clock: true, globals: { __catalogue: catalogue }, api: { "GET /api/search": () => [200, { people: [], journal: [], modules: [] }] } });
   assert.deepEqual(p.errors, []);
   const create = p.document.createElement; p.document.createElement = (tag) => { const n = create(tag); if (tag === "dialog") { n.open = false; n.showModal = () => { n.open = true; }; n.close = () => { n.open = false; n.fire("close"); }; } return n; };
   p.window.__search.open(); await p.settle();
@@ -49,6 +49,18 @@ test("suche: Esc beim zusammensetzen von zeichen schliesst das fenster nicht", a
   const { p, input } = await open(), dlg = p.document.querySelector("dialog");
   assert.equal(escape(input, { isComposing: true }), false); assert.equal(dlg.open, true);
   escape(input); assert.equal(dlg.open, false);
+});
+
+// Alltagswörter (2026-12-28, B4): gesucht wurde nur in dem Stück der Beschreibung, das in der Zeile Platz hat, und nur nach genau dieser Buchstabenfolge.
+test("suche: sie findet wörter am ende einer beschreibung, andere endungen, zusammengesetzte wörter und wörter ohne akzent, nach den genauen treffern", async () => {
+  const long = "Eine Beschreibung, die länger ist als das Stück, das in der Liste der Treffer Platz hat, und erst ganz am Ende steht das Wort Stundenplan.";
+  const { type, rows, says } = await open({ modules: { list: [{ slug: "a", title: "Zweitmeinung", lede: long }, { slug: "b", title: "Anmelden im Café", lede: "" }, { slug: "c", title: "Notizen", lede: "Wie eine Anmeldung läuft." }] } });
+  const found = async (q) => { await type(q); return rows().map((r) => String(r.href)).filter((h) => /^\/modules\//.test(h)); };
+  assert.ok(!long.slice(0, 110).includes("Stundenplan"));
+  for (const [q, want] of [["stundenplan", ["/modules/a"]], ["zweite meinung", ["/modules/a"]], ["cafe", ["/modules/b"]], ["Meinung  zweite", ["/modules/a"]],
+    ["anmeldung", ["/modules/c", "/modules/b"]],   // der genaue Treffer zuerst
+    ["anmeldung zebra", []], ["notiz zebra", []], ["melder", ["/modules/b", "/modules/c"]], ["meld zoo", []], ["quarz", []]]) assert.deepEqual(await found(q), want, q);
+  assert.match(says.textContent, /^Nothing matches «quarz» yet\./);
 });
 
 test("suche: jede gruppe von treffern sagt, was sie ist", async () => {
