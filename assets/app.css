@@ -1508,10 +1508,11 @@ html{ scrollbar-gutter:stable }
 .field > [hidden]{ display:none !important }
 .grp .tbl td{ overflow-wrap:anywhere }
 
-/* Auf dem Telefon ist eine siebenspaltige Tabelle keine Tabelle mehr, sondern
-   ein Querscroll. Dieselbe Auszeichnung, als Zeile gesetzt. */
-@media (max-width:759.98px){
-  .grp .tbl{ table-layout:auto; min-width:0 }   /* ohne min-width:0 blieb die Zeile 904 px breit: Prüfung und Knöpfe lagen rechts ausserhalb (2026-12-28) */
+/* Wo die siebenspaltige Tabelle keinen Platz hat, ist sie keine Tabelle mehr, sondern
+   ein Querscroll. Dieselbe Auszeichnung, als Zeile gesetzt. Sie braucht 904 px, und neben der Leiste sind die erst ab
+   rund 1217 px Fensterbreite da: auf dem Telefon und auf dem Tablet lagen Prüfung und Knöpfe rechts ausserhalb (2026-12-28, mit COM). */
+@media (max-width:1219.98px){
+  .grp .tbl{ table-layout:auto; min-width:0 }
   .grp .tbl thead{ display:none }
   .grp .tbl, .grp .tbl tbody{ display:block }
   .grp .tbl tr{

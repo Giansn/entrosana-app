@@ -116,7 +116,7 @@ test("karte: ein modul, das der katalog der seite nicht kennt, bekommt kein leer
 // Regeln, die nur ein Browser zeigt, am Wortlaut der Datei gehalten: auf dem Telefon darf die Zeile eines Dienstes nicht so breit bleiben wie die Tabelle
 // (Prüfung und Knöpfe lagen rechts ausserhalb), und der Satz unter dem Kontaktknopf darf die Spalte nicht strecken.
 test("schmale fenster: die zeile eines dienstes behält die breite der tabelle nicht, der satz am kontaktknopf bestimmt sie nicht", () => {
-  const css = readFileSync(join(ROOT, "assets", "app.css"), "utf8"), phone = css.slice(css.indexOf("@media (max-width:759.98px){\n  .grp .tbl{")); assert.match(phone.slice(0, 400), /\.grp \.tbl\{ table-layout:auto; min-width:0 \}/);
-  assert.ok(css.indexOf(".grp .tbl{ table-layout:fixed; min-width:56.5rem }") < css.indexOf(".grp .tbl{ table-layout:auto; min-width:0 }"), "die Regel für das Telefon steht nach der für die Tabelle");
+  const css = readFileSync(join(ROOT, "assets", "app.css"), "utf8"), at = css.indexOf("@media (max-width:1219.98px){\n  .grp .tbl{ table-layout:auto; min-width:0 }"); assert.ok(at > 0, "neben der Leiste hat die Tabelle erst ab rund 1217 px Platz");
+  assert.ok(css.indexOf(".grp .tbl{ table-layout:fixed; min-width:56.5rem }") < css.indexOf(".grp .tbl{ table-layout:auto; min-width:0 }"), "die Regel für schmale Fenster steht nach der für die Tabelle");
   assert.match(css, /@media \(min-width:900\.02px\)\{ \.hero__act \.hero__contact\{ width:0; min-width:100% \} \}/);
 });
