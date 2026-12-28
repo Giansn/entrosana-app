@@ -223,7 +223,9 @@ const cache = new Map();
 // ?v=. Ändert sich ein Asset (Katalog, Checklisten, CSS), ändert sich der
 // Verweis, und die Kante liefert die neue Fassung sofort. Das <html>-Element
 // trägt den Hash des Katalogs (data-cv), damit search.js ihn nachladen kann.
-const ASSET_REF = /(["'])\/assets\/([A-Za-z0-9._-]+)(\?v=[0-9A-Za-z_-]+)?\1/g;
+// Auch mit der ganzen Adresse davor: das Vorschaubild für geteilte Verweise steht so da, und Dienste, die Bilder nach Adresse aufbewahren, zeigten sonst
+// weiter das alte (2026-12-28).
+const ASSET_REF = /(["'])(https:\/\/entrosana\.app)?\/assets\/([A-Za-z0-9._-]+)(\?v=[0-9A-Za-z_-]+)?\1/g;
 function assetTag(name) {
   const e = cache.get("assets/" + name);
   return e ? createHash("sha1").update(e.body).digest("base64url").slice(0, 10) : null;
@@ -239,7 +241,7 @@ function i18nTag() {
 }
 function version(src) {
   const cv = assetTag("catalogue.js") || "", iv = i18nTag();
-  return src.replace(ASSET_REF, (m, q, name) => { const tag = assetTag(name); return tag ? `${q}/assets/${name}?v=${tag}${q}` : m; })
+  return src.replace(ASSET_REF, (m, q, own = "", name) => { const tag = assetTag(name); return tag ? `${q}${own}/assets/${name}?v=${tag}${q}` : m; })
             .replace(/<html(\s|>)/, (m, s) => `<html data-cv="${cv}" data-i18n-v="${iv}"${i18nAttrs()}${s}`);
 }
 function load(route) {

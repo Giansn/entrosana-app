@@ -4,6 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,8 +93,12 @@ for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentl
     for (const url of [...locs(docs.text), ...app]) {
       const u = new URL(url), r = await s.get(u.host, u.pathname + u.search);
       assert.deepEqual([r.status, r.robots, canonical(r.text)], [200, null, url], url);
-      assert.match(r.text, /<meta property="og:image" content="https:\/\/entrosana\.app\/assets\/share-1200x630\.png">/, url);
+      assert.match(r.text, /<meta property="og:image" content="https:\/\/entrosana\.app\/assets\/share-1200x630\.png\?v=[\w-]{10}">/, url);
     }
+    // Das Vorschaubild trägt das Kürzel seines Inhalts, wie jede andere Datei: wird es ersetzt, holen auch Dienste, die Bilder nach Adresse aufbewahren, das neue. Unter dieser Adresse liegt es.
+    const tag = createHash("sha1").update(readFileSync(join(ROOT, "assets", "share-1200x630.png"))).digest("base64url").slice(0, 10), named = new Set();
+    for (const [host, path] of [[APP, "/start"], [APP, "/modules/your-value-system"], [APP, "/me"], [DOCS, "/"], [DOCS, "/de/changelog"]]) for (const [, url] of (await s.get(host, path)).text.matchAll(/"(https:\/\/entrosana\.app\/assets\/share[^"]*)"/g)) named.add(url);
+    assert.deepEqual([...named], ["https://entrosana.app/assets/share-1200x630.png?v=" + tag]); const pic = await s.get(APP, "/assets/share-1200x630.png?v=" + tag); assert.deepEqual([pic.status, pic.type], [200, "image/png"]);
   } finally { s.stop(); }
 });
 
