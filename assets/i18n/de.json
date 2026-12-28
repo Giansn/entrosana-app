@@ -3376,7 +3376,7 @@
   "src": "e0cf36bd"
  },
  "me.why.other": {
-  "text": "Dieser Browser ist jetzt mit einem anderen Konto angemeldet; melden Sie sich in einem zweiten Tab ab, dann als {email} wieder an, und versuchen Sie es hier noch einmal",
+  "text": "In diesem Browser ist jetzt ein anderes Konto angemeldet; melden Sie sich in einem zweiten Tab ab und mit {email} wieder an, und versuchen Sie es dann hier noch einmal",
   "src": "df947bd8"
  },
  "me.why.signedOut": {
