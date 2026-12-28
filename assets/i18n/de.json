@@ -4644,7 +4644,7 @@
   "src": "b9db8a3f"
  },
  "page.contribute.noAccountNeededQuestions": {
-  "text": "Vorschlagen kannst du ohne Anmeldung; wenn du den Bestätigungslink öffnest, entsteht dein Konto. Fragen oder eine Anfrage: <0>Anfrage senden</0> oder <1/> anrufen.",
+  "text": "Vorschlagen kannst du, ohne dich anzumelden; wenn du den Bestätigungslink öffnest, entsteht dein Konto. Fragen oder eine Anfrage: <0>Anfrage senden</0> oder <1/> anrufen.",
   "src": "36a23894"
  },
  "page.contribute.oneLessonTeachers": {
@@ -5224,7 +5224,7 @@
   "src": "7f500889"
  },
  "page.start.noYouCanLook": {
-  "text": "Nein. Dich umsehen und eine Anfrage senden kannst du ohne Konto. Auch einen Vorschlag kannst du ohne Anmeldung senden: Du erhältst dann eine Mail, und wenn du den Link darin öffnest, entsteht dein Konto. Im Konto hast du Platz für deine Dateien und, wenn du sie einschaltest, eine eigene öffentliche Seite.",
+  "text": "Nein. Dich umsehen und eine Anfrage senden kannst du ohne Konto. Auch einen Vorschlag kannst du senden, ohne dich anzumelden: Du erhältst dann eine Mail, und wenn du den Link darin öffnest, entsteht dein Konto. Im Konto hast du Platz für deine Dateien und, wenn du sie einschaltest, eine eigene öffentliche Seite.",
   "src": "bc05728e"
  },
  "page.start.openRightNowTranslate": {
@@ -8300,7 +8300,7 @@
   "src": "ab5684c8"
  },
  "submit.check.email": {
-  "text": "Eine E-Mail-Adresse, an die wir den Link zum Bestätigen schicken können.",
+  "text": "Eine E-Mail-Adresse, an die wir den Bestätigungslink schicken können.",
   "src": "593dfc9b"
  },
  "submit.check.fails.one": {

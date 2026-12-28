@@ -1,7 +1,7 @@
 <!-- i18n-src: d676a139 -->
 # Modul vorschlagen
 
-Von der Idee zu einem Vorschlag, den das Team lesen kann. Senden kannst du ihn ohne Anmeldung; wenn du ihn bestätigst, entsteht dein Konto, falls du noch keines hast. Für die Veröffentlichung brauchst du den Stand «Beitragende».
+Von der Idee zu einem Vorschlag, den das Team lesen kann. Senden kannst du ihn, ohne dich anzumelden; wenn du ihn bestätigst, entsteht dein Konto, falls du noch keines hast. Für die Veröffentlichung brauchst du den Stand «Beitragende».
 
 ## Bevor du beginnst
 
