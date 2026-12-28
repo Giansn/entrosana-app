@@ -437,5 +437,5 @@
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
                   t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
-                  contentKeys: contentKeys };
+                  contentKeys: contentKeys, hash: hash };
 })();

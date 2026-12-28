@@ -1,0 +1,147 @@
+// checklist-language.test.mjs — eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite (2026-12-28).
+// Anlass: Die drei vorgeschlagenen Checklisten legt der erste Besuch an, und das Brett behielt ihren Text. Wer die Plattform zuerst auf Englisch sah und dann
+// DE drückte, hatte auf einer deutschen Seite drei englische Checklisten, Titel, Schritte und Anleitungen; umgekehrt blieben sie deutsch. Gefunden beim Üben des
+// Rückwegs. Regel (app.js, turn): Nur eine unberührte wechselt. Wer abgehakt, verschoben, umgeschrieben, etwas dazugelegt oder weggenommen hat, behält alles, wie
+// es ist. Neues wird dafür nicht gespeichert. Hier laufen i18n.js, seeds.js und app.js selbst, mit dem deutschen Wörterbuch, das ausgeliefert wird.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { page, sameBrowser } from "./page-stand-in.mjs";
+import { hashOf, readGlobal } from "../../tools/i18n-extract.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", ".."), DE = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8"));
+const SEEDS = readGlobal(join(ROOT, "assets", "seeds.js"), "__seeds"), BOARD = "entrosana-todo-demo:v3", HUB = "entrosana-app:v1", BOOK = "entrosana-app:i18n:de", THREE = ["hub/004", "hub/005", "hub/006"];
+const german = (id, at, english) => { const v = DE["seed." + id.replace("/", ".") + "." + at]; assert.equal(v.src, hashOf(english), id + " " + at + ": die Übersetzung gehört zu diesem Englisch"); return v.text; };
+// Was auf dem Brett steht: der Name, dann je Karte Titel, Erklärung und Anleitung.
+const texts = (p) => [p.name, ...p.tasks.flatMap((x) => [x.content, x.description, x.instructions])];
+const want = (id, l) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s, i) => ["t", "n", "i"].map((f) => ["steps." + i + "." + f, s[f] || ""]))].map(([at, en]) => l === "de" && en ? german(id, at, en) : en);
+// Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz.
+async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], ...rest } = {}) {
+  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify({ v: "v1", d: DE }); else delete browser.storage[BOOK];
+  const p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { CustomEvent: class {}, ...globals }, ...rest,
+    prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); } });
+  assert.deepEqual(p.errors, []); return p;
+}
+const board = (browser) => JSON.parse(browser.storage[BOARD]);
+
+test("zuerst englisch, dann DE: titel, schritte, erklärungen und anleitungen sind deutsch, auch in der leiste; mit EN ist alles wieder, wie es war", async () => {
+  const b = sameBrowser(); await visit(b, "en"); const first = board(b); for (const id of THREE) assert.deepEqual(texts(first.projects[id]), want(id, "en"), id);
+  const keys = Object.keys(b.storage).sort(), fields = Object.keys(first.projects["hub/004"]).sort();
+  const p = await visit(b, "de"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
+  for (const id of THREE) assert.ok(p.withText(new RegExp("^" + want(id, "de")[0] + "$"), "span").length, "in der Leiste: " + id);
+  // Auch die Karten des Arbeitsplatzes sind schon beim ersten Zeichnen deutsch: «7 Schritte · zuerst: …».
+  for (const id of THREE) { assert.ok(p.text().includes(want(id, "de")[1]), "auf der Karte: " + id); for (const en of [SEEDS[id].title, SEEDS[id].steps[0].t]) assert.ok(!p.text().includes(en), "auf der Seite steht noch: " + en); }
+  // Nichts Neues im Browser: dieselben Einträge, dieselben Felder, und ausser den Texten ist nichts anders.
+  assert.deepEqual(Object.keys(b.storage).sort(), [...new Set([...keys, "entrosana-app:lang", BOOK])].sort()); assert.deepEqual(Object.keys(board(b).projects["hub/004"]).sort(), fields);
+  const bare = (s) => JSON.stringify(s, (k, v) => (["name", "content", "description", "instructions"].includes(k) ? undefined : v)); assert.equal(bare(board(b)), bare(first));
+  await visit(b, "en"); assert.deepEqual(board(b), first);
+});
+
+test("zuerst deutsch, dann EN: aus dem gemerkten wörterbuch erkannt; auf einer seite ohne arbeitsplatz auch", async () => {
+  const b = sameBrowser(); await visit(b, "de"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
+  const p = await visit(b, "en", { hosts: ["projects"] }); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id); assert.ok(p.withText(/^Work out a module$/, "span").length);
+});
+
+test("berührt bleibt berührt: häkchen, spalte, wortlaut, reihenfolge, neue und gelöschte karten, alles bleibt zeichen für zeichen", async () => {
+  const DEEDS = { "abgehakt": (p) => { Object.assign(p.tasks[2], { checked: true, section_id: "done", completed_at: "2026-12-28T04:00:00.000Z" }); }, "verschoben": (p) => { p.tasks[0].section_id = "in_progress"; },
+    "Schritt umgeschrieben": (p) => { p.tasks[1].content += " (Klasse 5b)"; }, "Erklärung umgeschrieben": (p) => { p.tasks[1].description = "Meine Notiz"; }, "Anleitung umgeschrieben": (p) => { p.tasks[1].instructions = "Zuerst Olga fragen"; },
+    "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "Erklärung geleert": (p) => { p.tasks[1].description = ""; }, "Projekt umbenannt": (p) => { p.name = "Unser Modul"; }, "umgereiht": (p) => { [p.tasks[0].order, p.tasks[1].order] = [1, 0]; },
+    "Karte dazu": (p) => { p.tasks.push({ ...p.tasks[0], id: "neu", content: "Turnhalle reservieren", order: 99 }); }, "Karte weg": (p) => { p.tasks.pop(); }, "Karte ersetzt": (p) => { p.tasks[3] = { ...p.tasks[3], id: "neu", content: "Eigene Karte" }; },
+    "Marke": (p) => { p.tasks[0].labels = ["Mai"]; }, "Termin": (p) => { p.tasks[0].due = { date: "2027-01-10" }; }, "Dringlichkeit": (p) => { p.tasks[0].priority = 4; }, "Unterkarte": (p) => { p.tasks[1].parent_id = p.tasks[0].id; }, "ein Feld von morgen": (p) => { p.tasks[0].note = "wichtig"; } };
+  for (const [from, to] of [["en", "de"], ["de", "en"]]) for (const what of Object.keys(DEEDS)) {
+    const b = sameBrowser(); await visit(b, from); const s = board(b); DEEDS[what](s.projects["hub/005"]); const mine = JSON.stringify(s.projects["hub/005"]); b.storage[BOARD] = JSON.stringify(s);
+    await visit(b, to); assert.equal(JSON.stringify(board(b).projects["hub/005"]), mine, `${from} → ${to}, ${what}`); assert.deepEqual(texts(board(b).projects["hub/004"]), want("hub/004", to), "die daneben wechselt: " + what);
+  }
+});
+
+test("nur angeschaut ist unberührt: das brett legt felder ohne wert dazu, abgelegt und die ansicht zählen nicht", async () => {
+  const b = sameBrowser(); await visit(b, "en"); const s = board(b), p = s.projects["hub/006"]; Object.assign(p, { view: "list", sort: "priority", is_archived: true, updated_at: "2027-01-01T00:00:00.000Z", sections: [{ id: "pending", name: "Pending" }] });
+  for (const x of p.tasks) Object.assign(x, { added_at: "2026-12-28T04:00:00.000Z", labels: [], due: null, checked: false, note: "" }); b.storage[BOARD] = JSON.stringify(s); await visit(b, "de");
+  const now = board(b).projects["hub/006"]; assert.deepEqual(texts(now), want("hub/006", "de")); assert.deepEqual([now.view, now.sort, now.is_archived, now.updated_at], ["list", "priority", true, "2027-01-01T00:00:00.000Z"]);
+});
+
+// Texte, die ein Brett von früher noch hält: [Checkliste, Stelle, Wortlaut], aus der Geschichte von assets/seeds.js, wo die Zahl der Schritte dieselbe war.
+// Wer einen englischen Text einer Checkliste ändert, trägt den alten hier ein und sein Kürzel in WAS (app.js): sonst bleibt ein altes Brett englisch.
+const OLD = [
+  ["hub/004","0.n","English is the source; German and Spanish are in preparation."],
+  ["hub/004","1.i","The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are."],
+  ["hub/004","1.n","One table: every text, where it appears, how long it may be."],
+  ["hub/004","2.i","The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet."],
+  ["hub/004","2.n","Module, contributor, track, record trail: one word each, kept everywhere."],
+  ["hub/004","3.n","What every visitor sees: menus, buttons, forms, and the mails the app sends."],
+  ["hub/004","3.n","What every visitor sees: menus, buttons, forms, and the mails the Hub sends."],
+  ["hub/004","4.i","Keep the headings, so the «On this page» line works. API calls and field names stay in English; only the prose changes."],
+  ["hub/004","4.n","Getting started first, then How-to, then the rest."],
+  ["hub/004","6.i","The team builds a test version with your language and sends you the link. The language goes live once you have checked it. Questions to info@entrosana.com."],
+  ["hub/004","6.n","Reply to the same request with the filled worksheet."],
+  ["hub/005","3.i","Say what learners do, for which age, how long it takes and what is needed. A teacher who has never met you should be able to run it from the summary."],
+  ["hub/005","3.n","A title of 3 to 160 characters, a summary of up to 4000."],
+  ["hub/005","3.t","Write the title and the summary"],
+  ["hub/005","4.i","Files are linked, not uploaded. Under Keep files your account on the platform gives you a public link per file. Nothing personal about children, no faces of pupils."],
+  ["hub/005","4.i","Files are linked, not uploaded. Under Keep files your account in the app gives you a public link per file. Nothing personal about children, no faces of pupils."],
+  ["hub/005","4.i","Files are linked, not uploaded. Under Keep files your Hub account gives you a public link per file. Nothing personal about children, no faces of pupils."],
+  ["hub/005","5.i","What they had to ask you is what the material is missing. Add it to the summary or the files."],
+  ["hub/005","6.i","Everything you send is published under the AGPL-3.0, under your name; send only what you hold the rights to. The status page shows every decision with its reason."],
+  ["hub/005","6.n","On entrosana.app/contribute/submit."],
+  ["hub/005","7.n","Publishing needs contributor standing."],
+  ["hub/006","5.n","On entrosana.app/request, or to info@entrosana.com."],
+  ["modules/000","1.n","Age, size, and anything that changes how the day has to run."],
+  ["modules/000","6.n","info@entrosana.com, or the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring."],
+  ["modules/000","6.n","info@entrosana.com, or the form on entrosana.com/request-access. Say the age group, the dates, and what you want us to bring."],
+  ["modules/002","5.n","info@entrosana.com — say the age group and how long you have. It comes back as something you can repeat without us."],
+  ["tools/000","6.n","Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it."],
+  ["tools/000","6.n","Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person answers. This checklist stays in your browser; we do not see it."],
+  ["tools/000","6.n","Export the trail and mail it to info@entrosana.com, or use the form at entrosana.app/request. The answer comes from a person, not a queue."],
+  ["tools/000","6.n","Export the trail and mail it to info@entrosana.com, or use the form on entrosana.com/request-access. The answer comes from a person, not a queue."],
+  ["tools/000","6.t","Send the checklist to entrosana"],
+  ["tools/002","3.n","Someone in your organisation who was not part of the decision — or entrosana at info@entrosana.com."],
+];
+test("ein brett von früher: ein alter englischer wortlaut der plattform ist nicht der einer person", async () => {
+  const was = /var WAS = \(("[^;]+)\)\.split/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1].match(/[0-9a-f]{8}/g);
+  assert.deepEqual([...was].sort(), OLD.map((r) => hashOf(r[2])).sort(), "WAS und die Liste hier sind dasselbe"); assert.equal(new Set(was).size, 32);
+  const at = (id, spot) => spot === "title" ? SEEDS[id].title : SEEDS[id].steps[spot[0]][spot[2]]; for (const [id, spot, text] of OLD) assert.notEqual(at(id, spot), text, id + " " + spot + " heisst heute wieder so");
+  for (const [id, spot, text] of OLD) { const b = sameBrowser(); await visit(b, "en");
+    const s = board(b), steps = SEEDS[id].steps, p = s.projects[id] = { id, name: SEEDS[id].title, seed: id, created_at: "2026-12-05T10:00:00.000Z", tasks: steps.map((x, i) => ({ id: "t" + i, content: x.t, description: x.n || "", instructions: x.i || "", priority: 1, section_id: "pending", order: i })) };
+    if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text;
+    b.storage[BOARD] = JSON.stringify(s); const before = b.storage[BOARD]; await visit(b, "en"); assert.equal(b.storage[BOARD], before, "auf einer englischen Seite bleibt es, wie es ist: " + id + " " + spot);
+    await visit(b, "de"); assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + " " + spot); }
+});
+
+test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie es ist, und die seite steht", async () => {
+  const b = sameBrowser(); await visit(b, "de"); const before = b.storage[BOARD];
+  await visit(b, "de", { book: false, globals: { fetch: () => new Promise(() => {}) } }); assert.equal(b.storage[BOARD], before, "deutsche Seite, das Wörterbuch kommt nicht"); await visit(b, "en", { book: false }); assert.equal(b.storage[BOARD], before, "englische Seite ohne gemerktes Deutsch");
+  const [id, spot, text] = OLD.find((r) => r[1] === "0.n"), old = sameBrowser(); await visit(old, "en"); const s = board(old); s.projects[id].tasks[spot[0]].description = text; old.storage[BOARD] = JSON.stringify(s); const raw0 = old.storage[BOARD];
+  await visit(old, "de", { book: false, globals: { fetch: () => new Promise(() => {}) } }); assert.equal(old.storage[BOARD], raw0, "ohne Wörterbuch auch kein früherer Wortlaut");
+  b.storage[BOOK] = "kein json"; const p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js"], hosts: ["projects"], browser: b, globals: { CustomEvent: class {} } }); assert.deepEqual(p.errors, []); assert.equal(b.storage[BOARD], before);
+  const full = sameBrowser(); await visit(full, "en"); const was = full.storage[BOARD]; await visit(full, "de", { globals: { JSON: { parse: JSON.parse, stringify(x, ...r) { if (x && x.projects && x.projects["hub/004"]) throw new Error("QuotaExceededError"); return JSON.stringify(x, ...r); } } } }); assert.equal(full.storage[BOARD], was);
+  const bad = sameBrowser({ [BOARD]: "{kaputt", "entrosana-proposed:v2": "1" }); await visit(bad, "de"); assert.equal(bad.storage[BOARD], "{kaputt");
+  for (const x of [{ projects: { "hub/004": null } }, { projects: { "hub/004": { seed: "hub/004", tasks: "x" } } }, { projects: { a: { seed: "constructor", tasks: [] } } }, { projects: { "hub/004": { seed: "hub/004", name: "x", tasks: [null, null, null, null, null, null, null] } } }, []]) { const o = sameBrowser({ [BOARD]: JSON.stringify(x), "entrosana-proposed:v2": "1" }), raw = o.storage[BOARD]; await visit(o, "de", { hosts: [] }); assert.equal(o.storage[BOARD], raw); }
+  // Eine kaputte Karte hält die anderen Checklisten nicht auf.
+  const mixed = sameBrowser(); await visit(mixed, "en"); const m = board(mixed); m.projects["hub/004"].tasks[0] = null; mixed.storage[BOARD] = JSON.stringify(m);
+  await visit(mixed, "de", { hosts: [] }); assert.deepEqual(texts(board(mixed).projects["hub/005"]), want("hub/005", "de")); assert.equal(board(mixed).projects["hub/004"].name, SEEDS["hub/004"].title);
+});
+
+test("die kopie, die «Open the checklist» anlegt, wechselt mit; mit einem häkchen nicht", async () => {
+  const id = "tools/000", copy = (steps) => ({ id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps });
+  const step = (s, i) => ({ id: "t" + i, content: s.t, description: s.n || "", priority: 1, due: null, labels: [], parent_id: null, section_id: null, child_order: i, checked: false, added_at: "2026-12-28T03:00:00.000Z", completed_at: null, instructions: "", note: "" });
+  const b = sameBrowser({ [HUB]: JSON.stringify({ created: "2026-12-28T03:00:00.000Z", projects: { [id]: copy(SEEDS[id].steps.map(step)) }, records: [] }) }); await visit(b, "de", { hosts: [] });
+  const p = JSON.parse(b.storage[HUB]).projects[id]; assert.equal(p.title, german(id, "title", SEEDS[id].title)); assert.deepEqual(p.steps.map((s) => s.content), [...SEEDS[id].steps].map((s, i) => german(id, "steps." + i + ".t", s.t)));
+  const steps = SEEDS[id].steps.map(step); steps[1].checked = true; const mine = JSON.stringify({ created: "x", projects: { [id]: copy(steps) }, records: [] }), c = sameBrowser({ [HUB]: mine }); await visit(c, "de", { hosts: [] }); assert.equal(c.storage[HUB], mine);
+});
+
+test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine checkliste aus «Open the checklist» wechseln; nach einem häkchen auf dem brett bleibt sie", async () => {
+  const open = (b, lang, search) => visit(b, lang, { more: ["assets/project.js"], hosts: ["projects", "main"], path: "/project", search, clock: true,
+    globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class {}, confirm: () => true, scrollY: 0, scrollTo() {} } });
+  const b = sameBrowser(); await visit(b, "en"); for (const id of ["hub/004", "tools/000"]) await open(b, "en", "?p=" + encodeURIComponent(id));
+  assert.equal(board(b).active, "tools/000"); assert.deepEqual(texts(board(b).projects["tools/000"]), want("tools/000", "en"));
+  let p = await open(b, "de", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
+  // Der Titel einer Karte ist ein Feld, die Erklärung Text.
+  assert.ok(p.all((n) => n.value === want("tools/000", "de")[1]).length, "der Titel auf dem Brett"); assert.ok(p.text().includes(want("tools/000", "de")[2]), "die Erklärung"); assert.ok(!p.text().includes(SEEDS["tools/000"].steps[0].n));
+  await open(b, "en", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id);
+  // Direkt auf Deutsch geöffnet, nachdem die Kopie auf Englisch entstand; und mit einem Häkchen, das auf dem Brett gesetzt wurde.
+  p = await open(b, "en", ""); const tick = p.all((n) => n.tag === "button" && /check|tick|box/.test(n.className) && n.closest("[data-id]"))[0]; assert.ok(tick, "ein Knopf zum Abhaken"); tick.click(); await p.settle(); await p.advance(2000);
+  assert.equal(board(b).projects["tools/000"].tasks.filter((x) => x.checked).length, 1); const mine = texts(board(b).projects["tools/000"]);
+  await open(b, "de", ""); assert.deepEqual(texts(board(b).projects["tools/000"]), mine); assert.deepEqual(texts(board(b).projects["hub/004"]), want("hub/004", "de"));
+});
