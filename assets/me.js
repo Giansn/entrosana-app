@@ -77,6 +77,8 @@
   }
   var hub = window.__hub || null;
   function roleWord(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return r || ""; }
+  // Kleine Anfangsbuchstaben mitten im Satz nur im Englischen: im Deutschen steht ein Hauptwort gross (K11, T9f).
+  function small(s) { return I.lang === "en" ? s.toLowerCase() : s; }
   function when2(iso) { return iso ? I.date(iso, "minute") : ""; }
   // Handlungen nach Tagen (Wunsch des Eigentümers, 2026-09-09): heute, gestern, dann das Datum.
   function dayLabel(iso) { var n = I.ago(iso); return n === 0 ? t("me.day.today", "Today") : n === 1 ? t("me.day.yesterday", "Yesterday") : I.date(iso, "day"); }
@@ -280,7 +282,7 @@
     else av.textContent = (me.name || me.email || "?").trim().charAt(0).toUpperCase();
     side.appendChild(av);
     side.appendChild(el("h1", "pf__name", me.name || I18N.t("me.id.noName", "No name yet")));
-    side.appendChild(el("p", "pf__handle", I18N.t("me.id.since", "{standing} · since {date}", { standing: (WORDS[me.standing] || me.standing).toLowerCase(), date: when(me.created) })));
+    side.appendChild(el("p", "pf__handle", I18N.t("me.id.since", "{standing} · since {date}", { standing: small(WORDS[me.standing] || me.standing), date: when(me.created) })));
     if (pr.about) side.appendChild(el("p", "pf__bio", pr.about));
     if (pr.bio) side.appendChild(el("p", "pf__bio", pr.bio));
     var facts = el("div", "pf__facts");
@@ -596,7 +598,7 @@
         ml.textContent = ""; var items = r.j.items || [];
         if (r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As team you may edit every module of the catalogue.")), ml);
         if (!items.length) { var np = el("p", "quiet"); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.before", "No published module under your name yet. "))); var npa = el("a", null, I18N.t("me.modules.empty.link", "Propose a module")); npa.href = "/contribute/submit"; np.appendChild(npa); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.after", " to start one."))); ml.appendChild(np); return; }
-        items.forEach(function (m) { ml.appendChild(row(m.url, m.title, [m.area, I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
+        items.forEach(function (m) { ml.appendChild(row(m.url, I18N.t("cat.modules." + m.slug + ".title", m.title), [I18N.area(m.area), I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
       }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The platform's server is not reachable; the list waits."))); });
     }
 
@@ -793,7 +795,7 @@
         var waiting = (rs[0].j.items || []).filter(function (c) { return ["received", "confirmed", "reviewing"].indexOf(c.status) >= 0; }).sort(function (x, y) { return y.id - x.id; });
         var apps = (rs[1].j.items || []).length;
         tcount.textContent = I18N.tn("me.review.waiting", waiting.length, "{count} proposal waiting", "{count} proposals waiting") + " · " + I18N.tn("me.review.appsOpen", apps, "{count} application open.", "{count} applications open.");
-        waiting.slice(0, 8).forEach(function (c) { tlist.appendChild(row("/review?c=" + c.id, "#" + c.id + " " + c.title, [c.area, I18N.date(c.created, "day")].filter(Boolean).join(" · "), statusWord(c.status))); });
+        waiting.slice(0, 8).forEach(function (c) { tlist.appendChild(row("/review?c=" + c.id, "#" + c.id + " " + c.title, [I18N.area(c.area), I18N.date(c.created, "day")].filter(Boolean).join(" · "), statusWord(c.status))); });
         var n = waiting.length + apps; if (n) tabBtn.team.appendChild(el("span", "tabs__n", String(n)));
       }).catch(function () { tcount.textContent = ""; });
     }
@@ -813,7 +815,7 @@
     function paintInvites() {
       api("/api/me/invites").then(function (r) {
         iList.textContent = ""; var items = r.j.items || []; if (!items.length) return;
-        items.forEach(function (i) { iList.appendChild(row(null, i.email, i.accepted ? I18N.t("me.invite.acceptedOn", "accepted {date}", { date: I18N.date(i.accepted, "day") }) : I18N.t("me.invite.sentOn", "sent {date}, not accepted yet", { date: I18N.date(i.created, "day") }), i.accepted ? I18N.t("me.invite.accepted", "accepted") : I18N.t("me.invite.sent", "sent"), !!i.accepted)); });
+        items.forEach(function (i) { iList.appendChild(row(null, I18N.erased(i.email), i.accepted ? I18N.t("me.invite.acceptedOn", "accepted {date}", { date: I18N.date(i.accepted, "day") }) : I18N.t("me.invite.sentOn", "sent {date}, not accepted yet", { date: I18N.date(i.created, "day") }), i.accepted ? I18N.t("me.invite.accepted", "accepted") : I18N.t("me.invite.sent", "sent"), !!i.accepted)); });
       }).catch(function () {});
     }
     iform.addEventListener("submit", function (ev) {

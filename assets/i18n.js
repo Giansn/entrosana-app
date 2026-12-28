@@ -18,6 +18,7 @@
  *   I18N.said(antwort)                              was der Dienst sagt, in der Sprache der Seite (T9): neben error
  *                                                   (Englisch, für Programme) steht say mit Schlüssel, Englisch und Werten;
  *   I18N.sentence(text)                             derselbe Text als ganzer Satz, wo er allein steht
+ *   I18N.area(a), I18N.erased(x)                    ein gespeichertes Gebiet als Wort; «(erased)», wo ein gelöschtes Konto stand
  *   I18N.num(n)                                     Zahlen; für en genau die Zahl, sonst Intl mit I18N.locale
  *   I18N.date(iso, "day"|"minute", englisch)        ein Zeitpunkt als Tag oder mit Uhrzeit, in der Zeitzone dessen, der
  *                                                   liest (2026-12-28, G1); für en «2026-12-28 01:26» oder das mitgegebene Englisch
@@ -146,6 +147,12 @@
     return lang === "en" ? String(j.error) : t("msg.raw", "the platform answered: «{error}»", { error: j.error });
   }
   function sentence(x) { var s = String(x == null ? "" : x); return s ? s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : ".") : ""; }
+  // Was der Dienst als Kürzel speichert, als Wort: das Gebiet eines Moduls oder Vorschlags (T9e) und die Stelle eines gelöschten Kontos (T9h, D7).
+  function area(a) {
+    return a === "social" ? t("status.area.social", "social") : a === "nature-based" ? t("status.area.natureBased", "nature-based")
+         : a === "technical" ? t("status.area.technical", "technical") : a === "other" ? t("status.area.other", "other") : a || "";
+  }
+  function erased(x) { return x === "(erased)" ? t("me.erased", "(erased)") : x; }
   // Ein Zeitpunkt, wie ihn die Uhr dessen zeigt, der liest: «2026-12-28 01:26» (G1, 2026-12-28). Bis dahin standen auf den Seiten die Zeiten
   // des Dienstes, in UTC: eine Stunde hinter der Schweizer Uhr, im Sommer zwei, und kurz nach Mitternacht hiess «heute» noch «gestern».
   // Gespeichert, in der Schnittstelle und im Export bleibt UTC. Ein Datum ohne Uhrzeit ist kein Zeitpunkt und bleibt, was es ist.
@@ -273,7 +280,26 @@
       try { if (!parent.__en) Object.defineProperty(parent, "__en", { value: {}, enumerable: false }); parent.__en[field] = english; } catch (e) {}
       parent[field] = v;
     });
+    if (kind === "cat") fixedLines(data);
     return data;
+  }
+  // Ein Modul von Beitragenden trägt neben ihren Worten feste Zeilen, die der Dienst beim Veröffentlichen schreibt (entryFor in api/publish.mjs). Sie
+  // stehen in der Sprache der Seite, die Worte der Person nie (T9g, K5, 2026-12-28). Übersetzt wird nur, was Zeichen für Zeichen die feste Zeile ist:
+  // hat die Person sie auf /me/modules geändert, ist es ihr Text.
+  function fixedLines(data) {
+    function put(o, f, v) { try { if (!o.__en) Object.defineProperty(o, "__en", { value: {}, enumerable: false }); o.__en[f] = o[f]; } catch (e) {} o[f] = v; }
+    var PAIRS = [["Area", "area", t("contributed.fact.area", "Area")], ["Contributed by", "by", t("contributed.fact.by", "Contributed by")]],
+        LINES = [["Status", "published; text as submitted by the contributor", t("contributed.fact.status", "Status"), t("contributed.fact.published", "published; text as submitted by the contributor")],
+                 ["Record trail", "verified on the server", t("contributed.fact.trail", "Record trail"), t("contributed.fact.verified", "verified on the server")]];
+    ((data.modules || {}).list || []).forEach(function (e) {
+      if (!e || e.track !== "contributed") return;
+      if (e.who === e.area + " · contributed") put(e, "who", t("contributed.who", "{area} · contributed", { area: area(e.area) }));
+      if (e.meta === "contributed · text by the contributor") put(e, "meta", t("contributed.meta", "contributed · text by the contributor"));
+      (e.facts || []).forEach(function (f) {
+        PAIRS.forEach(function (p) { if (f[0] === p[0] && f[1] === e[p[1]]) { f[0] = p[2]; f[1] = p[1] === "area" ? area(f[1]) : f[1]; } });
+        LINES.forEach(function (p) { if (f[0] === p[0] && f[1] === p[1]) { f[0] = p[2]; f[1] = p[3]; } });
+      });
+    });
   }
   // window.__catalogue und window.__seeds werden von ihren Dateien zugewiesen; für eine andere Sprache
   // als en fängt ein Setter das ab und übersetzt, sobald das Wörterbuch da ist (auch nachträglich).
@@ -410,6 +436,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
                   contentKeys: contentKeys };
 })();

@@ -58,7 +58,8 @@
 
   // Kopf
   var b1 = block();
-  var back2 = el("a", "mod__back", I.t("detail.backAll", "‹ All {section}", { section: data.title.toLowerCase() }));
+  var sectionName = I.lang === "en" ? data.title.toLowerCase() : data.title;   // im Deutschen steht ein Hauptwort gross (K11, T9f)
+  var back2 = el("a", "mod__back", I.t("detail.backAll", "‹ All {section}", { section: sectionName }));
   back2.href = "/" + section;
   b1.appendChild(back2);
   var head = el("div", "mcard__head");
@@ -214,7 +215,7 @@
   var others = data.list.filter(function (x) { return x.slug !== e.slug; }).slice(0, 3);
   if (others.length) {
     var b7 = block();
-    b7.appendChild(el("span", "eyebrow", I.t("detail.more", "More in {section}", { section: data.title.toLowerCase() })));
+    b7.appendChild(el("span", "eyebrow", I.t("detail.more", "More in {section}", { section: sectionName })));
     var grid = el("div", "cards");
     others.forEach(function (o) {
       var a = el("a", "mcard");

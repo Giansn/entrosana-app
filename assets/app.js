@@ -178,7 +178,7 @@
     state.projects[seedId] = p;
     if (!state.created) state.created = p.opened;
     save(state);
-    return record("open", "Project opened from seed " + seedId, seedId).then(function () { return p; });
+    return record("open", I.t("app.line.opened", "Project opened from the checklist «{title}»", { title: seed.title }), seedId).then(function () { return p; });
   }
   function isActiveProject(p) {
     if (!p) return false;
@@ -443,6 +443,11 @@
   }
 
   // ---------------------------------------------------------------- Spur und Dienste
+  // Gespeichert und gesiegelt bleibt die Art als Kürzel, die Spalte zeigt ein Wort (T9d). Der Export nennt weiter das Kürzel.
+  function kindWord(k) {
+    return k === "view" ? I.t("app.kind.view", "page") : k === "open" ? I.t("app.kind.open", "project") : k === "done" ? I.t("app.kind.done", "done")
+         : k === "undone" ? I.t("app.kind.undone", "reopened") : k === "lane" ? I.t("app.kind.lane", "moved") : k || "";
+  }
   function paintTrail() {
     var host = document.getElementById("trail");
     if (!host) return;
@@ -468,12 +473,7 @@
     var body = el("tbody");
     rows.forEach(function (r) {
       var tr = el("tr");
-      tr.innerHTML = '<td class="svc__p"></td><td class="svc__w"></td><td class="svc__s"></td>' +
-        '<td class="svc__p num"></td>';
-      tr.children[0].textContent = hhmm(r.t);
-      tr.children[1].textContent = r.text;
-      tr.children[2].textContent = r.kind;
-      tr.children[3].textContent = (r.h || "").slice(0, 6);
+      [["svc__p", hhmm(r.t)], ["svc__w", r.text], ["svc__s", kindWord(r.kind)], ["svc__p num", (r.h || "").slice(0, 6)]].forEach(function (c) { tr.appendChild(el("td", c[0], c[1])); });
       body.appendChild(tr);
     });
     tbl.appendChild(body);
@@ -498,11 +498,10 @@
   function seedButton(id) {
     var b = el("button", "pick__seed");
     b.type = "button";
-    b.innerHTML = '<span class="pick__t"></span><span class="pick__m"></span>';
-    b.querySelector(".pick__t").textContent = seeds[id].title;
-    b.querySelector(".pick__m").textContent = state.projects[id]
+    b.appendChild(el("span", "pick__t", seeds[id].title));
+    b.appendChild(el("span", "pick__m", state.projects[id]
       ? I.tn("app.seed.metaOpen", seeds[id].steps.length, "{n} steps · {id} · already open", "{n} steps · {id} · already open", { n: seeds[id].steps.length, id: id })
-      : I.tn("app.seed.meta", seeds[id].steps.length, "{n} steps · {id}", "{n} steps · {id}", { n: seeds[id].steps.length, id: id });
+      : I.tn("app.seed.meta", seeds[id].steps.length, "{n} steps · {id}", "{n} steps · {id}", { n: seeds[id].steps.length, id: id })));
     b.addEventListener("click", function () {
       if (state.projects[id]) { location.href = "/project?p=" + encodeURIComponent(id); return; }
       openProject(id).then(function () { location.href = "/project?p=" + encodeURIComponent(id); });
@@ -522,7 +521,7 @@
       want.forEach(function (sec) {
         var ids = Object.keys(seeds).filter(function (id) { return seeds[id].section === sec; });
         if (!ids.length) return;
-        box.appendChild(el("p", "pick__sec", sec));
+        box.appendChild(el("p", "pick__sec", ((window.__catalogue || {})[sec] || {}).title || sec));   // «Tools», «Modules», wie in der Leiste (T9e)
         ids.forEach(function (id) { box.appendChild(seedButton(id)); });
       });
     });
@@ -560,8 +559,11 @@
 
   // Jeder Seitenaufruf ist eine Zeile der Spur (Eigentümer 2026-10-31, «record the page loaded»).
   // Ohne HTTPS kein Siegel: dann still keine Zeile statt einer Warnung bei jedem Aufruf.
-  if (sealable()) record("view", "Page opened — " + location.pathname).then(function (r) {
-    if (r) { paintRail(); paintTrail(); }
+  // In der Sprache, die die Seite in dem Moment hat, und so gesiegelt; ältere Zeilen bleiben, wie sie sind (T9d, 2026-12-28).
+  if (sealable()) I.ready(function () {
+    record("view", I.t("app.line.page", "Page opened — {path}", { path: location.pathname })).then(function (r) {
+      if (r) { paintRail(); paintTrail(); }
+    });
   });
   // «Zurück» zeigt eine aufbewahrte Seite mit dem Stand von damals: neu lesen und zeichnen, wie es Brett, Übersicht und Leiste schon tun (T24).
   window.addEventListener("pageshow", function (ev) {

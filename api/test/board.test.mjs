@@ -22,15 +22,15 @@ const card = (id, content, section_id, order) => ({ id, content, section_id, ord
 const project = (id, name, tasks) => ({ id, name, view: "board", sort: "manual", showDone: true, tasks });
 const two = () => ({ active: "x", projects: { x: project("x", "Class trip", [card("x1", "Book the bus", "pending", 0), card("x2", "Ask the parents", "pending", 1)]), y: project("y", "Reading week", [card("y1", "Choose the books", "pending", 0)]) } });
 
-async function board(stored, { search = "" } = {}) {
+async function board(stored, { search = "", words = null, globals = {} } = {}) {
   const lines = [], asked = [];
   const p = await page({
-    script: "assets/project.js", hosts: ["projects", "main"], clock: true, path: "/project", search,
+    script: "assets/project.js", hosts: ["projects", "main"], clock: true, path: "/project", search, words,
     store: stored === undefined ? {} : { [KEY]: typeof stored === "string" ? stored : JSON.stringify(stored) },
     globals: {
       getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class { constructor(type) { this.type = type; } },
       confirm: (q) => { asked.push(q); return asked.answer !== false; }, scrollY: 0, scrollTo() {},
-      __hub: { state: () => ({ projects: {} }), record: (kind, text) => { lines.push(kind + ": " + text); } },
+      __hub: { state: () => ({ projects: {} }), record: (kind, text) => { lines.push(kind + ": " + text); } }, ...globals,
     },
   });
   const at = (cls, id) => p.all((n) => n.className.split(" ").includes(cls) && (!id || n.closest("[data-id=" + id + "]")))[0];

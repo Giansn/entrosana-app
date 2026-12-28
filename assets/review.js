@@ -90,7 +90,7 @@
         var done = DONE.indexOf(c.status) >= 0;
         var row = el("div", "rev" + (done ? " rev--done" : ""));
         var c1 = el("div", "rev__id"); c1.appendChild(el("span", null, "#" + c.id)); c1.appendChild(document.createElement("br")); c1.appendChild(el("span", "fine", when(c.created))); row.appendChild(c1);
-        var c2 = el("div"); var t = el("p", "rev__t"); var ta = el("a", null, c.title); ta.href = "/review?c=" + c.id; t.appendChild(ta); c2.appendChild(t); c2.appendChild(el("span", "fine", c.area || "")); row.appendChild(c2);
+        var c2 = el("div"); var t = el("p", "rev__t"); var ta = el("a", null, c.title); ta.href = "/review?c=" + c.id; t.appendChild(ta); c2.appendChild(t); c2.appendChild(el("span", "fine", I.area(c.area))); row.appendChild(c2);
         var st = el("div");
         if (done) { var dm = el("span", "note note--ok rev__done"); dm.appendChild(el("span", "led")); dm.appendChild(document.createTextNode(I.t("review.done", "done"))); st.appendChild(dm); st.appendChild(document.createTextNode(" · ")); }
         st.appendChild(document.createTextNode(WORDS[c.status] || c.status)); row.appendChild(st);
@@ -110,7 +110,7 @@
       sec.querySelector("h1").textContent = c.title;
       var dl = el("dl", "facts");
       // Die Zeile «Published» trägt ihre Kennung als drittes Feld; vorher wurde die Beschriftung verglichen.
-      [[t("review.detail.area", "Area"), c.area], [t("review.detail.status", "Status"), WORDS[c.status] || c.status], [t("review.detail.received", "Received"), when(c.created)], [t("review.detail.confirmed", "Confirmed"), when(c.confirmed)],
+      [[t("review.detail.area", "Area"), I.area(c.area)], [t("review.detail.status", "Status"), WORDS[c.status] || c.status], [t("review.detail.received", "Received"), when(c.created)], [t("review.detail.confirmed", "Confirmed"), when(c.confirmed)],
        [t("review.detail.decided", "Decided"), when(c.decided) + (c.decided_by ? " · " + t("review.detail.actor", "actor {id}", { id: c.decided_by }) : "")], [t("review.detail.reason", "Reason"), c.reason || "—"],
        [t("review.detail.published", "Published"), when(c.published) + (c.slug ? " · " : ""), "published"], [t("review.detail.attribution", "Attribution"), c.attribution === "keep" ? t("review.detail.attrKeep", "stays when the data is erased") : t("review.detail.attrRemove", "goes with the data")],
        [t("review.detail.submitter", "Submitter"), t("review.detail.actor", "actor {id}", { id: String(c.actor_id) })]]
@@ -226,7 +226,7 @@
         var row = el("div", "rev");
         var c1 = el("div", "rev__id"); c1.appendChild(el("span", null, "#" + a.id)); c1.appendChild(document.createElement("br")); c1.appendChild(el("span", "fine", I.t("review.members.since", "since {date}", { date: I.date(a.created, "day") }))); row.appendChild(c1);
         var c2 = el("div"); var t = el("p", "rev__t"); var page = !!(a.public_page && a.name && !a.hold);   // eine öffentliche Seite gibt es nur eingeschaltet (2026-12-27), und nicht, solange das Team sie zurückhält (029)
-        var ta = el(page ? "a" : "span", null, a.name || I.t("review.members.noName", "(no name yet)")); if (page) ta.href = "/p/" + a.id; t.appendChild(ta); c2.appendChild(t);
+        var ta = el(page ? "a" : "span", null, I.erased(a.name) || I.t("review.members.noName", "(no name yet)")); if (page) ta.href = "/p/" + a.id; t.appendChild(ta); c2.appendChild(t);
         // Stellt die Seite eine Organisation vor (028), steht das hier, ob sie an ist oder nicht: das Team soll es sehen, bevor es jemand meldet.
         if (a.page_kind === "organisation") { t.appendChild(document.createTextNode(" ")); t.appendChild(el("span", "tag", I.t("review.members.organisation", "organisation"))); }
         c2.appendChild(el("span", "fine", a.email || ""));
@@ -234,7 +234,7 @@
         if (pr.about) c2.appendChild(el("p", "fine", pr.about));
         if (a.hold) c2.appendChild(el("p", "fine", I.t("review.members.hold", "Out of public view since {date}: {reason}", { date: I.date(a.hold.since, "day"), reason: a.hold.reason })));
         row.appendChild(c2);
-        var c3 = el("div"); c3.appendChild(el("span", "chip", STAND[a.standing] || a.standing)); if ((a.roles || []).length) c3.appendChild(el("p", "fine", I.t("review.members.roles", "roles: {roles}", { roles: a.roles.join(", ") }))); row.appendChild(c3);
+        var c3 = el("div"); c3.appendChild(el("span", "chip", STAND[a.standing] || a.standing)); if ((a.roles || []).length) c3.appendChild(el("p", "fine", I.t("review.members.roles", "roles: {roles}", { roles: a.roles.map(function (x) { return STAND[x] || x; }).join(", ") }))); row.appendChild(c3);
         row.appendChild(el("div", "fine", I.t("review.members.counts", "{contributions} contributions · {applications} open applications · {devices} devices · {sent} invitations, {accepted} accepted", { contributions: a.contributions || 0, applications: a.open_applications || 0, devices: a.devices || 0, sent: a.invites_sent || 0, accepted: a.invites_accepted || 0 })));
         if (page) { var o = el("a", "btn btn--quiet", I.t("review.members.profile", "Profile")); o.href = "/p/" + a.id; row.appendChild(o); } else row.appendChild(el("span", "fine", a.hold ? I.t("review.members.onHold", "on hold") : I.t("review.members.noPage", "no public page")));
         out.appendChild(row);

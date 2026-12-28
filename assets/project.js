@@ -53,10 +53,6 @@
     if (LANES.some(function (l) { return l.id === id; })) return id;
     return task.checked ? "done" : "pending";
   }
-  function laneMeta(id) {
-    return LANES.filter(function (l) { return l.id === id; })[0] || LANES[0];
-  }
-
   function taskObj(o) {
     var sec = o.section_id || o.status || "pending";
     if (!LANES.some(function (l) { return l.id === sec; })) sec = "pending";
@@ -274,7 +270,7 @@
     toast(t("project.toast.priority", "Priority p{n}", { n: next }));
   }
 
-  /* Jeder Schritt ist eine Zeile der Aufzeichnung, im Wortlaut des früheren Bretts in app.js (2026-12-27). Die Seiten der
+  /* Jeder Schritt ist eine Zeile der Aufzeichnung, im Wortlaut des früheren Bretts in app.js (2026-12-27), in der Sprache der Seite (T9d). Die Seiten der
      Werkzeuge und die der Aufzeichnung versprechen es; seit dem neuen Brett entstand beim Abhaken keine mehr. */
   function note(kind, text, p) {
     try { if (window.__hub) window.__hub.record(kind, text, p.seed || p.id); } catch (e) { /* ohne Aufzeichnung geht der Schritt trotzdem */ }
@@ -283,8 +279,8 @@
   function moveToSection(p, task, sectionId, beforeTask, after) {
     var from = laneOf(task);
     if (from !== sectionId) note(sectionId === "done" ? "done" : from === "done" ? "undone" : "lane",
-      sectionId === "done" ? "Step done — " + task.content : from === "done" ? "Step reopened — " + task.content :
-      "Task moved — " + task.content + ": " + laneMeta(from).name + " → " + laneMeta(sectionId).name, p);
+      sectionId === "done" ? t("project.line.done", "Step done — {step}", { step: task.content }) : from === "done" ? t("project.line.undone", "Step reopened — {step}", { step: task.content }) :
+      t("project.line.lane", "Task moved — {step}: {from} → {to}", { step: task.content, from: laneName(from), to: laneName(sectionId) }), p);
     task.section_id = sectionId;
     task.checked = sectionId === "done";
     task.completed_at = task.checked ? (task.completed_at || new Date().toISOString()) : null;
@@ -1147,7 +1143,7 @@
     var np = { id: pid, name: (hubP && hubP.title) || (seed && seed.title) || pid, seed: pid, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
       tasks: steps.map(function (s, i) { return taskObj({ id: uid("t"), content: s.t, description: s.n, instructions: s.i || "", section_id: s.done ? "done" : "pending", checked: s.done, order: i, added_at: now }); }) };
     state.projects[pid] = np; state.active = pid; save();
-    try { if (window.__hub && !hubP) window.__hub.record("open", "Project opened from checklist " + pid, pid); } catch (e) {}
+    try { if (window.__hub && !hubP) window.__hub.record("open", t("app.line.opened", "Project opened from the checklist «{title}»", { title: np.name }), pid); } catch (e) {}
   });
 
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vorher.

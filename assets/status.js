@@ -9,8 +9,7 @@
   var host = document.getElementById("status");
   if (!host) return;
   var q = new URLSearchParams(location.search), TOKEN_KEY = "entrosana-app:token";
-  var I = window.I18N || { t: function (k, f, v) { return String(f).replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; }); }, said: function (j) { return String((j && j.error) || ""); }, ready: function (fn) { fn(); } };
-  var t = I.t;
+  var I = window.I18N, t = I.t;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function headers() { var h = {}; var t = token(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
@@ -23,10 +22,6 @@
   }
   function row(card, k, v) { var r = el("div", "status__row"); r.appendChild(el("span", "status__k", k)); r.appendChild(el("span", null, v == null || v === "" ? "—" : String(v))); card.appendChild(r); }
   function when(iso) { return I.date(iso, "minute"); }
-  function areaWord(a) {
-    return a === "social" ? t("status.area.social", "social") : a === "nature-based" ? t("status.area.natureBased", "nature-based")
-         : a === "technical" ? t("status.area.technical", "technical") : a === "other" ? t("status.area.other", "other") : a;
-  }
   function word(s) {
     return s === "received" ? t("status.state.received", "received, waiting for your confirmation") : s === "confirmed" ? t("status.state.confirmed", "confirmed, waiting for review")
          : s === "reviewing" ? t("status.state.reviewing", "in review") : s === "admitted" ? t("status.state.admitted", "admitted, not published")
@@ -54,7 +49,7 @@
 
   function showItem(sec, c) {
     var card = el("div", "card");
-    row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), areaWord(c.area)); row(card, t("status.row.status", "status"), word(c.status));
+    row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), I.area(c.area)); row(card, t("status.row.status", "status"), word(c.status));
     row(card, t("status.row.received", "received"), when(c.created)); row(card, t("status.row.confirmed", "confirmed"), when(c.confirmed)); row(card, t("status.row.decided", "decided"), when(c.decided));
     if (c.reason) row(card, t("status.row.reason", "reason"), c.reason);
     if (c.trail_ok === 1) row(card, t("status.row.trail", "trail"), t("status.trail.verified", "verified on the server")); else if (c.trail_ok === 0) row(card, t("status.row.trail", "trail"), t("status.trail.failed", "did not verify"));
