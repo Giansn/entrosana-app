@@ -1,4 +1,4 @@
-<!-- i18n-src: 6e5eeed8 -->
+<!-- i18n-src: 8d1e07ce -->
 # Endpunkte des Teams
 
 Aufrufe für die Prüfenden und den Gründer. Sie nehmen ein Bearer-Token eines Kontos mit der Rolle «Prüfende» oder «Gründer» an oder das Dienst-Token der Konsole. Andere Konten erhalten 403, bei den Listen der Vorschläge und der Module aber ihre eigenen; Aufrufe ohne Anmeldung erhalten 401.
@@ -26,7 +26,7 @@ Veröffentlichen kann seit dem 10. September 2026 nur der Gründer; versuchen es
 
 | Aufruf | Was er tut |
 |---|---|
-| `GET /api/actors` | jedes Konto mit Rollen, Stand, Profil, der Zahl der Vorschläge, offenen Bewerbungen, Geräte, Einladungen, Dienste und Dateien, `dormant_notice`, `public_page`, `page_kind` (`person` oder `organisation`, auch wenn die Seite ausgeschaltet ist), `hold` (`null`, oder seit wann und weshalb das Team das Konto aus der Öffentlichkeit genommen hat) und `confirmed`: die Zeit der ersten Bestätigung, oder null beim Platzhalter eines Vorschlags, dessen Link noch nicht geöffnet wurde |
+| `GET /api/actors` | jedes Konto mit Rollen, Stand, Profil, der Zahl der Vorschläge, offenen Bewerbungen, Geräte, Einladungen, Dienste und Dateien, `dormant_notice`, `public_page`, `page_kind` (`person` oder `organisation`, auch wenn die Seite ausgeschaltet ist), `hold` (`null`, oder seit wann und weshalb das Team das Konto aus der Öffentlichkeit genommen hat), `about_lang` (die Sprache von `about` oder `null`, wenn sie niemand angegeben hat; mit `?lang=<code>` kommt `about` in dieser Sprache, wenn das Konto es darin hat) und `confirmed`: die Zeit der ersten Bestätigung, oder null beim Platzhalter eines Vorschlags, dessen Link noch nicht geöffnet wurde |
 | `GET /api/invites` | die neuesten 500 Einladungen mit der Person, die sie verschickt hat, und dem Ergebnis |
 | `GET /api/requests`, `?all=1` | offene Anfragen; `PATCH /api/requests/<id>` mit `{"handled": true}` hakt eine ab |
 | `GET /api/services` | die Dienste aller Konten mit Konto und Ziel, dazu die Momentaufnahme des Rechners, auf dem die Plattform läuft |

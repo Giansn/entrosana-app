@@ -9,12 +9,15 @@ Everything about the signed-in account, its public page, journal, applications a
 ```json
 {"id": 12, "kind": "email", "email": "you@example.org", "name": "Anna Meier", "created": "2026-11-03T08:15:00.000Z",
  "roles": ["contributor"], "standing": "contributor", "slug": "anna-meier", "public_page": false, "ui_lang": "de", "hold": null,
- "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
+ "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]},
+ "text_lang": "en", "texts": {"de": {"about": "", "place": "", "bio": ""}}, "avatar": null}
 ```
 
 `standing` is derived from the roles: owner, reviewer, contributor, or collector when none is set.
 
 `hold` is `null`, or `{"since", "reason"}` while the team keeps what the account shows out of [public view](/get-started/set-up-your-profile#report-a-page-or-a-file). No call sets or lifts a hold.
+
+`about`, `place` and `bio` in `profile` are the first version of these three texts. `text_lang` is its language, or `null` as long as nobody has said it; `texts` holds the other versions by language code, the oldest first.
 
 ## Change the profile
 
@@ -28,6 +31,8 @@ Everything about the signed-in account, its public page, journal, applications a
 | `about` | up to 280 |
 | `bio` | up to 4000 |
 | `place` | up to 120 |
+| `text_lang` | the language `about`, `place` and `bio` are in: a language code from the entrosana platform's list; `null` or an empty string says that it is not known. 400 if another version already has this language |
+| `texts` | `about`, `place` and `bio` in further languages, by language code: `{"de": {"bio": "…"}, "es": null}`. What is absent stays as it is, `null` removes a version, and the code in `text_lang` means the first version. Up to five versions together; without `text_lang` there can be no second one |
 | `contact` | an e-mail address for the public page and nothing after it, so no `?subject=…` or `?cc=…`; one at entrosana is for the team, and a word that mixes two alphabets is refused as in a name |
 | `website` | an `https://` address, by the rule for a link's `url` in [Portfolio: button, links, works, sections, kind of page](#portfolio-button-links-works-sections-kind-of-page) |
 | `langs` | an array of language codes from the entrosana platform's list |
@@ -39,7 +44,9 @@ curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Con
   -d '{"role": "teacher", "place": "Belp", "langs": ["de", "fr"]}'
 ```
 
-The answer repeats `name` and `profile`. Each change is a line in the platform's record with the names of the changed fields and without their content; for the public page it says whether it was switched on or off.
+A version without any text is not kept. If the first one is emptied, the oldest of the others takes its place, and `text_lang` changes with it. Everything in a call is checked before anything is written.
+
+The answer repeats `name`, `profile`, `text_lang` and `texts`. Each change is a line in the platform's record with the names of the changed fields and without their content or their language; for the public page it says whether it was switched on or off.
 
 ## Picture
 
@@ -85,7 +92,7 @@ The answer is the stored state, as `GET` returns it, without the limits. A refus
 ```json
 {"ok": true, "profile": {"id": 12, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
   "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "", "files": [],
-  "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []},
+  "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []}, "text_lang": null, "texts": {},
   "portfolio_url": "", "links": [{"label": "…", "url": "https://…"}], "works": [{"name": "…", "publisher": "", "releaseDate": "", "url": "", "summary": ""}],
   "modules": [{"title": "…", "slug": "…", "published": "…"}], "journal": [{"id": 1, "text": "…", "created": "…", "updated": null}]}}
 ```
@@ -93,6 +100,8 @@ The answer is the stored state, as `GET` returns it, without the limits. A refus
 A profile is public only while the account has switched its page on (`public_page`), has a name and is not on hold by the team; otherwise both calls answer 404, and the search leaves the person and their journal entries out. The sign-in address is never included.
 
 `sections` lists the sections the account shows, in its order. A section that is switched off is not sent: `bio` comes empty without `about`, `files` without `documents`, `website` and `links` without `links`, `works` without `works`, `modules` without `contributions`, `journal` without `journal`. `portfolio_url` belongs to no section. For `kind` `organisation`, `org` and `role` come empty.
+
+`text_lang` and `texts` are the same as in `GET /api/me`, except that without the section `about` every `bio` comes empty and a version with nothing left is not sent. The public page shows each of the three texts in the language of the page, and where that is missing the one of the first version.
 
 `slug` is the name in plain letters, and `/contributors/<slug>` is the page's second address. Among accounts whose page is on, the earliest of a name keeps the plain form and a later one gets `_<number>` appended; accounts whose page is off or on hold do not count. The address by name can therefore change when an earlier account of the same name switches its page on or off, or is put on hold or released by the team. The address by number, `/p/<id>`, never changes: use it where a link has to last.
 
@@ -118,7 +127,7 @@ A profile is public only while the account has switched its page on (`public_pag
 
 ## Export and erase
 
-- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with the links to their files (those from before 1 November 2026 also with the record trail they carried), requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
+- `GET /api/me/export` returns a JSON file with what is stored with your account: account, profile in every language, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with the links to their files (those from before 1 November 2026 also with the record trail they carried), requests under your address, the invitations you sent, services, the list of your files, points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
 - `DELETE /api/me` erases the account. Needs a fresh token, and a body that names the account you mean: `{"account": "you@example.org"}`. Without `account`, or with the address of another account, the answer is 409 and nothing is erased. Optional in the same body: `"keep": [ids]` and `"remove": [ids]` decide for each published proposal whether the module stays in the catalogue under your name or is deleted with the account; without them, the attribution set on each proposal applies. Answers `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** The owner account cannot erase itself; the answer is 409 until ownership is handed over on the server.

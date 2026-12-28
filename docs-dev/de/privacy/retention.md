@@ -1,4 +1,4 @@
-<!-- i18n-src: f5469121 -->
+<!-- i18n-src: bbc2c62d -->
 # Was wir speichern, und wie lange
 
 Vieles, was die entrosana-Plattform speichert, hat eine Löschfrist; wo es keine gibt, steht das in der Tabelle. Die Aufzeichnung der Plattform bleibt dauerhaft; warum, steht auf der Seite [Record Trail](/concepts/record-trail).
@@ -6,7 +6,7 @@ Vieles, was die entrosana-Plattform speichert, hat eine Löschfrist; wo es keine
 | Was | Gespeichert | Wie lange |
 |---|---|---|
 | Konto | E-Mail-Adresse, die Sprache, in der du die Plattform liest (wenn du nicht auf Englisch liest oder die Sprache selbst gewählt hast), Zeitpunkt der Registrierung, zu jedem angemeldeten Gerät ein gehashter Sitzungsschlüssel mit der Zeit der Anmeldung und der letzten Benutzung | bis du es löschst, ausser der Nummer und einigen Zeitpunkten (Registrierung, Bestätigung, unser Hinweis auf ein ungenutztes Konto); ein Sitzungsschlüssel gilt 30 Tage und wird sieben Tage danach gelöscht; unbestätigte E-Mail-Adressen 7 Tage |
-| Profil | was du hinzufügst: Name, Organisation, Rolle, die Zeile über dich, Biographie, Ort, E-Mail-Adresse für den Kontakt, Website, Sprachen, Bild | bis du es änderst oder löschst |
+| Profil | was du hinzufügst: Name, Organisation, Rolle, die Zeile über dich, Biographie, Ort, E-Mail-Adresse für den Kontakt, Website, Sprachen, Bild; die Sprache von Zeile, Biographie und Ort, wenn du sie angibst; für jede weitere Sprache diese drei Texte und die Zeiten, zu denen du sie hinzugefügt und zuletzt geändert hast | bis du es änderst oder löschst |
 | Journal | deine Einträge, öffentlich oder privat | bis du sie oder das Konto löschst |
 | Portfolio, Links, Arbeiten und Publikationen | die Adresse deines Portfolios, was du für deine öffentliche Seite einträgst, welche Abschnitte sie in welcher Reihenfolge zeigt und ob sie eine Person oder eine Organisation vorstellt | bis du es änderst oder löschst |
 | Entscheid des Teams, ein Konto aus der Öffentlichkeit zu nehmen | seit wann er gilt, die Begründung in den Worten des Teams und wann unsere Mail dazu hinausging | bis das Team den Entscheid aufhebt oder du dein Konto löschst |

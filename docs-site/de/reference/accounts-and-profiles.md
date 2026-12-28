@@ -1,4 +1,4 @@
-<!-- i18n-src: b05656fc -->
+<!-- i18n-src: 9778999c -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -10,12 +10,15 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 ```json
 {"id": 12, "kind": "email", "email": "you@example.org", "name": "Anna Meier", "created": "2026-11-03T08:15:00.000Z",
  "roles": ["contributor"], "standing": "contributor", "slug": "anna-meier", "public_page": false, "ui_lang": "de", "hold": null,
- "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
+ "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]},
+ "text_lang": "en", "texts": {"de": {"about": "", "place": "", "bio": ""}}, "avatar": null}
 ```
 
 `standing` ergibt sich aus den Rollen: «owner» (Gründer), «reviewer» (Prüfende), «contributor» (Beitragende) oder, wenn keine gesetzt ist, «collector» (Sammler).
 
 `hold` ist `null` oder `{"since", "reason"}`, solange das Team das, was das Konto zeigt, [aus der Öffentlichkeit genommen](/get-started/set-up-your-profile#seite-oder-datei-melden) hat. Kein Aufruf setzt diesen Entscheid oder hebt ihn auf.
+
+`about`, `place` und `bio` in `profile` sind die erste Fassung dieser drei Texte. `text_lang` ist ihre Sprache oder `null`, solange sie niemand angegeben hat; `texts` enthält die weiteren Fassungen nach Sprachcode, die älteste zuerst.
 
 ## Profil ändern
 
@@ -29,6 +32,8 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `about` | bis 280 |
 | `bio` | bis 4’000 |
 | `place` | bis 120 |
+| `text_lang` | die Sprache, in der `about`, `place` und `bio` sind: ein Sprachcode aus der Liste der entrosana-Plattform; `null` oder eine leere Zeichenfolge heisst, dass sie nicht bekannt ist. 400, wenn schon eine andere Fassung diese Sprache hat |
+| `texts` | `about`, `place` und `bio` in weiteren Sprachen, nach Sprachcode: `{"de": {"bio": "…"}, "es": null}`. Was fehlt, bleibt, wie es ist, `null` entfernt eine Fassung, und der Code in `text_lang` meint die erste Fassung. Zusammen höchstens fünf Fassungen; ohne `text_lang` gibt es keine zweite |
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |
@@ -40,7 +45,9 @@ curl -X PATCH https://entrosana.app/api/me -H "Authorization: Bearer $T" -H "Con
   -d '{"role": "teacher", "place": "Belp", "langs": ["de", "fr"]}'
 ```
 
-Die Antwort enthält `name` und `profile` noch einmal. Jede Änderung ist eine Zeile in der Aufzeichnung der Plattform, mit den Namen der geänderten Felder und ohne deren Inhalt; nur bei der öffentlichen Seite steht dabei, ob sie ein- oder ausgeschaltet wurde.
+Eine Fassung ohne Text wird nicht behalten. Wird die erste geleert, tritt die älteste der anderen an ihre Stelle, und `text_lang` ändert sich mit. Alles in einem Aufruf wird geprüft, bevor etwas geschrieben wird.
+
+Die Antwort enthält `name`, `profile`, `text_lang` und `texts` noch einmal. Jede Änderung ist eine Zeile in der Aufzeichnung der Plattform, mit den Namen der geänderten Felder und ohne deren Inhalt oder Sprache; nur bei der öffentlichen Seite steht dabei, ob sie ein- oder ausgeschaltet wurde.
 
 ## Bild
 
@@ -86,7 +93,7 @@ Die Antwort ist der gespeicherte Stand, wie ihn `GET` zurückgibt, nur ohne die 
 ```json
 {"ok": true, "profile": {"id": 12, "name": "…", "slug": "…", "kind": "person", "sections": ["about", "documents", "links", "works", "contributions", "journal"],
   "standing": "contributor", "since": "2026-09-10", "avatar": null, "contact": "", "files": [],
-  "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []},
+  "profile": {"org": "", "role": "", "about": "", "bio": "", "place": "", "website": "", "langs": []}, "text_lang": null, "texts": {},
   "portfolio_url": "", "links": [{"label": "…", "url": "https://…"}], "works": [{"name": "…", "publisher": "", "releaseDate": "", "url": "", "summary": ""}],
   "modules": [{"title": "…", "slug": "…", "published": "…"}], "journal": [{"id": 1, "text": "…", "created": "…", "updated": null}]}}
 ```
@@ -94,6 +101,8 @@ Die Antwort ist der gespeicherte Stand, wie ihn `GET` zurückgibt, nur ohne die 
 Ein Profil ist nur öffentlich, solange das Konto seine Seite eingeschaltet hat (`public_page`), einen Namen hat und nicht vom Team aus der Öffentlichkeit genommen ist; sonst antworten beide Aufrufe 404, und die Suche lässt die Person und ihre Journaleinträge weg. Die E-Mail-Adresse zum Anmelden ist nie dabei.
 
 `sections` nennt die Abschnitte, die das Konto zeigt, in seiner Reihenfolge. Ein ausgeschalteter Abschnitt wird nicht gesendet: `bio` kommt leer ohne `about`, `files` ohne `documents`, `website` und `links` ohne `links`, `works` ohne `works`, `modules` ohne `contributions`, `journal` ohne `journal`. `portfolio_url` gehört zu keinem Abschnitt. Bei `kind` `organisation` kommen `org` und `role` leer.
+
+`text_lang` und `texts` sind dieselben wie in `GET /api/me`; nur kommt ohne den Abschnitt `about` jede `bio` leer, und eine Fassung, von der nichts bleibt, wird nicht gesendet. Die öffentliche Seite zeigt jeden der drei Texte in der Sprache der Seite, und wo er fehlt, den der ersten Fassung.
 
 `slug` ist der Name in einfachen Buchstaben, und `/contributors/<slug>` ist die zweite Adresse der Seite. Unter den Konten, deren Seite eingeschaltet ist, behält das früheste mit einem Namen die einfache Form; ein späteres erhält `_<number>` angehängt. Konten, deren Seite ausgeschaltet oder aus der Öffentlichkeit genommen ist, zählen nicht. Die Adresse mit dem Namen kann sich deshalb ändern, wenn ein früheres Konto mit demselben Namen seine Seite ein- oder ausschaltet, wenn das Team es aus der Öffentlichkeit nimmt oder diesen Entscheid aufhebt. Die Adresse mit der Nummer, `/p/<id>`, ändert sich nie: Verwende sie, wo ein Link lange halten soll.
 
@@ -119,7 +128,7 @@ Ein Profil ist nur öffentlich, solange das Konto seine Seite eingeschaltet hat 
 
 ## Daten herunterladen und Konto löschen
 
-- `GET /api/me/export` gibt eine JSON-Datei zurück mit dem, was bei deinem Konto gespeichert ist: Konto, Profil, Journal, die Adresse des Portfolios, die Links, die Arbeiten und Publikationen und die Wahl der Abschnitte für deine öffentliche Seite, Bewerbungen, Vorschläge mit den Links zu ihren Dateien (die von vor dem 1. November 2026 auch mit dem Record Trail, der dabei war), Anfragen unter deiner E-Mail-Adresse, die Einladungen, die du verschickt hast, Dienste, die Liste deiner Dateien, Punkte, die Module, an denen du mitarbeitest, die Zeiten deiner angemeldeten Geräte, ein Entscheid des Teams, das Konto aus der Öffentlichkeit zu nehmen, mit der Begründung, und die Zeilen der Aufzeichnung zu deinem Konto und deinen Vorschlägen.
+- `GET /api/me/export` gibt eine JSON-Datei zurück mit dem, was bei deinem Konto gespeichert ist: Konto, Profil in allen Sprachen, Journal, die Adresse des Portfolios, die Links, die Arbeiten und Publikationen und die Wahl der Abschnitte für deine öffentliche Seite, Bewerbungen, Vorschläge mit den Links zu ihren Dateien (die von vor dem 1. November 2026 auch mit dem Record Trail, der dabei war), Anfragen unter deiner E-Mail-Adresse, die Einladungen, die du verschickt hast, Dienste, die Liste deiner Dateien, Punkte, die Module, an denen du mitarbeitest, die Zeiten deiner angemeldeten Geräte, ein Entscheid des Teams, das Konto aus der Öffentlichkeit zu nehmen, mit der Begründung, und die Zeilen der Aufzeichnung zu deinem Konto und deinen Vorschlägen.
 - `DELETE /api/me` löscht das Konto. Braucht ein frisches Token und einen Body, der das Konto nennt, das du meinst: `{"account": "you@example.org"}`. Ohne `account` oder mit der Adresse eines anderen Kontos ist die Antwort 409, und nichts wird gelöscht. Freiwillig im selben Body: `"keep": [ids]` und `"remove": [ids]` bestimmen für jeden veröffentlichten Vorschlag, ob das Modul unter deinem Namen im Katalog bleibt oder mitgelöscht wird; ohne sie gilt die Namensnennung, die beim Vorschlag gesetzt ist. Antwortet `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** Das Konto des Gründers kann sich nicht selbst löschen; die Antwort ist 409, bis er seine Rechte auf dem Server an ein anderes Konto weitergegeben hat.

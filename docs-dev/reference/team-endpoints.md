@@ -25,7 +25,7 @@ Publishing is the owner's step alone since 2026-09-10; a reviewer's attempt answ
 
 | Call | What it does |
 |---|---|
-| `GET /api/actors` | every account with roles, standing, profile, counts of contributions, open applications, devices, invitations, services and files, `dormant_notice`, `public_page`, `page_kind` (`person` or `organisation`, also while the page is off), `hold` (`null`, or since when and why the team holds the account out of public view), and `confirmed`: the time of the first confirmation, or null for the placeholder of a proposal whose link has not been opened |
+| `GET /api/actors` | every account with roles, standing, profile, counts of contributions, open applications, devices, invitations, services and files, `dormant_notice`, `public_page`, `page_kind` (`person` or `organisation`, also while the page is off), `hold` (`null`, or since when and why the team holds the account out of public view), `about_lang` (the language of `about`, or `null` if nobody has said it; with `?lang=<code>` `about` comes in that language where the account has it), and `confirmed`: the time of the first confirmation, or null for the placeholder of a proposal whose link has not been opened |
 | `GET /api/invites` | the newest 500 invitations with inviter and outcome |
 | `GET /api/requests`, `?all=1` | open requests; `PATCH /api/requests/<id>` with `{"handled": true}` marks one |
 | `GET /api/services` | every account's services with account and target, plus the machine snapshot |

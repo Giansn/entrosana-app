@@ -9,15 +9,23 @@ A name is needed before you propose or contribute, because work is published und
 | Name | everywhere your work appears | 2 to 120 characters; only the team's names contain «entrosana» |
 | Organisation or school | public page and search | 200 |
 | Role | public page and search: teacher, school head, student, parent, social worker, developer, researcher, other | one of the list |
-| A line about you | public page and search | 280 |
-| Biography | public page | 4000 |
-| Place | public page; for an organisation also the search | 120 |
+| A line about you | public page and search | 280 in each language |
+| Biography | public page | 4000 in each language |
+| Place | public page; for an organisation also the search | 120 in each language |
 | Contact address | public page, if you set one; your sign-in address is never shown | an e-mail address and nothing after it; one at entrosana is for the team |
 | Website | public page | an https link |
 | Languages | public page | up to 12 from the list |
 | Picture | public page and the rail | stored as a 256 × 256 image |
 
 Change any of them under **Profile** on [your account page](https://entrosana.app/me). Each save is one line in the platform's record: the names of the saved fields, never their content.
+
+## Your texts in several languages
+
+The line about you, the place and the biography can stand in up to five languages; everything else in your profile exists once. Above these three fields you say which language they are in. **Add another language** adds a version, and from then on each language has its own tab. **Save profile** saves them all at once, and **Remove this version** takes one away.
+
+Visitors see the version in the language of the page they open. Where there is none, or where one of the three texts is missing in it, they see the first version. If you have more than one, your public page names the others after «Also in»; a click swaps only these texts and leaves the rest of the page as it is. The search finds the line about you in every language.
+
+The entrosana platform does not translate your texts, and it does not guess their language. As long as you have not said it, your page shows them as they are, without naming a language. A version you empty is gone once you save; if you empty the first one, the oldest of the others takes its place.
 
 ## Your public page
 

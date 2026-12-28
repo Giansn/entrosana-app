@@ -1,11 +1,11 @@
-<!-- i18n-src: 069b6fb4 -->
+<!-- i18n-src: 0fcf945e -->
 # Daten herunterladen oder löschen
 
 Beides beginnt auf [deiner Kontoseite](https://entrosana.app/me), im Reiter **Konto**: das Herunterladen unter **Deine Daten**, das Löschen ganz unten unter **Konto löschen**.
 
 ## Herunterladen
 
-**Meine Daten herunterladen** gibt dir eine JSON-Datei mit dem, was bei deinem Konto gespeichert ist: Konto, Profil, Journal, die Adresse des Portfolios, die Links, die Arbeiten und Publikationen und die Wahl der Abschnitte für deine öffentliche Seite, Bewerbungen, Vorschläge mit den Links zu ihren Dateien (die von vor dem 1. November 2026 auch mit dem Record Trail, der dabei war), Anfragen unter deiner E-Mail-Adresse, die Einladungen, die du verschickt hast, Dienste, die Liste deiner Dateien mit einem Link zu jeder (die Dateien selbst sind nicht dabei), Punkte, die Module, an denen du mitarbeitest, die Zeiten deiner angemeldeten Geräte, ein Entscheid des Teams, das Konto aus der Öffentlichkeit zu nehmen, mit der Begründung, und die Zeilen der Aufzeichnung zu deinem Konto und deinen Vorschlägen.
+**Meine Daten herunterladen** gibt dir eine JSON-Datei mit dem, was bei deinem Konto gespeichert ist: Konto, Profil in allen Sprachen, Journal, die Adresse des Portfolios, die Links, die Arbeiten und Publikationen und die Wahl der Abschnitte für deine öffentliche Seite, Bewerbungen, Vorschläge mit den Links zu ihren Dateien (die von vor dem 1. November 2026 auch mit dem Record Trail, der dabei war), Anfragen unter deiner E-Mail-Adresse, die Einladungen, die du verschickt hast, Dienste, die Liste deiner Dateien mit einem Link zu jeder (die Dateien selbst sind nicht dabei), Punkte, die Module, an denen du mitarbeitest, die Zeiten deiner angemeldeten Geräte, ein Entscheid des Teams, das Konto aus der Öffentlichkeit zu nehmen, mit der Begründung, und die Zeilen der Aufzeichnung zu deinem Konto und deinen Vorschlägen.
 
 ## Löschen
 

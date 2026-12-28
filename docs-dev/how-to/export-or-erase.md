@@ -4,7 +4,7 @@ Both start on [your account page](https://entrosana.app/me): export under **Your
 
 ## Export
 
-**Download my data** gives you a JSON file with what is stored with your account: account, profile, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with the links to their files (those from before 1 November 2026 also with the record trail they carried), requests under your address, the invitations you sent, services, the list of your files with a link to each (the files themselves are not included), points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
+**Download my data** gives you a JSON file with what is stored with your account: account, profile in every language, journal, the portfolio address, the links, the works and papers and the section choices of your public page, applications, proposals with the links to their files (those from before 1 November 2026 also with the record trail they carried), requests under your address, the invitations you sent, services, the list of your files with a link to each (the files themselves are not included), points, the modules you contribute to, the times of your signed-in devices, a hold by the team with its reason, and the lines of the record chain about your account and your proposals.
 
 ## Erase
 

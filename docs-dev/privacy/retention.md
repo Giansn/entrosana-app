@@ -5,7 +5,7 @@ Many things the entrosana platform stores have a deletion date; where there is n
 | What | Stored | For how long |
 |---|---|---|
 | Account | e-mail address, the language you read the platform in (if it is not English, or you chose it), time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |
-| Profile | what you add: name, organisation, role, line, biography, place, contact, website, languages, picture | until you change or erase it |
+| Profile | what you add: name, organisation, role, line, biography, place, contact, website, languages, picture; the language of line, biography and place, if you name it; for each further language these three texts and the times you added and last changed them | until you change or erase it |
 | Journal | your entries, public or private | until you delete them or the account |
 | Portfolio, links, works and papers | the address of your portfolio, what you list for your public page, which sections it shows in which order, and whether it presents a person or an organisation | until you change or erase it |
 | Hold by the team | since when, the reason in the team's words, and when the letter with it went out | until the team lifts the hold or you erase your account |

@@ -1,4 +1,4 @@
-<!-- i18n-src: 8755bba5 -->
+<!-- i18n-src: cf5f2f7f -->
 # Profil einrichten
 
 Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -10,15 +10,23 @@ Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine
 | Name | überall, wo deine Arbeit erscheint | 2 bis 120 Zeichen; «entrosana» darf nur in den Namen des Teams vorkommen |
 | Schule oder Organisation | öffentliche Seite und Suche | 200 |
 | Rolle | öffentliche Seite und Suche: Lehrperson, Schulleitung, Lernende, Elternteil, Sozialarbeiter, Entwickler, Forscher, Andere Rolle | eine aus der Liste |
-| Eine Zeile über dich | öffentliche Seite und Suche | 280 |
-| Biographie | öffentliche Seite | 4’000 |
-| Ort | öffentliche Seite; bei einer Organisation auch die Suche | 120 |
+| Eine Zeile über dich | öffentliche Seite und Suche | 280 je Sprache |
+| Biographie | öffentliche Seite | 4’000 je Sprache |
+| Ort | öffentliche Seite; bei einer Organisation auch die Suche | 120 je Sprache |
 | Öffentliche E-Mail-Adresse | öffentliche Seite, wenn du eine angibst; die E-Mail-Adresse, mit der du dich anmeldest, erscheint nie | nur die E-Mail-Adresse, ohne Zusatz; Adressen bei entrosana sind dem Team vorbehalten |
 | Website | öffentliche Seite | ein Link, der mit https:// beginnt |
 | Sprachen | öffentliche Seite | bis zu 12 aus der Liste |
 | Bild | öffentliche Seite und Menü | wird als Bild mit 256 × 256 Pixeln gespeichert |
 
 Alle Felder änderst du unter **Profil** auf [deiner Kontoseite](https://entrosana.app/me). Jedes Speichern hinterlässt eine Zeile in der Aufzeichnung der Plattform: mit den Namen der gespeicherten Felder, nie mit ihrem Inhalt.
+
+## Deine Texte in mehreren Sprachen
+
+Die Zeile über dich, den Ort und die Biographie kannst du in bis zu fünf Sprachen angeben; alles andere im Profil gibt es einmal. Über diesen drei Feldern gibst du an, in welcher Sprache sie sind. **Weitere Sprache hinzufügen** legt eine Fassung dazu, und von da an hat jede Sprache ihren eigenen Reiter. **Profil speichern** speichert alle auf einmal, und **Diese Fassung entfernen** nimmt eine weg.
+
+Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite. Gibt es keine, oder fehlt darin einer der drei Texte, erscheint die erste Fassung. Hast du mehr als eine, nennt deine öffentliche Seite die anderen nach «Auch in»; ein Klick tauscht nur diese Texte aus und lässt den Rest der Seite, wie er ist. Die Suche findet die Zeile über dich in jeder Sprache.
+
+Die entrosana-Plattform übersetzt deine Texte nicht, und sie rät nicht, in welcher Sprache sie sind. Solange du es nicht angegeben hast, zeigt deine Seite sie, wie sie sind, ohne eine Sprache zu nennen. Eine Fassung, die du leerst, ist nach dem Speichern weg; leerst du die erste, tritt die älteste der anderen an ihre Stelle.
 
 ## Deine öffentliche Seite
 

@@ -2496,8 +2496,8 @@
   "src": "a1c92277"
  },
  "me.info.public": {
-  "text": "Öffentlich, wenn deine öffentliche Seite eingeschaltet ist: deine Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über dich, Biographie, Ort, der öffentlichen E-Mail-Adresse, wenn du eine angibst, Website, der Adresse deines Portfolios, deinen Links, deinen Arbeiten und Publikationen, Sprachen, der Angabe, seit wann du dabei bist, deinen veröffentlichten Modulen und den Journaleinträgen und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg; ein Abschnitt, den du ausschaltest, fehlt. In jedem Fall öffentlich: Module, die unter deinem Namen veröffentlicht sind; eine Datei, die du öffentlich stellst, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhältst du die Begründung per Mail.",
-  "src": "ded5bb7a"
+  "text": "Öffentlich, wenn deine öffentliche Seite eingeschaltet ist: deine Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, der öffentlichen E-Mail-Adresse, wenn du eine angibst, Website, der Adresse deines Portfolios, deinen Links, deinen Arbeiten und Publikationen, Sprachen, der Angabe, seit wann du dabei bist, deinen veröffentlichten Modulen und den Journaleinträgen und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg; ein Abschnitt, den du ausschaltest, fehlt. In jedem Fall öffentlich: Module, die unter deinem Namen veröffentlicht sind; eine Datei, die du öffentlich stellst, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhältst du die Begründung per Mail.",
+  "src": "8d20b098"
  },
  "me.info.title": {
   "text": "Was gespeichert ist und wer es sieht",
@@ -4824,8 +4824,8 @@
   "src": "6d62bdb9"
  },
  "page.guidelines.aNameIsNeeded": {
-  "text": "Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen; unter ihm wird deine Arbeit veröffentlicht. Dein Profil ist nur öffentlich, wenn du deine öffentliche Seite einschaltest, unter «Profil» auf deiner Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über dich, Biographie, Ort, eine E-Mail-Adresse für den Kontakt, wenn du eine angibst, Website, die Adresse deines Portfolios, deine Links, deine Arbeiten und Publikationen, Sprachen, seit wann du dabei bist, deine veröffentlichten Module sowie die Journaleinträge und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der du dich anmeldest, ist nie öffentlich.",
-  "src": "d16321ca"
+  "text": "Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen; unter ihm wird deine Arbeit veröffentlicht. Dein Profil ist nur öffentlich, wenn du deine öffentliche Seite einschaltest, unter «Profil» auf deiner Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, eine E-Mail-Adresse für den Kontakt, wenn du eine angibst, Website, die Adresse deines Portfolios, deine Links, deine Arbeiten und Publikationen, Sprachen, seit wann du dabei bist, deine veröffentlichten Module sowie die Journaleinträge und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der du dich anmeldest, ist nie öffentlich.",
+  "src": "5b382f4b"
  },
  "page.guidelines.aPersonDecidesWith": {
   "text": "Ein Mensch entscheidet, mit Begründung; veröffentlichen kann nur der Gründer.",
