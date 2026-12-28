@@ -42,8 +42,8 @@ test("aus: keine seite steht im index, und niemand nennt eine liste", async () =
   } finally { s.stop(); }
 });
 
-test("ein: plattform und docs mit eigener liste, atrium bleibt draussen", async () => {
-  const s = await serve({ INDEXABLE_TEST: "1" });
+for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentlicht, mit en und de", "", ["en", "de"]]]) test("ein, " + name + ": plattform und docs mit eigener liste, atrium bleibt draussen", async () => {
+  const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: on });
   try {
     for (const host of [APP, DOCS]) assert.match((await s.get(host, "/robots.txt")).text, new RegExp("\\nSitemap: https://" + host.replace(/\./g, "\\.") + "/sitemap\\.xml\\n$"), host);
     assert.equal((await s.get(ATRIUM, "/robots.txt")).text, "User-agent: *\nAllow: /\n");
@@ -57,13 +57,13 @@ test("ein: plattform und docs mit eigener liste, atrium bleibt draussen", async 
     // Die Liste der Docs nennt jede Seite aus pages.json genau einmal, die der Plattform keine private.
     const pages = JSON.parse(readFileSync(join(ROOT, "docs-site", "pages.json"), "utf8")).groups.flatMap((g) => g.items.map((i) => i.key));
     const docs = await s.get(DOCS, "/sitemap.xml"); assert.equal(docs.status, 200); assert.match(docs.type, /application\/xml/);
-    assert.deepEqual(locs(docs.text), pages.map((k) => "https://" + DOCS + (k === "index" ? "/" : "/" + k)));
-    const app = locs((await s.get(APP, "/sitemap.xml")).text); assert.ok(app.includes("https://" + APP + "/start"));
-    for (const path of ["/me", "/project", "/projects", "/records", "/services"]) assert.ok(!app.includes("https://" + APP + path), path);
+    assert.deepEqual(locs(docs.text), pages.flatMap((k) => langs.map((l) => "https://" + DOCS + (l === "en" ? "" : "/" + l) + (k === "index" ? (l === "en" ? "/" : "") : "/" + k))));
+    const app = locs((await s.get(APP, "/sitemap.xml")).text); assert.ok(app.includes("https://" + APP + "/start")); assert.equal(app.includes("https://" + APP + "/start?lang=de"), langs.includes("de"));
+    for (const path of ["/me", "/project", "/projects", "/records", "/services"]) assert.ok(!app.some((u) => u.split("?")[0] === "https://" + APP + path), path);
 
     // Jede genannte Adresse antwortet, ist freigegeben und nennt sich selbst als die gültige.
     for (const url of [...locs(docs.text), ...app]) {
-      const u = new URL(url), r = await s.get(u.host, u.pathname);
+      const u = new URL(url), r = await s.get(u.host, u.pathname + u.search);
       assert.deepEqual([r.status, r.robots, canonical(r.text)], [200, null, url], url);
       assert.match(r.text, /<meta property="og:image" content="https:\/\/entrosana\.app\/assets\/share-1200x630\.png">/, url);
     }

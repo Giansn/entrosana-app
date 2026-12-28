@@ -45,7 +45,7 @@ test("länder-erkennung: aus (vorgabe) mit en,de — kein hinweis, kein Vary", a
 });
 
 test("länder-erkennung: an, aber nur en veröffentlicht — nichts sichtbar", async () => {
-  const { p, port } = await start({ I18N_COUNTRY: "1" });
+  const { p, port } = await start({ I18N_COUNTRY: "1", I18N_ENABLED: "en" });
   try {
     for (const path of ["/start", "/modules", "/nope"]) {
       const r = await get(port, path, CH_DE);

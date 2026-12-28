@@ -1,7 +1,7 @@
 // docs-redirect.test.mjs — die Weiterleitung hinter einem ausgeschalteten Sprachstück führt nie auf einen fremden
 // Rechner (Audit 2026-12-27, Fund 12). Vorher: docs.entrosana.app/de//fremd.example antwortete mit
 // «Location: //fremd.example», und das liest ein Browser als https://fremd.example; mit «/de/\fremd.example»
-// ebenso. Echter serve.mjs, wie veröffentlicht (nur en); rohe Pfade über node:http, weil fetch «\» umschreibt.
+// ebenso. Echter serve.mjs, nur mit en und wie veröffentlicht (en und de); rohe Pfade über node:http, weil fetch «\» umschreibt.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -29,7 +29,7 @@ const head = (port, path, host) => new Promise((ok, bad) => {
 });
 
 test("docs und atrium: hinter /de/ und /es/ bleibt die weiterleitung auf dem eigenen rechner", async () => {
-  const { p, port } = await start({ I18N_ENABLED: "" });
+  for (const on of ["en", ""]) { const { p, port } = await start({ I18N_ENABLED: on });
   try {
     for (const [host, path, to] of [
       ["docs.test", "/de//fremd.example", "/fremd.example"],
@@ -45,11 +45,13 @@ test("docs und atrium: hinter /de/ und /es/ bleibt die weiterleitung auf dem eig
       ["atrium.test", "/docs/de/how-to/propose-a-module", "/docs/how-to/propose-a-module"],
     ]) {
       const [status, location] = await head(port, path, host);
+      // Wie veröffentlicht ist Deutsch an: dort gibt es die Seite oder nicht, eine Weiterleitung nie. Spanisch bleibt aus und leitet weiter.
+      if (!on && !/\/es(\/|$)/.test(path)) { assert.equal(location, undefined, host + path); assert.equal(status, /fremd/.test(path) ? 404 : 200, host + path); continue; }
       assert.equal(status, 302, host + path);
       assert.equal(location, to, host + path);
       assert.match(location, /^\/(?![\/\\])/, "die Weiterleitung beginnt nicht mit genau einem Schrägstrich: " + location);
     }
-  } finally { p.kill(); }
+  } finally { p.kill(); } }
 });
 
 // Zweite Runde (A6): die Weiterleitung auf den kanonischen Namen hängte das Anfrageziel an, wie es kam. Ein Ziel,
