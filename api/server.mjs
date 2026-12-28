@@ -1272,7 +1272,7 @@ patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
 // alles in files.mjs gezählt, hier nur Anbindung.
 patterns.push([/^\/api\/me\/files$/, {
   GET: (ctx) => { if (!ctx.actor) throw new HttpError(401, "no actor");
-    send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE }); },
+    send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE, where: "on the platform's server in Switzerland" }); },   // where: die Seite nennt den Ort seit 28.12. in ihrem eigenen Satz; ein Tab, der bei der Auslieferung offen steht, setzt noch dieses Feld ein
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     spend(ctx, ["files:" + ctx.actor.id, LIMITS.uploads, "too many uploads this hour"]);

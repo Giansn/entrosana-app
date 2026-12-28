@@ -61,6 +61,16 @@ test("dateien: eine private datei liest nur ihr konto, auch das team nicht; hoch
 
 // Zweite Runde (C14): der Name in der Adresse wurde nicht angesehen. /api/files/3/3/x.pdf antwortete 200 unter jedem
 // Namen: öffentliche Dateien liessen sich durch Zählen finden, ohne den Verweis zu kennen, den die Plattform zeigt.
+// Ein Tab, der bei der Auslieferung offen steht, läuft mit dem alten Skript weiter. Es setzt den Ort aus der Antwort in seine Zeile ein;
+// ohne das Feld stand dort nach dem nächsten Hochladen «undefined» (gefunden bei der Probe des Rückwegs, 28.12.).
+test("dateien: die liste nennt neben belegtem und erlaubtem platz weiter den ort", async () => {
+  const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Autorin") }) });
+  try {
+    const { s: status, j } = await s.call("GET", "/api/me/files", undefined, s.anna.token);
+    assert.deepEqual([status, j.items, j.used, j.quota, j.max_file, j.where], [200, [], 0, 419430400, 52428800, "on the platform's server in Switzerland"]);
+  } finally { await s.down(); s.clean(); }
+});
+
 test("dateien: die adresse einer öffentlichen datei braucht ihren namen; durch zählen findet sie niemand", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-filename-"));
   const { db } = open(join(dir, "hub.sqlite")); const now = new Date().toISOString();
