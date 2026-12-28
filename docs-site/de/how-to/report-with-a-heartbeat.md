@@ -5,12 +5,12 @@ Für Programme und Rechner, die die entrosana-Plattform nicht selbst erreicht: D
 
 ## Schritte
 
-1. Melden Sie sich an, und öffnen Sie [entrosana.app/services](https://entrosana.app/services).
-2. Drücken Sie **+ Dienst eintragen**, und geben Sie dem Dienst einen Namen.
-3. Wählen Sie unter **Wer ruft wen auf** die Richtung **Mein Dienst meldet sich bei der Plattform**. Eintippen müssen Sie nichts; das Feld für die Adresse verschwindet.
-4. Stellen Sie unter **Wie oft** ein, in welchem Abstand ein Aufruf eintreffen muss. Läuft das Programm jede Stunde, wählen Sie «alle 4 Stunden»; dann wird der Punkt nicht gelb, wenn es sich einmal verspätet.
-5. Drücken Sie **Eintragen und Adresse anzeigen**. Die geheime Adresse erscheint nur dieses eine Mal, mit einer fertigen Befehlszeile.
-6. Kopieren Sie die Adresse in das Programm oder auf den Rechner, den Sie beobachten möchten, und lassen Sie sie nach jedem erfolgreichen Lauf aufrufen.
+1. Melde dich an und öffne [entrosana.app/services](https://entrosana.app/services).
+2. Drücke **+ Dienst eintragen** und gib dem Dienst einen Namen.
+3. Wähle unter **Wer ruft wen auf** die Richtung **Mein Dienst meldet sich bei der Plattform**. Eintippen musst du nichts; das Feld für die Adresse verschwindet.
+4. Stelle unter **Wie oft** ein, in welchem Abstand ein Aufruf eintreffen muss. Läuft das Programm jede Stunde, wähle «alle 4 Stunden»; dann wird der Punkt nicht gelb, wenn es sich einmal verspätet.
+5. Drücke **Eintragen und Adresse anzeigen**. Die geheime Adresse erscheint nur dieses eine Mal, mit einer fertigen Befehlszeile.
+6. Kopiere die Adresse in das Programm oder auf den Rechner, den du beobachten möchtest, und lass sie nach jedem erfolgreichen Lauf aufrufen.
 
 ## Die Adresse
 
@@ -32,8 +32,8 @@ In einem Cronjob, wenn die Arbeit getan ist:
 
 ## Was sich bewährt
 
-- Legen Sie die Adresse in einer Datei mit den Rechten 600 ausserhalb jedes Repositorys ab, und lesen Sie sie von dort.
-- Rufen Sie die Adresse nur nach einem Erfolg auf. Ein misslungener Lauf zeigt sich dann als fehlendes Lebenszeichen.
-- **neue Adresse** in der Zeile erstellt eine neue und macht die alte ungültig; tun Sie das, wenn die Adresse in fremde Hände geraten sein könnte.
+- Lege die Adresse in einer Datei mit den Rechten 600 ausserhalb jedes Repositorys ab und lies sie von dort.
+- Ruf die Adresse nur nach einem Erfolg auf. Ein misslungener Lauf zeigt sich dann als fehlendes Lebenszeichen.
+- **neue Adresse** in der Zeile erstellt eine neue und macht die alte ungültig; tu das, wenn die Adresse in fremde Hände geraten sein könnte.
 
-> **Warning:** Die Adresse wird nur einmal gezeigt. Wer sie hat, kann den Punkt grün halten; behandeln Sie sie deshalb wie ein Passwort.
+> **Warning:** Die Adresse wird nur einmal gezeigt. Wer sie hat, kann den Punkt grün halten; behandle sie deshalb wie ein Passwort.

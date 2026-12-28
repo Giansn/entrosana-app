@@ -3,9 +3,9 @@
 
 Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten. Diese Seite beschreibt das Bearbeiten, die Beitragenden, die Punkte, die Suche und die öffentlichen Angaben zum Katalog.
 
-## Ihre Module
+## Deine Module
 
-`GET /api/me/modules` listet die Module auf, an denen Sie mitarbeiten; bei der Inhaberin oder beim Inhaber jedes Modul.
+`GET /api/me/modules` listet die Module auf, an denen du mitarbeitest; beim Gründer jedes Modul.
 
 ```json
 {"items": [{"slug": "values-and-community", "title": "…", "who": "…", "lede": "…", "about": "…", "note": null, "meta": "…",
@@ -14,11 +14,11 @@ Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten
  "team": false}
 ```
 
-`GET /api/me/modules/<slug>` gibt eines als `{"item": …}` zurück; 403, wenn Sie nicht daran mitarbeiten.
+`GET /api/me/modules/<slug>` gibt eines als `{"item": …}` zurück; 403, wenn du nicht daran mitarbeitest.
 
 ## Modul bearbeiten
 
-`PATCH /api/me/modules/<slug>` mit einem oder mehreren dieser Felder. Die Katalogdatei wird sofort neu geschrieben, und `updated` erhält das Datum. Hat das Team Ihr Konto [aus der Öffentlichkeit genommen](/get-started/set-up-your-profile#seite-oder-datei-melden), antwortet der Aufruf 403; andere Beitragende und die Inhaberin oder der Inhaber können das Modul weiterhin ändern.
+`PATCH /api/me/modules/<slug>` mit einem oder mehreren dieser Felder. Die Katalogdatei wird sofort neu geschrieben, und `updated` erhält das Datum. Hat das Team dein Konto [aus der Öffentlichkeit genommen](/get-started/set-up-your-profile#seite-oder-datei-melden), antwortet der Aufruf 403; andere Beitragende und der Gründer können das Modul weiterhin ändern.
 
 | Feld | Regel |
 |---|---|
@@ -41,12 +41,12 @@ curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Auth
 
 | Aufruf | Was er tut |
 |---|---|
-| `POST /api/me/modules/<slug>/contributors` | `{"email": "…"}`; die E-Mail-Adresse muss zu einem Konto mit dem Stand «Beitragende/r» und einem Namen gehören; antwortet mit dem Modul samt der neuen Liste |
+| `POST /api/me/modules/<slug>/contributors` | `{"email": "…"}`; die E-Mail-Adresse muss zu einem Konto mit dem Stand «Beitragende» und einem Namen gehören; antwortet mit dem Modul samt der neuen Liste |
 | `DELETE /api/me/modules/<slug>/contributors/<id>` | entfernt eine Person; mindestens eine bleibt immer |
 
 ## Punkte
 
-`POST /api/modules/<slug>/point` schaltet Ihren Punkt für das Modul um: Der erste Aufruf gibt ihn, der zweite nimmt ihn zurück. Braucht ein Token; 120 Änderungen in der Stunde je Konto. Antwortet `{"ok": true, "points": n, "mine": true}`.
+`POST /api/modules/<slug>/point` schaltet deinen Punkt für das Modul um: Der erste Aufruf gibt ihn, der zweite nimmt ihn zurück. Braucht ein Token; 120 Änderungen in der Stunde je Konto. Antwortet `{"ok": true, "points": n, "mine": true}`.
 
 `GET /api/points` geht auch ohne Token und gibt `{"counts": {"<slug>": n}, "mine": ["<slug>"]}` zurück; ohne Token ist `mine` leer.
 

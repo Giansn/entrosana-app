@@ -29,7 +29,7 @@ Ein neu veröffentlichtes Modul beginnt als *noch in Entwicklung*. Seine Beitrag
 
 - Titel, Einleitungssatz und der längere Text.
 - Eckdaten: bis zu zwölf Paare aus Bezeichnung und Wert, zum Beispiel Altersgruppe, Dauer, Gruppengrösse.
-- Links zu Dateien, wenn der Vorschlag welche enthielt, und bis zu acht Zeilen dazu, was Sie erhalten.
+- Links zu Dateien, wenn der Vorschlag welche enthielt, und bis zu acht Zeilen dazu, was du erhältst.
 - Status, Bereich und das Datum der letzten Änderung.
 - Die Namen der Beitragenden. Auf der Karte im Katalog führt ein Name zur öffentlichen Seite der Person, wenn sie eine eingeschaltet hat.
 - Eine Schaltfläche für Punkte und der Link zum Formular für Meldungen.
@@ -40,4 +40,4 @@ Wer angemeldet ist, kann einem Modul einen Punkt geben und ihn wieder zurückneh
 
 ## Beitragende
 
-Ein Modul hat mindestens eine beitragende Person. Die erste ist die, deren Vorschlag veröffentlicht wurde; weitere werden über die E-Mail-Adresse ihres Kontos hinzugefügt, das den Stand «Beitragende/r» haben muss. Alle Beitragenden können das Modul bearbeiten, siehe [Veröffentlichtes Modul ändern](/how-to/edit-a-module).
+Ein Modul hat mindestens eine beitragende Person. Die erste ist die, deren Vorschlag veröffentlicht wurde; weitere werden über die E-Mail-Adresse ihres Kontos hinzugefügt, das den Stand «Beitragende» haben muss. Alle Beitragenden können das Modul bearbeiten, siehe [Veröffentlichtes Modul ändern](/how-to/edit-a-module).

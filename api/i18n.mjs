@@ -10,7 +10,7 @@ export const FALLBACK = "en";
 // (test/i18n.test.mjs prüft das). de in Schweizer Form, es lateinamerikanisch (es-419, Entscheid des Eigentümers
 // 2026-12-01: 1,234.5 und 35% statt 1234,5 und 35 % in es-ES). Das Sprachkürzel selbst (html lang, hreflang,
 // Content-Language, ?lang=es, /es/) bleibt «es»: eine spanische Fassung für alle, und hreflang kennt 419 nicht.
-// Anrede: de «Sie», es «usted»; das ist allein Sache des Textes (Wörterbuch), kein Schalter.
+// Anrede: de «du» («ihr» für eine Schule, eine Organisation oder eine Familie als Ganzes), es «usted»; das ist allein Sache des Textes (Wörterbuch), kein Schalter.
 export const LOCALES = { en: "en", de: "de-CH", es: "es-419" };
 
 // Eine bekannte Sprache oder der Rückfall; für Mails und alles, was eine Sprache braucht.

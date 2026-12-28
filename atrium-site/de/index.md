@@ -1,7 +1,7 @@
 <!-- i18n-src: 48bdd0fc -->
 # Atrium
 
-Das Atrium ist das künftige Forum der entrosana-Plattform: der Ort, um über Module zu sprechen, nachzufragen, wenn eine Lektion nicht funktioniert hat, und die Personen zu finden, die geschrieben haben, was Sie einsetzen. Es ist im Aufbau. Bis es öffnet, liegt unter dieser Adresse die Entwicklungskopie des Handbuchs.
+Das Atrium ist das künftige Forum der entrosana-Plattform: der Ort, um über Module zu sprechen, nachzufragen, wenn eine Lektion nicht funktioniert hat, und die Personen zu finden, die geschrieben haben, was du einsetzt. Es ist im Aufbau. Bis es öffnet, liegt unter dieser Adresse die Entwicklungskopie des Handbuchs.
 
 ## Was jetzt hier ist
 
@@ -16,4 +16,4 @@ Das Atrium ist das künftige Forum der entrosana-Plattform: der Ort, um über Mo
 
 ## Bis dahin
 
-Fragen gehen an [info@entrosana.com](mailto:info@entrosana.com), ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann, oder über das [Formular für Anfragen](https://entrosana.app/request). Ein Problem mit einem Modul melden Sie über **Problem melden** auf seiner Seite.
+Fragen gehen an [info@entrosana.com](mailto:info@entrosana.com), ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann, oder über das [Formular für Anfragen](https://entrosana.app/request). Ein Problem mit einem Modul meldest du über **Problem melden** auf seiner Seite.

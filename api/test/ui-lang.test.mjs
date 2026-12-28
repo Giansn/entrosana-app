@@ -56,7 +56,7 @@ test("ui_lang: migration, PATCH und GET /api/me, export, löschung", async () =>
     assert.equal(r.status, 202);
     for (let i = 0; i < 100 && !existsSync(out); i++) await new Promise(r => setTimeout(r, 25));
     const m = JSON.parse(readFileSync(out, "utf8").trim().split("\n")[0]);
-    assert.equal(m.subject, "entrosana-Plattform: Ihr Anmeldelink");
+    assert.equal(m.subject, "entrosana-Plattform: Dein Anmeldelink");
     r = await patch({ ui_lang: "" }); assert.equal((await r.json()).ui_lang, null);   // leer löscht die Wahl
     await patch({ ui_lang: "es" });
     const d = await fetch(base + "/api/me", { method: "DELETE", headers: { ...auth, "Content-Type": "application/json" }, body: '{"account":"me@example.org"}' });
@@ -99,8 +99,8 @@ test("ui_lang: die seite schickt ihre sprache mit dem verweis aus dem brief, wen
 // Sprache die Seite steht, auf der gerade jemand die Adresse eintippt; eine eingeladene Person in der Sprache derer, die einlädt.
 test("ui_lang: anmeldelink, hinweis auf ein neues gerät und einladung kommen in der sprache des kontos", async () => {
   const s = await up({ prepare: (db, { account }) => Object.fromEntries([["dora", "de"], ["emil", "en"], ["leo", null]].map(([name, l]) => { const a = account(name + "@example.org", name); db.prepare("UPDATE actors SET ui_lang = ? WHERE id = ?").run(l, a.id); return [name, a]; })) });
-  const LINK = { de: "entrosana-Plattform: Ihr Anmeldelink", en: "entrosana platform: your sign-in link" };
-  const DEVICE = { de: "entrosana-Plattform: Ein neues Gerät hat sich bei Ihrem Konto angemeldet", en: "entrosana platform: a new device signed in to your account" };
+  const LINK = { de: "entrosana-Plattform: Dein Anmeldelink", en: "entrosana platform: your sign-in link" };
+  const DEVICE = { de: "entrosana-Plattform: Ein neues Gerät hat sich bei deinem Konto angemeldet", en: "entrosana platform: a new device signed in to your account" };
   try {
     // [Adresse, Sprache der Seite, Sprache der Briefe]; neu@ hat noch kein Konto, leo eines ohne Sprache.
     for (const [who, page, want] of [["dora", "en", "de"], ["emil", "de", "en"], ["leo", "de", "de"], ["neu", "de", "de"], ["frisch", null, "en"]]) {
@@ -110,7 +110,7 @@ test("ui_lang: anmeldelink, hinweis auf ein neues gerät und einladung kommen in
       assert.equal((await s.call("GET", "/api/verify?token=" + await s.link(to) + (page ? "&ui_lang=" + page : ""))).s, 200);
       if (s[who]) assert.equal((await s.letter(to, (m) => !isLink(m))).subject, DEVICE[want], who + ": der Hinweis auf das neue Gerät");
     }
-    for (const [who, want] of [["dora", "dora lädt Sie auf die entrosana-Plattform ein"], ["emil", "emil invites you to the entrosana platform"]]) {
+    for (const [who, want] of [["dora", "dora lädt dich auf die entrosana-Plattform ein"], ["emil", "emil invites you to the entrosana platform"]]) {
       assert.equal((await s.call("POST", "/api/me/invites", { email: "gast-" + who + "@example.org" }, s[who].token)).s, 200);
       assert.equal((await s.letter("gast-" + who + "@example.org")).subject, want);
     }
