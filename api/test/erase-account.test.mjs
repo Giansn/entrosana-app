@@ -8,7 +8,7 @@ import { up, waitFor } from "./api-stand-in.mjs";
 import { page, sealing } from "./page-stand-in.mjs";
 
 const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
-const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Meier"), bea: account("bea@example.org", "Bea Frei"), berta: account("berta@example.org", "Berta Huber"), olga: account("olga@example.org", "Olga Keller", { role: "owner" }) }) });
+const s = await up({ prepare: (_db, { account }) => ({ anna: account("anna@example.org", "Anna Meier"), bea: account("bea@example.org", "Bea Frei"), berta: account("berta@example.org", "Berta Huber"), cora: account("cora@example.org", "Cora Wyss"), olga: account("olga@example.org", "Olga Keller", { role: "owner" }) }) });
 after(async () => { await s.down(); s.clean(); });
 
 // scripts, store, prepare: für den Test des geleerten Browsers läuft auch das Skript der Plattform mit, das ihn leert; yes: die Antwort auf jede Rückfrage.
@@ -56,15 +56,23 @@ test("konto löschen: das inhaberkonto liest, warum es hier nicht geht, und hat 
   assert.ok(p.withText(/^The owner account cannot erase itself\./)[0]); assert.equal(!!button(), false);
 });
 
-// Die Leiste zeigte bis zur nächsten Seite Namen und «Sign out», und wer auch die Projekte weghaben wollte, wurde in die Einstellungen des Browsers geschickt (2026-12-28).
-test("konto löschen: danach ist auch die leiste abgemeldet, der fokus steht auf der überschrift, und ein knopf leert den browser", async () => {
-  const CLEARED = "entrosana-cleared", store = { "entrosana-todo-demo:v3": '{"projects":{"x":{"name":"Schulreise"}}}', "entrosana-app:v1": '{"created":null,"projects":{},"records":[{"text":"Seite"}]}', "entrosana-services:v1": '{"items":[{"name":"alt"}]}', "entrosana-app:lang": "en" };
-  const bar = (body, make) => { const top = make("div", { class: "top__acct" }), a = make("a", { class: "rail__acct" }); for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); top.appendChild(a); body.appendChild(top); };
-  const { p, asked, button } = await status(s.berta, "collector", { scripts: ["assets/theme.js", "assets/app.js", "assets/status.js"], store, prepare: bar, globals: { crypto: sealing().crypto, TextEncoder, __seeds: {} }, yes: (n) => n !== 2 });
-  const name = () => p.all((n) => n.className === "rail__acctname")[0].textContent, bars = () => p.all((n) => n.className.includes("rail__authbtn")).map((n) => n.textContent), clear = () => p.all((n) => n.tag === "button" && n.textContent === "Clear this browser")[0];
-  assert.notEqual(name(), "Not signed in"); assert.deepEqual(bars(), ["Sign out"]); assert.equal(!!clear(), false, "vor dem Löschen steht der Knopf nicht da");
-  button().fire("click"); await waitFor(() => p.withText(/^Your account is erased\.$/)[0], "die Bestätigung");
+// Hier läuft auch das Skript der Plattform mit, mit der Leiste und allem, was sie im Browser hält.
+const KEPT = { "entrosana-todo-demo:v3": '{"projects":{"x":{"name":"Schulreise"}}}', "entrosana-app:v1": '{"created":null,"projects":{},"records":[{"text":"Seite"}]}', "entrosana-services:v1": '{"items":[{"name":"alt"}]}', "entrosana-app:lang": "en" };
+const bar = (body, make) => { const top = make("div", { class: "top__acct" }), a = make("a", { class: "rail__acct" }); for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); top.appendChild(a); body.appendChild(top); };
+const whole = (who, more = {}) => status(who, "collector", { scripts: ["assets/theme.js", "assets/app.js", "assets/status.js"], store: KEPT, prepare: bar, globals: { crypto: sealing().crypto, TextEncoder, __seeds: {} }, ...more });
+
+// Die Leiste zeigte bis zur nächsten Seite Namen und «Sign out» (2026-12-28).
+test("konto löschen: danach ist auch die leiste abgemeldet, der fokus steht auf der überschrift, und projekte und record trail sind noch da", async () => {
+  const { p, asked, button } = await whole(s.berta), name = () => p.all((n) => n.className === "rail__acctname")[0].textContent, bars = () => p.all((n) => n.className.includes("rail__authbtn")).map((n) => n.textContent);
+  assert.notEqual(name(), "Not signed in"); assert.deepEqual(bars(), ["Sign out"]); button().fire("click"); await waitFor(() => p.withText(/^Your account is erased\.$/)[0], "die Bestätigung");
   assert.equal(name(), "Not signed in"); assert.deepEqual(bars(), ["Login"], "die Leiste zeigt noch die gelöschte Person"); assert.equal(p.focused().tag, "h1"); assert.equal(p.focused().tabIndex, -1);
+  for (const k of ["entrosana-todo-demo:v3", "entrosana-services:v1"]) assert.equal(p.storage[k], KEPT[k], k); assert.match(p.storage["entrosana-app:v1"], /"text":"Seite"/); assert.equal(KEY in p.storage, false); assert.deepEqual([asked.length, p.errors], [1, []]);
+});
+
+// Wer auch die Projekte weghaben wollte, wurde in die Einstellungen des Browsers geschickt (2026-12-28).
+test("konto löschen: ein knopf leert danach den browser", async () => {
+  const CLEARED = "entrosana-cleared", { p, asked, button } = await whole(s.cora, { yes: (n) => n !== 2 }), clear = () => p.all((n) => n.tag === "button" && n.textContent === "Clear this browser")[0];
+  assert.equal(!!clear(), false, "vor dem Löschen steht der Knopf nicht da"); button().fire("click"); await waitFor(() => p.withText(/^Your account is erased\.$/)[0], "die Bestätigung");
   // Erst nein, dann ja: die Frage sagt, was weg ist, und verspricht keinen Export der Aufzeichnung (ohne Anmeldung zeigt die Plattform sie nicht).
   const before = JSON.stringify(p.storage); clear().click(); assert.equal(JSON.stringify(p.storage), before, "nein, und trotzdem geleert"); assert.ok(clear()); assert.equal(asked.length, 2);
   assert.equal(asked[1], "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. Anything typed and not yet saved in other open tabs of the platform is lost too. It also deletes 1 entry from the earlier version of «Running services» that was never moved to an account.");
