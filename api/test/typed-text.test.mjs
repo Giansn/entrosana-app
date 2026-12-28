@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { page } from "./page-stand-in.mjs";
+import { page, sameBrowser } from "./page-stand-in.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const LANG = "entrosana-app:lang", TOKEN = "entrosana-app:token", BOARD = "entrosana-todo-demo:v3", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
@@ -51,7 +51,8 @@ test("sprache wechseln: auch «auf deutsch lesen» in der hinweiszeile fragt, un
   hint.type(hint.fields("textarea")[0], "Ein langer Text"); const go = hint.withText(/^Auf Deutsch lesen$/)[0]; assert.ok(go, "die Hinweiszeile fehlt"); go.click(); await hint.settle();
   assert.deepEqual([hint.asked, hint.reloads(), hint.storage[LANG]], [[EN], 0, undefined]);
   // Das Konto steht auf Englisch, die Adresse verlangte Deutsch: DE lädt die deutsche Seite neu, ohne ?lang=.
-  const same = await open([], area({ answer: false, search: "?lang=de", store: signed() })); same.type(same.fields("textarea")[0], "Ein langer Text"); await same.press("de"); assert.deepEqual([same.asked.length, same.reloads()], [1, 0]);
+  const same = await open([], area({ answer: false, search: "?lang=de", store: signed() })); same.type(same.fields("textarea")[0], "Ein langer Text"); const before = JSON.stringify(same.storage); await same.press("de");
+  assert.deepEqual([same.asked.length, same.reloads(), JSON.stringify(same.storage), same.calls.filter((c) => c.method === "PATCH").length], [1, 0, before, 0], "auch hier wird gefragt, bevor etwas gemerkt oder geschickt ist");
 });
 
 test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () => {
@@ -71,7 +72,8 @@ test("sprache wechseln: offen bleibt, was nach dem senden dazukam, was nicht ank
   const cases = {
     "nach dem Senden weitergetippt": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); p.type(f, "x und y"); }, "zwischen Senden und Zusage weitergetippt": (p, f) => { p.type(f, "x"); const kept = p.window.I18N.sending(f.parentNode); p.type(f, "x und y"); kept(); },
     "gesendet, ohne Zusage": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode); }, "geändert, was dastand": (p, f) => { p.type(f, "Berta"); }, "geleert, was dastand": (p, f) => { p.type(f, ""); },
-    "ohne Fokus ausgefüllt": (p, f) => { f.value = "anna@example.org"; for (const fn of p.document.listeners.input) fn({ type: "input", target: f }); }, "die Seite weiss es genauer": (p) => { p.window.__typed = () => true; },
+    "ohne Fokus ausgefüllt": (p, f) => { f.value = "anna@example.org"; for (const fn of p.document.listeners.input) fn({ type: "input", target: f }); }, "ohne Fokus ausgefüllt, das Feld kam erst nach dem Laden": (p, f) => { const g = f.parentNode.appendChild(p.document.createElement("textarea")); g.value = "x"; for (const fn of p.document.listeners.input) fn({ type: "input", target: g }); },
+    "die Seite weiss es genauer": (p) => { p.window.__typed = () => true; },
   };
   for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ answer: false, was: /dastand/.test(why) ? "Anna" : "" })); act(p, p.fields("textarea")[0]); assert.equal(await asks(p), 1, why); assert.equal(p.reloads(), 0, why); }
 });
@@ -130,7 +132,8 @@ test("teamseite: eine angefangene begründung geht nicht ohne frage verloren, be
 
 test("brett: die zeile «Add a task», ein fenster und ein titel in arbeit fragen; was sich selbst speichert, nicht", async () => {
   const card = (id, content, order) => ({ id, content, section_id: "pending", order, priority: 1, labels: [], description: "", instructions: "" });
-  const go = async (more = {}) => { const p = await open(["assets/project.js"], { hosts: ["projects", "main"], path: "/project", answer: false, store: { [BOARD]: JSON.stringify({ active: "x", projects: { x: { id: "x", name: "Class trip", view: "board", sort: "manual", showDone: true, tasks: [card("x1", "Book the bus", 0), card("x2", "Ask the parents", 1)] } } }) }, ...more,
+  const state = JSON.stringify({ active: "x", projects: { x: { id: "x", name: "Class trip", view: "board", sort: "manual", showDone: true, tasks: [card("x1", "Book the bus", 0), card("x2", "Ask the parents", 1)] } } });
+  const go = async (more = {}) => { const p = await open(["assets/project.js"], { hosts: ["projects", "main"], path: "/project", answer: false, store: { [BOARD]: state }, ...more,
     globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), scrollY: 0, scrollTo() {}, __hub: { state: () => ({ projects: {} }), record() {} }, ...more.globals } });
     const at = (cls, id) => p.all((n) => n.className.split(" ").includes(cls) && (!id || n.closest("[data-id=" + id + "]")))[0]; return { ...p, at, stored: () => JSON.parse(p.storage[BOARD]).projects.x }; };
   let p = await go(); assert.equal(await asks(p), 0, "nichts getippt");
@@ -139,6 +142,11 @@ test("brett: die zeile «Add a task», ein fenster und ein titel in arbeit frage
   p = await go(); const title = p.at("task__content", "x1"); p.type(title, "Book two buses"); assert.equal(await asks(p), 1, "der Titel ist noch nicht verlassen"); title.blur(); assert.equal(p.stored().tasks[0].content, "Book two buses"); assert.equal(await asks(p), 0, "verlassen heisst gespeichert");
   p = await go(); const name = p.all((n) => n.dataset.k === "name")[0]; p.type(name, "Class trip 2027"); name.blur(); assert.equal(p.stored().name, "Class trip 2027"); assert.equal(await asks(p), 0, "der Name auch");
   p = await go(); p.all((n) => n.dataset.k === "details:x1")[0].click(); p.type(p.at("modal__area"), "Zwei Busse, einer mit Rampe."); assert.equal(await asks(p), 1, "das Fenster einer Karte");
+  p = await go(); p.all((n) => n.dataset.k === "details:x1")[0].click(); assert.equal(await asks(p), 0, "das Fenster steht nur offen"); p.fields("select").filter((n) => n.closest(".modal")).pop().value = "1"; assert.equal(await asks(p), 1, "im Fenster ist der Platz auf dem Brett geändert, ohne ein getipptes Zeichen");
+  // Der Browser speichert nichts (voll oder abgeschaltet): was seither geändert wurde, steht nur auf der Seite. Solange nichts geändert ist, gibt es nichts zu verlieren.
+  const shut = (storage) => Object.defineProperty(storage, BOARD, { configurable: true, enumerable: true, get: () => state, set() { throw new Error("full"); } });
+  p = await go(); shut(p.storage); p.at("prio", "x1").click(); assert.ok(p.body.querySelector("#unsaved")); assert.equal(await asks(p), 1, "eine Änderung, die keinen Platz fand");
+  const browser = sameBrowser({ [BOARD]: state }); shut(browser.storage); p = await go({ browser }); assert.ok(p.body.querySelector("#unsaved")); assert.equal(await asks(p), 0, "keinen Platz, aber auch keine Änderung");
 });
 
 // ---------------------------------------------------------------- die Kontoseite
@@ -207,7 +215,8 @@ test("vorschlag mit beendeter anmeldung: die seite sagt es, und nach der anmeldu
   // Wer sich nicht wieder anmeldet, bestätigt das Alter und sendet mit einem Link per Mail, wie bisher. Ohne das Häkchen geht nichts hinaus: dieselbe beendete Anmeldung zählt nicht als neue.
   k = await proposal({ answer: service }); await k.send(); await k.send(); assert.equal(k.posts.length, 1); assert.ok(k.age()); k.age().checked = true; await k.send(); assert.deepEqual(k.posts[1], ["Bearer tok", true]); assert.match(k.p.text(), /Received as #8\./);
   // Abgemeldet geöffnet und inzwischen angemeldet: dasselbe. Unter einer anderen Adresse als der im Formular bleibt die Frage.
-  for (const [email, asked] of [["anna@example.org", false], ["bruno@example.org", true]]) { k = await proposal({ store: {}, answer: service }); assert.ok(k.age()); k.p.storage[TOKEN] = JSON.stringify({ token: "neu", expires: LATER, id: 3, email }); await k.send(); assert.deepEqual([k.posts.length, !!k.age()], asked ? [0, true] : [1, false], email); }
+  for (const [email, asked] of [["anna@example.org", false], ["bruno@example.org", true]]) { k = await proposal({ store: {}, answer: service }); assert.ok(k.age()); k.p.storage[TOKEN] = JSON.stringify({ token: "neu", expires: LATER, id: 3, email }); assert.match(k.p.text(), /For the confirmation link and our answer\./); await k.send(); assert.deepEqual([k.posts.length, !!k.age()], asked ? [0, true] : [1, false], email);
+    assert.equal(/For the confirmation link/.test(k.p.text()), asked, "unter der Adresse steht noch der Link, den niemand bekommt"); }
   // Eine andere Adresse im Formular: der Dienst fragt nach dem Alter, aber die Anmeldung ist nicht zu Ende, und die Seite behauptet es nicht.
   k = await proposal({ answer: service }); k.mail.value = "bruno@example.org"; await k.send(); assert.ok(k.age()); assert.doesNotMatch(k.p.text(), /has ended/); assert.match(k.p.text(), /One field needs attention\./);
   // Ein 401 gibt der Dienst hier heute nicht; käme eines, stünde derselbe Satz da und keine Zahl.
