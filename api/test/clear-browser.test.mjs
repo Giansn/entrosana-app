@@ -263,6 +263,41 @@ test("abmelden mit getipptem: jeder der drei knöpfe fragt, bevor etwas hinausge
   }
 });
 
+// Die kleinen Formulare der Kontoseite (Fund des unabhängigen Blicks, 2026-12-28): ein Eintrag, die Bewerbung und die Einladung gingen beim Abmelden und beim Verlassen der Seite
+// ohne ein Wort verloren, und wer unterdessen ein Bild hochlud, fand sie auch nicht mehr.
+const ENTRY = { id: 5, text: "An entry", public: false, created: "2026-12-20T09:00:00.000Z", updated: null }, FILE = { id: 7, name: "plan.pdf", label: "Plan", size: 10, public: false, created: "2026-12-20T09:00:00.000Z" };
+const lists = { "GET /api/me/journal": () => [200, { ok: true, items: [ENTRY] }], "GET /api/me/files": () => [200, { ok: true, items: [FILE], used: 10, quota: 1000, max_file: 100 }] };
+const labelled = (s, text) => { const l = s.p.all((n) => n.tag === "label" && n.textContent.trim().startsWith(text) && n.htmlFor); assert.ok(l.length, "kein Feld «" + text + "»: der Test prüft nichts"); return s.p.document.getElementById(l.at(-1).htmlFor); };
+const edits = (s) => s.p.all((n) => n.tag === "button" && n.textContent === "Edit");
+const SMALL = { "neuer Eintrag": (s) => labelled(s, "New entry"), "Bewerbung": (s) => labelled(s, "Apply as contributor"), "Adresse der Einladung": (s) => labelled(s, "Address"), "Zeile der Einladung": (s) => labelled(s, "Your message"),
+  "Eintrag in Arbeit": (s) => { edits(s)[0].click(); return s.p.all((n) => n.tag === "form" && n.className === "edit-panel")[0].querySelector("textarea"); }, "Titel einer Datei": (s) => { edits(s)[1].click(); return labelled(s, "Title on your page"); } };
+
+test("abmelden mit getipptem: auch ein eintrag, die bewerbung, die einladung und der titel einer datei zählen, beim abmelden wie beim verlassen der seite", async () => {
+  const api = { ...lists, "DELETE /api/me/devices": () => [200, { ok: true, removed: 1 }] };
+  for (const [name, field] of Object.entries(SMALL)) {
+    let yes = false; const s = await account({ yes: () => yes, api }), f = field(s), was = f.value; assert.equal(s.leave(), 0, name + ": das Feld zählt, bevor jemand tippt"); s.type(f, was + " "); assert.equal(s.leave(), 0, name + ": ein Leerzeichen ist kein Text");
+    s.type(f, was + " half a"); assert.equal(s.leave(), 1, name + ": wer die Seite verlässt, verliert den Text ohne ein Wort");
+    for (const [press, question] of [[s.bar, ""], [s.plain, ""], [s.button("Sign out everywhere"), "Sign out on every device, including this one? "]]) { s.asks.length = 0; press.click(); await s.p.settle(); assert.deepEqual(s.asks, [question + LOSES], name); }
+    assert.equal(f.value, was + " half a"); assert.ok(s.browser.storage[TOKEN]); assert.equal(s.sent().length, 0);
+    yes = true; s.plain.click(); await s.p.settle(); assert.equal(s.sent().length, 1); assert.equal(s.leave(), 0, name + ": der Browser fragt nach dem Abmelden noch einmal"); assert.deepEqual(s.p.errors, []);
+  }
+});
+
+test("halb geschriebenes: es übersteht, dass die seite sich neu zeichnet; gesendetes und abgebrochenes kommt nicht wieder, und auch nichts in ein anderes konto", async () => {
+  const redraw = async (s) => { s.button("Save profile").closest("form").fire("submit"); await s.p.settle(); };   // ohne Änderung liest die Seite sich nur neu
+  const s = await account({ api: lists }), names = ["neuer Eintrag", "Bewerbung", "Adresse der Einladung", "Zeile der Einladung"];
+  for (const n of names) s.type(SMALL[n](s), "half " + n); const before = SMALL[names[0]](s); await redraw(s); assert.notEqual(SMALL[names[0]](s), before, "die Seite hat sich nicht neu gezeichnet: der Test prüft nichts");
+  for (const n of names) assert.equal(SMALL[n](s).value, "half " + n, n + " ist weg"); await redraw(s); for (const n of names) assert.equal(SMALL[n](s).value, "half " + n, n + ": weg beim zweiten Mal"); assert.equal(s.leave(), 1);
+  // Bearbeiten und abbrechen: das zählt nicht mehr, und der alte Text steht wieder da.
+  const c = await account({ api: lists }), t = SMALL["Eintrag in Arbeit"](c); c.type(t, "other words"); assert.equal(c.leave(), 1); c.button("Cancel").click(); assert.equal(c.leave(), 0, "abgebrochen und doch noch gezählt"); assert.equal(SMALL["Eintrag in Arbeit"](c).value, "An entry");
+  // Gesendet, und die Antwort kommt erst, als die Seite sich schon neu gezeichnet hat: das Feld ist leer, auch das neue.
+  let answer; const posted = new Promise((r) => { answer = r; }), w = await account({ api: { ...lists, "POST /api/me/journal": () => posted } }); w.type(SMALL["neuer Eintrag"](w), "A whole entry"); w.button("Add entry").closest("form").fire("submit"); await redraw(w);
+  assert.equal(SMALL["neuer Eintrag"](w).value, "A whole entry"); answer([201, { ok: true, item: ENTRY }]); await w.p.settle(); assert.equal(SMALL["neuer Eintrag"](w).value, "", "der gesendete Eintrag steht noch einmal im Feld"); assert.equal(w.leave(), 0);
+  // Im anderen Reiter hat sich unterdessen jemand anderes angemeldet: diese Seite zeigt beim nächsten Zeichnen deren Konto, ohne den Text von vorher.
+  let me = ME; const o = await account({ api: { ...lists, "GET /api/me": () => [200, me] } }); o.type(SMALL["neuer Eintrag"](o), "of Anna"); me = { ...ME, id: 4, name: "Ben Frei", email: "ben@example.org" }; await redraw(o); assert.equal(SMALL["neuer Eintrag"](o).value, "", "der Text der einen Person steht im Formular der anderen");
+  for (const x of [s, c, w, o]) assert.deepEqual(x.p.errors, []);
+});
+
 test("spur: meldet sich jemand in einem anderen reiter ab und wieder an, legt ein offener reiter seine zeilen wieder ab, und keine von dazwischen", async () => {
   const chain = (b) => { let prev = ""; for (const r of JSON.parse(b.storage[TRAIL]).records) { assert.equal(r.h, hash(prev + "|" + [r.t, r.kind, r.project || "", r.text].join("|"))); prev = r.h; } };
   const b = sameBrowser(filled()), token = b.storage[TOKEN], p = await tab(b), hub = p.window.__hub; await hub.record("done", "before"); delete b.storage[TOKEN]; await hub.record("done", "in between"); b.storage[TOKEN] = token; await hub.record("done", "after");

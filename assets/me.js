@@ -181,12 +181,21 @@
   // und Werken (portfolio.js), und der Text übersteht es, wenn die Seite sich neu zeichnet (ein neues Bild, eine Bewerbung). Vorher war er ohne ein Wort weg.
   // In v stehen nur die geänderten Felder (2026-12-28): mit allen stellte die neu gezeichnete Seite auch alte Werte über neuere von einem anderen Gerät.
   var typed = null;
-  window.addEventListener("beforeunload", function (ev) { if (!typed || window.__cleared) return; ev.preventDefault(); ev.returnValue = ""; });
+  // Ebenso die kleinen Formulare (28.12., Fund des unabhängigen Blicks): ein neuer Eintrag und einer in Arbeit, die Bewerbung, die Einladung, der Titel einer Datei. Wer sich
+  // abmeldete oder die Seite verliess, verlor ihren Text ohne ein Wort. watch() merkt sich je Feld, wem es gehört und was zuerst darin stand; eines, das nicht mehr auf der
+  // Seite steht (abgebrochen, gespeichert), zählt nicht. keep() behält den Text dazu, wenn die Seite sich neu zeichnet; ein neues Bild genügte, und er war weg. gone() leert
+  // das Feld, auch das neu gezeichnete, wenn die Antwort erst danach kommt: sonst stünde da noch einmal, was schon gesendet ist.
+  var drafts = {};
+  function watch(key, id, input) { drafts[key] = { id: id, n: input, from: input.value }; }
+  function keep(key, id, input) { var old = drafts[key]; watch(key, id, input); if (old && old.id === id && old.n.value !== old.from) input.value = old.n.value; }
+  function gone(key, input) { var x = drafts[key]; if (x && x.n.value === input.value) x.n.value = ""; input.value = ""; }
+  function half() { return Object.keys(drafts).some(function (k) { var x = drafts[k]; return x.n.isConnected && x.n.value.trim() !== x.from.trim(); }); }
+  window.addEventListener("beforeunload", function (ev) { if (!(typed || half()) || window.__cleared) return; ev.preventDefault(); ev.returnValue = ""; });
 
   // Wer sich abmeldet, wird vorher gefragt, wenn solcher Text offen ist (2026-12-28): hier und vom Knopf in der Leiste (app.js). Vorher war er mit dem einen Knopf
   // ohne ein Wort weg, und der andere fragte erst, als schon abgemeldet war. question: was der Knopf ohnehin fragt; es bleibt bei einer Frage.
   window.__mayLeave = function (question) {
-    var form = window.__portfolioForm, open = typed || (form && form.typed && form.typed());
+    var form = window.__portfolioForm, open = typed || half() || (form && form.typed && form.typed());
     var ask = [question, open && t("me.typed.signOut", "What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?")].filter(Boolean).join(" ");
     return !ask || confirm(ask);
   };
@@ -196,7 +205,7 @@
   // Gibt den Absatz mit dem Satz zurück.
   function signedOut(msg) {
     host.textContent = ""; target = host; round++;
-    typed = null; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
+    typed = null; drafts = {}; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
     var said = null; if (msg) { said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
     var card = el("div", "card submit"), form = el("form", "signin"); form.noValidate = true; card.appendChild(form); sec.appendChild(card);
@@ -616,7 +625,7 @@
     // Journal: Formular, dann die Zeitleiste mit den bisherigen Handlungen.
     var sj = psect(I18N.t("me.journal.title", "Journal"), null, null, I18N.t("me.journal.sub", "What you learned, tried, changed. Public entries appear on your public page while the page and its section «Journal» are on; private ones stay with your account."));
     holdHere(sj);
-    var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000;
+    var jf = el("form"); jf.noValidate = true; var jta = el("textarea"); jta.rows = 3; jta.maxLength = 2000; keep("entry", me.id, jta);
     var fJ = field(I18N.t("me.journal.new", "New entry"), jta, null); jf.appendChild(fJ);
     var pubWrap = el("label", "toggle"); var pubCb = el("input"); pubCb.type = "checkbox"; pubCb.autocomplete = "off"; pubCb.checked = false;   /* privat, bis jemand es anders will (2026-12-27) */ var ptr = el("span", "toggle__track"); ptr.appendChild(el("span", "toggle__dot")); pubWrap.appendChild(pubCb); pubWrap.appendChild(ptr); pubWrap.appendChild(el("span", "toggle__label", I18N.t("me.journal.visible", "Visible on my public profile"))); jf.appendChild(pubWrap);
     var ja = el("div", "actions"); var jb = el("button", "btn", I18N.t("me.journal.add", "Add entry")); jb.type = "submit"; ja.appendChild(jb); jf.appendChild(ja); var jout = live(); jf.appendChild(jout); sj.appendChild(jf);
@@ -635,7 +644,7 @@
           ed.addEventListener("click", function () {
             var open = d.querySelector(".edit-panel"); if (open) { open.remove(); txt.hidden = false; return; }
             var p = el("form", "edit-panel"); p.noValidate = true;
-            var ta = el("textarea"); ta.value = e.text; ta.rows = 3; ta.maxLength = 2000; var fE = field(I18N.t("me.journal.entry", "Entry"), ta, null); p.appendChild(fE);
+            var ta = el("textarea"); ta.value = e.text; ta.rows = 3; ta.maxLength = 2000; watch("entry " + e.id, me.id, ta); var fE = field(I18N.t("me.journal.entry", "Entry"), ta, null); p.appendChild(fE);
             var vis = toggle(I18N.t("me.journal.visible", "Visible on my public profile"), e.public); p.appendChild(vis);
             var a2 = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.journal.delete", "Delete entry")); dl.type = "button";
             cn.addEventListener("click", function () { p.remove(); txt.hidden = false; ed.focus(); });   // der Fokus geht mit dem Feld verloren: zurück zum Knopf, der es geöffnet hat
@@ -649,7 +658,7 @@
       }).catch(function () { jl.textContent = ""; jl.appendChild(el("p", "quiet", I18N.t("me.journal.unreachable", "The platform's server is not reachable; entries wait."))); });
     }
     jf.addEventListener("submit", function (ev) { ev.preventDefault(); var v = jta.value.trim(); if (!v) { bad(fJ, I18N.t("me.journal.writeFirst", "Write a line first.")); return; } var unlock = lock(jb); note(jout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { unlock(); if (r.s === 201) { jta.value = ""; jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
+      api("/api/me/journal", { method: "POST", body: JSON.stringify({ text: v, public: pubCb.checked }) }).then(function (r) { unlock(); if (r.s === 201) { gone("entry", jta); jout.textContent = ""; paintJournal(); } else note(jout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(jout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); });
     paintJournal();
 
     // Dokumente: was gesendet wurde, was gehostet wird, was auf dem Gerät liegt.
@@ -714,7 +723,7 @@
           ed.addEventListener("click", function (ev) {
             ev.preventDefault(); var open = rr.nextSibling; if (open && open.classList && open.classList.contains("edit-panel")) { open.remove(); return; }
             var p = el("form", "edit-panel"); p.noValidate = true;
-            var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = f.label || ""; ti.placeholder = cleanTitle(f.name);
+            var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = f.label || ""; ti.placeholder = cleanTitle(f.name); watch("title " + f.id, me.id, ti);
             var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelpEdit", "Short, like «CV» or «Concept Waldtag». Empty means the file name.")); p.appendChild(fT);
             var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), f.public); p.appendChild(vis);
             var acts = el("div", "actions"); var sv = el("button", "btn", I18N.t("me.action.save", "Save")); sv.type = "submit"; var cn = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cn.type = "button"; var dl = el("button", "btn btn--danger", I18N.t("me.files.delete", "Delete file")); dl.type = "button";
@@ -732,7 +741,7 @@
       if (f.size > 52428800) { note(fout, "warn", I18N.t("me.files.tooBig", "A file may have up to 50 MB; this one has {size}.", { size: fmt(f.size) })); return; }
       upForm.textContent = ""; upForm.hidden = false; fout.textContent = "";
       upForm.appendChild(el("p", "edit-panel__t", f.name + " · " + fmt(f.size)));
-      var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = cleanTitle(f.name);
+      var ti = el("input"); ti.type = "text"; ti.maxLength = 60; ti.value = cleanTitle(f.name); watch("file", me.id, ti);
       var fT = field(I18N.t("me.files.title", "Title on your page"), ti, I18N.t("me.files.titleHelp", "Short, like «CV» or «Concept Waldtag».")); upForm.appendChild(fT);
       var vis = toggle(I18N.t("me.files.visible", "Public: anyone with the link can open it"), false); upForm.appendChild(vis);
       var acts = el("div", "actions"); var go = el("button", "btn", I18N.t("me.files.uploadButton", "Upload")); go.type = "submit"; var cancel = el("button", "btn btn--ghost", I18N.t("me.action.cancel", "Cancel")); cancel.type = "button";
@@ -768,7 +777,7 @@
       else {
         if (app && app.outcome === "declined") sc.appendChild(el("p", "note note--warn", I18N.t("me.apply.declined", "Your application from {date} was declined: {reason} You may apply again.", { date: when(app.created), reason: app.reason || I18N.t("me.apply.noReason", "no reason recorded") })));
         sc.appendChild(el("p", "quiet", I18N.t("me.apply.intro", "Collectors keep projects and records and can send proposals. For an admitted proposal to be published under your name, the team approves you as contributor first.")));
-        var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs on the platform.");
+        var af = el("form"); af.noValidate = true; var ta = el("textarea"); ta.rows = 4; ta.maxLength = 2000; ta.placeholder = I18N.t("me.apply.placeholder", "Where you work, what you would bring, and why it belongs on the platform."); keep("apply", me.id, ta);
         var fAp = field(I18N.t("me.apply.label", "Apply as contributor"), ta, I18N.t("me.apply.help", "20 to 2000 characters. The team reads it against the rules on the page «Contribute»; it reaches the team as a notice to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")); af.appendChild(fAp);
         var aa = el("div", "actions"), ab = el("button", "btn", I18N.t("me.apply.send", "Send application")); ab.type = "submit"; aa.appendChild(ab); af.appendChild(aa); var aout = live(); af.appendChild(aout); sc.appendChild(af);
         af.addEventListener("submit", function (ev) {
@@ -776,7 +785,7 @@
           if (!me.name) { note(aout, "warn", I18N.t("me.apply.nameFirst", "Set your name first; approvals and publications carry it.")); edit.hidden = false; nameIn.focus(); return; }
           if (v.length < 20) { bad(fAp, I18N.t("me.apply.tooShort", "A few sentences, at least 20 characters.")); return; }
           var unlock = lock(ab); note(aout, "idle", I18N.t("me.sending", "Sending…"));
-          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) refresh(); else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) { gone("apply", ta); refresh(); } else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         });
       }
     } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "You can propose a module on the page «Contribute».")));
@@ -806,7 +815,7 @@
     // Einladen: jedes Konto lädt per Adresse ein; die Mail trägt den Anmeldelink unter dem eigenen Namen.
     var secI = psect(I18N.t("me.invite.title", "Invite"), null, null, I18N.t("me.invite.sub", "Bring a colleague, a parent, another teacher. They get a mail that shows your name, not your e-mail address. An account is created only if they open the link in it and confirm the age rule. The team decides who becomes a contributor.")); secI.id = "invite";
     var iform = el("form"); var iEmail = el("input"); iEmail.type = "email"; iEmail.required = true; iEmail.placeholder = I18N.t("me.invite.emailPlaceholder", "their e-mail address"); iEmail.maxLength = 254; iEmail.autocomplete = "off";
-    var iMsg = el("textarea"); iMsg.rows = 3; iMsg.maxLength = 500; iMsg.placeholder = I18N.t("me.invite.msgPlaceholder", "A line from you (optional)");
+    var iMsg = el("textarea"); iMsg.rows = 3; iMsg.maxLength = 500; iMsg.placeholder = I18N.t("me.invite.msgPlaceholder", "A line from you (optional)"); keep("invite", me.id, iEmail); keep("line", me.id, iMsg);
     // field() bindet die Beschriftung an das Feld (2026-12-27); vorher hiessen beide Felder nur nach ihrem Beispieltext.
     var fE = field(I18N.t("me.invite.address", "Address"), iEmail), fM = field(I18N.t("me.invite.message", "Your message"), iMsg, I18N.t("me.invite.messageHelp", "Optional, up to 500 characters, without links or web addresses; it goes into the mail as your words."));
     var iBtn = el("button", "btn", I18N.t("me.invite.send", "Send the invitation")); iBtn.type = "submit"; var iOut = el("div"); var iAct = el("div", "actions"); iAct.appendChild(iBtn);
@@ -824,7 +833,7 @@
       note(iOut, "idle", I18N.t("me.sending", "Sending…")); var unlock = lock(iBtn);
       api("/api/me/invites", { method: "POST", body: JSON.stringify({ email: iEmail.value.trim(), message: iMsg.value.trim() }) }).then(function (r) {
         unlock();
-        if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); iEmail.value = ""; iMsg.value = ""; paintInvites(); }
+        if (r.s === 200) { note(iOut, "ok", I18N.t("me.invite.done", "Sent to {email}. The link is valid for seven days.", { email: String(r.j.item.email) })); gone("invite", iEmail); gone("line", iMsg); paintInvites(); }
         else note(iOut, "warn", I18N.t("me.invite.notSent", "Not sent: {error}.", { error: why(r) }));
       }).catch(function () { unlock(); note(iOut, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
