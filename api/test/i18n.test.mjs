@@ -76,6 +76,14 @@ test("i18n.js: ist die verlangte sprache gemerkt, steht sie nicht mehr in der ad
   assert.deepEqual(await open("?lang=de", {}, { fixed: true }), ["en", undefined, [], 0], "die Docs nennen die Sprache in der Adresse"); assert.deepEqual(await open("?area=x"), ["en", undefined, [], 0]);
 });
 
+// Zwei Stellen, die niemand bewachte (dritte Durchsicht): der Knopf der Sprache, in der die Seite schon steht, und die Adresse beim Neuladen.
+test("i18n.js: steht die sprache noch in der adresse, weil das konto eine andere hat, nimmt jede wahl sie heraus, auch die der seite selbst", async () => {
+  for (const to of ["en", "de"]) {
+    const p = await page({ script: "assets/i18n.js", path: "/modules", search: "?lang=de&area=x", hash: "#a", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "GET /api/me": () => [200, { ui_lang: "en" }], "PATCH /api/me": () => [200, { ok: true }], "GET /assets/i18n/de.json": () => [200, {}] } });
+    await p.settle(); assert.deepEqual([p.window.I18N.lang, p.history.replaced], ["de", []]); p.window.I18N.set(to); await p.settle(); assert.deepEqual([p.history.replaced, p.reloads(), JSON.parse(p.storage[TOKEN]).ui_lang], [["/modules?area=x#a"], 1, to], to);
+  }
+});
+
 // Scheiterte das Speichern im Konto, zeigte die Seite Deutsch, bis jemand die Kontoseite öffnete: dort galt wieder die alte Sprache, ohne ein Wort (2026-12-28).
 test("i18n.js: die marke sagt, ob das konto die gewählte sprache schon hat; die seite wartet darauf, höchstens anderthalb sekunden", async () => {
   const choose = async (answer, { to = "de", store = { [TOKEN]: marke({ ui_lang: "en", name: "Anna" }) } } = {}) => {

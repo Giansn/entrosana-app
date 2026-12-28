@@ -20,11 +20,11 @@ const german = (id, at, english) => { const v = DE["seed." + id.replace("/", "."
 const texts = (p) => [p.name, ...p.tasks.flatMap((x) => [x.content, x.description, x.instructions])];
 const want = (id, l) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s, i) => ["t", "n", "i"].map((f) => ["steps." + i + "." + f, s[f] || ""]))].map(([at, en]) => l === "de" && en ? german(id, at, en) : en);
 // Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz.
-async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], ...rest } = {}) {
+async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, ...rest } = {}) {
   browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify({ v: "v1", d: DE }); else delete browser.storage[BOOK];
   let p = null; const own = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); } };   // was die Seite sich selbst meldet («entrosana:i18n»)
   p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
-    prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); } });
+    prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); if (add) add(body, make); } });
   assert.deepEqual(p.errors, []); return p;
 }
 const board = (browser) => JSON.parse(browser.storage[BOARD]);
@@ -192,6 +192,26 @@ test("kommt das wörterbuch erst nach der wartezeit, folgen leiste und brett noc
   const c = sameBrowser(); await visit(c, "en"); await open(c, "en", "?p=hub%2F006"); book = late(); p = await open(c, "de", "", book.rest); await p.advance(1100); assert.deepEqual(shown(p), steps("hub/006", "en"));
   book.come(); await p.settle(); assert.deepEqual(shown(p), steps("hub/006", "de"), "das Brett folgt"); assert.ok(named(p, "de"));
   ticks(p)[0].click(); await p.settle(); await p.advance(2000); assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "de")); assert.equal(board(c).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
+});
+
+// Dritte Durchsicht (2026-12-28): die Leiste wurde deutsch, die Karten daneben blieben bis zum nächsten Laden englisch.
+test("kommt das wörterbuch erst nach der wartezeit, folgen auch arbeitsplatz, übersicht, checklisten zum öffnen und record trail; der fokus bleibt auf seinem knopf", async () => {
+  const w = (key) => DE[key].text, html = readFileSync(join(ROOT, "index.html"), "utf8"), says = (p, id) => p.all((n) => n.getAttribute("id") === id)[0].textContent, go = (p, words) => p.all((n) => n.tag === "a" && words.includes(n.textContent));
+  const add = (body, make) => { for (const id of ["greeting-resume", "lede-resume-one", "lede-resume-many", "lede-resume", "greeting-suggest", "lede-suggest"]) { const m = html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>([^<]*)<')), key = (m[0].match(/data-i18n="([^"]+)"/) || [])[1], n = make(m[1], { id, ...(key ? { "data-i18n": key } : {}) }); n.textContent = m[2]; body.appendChild(n); } };
+  const slow = async (b, rest) => { const book = late(), p = await visit(b, "de", { ...book.rest, ...rest }); await p.advance(1100); return [p, async () => { book.come(); await p.settle(); }]; };
+  const three = sameBrowser(); await visit(three, "en"); let [p, come] = await slow(three, { add }); const OPEN = ["Open", w("app.workspace.open")];   // nur Vorschläge
+  assert.equal(says(p, "greeting-resume"), "Projects you can join"); go(p, OPEN)[1].focus(); const was = p.focused(); await come();
+  assert.equal(says(p, "greeting-resume"), w("page.workspace.projectsYouCanJoin")); assert.equal(says(p, "lede-resume"), w("page.workspace.threeThingsTheHub")); assert.deepEqual(go(p, OPEN).map((n) => n.textContent), THREE.map(() => OPEN[1]));
+  assert.deepEqual(p.all((n) => n.tag === "p" && n.className === "h3").map((n) => n.textContent), THREE.map((id) => want(id, "de")[0])); assert.notEqual(p.focused(), was); assert.equal(p.focused(), go(p, OPEN)[1]);
+  const one = sameBrowser(); await visit(one, "en"); const s = board(one); Object.assign(s.projects["hub/005"].tasks[0], { checked: true, section_id: "done" }); one.storage[BOARD] = JSON.stringify(s);   // ein angefangenes: die Überschrift ist die der Seite
+  [p, come] = await slow(one, { add }); assert.deepEqual([says(p, "greeting-resume"), says(p, "lede-resume")], ["Continue and track your projects", "One project open"]); await come();
+  assert.deepEqual([says(p, "greeting-resume"), says(p, "lede-resume")], [w("page.workspace.continueAndTrackYour"), w("page.workspace.oneProjectOpen")]); assert.equal(go(p, [w("app.workspace.openProject")]).length, 1); assert.equal(p.focused(), null, "der Fokus springt nirgends hin");
+  const over = { more: ["assets/dialog.js", "assets/overview.js"], hosts: ["projects", "overview"], path: "/projects" }, GO = ["Open →", w("overview.open")];
+  [p, come] = await slow(sameBrowser(), over); const seen = () => p.text() + p.all((n) => /^(overview|trail)$/.test(n.getAttribute("id"))).map((n) => n.innerHTML).join(); assert.match(seen(), /none yet/); assert.match(seen(), /No projects yet\./); await come();
+  assert.doesNotMatch(seen(), /none yet|No projects yet|New project/); for (const k of ["rail.projectsNone", "overview.empty.title", "overview.empty.new"]) assert.ok(seen().includes(w(k)), k);
+  [p, come] = await slow(three, over); go(p, GO)[2].focus(); await come(); assert.deepEqual(go(p, GO).map((n) => n.textContent), THREE.map(() => GO[1])); assert.equal(p.focused(), go(p, GO)[2]);
+  [p, come] = await slow(three, { hosts: ["trail"], path: "/contribute", add: (body, make) => body.appendChild(make("div", { "data-seed-list": "tools" })) }); for (const x of [SEEDS["tools/000"].title, "Nothing recorded yet."]) assert.ok(seen().includes(x), x); await come();
+  for (const x of [german("tools/000", "title", SEEDS["tools/000"].title), w("app.trail.emptyTitle")]) assert.ok(seen().includes(x), x); for (const x of [SEEDS["tools/000"].title, "Nothing recorded yet."]) assert.ok(!seen().includes(x), x);
 });
 
 test("zwei reiter in zwei sprachen: jeder zeigt unberührte checklisten in seiner, keiner schreibt den anderen um, und ein häkchen gilt dem, was dasteht", async () => {

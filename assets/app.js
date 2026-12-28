@@ -400,8 +400,8 @@
 
   // Der Text eines Absatzes der Seite, den das Team in der Konsole ändern kann. Gezeichnet wird, bevor die Seite selbst übersetzt ist: aus dem Element
   // allein käme beim zweiten Besuch das Englische (G3, 2026-12-28). Darum über das Wörterbuch, mit dem Schlüssel, der am Element steht.
-  function pageWords(n) {
-    var s = n ? n.textContent.trim() : "", key = n && n.getAttribute("data-i18n");
+  function pageWords(n, own) {   // own: was dort stand, bevor diese Seite es überschrieb
+    var s = own || (n ? n.textContent.trim() : ""), key = n && n.getAttribute("data-i18n");
     return s && key ? I.t(key, s) : s;
   }
   // Karte eines Projekts: Ring, Titel, eine Zeile, ein Weg hinein.
@@ -441,7 +441,7 @@
           "btn btn--ghost", p.id, I.t("app.workspace.open", "Open")));
       });
     } else if (list.length && resumeBox) {
-      if (gr) gr.textContent = gr.dataset.own;
+      if (gr) gr.textContent = pageWords(gr, gr.dataset.own);
       list = list.filter(function (p) { return !p.fresh; });   // gezählt und fortgesetzt wird nur, was man angefangen hat
       var one = document.getElementById("lede-resume-one");
       var many = document.getElementById("lede-resume-many");
@@ -642,14 +642,15 @@
   // ---------------------------------------------------------------- Start
   // Gezeichnet wird, sobald das Wörterbuch feststeht; für en sofort und synchron, wie vor 2026-12-01.
   // Kommt das Wörterbuch erst nach der Wartezeit an, stellt i18n.js die festen Texte noch um; die Namen der Checklisten in der Leiste folgen (2026-12-28).
-  window.addEventListener("entrosana:i18n", inPageLanguage);
-  I.ready(function () {
-    inPageLanguage();
-    paintRail();
-    paintWorkspace();
-    paintSeedList();
-    paintTrail();
-  });
+  function paintPage() { paintRail(); paintWorkspace(); paintSeedList(); paintTrail(); }
+  // Zeichnet sich eine Seite von selbst neu, bleibt der Fokus auf demselben Verweis oder Knopf, gezählt in seinem Bereich.
+  function keep(box, draw) {
+    var at = document.activeElement, all = function () { return Array.prototype.slice.call(box.querySelectorAll("a,button")); }, i = all().indexOf(at);
+    draw(); if (i >= 0 && !at.isConnected && all()[i]) all()[i].focus({ preventScroll: true });
+  }
+  // Kommt das Wörterbuch erst nach dem ersten Zeichnen (langsames Netz), standen die Karten bis zum nächsten Laden englisch neben dem deutschen Menü (dritte Durchsicht, 2026-12-28).
+  window.addEventListener("entrosana:i18n", function () { inPageLanguage(); keep(document.getElementById("main") || document.body, paintPage); });
+  I.ready(function () { inPageLanguage(); paintPage(); });
 
   // Jeder Seitenaufruf ist eine Zeile der Spur (Eigentümer 2026-10-31, «record the page loaded»).
   // Ohne HTTPS kein Siegel: dann still keine Zeile statt einer Warnung bei jedem Aufruf.
@@ -673,7 +674,7 @@
     save: function () { sync(); save(state); },
     // Angefangene Projekte, wie der Arbeitsplatz sie zählt: ohne die Vorschläge, die noch niemand angerührt hat (K6, 2026-12-27).
     projects: function () { return activeProjects().filter(function (p) { return !p.fresh; }); },
-    record: record, say: say, markdown: markdown, download: download, clear: clear, mayClear: mayClear,
+    record: record, say: say, markdown: markdown, download: download, clear: clear, mayClear: mayClear, keep: keep,
     // Für Brett, Übersicht und Leiste, wenn sie den Speicher neu lesen: was unberührt ist, in die Sprache dieser Seite, nur im Gelesenen (2026-12-28). Ein zweiter
     // Reiter in einer anderen Sprache speichert es in seiner; ein Häkchen hier hielt die Checkliste dann in ihr fest. Geschrieben wird deswegen nichts: sonst
     // schrieben zwei Reiter in zwei Sprachen einander ohne Ende um.

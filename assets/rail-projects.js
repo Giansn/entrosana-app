@@ -75,6 +75,7 @@
   if (window.I18N && window.I18N.lang !== "en") window.I18N.ready(function () { wieder(); });
   // «Zurück» zeigt eine aufbewahrte Seite, und ein zweiter Reiter ändert die Projekte (2026-12-27); auf /project zeichnet project.js.
   function wieder() { var m = document.getElementById("main"); if (!m || !("project" in m.dataset)) male(); }
+  window.addEventListener("entrosana:i18n", wieder);   // sie kamen erst nach der Wartezeit von i18n.js
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) wieder(); });
   window.addEventListener("storage", function (ev) { if (ev.key === PROJ || ev.key === null) wieder(); });
 

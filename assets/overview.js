@@ -307,6 +307,7 @@
   }
 
   I.ready(function () { zeichne(); });
+  window.addEventListener("entrosana:i18n", function () { window.__hub.keep(host, zeichne); });   // das Wörterbuch kam erst nach dem ersten Zeichnen (app.js)
   // «Zurück» zeigt eine aufbewahrte Seite, und ein zweiter Reiter ändert die Projekte: neu zeichnen (2026-12-27).
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) zeichne(); });
   window.addEventListener("storage", function (ev) { if (ev.key === KEY || ev.key === null) zeichne(); });
