@@ -904,7 +904,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   if (n >= SVC_MAX) throw new HttpError(409, `at most ${SVC_MAX} services per account`);
   spend(ctx);
   const grp = SVC_GROUPS.includes(body.group) ? body.group : "Public";
-  const place = SVC_PLACES.includes(body.place) ? body.place : "via tunnel";
+  const place = SVC_PLACES.includes(body.place) ? body.place : isTeam(ctx.actor) ? "via tunnel" : "on site";   // wie die erste Wahl im Formular (T9c)
   const interval = SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : 60;
   const now = new Date().toISOString();
   let hook = null, hookHash = null;
@@ -1272,7 +1272,7 @@ patterns.push([/^\/api\/profiles\/(\d{1,12})$/, {
 // alles in files.mjs gezählt, hier nur Anbindung.
 patterns.push([/^\/api\/me\/files$/, {
   GET: (ctx) => { if (!ctx.actor) throw new HttpError(401, "no actor");
-    send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE, where: "on the platform's server in Switzerland" }); },
+    send(ctx.res, 200, { ok: true, items: listFiles(db, ctx.actor.id), used: usedBytes(db, ctx.actor.id), quota: QUOTA, max_file: MAX_FILE }); },
   PUT: async (ctx) => {
     if (!ctx.actor) throw new HttpError(401, "no actor");
     spend(ctx, ["files:" + ctx.actor.id, LIMITS.uploads, "too many uploads this hour"]);

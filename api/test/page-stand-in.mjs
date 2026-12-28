@@ -11,6 +11,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// Die Seiten zeigen Zeiten nach der Uhr dessen, der liest (G1). Hier steht sie auf UTC, damit ein Test überall dasselbe liest; times.test.mjs stellt andere Zonen.
+process.env.TZ = "UTC";
 // said(), sentence() und die Zeiten kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9 und G1, 2026-12-28).
 const SAID = ((s) => s.slice(s.indexOf("  function sayText("), s.indexOf("  var FS = ")))(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"));
 

@@ -95,6 +95,16 @@
   // «down» zählt (2026-12-27, Textprüfung T2). Vorher war er der blasseste von allen, und die Erklärung nannte Grau «noch nichts gehört».
   function ledFor(state) { return el("span", "led led--" + (state === "ok" ? "ok" : state === "warn" || state === "off" ? "warn" : "wait")); }
   function when(iso) { return iso ? I.date(iso, "minute") : "—"; }
+  // Gespeichert bleiben die Werte von früher («Jobs», «LAN»); gezeigt werden Worte in der Sprache der Seite (T9c, 2026-12-28).
+  // «cloudflared» und «tailnet» sind Namen und heissen überall so.
+  function groupWord(v) {
+    return v === "Public" ? I.t("services.group.public", "Public") : v === "LAN and tailnet" ? I.t("services.group.internal", "Internal network")
+         : v === "Data" ? I.t("services.group.data", "Data") : v === "Jobs" ? I.t("services.group.jobs", "Scheduled jobs") : v || "";
+  }
+  function placeWord(v) {
+    return v === "on site" ? I.t("services.place.onSite", "on site") : v === "cloud" ? I.t("services.place.cloud", "in the cloud") : v === "LAN" ? I.t("services.place.lan", "in the local network")
+         : v === "via tunnel" ? I.t("services.place.tunnel", "through a tunnel") : v === "container only" ? I.t("services.place.container", "in a container only") : v === "oneshot" ? I.t("services.place.oneshot", "a job that runs and ends") : v || "";
+  }
 
   function paint() {
     UI.textContent = "";
@@ -137,7 +147,7 @@
       var wait = list.filter(function (r) { return r.state !== "ok" && r.state !== "warn" && r.state !== "off"; }).length;
       var d = el("details", "grp"); d.open = openState[g] != null ? !!openState[g] : true;
       d.addEventListener("toggle", function () { openState[g] = d.open; write(K_OPEN, openState); });
-      var sum = el("summary"); sum.appendChild(el("span", "grp__n", g)); sum.appendChild(el("span", "grp__c", String(list.length)));
+      var sum = el("summary"); sum.appendChild(el("span", "grp__n", groupWord(g))); sum.appendChild(el("span", "grp__c", String(list.length)));
       sum.appendChild(el("span", "grp__s " + (bad ? "warn" : wait ? "" : "ok"), bad ? I.tn("services.state.down", bad, "{n} down", "{n} down", { n: I.num(bad) }) : wait ? I.tn("services.state.waiting", wait, "{n} waiting", "{n} waiting", { n: I.num(wait) }) : I.t("services.state.allOk", "all ok"))); d.appendChild(sum);
       var body = el("div", "grp__body"), tbl = el("table", "tbl");
       tbl.innerHTML = "<thead><tr><th></th><th>" + I.t("services.table.service", "service") + "</th><th>" + I.t("services.table.what", "what it serves") + "</th><th>" + I.t("services.table.where", "where") + "</th><th>" + I.t("services.table.check", "check") + "</th><th class='num'>" + I.t("services.table.state", "state") + "</th><th></th></tr></thead>";
@@ -146,7 +156,7 @@
         if (r.machine) { tb.appendChild(machineRow(r)); if (r.flag) { var fr = el("tr"); var fc = el("td"); fc.colSpan = 7; fc.appendChild(el("span", "svc__flag", r.flag)); fr.appendChild(fc); tb.appendChild(fr); } return; }
         var tr = el("tr"); var c0 = el("td"); c0.appendChild(ledFor(r.state)); tr.appendChild(c0);
         var c1 = el("td", "svc__n"); c1.appendChild(document.createTextNode(r.name)); if (r.target_hint) { c1.appendChild(document.createElement("br")); c1.appendChild(el("span", "fine", r.target_hint)); } tr.appendChild(c1);
-        tr.appendChild(el("td", "svc__w", r.what || "")); tr.appendChild(el("td", "svc__p", r.place));
+        tr.appendChild(el("td", "svc__w", r.what || "")); tr.appendChild(el("td", "svc__p", placeWord(r.place)));
         var c4 = el("td", "svc__p"); c4.appendChild(el("span", "origin origin--own", kindWord(r.kind) || r.kind)); c4.appendChild(document.createElement("br")); c4.appendChild(el("span", "fine", r.interval >= 60 ? I.t("services.row.everyHours", "every {n} h", { n: I.num(r.interval / 60) }) : I.t("services.row.everyMinutes", "every {n} min", { n: I.num(r.interval) }))); tr.appendChild(c4);
         var c5 = el("td", "svc__s num " + (r.state === "ok" ? "ok" : (r.state === "warn" || r.state === "off") ? "warn" : ""));
         // paused: der Server prüft diesen Eintrag zurzeit nicht (S11). Dann steht hier ein Satz, kein altes Ergebnis.
@@ -169,7 +179,7 @@
   // Eine Zeile der Maschine: gleiche Spalten wie die eigenen, Herkunft statt Prüfart, keine Knöpfe.
   function machineRow(r) {
     var tr = el("tr", "svc__mrow"); var c0 = el("td"); c0.appendChild(ledFor(r.state)); tr.appendChild(c0);
-    tr.appendChild(el("td", "svc__n", r.name)); tr.appendChild(el("td", "svc__w", r.what || "")); tr.appendChild(el("td", "svc__p", r.place || ""));
+    tr.appendChild(el("td", "svc__n", r.name)); tr.appendChild(el("td", "svc__w", r.what || "")); tr.appendChild(el("td", "svc__p", placeWord(r.place)));
     var c4 = el("td", "svc__p"); c4.appendChild(el("span", "origin origin--own", r.host)); c4.appendChild(document.createElement("br")); c4.appendChild(el("span", "fine", I.t("services.machine.read", "read {time}", { time: String(r.read || "").slice(11) }))); tr.appendChild(c4);   // nur die Uhrzeit; Datum steht in der Zeile über der Liste
     tr.appendChild(el("td", "svc__s num " + (r.state === "ok" ? "ok" : (r.state === "warn" || r.state === "off") ? "warn" : ""), r.status || ""));
     tr.appendChild(el("td", "num"));
@@ -187,7 +197,7 @@
     box.appendChild(el("p", "hint__t", I.tn("services.legacy.title", list.length, "{count} entry from the earlier version of this page, still in this browser", "{count} entries from the earlier version of this page, still in this browser")));
     box.appendChild(el("p", null, I.t("services.legacy.text", "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.")));
     var ul = el("ul", "measure");
-    list.forEach(function (i) { var li = el("li"); li.appendChild(el("b", null, i.name)); li.appendChild(document.createTextNode((i.what ? " · " + i.what : "") + (i.where ? " · " + i.where : "") + " · " + (i.check && /^[a-z]+:/.test(i.check) ? i.check.split(":")[0] : I.t("services.legacy.noCheck", "no check, becomes heartbeat")))); ul.appendChild(li); });
+    list.forEach(function (i) { var li = el("li"); li.appendChild(el("b", null, i.name)); li.appendChild(document.createTextNode((i.what ? " · " + i.what : "") + (i.where ? " · " + placeWord(i.where) : "") + " · " + (i.check && /^[a-z]+:/.test(i.check) ? i.check.split(":")[0] : I.t("services.legacy.noCheck", "no check, becomes heartbeat")))); ul.appendChild(li); });
     box.appendChild(ul);
     var act = el("div", "actions");
     var mv = el("button", "btn", I.t("services.legacy.move", "Move them to my account")); mv.type = "button";
@@ -201,7 +211,7 @@
           return;
         }
         var i = list[k], check = i.check && /^[a-z]+:/.test(i.check) ? i.check : "webhook:";
-        api("/api/me/services", { method: "POST", body: JSON.stringify({ name: i.name, what: i.what && i.what !== "no description" ? i.what : "", group: i.group || "Public", place: i.where || "via tunnel", check: check, interval: 60 }) })
+        api("/api/me/services", { method: "POST", body: JSON.stringify({ name: i.name, what: i.what && i.what !== "no description" ? i.what : "", group: i.group || "Public", place: i.where || undefined, check: check, interval: 60 }) })
           .then(function (r) { if (r.s !== 200) { left.push(i); failed.push("«" + i.name + "»: " + (I.said(r.j) || I.t("services.legacy.unreachable", "server not reachable"))); } next(k + 1); })
           .catch(function () { left.push(i); failed.push("«" + i.name + "»: " + I.t("services.legacy.unreachable", "server not reachable")); next(k + 1); });
       })(0);
@@ -221,7 +231,14 @@
              tls: I.t("services.help.tls", "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.") }[k];
   }
   var PLACEHOLDER = { url: "https://schulserver.example.org/", mcp: "https://tools.example.org/mcp", webhook: "", tcp: "mail.example.org:993", tls: "example.org" };
-  function fill(id, values, selected) { var sel = dlg.querySelector(id); sel.textContent = ""; values.forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = v; if (v === selected) o.selected = true; sel.appendChild(o); }); }
+  // Welche Gruppen und Orte das Formular anbietet. Die fünf Orte aus der Technik («cloudflared», «tailnet» …) sieht nur das Team; wer einen
+  // Rechner in der Schule überwacht, wählt zwischen dreien, der erste ist «on site» (T9c).
+  function fillLists() {
+    var d = data || {}, team = !!d.team, places = team ? d.places : ["on site", "cloud", "LAN"], g = dlg.querySelector("#svc-group").value, w = dlg.querySelector("#svc-where").value;
+    fill("#svc-group", d.groups || ["Public", "LAN and tailnet", "Data", "Jobs"], g || "Public", groupWord);
+    fill("#svc-where", places, places.indexOf(w) >= 0 ? w : places[0], placeWord);
+  }
+  function fill(id, values, selected, word) { var sel = dlg.querySelector(id); sel.textContent = ""; values.forEach(function (v) { var o = document.createElement("option"); o.value = v; o.textContent = word(v); if (v === selected) o.selected = true; sel.appendChild(o); }); }
   // Wer ruft wen: «hub» = der Hub prüft etwas von dir (Adresse nötig), «mine» = dein Dienst meldet sich (Lebenszeichen, Adresse kommt vom Hub).
   var K_DIR = "entrosana-svc-dir:v1";
   function dirHelp(d) {
@@ -289,9 +306,7 @@
     setDir(read(K_DIR, "hub") === "mine" || !hubKinds().length ? "mine" : "hub"); dlg.showModal();
   }
   if (dlg) {
-    var d0 = data || {};
-    fill("#svc-group", d0.groups || ["Public", "LAN and tailnet", "Data", "Jobs"], "Public");
-    fill("#svc-where", d0.places || ["via tunnel", "cloudflared", "LAN", "tailnet", "container only", "oneshot", "cloud", "on site"], "via tunnel");
+    fillLists();
     dlg.querySelector("#svc-kind").addEventListener("change", syncKind);
     dlg.querySelectorAll("#svc-dir .bar__b").forEach(function (b) { b.addEventListener("click", function () { setDir(b.getAttribute("data-dir")); }); });
     dlg.querySelector("[data-act='svc-save']").addEventListener("click", function () {
@@ -321,7 +336,7 @@
       if (r.s === 401) { tk = null; paint(); return; }
       if (r.s !== 200) { unreachable(); return; }
       data = r.j;
-      if (dlg && data.groups) { fill("#svc-group", data.groups, dlg.querySelector("#svc-group").value || "Public"); fill("#svc-where", data.places, dlg.querySelector("#svc-where").value || "via tunnel"); }
+      if (dlg) fillLists();
       applyKinds();
       paint();
     }, unreachable);

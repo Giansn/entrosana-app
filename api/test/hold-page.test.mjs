@@ -15,7 +15,7 @@ async function account(more = {}, patch = (b) => [200, { ok: true, name: "Anna M
   const saved = [], URL_ = class extends URL { static createObjectURL(b) { saved.push(b.parts.join("")); return "blob:probe"; } static revokeObjectURL() {} };
   const me = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: true, hold: HOLD, profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null, ...more };
   const p = await page({ script: "assets/me.js", hosts: ["me"], clock: true, globals: { URL: URL_ }, store: { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector" }) }, api: {
-    "GET /api/me": () => [200, me], "PATCH /api/me": (r) => patch(r.body), "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: FILES, used: 1, quota: 1, max_file: 1, where: "Switzerland" }],
+    "GET /api/me": () => [200, me], "PATCH /api/me": (r) => patch(r.body), "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: FILES, used: 1, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none],
     "GET /api/files/3/7/privat.pdf": () => [200, "%PDF privat"], "GET /api/files/3/8/offen.pdf": () => [200, "%PDF offen"] } });
   assert.deepEqual(p.errors, []);

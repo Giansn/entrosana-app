@@ -6665,8 +6665,8 @@
   "at": "assets/me.js:709"
  },
  "me.files.quota": {
-  "text": "{used} of {quota} used · {where} · up to {max} per file",
-  "src": "299e9b3e",
+  "text": "{used} of {quota} used · on the platform's server in Switzerland · up to {max} per file",
+  "src": "0938e5e7",
   "where": [
    "assets/me.js"
   ],
@@ -21477,7 +21477,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:304"
+  "at": "assets/services-ui.js:319"
  },
  "services.add.needName": {
   "text": "Give the service a name first; it is the only field that is always required.",
@@ -21488,7 +21488,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:299"
+  "at": "assets/services-ui.js:314"
  },
  "services.add.needTarget": {
   "text": "This needs the address of your service, the one the platform should open. If your service should call the platform instead, choose «My service reports to the platform» above.",
@@ -21499,7 +21499,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:302"
+  "at": "assets/services-ui.js:317"
  },
  "services.addButton": {
   "text": "+ Add a service",
@@ -21510,7 +21510,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:117"
+  "at": "assets/services-ui.js:127"
  },
  "services.dir.hub": {
   "text": "You give the platform an address of yours; the platform opens it on the interval and tells you whether it answers.",
@@ -21521,7 +21521,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:228"
+  "at": "assets/services-ui.js:245"
  },
  "services.dir.mine": {
   "text": "The platform gives you a secret address. Your job or machine calls it on its schedule, and the dot stays green while the calls keep coming. Nothing to type.",
@@ -21532,7 +21532,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:229"
+  "at": "assets/services-ui.js:246"
  },
  "services.empty.legacy": {
   "text": "The entries from the earlier version of this page are above; move them to your account or add a new one.",
@@ -21543,7 +21543,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:128"
+  "at": "assets/services-ui.js:138"
  },
  "services.empty.text": {
   "text": "Add the first service above. The button beside it says what the platform can watch.",
@@ -21554,7 +21554,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:128"
+  "at": "assets/services-ui.js:138"
  },
  "services.empty.title": {
   "text": "Your list is empty.",
@@ -21565,7 +21565,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:127"
+  "at": "assets/services-ui.js:137"
  },
  "services.foot.heartbeats": {
   "text": "Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address of an entry.",
@@ -21576,7 +21576,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:167"
+  "at": "assets/services-ui.js:177"
  },
  "services.foot.own": {
   "text": "Checked from the platform's server on the interval you set; heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.",
@@ -21587,7 +21587,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:166"
+  "at": "assets/services-ui.js:176"
  },
  "services.foot.withMachine": {
   "text": "Rows marked {host} are read on the machine itself every ten minutes; the others are checked from the platform's server on the interval you set. Heartbeats count when they arrive. You and the platform's team see this list; the team can also see the full address.",
@@ -21598,7 +21598,51 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:165"
+  "at": "assets/services-ui.js:175"
+ },
+ "services.group.data": {
+  "text": "Data",
+  "src": "3f5279c5",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:102"
+ },
+ "services.group.internal": {
+  "text": "Internal network",
+  "src": "608ba306",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:101"
+ },
+ "services.group.jobs": {
+  "text": "Scheduled jobs",
+  "src": "80e9b9c8",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:102"
+ },
+ "services.group.public": {
+  "text": "Public",
+  "src": "ccdfbfa0",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:101"
  },
  "services.help.mcp": {
   "text": "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs sign-in».",
@@ -21609,7 +21653,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:218"
+  "at": "assets/services-ui.js:228"
  },
  "services.help.tcp": {
   "text": "host:port, for example mail.example.org:993. The platform checks that the port answers.",
@@ -21620,7 +21664,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:220"
+  "at": "assets/services-ui.js:230"
  },
  "services.help.tls": {
   "text": "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.",
@@ -21631,7 +21675,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:221"
+  "at": "assets/services-ui.js:231"
  },
  "services.help.url": {
   "text": "The address the platform should open, https://… It expects an answer below 400. You and the platform's team see this list; the team can also see the full address. Leave passwords and keys out of it.",
@@ -21642,7 +21686,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:217"
+  "at": "assets/services-ui.js:227"
  },
  "services.help.webhook": {
   "text": "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber. Lost it? «new address» in the row makes a fresh one.",
@@ -21653,7 +21697,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:219"
+  "at": "assets/services-ui.js:229"
  },
  "services.hook.copied": {
   "text": "Copied",
@@ -21664,7 +21708,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:277"
+  "at": "assets/services-ui.js:294"
  },
  "services.hook.copy": {
   "text": "Copy the address",
@@ -21675,7 +21719,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:276"
+  "at": "assets/services-ui.js:293"
  },
  "services.hook.done": {
   "text": "Done",
@@ -21686,7 +21730,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:278"
+  "at": "assets/services-ui.js:295"
  },
  "services.hook.eyebrow": {
   "text": "Added",
@@ -21697,7 +21741,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:271"
+  "at": "assets/services-ui.js:288"
  },
  "services.hook.selectCopy": {
   "text": "Select it above and copy",
@@ -21708,7 +21752,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:277"
+  "at": "assets/services-ui.js:294"
  },
  "services.hook.text": {
   "text": "It belongs to this entry alone and is shown only now. Paste it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval; GET or POST both count, an optional «status» text is kept. The dot in the list stays green while the calls keep coming. If you lose the address, «new address» in the row makes a fresh one.",
@@ -21719,7 +21763,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:273"
+  "at": "assets/services-ui.js:290"
  },
  "services.hook.title": {
   "text": "The secret address for «{name}»",
@@ -21730,7 +21774,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:272"
+  "at": "assets/services-ui.js:289"
  },
  "services.info.close": {
   "text": "Close",
@@ -22071,7 +22115,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:209"
+  "at": "assets/services-ui.js:219"
  },
  "services.legacy.discardConfirm.one": {
   "text": "Discard the {n} entry from the earlier page? It exists nowhere else.",
@@ -22082,7 +22126,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:210"
+  "at": "assets/services-ui.js:220"
  },
  "services.legacy.discardConfirm.other": {
   "text": "Discard the {n} entries from the earlier page? They exist nowhere else.",
@@ -22093,7 +22137,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:210"
+  "at": "assets/services-ui.js:220"
  },
  "services.legacy.move": {
   "text": "Move them to my account",
@@ -22104,7 +22148,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:193"
+  "at": "assets/services-ui.js:203"
  },
  "services.legacy.moving": {
   "text": "Moving…",
@@ -22115,7 +22159,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:195"
+  "at": "assets/services-ui.js:205"
  },
  "services.legacy.noCheck": {
   "text": "no check, becomes heartbeat",
@@ -22126,7 +22170,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:190"
+  "at": "assets/services-ui.js:200"
  },
  "services.legacy.signedOut.one": {
   "text": "{count} entry from the earlier version of this page is still in this browser; sign in and it can be moved to your account.",
@@ -22137,7 +22181,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:104"
+  "at": "assets/services-ui.js:114"
  },
  "services.legacy.signedOut.other": {
   "text": "{count} entries from the earlier version of this page are still in this browser; sign in and they can be moved to your account.",
@@ -22148,7 +22192,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:104"
+  "at": "assets/services-ui.js:114"
  },
  "services.legacy.text": {
   "text": "They were kept in the browser only, so the server never saw them and no other device shows them. Move them to your account: an entry without a check becomes a heartbeat. A check that connects from our server runs only for the platform's team at present; for any other account such an entry stays here.",
@@ -22159,7 +22203,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:188"
+  "at": "assets/services-ui.js:198"
  },
  "services.legacy.title.one": {
   "text": "{count} entry from the earlier version of this page, still in this browser",
@@ -22170,7 +22214,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:187"
+  "at": "assets/services-ui.js:197"
  },
  "services.legacy.title.other": {
   "text": "{count} entries from the earlier version of this page, still in this browser",
@@ -22181,7 +22225,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:187"
+  "at": "assets/services-ui.js:197"
  },
  "services.legacy.unreachable": {
   "text": "server not reachable",
@@ -22192,7 +22236,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:205"
+  "at": "assets/services-ui.js:215"
  },
  "services.machine.note": {
   "text": "{n} of these are read straight from {host} by the snapshot script, last at {read}; the others are checked by the platform on the interval you set.",
@@ -22203,7 +22247,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:122"
+  "at": "assets/services-ui.js:132"
  },
  "services.machine.read": {
   "text": "read {time}",
@@ -22214,7 +22258,73 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:173"
+  "at": "assets/services-ui.js:183"
+ },
+ "services.place.cloud": {
+  "text": "in the cloud",
+  "src": "6bb241e0",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:105"
+ },
+ "services.place.container": {
+  "text": "in a container only",
+  "src": "bdcb8f7c",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:106"
+ },
+ "services.place.lan": {
+  "text": "in the local network",
+  "src": "76020d1c",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:105"
+ },
+ "services.place.onSite": {
+  "text": "on site",
+  "src": "46cf0feb",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:105"
+ },
+ "services.place.oneshot": {
+  "text": "a job that runs and ends",
+  "src": "fe688877",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:106"
+ },
+ "services.place.tunnel": {
+  "text": "through a tunnel",
+  "src": "1c5bf6e9",
+  "where": [
+   "assets/services-ui.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/services-ui.js:106"
  },
  "services.row.checkNow": {
   "text": "check now",
@@ -22225,7 +22335,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:158"
+  "at": "assets/services-ui.js:168"
  },
  "services.row.checked": {
   "text": "checked {when}",
@@ -22236,7 +22346,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:154"
+  "at": "assets/services-ui.js:164"
  },
  "services.row.everyHours": {
   "text": "every {n} h",
@@ -22247,7 +22357,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:150"
+  "at": "assets/services-ui.js:160"
  },
  "services.row.everyMinutes": {
   "text": "every {n} min",
@@ -22258,7 +22368,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:150"
+  "at": "assets/services-ui.js:160"
  },
  "services.row.failed": {
   "text": "failed",
@@ -22269,7 +22379,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:158"
+  "at": "assets/services-ui.js:168"
  },
  "services.row.lastBeat": {
   "text": "last {when}",
@@ -22280,7 +22390,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:154"
+  "at": "assets/services-ui.js:164"
  },
  "services.row.newAddress": {
   "text": "new address",
@@ -22291,7 +22401,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:159"
+  "at": "assets/services-ui.js:169"
  },
  "services.row.paused": {
   "text": "Not checked at present: checks that connect from our server are for the team.",
@@ -22302,7 +22412,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:153"
+  "at": "assets/services-ui.js:163"
  },
  "services.row.remove": {
   "text": "remove",
@@ -22313,7 +22423,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:160"
+  "at": "assets/services-ui.js:170"
  },
  "services.row.removeConfirm": {
   "text": "Remove «{name}» from your list?",
@@ -22324,7 +22434,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:160"
+  "at": "assets/services-ui.js:170"
  },
  "services.row.renewConfirm": {
   "text": "Renew the secret address? The old one stops working.",
@@ -22335,7 +22445,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:159"
+  "at": "assets/services-ui.js:169"
  },
  "services.save.add": {
   "text": "Add",
@@ -22346,7 +22456,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:266"
+  "at": "assets/services-ui.js:283"
  },
  "services.save.webhook": {
   "text": "Add and get the address",
@@ -22357,7 +22467,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:266"
+  "at": "assets/services-ui.js:283"
  },
  "services.signIn": {
   "text": "Sign in or register",
@@ -22368,7 +22478,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:103"
+  "at": "assets/services-ui.js:113"
  },
  "services.state.allOk": {
   "text": "all ok",
@@ -22379,7 +22489,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:141"
+  "at": "assets/services-ui.js:151"
  },
  "services.state.down.one": {
   "text": "{n} down",
@@ -22390,7 +22500,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:114"
+  "at": "assets/services-ui.js:124"
  },
  "services.state.down.other": {
   "text": "{n} down",
@@ -22401,7 +22511,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:114"
+  "at": "assets/services-ui.js:124"
  },
  "services.state.running.one": {
   "text": "{n} running",
@@ -22412,7 +22522,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:113"
+  "at": "assets/services-ui.js:123"
  },
  "services.state.running.other": {
   "text": "{n} running",
@@ -22423,7 +22533,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:113"
+  "at": "assets/services-ui.js:123"
  },
  "services.state.waiting.one": {
   "text": "{n} waiting",
@@ -22434,7 +22544,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/services-ui.js:115"
+  "at": "assets/services-ui.js:125"
  },
  "services.state.waiting.other": {
   "text": "{n} waiting",
@@ -22445,7 +22555,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/services-ui.js:115"
+  "at": "assets/services-ui.js:125"
  },
  "services.table.check": {
   "text": "check",
@@ -22456,7 +22566,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:143"
+  "at": "assets/services-ui.js:153"
  },
  "services.table.service": {
   "text": "service",
@@ -22467,7 +22577,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:143"
+  "at": "assets/services-ui.js:153"
  },
  "services.table.state": {
   "text": "state",
@@ -22478,7 +22588,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:143"
+  "at": "assets/services-ui.js:153"
  },
  "services.table.what": {
   "text": "what it serves",
@@ -22489,7 +22599,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:143"
+  "at": "assets/services-ui.js:153"
  },
  "services.table.where": {
   "text": "where",
@@ -22500,7 +22610,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:143"
+  "at": "assets/services-ui.js:153"
  },
  "services.teamOnly": {
   "text": "Checks that connect from our server are for the team at present. A heartbeat works for every account: your service calls the address shown here.",
@@ -22511,7 +22621,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:246"
+  "at": "assets/services-ui.js:263"
  },
  "services.unreachable": {
   "text": "The platform's server is not reachable right now.",
@@ -22522,7 +22632,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/services-ui.js:310"
+  "at": "assets/services-ui.js:325"
  },
  "status.area.natureBased": {
   "text": "nature-based",

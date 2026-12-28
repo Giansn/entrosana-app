@@ -8,7 +8,7 @@ Each account holds up to 400 MB on the entrosana platform's server: up to 200 fi
 
 ```json
 {"ok": true, "items": [{"id": 3, "name": "worksheet-a.pdf", "label": "Worksheet A", "type": "application/pdf", "size": 184220, "public": true, "created": "…", "sha256": "…", "url": "/api/files/4/3/worksheet-a.pdf"}],
- "used": 184220, "quota": 419430400, "max_file": 52428800, "where": "on the platform's server in Switzerland"}
+ "used": 184220, "quota": 419430400, "max_file": 52428800}
 ```
 
 ## Upload

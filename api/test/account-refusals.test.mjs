@@ -17,7 +17,7 @@ const store = () => ({ [KEY]: JSON.stringify({ token: "tok", expires: LATER, id:
 async function account(api = {}, more = {}) {
   const p = await page({ script: "assets/me.js", hosts: ["me"], clock: true, store: store(), globals: { confirm: () => true }, ...more, api: {
     "GET /api/me": () => ME, "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, { ok: true, items: [ENTRY] }],
-    "GET /api/me/files": () => [200, { ok: true, items: [FILE], used: 1, quota: 1, max_file: 1, where: "Switzerland" }], "GET /api/contributions": () => [200, none],
+    "GET /api/me/files": () => [200, { ok: true, items: [FILE], used: 1, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
     "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, { ok: true, items: DEVICES }], "GET /api/me/modules": () => [200, none], ...api } });
   assert.deepEqual(p.errors, []);
   const button = (text, inside = p.body) => inside.querySelectorAll("button").find((b) => b.textContent === text);

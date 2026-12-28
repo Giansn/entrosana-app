@@ -110,6 +110,34 @@ test("seite: dem team, und jedem konto, dem die antwort es nennt, steht jede art
   assert.deepEqual([v.kinds(), v.hub().hidden, v.note()], [["url", "mcp", "tcp", "tls"], false, []]); assert.equal(v.p.withText(/^check now$/, "button").length, 1);
 });
 
+// T9c, 2026-12-28: Gruppe und Ort standen da, wie sie gespeichert sind («Jobs», «oneshot», «cloudflared»), auch auf einer deutschen Seite, und das
+// Formular bot jedem Konto Orte aus der Technik an. Gespeichert bleiben die Werte; gezeigt werden Worte.
+test("seite: gruppe und ort stehen in worten da, ein gewöhnliches konto wählt zwischen drei orten, gespeichert werden die alten werte", async () => {
+  const options = (v, id) => v.dlg.querySelectorAll(id + " option").map((o) => [o.value || o.getAttribute("value"), o.textContent]), sent = [];
+  let v = await open({ items: [item({ id: 1, name: "a", group: "Jobs", place: "LAN" }), item({ id: 2, name: "b", group: "LAN and tailnet", place: "cloud" }), item({ id: 3, name: "c", place: "tailnet" })], team: false, machine: null, kinds: ["webhook"], outbound: false, ...LISTS }, sent);
+  assert.deepEqual(v.p.errors, []);
+  assert.deepEqual(options(v, "#svc-group"), [["Public", "Public"], ["LAN and tailnet", "Internal network"], ["Data", "Data"], ["Jobs", "Scheduled jobs"]]);
+  assert.deepEqual(options(v, "#svc-where"), [["on site", "on site"], ["cloud", "in the cloud"], ["LAN", "in the local network"]]);
+  assert.deepEqual(v.p.all((n) => n.className === "grp__n").map((n) => n.textContent), ["Scheduled jobs", "Internal network", "Public"]);
+  assert.deepEqual(v.p.all((n) => n.tag === "tr" && n.querySelector(".svc__n")).map((tr) => tr.querySelectorAll(".svc__p")[0].textContent), ["in the local network", "in the cloud", "tailnet"]);
+  v.add(); v.dlg.querySelector("#svc-name").value = "nachtlauf"; v.dlg.querySelector("#svc-group").value = "Jobs"; v.dlg.querySelector("[data-act='svc-save']").click(); await v.p.settle();
+  assert.deepEqual(sent.map((b) => [b.group, b.place]), [["Jobs", "on site"]]);
+  // Das Team sieht alle acht, der erste ist wie bisher der Tunnel.
+  v = await open({ items: [], team: true, machine: null, kinds: ["url", "webhook"], outbound: true, ...LISTS });
+  assert.deepEqual(options(v, "#svc-where").map((o) => o[0]), LISTS.places); assert.deepEqual(options(v, "#svc-where")[0], ["via tunnel", "through a tunnel"]);
+  // Auf einer deutschen Seite deutsch, auch die Überschrift der Gruppe und die Zelle.
+  v = await open({ items: [item({ group: "Jobs", place: "on site" })], team: false, machine: null, kinds: ["webhook"], outbound: false, ...LISTS }, [], { "services.group.jobs": "Geplante Läufe", "services.place.onSite": "vor Ort" });
+  assert.deepEqual([v.p.all((n) => n.className === "grp__n")[0].textContent, v.p.all((n) => n.className === "svc__p")[0].textContent, options(v, "#svc-where")[0]], ["Geplante Läufe", "vor Ort", ["on site", "vor Ort"]]);
+});
+test("dienst: ohne ort gilt für ein gewöhnliches konto «on site», für das team der tunnel; jeder ort aus der liste bleibt erlaubt", async () => {
+  let s = null;
+  try {
+    s = await api({ prepare: ({ account }) => ({ user: account("nutzerin@example.org"), owner: account("eigentum@example.org", "owner") }) });
+    const add = async (who, more) => (await s.call(who, "POST", "/api/me/services", { name: "nachtlauf", check: "webhook:", ...more })).j.item.place;
+    assert.deepEqual([await add(s.user), await add(s.user, { place: "irgendwo" }), await add(s.user, { place: "oneshot" }), await add(s.owner)], ["on site", "on site", "oneshot", "via tunnel"]);
+  } finally { if (s) await s.stop(); }
+});
+
 test("seite: ohne konto sagt die erklärung, wem prüfungen vom server aus offenstehen", async () => {
   const v = await open(null);
   assert.deepEqual(v.p.errors, []); assert.deepEqual(v.p.calls, []);

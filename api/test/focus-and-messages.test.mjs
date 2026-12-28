@@ -158,7 +158,7 @@ async function account(more = {}) {
   const p = await page({ script: "assets/me.js", hosts: ["me"], clock: true, store: signed({ standing: "collector" }), globals: { URL: URL_ }, api: {
     "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
       profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
-    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: FILES, used: 1, quota: 1, max_file: 1, where: "Switzerland" }],
+    "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ok: true, items: FILES, used: 1, quota: 1, max_file: 1 }],
     "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], ...more } });
   assert.deepEqual(p.errors, []); return p;
 }

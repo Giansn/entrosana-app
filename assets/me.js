@@ -699,7 +699,7 @@
       api("/api/me/files").then(function (r) {
         if (r.s !== 200) { quota.textContent = ""; return; }
         var items = r.j.items || [];
-        quota.textContent = I18N.t("me.files.quota", "{used} of {quota} used · {where} · up to {max} per file", { used: fmt(r.j.used), quota: fmt(r.j.quota), where: String(r.j.where), max: fmt(r.j.max_file) });
+        quota.textContent = I18N.t("me.files.quota", "{used} of {quota} used · on the platform's server in Switzerland · up to {max} per file", { used: fmt(r.j.used), quota: fmt(r.j.quota), max: fmt(r.j.max_file) });
         fl.textContent = "";
         if (!items.length) { fl.appendChild(el("p", "quiet", I18N.t("me.files.empty", "No file on the platform yet."))); return; }
         // «public» heisst bei einer Datei: jeder mit dem Verweis kann sie öffnen, ob die öffentliche Seite an ist oder aus
