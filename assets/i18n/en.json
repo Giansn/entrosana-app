@@ -16346,15 +16346,15 @@
   "at": "assets/profile.js:138"
  },
  "profile.report": {
-  "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}, a mailbox that a large language model (LLM) can read.",
-  "src": "718f20d9",
+  "text": "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.",
+  "src": "8ec36d92",
   "where": [
    "assets/profile.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:272"
+  "at": "assets/profile.js:273"
  },
  "profile.role.developer": {
   "text": "Developer",
@@ -16497,7 +16497,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:276"
+  "at": "assets/profile.js:277"
  },
  "profile.unreachable.title": {
   "text": "Not reachable",
@@ -16508,7 +16508,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/profile.js:276"
+  "at": "assets/profile.js:277"
  },
  "profile.works.title": {
   "text": "Works and papers",

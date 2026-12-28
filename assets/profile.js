@@ -266,10 +266,11 @@
     // Am Fuss jeder Seite: dass niemand sie prüft, und wie man sie oder eine ihrer Dateien meldet (Entscheide 2026-12-27). Der
     // Satz oben bei einer Organisation steht nur auf einer ehrlichen Seite: wer «eine Person» stehen lässt und die Seite nach
     // einer Schule nennt, bekäme ihn nicht (Prüfung vom selben Tag, F4). Die Meldung geht an info@: darüber
-    // entscheidet eine Person, und ein LLM kann das Postfach lesen. Das steht dabei, denn wer eine Seite meldet, schreibt
-    // vielleicht über ein Kind (S4). Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
+    // entscheidet eine Person, und ein LLM kann das Postfach lesen. Das stand hier dabei (S4), bis der Eigentümer es am
+    // 2026-12-28 aus diesem einen Satz nahm; die Richtlinien, das Handbuch und die Datenschutzerklärung sagen es.
+    // Der Betreff nennt die feste Adresse mit der Nummer: der Name in /contributors/<name> kann
     // wechseln, und mit der Nummer nimmt das Team eine Seite aus der Öffentlichkeit (api/admin.mjs hold).
-    var say = t("profile.report", "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}, a mailbox that a large language model (LLM) can read.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
+    var say = t("profile.report", "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to {mail}.", { mail: "\u0000" }).split("\u0000"), rep = el("p", "pfr"), ra = el("a", null, "info@entrosana.com");
     ra.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent("Report: https://entrosana.app/p/" + p.id);
     rep.appendChild(document.createTextNode(say[0])); rep.appendChild(ra); rep.appendChild(document.createTextNode(say[1] || "")); sec.appendChild(rep);
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target) target.scrollIntoView(); }

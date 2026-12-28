@@ -5624,8 +5624,8 @@
   "src": "de43fd83"
  },
  "profile.report": {
-  "text": "Was auf dieser Seite steht, schreibt die Person, der das Konto gehört; entrosana prüft es nicht. Stimmt etwas mit der Seite oder mit einer ihrer Dateien nicht? Schreib an {mail}, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
-  "src": "718f20d9"
+  "text": "Was auf dieser Seite steht, schreibt die Person, der das Konto gehört; entrosana prüft es nicht. Stimmt etwas mit der Seite oder mit einer ihrer Dateien nicht? Schreib an {mail}.",
+  "src": "8ec36d92"
  },
  "profile.role.developer": {
   "text": "Entwickler",

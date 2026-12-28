@@ -1,4 +1,4 @@
-<!-- i18n-src: 45764770 -->
+<!-- i18n-src: 03a964f8 -->
 # Profil einrichten
 
 Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -62,7 +62,7 @@ Zu einem Konto gehört weiterhin genau eine E-Mail-Adresse; die Seite einer Orga
 
 ## Seite oder Datei melden
 
-Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen. Jede öffentliche Seite nennt info@entrosana.com am Fuss, nach dem Satz «Was auf dieser Seite steht, schreibt die Person, der das Konto gehört; entrosana prüft es nicht.», und sagt dort, dass ein grosses Sprachmodell (LLM) das Postfach lesen kann.
+Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen. Jede öffentliche Seite nennt info@entrosana.com am Fuss, nach dem Satz «Was auf dieser Seite steht, schreibt die Person, der das Konto gehört; entrosana prüft es nicht».
 
 Das Team kann nur ein ganzes Konto aus der Öffentlichkeit nehmen, nicht einen Teil davon. Solange dieser Entscheid gilt, können andere die öffentliche Seite des Kontos, seine öffentlichen Dateien und sein Bild nicht öffnen; seine öffentlichen Journaleinträge und sein Portfolio erscheinen nicht, die Suche findet es nicht, und sein Name bei einem Modul führt zu keiner Seite. Veröffentlichte Module bleiben unter dem Namen im Katalog. Bis das Team den Entscheid aufhebt, geht keine Einladung im Namen des Kontos hinaus, und die Person, der es gehört, kann den Text eines veröffentlichten Moduls nicht ändern. Im Konto selbst wird nichts geändert oder gelöscht: Die Person meldet sich an, liest, ändert, lädt herunter und löscht wie bisher; sie erhält die Begründung per Mail und sieht sie unter **Profil**. Die öffentliche Seite einzuschalten hebt den Entscheid nicht auf. Hebt das Team ihn auf, sehen andere wieder, was das Konto öffentlich gestellt hat, und die Person erhält eine Mail. Eine zuvor abgerufene Kopie einer Datei oder eines Bildes kann noch etwa fünf Minuten ausgeliefert werden.
 

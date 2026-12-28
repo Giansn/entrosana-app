@@ -378,6 +378,7 @@ test("öffentliche seite: zuoberst in der liste stehen die adressen der knöpfe,
 });
 
 // Der Satz über das Postfach stand unter dem Knopf; jetzt steht er in der Zeile «Contact». Wer die Seite hört, bekommt ihn weiter mit dem Knopf (Regel: jeder Weg zu info@ sagt, dass ein LLM das Postfach lesen kann).
+// Nur der letzte Satz der Seite sagt es nicht mehr: dort hat es der Eigentümer am 2026-12-28 herausgenommen (hold-page.test.mjs).
 test("öffentliche seite: ohne öffentliche adresse sagt der knopf, dass ein LLM das postfach lesen kann; mit einer führt er zur person", async () => {
   for (const portfolio_url of ["", "https://mappe.example.org/"]) {
     const p = await shown({ ...PROFILE, contact: "", portfolio_url }), b = p.withText(/^Contact the account holder$/, "a")[0], said = p.all((n) => n.id === "pf-via"); assert.deepEqual(p.errors, []);

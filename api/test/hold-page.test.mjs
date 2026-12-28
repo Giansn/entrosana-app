@@ -4,7 +4,7 @@
 // (page-stand-in.mjs); im Browser prüft es das Skript des Eigentümers an der laufenden Kopie.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { page } from "./page-stand-in.mjs";
 
 const KEY = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), none = { ok: true, items: [] };
@@ -78,7 +78,7 @@ test("öffentliche seite: am fuss steht, dass entrosana sie nicht prüft und wie
     const profile = { id: 3, name: "Schule am See", slug: "schule_am_see", kind, sections: ["about"], standing: "contributor", since: "2026-12-01", avatar: null, contact: "", files: [], profile: { org: "", role: "", about: "", bio: "Wir.", place: "", website: "", langs: [] }, links: [], works: [], modules: [], journal: [] };
     const p = await page({ script: "assets/profile.js", path, hosts: ["profile"], globals: { __languages: [], __catalogue: {} }, api: { ["GET /api/profiles/" + (path === "/p/3" ? "3" : "slug/schule_am_see")]: () => [200, { ok: true, profile }] } });
     assert.deepEqual(p.errors, []);
-    const line = p.all((n) => n.className === "pfr"); assert.equal(line.length, 1); assert.equal(line[0].textContent, "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to info@entrosana.com, a mailbox that a large language model (LLM) can read.");
+    const line = p.all((n) => n.className === "pfr"); assert.equal(line.length, 1); assert.equal(line[0].textContent, "Whoever holds the account writes this page; entrosana does not check it. Something wrong with it or with one of its files? Write to info@entrosana.com.");
     assert.equal(line[0].parentNode.children.at(-1), line[0], "die Zeile steht nicht am Fuss");
     // Eine Mail an das Postfach, das eine Person liest; der Betreff nennt die feste Adresse der Seite.
     assert.deepEqual(line[0].querySelectorAll("a").map((a) => a.href), ["mailto:info@entrosana.com?subject=Report%3A%20https%3A%2F%2Fentrosana.app%2Fp%2F3"]);
@@ -86,6 +86,15 @@ test("öffentliche seite: am fuss steht, dass entrosana sie nicht prüft und wie
   // Gibt es die Seite nicht (oder hält das Team sie zurück), sagt sie nicht, welcher der Gründe es ist, und nennt keine Meldung.
   const p = await page({ script: "assets/profile.js", path: "/p/3", hosts: ["profile"], globals: { __languages: [], __catalogue: {} }, api: { "GET /api/profiles/3": () => [404, { error: "no public profile" }] } });
   assert.match(p.text(), /No public profile here/); assert.match(p.text(), /Either the address is wrong, or this page is not public\./); assert.equal(p.all((n) => n.className === "pfr").length, 0);
+});
+
+// Am 2026-12-28 nahm der Eigentümer den Hinweis auf das Sprachmodell aus diesem Satz. Sonst sagt jeder Weg zu einem unserer Postfächer, dass ein LLM es lesen kann (page-texts.test.mjs);
+// dieser eine Satz sagt es nicht mehr. Die Richtlinien und das Handbuch sagen es weiter: der Test darunter.
+test("öffentliche seite: der letzte satz endet mit der adresse und nennt kein sprachmodell, in jeder sprache", () => {
+  const dir = new URL("../../assets/i18n/", import.meta.url), said = {};
+  for (const f of readdirSync(dir).filter((x) => x.endsWith(".json"))) { const j = JSON.parse(readFileSync(new URL(f, dir), "utf8")), v = (j.strings || j)["profile.report"]; if (v) said[f] = v.text; }
+  assert.ok(said["en.json"] && said["de.json"], "der Satz fehlt in einem Wörterbuch");
+  for (const [f, text] of Object.entries(said)) { assert.match(text, / \{mail\}\.$/, f + ": der Satz endet nicht mit der Adresse"); assert.doesNotMatch(text, /\bLLM\b|language model|Sprachmodell|modelo de lenguaje/i, f + ": der Satz nennt wieder ein Sprachmodell"); }
 });
 
 test("die regel steht in den richtlinien und in beiden dokumentationen, wörtlich", () => {
