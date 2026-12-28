@@ -13,7 +13,7 @@ Beides beginnt auf [Ihrer Kontoseite](https://entrosana.app/me), im Reiter **Kon
 2. Wählen Sie bei jedem veröffentlichten Modul von Ihnen, ob es unter Ihrem Namen veröffentlicht bleibt.
 3. Drücken Sie **Meine Daten löschen**, und bestätigen Sie. Liegt Ihre Anmeldung mehr als 15 Minuten zurück, verlangt die entrosana-Plattform zuerst eine neue: Drücken Sie **Neuen Link senden**, öffnen Sie ihn auf demselben Gerät, und drücken Sie dann noch einmal. Das schützt Sie, falls irgendwo eine Sitzung offen geblieben ist.
 4. Gelöscht werden E-Mail-Adresse, Profil, Bewerbungen, Vorschläge, Journal, Dateien, von Ihnen verschickte Einladungen, beobachtete Dienste, Punkte und Ihre Anfragen. Module, die Sie unter Ihrem Namen behalten, bleiben im Katalog; die anderen werden mitgelöscht. War ein Modul von Ihnen veröffentlicht, bleibt Ihr Name in jedem Fall im öffentlichen Verlauf des Katalogs bei GitHub.
-5. Was in diesem Browser gespeichert ist, etwa Projekte und der Record Trail, wird nicht mit dem Konto gelöscht. Auf der Seite, die dann erscheint, gibt es dafür eine Schaltfläche: **Diesen Browser leeren**.
+5. Was in diesem Browser gespeichert ist, etwa Projekte und der Record Trail, wird nicht mit dem Konto gelöscht. Um auch das zu löschen, drücken Sie auf der Seite, die dann erscheint, **Diesen Browser leeren**.
 
 Die Zeilen in der Aufzeichnung der Plattform bleiben, mit Ihrer Kontonummer und einem gekürzten Hash Ihrer E-Mail-Adresse; manche enthalten mehr, zum Beispiel den Titel eines Vorschlags aus der Zeit vor November 2026. Vom Konto selbst bleiben die Nummer und einige Zeitpunkte.
 

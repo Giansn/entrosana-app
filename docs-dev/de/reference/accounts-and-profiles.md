@@ -32,7 +32,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |
-| `ui_lang` | die Sprache, in der Sie die Plattform lesen, `en` oder `de`; auch die Mails an Sie kommen in dieser Sprache. Angenommen wird auch `es`, spanische Texte gibt es aber noch nicht: Die Mails an Sie kommen dann auf Englisch. Eine leere Zeichenfolge löscht die Wahl, und bei der nächsten Anmeldung übernimmt das Konto die Sprache der Seite |
+| `ui_lang` | die Sprache, in der Sie die Plattform lesen, `en` oder `de`; auch die Mails an Sie kommen in dieser Sprache. Auch `es` wird angenommen; spanische Texte fehlen aber noch, und die Mails an Sie kommen dann auf Englisch. Eine leere Zeichenfolge löscht die Wahl, und bei der nächsten Anmeldung übernimmt das Konto die Sprache der Seite |
 | `public_page` | `true` oder `false`: ob es Ihre öffentliche Seite gibt. Bei einem neuen Konto ausgeschaltet, bis Sie `true` senden; bei jedem anderen Wert ist die Antwort 400 |
 
 ```bash
