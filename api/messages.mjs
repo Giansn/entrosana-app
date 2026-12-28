@@ -18,7 +18,7 @@
 
 export const MESSAGES = {
   // ── allgemein
-  "msg.signedOut": ["your sign-in on this device has ended; sign in again", "no actor", "account must name the account of this sign-in"],
+  "msg.signedOut": ["your sign-in on this device has ended; sign in again", "no actor"],
   "msg.notAllowed": ["your account may not do this", "not allowed"],
   "msg.notFound": ["it could not be found; perhaps it has been deleted", "not found"],
   "msg.tooLarge": ["what you sent is too large", "body too large", "too large"],
@@ -71,7 +71,8 @@ export const MESSAGES = {
   "msg.proposal.fileLink": ["the link to a file must begin with https:// and must not be too long", "file url must be https and short"],
   "msg.proposal.tooMany": ["too many proposals this hour; try again later"],
   "msg.proposal.delete": ["a proposal that is admitted or published cannot be deleted", "only unpublished, undecided or closed contributions can be deleted"],
-  "msg.proposal.step": ["this step is no longer possible; reload the page", "no transition {from} → {to}"],
+  // Auch «Erase my data» auf einer Seite, die vor dem 28.12.2026 geöffnet wurde und darum kein Konto nennt. Eine solche Seite hat noch ihr altes Wörterbuch: ein neuer Satz stünde auf einer deutschen englisch da.
+  "msg.proposal.step": ["this step is no longer possible; reload the page", "no transition {from} → {to}", "account (in the JSON body) must be the e-mail address of this sign-in"],
   "msg.proposal.secondReader": ["it takes a second person: whoever admits a proposal cannot also publish it", "second reading required: the same actor admitted this contribution"],
 
   // ── Veröffentlichen und zurücknehmen (nur das Team)

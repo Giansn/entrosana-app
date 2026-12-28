@@ -39,10 +39,11 @@ test("konto löschen: wer nie etwas vorgeschlagen hat, sieht den knopf, löscht 
 
 test("konto löschen: der dienst löscht nur das konto, das die anfrage nennt, und nur, wenn es das der anmeldung ist; davor fragt er nichts anderes", async () => {
   // Eine Seite, die noch das Skript von vor dem 28.12.2026 hat, nennt keines. Mit der Anmeldung von jemand anderem löschte sie dessen Konto, bis jemand sie neu lädt.
-  const NO = "account must name the account of this sign-in", ask = (body) => s.call("DELETE", "/api/me", body, s.bea.token), fresh = (since) => s.read((db) => db.prepare("UPDATE actor_tokens SET created = ? WHERE actor_id = ?").run(new Date(Date.now() - since).toISOString(), s.bea.id));
+  // Darum rät ihr die Absage genau das, mit einem Satz, den schon das Wörterbuch einer solchen Seite hat («reload the page», auf Deutsch «laden Sie die Seite neu»).
+  const NO = "account (in the JSON body) must be the e-mail address of this sign-in", ask = (body) => s.call("DELETE", "/api/me", body, s.bea.token), fresh = (since) => s.read((db) => db.prepare("UPDATE actor_tokens SET created = ? WHERE actor_id = ?").run(new Date(Date.now() - since).toISOString(), s.bea.id));
   for (const age of [0, 20 * 60e3]) { fresh(age);   // auch mit einer alten Anmeldung zuerst diese Absage: sonst ginge erst ein neuer Link ins fremde Postfach
     for (const [why, body] of [["keines", { keep: [], remove: [] }], ["gar kein Inhalt", undefined], ["das Konto einer anderen Person", { account: s.anna.email }], ["die Nummer", { account: s.bea.id }], ["eine Liste", { account: [s.bea.email] }], ["leer", { account: "" }], ["null", null]]) {
-      const r = await ask(body); assert.deepEqual([r.s, r.j.error, (r.say || {}).key, r.j.fresh_required], [409, NO, "msg.signedOut", undefined], why);
+      const r = await ask(body); assert.deepEqual([r.s, r.j.error, (r.say || {}).key, r.j.fresh_required], [409, NO, "msg.proposal.step", undefined], why);
     }
   }
   assert.equal((await ask({ account: s.bea.email })).j.fresh_required, true, "danach gilt die Frage nach der frischen Anmeldung wie bisher"); fresh(0);
