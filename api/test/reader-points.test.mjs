@@ -73,9 +73,10 @@ test("K6: die kontoseite zählt, was angefangen ist: keine unberührten vorschl�
     return s.p.all((n) => n.getAttribute("href") === "/projects" || n.href === "/projects").map((n) => n.textContent).find((t) => /^Projects/.test(t));
   };
   assert.match(await count(suggested), /steps0$/); const file = { "hub/001": { id: "hub/001", title: "One", steps: [{ content: "a" }, { content: "b" }, { content: "c" }] } };
-  assert.match(await count({ ...suggested, "hub/001": { name: "One", tasks: [task("pending"), task("pending"), task("done", true)] }, x: { name: "Mine", tasks: [task("in_progress"), task("pending")] }, old: { name: "Old", is_archived: true, tasks: [task("pending")] } }, file), /steps2 · 4 open$/);
+  assert.match(await count({ ...suggested, "hub/001": { name: "One", tasks: [task("pending"), task("pending"), task("done", true)] }, x: { name: "Mine", tasks: [task("in_progress"), task("pending")] }, old: { name: "Old", is_archived: true, tasks: [task("pending")] } }, file), /steps2 · 4 open steps$/);
   // Ein Vorschlag zählt, sobald jemand etwas darin bewegt hat.
-  assert.match(await count({ ...suggested, "hub/004": { name: "Four", tasks: [task("in_progress"), task("pending")] } }), /steps1 · 2 open$/);
+  assert.match(await count({ ...suggested, "hub/004": { name: "Four", tasks: [task("in_progress"), task("pending")] } }), /steps1 · 2 open steps$/);
+  assert.match(await count({ ...suggested, x: { name: "Mine", tasks: [task("in_progress"), task("done", true)] } }), /steps1 · 1 open step$/);
 });
 
 // Zweiter Blick, 2026-12-28: der Entwurf merkte sich alle Felder, und «Save profile» schickte alle. Beides schrieb alte Werte über neuere von einem anderen Gerät.
