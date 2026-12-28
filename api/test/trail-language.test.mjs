@@ -24,7 +24,7 @@ test("aufzeichnung: eine neue zeile steht in der sprache der seite, die alten bl
   const p = await page({ script: "assets/app.js", path: "/records", hosts: ["trail"], browser, words: DE, globals: globals() }); assert.deepEqual(p.errors, []);
   const now = JSON.parse(browser.storage[TRAIL]).records;
   assert.deepEqual(now.slice(0, 4), old); assert.deepEqual(now.map((r) => r.text).slice(4), ["Seite geöffnet — /records"]); assert.equal(now[4].kind, "view");
-  assert.equal(now[4].h, hash(old[3].h + "|" + payload(now[4]))); assert.match(p.text(), /chain verified · 5 records/);
+  assert.equal(now[4].h, hash(old[3].h + "|" + payload(now[4]))); assert.match(p.text(), /chain verified · 5 records/); assert.equal(p.text().split("chain verified").length, 2, "die Zeile über die Kette steht einmal da, auch wenn die Seite zweimal zeichnet");
   assert.deepEqual(p.all((n) => n.className === "svc__s").map((n) => n.textContent), ["Seite", "rename", "verschoben", "erledigt", "Seite"]);
   // Englisch: die Wörter der Spalte, und die Zeile wie bisher.
   const en = sameBrowser({ ...SIGNED, [TRAIL]: JSON.stringify({ projects: {}, records: chain(["undone", "a"], ["open", "b"], ["lane", "c"]) }) }), q = await page({ script: "assets/app.js", path: "/records", hosts: ["trail"], browser: en, globals: globals() });

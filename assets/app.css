@@ -1511,7 +1511,7 @@ html{ scrollbar-gutter:stable }
 /* Auf dem Telefon ist eine siebenspaltige Tabelle keine Tabelle mehr, sondern
    ein Querscroll. Dieselbe Auszeichnung, als Zeile gesetzt. */
 @media (max-width:759.98px){
-  .grp .tbl{ table-layout:auto }
+  .grp .tbl{ table-layout:auto; min-width:0 }   /* ohne min-width:0 blieb die Zeile 904 px breit: Prüfung und Knöpfe lagen rechts ausserhalb (2026-12-28) */
   .grp .tbl thead{ display:none }
   .grp .tbl, .grp .tbl tbody{ display:block }
   .grp .tbl tr{
@@ -2832,6 +2832,7 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 .mod__back{ display:inline-block; padding-block:.2rem }
 
 /* Projektnamen in der Leiste: zwei Zeilen statt «Add your o…» */
+.nav__projects .navitem .cnt{ padding-left:.35rem }   /* der Spalte des Namens fehlte ein Pixel: «Zweitmeinung» brach vor dem letzten Buchstaben (2026-12-28) */
 .nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; line-height:1.25 }
 
 /* Kurzes Menü für Besuchende (2026-12-26, theme.js setzt data-rail="short"): nur Tools, Modules, Contribute und «More».
@@ -2867,5 +2868,7 @@ html[data-rail="short"] .rail > .rail__fold{ display:none }
 
 /* Öffentliches Profil (2026-12-27): am Handy schob die Knopfreihe im Kopf die Seite um 153 px in die Breite */
 @media (max-width:760px){ .hero__act{ flex-direction:row; flex-wrap:wrap; align-items:center; min-width:0 } .hero__act .hero__contact{ overflow-wrap:anywhere; min-width:0 } .hero__act .btn{ white-space:normal } }
+/* Neben dem Namen bestimmt der Knopf die Breite der Spalte, nicht der Satz darunter: sonst nahm er dem Namen den Platz (2026-12-28, Fund von COM). */
+@media (min-width:900.02px){ .hero__act .hero__contact{ width:0; min-width:100% } }
 .psect > .bio{ margin-bottom:0 }
 

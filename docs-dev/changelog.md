@@ -7,6 +7,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 - Times on the platform follow the clock of your own device, as they already did on the record trail. Until now your account page, public pages, the services page and the page with the status of your proposals showed them in UTC, one or two hours behind Swiss time, and shortly after midnight a journal entry of today stood under «Yesterday». The letter about a sign-in on a new device gives Swiss time and says so.
 - The services page says in words what kind of service it is and where it runs, for example «Scheduled jobs» and «on site». When you add a service you choose between three places.
 - The record trail says in words what each line is about, for example «project» or «moved».
+- On a phone the list of your services shows everything again: how a service is checked and the buttons «new address» and «remove» lay beyond the right edge.
 - Every page and form that leads you to one of our mailboxes says that a large language model (LLM) can read it. On the request form, «Write a mail instead» goes to the mailbox named under your choice.
 - If you are signed in and send a proposal from your own address, the form no longer speaks of a confirmation link: none is needed.
 - The page «What is kept, and for how long» also names the language you read the platform in, which is stored with your account if it is not English or you chose it.

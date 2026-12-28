@@ -486,6 +486,7 @@
     host.appendChild(card);
 
     verifyChain().then(function (ok) {
+      if (host.firstChild !== card) return;   // inzwischen neu gezeichnet (die Seite schreibt beim Laden selbst eine Zeile): sonst stand der Satz zweimal da
       var n = ok == null
         ? el("p", "note note--idle", I.t("app.trail.cannotVerify", "cannot verify here — seals need HTTPS"))
         : el("p", "note note--" + (ok ? "ok" : "warn"),
