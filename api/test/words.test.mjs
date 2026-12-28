@@ -108,7 +108,10 @@ test("eigene module: das gleis heisst im kopf der karte wie im katalog, in der s
 // Eigentümer 2026-12-28: «nimm genderung weg. ich bin gründer. ersetzte inhaber mit gründer», und wo es alle meint, die Mehrzahl statt der Doppelform.
 test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und wer die plattform führt, heisst «Gründer»", () => {
   const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), say = (k) => d[k].text, names = Object.keys(d).filter((k) => /^(account|me|profile|review)\.(standing|role)\.\w+$/.test(k)); assert.equal(names.length, 32);
-  for (const k of [...names, "cards.contact.contributors.one", "page.contributor.title"]) assert.doesNotMatch(say(k), /\/|\*|:|_|\bInhaber|[a-zäöü]In(nen)?\b|(er|or)in(nen)?\b/, k);
+  for (const k of [...names, "cards.contact.contributors.one", "page.contributor.title", "docs.callout.owner"]) assert.doesNotMatch(say(k), /\/|\*|:|_|\bInhaber|[a-zäöü]In(nen)?\b|(er|or)in(nen)?\b/, k);
+  // Auch kein anderer Text besteht nur aus solchen Bezeichnungen; die Überschrift «Inhaber/in» im Handbuch fehlte hier zuerst (von COM gesehen).
+  assert.deepEqual(Object.keys(d).filter((k) => /^([A-ZÄÖÜ][a-zäöüß]+(\/(in|innen|r|n)|\*in|:in)(, |\.?$))+$/.test(say(k))), []); assert.equal(say("docs.callout.owner"), "Gründer");
+  for (const h of ["docs", "dev"]) assert.equal(say(h + ".nav.concepts.standings-and-roles.desc"), ["collector", "contributor", "reviewer", "owner"].map((k) => say((k === "reviewer" ? "review" : "me") + ".standing." + k)).join(", ") + ".", h);
   for (const at of ["account", "me", "profile", "review"]) assert.deepEqual(["owner", "collector", "contributor", "reviewer"].map((k) => say(at + ".standing." + k)), ["Gründer", "Sammler", "Beitragende", at === "review" ? "Prüfende" : "Team"], at);
   for (const at of ["me", "profile"]) assert.deepEqual(["developer", "researcher", "socialWorker", "student", "teacher"].map((k) => say(at + ".role." + k)), ["Entwickler", "Forscher", "Sozialarbeiter", "Lernende", "Lehrperson"], at);
   // Das Handbuch zählt die Auswahl der Kontoseite auf: in derselben Reihenfolge und mit denselben Worten, in beiden Sprachen.

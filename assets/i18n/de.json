@@ -1308,7 +1308,7 @@
   "src": "d976dd11"
  },
  "dev.nav.concepts.standings-and-roles.desc": {
-  "text": "Sammler/in, Beitragende/r, Prüfende/r, Inhaber/in.",
+  "text": "Sammler, Beitragende, Prüfende, Gründer.",
   "src": "5514d689"
  },
  "dev.nav.concepts.standings-and-roles.label": {
@@ -1540,7 +1540,7 @@
   "src": "1440c15d"
  },
  "docs.callout.owner": {
-  "text": "Inhaber/in",
+  "text": "Gründer",
   "src": "9b22be74"
  },
  "docs.callout.tip": {
@@ -1608,7 +1608,7 @@
   "src": "d976dd11"
  },
  "docs.nav.concepts.standings-and-roles.desc": {
-  "text": "Sammler/in, Beitragende/r, Prüfende/r, Inhaber/in.",
+  "text": "Sammler, Beitragende, Prüfende, Gründer.",
   "src": "5514d689"
  },
  "docs.nav.concepts.standings-and-roles.label": {
