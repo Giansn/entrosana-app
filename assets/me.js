@@ -971,7 +971,16 @@
     var asked = mine();
     api("/api/me").then(function (r) {
       var now = token(), tk = now && asked && now.token === asked.token ? now : null;
-      if (r.s === 200) { if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
+      if (r.s === 200) {
+        if (tk) {
+          tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null;
+          // Eine Wahl, die das Konto noch nicht bestätigt hat (save in i18n.js), gilt weiter und geht noch einmal hinaus.
+          var open = !!tk.ui_lang_open && tk.ui_lang !== r.j.ui_lang;
+          if (!open) { tk.ui_lang = r.j.ui_lang || null; delete tk.ui_lang_open; }
+          saveToken(tk); if (open) I18N.save(tk.ui_lang);
+        }
+        paintRail(); profile(r.j);
+      }
       // Nur 401 heisst, dass die Anmeldung zu Ende ist. Startet der Dienst gerade neu (502), bleibt sie auf dem Gerät: vorher war
       // abgemeldet, wer in diesem Augenblick die Seite öffnete (sechste Durchsicht).
       else if (r.s === 401) { pageFlash = null; if (tk) dropToken(); paintRail(); signedOut({ kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }

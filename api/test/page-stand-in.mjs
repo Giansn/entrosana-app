@@ -166,7 +166,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const word = (key, en) => (words && words[key]) || en;
   const I18N = { lang: words ? "de" : "en", locale: words ? "de-CH" : undefined, t: (key, en, v) => fill(word(key, en), v), tn: (key, n, one, other, v) => fill(n === 1 ? word(key + ".one", one) : word(key + ".other", other), { count: String(n), ...(v || {}) }),
-    num: (n) => String(n), ready: (fn) => fn(), known: ["en", "de", "es"], hash: hashOf, typed: () => false, sending: () => () => {} };
+    num: (n) => String(n), ready: (fn) => fn(), known: ["en", "de", "es"], hash: hashOf, typed: () => false, sending: () => () => {}, saves: [], save(l) { this.saves.push(l); return Promise.resolve(); } };   // saves: welche Sprachen die Seite ans Konto schicken wollte
   Object.assign(I18N, new Function("t", "num", "lang", "locale", "Date", SAID + "\nreturn { said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, date: date, local: local, ago: ago };")(I18N.t, I18N.num, I18N.lang, I18N.locale, globals.Date || Date));
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });

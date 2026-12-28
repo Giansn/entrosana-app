@@ -92,6 +92,13 @@
   }
 
   var lang = choose(), dict = null, waiting = [], settled = lang === "en";
+  // Ohne ?lang= in der Adresse: es gälte bei jedem «Zurück» und jedem Neuladen von vorn, auch über einer neueren Wahl.
+  function drop() {
+    if (!asked) return;
+    try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); asked = null; } catch (e) {}
+  }
+  // Ist die verlangte Sprache gemerkt, braucht die Adresse sie nicht mehr. Sie bleibt, wo sie sonst verloren wäre: ohne Speicher, und wo das Konto eine andere hat.
+  if (on(asked) && !FIXED && wish() === asked) drop();
   var locale = LOCALES[lang] || lang;
 
   // Kürzel wie hashOf in i18n-html.mjs (FNV-1a, 32 Bit, 8 Hex-Zeichen).
@@ -397,26 +404,26 @@
     }
     if (loads && !may()) return;
     set(KEY, l);
-    // Vor dem Neuladen das Wörterbuch holen und merken, damit die neue Seite sofort übersetzt zeichnet.
+    // Vor dem Neuladen auf zweierlei warten, höchstens anderthalb Sekunden: auf das Wörterbuch, damit die neue Seite sofort übersetzt zeichnet, und auf das Konto.
     var ver = root.getAttribute("data-i18n-v") || "0", done = false;
-    var once = function () { if (!done) { done = true; reload(l, may); } };
-    if (l === "en") { once(); return; }
-    setTimeout(once, 1500);
-    fetch("/assets/i18n/" + l + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { if (d && typeof d === "object") set(CACHE + l, JSON.stringify({ v: ver, d: d })); once(); }).catch(once);
+    var once = function () { if (!done) { done = true; if (loads && may()) again(); } };
+    var words = l === "en" ? null : fetch("/assets/i18n/" + l + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && typeof d === "object") set(CACHE + l, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
+    var saved = save(l); if (!words && !saved) { once(); return; }
+    setTimeout(once, 1500); Promise.all([words, saved]).then(once);
   }
-  function reload(l, may) {
-    var tk = token();
-    if (tk) {
-      tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
-      try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).catch(function () {}); } catch (e) {}
-    }
-    if ((l !== lang || asked) && may()) again();
+  // Die Wahl ans Konto. Bis das Konto sie bestätigt, steht ui_lang_open in der Marke: die Kontoseite übernimmt dann nicht die alte Sprache des Kontos,
+  // sondern schickt die Wahl noch einmal (me.js). Vorher sprang die Sprache wortlos zurück, wenn das Speichern einmal scheiterte (2026-12-28).
+  function save(l) {
+    var tk = token(); if (!tk) return null;
+    tk.ui_lang = l; tk.ui_lang_open = true; set(TOKEN, JSON.stringify(tk));
+    try {
+      return fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).then(function (r) {
+        var now = token(); if (r.ok && now && now.token === tk.token && now.ui_lang === l) { delete now.ui_lang_open; set(TOKEN, JSON.stringify(now)); }
+      }).catch(function () {});
+    } catch (e) { return null; }
   }
-  function again() {   // ohne ?lang= in der Adresse: es stünde über der neuen Wahl
-    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
-    location.reload();
-  }
+  function again() { drop(); location.reload(); }
   // «Zurück» nach einem Wechsel auf einer anderen Seite (2026-12-28): der Browser hält eine verlassene Seite fertig gezeichnet bereit, in der Sprache von vorher; wer DE
   // gedrückt hatte und zurückging, las wieder Englisch. Sie lädt neu, wenn sich die Wahl geändert hat, seit sie verlassen wurde. Ist auf ihr etwas getippt, bleibt sie.
   var left = "", touched = false;   // touched: etwas getippt oder gewählt, gespeichert oder nicht
@@ -478,6 +485,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, save: save, switcher: switcher,
                   typed: typed, sending: sending, contentKeys: contentKeys, hash: hash };
 })();

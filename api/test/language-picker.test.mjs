@@ -78,3 +78,16 @@ test("sprachwähler: «kein treffer» ist ein eintrag der liste, den man nicht w
   key("ArrowDown"); assert.equal(input.getAttribute("aria-activedescendant"), null, "der Satz «kein Treffer» lässt sich markieren");
   key("Enter"); assert.equal(input.value, "zzzzqq", "Enter ohne Treffer hat etwas getan");
 });
+
+// Die Sprache der Plattform selbst, gewählt mit EN/DE in der Leiste (i18n.js, save): ist sie im Konto noch nicht angekommen, gilt die Wahl und geht noch einmal hinaus (2026-12-28).
+test("kontoseite: eine sprachwahl, die das konto noch nicht hat, wird nicht zurückgestellt, sondern noch einmal geschickt", async () => {
+  const visit = async (mark, account) => {
+    const p = await page({ script: "assets/me.js", hosts: ["me"], hash: "#profile", globals: { __languages: LANGUAGES }, store: { [KEY]: JSON.stringify({ token: "tok", expires: LATER, id: 3, standing: "collector", ...mark }) }, api: {
+      "GET /api/me": () => [200, { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: account, public_page: false, profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null }],
+      "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none], "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none] } });
+    assert.deepEqual(p.errors, []); const now = JSON.parse(p.storage[KEY]); return [now.ui_lang, now.ui_lang_open, p.window.I18N.saves, now.name];
+  };
+  assert.deepEqual(await visit({ ui_lang: "de", ui_lang_open: true }, "en"), ["de", true, ["de"], "Anna Meier"]); assert.deepEqual(await visit({ ui_lang: "de", ui_lang_open: true }, null), ["de", true, ["de"], "Anna Meier"]);
+  assert.deepEqual(await visit({ ui_lang: "de", ui_lang_open: true }, "de"), ["de", undefined, [], "Anna Meier"], "das Konto hat sie schon"); assert.deepEqual(await visit({ ui_lang: "de" }, "en"), ["en", undefined, [], "Anna Meier"], "auf einem anderen Gerät geändert: das Konto gilt");
+  assert.deepEqual(await visit({}, null), [null, undefined, [], "Anna Meier"]);
+});

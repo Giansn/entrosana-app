@@ -61,6 +61,44 @@ test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seit
     "die Docs nennen die Sprache in der Adresse": [{}, { [LANG]: "de" }, { fixed: true }] })) assert.deepEqual(await back(...args), [0], why);
 });
 
+// «Zurück» lud eine Adresse mit ?lang=en noch einmal, und sie überschrieb die Wahl, die seither getroffen war (2026-12-28).
+const german = (body) => body.parentNode.setAttribute("data-i18n-on", "en,de"), marke = (more) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ...more });
+test("i18n.js: ist die verlangte sprache gemerkt, steht sie nicht mehr in der adresse; wo sie sonst verloren wäre, bleibt sie", async () => {
+  const LANG = "entrosana-app:lang", shut = { getItem() { throw new Error("zu"); }, setItem() { throw new Error("zu"); }, removeItem() { throw new Error("zu"); } };
+  const open = async (search, store = {}, { fixed = false, globals = {} } = {}) => {
+    const p = await page({ script: "assets/i18n.js", path: "/modules", search, hash: "#a", store, state: { von: 3 }, globals: { CustomEvent: class {}, fetch: () => new Promise(() => {}), ...globals }, prepare: (body) => { german(body); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); } });
+    assert.deepEqual(p.errors, []); assert.deepEqual(p.history.state, { von: 3 }, "der Vermerk im Verlauf bleibt"); return [p.window.I18N.lang, p.storage[LANG], p.history.replaced, p.reloads()];
+  };
+  assert.deepEqual(await open("?lang=de&area=x"), ["de", "de", ["/modules?area=x#a"], 0]); assert.deepEqual(await open("?area=x&lang=EN", { [LANG]: "de" }), ["en", "en", ["/modules?area=x#a"], 0]);
+  assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: "de" }) }), ["de", "de", ["/modules#a"], 0], "das Konto hat dieselbe"); assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: null }) }), ["de", "de", ["/modules#a"], 0], "das Konto hat keine");
+  assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: "en" }) }), ["de", "de", [], 0], "das Konto hat eine andere: beim nächsten Laden gälte sie");
+  assert.deepEqual(await open("?lang=de", {}, { globals: { localStorage: shut } }), ["de", undefined, [], 0], "gemerkt ist nichts"); assert.deepEqual(await open("?lang=es"), ["en", undefined, [], 0], "eine Sprache, die nicht an ist");
+  assert.deepEqual(await open("?lang=de", {}, { fixed: true }), ["en", undefined, [], 0], "die Docs nennen die Sprache in der Adresse"); assert.deepEqual(await open("?area=x"), ["en", undefined, [], 0]);
+});
+
+// Scheiterte das Speichern im Konto, zeigte die Seite Deutsch, bis jemand die Kontoseite öffnete: dort galt wieder die alte Sprache, ohne ein Wort (2026-12-28).
+test("i18n.js: die marke sagt, ob das konto die gewählte sprache schon hat; die seite wartet darauf, höchstens anderthalb sekunden", async () => {
+  const choose = async (answer, { to = "de", store = { [TOKEN]: marke({ ui_lang: "en", name: "Anna" }) } } = {}) => {
+    const p = await page({ script: "assets/i18n.js", path: "/modules", store, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "PATCH /api/me": answer, "GET /assets/i18n/de.json": () => [200, { a: "b" }] } });
+    p.window.I18N.set(to); await p.settle(); const soon = p.reloads(); p.advance(1500); await p.settle();
+    const mark = JSON.parse(p.storage[TOKEN] || "null"); return { soon, later: p.reloads(), lang: mark && mark.ui_lang, open: mark && mark.ui_lang_open, name: mark && mark.name, sent: p.calls.filter((c) => c.method === "PATCH").map((c) => [c.body, c.keepalive]) };
+  };
+  const sent = [[{ ui_lang: "de" }, true]];
+  assert.deepEqual(await choose(() => [200, { ok: true }]), { soon: 1, later: 1, lang: "de", open: undefined, name: "Anna", sent });
+  assert.deepEqual(await choose(() => [503, { error: "x" }]), { soon: 1, later: 1, lang: "de", open: true, name: "Anna", sent }); assert.deepEqual(await choose(() => Promise.reject(new Error("weg"))), { soon: 1, later: 1, lang: "de", open: true, name: "Anna", sent });
+  assert.deepEqual(await choose(() => new Promise(() => {})), { soon: 0, later: 1, lang: "de", open: true, name: "Anna", sent }, "der Dienst antwortet nicht");
+  assert.deepEqual(await choose(() => [200, {}], { store: {} }), { soon: 1, later: 1, lang: null, open: null, name: null, sent: [] }, "ohne Konto");
+  // Dieselbe Sprache noch einmal: nichts lädt neu, aber eine Wahl, die noch aussteht, geht hinaus.
+  assert.deepEqual(await choose(() => [200, {}], { to: "en", store: { [TOKEN]: marke({ ui_lang: "en", ui_lang_open: true, name: "Anna" }) } }), { soon: 0, later: 0, lang: "en", open: undefined, name: "Anna", sent: [[{ ui_lang: "en" }, true]] });
+});
+
+test("i18n.js: kommt die bestätigung erst, wenn eine andere sprache gewählt oder jemand anderes angemeldet ist, ändert sie nichts", async () => {
+  for (const [why, now] of Object.entries({ "andere Wahl": { token: "t", ui_lang: "en", ui_lang_open: true }, "andere Anmeldung": { token: "u", ui_lang: "de", ui_lang_open: true } })) {
+    let answer; const p = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "PATCH /api/me": () => new Promise((ok) => { answer = ok; }), "GET /assets/i18n/de.json": () => [200, {}] } });
+    p.window.I18N.set("de"); await p.settle(); const later = marke(now); p.storage[TOKEN] = later; answer([200, { ok: true }]); await p.settle(); assert.equal(p.storage[TOKEN], later, why);
+  }
+});
+
 test("i18n.js: en tut nichts (kein abruf, keine klasse, lang bleibt), t() fällt auf englisch zurück", () => {
   const { I18N, attrs, classes, fetched } = boot({ store: { "entrosana-app:lang": "de" } });   // de gewählt, aber nicht an
   assert.equal(I18N.lang, "en"); assert.equal(fetched.length, 0); assert.equal(classes.size, 0); assert.equal(attrs.lang, undefined);
