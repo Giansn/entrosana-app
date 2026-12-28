@@ -136,8 +136,9 @@
   function when(iso) { return iso ? I.date(iso, "day") : "—"; }
   function paintRail() { if (window.__account && window.__account.paint) window.__account.paint(); }
   // Warum etwas nicht ging: der Satz des Dienstes, in der Sprache der Seite (T9). Ausser bei 401: dann ist die Anmeldung auf diesem Gerät zu Ende
-  // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde).
-  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; reload this page and sign in again") : (I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment")); }
+  // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde). Bis 28.12. riet der Satz, die Seite neu zu laden; das verwarf, was getippt
+  // war. Nötig ist es nicht: jede Anfrage liest die Marke neu, nach der Anmeldung in einem zweiten Tab genügt derselbe Knopf.
+  function why(r) { return r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : (I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment")); }
   // Derselbe Grund als ganzer Satz, wo er allein steht.
   function whySentence(r) { return I.sentence(why(r)); }
 
@@ -429,7 +430,7 @@
         if (over || !pgAlive()) return;
         if (r.s !== 401 && (r.s !== 200 || typeof r.j.public_page !== "boolean")) return unknown();
         over = true; clearTimeout(timer);
-        if (r.s === 401) { pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false; pgWish = null; return pgSay("warn", I18N.t("me.edit.publicPageSignedOut", "Your sign-in on this device has ended, so nothing can be saved or read here. Reload this page and sign in again.")); }
+        if (r.s === 401) { pgBusyNow(false); box.checked = !!me.public_page; pgChosen = false; pgWish = null; return pgSay("warn", I18N.t("me.edit.publicPageSignedOut", "Your sign-in on this device has ended, so nothing can be saved or read here. Sign in again in a second tab, then try again here.")); }
         if (pgStale) { pgStale = false; return pgRead(lead, done); }   // während des Lesens kam eine ältere Speicherung an: noch einmal
         done(r.j.public_page);
       }, unknown);

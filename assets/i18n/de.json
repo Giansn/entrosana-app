@@ -2260,8 +2260,8 @@
   "src": "2e275669"
  },
  "me.edit.publicPageSignedOut": {
-  "text": "Ihre Anmeldung auf diesem Gerät ist beendet, darum lässt sich hier nichts speichern oder lesen. Laden Sie die Seite neu und melden Sie sich wieder an.",
-  "src": "a9e4f89d"
+  "text": "Ihre Anmeldung auf diesem Gerät ist beendet, darum lässt sich hier nichts speichern oder lesen. Melden Sie sich in einem zweiten Tab wieder an und versuchen Sie es hier noch einmal.",
+  "src": "36b76d17"
  },
  "me.edit.publicPageUnknown": {
   "text": "Was gespeichert ist, liess sich nicht abfragen; laden Sie die Seite neu, um zu sehen, ob Ihre öffentliche Seite eingeschaltet ist.",
@@ -3376,8 +3376,8 @@
   "src": "e0cf36bd"
  },
  "me.why.signedOut": {
-  "text": "Ihre Anmeldung auf diesem Gerät ist beendet; laden Sie diese Seite neu und melden Sie sich wieder an",
-  "src": "e5f8ae48"
+  "text": "Ihre Anmeldung auf diesem Gerät ist beendet; melden Sie sich in einem zweiten Tab wieder an und versuchen Sie es hier noch einmal",
+  "src": "b5cfaeea"
  },
  "module.actor": {
   "text": "Konto {id}",

@@ -51,7 +51,7 @@
 
   // Warum etwas nicht ging, als Satz (2026-12-27, Durchsicht der Barrierefreiheit): hier stand «no actor» oder «HTTP 502».
   function why(r) {
-    return I.sentence(r.s === 401 ? t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"));
+    return I.sentence(r.s === 401 ? t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment"));
   }
   // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
   // seither nichts anderes hat; sonst stand, wer mit der Tastatur arbeitet, wieder oben auf der Seite.

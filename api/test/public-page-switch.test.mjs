@@ -163,12 +163,12 @@ test("schalter: ist die anmeldung zu ende, sagt die seite das, nicht «no actor�
   let k = await open({ stored: true });
   k.toggle(k.see().box, false); await k.p.settle(); k.hold.status = 401; k.patches[0].status(401, { error: "no actor" }); await k.p.settle();
   let v = k.see();
-  assert.equal(v.status, "Your sign-in on this device has ended, so nothing can be saved or read here. Reload this page and sign in again."); assert.equal(v.busy, null); assert.equal(v.checked, true);
+  assert.equal(v.status, "Your sign-in on this device has ended, so nothing can be saved or read here. Sign in again in a second tab, then try again here."); assert.equal(v.busy, null); assert.equal(v.checked, true);
   assert.doesNotMatch(k.p.text(), /no actor/);
   // «Save profile» mit beendeter Anmeldung: das Formular bleibt mit dem, was darin steht, und sagt, warum.
   k = await open({ stored: false, name: "Anna Meier" });
   await k.saveProfile("Anna Meier-Huber"); k.patches[0].status(401, { error: "no actor" }); await k.p.settle();
-  assert.match(k.p.text(), /Not saved: your sign-in on this device has ended; reload this page and sign in again\./); assert.doesNotMatch(k.p.text(), /no actor/);
+  assert.match(k.p.text(), /Not saved: your sign-in on this device has ended; sign in again in a second tab, then try again here\./); assert.doesNotMatch(k.p.text(), /no actor/);
   assert.equal(k.p.withText(/^Your name$/, "label")[0].parentNode.querySelector("input").value, "Anna Meier-Huber", "das Formular hat verloren, was darin stand");
 });
 

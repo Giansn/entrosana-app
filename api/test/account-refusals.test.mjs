@@ -50,7 +50,7 @@ test("konto: dasselbe für eine datei, und für das löschen", async () => {
 });
 
 test("konto: «überall abmelden» geht nur weiter, wenn der dienst es bestätigt", async () => {
-  for (const [answer, says] of [[DOWN, /may still be signed in/], [[500, { error: "internal" }], /may still be signed in/], [null, /may still be signed in/], [[401, { error: "no actor" }], /^Your sign-in on this device has ended; reload this page and sign in again\.$/]]) {
+  for (const [answer, says] of [[DOWN, /may still be signed in/], [[500, { error: "internal" }], /may still be signed in/], [null, /may still be signed in/], [[401, { error: "no actor" }], /^Your sign-in on this device has ended; sign in again in a second tab, then try again here\.$/]]) {
     const a = await account({ "DELETE /api/me/devices": () => answer === null ? Promise.reject(new Error("weg")) : answer });
     await a.press(a.button("Sign out everywhere"));
     assert.equal(KEY in a.p.storage, true, "die Anmeldung ist weg, obwohl nichts bestätigt ist"); assert.equal(a.p.window.location.href, "https://entrosana.app/"); assert.equal(a.p.withText(says).length > 0, true, String(says));

@@ -97,7 +97,7 @@ test("teamseite: eine absage beim entscheiden steht als satz da und wird angesag
     const reason = p.document.querySelector("textarea"); assert.equal(reason.getAttribute("aria-label"), "Reason");
     reason.value = "passt gut"; p.withText(/^approve$/, "button")[0].click(); await p.settle();
     const line = p.all((n) => n.getAttribute("role") === "status")[0];
-    assert.equal(line?.textContent, { ended: "Your sign-in on this device has expired. Ask for a new link.", broken: "The platform did not answer as expected; try again in a moment.", silent: "The platform's server is not reachable." }[kind]);
+    assert.equal(line?.textContent, { ended: "Your sign-in on this device has ended; sign in again in a second tab, then try again here.", broken: "The platform did not answer as expected; try again in a moment.", silent: "The platform's server is not reachable." }[kind]);
   }
 });
 

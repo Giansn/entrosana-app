@@ -155,3 +155,28 @@ test("kontoseite, nicht angemeldet: eine getippte adresse fragt, eine gesendete 
   p.type(mail, "anna@example.org"); assert.equal(await asks(p), 1); p.all((n) => n.id === "age-ok")[0].checked = true; mail.closest("form").fire("submit"); await p.settle(); assert.match(p.text(), /Mail sent\. Check your Inbox or Spam\./); assert.equal(await asks(p), 0, "gesendet");
   p.button(/^Other address$/).click(); assert.equal(await asks(p), 0, "es steht noch da, was gesendet ist"); p.type(mail, "anna.meier@example.org"); assert.equal(await asks(p), 1, "eine andere Adresse, noch nicht gesendet");
 });
+
+// ---------------------------------------------------------------- die Anmeldung geht zu Ende, während jemand schreibt
+
+// Der Text blieb im Feld, aber der Satz riet, die Seite neu zu laden, und das verwarf ihn. Nötig war es nie: nach der Anmeldung in einem zweiten Tab genügt derselbe Knopf.
+const ENDED = /[Yy]our sign-in on this device has ended; sign in again in a second tab, then try again here\./;
+const renewed = (fine) => (r) => (r.headers.Authorization === "Bearer neu" ? fine(r) : [401, { error: "no actor" }]);   // der Dienst: es gilt nur noch die zweite Anmeldung
+const signInElsewhere = (p) => { p.storage[TOKEN] = JSON.stringify({ ...JSON.parse(p.storage[TOKEN]), token: "neu" }); };
+
+test("anmeldung zu ende: der text bleibt, der satz schickt in einen zweiten tab, und danach speichert derselbe knopf", async () => {
+  const mod = { slug: "water", title: "Water", who: "", lede: "", about: "", note: "", state: "finished", meta: "", facts: [], gets: [], track: "contributed", area: "social", url: "/modules/water", by: "Anna Meier", points: 0, contributors: [{ id: 3, name: "Anna Meier" }] };
+  const application = { id: 1, actor_name: "Bruno", actor_email: "bruno@example.org", text: "…", created: "2026-12-20T10:00:00.000Z", decided: null }, submit = (f) => f.closest("form").fire("submit"), T = "Lange geschrieben.";
+  const cases = {
+    "das Profil": { call: "PATCH /api/me", open: (api) => account({ api }), field: (p) => p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0], save: (p, f) => submit(f), fine: () => [200, { ok: true, name: "Anna Meier", public_page: false, profile: ME.profile }], done: (p, f) => !f.isConnected },
+    "ein neuer Eintrag": { call: "POST /api/me/journal", open: (api) => account({ api }), field: (p) => named(p, /^New entry/), save: (p, f) => submit(f), fine: () => [201, { ok: true, item: { id: 1, text: T, public: false, created: "2026-12-28T08:00:00.000Z" } }], done: (p, f) => f.value === "" },
+    "ein eigenes Modul": { call: "PATCH /api/me/modules/water", open: (api) => open(["assets/module.js"], { hosts: ["mymods"], path: "/me/modules", store: signed(), api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod] }], ...api } }), field: (p) => p.fields("textarea")[1], save: (p) => p.button(/^Save$/).click(), fine: () => [200, { ok: true, item: mod }], done: (p) => /Saved\. Live within seconds\./.test(p.text()) },
+    "eine Begründung": { call: "PATCH /api/applications/1", open: (api) => open(["assets/review.js"], { hosts: ["review"], path: "/review", search: "?tab=applications", store: signed({ standing: "owner" }), api: { "GET /api/applications": () => [200, { items: [application] }], ...api } }), field: (p) => p.fields("textarea")[0], save: (p) => p.button(/^approve$/).click(), fine: () => [200, { ok: true }], done: (p) => p.reloads() === 1 },
+  };
+  for (const [why, c] of Object.entries(cases)) {
+    const p = await c.open({ [c.call]: renewed(c.fine) }), f = c.field(p), sent = () => p.calls.filter((x) => x.method + " " + x.path === c.call).map((x) => x.headers.Authorization); p.type(f, T); c.save(p, f); await p.settle();
+    assert.deepEqual([sent(), f.value, f.isConnected], [["Bearer tok"], T, true], why); assert.match(p.text(), ENDED, why); assert.doesNotMatch(p.text(), /reload this page|Ask for a new link/i, why);
+    signInElsewhere(p); c.save(p, f); await p.settle(); assert.deepEqual([sent(), c.done(p, f)], [["Bearer tok", "Bearer neu"], true], why + ": nach der zweiten Anmeldung"); assert.deepEqual([p.errors, p.unanswered], [[], []], why);
+  }
+  // Das Fenster für einen Dienst steht in services.html; hier zählt, dass es denselben Satz sagt. Bedient wird es im Browser geprüft.
+  assert.match(readFileSync(join(ROOT, "assets", "services-ui.js"), "utf8"), /I\.sentence\(r\.s === 401 \? I\.t\("me\.why\.signedOut",/);
+});
