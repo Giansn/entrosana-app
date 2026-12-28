@@ -17,7 +17,7 @@ window.__seeds = {
   "steps": [
    {
     "t": "Ask whether someone already works on it",
-    "n": "English is the source; German and Spanish are in preparation.",
+    "n": "English is the source; German is there already, Spanish is in preparation.",
     "i": "Send a request on entrosana.app/request, kind «Something else», naming the language. Two people translating the same screens is work done twice."
    },
    {

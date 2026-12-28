@@ -250,7 +250,7 @@ window.__catalogue = {
      "title":"Add your own language",
      "lede":"Bring the entrosana platform into a language you speak: the screens and mails first, then the docs.",
      "meta":"",
-     "about":"The platform speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+     "about":"The platform is in English and German; Spanish is in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
      "facts":[["Who it is for", "Anyone who reads and writes a language well and knows schools"], ["What it leaves", "A new language on entrosana.app, checked by a native reader"], ["Where it goes", "A worksheet from the team, sent back by reply; questions through entrosana.app/request"]]
     },
     {

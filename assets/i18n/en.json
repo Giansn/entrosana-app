@@ -1088,8 +1088,8 @@
   "at": "assets/cards.js:120"
  },
  "cat.contribute.add-your-language.about": {
-  "text": "The platform speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
-  "src": "92c13b1f",
+  "text": "The platform is in English and German; Spanish is in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+  "src": "0d72006e",
   "where": [
    "assets/catalogue.js"
   ],
@@ -19658,7 +19658,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:132"
+  "at": "assets/search.js:140"
  },
  "search.foot": {
   "text": "↑ ↓ move · Enter opens · Esc closes · we keep no record of what you type",
@@ -19669,7 +19669,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:105"
+  "at": "assets/search.js:113"
  },
  "search.group.contribute": {
   "text": "Contribute",
@@ -19768,7 +19768,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:99"
+  "at": "assets/search.js:107"
  },
  "search.none": {
   "text": "Nothing matches «{q}» yet. Try a shorter word, or a name.",
@@ -19779,7 +19779,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:68"
+  "at": "assets/search.js:76"
  },
  "search.organisation": {
   "text": "organisation",
@@ -19790,7 +19790,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:48"
+  "at": "assets/search.js:56"
  },
  "search.page.about": {
   "text": "About entrosana",
@@ -20043,7 +20043,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:101"
+  "at": "assets/search.js:109"
  },
  "search.profile": {
   "text": "profile",
@@ -20054,7 +20054,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/search.js:57"
+  "at": "assets/search.js:65"
  },
  "search.projectLine.one": {
   "text": "{n} task · on this device",
@@ -20122,8 +20122,8 @@
   "how": "content"
  },
  "seed.hub.004.steps.0.n": {
-  "text": "English is the source; German and Spanish are in preparation.",
-  "src": "dac59de9",
+  "text": "English is the source; German is there already, Spanish is in preparation.",
+  "src": "ed25cd60",
   "where": [
    "assets/seeds.js"
   ],
