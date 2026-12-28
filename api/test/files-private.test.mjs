@@ -7,7 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { mkdtempSync, rmSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,7 @@ import { open } from "../db.mjs";
 import { issueToken } from "../auth.mjs";
 import { up } from "./api-stand-in.mjs";
 
-const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs");
+const SERVER = join(dirname(fileURLToPath(import.meta.url)), "..", "server.mjs"), ROOT = join(dirname(SERVER), "..");
 
 test("dateien: eine private datei liest nur ihr konto, auch das team nicht; hochladen, ändern und löschen stehen in der kette", async () => {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-private-"));
@@ -68,6 +68,9 @@ test("dateien: die liste nennt neben belegtem und erlaubtem platz weiter den ort
   try {
     const { s: status, j } = await s.call("GET", "/api/me/files", undefined, s.anna.token);
     assert.deepEqual([status, j.items, j.used, j.quota, j.max_file, j.where], [200, [], 0, 419430400, 52428800, "on the platform's server in Switzerland"]);
+    // Das Handbuch nennt dieselben Felder, in beiden Ordnern und in jeder Sprache, in der es die Seite gibt.
+    for (const d of ["docs-site", "docs-dev"]) for (const l of ["", "de"]) { const f = join(ROOT, d, l, "reference", "files.md"); if (l && !existsSync(f)) continue;
+      const shown = JSON.parse(/`GET \/api\/me\/files`\s+```json\n([\s\S]*?)\n```/.exec(readFileSync(f, "utf8"))[1]); assert.deepEqual([Object.keys(shown).sort(), shown.quota, shown.max_file, shown.where], [Object.keys(j).sort(), j.quota, j.max_file, j.where], f); }
   } finally { await s.down(); s.clean(); }
 });
 
