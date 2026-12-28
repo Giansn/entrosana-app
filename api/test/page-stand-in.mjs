@@ -137,7 +137,8 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
   };
-  let reloads = 0; const went = [], location = { search, pathname: path, hash, origin: "https://entrosana.app", href: "https://entrosana.app" + path + search + hash, reload() { reloads++; }, replace(to) { went.push(to); } };
+  let reloads = 0; const went = [], location = { search, pathname: path, hash, origin: "https://entrosana.app", href: "https://entrosana.app" + path + search + hash, reload() { reloads++; },
+    replace(to) { const u = new URL(to, location.href); went.push(u.origin === location.origin ? u.pathname + u.search + u.hash : u.href); } };   // aufgelöst wie im Browser; ein anderer Rechner steht mit seinem Namen da
   const plain = (x) => (x == null ? null : JSON.parse(JSON.stringify(x)));
   const history = { state: plain(state), replaced: [], replaceState(next, _title, url) { this.state = plain(next); if (url !== undefined) this.replaced.push(url); } };
   const performance = { getEntriesByType: (type) => (type === "navigation" ? [{ type: nav }] : []) };

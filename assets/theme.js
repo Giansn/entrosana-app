@@ -117,12 +117,13 @@ document.addEventListener("DOMContentLoaded", function () {
   // entladenen Reiters und über einen Neustart hinweg, und trägt es ein, wenn die erste Seite, die im Reiter fertig lädt, genau dieselbe Adresse hat. Wann, erfährt keine
   // Seite; darum bleibt der Zusatz, solange sie offen ist, auch wo ein Skript die Adresse umschreibt. Die Reiter von /me tun das beim Zeichnen, und der Text von vorher stünde im
   // Formular der nächsten Person. «autocomplete» bleibt, wie es ist: es hilft beim Ausfüllen, und Firefox fragt hier nicht danach.
-  var extra = (/[?&](fresh=[12])(?=&|$)/.exec(location.search) || [])[1], put = history.replaceState;
+  // Er zählt hinauf: mit 1 und 2 im Wechsel hatte der dritte Aufruf wieder die Adresse des ersten, und Firefox den Text von damals dazu (Fund des Blicks auf 9f4ceaa).
+  var extra = (/[?&](fresh=[1-9]\d{0,8})(?=&|$)/.exec(location.search) || [])[1], put = history.replaceState;
   // Bis die neue Seite da ist, läuft die alte weiter: eine Antwort, die erst dann kommt, legte die Zahl der Dienste oder die Nummer eines Vorschlags wieder in den eben
   // geleerten Browser (Fund des unabhängigen Blicks, 28.12.). Darum legt sie ab hier nichts mehr ab, welches Skript es auch versucht.
   function fresh() {
     window.__cleared = true; document.documentElement.hidden = true; try { Object.getPrototypeOf(localStorage).setItem = function () {}; } catch (e) { /* kein Speicher: dann liegt dort auch nichts */ }
-    location.replace(location.pathname + "?fresh=" + (extra === "fresh=1" ? 2 : 1));
+    location.replace("?fresh=" + (extra ? Number(extra.slice(6)) + 1 : 1));   // ohne den Pfad davor: aus entrosana.app//anderswo.example/x führte er zum Namen anderswo.example
   }
   if (extra) history.replaceState = function (state, title, to) {
     if (to == null) return put.call(history, state, title);
@@ -132,14 +133,19 @@ document.addEventListener("DOMContentLoaded", function () {
   function stamp() { if (at && (history.state || {}).cleared !== at) try { history.replaceState(Object.assign({}, history.state, { cleared: at }), ""); } catch (e) { /* ohne Vermerk: dann lädt sie einmal zu viel */ } }
   // Nach einem gewöhnlichen Aufruf gilt eine Seite nie als alt, sonst lüde sie ohne Ende: auch fresh() ist einer.
   function called() { var p = window.performance, n = p && p.getEntriesByType && p.getEntriesByType("navigation")[0]; return n ? n.type === "navigate" : !(p && p.navigation && p.navigation.type); }
-  var then = (history.state || {}).cleared;
+  var then = (history.state || {}).cleared, active = navigator.userActivation;
   if (then ? then !== at : at && !called()) fresh(); else stamp();
   window.addEventListener("hashchange", stamp);   // ein Sprung in der Seite macht einen neuen Eintrag, ohne Vermerk
   document.addEventListener("click", note, true); window.addEventListener("pagehide", note);
   // Der Reiter, in dem geleert wurde, lädt nicht neu; dort steht dann das Formular zum Anmelden, und sein Eintrag im Verlauf ist noch einer von vorher. Mit dem ersten
   // Tippen wird er einer von danach, sonst wäre dieser Text nach «Zurück» weg (Fund des unabhängigen Blicks, 28.12.). Nicht schon beim Leeren: Firefox merkt sich
   // Getipptes nur neu, wenn jemand tippt, und hält bis dahin für diesen Reiter das von vorher fest.
-  document.addEventListener("input", function () { var now = get(CLEARED); if (now === at) return; at = now; was = who(); stamp(); }, true);
+  // Und davor: ruft jemand in einem wieder geöffneten Reiter, der noch leer ist, dieselbe Adresse selbst auf, hält diese Seite sich für neu, und Firefox trägt ihr den Text
+  // von vor dem Leeren ein (Fund des Blicks auf 9f4ceaa). Zu sehen ist es daran, dass Text in ein Feld kommt, in dem niemand ist, bevor jemand etwas getan hat.
+  document.addEventListener("input", function (ev) {
+    if (at && !then && !extra && ev.isTrusted && active && !active.hasBeenActive && ev.target !== document.activeElement) { if (!window.__cleared) fresh(); return; }
+    var now = get(CLEARED); if (now === at) return; at = now; was = who(); stamp();
+  }, true);
   window.addEventListener("pageshow", function (ev) {
     if (!ev.persisted) return;
     if (get(CLEARED) !== at) fresh(); else if (who() !== was) { document.documentElement.hidden = true; location.reload(); }

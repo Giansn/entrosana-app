@@ -180,8 +180,30 @@ test("«zurück» nach dem leeren: eine seite von vorher lädt von vorn; eine vo
   // Ältere Browser sagen es nur mit performance.navigation; einer, der gar nichts sagt, lädt nicht ohne Ende.
   assert.deepEqual(await open({ globals: { performance: { navigation: { type: 2 } } } }), fresh()); assert.deepEqual(await open({ globals: { performance: { navigation: { type: 0 } } } }), stays({ cleared: T2 }));
   assert.deepEqual(await open({ globals: { performance: undefined } }), stays({ cleared: T2 }));
-  // Nie zweimal dieselbe Adresse: Firefox trägt Getipptes nur unter genau der ein, unter der es getippt wurde.
-  assert.deepEqual(await open({ search: "?fresh=1" }), fresh(null, 2)); assert.deepEqual(await open({ search: "?fresh=2" }), fresh()); assert.deepEqual(await open({ search: "?area=x&fresh=1" }), fresh(null, 2));
+  // Nie zweimal dieselbe Adresse: Firefox trägt Getipptes nur unter genau der ein, unter der es getippt wurde. Darum wird gezählt und nicht zwischen 1 und 2 gewechselt.
+  for (const [search, n] of [["?fresh=1", 2], ["?fresh=2", 3], ["?fresh=41", 42], ["?area=x&fresh=1", 2], ["?fresh=0", 1], ["?fresh=x", 1]]) assert.deepEqual(await open({ search }), fresh(null, n), search);
+});
+
+test("von vorn geladen wird immer auf diesem rechner, auch aus einer adresse mit zwei schrägstrichen", async () => {
+  // entrosana.app//anderswo.example/x beantwortet der Dienst mit 404 und einer Seite, die theme.js lädt. Aus dem Pfad allein gebaut führte «von vorn» zum Rechner anderswo.example.
+  for (const path of ["//anderswo.example/x", "//anderswo.example", "///anderswo.example/", "/\\anderswo.example/x", "/me"]) for (const how of ["reload", "storage", "pageshow"]) {
+    const p = await page({ script: "assets/theme.js", path, store: { [MARK]: T2 }, nav: how === "reload" ? "reload" : "navigate" }); if (how === "storage") p.fireWindow("storage", { key: null }); if (how === "pageshow") { p.storage[MARK] = T1; p.fireWindow("pageshow", { persisted: true }); }
+    assert.deepEqual(p.errors, []); assert.equal(p.went().length, 1, path + " " + how); assert.ok(p.went()[0].startsWith("/") && p.went()[0].endsWith("?fresh=1"), path + " " + how + " führt zu " + p.went()[0]);
+  }
+});
+
+test("firefox: text, den der browser selbst in eine neu aufgerufene seite einträgt, ist nach dem leeren einer von vorher; was jemand tippt, bleibt", async () => {
+  // Wer in einem wieder geöffneten Reiter, der noch leer ist, dieselbe Adresse selbst aufruft, bekam den Text der Person von vorher (Fund des unabhängigen Blicks, 2026-12-28).
+  // Nachgestellt in Firefox 162 mit einer langsamen Leitung; hier steht, wann es gilt und vor allem, wann nicht.
+  const filled = async ({ mark = T2, state = null, search = "", acted = false, trusted = true, focus = false, times = 1, activation = true } = {}) => {
+    const p = await page({ script: "assets/theme.js", path: "/request", search, state, store: mark ? { [MARK]: mark } : {}, globals: { navigator: { language: "en", ...(activation ? { userActivation: { hasBeenActive: acted } } : {}) } } });
+    const field = p.document.createElement("input"); p.body.appendChild(field); if (focus) field.focus();
+    for (let i = 0; i < times; i++) for (const fn of p.document.listeners.input) fn({ type: "input", target: field, isTrusted: trusted }); assert.deepEqual(p.errors, []); return p.went();
+  };
+  assert.deepEqual(await filled(), ["/request?fresh=1"], "der Text der Person von vorher bleibt stehen"); assert.deepEqual(await filled({ times: 3 }), ["/request?fresh=1"], "je Feld einmal geladen");
+  for (const [why, how] of Object.entries({ "nie geleert": { mark: "" }, "die Seite ist von nach dem Leeren, es ist der eigene Text": { state: { cleared: T2 } }, "schon von vorn geladen, sonst lüde sie ohne Ende": { search: "?fresh=1" },
+    "jemand hat schon etwas getan, auch wer sich die Felder vom Browser füllen lässt": { acted: true }, "jemand ist in diesem Feld, etwa mit einem Diktat": { focus: true }, "ein Skript der Seite war es": { trusted: false }, "der Browser sagt es nicht": { activation: false } }))
+    assert.deepEqual(await filled(how), [], why);
 });
 
 test("firefox: eine von vorn geladene seite behält ihre andere adresse, solange sie offen ist, auch wo ein skript sie umschreibt; sonst kommt nirgends etwas dazu", async () => {
@@ -190,7 +212,8 @@ test("firefox: eine von vorn geladene seite behält ihre andere adresse, solange
   const rewritten = async (search) => { const p = await page({ script: "assets/theme.js", path: "/me", search, store: { [MARK]: T2 } }), h = p.window.history; for (const to of ["/me", "/me#profile", "/modules?area=social", "/modules?area=social#x", "/me?fresh=1#a"]) h.replaceState(h.state, "", to); h.replaceState({ own: 1 }, ""); assert.deepEqual(p.errors, []); return [...p.history.replaced, p.history.state]; };
   assert.deepEqual(await rewritten("?fresh=1"), ["/me?fresh=1", "/me?fresh=1#profile", "/modules?area=social&fresh=1", "/modules?area=social&fresh=1#x", "/me?fresh=1#a", { own: 1 }]);
   assert.deepEqual(await rewritten("?fresh=2"), ["/me?fresh=2", "/me?fresh=2#profile", "/modules?area=social&fresh=2", "/modules?area=social&fresh=2#x", "/me?fresh=1#a", { own: 1 }]);
-  for (const search of ["", "?lang=de", "?fresh=3", "?refresh=1", "?fresh=12"]) assert.deepEqual(await rewritten(search), ["/me", "/me#profile", "/modules?area=social", "/modules?area=social#x", "/me?fresh=1#a", { own: 1 }], search);
+  assert.equal((await rewritten("?fresh=12"))[0], "/me?fresh=12");
+  for (const search of ["", "?lang=de", "?fresh=0", "?refresh=1", "?fresh=01", "?fresh=1x", "?fresh=1234567890"]) assert.deepEqual(await rewritten(search), ["/me", "/me#profile", "/modules?area=social", "/modules?area=social#x", "/me?fresh=1#a", { own: 1 }], search);
   // Die Kontoseite selbst, angemeldet: jeder ihrer Reiter schreibt die Adresse um.
   const browser = sameBrowser({ ...filled(), [MARK]: T2 }), s = await account({ browser, search: "?fresh=1" }), tabs = s.p.all((n) => n.className.includes("tabs__b")); assert.ok(tabs.length >= 4);
   for (const t of tabs) t.click(); assert.ok(s.p.history.replaced.length >= tabs.length, "die Reiter schreiben die Adresse nicht mehr um: der Test prüft nichts");
