@@ -52,7 +52,7 @@
     var up = el("a", "crumb__up", data.title);
     up.href = "/" + section;
     crumb.appendChild(up);
-    crumb.appendChild(document.createTextNode(" / "));
+    crumb.appendChild(document.createTextNode(" ")); crumb.appendChild(el("i", null, "/")); crumb.appendChild(document.createTextNode(" "));   // <i> wie auf den anderen Seiten: am Tablet fällt es mit dem Namen weg (app.css)
     crumb.appendChild(el("b", null, e.title));
   }
 

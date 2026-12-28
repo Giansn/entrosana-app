@@ -236,6 +236,9 @@ body{
    Zeile über dem Brett: der Name (Titel der Seite, direkt zu ändern) mit «⋯», rechts Ansicht, Reihenfolge, Erledigtes. */
 .mainwrap{ min-width:0; display:flex; flex-direction:column; min-height:100dvh }
 .top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+/* Von 760 bis 1200 px gilt wie auf den anderen Seiten: höchstens zwei Zeilen (app.css, 2026-12-28). Mit einer allein endete schon «Deine Projekte» in «…». */
+@media (min-width:760px) and (max-width:1199.98px){ .top .crumb{ white-space:normal; overflow-wrap:anywhere } }
+@media (min-width:760px) and (max-width:1000px){ .top .crumb{ min-width:min-content; overflow-wrap:normal } }
 .view__head{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem .6rem; margin:1rem 1.5rem .8rem 1rem }
 .view__title{ flex:1 1 12rem; min-width:0; margin:0; font-size:var(--step-1); line-height:1.25 }
 .view__title input{

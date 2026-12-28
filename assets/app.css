@@ -247,7 +247,7 @@ html{ scroll-padding-block:6rem 2rem }
 }
 .search kbd{
   margin-left:auto; border:1px solid var(--line); border-radius:3px;
-  padding:.05rem .3rem; font-size:.7rem; color:var(--muted);
+  padding:.05rem .3rem; font-size:.7rem; color:var(--muted); white-space:nowrap;
 }
 /* Der Hinweis auf das Kürzel und der Anfangsbuchstabe im Kreis des Kontos sind Schmuck. Als Text im Knopf zählten sie
    zu dem, was sichtbar auf ihm steht, und sein Name enthielt sie nicht (WCAG 2.5.3, 2026-12-27, vierte Runde, dritte
@@ -2679,6 +2679,9 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
   .top .crumb{ flex-shrink:9; min-width:min-content; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
     padding:.25rem; margin:-.25rem }   /* Raum für den Fokusrahmen eines Verweises im Pfad */
 }
+/* Tablet hochkant und wenig breiter (2026-12-28): für den ganzen Pfad ist dort kein Platz, er endete in «…» («Handbuch / Anleitungen /…»). Darum steht da nur der
+   Bereich; der Name der Seite steht als Titel gleich darunter. Eine Seite ohne Bereich darüber («Werkzeuge») behält ihren Namen. */
+@media (min-width:760px) and (max-width:1000px){ .top .crumb i:has(+ b), .top .crumb i + b{ display:none } }
 @media (min-width:760px) and (max-width:900px){
   .top{ column-gap:.6rem }
   .top__acct{ flex:none } .app--docs .top__acct .btn{ padding-inline:.8rem }

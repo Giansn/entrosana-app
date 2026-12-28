@@ -98,6 +98,18 @@ test("meldungen: eine lange adresse in einem satz bricht um, statt die seite sei
   assert.match(rule("p.note, .actions > .fine") || "", /overflow-wrap:anywhere/); assert.doesNotMatch(rule(".note"), /overflow-wrap/);
 });
 
+// Der Pfad oben endete auf einem Tablet in «…» («Handbuch / Anleitungen /…»). Gemessen von 744 bis 1440 px in drei Browsern, beide Sprachen (Manager und Leiste, 2026-12-28).
+test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder seite, in den docs und im atrium; eine seite ohne bereich behält ihren namen", () => {
+  assert.ok(plain.includes("@media (min-width:760px) and (max-width:1000px){ .top .crumb i:has(+ b), .top .crumb i + b{ display:none } }"), "die Regel fehlt");
+  const read = (...f) => readFileSync(join(ROOT, ...f), "utf8"), paths = readdirSync(ROOT).filter((f) => f.endsWith(".html")).map((f) => [f, (/<span class="crumb"[^>]*>(.*)<\/span>/.exec(read(f)) || [])[1]]).filter((x) => x[1]); assert.ok(paths.length >= 14, String(paths.length));
+  // Der Name der Seite steht in <b>. Steht ein Bereich davor, trennt sie ein <i>, das mit dem Namen wegfällt; sonst bliebe «Bereich /» stehen.
+  for (const [f, inside] of paths) assert.match(inside, /^(<b\b[^>]*>[^<]+<\/b>|(<a\b[^>]*>[^<]+<\/a>|[^<]+) ?<i>\/<\/i> <b\b[^>]*>[^<]+<\/b>)$/, f);
+  assert.match(read("docs-render.mjs"), /`\$\{esc\(group\)\} <i>\/<\/i> <b>\$\{esc\(label\)\}<\/b>`/); assert.match(read("assets", "detail.js"), /crumb\.appendChild\(el\("i", null, "\/"\)\)[^\n]*\n\s*crumb\.appendChild\(el\("b", null, e\.title\)\)/, "die Seite eines Moduls oder Werkzeugs");
+  // Auf dem Brett steht der Name, den die Person gewählt hat: dort bricht der Pfad um wie anderswo, statt in einer Zeile zu enden.
+  const shell = read("assets", "project-shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), one = shell.indexOf("\n.top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }"), two = shell.indexOf("@media (min-width:760px) and (max-width:1199.98px){ .top .crumb{ white-space:normal; overflow-wrap:anywhere } }");
+  assert.ok(one > 0 && two > one, "die Ausnahme muss nach der Regel stehen");
+});
+
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
 // hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). Seit der Zähler daneben keinen Abstand mehr dazu hält, passen 14 Zeichen in die Spalte (114 px): zwei Zeilen genügen.
 test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vorleseprogramme zu", () => {
