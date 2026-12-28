@@ -6211,6 +6211,10 @@
   "text": "Nicht gesendet: {error}.",
   "src": "84ce1dc8"
  },
+ "request.result.notSent": {
+  "text": "Nicht gesendet und nichts gespeichert. Versuchen Sie es noch einmal, oder schreiben Sie an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "src": "d167ecb7"
+ },
  "request.result.received": {
   "text": "Eingegangen als Anfrage #{id}. Sie geht an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Wir antworten innert weniger Tage. Eine kurze Bestätigung geht in der Regel an {email}; kommt keine an, ist Ihre Anfrage trotzdem gespeichert.",
   "src": "1fa1fb05"

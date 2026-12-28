@@ -231,6 +231,7 @@
         // Bis 28.12. sagte die Seite nicht, warum plötzlich gefragt wird. Beides geht: bestätigen und mit einem Link per Mail senden, oder sich im zweiten Tab wieder anmelden.
         else if (r.s === 400 && !ageAsked && (r.j.age_required === true || (r.j.age_required === undefined && /13 or older/.test(String(r.j.error || ""))))) { ageAsked = true; ended = tk && tk.token; g1.appendChild(fAge); ageBad(); say("warn", was ? I.sentence(t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here")) : tn("submit.check.fails", 1, "One field needs attention.", "{count} fields need attention.")); age.focus(); }
         else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: I.said(r.j) }) : t("submit.result.invalidInput", "Not sent: invalid input."));
+        else if (r.s === 202) { hp.value = ""; say("warn", t("request.result.notSent", "Not sent, and nothing was stored. Try again, or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.")); }   // die Falle für Automaten, wie im Anfrageformular (request.js); blieb das Feld gefüllt, ging kein Versuch durch
         else if (r.s === 401) say("warn", t("submit.result.invalid", "Not sent: {error}.", { error: t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") }));
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })

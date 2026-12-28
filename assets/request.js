@@ -99,12 +99,15 @@
       body: JSON.stringify(withLang({ name: name.value.trim(), email: email.value.trim(), org: org.value.trim(), kind: asked, text: text.value.trim(), website: hp.value, module: (q.get("module") || "") })) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (r) {
-        if (r.s === 202) {
+        if (r.s === 202 && r.j.id) {
           var v = { id: r.j.id, email: email.value.trim() };
           note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v)
                                           : t("request.result.received", "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
           go.textContent = t("request.sent", "Sent"); kept();
         }
+        // 202 ohne Nummer (2026-12-28): im Feld, das niemand sieht (die Falle für Automaten), stand etwas, meist von einem Passwortmanager. Angenommen ist dann nichts, und
+        // hier stand «Received as request #0». Mit dem geleerten Feld geht der zweite Versuch durch; der Dienst antwortet Automaten wie bisher.
+        else if (r.s === 202) { unlock(); hp.value = ""; note("warn", t("request.result.notSent", "Not sent, and nothing was stored. Try again, or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.")); }
         else if (r.s === 429) { unlock(); note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: I.said(r.j) || r.s })); }
       })

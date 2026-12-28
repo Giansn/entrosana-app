@@ -213,3 +213,17 @@ test("vorschlag mit beendeter anmeldung: die seite sagt es, und nach der anmeldu
   // Ein 401 gibt der Dienst hier heute nicht; käme eines, stünde derselbe Satz da und keine Zahl.
   k = await proposal({ answer: () => [401, { error: "no actor" }] }); await k.send(); assert.match(k.p.text(), ENDED); assert.doesNotMatch(k.p.text(), /401/); assert.equal(k.text.value, k.T);
 });
+
+// Füllt ein Passwortmanager das Feld, das niemand sieht, nimmt der Dienst nichts an und antwortet doch mit 202, ohne eine Nummer. Die Anfrage hiess dann «Received as
+// request #0», und der Vorschlag kam auch beim zweiten Versuch nicht durch.
+test("anfrage und vorschlag: füllt der browser das versteckte feld, sagt die seite, dass nichts ankam, und der zweite versuch geht durch", async () => {
+  for (const [name, path, call, trapped, got] of [["request", "/request", "POST /api/requests", { ok: true, id: 0 }, /Received as request #12\./], ["submit", "/contribute/submit", "POST /api/contributions", { ok: true, received: true }, /Received as #12\./]]) {
+    const sent = [], p = await open(["assets/" + name + ".js"], { hosts: [name], path, answer: false, api: { [call]: (r) => { sent.push(r.body.website); return [202, r.body.website ? trapped : { ok: true, id: 12, status: "received", mail: true }]; } } });
+    const f = p.fields("form")[0], inputs = p.fields("input"), text = p.fields("textarea")[0], hp = inputs.find((n) => n.name === "website"), go = p.all((n) => n.tag === "button" && n.type === "submit")[0]; assert.ok(hp && go, name);
+    inputs[0].value = "Anna Meier"; inputs[1].value = "anna@example.org"; const title = inputs.find((n) => n.maxLength === 160); if (title) title.value = "Wasser"; for (const s of p.fields("select")) s.value = name === "request" ? "other" : "social"; for (const c of inputs) if (c.type === "checkbox") c.checked = true;
+    p.type(text, "Ein langer Text für den Versand."); hp.value = "https://example.org"; f.fire("submit"); await p.settle();
+    assert.deepEqual([sent, go.disabled, text.value, hp.value], [["https://example.org"], false, "Ein langer Text für den Versand.", ""], name); assert.match(p.text(), /Not sent, and nothing was stored\. Try again, or write to info@entrosana\.com, a mailbox that a large language model \(LLM\) can read\./, name);
+    assert.doesNotMatch(p.text(), /#0|Received as|\(202\)/, name); assert.equal(p.storage["entrosana-app:submissions"], undefined); assert.equal(await asks(p), 1, name + ": nichts ist gesendet, also fragt EN/DE weiter");
+    f.fire("submit"); await p.settle(); assert.deepEqual(sent, ["https://example.org", ""], name); assert.match(p.text(), got, name); assert.equal(await asks(p), 0, name);
+  }
+});

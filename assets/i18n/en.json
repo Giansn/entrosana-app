@@ -18089,7 +18089,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:117"
+  "at": "assets/request.js:120"
  },
  "request.aboutModule": {
   "text": "About the module {url}",
@@ -18100,7 +18100,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:117"
+  "at": "assets/request.js:120"
  },
  "request.check.email": {
   "text": "An address we can answer to.",
@@ -18342,7 +18342,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:111"
+  "at": "assets/request.js:114"
  },
  "request.org.label": {
   "text": "School or organisation",
@@ -18375,7 +18375,19 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:109"
+  "at": "assets/request.js:112"
+ },
+ "request.result.notSent": {
+  "text": "Not sent, and nothing was stored. Try again, or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "d167ecb7",
+  "where": [
+   "assets/request.js",
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/request.js:110"
  },
  "request.result.received": {
   "text": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
@@ -18408,7 +18420,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:108"
+  "at": "assets/request.js:111"
  },
  "request.rule": {
   "text": "Everything is required except the organisation. No account needed. You can also call ",
@@ -24179,7 +24191,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:240"
+  "at": "assets/submit.js:241"
  },
  "submit.mail.subject": {
   "text": "Proposal: {title}",
@@ -24190,7 +24202,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:240"
+  "at": "assets/submit.js:241"
  },
  "submit.mail.where": {
   "text": "The mail goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
@@ -24201,7 +24213,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:241"
+  "at": "assets/submit.js:242"
  },
  "submit.name.help": {
   "text": "Published modules carry this name.",
@@ -24234,7 +24246,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:239"
+  "at": "assets/submit.js:240"
  },
  "submit.offline.withFile": {
   "text": "The platform's server is not reachable right now. Your file is safe on this device.",
@@ -24245,7 +24257,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:239"
+  "at": "assets/submit.js:240"
  },
  "submit.prefilled": {
   "text": "Prefilled from your file «{title}» on this device.",
@@ -24300,7 +24312,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:235"
+  "at": "assets/submit.js:236"
  },
  "submit.result.follow": {
   "text": "Follow its status",
