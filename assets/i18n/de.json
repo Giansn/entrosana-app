@@ -6212,7 +6212,7 @@
   "src": "84ce1dc8"
  },
  "request.result.notSent": {
-  "text": "Nicht gesendet und nichts gespeichert. Versuchen Sie es noch einmal, oder schreiben Sie an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "text": "Nicht gesendet, und es wurde nichts gespeichert. Versuchen Sie es noch einmal, oder schreiben Sie an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
   "src": "d167ecb7"
  },
  "request.result.received": {
