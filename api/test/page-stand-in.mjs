@@ -11,8 +11,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-// said() und sentence() kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9, 2026-12-28).
-const SAID = ((s) => s.slice(s.indexOf("  function sayText("), s.indexOf("  // Datum: iso")))(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"));
+// said(), sentence() und die Zeiten kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9 und G1, 2026-12-28).
+const SAID = ((s) => s.slice(s.indexOf("  function sayText("), s.indexOf("  var FS = ")))(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"));
 
 class El {
   constructor(tag) {
@@ -159,8 +159,8 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const word = (key, en) => (words && words[key]) || en;
   const I18N = { lang: words ? "de" : "en", locale: words ? "de-CH" : undefined, t: (key, en, v) => fill(word(key, en), v), tn: (key, n, one, other, v) => fill(n === 1 ? word(key + ".one", one) : word(key + ".other", other), { count: String(n), ...(v || {}) }),
-    date: (_iso, _kind, en) => en, num: (n) => String(n), ready: (fn) => fn() };
-  Object.assign(I18N, new Function("t", "num", "lang", SAID + "\nreturn { said: said, sentence: sentence };")(I18N.t, I18N.num, I18N.lang));
+    num: (n) => String(n), ready: (fn) => fn() };
+  Object.assign(I18N, new Function("t", "num", "lang", "locale", "Date", SAID + "\nreturn { said: said, sentence: sentence, date: date, local: local, ago: ago };")(I18N.t, I18N.num, I18N.lang, I18N.locale, globals.Date || Date));
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }

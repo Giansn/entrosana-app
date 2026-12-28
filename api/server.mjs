@@ -431,7 +431,7 @@ routes.set("GET /api/verify", (ctx) => {
   // diesen Hinweis ab. Er antwortet auf genau einen Verweis, und jeder Verweis ist schon gezählt worden.
   if (session && existed && actor.email) {
     // Die Herkunft grob, bei IPv4 und bei IPv6 (dritte Runde, E11; coarseOrigin in mails.mjs).
-    const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso.slice(0, 16).replace("T", " "), from: coarseOrigin(ctx.ip), site: PUBLIC });
+    const m = compose("signin", actor.ui_lang, { name: actor.name, when: nowIso, from: coarseOrigin(ctx.ip), site: PUBLIC });
     later("signin.mail", mail(actor.email, m.subject, m.text),
       r => auditAppend(db, { kind: "signin.mail", actor_id: actor.id, resource: "actor:" + actor.id, text: r.ok ? "sign-in notice sent" : "sign-in notice failed: " + (r.err || r.code) }));
   }

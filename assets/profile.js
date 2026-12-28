@@ -22,11 +22,11 @@
   var LANGS = window.__languages || [];
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function langName(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i][2] || LANGS[i][1]; return c; }
-  function day(iso) { return iso ? String(iso).slice(0, 10) : ""; }
+  function day(iso) { return I.local(iso).slice(0, 10); }
   // Datum als TT.MM.JJJJ (Eigentümer, 2026-11-07).
   function dmy(iso) { var d = day(iso); return d ? I.date(d, "day", d.slice(8, 10) + "." + d.slice(5, 7) + "." + d.slice(0, 4)) : ""; }
   // Tage wie auf /me: heute, gestern, dann das Datum.
-  function dayLabel(iso) { var d = day(iso), today = new Date().toISOString().slice(0, 10), yest = new Date(Date.now() - 864e5).toISOString().slice(0, 10); return d === today ? t("profile.day.today", "Today") : d === yest ? t("profile.day.yesterday", "Yesterday") : dmy(d); }
+  function dayLabel(iso) { var n = I.ago(iso); return n === 0 ? t("profile.day.today", "Today") : n === 1 ? t("profile.day.yesterday", "Yesterday") : dmy(iso); }
   // Fremde Adressen (Portfolio, Links, Werke): ein Link nur für https, gezeigt ohne «https://» am Anfang.
   var HTTPS = /^https:\/\//i;
   function shortUrl(u) { return String(u).replace(HTTPS, "").replace(/\/$/, ""); }
@@ -209,7 +209,7 @@
         // die API weiss (Titel, Slug, Datum).
         var show = el("div", "cards");
         p.modules.forEach(function (m) {
-          var c = catalogue(m.slug) || { slug: m.slug, title: m.title, lede: "", track: "", meta: t("profile.card.published", "published {date}", { date: I.date(m.published, "day", day(m.published)) }) };
+          var c = catalogue(m.slug) || { slug: m.slug, title: m.title, lede: "", track: "", meta: t("profile.card.published", "published {date}", { date: I.date(m.published, "day") }) };
           if (window.__moduleCard) show.appendChild(window.__moduleCard("modules", c));
           else { var a = el("a", "mcard"); a.href = "/modules/" + m.slug; a.appendChild(el("p", "mcard__t", m.title)); show.appendChild(a); }
         });

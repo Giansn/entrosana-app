@@ -77,11 +77,11 @@
   }
   var hub = window.__hub || null;
   function roleWord(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return r || ""; }
-  function when2(iso) { return iso ? I.date(iso, "minute", String(iso).replace("T", " ").slice(0, 16)) : ""; }
+  function when2(iso) { return iso ? I.date(iso, "minute") : ""; }
   // Handlungen nach Tagen (Wunsch des Eigentümers, 2026-09-09): heute, gestern, dann das Datum.
-  function dayLabel(iso) { var d = String(iso).slice(0, 10), today = new Date().toISOString().slice(0, 10), yest = new Date(Date.now() - 86400e3).toISOString().slice(0, 10); return d === today ? t("me.day.today", "Today") : d === yest ? t("me.day.yesterday", "Yesterday") : I.date(d, "day", d); }
-  function timeOf(iso) { return String(iso).slice(11, 16); }
-  function byDay(items, getIso) { var groups = [], map = {}; items.forEach(function (it) { var d = String(getIso(it)).slice(0, 10); if (!map[d]) { map[d] = { label: dayLabel(getIso(it)), items: [] }; groups.push(map[d]); } map[d].items.push(it); }); return groups; }
+  function dayLabel(iso) { var n = I.ago(iso); return n === 0 ? t("me.day.today", "Today") : n === 1 ? t("me.day.yesterday", "Yesterday") : I.date(iso, "day"); }
+  function timeOf(iso) { return I.local(iso).slice(11, 16); }
+  function byDay(items, getIso) { var groups = [], map = {}; items.forEach(function (it) { var d = I.local(getIso(it)).slice(0, 10); if (!map[d]) { map[d] = { label: dayLabel(getIso(it)), items: [] }; groups.push(map[d]); } map[d].items.push(it); }); return groups; }
   function dayHead(list, g) { var li = el("li", "me__day"); li.appendChild(el("span", null, g.label)); li.appendChild(el("span", "me__n", tn("me.journal.entries", g.items.length, "{count} entry", "{count} entries"))); list.appendChild(li); }
   // Checklisten, die jemand auf /contribute geöffnet hat: sie liegen als Datei in diesem Browser.
   function deviceFiles() { var st = hub ? hub.state() : null; return st && st.projects ? Object.keys(st.projects).map(function (id) { return st.projects[id]; }) : []; }
@@ -131,7 +131,7 @@
     return f;
   }
   function bad(f, msg) { f.classList.add("is-bad"); f.help.hidden = false; f.help.textContent = msg; f.input.setAttribute("aria-invalid", "true"); f.input.focus(); }
-  function when(iso) { return iso ? I.date(iso, "day", String(iso).slice(0, 10)) : "—"; }
+  function when(iso) { return iso ? I.date(iso, "day") : "—"; }
   function paintRail() { if (window.__account && window.__account.paint) window.__account.paint(); }
   // Warum etwas nicht ging: der Satz des Dienstes, in der Sprache der Seite (T9). Ausser bei 401: dann ist die Anmeldung auf diesem Gerät zu Ende
   // (abgelaufen oder anderswo abgemeldet), und «no actor» sagt das niemandem (dritte Runde).
@@ -793,7 +793,7 @@
         var waiting = (rs[0].j.items || []).filter(function (c) { return ["received", "confirmed", "reviewing"].indexOf(c.status) >= 0; }).sort(function (x, y) { return y.id - x.id; });
         var apps = (rs[1].j.items || []).length;
         tcount.textContent = I18N.tn("me.review.waiting", waiting.length, "{count} proposal waiting", "{count} proposals waiting") + " · " + I18N.tn("me.review.appsOpen", apps, "{count} application open.", "{count} applications open.");
-        waiting.slice(0, 8).forEach(function (c) { tlist.appendChild(row("/review?c=" + c.id, "#" + c.id + " " + c.title, [c.area, I18N.date(c.created, "day", String(c.created || "").slice(0, 10))].filter(Boolean).join(" · "), statusWord(c.status))); });
+        waiting.slice(0, 8).forEach(function (c) { tlist.appendChild(row("/review?c=" + c.id, "#" + c.id + " " + c.title, [c.area, I18N.date(c.created, "day")].filter(Boolean).join(" · "), statusWord(c.status))); });
         var n = waiting.length + apps; if (n) tabBtn.team.appendChild(el("span", "tabs__n", String(n)));
       }).catch(function () { tcount.textContent = ""; });
     }
@@ -813,7 +813,7 @@
     function paintInvites() {
       api("/api/me/invites").then(function (r) {
         iList.textContent = ""; var items = r.j.items || []; if (!items.length) return;
-        items.forEach(function (i) { iList.appendChild(row(null, i.email, i.accepted ? I18N.t("me.invite.acceptedOn", "accepted {date}", { date: I18N.date(i.accepted, "day", i.accepted.slice(0, 10)) }) : I18N.t("me.invite.sentOn", "sent {date}, not accepted yet", { date: I18N.date(i.created, "day", i.created.slice(0, 10)) }), i.accepted ? I18N.t("me.invite.accepted", "accepted") : I18N.t("me.invite.sent", "sent"), !!i.accepted)); });
+        items.forEach(function (i) { iList.appendChild(row(null, i.email, i.accepted ? I18N.t("me.invite.acceptedOn", "accepted {date}", { date: I18N.date(i.accepted, "day") }) : I18N.t("me.invite.sentOn", "sent {date}, not accepted yet", { date: I18N.date(i.created, "day") }), i.accepted ? I18N.t("me.invite.accepted", "accepted") : I18N.t("me.invite.sent", "sent"), !!i.accepted)); });
       }).catch(function () {});
     }
     iform.addEventListener("submit", function (ev) {
@@ -846,7 +846,7 @@
         if (r.s !== 200) return r.s === 401 ? lost(whySentence(r)) : unreachable();
         listed = true; dvl.textContent = ""; var items = (r.j.items || []);
         items.forEach(function (d) {
-          var rr = row(null, I18N.t("me.devices.signedIn", "Signed in {when}", { when: when2(d.created) }) + (d.current ? " · " + I18N.t("me.devices.thisDevice", "this device") : ""), (d.last_used ? I18N.t("me.devices.lastUsed", "last used {when}", { when: when2(d.last_used) }) + " · " : "") + I18N.t("me.devices.until", "until {date}", { date: I18N.date(d.expires, "day", String(d.expires).slice(0, 10)) }), d.current ? I18N.t("me.devices.current", "current") : "", d.current);
+          var rr = row(null, I18N.t("me.devices.signedIn", "Signed in {when}", { when: when2(d.created) }) + (d.current ? " · " + I18N.t("me.devices.thisDevice", "this device") : ""), (d.last_used ? I18N.t("me.devices.lastUsed", "last used {when}", { when: when2(d.last_used) }) + " · " : "") + I18N.t("me.devices.until", "until {date}", { date: I18N.date(d.expires, "day") }), d.current ? I18N.t("me.devices.current", "current") : "", d.current);
           if (!d.current) { var b = el("button", "btn btn--ghost btn--sm", I18N.t("me.devices.signOut", "Sign out")); b.type = "button"; b.addEventListener("click", function () { api("/api/me/devices/" + d.id, { method: "DELETE" }).then(function (r) { var out = r.s === 200 || r.s === 404 /* schon abgemeldet */; dvMsg.textContent = out ? "" : r.s === 401 ? whySentence(r) : notOut(); if (out) paintDevices(); }, function () { dvMsg.textContent = notOut(); }); }); rr.querySelector(".row2__m").textContent = ""; rr.querySelector(".row2__m").appendChild(b); }
           dvl.appendChild(rr);
         });

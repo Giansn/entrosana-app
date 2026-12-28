@@ -54,7 +54,7 @@ export const MAIL_EN = {
   // Neues Gerät
   "mail.signin.subject": "entrosana platform: a new device signed in to your account",
   "mail.signin.body": "a device just signed in to your entrosana platform account with a link sent to this address.",
-  "mail.signin.when": "When: {when} UTC\nFrom: {from}",
+  "mail.signin.when": "When: {when}, Swiss time\nFrom: {from}",
   "mail.signin.action": "If that was you, nothing to do. If not, open {url}, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.",
   // Einladung
   "mail.invite.subject": "{inviter} invites you to the entrosana platform",
@@ -113,12 +113,13 @@ function piece(lang, dict, used = { n: 0 }) {
 }
 // Verweis auf den Hub in der Sprache der Mail.
 const withLang = (url, lang) => lang === "en" || !url ? url : url + (url.includes("?") ? "&" : "?") + "lang=" + lang;
-// «JJJJ-MM-TT hh:mm» in der Schreibweise der Sprache; en unverändert.
-function whenIn(when, lang) {
-  if (lang === "en" || !when) return when;
-  const d = new Date(String(when).replace(" ", "T") + ":00Z");
-  if (isNaN(d.getTime())) return when;
-  try { return new Intl.DateTimeFormat(LOCALES[lang] || lang, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(d); } catch { return when; }
+// Ein Zeitpunkt (ISO) in Schweizer Zeit; der Brief sagt dazu, dass es sie ist (2026-12-28, G1). Eine Seite kennt die Uhr dessen, der sie liest, ein
+// Brief nicht. Bis dahin stand hier UTC. Englisch «2026-12-28 01:26», sonst in der Schreibweise der Sprache.
+export function whenIn(when, lang) {
+  const d = new Date(when); if (!when || isNaN(d.getTime())) return when;
+  const f = new Intl.DateTimeFormat(LOCALES[lang] || "en-GB", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Zurich" });
+  if (lang !== "en") return f.format(d);
+  const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
 }
 // Die grobe Herkunft im Hinweis «neues Gerät» (2026-12-27, dritte Runde, E11): von einer IPv4-Adresse die ersten zwei
 // Teile («203.0.x.x»), von einer IPv6-Adresse die ersten drei Gruppen in derselben Schreibweise («2001:db8:85a3:x:x:x:x:x»).

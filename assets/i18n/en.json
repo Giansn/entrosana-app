@@ -4767,7 +4767,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:381"
+  "at": "assets/i18n.js:394"
  },
  "lang.hint.go": {
   "text": "Read it in English",
@@ -4778,7 +4778,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:380"
+  "at": "assets/i18n.js:393"
  },
  "lang.hint.text": {
   "text": "This page is also available in English.",
@@ -4789,7 +4789,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:380"
+  "at": "assets/i18n.js:393"
  },
  "lang.label": {
   "text": "Language",
@@ -4801,7 +4801,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:353"
+  "at": "assets/i18n.js:366"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",
@@ -5244,8 +5244,8 @@
   "how": "mail"
  },
  "mail.signin.when": {
-  "text": "When: {when} UTC\nFrom: {from}",
-  "src": "dad1a02b",
+  "text": "When: {when}, Swiss time\nFrom: {from}",
+  "src": "532a566d",
   "where": [
    "api/mails.mjs"
   ],
@@ -11444,7 +11444,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:144"
+  "at": "assets/i18n.js:146"
  },
  "msg.reasonLong": {
   "text": "the reason has at most {n} characters",

@@ -23,18 +23,18 @@ test("mails i18n: übersetzte bausteine, veraltete englisch, verweise mit ?lang=
       "mail.signin.body": { text: "Alte Fassung", src: hashOf("something else") },   // veraltet
       "mail.signature": tr("entrosana", "mail.signature"),
     }));
-    const m = compose("signin", "de", { name: "Anna", when: "2026-12-01 10:00", from: "203.0.x.x", site: SITE });
+    const m = compose("signin", "de", { name: "Anna", when: "2026-12-01T10:00:00.000Z", from: "203.0.x.x", site: SITE });
     assert.equal(m.subject, "entrosana-App: ein neues Gerät hat sich angemeldet");
     assert.match(m.text, /^Guten Tag\n\na device just signed in/);            // veralteter Baustein: Englisch
     assert.doesNotMatch(m.text, /Anna/);                                       // der Name steht in keinem Brief mehr, auch nicht übersetzt
-    assert.match(m.text, new RegExp("When: " + new Intl.DateTimeFormat("de-CH", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" }).format(new Date("2026-12-01T10:00:00Z")) + " UTC"));
+    assert.match(m.text, /When: 01\.12\.2026, 11:00, Swiss time\n/);            // Schweizer Zeit, und so genannt (G1)
     assert.match(m.text, /open https:\/\/entrosana\.app\/me\?lang=de,/);
     const v = compose("verify", "de", { name: "", purpose: "login", link: SITE + "/me?verify=abc" });
     assert.match(v.text, /\/me\?verify=abc&lang=de/);
-    // es ohne Wörterbuch: ganz englisch, ohne ?lang= und mit dem Datum, wie es kam.
-    const es = compose("signin", "es", { name: "Ana", when: "2026-12-01 10:00", from: "", site: SITE });
-    assert.equal(es.text, compose("signin", "en", { name: "Ana", when: "2026-12-01 10:00", from: "", site: SITE }).text);
-    assert.match(es.text, /When: 2026-12-01 10:00 UTC\nFrom: unknown/);
+    // es ohne Wörterbuch: ganz englisch, ohne ?lang=. Im Sommer sind es zwei Stunden, im Winter eine.
+    const es = compose("signin", "es", { name: "Ana", when: "2026-07-01T22:30:00.000Z", from: "", site: SITE });
+    assert.equal(es.text, compose("signin", "en", { name: "Ana", when: "2026-07-01T22:30:00.000Z", from: "", site: SITE }).text);
+    assert.match(es.text, /When: 2026-07-02 00:30, Swiss time\nFrom: unknown/);
   } finally { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
 });
 

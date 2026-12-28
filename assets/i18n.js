@@ -18,8 +18,10 @@
  *   I18N.said(antwort)                              was der Dienst sagt, in der Sprache der Seite (T9): neben error
  *                                                   (Englisch, für Programme) steht say mit Schlüssel, Englisch und Werten;
  *   I18N.sentence(text)                             derselbe Text als ganzer Satz, wo er allein steht
- *   I18N.num(n), I18N.date(iso, "day"|"minute", englisch)   Zahlen und Daten; für en genau das
- *                                                   mitgegebene Englisch, sonst Intl mit I18N.locale
+ *   I18N.num(n)                                     Zahlen; für en genau die Zahl, sonst Intl mit I18N.locale
+ *   I18N.date(iso, "day"|"minute", englisch)        ein Zeitpunkt als Tag oder mit Uhrzeit, in der Zeitzone dessen, der
+ *                                                   liest (2026-12-28, G1); für en «2026-12-28 01:26» oder das mitgegebene Englisch
+ *   I18N.local(iso), I18N.ago(iso)                  derselbe Zeitpunkt als «2026-12-28 01:26»; vor wie vielen Kalendertagen er war
  *   Katalog und Checklisten (window.__catalogue, window.__seeds) werden beim Zuweisen übersetzt:
  *   cat.<abschnitt>.<slug>.<feld>, seed.<id>.<feld>; Einträge auf dem Gleis «contributed» (Text
  *   von Beitragenden) nie.
@@ -144,16 +146,27 @@
     return lang === "en" ? String(j.error) : t("msg.raw", "the platform answered: «{error}»", { error: j.error });
   }
   function sentence(x) { var s = String(x == null ? "" : x); return s ? s.charAt(0).toUpperCase() + s.slice(1) + (/[.!?]$/.test(s) ? "" : ".") : ""; }
-  // Datum: iso (oder Date) als Tag ("day") oder mit Uhrzeit in UTC ("minute"). Für en gilt das
-  // mitgegebene Englisch, damit die Seite Zeichen für Zeichen bleibt, was sie war.
+  // Ein Zeitpunkt, wie ihn die Uhr dessen zeigt, der liest: «2026-12-28 01:26» (G1, 2026-12-28). Bis dahin standen auf den Seiten die Zeiten
+  // des Dienstes, in UTC: eine Stunde hinter der Schweizer Uhr, im Sommer zwei, und kurz nach Mitternacht hiess «heute» noch «gestern».
+  // Gespeichert, in der Schnittstelle und im Export bleibt UTC. Ein Datum ohne Uhrzeit ist kein Zeitpunkt und bleibt, was es ist.
+  var DAY = /^\d{4}-\d{2}-\d{2}$/;
+  function local(v) {
+    if (v == null || v === "") return "";
+    var d = v instanceof Date ? v : new Date(v); if (DAY.test(String(v)) || isNaN(d.getTime())) return String(v);
+    function two(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) + " " + two(d.getHours()) + ":" + two(d.getMinutes());
+  }
+  // Vor wie vielen Kalendertagen das war: 0 heute, 1 gestern.
+  function ago(v) { return Math.round((Date.parse(local(new Date()).slice(0, 10)) - Date.parse(local(v).slice(0, 10))) / 864e5); }
+  // Als Tag ("day") oder mit Uhrzeit ("minute"), in der Schreibweise der Sprache. Für en gilt das mitgegebene Englisch, wo eines dabei ist.
   function date(v, kind, english) {
-    if (lang === "en" && english !== undefined) return english;
     if (v == null || v === "") return english !== undefined ? english : "";
-    var d = v instanceof Date ? v : new Date(/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? v + "T00:00:00Z" : v);
+    var l = local(v), only = DAY.test(l), d = v instanceof Date ? v : new Date(only ? l + "T00:00:00Z" : v);
     if (isNaN(d.getTime())) return english !== undefined ? english : String(v);
-    var o = { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "UTC" };
-    if (kind === "minute") { o.hour = "2-digit"; o.minute = "2-digit"; o.hourCycle = "h23"; }
-    try { return new Intl.DateTimeFormat(locale, o).format(d) + (kind === "minute" ? " UTC" : ""); } catch (e) { return english !== undefined ? english : String(v); }
+    if (lang === "en") return english !== undefined ? english : l.slice(0, kind === "minute" ? 16 : 10);
+    var o = { year: "numeric", month: "2-digit", day: "2-digit" }; if (only) o.timeZone = "UTC";
+    if (kind === "minute" && !only) { o.hour = "2-digit"; o.minute = "2-digit"; o.hourCycle = "h23"; }
+    try { return new Intl.DateTimeFormat(locale, o).format(d); } catch (e) { return english !== undefined ? english : l; }
   }
 
   var FS = /^\s*(fs-(xs|sm|md|lg|xl|2xl)\s*)+$/;
@@ -397,6 +410,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, num: num, date: date, apply: apply, ready: ready, set: pick, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
                   contentKeys: contentKeys };
 })();

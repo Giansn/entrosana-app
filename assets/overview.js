@@ -66,7 +66,7 @@
     }
     if (tage <= 1) return I.t("overview.when.yesterday", "yesterday");
     if (tage < 7) return I.tn("overview.when.daysAgo", tage, "{n} days ago", "{n} days ago", { n: I.num(tage) });
-    return I.date(d, "day", d.toISOString().slice(0, 10));
+    return I.date(d, "day");
   }
   function ring(done, total) {
     var r = 21.5, c = 2 * Math.PI * r, off = total ? c * (1 - done / total) : c;

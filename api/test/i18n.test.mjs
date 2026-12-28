@@ -122,12 +122,12 @@ test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-419", () => {
   assert.equal(de.tn("x.n", 1234, "{count} task", "{count} tasks"), new Intl.NumberFormat("de-CH").format(1234) + " Aufgaben");   // 1’234 im Browser, je nach ICU
   assert.equal(de.tn("x.m", 2, "{count} file", "{count} files"), "2 files");     // ohne Übersetzung: englisch, Zahl lokal
   assert.equal(de.date("2026-12-01", "day", "2026-12-01"), "01.12.2026");
-  assert.equal(de.date("2026-12-01T09:05:00Z", "minute", "x"), "01.12.2026, 09:05 UTC");
+  assert.equal(de.date(new Date(2026, 11, 1, 9, 5), "minute"), "01.12.2026, 09:05");   // die Uhr dessen, der liest (G1): times.test.mjs
   assert.equal(de.date("kaputt", "day", "kaputt"), "kaputt");
   const es = boot({ enabled: ["en", "es"], store: cache("es", {}) }).I18N;
   assert.equal(es.locale, "es-419");                                            // lateinamerikanisch (Eigentümer 2026-12-01)
   assert.equal(es.date("2026-12-01", "day", "2026-12-01"), "01/12/2026");      // Datum wie in es-ES
-  assert.equal(es.date("2026-12-01T09:05:00Z", "minute", "x"), "01/12/2026, 09:05 UTC");
+  assert.equal(es.date(new Date(2026, 11, 1, 9, 5), "minute"), "01/12/2026, 09:05");
   assert.equal(es.num(1234.5), "1,234.5");                                      // es-ES schriebe 1234,5
   assert.equal(es.num(12345.67), "12,345.67");                                  // es-ES: 12.345,67
   assert.equal(es.num(0.35, { style: "percent" }), "35%");                      // es-ES: 35 %

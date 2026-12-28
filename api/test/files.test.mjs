@@ -26,7 +26,8 @@ test("dateien: name, endung, grenzen", () => {
   assert.equal(checkUpload({ name: "last.pdf", size: 10, used: QUOTA - 5, count: 0 }).status, 413);
   assert.equal(checkUpload({ name: "last.pdf", size: 5, used: QUOTA - 5, count: 0 }).ok, true);
   assert.equal(checkUpload({ name: "n.pdf", size: 5, used: 0, count: MAX_FILES }).status, 409);
-  assert.equal(checkUpload({ name: "n.pdf", size: 0, used: 0, count: 0 }).status, 411);
+  assert.deepEqual(checkUpload({ name: "n.pdf", size: 0, used: 0, count: 0 }), { ok: false, status: 400, error: "the file is empty" });
+  assert.equal(checkUpload({ name: "n.pdf", size: NaN, used: 0, count: 0 }).status, 411);
   assert.equal(fmt(400 * 1024 * 1024), "400 MB");
   assert.equal(fmt(1536), "2 KB");
 });

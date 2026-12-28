@@ -22,7 +22,7 @@
     if (h) s.appendChild(el("h1", "work__h", h)); if (sub) s.appendChild(el("p", "work__sub", sub)); host.appendChild(s); return s;
   }
   function row(card, k, v) { var r = el("div", "status__row"); r.appendChild(el("span", "status__k", k)); r.appendChild(el("span", null, v == null || v === "" ? "—" : String(v))); card.appendChild(r); }
-  function when(iso) { var en = iso ? iso.replace("T", " ").slice(0, 16) + " UTC" : ""; return iso && I.date ? I.date(iso, "minute", en) : en; }
+  function when(iso) { return I.date(iso, "minute"); }
   function areaWord(a) {
     return a === "social" ? t("status.area.social", "social") : a === "nature-based" ? t("status.area.natureBased", "nature-based")
          : a === "technical" ? t("status.area.technical", "technical") : a === "other" ? t("status.area.other", "other") : a;

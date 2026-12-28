@@ -94,7 +94,7 @@
   // «off» (keine Antwort, ein Fehler, still geworden) bekommt denselben Punkt wie «warn» und wie die Zeile über der Liste, die beide als
   // «down» zählt (2026-12-27, Textprüfung T2). Vorher war er der blasseste von allen, und die Erklärung nannte Grau «noch nichts gehört».
   function ledFor(state) { return el("span", "led led--" + (state === "ok" ? "ok" : state === "warn" || state === "off" ? "warn" : "wait")); }
-  function when(iso) { return iso ? I.date(iso, "minute", String(iso).replace("T", " ").slice(0, 16)) : "—"; }
+  function when(iso) { return iso ? I.date(iso, "minute") : "—"; }
 
   function paint() {
     UI.textContent = "";

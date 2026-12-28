@@ -23,7 +23,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // Marken (base64url, 43 Zeichen) und die Uhrzeit der Anmeldemeldung sind je Lauf anders.
 export function smooth(m) {
-  const f = s => String(s).replace(/verify=[A-Za-z0-9_-]{20,}/g, "verify=TOKEN").replace(/When: \d{4}-\d\d-\d\d \d\d:\d\d UTC/g, "When: TIME UTC");
+  const f = s => String(s).replace(/verify=[A-Za-z0-9_-]{20,}/g, "verify=TOKEN").replace(/When: \d{4}-\d\d-\d\d \d\d:\d\d, Swiss time/g, "When: TIME, Swiss time");
   return { to: m.to, subject: f(m.subject), text: f(m.text), reply_to: m.reply_to || null };
 }
 

@@ -42,7 +42,7 @@
    {
     "to": "anna@example.org",
     "subject": "entrosana platform: a new device signed in to your account",
-    "text": "Hello,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME UTC\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.\n\nentrosana",
+    "text": "Hello,\n\na device just signed in to your entrosana platform account with a link sent to this address.\n\nWhen: TIME, Swiss time\nFrom: 203.0.x.x\n\nIf that was you, nothing to do. If not, open https://entrosana.app/me, press «Sign out everywhere» under «Devices and sign-out» in the «Account» tab, and request a fresh link.\n\nentrosana",
     "reply_to": null
    }
   ]
