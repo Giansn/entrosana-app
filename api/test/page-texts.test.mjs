@@ -17,7 +17,7 @@
 // das Skript im Seitenersatz.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { page } from "./page-stand-in.mjs";
@@ -33,7 +33,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
   const is = {
     "propose.step.confirm.text": "We mail you a link that is valid for one hour. Open it to confirm; that also creates your account if you had none. A proposal that is not confirmed is deleted after 7 days.",
     "submit.email.help": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
-    "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
+    "submit.result.unsent": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
     "page.start.noYouCanLook": "No. You can look around and send a request without one. You can send a proposal without signing in; opening its confirmation link creates your account. An account adds space for your files and, if you switch it on, your own public page.",
     "page.start.itIsKeptIn": "It rests on a server in Switzerland. Companies in the USA are involved as well, for example for delivering the pages and for the encrypted backup; the privacy statement names them all. You can download what is stored with your account, or erase the account, at any time.",   // dritte Runde, beim Zusammenführen: «kept in Switzerland and the EU» widersprach der Erklärung (Auslieferung und Postfach-Lesen in den USA)
     "status.erase.intro": "Erase your account: your address, your profile, your proposals and everything else stored with the account are removed, and every device is signed out. Your name goes too, unless you keep a published module under it. Lines of the permanent record stay under your account number, without your name or address. ",   // vorher «everything the platform holds about this address»: die Kette behält ihre Zeilen
@@ -81,7 +81,7 @@ test("texte der seiten: was nicht stimmte, steht nicht mehr da, und was dasteht,
     "page.tools.weAimToProvide": "We build further tools on request, for a task in your school or organisation.",
     // Ein Rückweg schickt einen Brief mit dem Grund (api/gate.mjs); die Kette nennt nie einen Grund, bei einer Rolle gibt es keinen.
     "page.guidelines.proposalsAreReadAgainst": "Proposals are read against what they claim. You get a plain yes or no, with the reason, by mail. Publishing is the owner's step alone; no module enters the catalogue without it. The owner may take a module back, and you get the reason by mail. The owner may also withdraw a role; the record shows it.",
-    "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
+    "page.review.desc": "The review queue of the owner and the reviewers. Every decision needs a reason.",
     "review.list.sub": "Every decision needs a reason, and it goes to the person by mail.",
     "review.decide.ownerOnly": "Publishing, and taking a module back, is the owner's step. You can admit or reject a proposal while it is in review.",
     // Mit einem Vorschlag geht seit dem 1. November keine Aufzeichnung mehr (POST /api/contributions); die Schritte eines Projekts füllt das Formular vor.
@@ -182,7 +182,7 @@ test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der
     assert.doesNotMatch(p.withText(/^Everything is required/, "p")[0].textContent, /@/, "die Zeile über dem Formular nennt ein Postfach für alle Arten");
     assert.match(help.textContent, INFO, "vorgewählt ist eine Anfrage für ein Modul: info@");
     select.value = kind; select.fire("change");
-    assert.match(help.textContent, where, kind + ": unter der Auswahl steht nicht, wohin es geht"); assert.doesNotMatch(help.textContent, other, kind); assert.notEqual(help.hidden, true);
+    assert.match(help.textContent, where, kind + ": unter der Auswahl steht nicht, wohin es geht"); assert.equal(p.withText(/^Write a mail instead$/, "a")[0].href, "mailto:" + (where === SYGNIF ? "sygnif" : "info") + "@entrosana.com", kind + ": der Brief ginge anderswohin, als der Satz sagt"); assert.doesNotMatch(help.textContent, other, kind); assert.notEqual(help.hidden, true);
     const inputs = form.querySelectorAll("input"); inputs.find((i) => i.type === "text").value = "Anna Meier"; inputs.find((i) => i.type === "email").value = "anna@example.org"; form.querySelector("textarea").value = "Ten words about what I need from you.";
     form.fire("submit"); await p.settle();
     assert.equal(posts.length, 1); assert.equal(posts[0].kind, kind);
@@ -241,4 +241,38 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   for (const [name, t] of both("reference/team-endpoints.md")) assert.ok(t.includes("| `GET /api/audit/verify` | the check of the record chain: whether it holds, and how many lines it has |"), name);
   // Der Kopf, an dem der Satz über die fünf Minuten hängt.
   assert.match(read("api", "server.mjs"), /const open = !!\(row && row\.public && !holdOf\(db, actorId\)\);[\s\S]{0,1200}"Cache-Control": open \? "public, max-age=300" : "private, no-store"/);
+});
+
+// Befund 8 der Durchsicht vom 27.12.2026: wer zu einem unserer Postfächer geführt wird, erfährt dort, dass ein grosses Sprachmodell mitlesen kann.
+test("postfächer: wer info@ oder sygnif@ nennt, sagt dazu, dass ein grosses sprachmodell mitlesen kann", async () => {
+  const BOX = /(info|sygnif)@entrosana\.com/, NOTE = /large language model \(LLM\)/, NOTE_LINK = ", a mailbox that a large language model (LLM) can read";
+  for (const [k, v] of Object.entries(EN)) if (BOX.test(v.text)) assert.match(v.text, NOTE, k);
+  for (const f of readdirSync(ROOT).filter((x) => x.endsWith(".html"))) read(f).split("\n").forEach((l, i) => { if (BOX.test(l)) assert.match(l, NOTE, f + ":" + (i + 1)); });
+  for (const d of ["docs-site", "docs-dev", "atrium-site"]) for (const f of readdirSync(join(ROOT, d), { recursive: true }).filter((x) => x.endsWith(".md"))) { const t = read(d, f); if (BOX.test(t)) assert.match(t, NOTE, d + "/" + f); }
+  assert.match(read("README.md"), /info@entrosana\.com\), a mailbox that a large language model \(LLM\) can read/);
+  // Verweise, deren Adresse das Skript setzt: die Karte eines Moduls und der Weg per Brief, wenn der Dienst nicht antwortet.
+  const entry = { slug: "x", title: "X", lede: "", meta: "", track: "available", area: "social", by: "entrosana" };
+  let p = await page({ script: "assets/cards.js", prepare: (body, make) => { body.appendChild(make("div", { "data-area-tabs": "" })); body.appendChild(make("div", { "data-area-panel": "" })); }, globals: { __catalogue: { modules: { title: "Modules", tracks: [], list: [entry] }, tools: { title: "Tools", tracks: [], list: [] } } }, api: { "GET /api/modules/meta": () => [200, { items: {} }] } });
+  assert.deepEqual(p.errors, []); assert.ok(p.all((n) => n.className === "mcard__contact")[0].textContent.includes("info@entrosana.com" + NOTE_LINK));
+  p = await page({ script: "assets/submit.js", hosts: ["submit"], api: { "POST /api/contributions": () => Promise.reject(new Error("offline")) } }); assert.deepEqual(p.errors, []);
+  const f = p.all((n) => n.tag === "form")[0], [name, mail, title] = ["text", "email"].map((k) => f.querySelectorAll("input").find((i) => i.type === k)).concat(f.querySelectorAll("input").filter((i) => i.type === "text")[1]);
+  name.value = "Anna Meier"; mail.value = "anna@example.org"; title.value = "Ein Garten für die Schule"; f.querySelectorAll("textarea")[0].value = "What it does, in enough words, and how it is checked."; for (const c of f.querySelectorAll("input").filter((i) => i.type === "checkbox")) c.checked = true;
+  f.fire("submit"); await p.settle(); assert.equal(p.withText(/^Mail it instead$/, "a").length, 1, p.text().slice(-400)); assert.ok(p.text().includes("The mail goes to info@entrosana.com" + NOTE_LINK + "."));
+});
+
+// Befund 26: ein Bestätigungslink geht nur hinaus, wenn die Adresse nicht die des angemeldeten Kontos ist.
+test("vorschlag: angemeldet und mit der eigenen adresse steht nichts von einem bestätigungslink da, sonst schon", async () => {
+  const store = { "entrosana-app:token": JSON.stringify({ token: "tok", expires: new Date(Date.now() + 30 * 86400e3).toISOString(), id: 3, standing: "collector", name: "Anna", email: "anna@example.org" }) };
+  const p = await page({ script: "assets/submit.js", hosts: ["submit"], store }); assert.deepEqual(p.errors, []);
+  const mail = p.all((n) => n.tag === "input" && n.type === "email")[0], help = () => mail.parentNode.querySelector(".help").textContent;
+  assert.equal(mail.value, "anna@example.org"); assert.match(help(), /^For our answer\. The notice about your proposal names you/);
+  mail.value = "schule@example.org"; mail.fire("input"); assert.match(help(), /^For the confirmation link and our answer\./); mail.value = "Anna@Example.org "; mail.fire("input"); assert.match(help(), /^For our answer\./);
+  const q = await page({ script: "assets/submit.js", hosts: ["submit"] }); assert.match(q.all((n) => n.tag === "input" && n.type === "email")[0].parentNode.querySelector(".help").textContent, /^For the confirmation link/);
+});
+
+// Befund 25: Sätze, die eine Lehrperson falsch verstünde («rail», «2 · 5 open», «As team»), und das Bild, dessen Format der Browser nicht kennt.
+test("konto und projekte: die leiste heisst menü, gezählt werden schritte, und nur das eigentümerkonto liest, dass es jedes modul ändern kann", () => {
+  assert.deepEqual(all.filter(([k, v]) => /\brail\b/i.test(v) && !/^docs\./.test(k)).map(([k]) => k), []);
+  assert.equal(text("me.oversight.projectsOpen.one"), "{n} · {open} open step"); assert.equal(text("me.oversight.projectsOpen.other"), "{n} · {open} open steps"); assert.match(text("me.pic.notImage"), /^This browser does not recognise/);
+  assert.equal(text("me.modules.team"), "As the owner you can edit every module in the catalogue."); assert.match(read("api", "server.mjs"), /routes\.set\("GET \/api\/me\/modules", \(ctx\) => \{\n[^\n]*\n  const team = can\(ctx\.actor, "publish"\);/);
 });

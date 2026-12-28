@@ -39,4 +39,4 @@ In production the web server (nginx, behind Cloudflare) sends `/api/*` to the AP
 
 [AGPL-3.0](LICENSE). Published contributions carry the same licence and their contributors' names, as the [guidelines](https://entrosana.app/guidelines) describe.
 
-Contact: [info@entrosana.com](mailto:info@entrosana.com)
+Contact: [info@entrosana.com](mailto:info@entrosana.com), a mailbox that a large language model (LLM) can read.

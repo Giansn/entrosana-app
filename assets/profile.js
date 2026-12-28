@@ -110,7 +110,7 @@
     // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
     // Kopie, Betreff und Text im Brief des Besuchers aus.
     if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", p.contact)); }
-    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com"))); }
+    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(el("span", "hero__contact muted", t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"))); }
     hero.appendChild(act); sec.appendChild(hero);
 
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with

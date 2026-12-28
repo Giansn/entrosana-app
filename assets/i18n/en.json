@@ -744,7 +744,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:212"
+  "at": "assets/cards.js:213"
  },
  "cards.area.emptySocial": {
   "text": "No further social module yet. Propose one, or ask for one.",
@@ -755,7 +755,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:212"
+  "at": "assets/cards.js:213"
  },
  "cards.area.emptyTechnical": {
   "text": "No technical module yet. Propose one, or ask for one.",
@@ -766,7 +766,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:212"
+  "at": "assets/cards.js:213"
  },
  "cards.area.emptyTitle": {
   "text": "No module in this area yet",
@@ -777,7 +777,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:221"
+  "at": "assets/cards.js:222"
  },
  "cards.area.introLink": {
   "text": "What this area covers, and how a module is scoped on request ›",
@@ -788,7 +788,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:242"
+  "at": "assets/cards.js:243"
  },
  "cards.area.nature": {
   "text": "Nature",
@@ -843,7 +843,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:146"
+  "at": "assets/cards.js:147"
  },
  "cards.card.open": {
   "text": "open ›",
@@ -854,7 +854,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:164"
+  "at": "assets/cards.js:165"
  },
  "cards.card.steps.one": {
   "text": "{n} steps",
@@ -865,7 +865,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/cards.js:160"
+  "at": "assets/cards.js:161"
  },
  "cards.card.steps.other": {
   "text": "{n} steps",
@@ -876,7 +876,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/cards.js:160"
+  "at": "assets/cards.js:161"
  },
  "cards.contact.contribute": {
   "text": "Contribute to it:",
@@ -944,6 +944,17 @@
   "how": "t()",
   "at": "assets/cards.js:79"
  },
+ "cards.contact.mailNote": {
+  "text": ", a mailbox that a large language model (LLM) can read",
+  "src": "d1a74b68",
+  "where": [
+   "assets/cards.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/cards.js:87"
+ },
  "cards.contact.mailSubject": {
   "text": "Contribution to {title}",
   "src": "ddb699f4",
@@ -1008,7 +1019,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:96"
+  "at": "assets/cards.js:97"
  },
  "cards.editLabel": {
   "text": "Edit {title}",
@@ -1019,7 +1030,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:96"
+  "at": "assets/cards.js:97"
  },
  "cards.empty": {
   "text": "Nothing here yet.",
@@ -1030,7 +1041,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:189"
+  "at": "assets/cards.js:190"
  },
  "cards.state.development": {
   "text": "still in development",
@@ -1041,7 +1052,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:120"
+  "at": "assets/cards.js:121"
  },
  "cards.state.finished": {
   "text": "finished",
@@ -1052,7 +1063,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:119"
+  "at": "assets/cards.js:120"
  },
  "cards.state.idea": {
   "text": "only an idea",
@@ -1063,7 +1074,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:120"
+  "at": "assets/cards.js:121"
  },
  "cards.state.running": {
   "text": "running",
@@ -1074,7 +1085,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:119"
+  "at": "assets/cards.js:120"
  },
  "cat.contribute.add-your-language.about": {
   "text": "The platform speaks English, with German and Spanish in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
@@ -7811,8 +7822,8 @@
   "at": "assets/me.js:593"
  },
  "me.modules.team": {
-  "text": "As team you may edit every module of the catalogue.",
-  "src": "af2ff866",
+  "text": "As the owner you can edit every module in the catalogue.",
+  "src": "522ea8b4",
   "where": [
    "assets/me.js"
   ],
@@ -7911,15 +7922,26 @@
   "how": "t()",
   "at": "assets/me.js:608"
  },
- "me.oversight.projectsOpen": {
-  "text": "{n} · {open} open",
-  "src": "1bcad6be",
+ "me.oversight.projectsOpen.one": {
+  "text": "{n} · {open} open step",
+  "src": "b9d76298",
   "where": [
    "assets/me.js"
   ],
   "part": "shell",
   "bundle": "ui",
-  "how": "t()",
+  "how": "tn() one",
+  "at": "assets/me.js:608"
+ },
+ "me.oversight.projectsOpen.other": {
+  "text": "{n} · {open} open steps",
+  "src": "7910b7f1",
+  "where": [
+   "assets/me.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "tn() other",
   "at": "assets/me.js:608"
  },
  "me.oversight.projectsSub": {
@@ -7956,8 +7978,8 @@
   "at": "assets/me.js:609"
  },
  "me.oversight.sub": {
-  "text": "What is yours and where it lives. The lists themselves are in the rail.",
-  "src": "d146a6d1",
+  "text": "Your projects are in the menu, your services on their own page.",
+  "src": "53214da8",
   "where": [
    "assets/me.js"
   ],
@@ -8033,8 +8055,8 @@
   "at": "assets/me.js:531"
  },
  "me.pic.notImage": {
-  "text": "That is not an image.",
-  "src": "1bdb1f4d",
+  "text": "This browser does not recognise that file as a picture. A JPEG, PNG or WebP picture works.",
+  "src": "840e5979",
   "where": [
    "assets/me.js"
   ],
@@ -12874,8 +12896,8 @@
   "at": "assets/overview.js:146"
  },
  "overview.none.text": {
-  "text": "Every project is archived. Restore one below, or start a new one from the rail.",
-  "src": "2dbcd4b9",
+  "text": "Every project is archived. Restore one below, or start a new one from the menu.",
+  "src": "ccb4bc38",
   "where": [
    "assets/overview.js"
   ],
@@ -13956,8 +13978,8 @@
   "at": "guidelines.html:134"
  },
  "page.guidelines.theHubHoldsNo": {
-  "text": "The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm the age rule. Teachers and other school staff register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>.",
-  "src": "009d5cc5",
+  "text": "The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm the age rule. Teachers and other school staff register as adults, and a module report names the group, never the child. Our processing register is available on request at <0>info@entrosana.com</0>, a mailbox that a large language model (LLM) can read.",
+  "src": "b8a315e6",
   "where": [
    "guidelines.html"
   ],
@@ -14436,8 +14458,8 @@
   "at": "request.html:6"
  },
  "page.review.desc": {
-  "text": "The review queue of the owner and the reviewers. Every decision needs a reason, and it goes to the person by mail.",
-  "src": "c8101018",
+  "text": "The review queue of the owner and the reviewers. Every decision needs a reason.",
+  "src": "b49ebb9b",
   "where": [
    "review.html"
   ],
@@ -15678,8 +15700,8 @@
   "at": "assets/profile.js:113"
  },
  "profile.contact.via": {
-  "text": "via info@entrosana.com",
-  "src": "2d346121",
+  "text": "via info@entrosana.com, a mailbox that a large language model (LLM) can read",
+  "src": "25e81534",
   "where": [
    "assets/profile.js"
   ],
@@ -16988,8 +17010,8 @@
   "at": "assets/project.js:473"
  },
  "project.unreadable": {
-  "text": "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com if you need them.",
-  "src": "9c5ef7b9",
+  "text": "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com, a mailbox that a large language model (LLM) can read, if you need them.",
+  "src": "c9874aa0",
   "where": [
    "assets/project.js"
   ],
@@ -18041,7 +18063,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:115"
+  "at": "assets/request.js:117"
  },
  "request.aboutModule": {
   "text": "About the module {url}",
@@ -18052,7 +18074,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:115"
+  "at": "assets/request.js:117"
  },
  "request.check.email": {
   "text": "An address we can answer to.",
@@ -18063,7 +18085,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:89"
+  "at": "assets/request.js:91"
  },
  "request.check.fails.one": {
   "text": "One field needs attention.",
@@ -18074,7 +18096,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/request.js:91"
+  "at": "assets/request.js:93"
  },
  "request.check.fails.other": {
   "text": "{count} fields need attention.",
@@ -18085,7 +18107,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/request.js:91"
+  "at": "assets/request.js:93"
  },
  "request.check.name": {
   "text": "Your name, at least two characters.",
@@ -18096,7 +18118,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:88"
+  "at": "assets/request.js:90"
  },
  "request.check.text": {
   "text": "A few words on what you need.",
@@ -18107,7 +18129,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:90"
+  "at": "assets/request.js:92"
  },
  "request.email.help": {
   "text": "For the answer and a short confirmation.",
@@ -18286,15 +18308,15 @@
   "at": "assets/request.js:68"
  },
  "request.offline": {
-  "text": "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.",
-  "src": "a1f2d383",
+  "text": "The platform's server is not reachable right now. Write to info@entrosana.com, a mailbox that a large language model (LLM) can read, or call {phone}.",
+  "src": "5d08f9d6",
   "where": [
    "assets/request.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:109"
+  "at": "assets/request.js:111"
  },
  "request.org.label": {
   "text": "School or organisation",
@@ -18327,7 +18349,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:107"
+  "at": "assets/request.js:109"
  },
  "request.result.received": {
   "text": "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
@@ -18338,7 +18360,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:103"
+  "at": "assets/request.js:105"
  },
  "request.result.receivedSygnif": {
   "text": "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.",
@@ -18349,7 +18371,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:102"
+  "at": "assets/request.js:104"
  },
  "request.result.tooMany": {
   "text": "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.",
@@ -18360,7 +18382,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:106"
+  "at": "assets/request.js:108"
  },
  "request.rule": {
   "text": "Everything is required except the organisation. No account needed. You can also call ",
@@ -18382,7 +18404,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:81"
+  "at": "assets/request.js:83"
  },
  "request.sending": {
   "text": "Sending…",
@@ -18393,7 +18415,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:92"
+  "at": "assets/request.js:94"
  },
  "request.sent": {
   "text": "Sent",
@@ -18404,7 +18426,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/request.js:104"
+  "at": "assets/request.js:106"
  },
  "request.text.label": {
   "text": "Your request",
@@ -23768,7 +23790,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:205"
+  "at": "assets/submit.js:212"
  },
  "submit.age.help": {
   "text": "Required: opening the confirmation link creates your account. The platform stores no age; it only asks.",
@@ -23779,7 +23801,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:118"
+  "at": "assets/submit.js:125"
  },
  "submit.area.label": {
   "text": "Area",
@@ -23790,7 +23812,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:134"
+  "at": "assets/submit.js:141"
  },
  "submit.area.natureBased": {
   "text": "nature-based",
@@ -23845,7 +23867,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:171"
+  "at": "assets/submit.js:178"
  },
  "submit.check.fails.one": {
   "text": "One field needs attention.",
@@ -23856,7 +23878,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/submit.js:185"
+  "at": "assets/submit.js:192"
  },
  "submit.check.fails.other": {
   "text": "{count} fields need attention.",
@@ -23867,7 +23889,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/submit.js:185"
+  "at": "assets/submit.js:192"
  },
  "submit.check.name": {
   "text": "Your name, at least two characters.",
@@ -23878,7 +23900,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:170"
+  "at": "assets/submit.js:177"
  },
  "submit.check.prompts": {
   "text": "The prompts are still empty. Write after the colons.",
@@ -23889,7 +23911,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:176"
+  "at": "assets/submit.js:183"
  },
  "submit.check.summary": {
   "text": "A few lines about your idea, so we know where to start.",
@@ -23900,7 +23922,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:175"
+  "at": "assets/submit.js:182"
  },
  "submit.check.title": {
   "text": "A title, at least three characters.",
@@ -23911,7 +23933,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:173"
+  "at": "assets/submit.js:180"
  },
  "submit.download": {
   "text": "Download the file instead",
@@ -23922,7 +23944,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:161"
+  "at": "assets/submit.js:168"
  },
  "submit.email.help": {
   "text": "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
@@ -23933,7 +23955,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:107"
+  "at": "assets/submit.js:111"
+ },
+ "submit.email.helpOwn": {
+  "text": "For our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "55e19e53",
+  "where": [
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/submit.js:110"
  },
  "submit.email.label": {
   "text": "Your e-mail",
@@ -23944,7 +23977,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:107"
+  "at": "assets/submit.js:113"
  },
  "submit.eyebrow": {
   "text": "Submit to the platform",
@@ -24010,7 +24043,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:138"
+  "at": "assets/submit.js:145"
  },
  "submit.group.proposal": {
   "text": "The proposal",
@@ -24021,7 +24054,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:127"
+  "at": "assets/submit.js:134"
  },
  "submit.group.who": {
   "text": "Who you are",
@@ -24043,7 +24076,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:146"
+  "at": "assets/submit.js:153"
  },
  "submit.keep.label": {
   "text": "If my module is published, keep it in the catalogue under my name even after my account is erased.",
@@ -24054,7 +24087,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:145"
+  "at": "assets/submit.js:152"
  },
  "submit.licence": {
   "text": "By sending it you agree that your proposal, if it is published, appears under the licence AGPL-3.0 and under your name: others may then use it, change it and pass it on under the same licence. If you are under 18, a parent or guardian has to agree too. Send only what you hold the rights to, and no personal data of children.",
@@ -24065,7 +24098,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:158"
+  "at": "assets/submit.js:165"
  },
  "submit.links.help": {
   "text": "One link per line; each link begins with https://. The files stay where they are. With an account you can upload a file under «Documents», set it public and use its link here. A word before the link names it.",
@@ -24076,7 +24109,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:140"
+  "at": "assets/submit.js:147"
  },
  "submit.links.label": {
   "text": "Links to your files",
@@ -24087,7 +24120,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:140"
+  "at": "assets/submit.js:147"
  },
  "submit.links.placeholder": {
   "text": "Slides https://…",
@@ -24098,7 +24131,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:139"
+  "at": "assets/submit.js:146"
  },
  "submit.mail.instead": {
   "text": "Mail it instead",
@@ -24109,7 +24142,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:226"
+  "at": "assets/submit.js:233"
  },
  "submit.mail.subject": {
   "text": "Proposal: {title}",
@@ -24120,7 +24153,18 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:226"
+  "at": "assets/submit.js:233"
+ },
+ "submit.mail.where": {
+  "text": "The mail goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "b9f038c9",
+  "where": [
+   "assets/submit.js"
+  ],
+  "part": "shell",
+  "bundle": "ui",
+  "how": "t()",
+  "at": "assets/submit.js:234"
  },
  "submit.name.help": {
   "text": "Published modules carry this name.",
@@ -24153,7 +24197,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:225"
+  "at": "assets/submit.js:232"
  },
  "submit.offline.withFile": {
   "text": "The platform's server is not reachable right now. Your file is safe on this device.",
@@ -24164,7 +24208,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:225"
+  "at": "assets/submit.js:232"
  },
  "submit.prefilled": {
   "text": "Prefilled from your file «{title}» on this device.",
@@ -24186,7 +24230,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:147"
+  "at": "assets/submit.js:154"
  },
  "submit.privacy.link": {
   "text": "privacy on entrosana.com",
@@ -24197,7 +24241,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:148"
+  "at": "assets/submit.js:155"
  },
  "submit.result.confirmed": {
   "text": "Received and confirmed as contribution #{id}.",
@@ -24208,7 +24252,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:209"
+  "at": "assets/submit.js:216"
  },
  "submit.result.failed": {
   "text": "Not sent ({code}). Nothing was stored.",
@@ -24219,7 +24263,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:221"
+  "at": "assets/submit.js:228"
  },
  "submit.result.follow": {
   "text": "Follow its status",
@@ -24230,7 +24274,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:211"
+  "at": "assets/submit.js:218"
  },
  "submit.result.invalid": {
   "text": "Not sent: {error}.",
@@ -24241,7 +24285,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:220"
+  "at": "assets/submit.js:227"
  },
  "submit.result.invalidInput": {
   "text": "Not sent: invalid input.",
@@ -24252,7 +24296,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:220"
+  "at": "assets/submit.js:227"
  },
  "submit.result.received": {
   "text": "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.",
@@ -24263,7 +24307,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:210"
+  "at": "assets/submit.js:217"
  },
  "submit.result.tooMany": {
   "text": "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour.",
@@ -24274,22 +24318,22 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:214"
+  "at": "assets/submit.js:221"
  },
  "submit.result.unsent": {
-  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.",
-  "src": "006f808b",
+  "text": "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.",
+  "src": "a2ef9c40",
   "where": [
    "assets/submit.js"
   ],
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:204"
+  "at": "assets/submit.js:211"
  },
  "submit.rule": {
-  "text": "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, or call ",
-  "src": "3772416b",
+  "text": "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, a mailbox that a large language model (LLM) can read, or call ",
+  "src": "7b57d2d6",
   "where": [
    "assets/submit.js"
   ],
@@ -24307,7 +24351,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:160"
+  "at": "assets/submit.js:167"
  },
  "submit.sending": {
   "text": "Sending…",
@@ -24318,7 +24362,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:192"
+  "at": "assets/submit.js:199"
  },
  "submit.sent": {
   "text": "Sent",
@@ -24329,7 +24373,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:212"
+  "at": "assets/submit.js:219"
  },
  "submit.standing": {
   "text": "The team reads your proposal and writes to you. For your module to be published, you also need contributor standing; you apply for it on your account page.",
@@ -24340,7 +24384,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:154"
+  "at": "assets/submit.js:161"
  },
  "submit.summary.help": {
   "text": "A few lines are enough. Nothing has to be finished; we work it out with you.",
@@ -24351,7 +24395,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:135"
+  "at": "assets/submit.js:142"
  },
  "submit.summary.label": {
   "text": "Proposal",
@@ -24362,7 +24406,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:135"
+  "at": "assets/submit.js:142"
  },
  "submit.summary.placeholder": {
   "text": "Who is it for?\nWhat should they take away?\nIs there something already? A link helps.\nWhere could we help? Review, time, hosting, or someone who knows the subject.",
@@ -24373,7 +24417,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:132"
+  "at": "assets/submit.js:139"
  },
  "submit.title": {
   "text": "Propose a module",
@@ -24395,7 +24439,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:133"
+  "at": "assets/submit.js:140"
  },
  "submit.titleField.label": {
   "text": "Title",
@@ -24406,7 +24450,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:133"
+  "at": "assets/submit.js:140"
  },
  "submit.toast.sent": {
   "text": "Sent to the platform.",
@@ -24417,7 +24461,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/submit.js:213"
+  "at": "assets/submit.js:220"
  },
  "theme.acct.aria": {
   "text": "Your account: {name}",

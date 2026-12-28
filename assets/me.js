@@ -510,7 +510,7 @@
     pic.appendChild(fileIn); edit.insertBefore(pout, edit.firstChild); edit.insertBefore(pic, edit.firstChild);   // Bild zuoberst (2026-12-26): der Knopf stand unter «Save profile» am Ende des Formulars
     fileIn.addEventListener("change", function () {
       var f = fileIn.files && fileIn.files[0]; if (!f) return;
-      if (!/^image\//.test(f.type)) { note(pout, "warn", I18N.t("me.pic.notImage", "That is not an image.")); return; }
+      if (!/^image\//.test(f.type)) { note(pout, "warn", I18N.t("me.pic.notImage", "This browser does not recognise that file as a picture. A JPEG, PNG or WebP picture works.")); return; }
       note(pout, "idle", I18N.t("me.pic.reading", "Reading the picture…"));
       var rd = new FileReader();
       rd.onerror = function () { note(pout, "warn", I18N.t("me.pic.readFile", "The browser could not read that file.")); };
@@ -596,16 +596,16 @@
       api("/api/me/modules").then(function (r) {
         if (r.s !== 200) throw new Error("no list");   // ein Fehler des Dienstes ist keine leere Liste (zweite Durchsicht): der Satz steht im catch
         ml.textContent = ""; var items = r.j.items || [];
-        if (r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As team you may edit every module of the catalogue.")), ml);
+        if (r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As the owner you can edit every module in the catalogue.")), ml);
         if (!items.length) { var np = el("p", "quiet"); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.before", "No published module under your name yet. "))); var npa = el("a", null, I18N.t("me.modules.empty.link", "Propose a module")); npa.href = "/contribute/submit"; np.appendChild(npa); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.after", " to start one."))); ml.appendChild(np); return; }
         items.forEach(function (m) { ml.appendChild(row(m.url, I18N.t("cat.modules." + m.slug + ".title", m.title), [I18N.area(m.area), I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
       }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The platform's server is not reachable; the list waits."))); });
     }
 
     // Oversight: Zahl und Weg, die Listen selbst stehen in der Leiste.
-    var so = psect(I18N.t("me.oversight.title", "Overview"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "What is yours and where it lives. The lists themselves are in the rail."));
+    var so = psect(I18N.t("me.oversight.title", "Overview"), I18N.t("me.oversight.open", "Open projects"), "/projects", I18N.t("me.oversight.sub", "Your projects are in the menu, your services on their own page."));
     var ol = el("div", "rowlist"); so.appendChild(ol);
-    ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.t("me.oversight.projectsOpen", "{n} · {open} open", { n: begun.length, open: openSteps }) : String(begun.length)));
+    ol.appendChild(row("/projects", I18N.t("me.oversight.projects", "Projects"), I18N.t("me.oversight.projectsSub", "on this device, with their steps"), openSteps ? I18N.tn("me.oversight.projectsOpen", openSteps, "{n} · {open} open step", "{n} · {open} open steps", { n: begun.length, open: openSteps }) : String(begun.length)));
     var svcRow = row("/services", I18N.t("me.oversight.services", "Running services"), I18N.t("me.oversight.servicesSub", "what you asked the platform to watch"), "—"); ol.appendChild(svcRow);
     api("/api/me/services").then(function (r) { if (r.s === 200) svcRow.querySelector(".row2__m").textContent = String((r.j.items || []).length); }).catch(function () {});
     var oa = el("div", "actions"); var np2 = el("a", "btn btn--ghost", I18N.t("me.oversight.new", "New project")); np2.href = "/project?new=1"; oa.appendChild(np2); so.appendChild(oa);

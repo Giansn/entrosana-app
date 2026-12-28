@@ -72,14 +72,16 @@
   var price = el("p", "submit__licence", t("request.price", "You get a priced proposal before anything starts. We agree on the price together, according to your income; no one should have to go without our services for lack of money.")); price.id = "request-price";
   function forKind() {
     fKind.baseHelp = whereTo(kind.value); fKind.help.textContent = fKind.baseHelp;
+    mailto.href = "mailto:" + (toSygnif(kind.value) ? "sygnif" : "info") + "@entrosana.com";   // der Brief geht dorthin, wo der Satz unter der Auswahl es sagt (2026-12-28)
     price.hidden = toSygnif(kind.value) || kind.value === "other"; if (price.hidden) go.removeAttribute("aria-describedby"); else go.setAttribute("aria-describedby", price.id);
   }
   kind.addEventListener("change", forKind);
   var fs = el("fieldset"); [fName, fEmail, fOrg, fKind, fText].forEach(function (f) { fs.appendChild(f); }); form.appendChild(fs);   // Gruppe: gleicher Abstand wie im Vorschlagsformular
   form.appendChild(price);
   var hp = el("input", "hp"); hp.name = "website"; hp.tabIndex = -1; hp.autocomplete = "off"; hp.setAttribute("aria-hidden", "true"); form.appendChild(hp);
+  var mailto = el("a", "btn btn--ghost", t("request.mail", "Write a mail instead"));
   var actions = el("div", "actions"); var go = el("button", "btn", t("request.send", "Send the request")); go.type = "submit"; actions.appendChild(go); forKind();
-  var mailto = el("a", "btn btn--ghost", t("request.mail", "Write a mail instead")); mailto.href = "mailto:info@entrosana.com"; actions.appendChild(mailto); form.appendChild(actions);
+  actions.appendChild(mailto); form.appendChild(actions);
   out = el("div", "submit__out"); out.setAttribute("role", "status"); out.setAttribute("aria-live", "polite"); form.appendChild(out);
 
   form.addEventListener("submit", function (ev) {
@@ -106,7 +108,7 @@
         else if (r.s === 429) { unlock(); note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: I.said(r.j) || r.s })); }
       })
-      .catch(function () { unlock(); note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com or call {phone}.", { phone: PHONE })); });
+      .catch(function () { unlock(); note("idle", t("request.offline", "The platform's server is not reachable right now. Write to info@entrosana.com, a mailbox that a large language model (LLM) can read, or call {phone}.", { phone: PHONE })); });
   });
   // Meldung zu einem Modul (2026-09-09): der Verweis steht im Text, die Art ist vorgewählt.
   var mod = q.get("module");

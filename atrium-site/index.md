@@ -15,4 +15,4 @@ The Atrium is the coming forum of the entrosana platform: the place to talk abou
 
 ## Until then
 
-Questions go to [info@entrosana.com](mailto:info@entrosana.com) or through the [request form](https://entrosana.app/request). To report a module, use **Report this module** on its page.
+Questions go to [info@entrosana.com](mailto:info@entrosana.com), a mailbox that a large language model (LLM) can read, or through the [request form](https://entrosana.app/request). To report a module, use **Report this module** on its page.

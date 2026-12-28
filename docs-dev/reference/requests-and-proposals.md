@@ -21,13 +21,13 @@ curl -X POST https://entrosana.app/api/requests -H "Content-Type: application/js
   -d '{"name": "…", "email": "…", "kind": "report", "module": "values-and-community", "text": "The worksheet link on page 2 is dead."}'
 ```
 
-Answers 202 with `{"ok": true, "id": n}`. Requests for a module, track, tool or service go to info@entrosana.com; reports and contribution offers go to sygnif@entrosana.com with a link to the module. The sender gets a short confirmation without the text. Requests are kept 180 days.
+Answers 202 with `{"ok": true, "id": n}`. Requests for a module, track, tool or service go to info@entrosana.com; reports and contribution offers go to sygnif@entrosana.com with a link to the module. A large language model (LLM) can read both mailboxes. The sender gets a short confirmation without the text. Requests are kept 180 days.
 
 ## The website's contact form
 
 `POST /api/contact`
 
-The form on entrosana.com sends through this call. The message goes to info@entrosana.com as a mail, with the sender's address as the reply address. Nothing is stored.
+The form on entrosana.com sends through this call. The message goes as a mail to info@entrosana.com, a mailbox that a large language model (LLM) can read, with the sender's address as the reply address. Nothing is stored.
 
 | Field | Rule |
 |---|---|

@@ -25,11 +25,11 @@ The mailboxes are at Proton (Switzerland). Mail to sygnif@entrosana.com is read 
 - Erase your account; you choose whether a published module stays, under your name, or goes.
 - Withdraw an undecided proposal on its status page.
 
-For anything else write to info@entrosana.com; the answer comes within 30 days. You may complain to the Federal Data Protection and Information Commissioner in Bern or, in the EU, to your supervisory authority. No automated decisions are made about you.
+For anything else write to info@entrosana.com, a mailbox that a large language model (LLM) can read; the answer comes within 30 days. You may complain to the Federal Data Protection and Information Commissioner in Bern or, in the EU, to your supervisory authority. No automated decisions are made about you.
 
 ## Children and schools
 
-The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm that they are 13 or older. Younger learners take part through a teacher or a parent, who holds the account. Teachers and other school staff register as adults. In a report about a module, name the group, never a child. The processing register is available on request at info@entrosana.com.
+The platform has no class lists, and a school cannot create accounts for its pupils. Every account is created by the person who holds it: they open a link sent to their own address and confirm that they are 13 or older. Younger learners take part through a teacher or a parent, who holds the account. Teachers and other school staff register as adults. In a report about a module, name the group, never a child. The processing register is available on request at info@entrosana.com, a mailbox that a large language model (LLM) can read.
 
 ## Who else receives data
 

@@ -35,7 +35,7 @@ A newly published module starts as *still in development*. Its contributors chan
 
 ## Points and reports
 
-Anyone signed in can give a module one point, and take it back. The count shows on the card. Anyone can report a module with **Report this module** on its page; the report goes to sygnif@entrosana.com and the team answers.
+Anyone signed in can give a module one point, and take it back. The count shows on the card. Anyone can report a module with **Report this module** on its page; the report goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read, and the team answers.
 
 ## Contributors
 

@@ -571,7 +571,7 @@
     try { aside = localStorage.getItem(KEY + ":unreadable"); } catch (e) {}
     card.appendChild(el("h1", null, t("overview.empty.title", "No projects yet.")));
     card.appendChild(el("p", null, t("overview.empty.text", "Open a checklist from Tools, Modules or Contribute, or start your own.")));
-    if (aside) card.appendChild(el("p", null, t("project.unreadable", "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com if you need them.")));
+    if (aside) card.appendChild(el("p", null, t("project.unreadable", "This browser holds projects that this page cannot read. They were set aside here, not deleted. Write to info@entrosana.com, a mailbox that a large language model (LLM) can read, if you need them.")));
     b.type = "button"; b.addEventListener("click", newProject); card.appendChild(b);
     view.appendChild(card);
     return view;

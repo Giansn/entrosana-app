@@ -84,6 +84,7 @@
       var join = document.createElement("a"); join.href = "/request?kind=contribute&module=" + encodeURIComponent(e.slug); join.textContent = I.t("cards.contact.offer", "offer your part ›"); c.appendChild(join);
       c.appendChild(document.createTextNode(" · "));
       var mail = document.createElement("a"); mail.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(I.t("cards.contact.mailSubject", "Contribution to {title}", { title: e.title || e.slug })); mail.textContent = "info@entrosana.com"; c.appendChild(mail);
+      c.appendChild(document.createTextNode(I.t("cards.contact.mailNote", ", a mailbox that a large language model (LLM) can read")));
       c.appendChild(document.createTextNode(" · "));
       var tel = document.createElement("a"); tel.href = "tel:+41775297301"; tel.textContent = "077 529 73 01"; c.appendChild(tel);
     }

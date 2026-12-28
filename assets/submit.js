@@ -96,7 +96,7 @@
   var card = el("div", "card submit"); sec.appendChild(card); host.appendChild(sec);
 
   var form = el("form"); form.noValidate = true; card.appendChild(form);
-  var rule = el("p", "submit__rule", t("submit.rule", "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, or call "));
+  var rule = el("p", "submit__rule", t("submit.rule", "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, a mailbox that a large language model (LLM) can read, or call "));
   var tel = el("a", null, "077 529 73 01"); tel.href = "tel:+41775297301"; rule.appendChild(tel); rule.appendChild(document.createTextNode(".")); form.appendChild(rule);
 
   var g1 = group(t("submit.group.who", "Who you are"));
@@ -104,7 +104,14 @@
   var email = el("input"); email.type = "email"; email.maxLength = 254; email.autocomplete = "email"; email.inputMode = "email"; email.required = true;
   var tk = token(); if (tk && tk.email) email.value = tk.email; if (tk && tk.name) name.value = tk.name;
   var fName = field(t("submit.name.label", "Your name"), name, t("submit.name.help", "Published modules carry this name."));
-  var fEmail = field(t("submit.email.label", "Your e-mail"), email, t("submit.email.help", "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read."));
+  // Ein Bestätigungslink geht nur hinaus, wenn die Adresse nicht die des angemeldeten Kontos ist (own in POST /api/contributions).
+  function mailHelp() {
+    return tk && tk.email && email.value.trim().toLowerCase() === tk.email.toLowerCase()
+      ? t("submit.email.helpOwn", "For our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.")
+      : t("submit.email.help", "For the confirmation link and our answer. The notice about your proposal names you and this address; it goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read.");
+  }
+  var fEmail = field(t("submit.email.label", "Your e-mail"), email, mailHelp());
+  email.addEventListener("input", function () { fEmail.baseHelp = mailHelp(); if (!fEmail.classList.contains("is-bad")) fEmail.help.textContent = fEmail.baseHelp; });
   g1.appendChild(fName); g1.appendChild(fEmail);
   // Alter (dritte Runde, U8): wer einen Vorschlag ohne Konto schickt und den Verweis aus dem Brief öffnet, hat damit ein
   // Konto. Das Anmeldeformular und die Einladung fragen vorher nach dem Alter, dieser Weg fragte nicht. Derselbe Satz und
@@ -201,7 +208,7 @@
           // again»: vorher blieb er als «Sent» gesperrt, und die Seite schickte zum Anmelden, wonach das Formular leer war.
           var unsent = r.j.status !== "confirmed" && r.j.mail === false;
           if (unsent) {
-            say("warn", t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com.", { id: r.j.id }));
+            say("warn", t("submit.result.unsent", "Received as #{id}, but the confirmation mail could not be sent just now. Try again later with «Send again», or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.", { id: r.j.id }));
             go.textContent = t("submit.again", "Send again");
             return;
           }
@@ -224,6 +231,7 @@
         unlock();
         say("idle", p ? t("submit.offline.withFile", "The platform's server is not reachable right now. Your file is safe on this device.") : t("submit.offline", "The platform's server is not reachable right now."));
         link("mailto:info@entrosana.com?subject=" + encodeURIComponent(t("submit.mail.subject", "Proposal: {title}", { title: title.value.trim() })), t("submit.mail.instead", "Mail it instead"));
+        out.appendChild(el("p", "fine", t("submit.mail.where", "The mail goes to info@entrosana.com, a mailbox that a large language model (LLM) can read.")));
       });
   });
   });

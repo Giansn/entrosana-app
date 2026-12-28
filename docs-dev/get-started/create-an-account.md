@@ -22,4 +22,4 @@ Every device signs in the same way, with its own link. When a device signs in to
 - **No mail.** The address may be mistyped, or a limit is reached; the page then says how long to wait.
 - **Link expired.** Ask for a new one; a link works only once and only for 20 minutes.
 - **Wrong address registered.** Erase the account from the **Danger zone** on the account page and register again.
-- **A new address for an account you keep.** The sign-in address cannot be changed on the account page. Write to info@entrosana.com from the address you sign in with and name the new one.
+- **A new address for an account you keep.** The sign-in address cannot be changed on the account page. Write to info@entrosana.com, a mailbox that a large language model (LLM) can read, from the address you sign in with and name the new one.

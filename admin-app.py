@@ -1574,7 +1574,7 @@ def dash():
     eingang = (
         _zeile("Beiträge", f"{n(z, 'beitraege_offen')} offen, {n(z, 'beitraege')} insgesamt", "/contributions", warn=bool(z.get("beitraege_offen")))
         + _zeile("Bewerbungen", f"{n(z, 'bewerbungen')} offen", "/applications", warn=bool(z.get("bewerbungen")))
-        + _zeile("Anfragen", f"{n(z, 'anfragen')} offen; sie gingen auch an info@", "/requests", warn=bool(z.get("anfragen")))
+        + _zeile("Anfragen", f"{n(z, 'anfragen')} offen; sie gingen auch als Mail hinaus", "/requests", warn=bool(z.get("anfragen")))
         + _zeile("Einladungen", f"{n(z, 'einladungen_offen')} noch nicht angenommen, {n(z, 'einladungen')} insgesamt", "/invites")
         + _zeile("Konten", f"{n(z, 'konten')} Personen; {n(z, 'dateien')} Dateien, {_mb(z['dateien_bytes'])} von {_mb(z['quota'])} je Konto", "/accounts")
         + _zeile("Module aus Beiträgen", f"{n(z, 'module')} Module, {n(z, 'punkte')} Punkte", "/modules")
@@ -2729,7 +2729,7 @@ def requests_list(alle=False):
         rows += (f"<tr><td class='mono'>#{rid}</td><td><b>{html.escape(r.get('name') or '')}</b><br><span class='mono'>{html.escape(r.get('email') or '')}</span>"
                  f"{('<br>' + html.escape(r.get('org'))) if r.get('org') else ''}</td><td class='mono'>{html.escape(r.get('kind') or '')}</td>"
                  f"<td><pre style='white-space:pre-wrap;margin:0'>{html.escape(r.get('text') or '')}</pre></td>"
-                 f"<td class='mono'>{_hub_wann(r.get('created'))}<br>{'Mail an info@ ' + _hub_wann(r.get('mailed')) if r.get('mailed') else '<span class=\'err\'>Mail nicht belegt</span>'}"
+                 f"<td class='mono'>{_hub_wann(r.get('created'))}<br>{'Mail an ' + ('sygnif@ ' if r.get('kind') in ('report', 'contribute') else 'info@ ') + _hub_wann(r.get('mailed')) if r.get('mailed') else '<span class=\'err\'>Mail nicht belegt</span>'}"
                  f"{('<br>erledigt ' + _hub_wann(r.get('handled'))) if r.get('handled') else ''}</td><td>{knopf} <span id='m{rid}' class='mono'></span></td></tr>")
     umschalter = ("<p class='mono'>" + ("<a href='/requests'>nur offene</a>" if alle else "<a href='/requests?all=1'>alle, auch erledigte</a>") + "</p>")
     tab = f"<table><tr><th></th><th>Person</th><th>Art</th><th>Anfrage</th><th>wann</th><th></th></tr>{rows}</table>" if items else "<p class='mono'>keine</p>"
@@ -2738,7 +2738,7 @@ def requests_list(alle=False):
               "fetch('/api/requests/'+id+'/handled',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({handled:h})})"
               ".then(function(x){return x.json()}).then(function(j){if(j.ok){location.reload();}else{m.textContent=j.error||'Fehler';m.className='err';}})"
               ".catch(function(){m.textContent='Dienst nicht erreichbar';m.className='err';});});});</script>")
-    return page("Anfragen", _hub_kopf("Anfragen") + "<p class='note'>Anfragen gingen als Mail an info@entrosana.com; hier steht der Eingang 180 Tage. «erledigt» ist eine Marke, keine Löschung.</p>" + umschalter + tab + script)
+    return page("Anfragen", _hub_kopf("Anfragen") + "<p class='note'>Anfragen gingen als Mail an info@entrosana.com, Meldungen zu einem Modul und Angebote zur Mitarbeit an sygnif@entrosana.com; hier steht der Eingang 180 Tage. «erledigt» ist eine Marke, keine Löschung.</p>" + umschalter + tab + script)
 
 
 class H(BaseHTTPRequestHandler):

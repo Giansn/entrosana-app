@@ -215,7 +215,7 @@
     if (!aktiv.length) {
       var leer = el("div", "card ov__none");
       leer.appendChild(el("p", "h3", I.t("overview.none.title", "Nothing open.")));
-      leer.appendChild(el("p", "ov__m", I.t("overview.none.text", "Every project is archived. Restore one below, or start a new one from the rail.")));
+      leer.appendChild(el("p", "ov__m", I.t("overview.none.text", "Every project is archived. Restore one below, or start a new one from the menu.")));
       host.appendChild(leer);
     }
 
