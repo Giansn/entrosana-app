@@ -104,6 +104,7 @@
       if (a.text) I.put(line, a); else { line.textContent = job; line.removeAttribute("lang"); line.removeAttribute("dir"); }   // ohne Zeile springt die Rolle ein, in der Sprache der Seite
       I.put(place, l); I.put(bio, b); line.hidden = !line.textContent; if (about) about.hidden = !b.text;
       if (fPlace) fPlace.hidden = !l.text; if (fWork) fWork.hidden = !a.text;   // die ganze Zeile, mit ihrer Beschriftung
+      grid.className = [].some.call(main.children, function (s) { return !s.hidden; }) ? "pgrid pgrid--side" : "pgrid";
       also.textContent = ""; also.appendChild(document.createTextNode(t("profile.also", "Also in:") + " "));
       all.filter(function (x) { return x !== now; }).forEach(function (x, i) {
         var s = el("button", "hero__lang", langName(x)); s.type = "button"; s.lang = x; if (i) also.appendChild(document.createTextNode(" · ")); also.appendChild(s);
@@ -129,8 +130,8 @@
     // meistens noch auf dem ersten Bildschirm (Leser, 2026-12-28: bei 390 × 664 endete «Portfolio» bei 454 px und seine Adresse erst bei 782).
     var act = el("div", "hero__act"), cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
-    // link»): der erste Knopf im Kopf, und nur, wenn das Konto eine Adresse eingetragen hat. Er steht über «Contact» auf der
-    // Höhe des Namens (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»), am Telefon neben ihm.
+    // link»): der erste Knopf im Kopf, und nur, wenn das Konto eine Adresse eingetragen hat. Er steht auf der Höhe des Namens
+    // (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»), «Contact» neben oder unter ihm, je nach Platz.
     // Wohin er führt, steht in der Zeile «Portfolio» der Angaben, zu lesen, bevor jemand klickt; ist die Adresse lang,
     // wenigstens der ganze Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
     if (HTTPS.test(p.portfolio_url || "")) {
@@ -162,14 +163,16 @@
     var fPlace = any("place") ? fact(t("profile.fact.place", "Place"), place) : null;
     if (pr.langs && pr.langs.length) fact(t("profile.fact.langs", "Languages"), el("span", null, pr.langs.map(langName).join("\u00a0· ")));   // der Punkt bleibt am Ende der Zeile, wenn sie umbricht
     if (p.since) fact(t("profile.fact.since", "Joined"), el("span", null, dmy(p.since)));
-    sec.appendChild(facts);
+    // Die Angaben und die Abschnitte: in einem breiten Fenster nebeneinander, sonst untereinander (portfolio.css). Nebeneinander nur, wenn ein Abschnitt zu sehen ist; tell() sieht jedes Mal
+    // nach, denn die Biographie kann in einer Sprachfassung fehlen.
+    var grid = el("div", "pgrid"), main = el("div", "pmain"); grid.appendChild(facts); grid.appendChild(main); sec.appendChild(grid);
 
     var fmt = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; };
 
     // Portfolio (Eigentümer 2026-12-27: «clear field for links, pdfs, works papers and informations»): jeder Teil hat
     // eine Überschrift und steht nur da, wenn er etwas enthält; über jedem steht eine Linie (portfolio.css). Wie viele
     // Einträge es sind, sieht man: die Zahl neben der Überschrift ist weg (2026-12-28).
-    function part(title) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); s.appendChild(h); sec.appendChild(s); return s; }
+    function part(title) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); s.appendChild(h); main.appendChild(s); return s; }
 
     // Die Abschnitte (028, 2026-12-27): jeder ist eine Funktion, gezeichnet in der Reihenfolge, die die Person gewählt
     // hat (p.sections: nur die eingeschalteten). Ein ausgeschalteter Abschnitt kommt vom Dienst schon leer; einer ohne

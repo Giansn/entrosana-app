@@ -120,23 +120,41 @@ test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder s
 // Eigentümer: «too squished. learn from other portfolio websites», «mach auch die trennung zwischen den verschiedenen kategorieren klarer». Ihr Aussehen steht in portfolio.css, das auch
 // /me lädt. Gemessen wurde in Chromium, Firefox und WebKit bei 13 Breiten, mit grösseren Buchstaben und quer am Telefon (launch/pruefung-release/profil-luft/profil-check.cjs).
 const pageCss = readFileSync(join(ROOT, "assets", "portfolio.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const own = (selector, css = pageCss) => new RegExp("(?:^|[}{\\n])\\s*" + selector.replace(/[.[\]>*]/g, "\\$&") + "\\{([^{}]*)\\}").exec(css)?.[1];
+const own = (selector, css = pageCss) => new RegExp("(?:^|[}{\\n])\\s*" + selector.replace(/[.[\]>*()+]/g, "\\$&") + "\\{([^{}]*)\\}").exec(css)?.[1];
 const at = (query) => new RegExp("@media " + query.replace(/[.()]/g, "\\$&") + "\\{((?:[^{}]*\\{[^{}]*\\})*)").exec(pageCss)?.[1];   // die Regeln, die nur in solchen Fenstern gelten
-// Der eigentliche Wunsch des Eigentümers. Ein Leser nahm die Linie weg, dann die Luft, und kein Test merkte es (2026-12-28).
-test("öffentliche seite: über jedem abschnitt steht eine linie, mit luft davor und danach; breit steht die überschrift neben dem inhalt", () => {
-  const wide = at("(min-width:56.25em)"), room = (body) => /(?:^|\s)padding:([\d.]+)rem 0 ([\d.]+)rem;? /.exec(body).slice(1).map(Number);
-  assert.match(own(".solo--page .psect"), /border-top:1px solid var\(--line-ui\)/); assert.match(own(".pfr"), /border-top:1px solid var\(--line-ui\)/, "auch über dem Hinweis am Fuss");
-  for (const css of [pageCss, wide]) for (const n of room(own(".solo--page .psect", css))) assert.ok(n >= 2, `${n}rem Luft sind zu wenig`);
-  assert.match(own(".solo--page .psect", wide), /display:grid; grid-template-columns:repeat\(3, minmax\(0,1fr\)\)/); assert.match(own(".solo--page .psect > *", wide), /grid-column:2 \/ -1/); assert.match(own(".solo--page .psect > .psect__h", wide), /grid-column:1;/);
-  // Keine andere Regel nimmt Linie oder Luft wieder weg, auch nicht in der gemeinsamen Datei.
-  const said = [...(plain + pageCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, list, body]) => /border|padding/.test(body) && list.split(",").some((x) => /\.psect(?![\w-])[^\s>+~]*$/.test(x.trim()))).map(([, list]) => list.trim());
-  assert.deepEqual(said, [".solo--page .psect", ".solo--page .psect"]);
+// Alle Regeln, die an einem dieser Teile selbst hängen und etwas zu «what» sagen, aus beiden Dateien: so fällt auch eine auf, die anderswo steht und etwas wieder wegnimmt.
+const about = (part, what) => [...(plain + pageCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, list, body]) => what.test(body) && list.split(",").some((x) => new RegExp("\\." + part + "(?![\\w-])[^\\s>+~]*$").test(x.trim()))).map(([, list]) => list.trim());
+const FIRST = ".solo--page .pgrid--side .psect:first-child, .solo--page .pgrid--side .psect[hidden]:first-child + .psect";
+// Eigentümer am Abend: «use the trennlinien that are on com for the portfolio separations». Ein Leser nahm die frühere Linie weg, und kein Test merkte es (2026-12-28).
+test("öffentliche seite: die auslaufende linie von entrosana.com trennt die teile der seite, und nur die teile", () => {
+  const LINE = ".pgrid, .solo--page .psect, .pfr", tone = (selector) => Number(/--trenn-ton:color-mix\(in srgb, var\(--seal\) (\d+)%, transparent\)/.exec(own(selector))[1]);
+  assert.equal(own(LINE).trim(), "border-top:1px solid var(--line-ui); border-image:var(--trenn) 1", "unter dem Kopf, über jedem Abschnitt, über dem Hinweis am Fuss");
+  assert.match(own(".solo--page"), /--trenn:linear-gradient\(90deg, transparent, var\(--trenn-ton\) 18%, var\(--trenn-ton\) 82%, transparent\)/, "sie läuft an beiden Enden aus, wie dort");
+  assert.equal(tone(':root[data-theme="light"] .solo--page'), 60, "hell wie dort"); assert.ok(tone(".solo--page") >= 40, "im Dunkeln trennt sie allein, denn der Grund wechselt nicht: 26 % wie dort wären zu schwach");
+  assert.equal(at("(forced-colors:active)").trim(), ".solo--page{ --trenn:none }", "mit erzwungenen Farben gilt die feste Linie darunter");
+  // Keine andere Regel nimmt sie weg, ausser beim ersten Abschnitt neben den Angaben, und zwischen den Angaben steht keine: sonst sähe man nicht mehr, wo ein Teil aufhört.
+  assert.deepEqual(about("psect", /border/), [LINE, FIRST]); assert.deepEqual(about("pgrid", /border/), [LINE]); assert.deepEqual(about("pfr", /border/), [LINE]);
+  for (const part of ["pfact", "pfacts", "pmain", "pgrid--side"]) assert.deepEqual(about(part, /border|outline|box-shadow|background/), [], part);
+});
+// «its to lose. much space not used. make it more dense but not too stuffed»; am Morgen hiess es noch «too squished». Zwischen 1.2 und 2rem liegt beides nicht.
+test("öffentliche seite: vor und nach jeder linie ist luft, aber nicht zu viel", () => {
+  const room = (css) => /(?:^|\s)padding:([\d.]+)rem 0 ([\d.]+)rem /.exec(own(".solo--page .psect", css)).slice(1).map(Number);
+  for (const css of [pageCss, at("(min-width:45em)")]) for (const n of room(css)) assert.ok(n >= 1.2 && n <= 2, `${n}rem neben der Linie`);
+  assert.deepEqual(about("psect", /padding/), [".solo--page .psect", ".solo--page .psect", FIRST]);
+  for (const [selector, css] of [[".pgrid"], [".pfr"], [".pgrid--side", at("(min-width:56.25em)")]]) { const n = Number(/(?:margin|padding)-top:([\d.]+)rem/.exec(own(selector, css))[1]); assert.ok(n >= 1 && n <= 2, `${selector}: ${n}rem`); }
+});
+// Vorher stand links ein leeres Drittel unter den Überschriften.
+test("öffentliche seite: in einem breiten fenster stehen die angaben links neben den abschnitten, und der erste beginnt ohne eigene linie", () => {
+  const wide = at("(min-width:56.25em)"); assert.match(own(".pgrid--side", wide), /display:grid; grid-template-columns:17rem minmax\(0,1fr\); gap:0 3rem; align-items:start;/); assert.match(own(".pgrid--side .pfacts", wide), /grid-template-columns:minmax\(0,1fr\);/);
+  assert.equal(own(FIRST, wide)?.trim(), "padding-top:0; border-top:0", "er steht gleich unter der Linie des Kopfs, auch wenn vor ihm die Biographie fehlt"); assert.doesNotMatch(pageCss.replace(wide, ""), /pgrid--side/, "schmaler steht alles untereinander, und jeder Abschnitt hat seine Linie");
 });
 // «portfolio butten should be on hight of name» (Eigentümer, 2026-12-28): die Mitte des Knopfs liegt auf der Mitte der ersten Zeile des Namens. Die vier Zahlen dafür stehen in vier Regeln.
 test("öffentliche seite: ab 45em stehen die knöpfe rechts auf der höhe des namens", () => {
   const wide = at("(min-width:45em)"), num = (selector, what) => Number(new RegExp("(?:^|\\s)" + what + "([\\d.]+)").exec(own(selector))[1]), above = (num(".hero__kind", "line-height:") + num(".hero__kind", "margin:0 0 ")).toFixed(2);
   assert.match(own(".hero__id", wide), /flex-basis:14rem/, "die Texte lassen rechts Platz"); assert.match(own(".hero__act"), /flex:1 1 15rem/);
   assert.ok(own(".hero__act", wide).includes(`margin-top:calc(${above}rem + max(0px, (var(--step-3) * ${num(".hero__name", "line-height:")} - ${num(".hero__act .btn", "min-height:")}rem) / 2))`), own(".hero__act", wide));
+  // Ab 62em nebeneinander, damit der Kopf niedrig bleibt; nur bei einer Person. Der zweite Knopf einer Organisation ist lang und nähme ihrem Namen den Platz.
+  const row = at("(min-width:62em)"), person = ".hero:not(.hero--org) .hero__act"; assert.match(own(person, row), /flex:0 1 auto; justify-content:flex-end/); assert.match(own(person + " .btn", row), /flex:none;/); assert.equal(row.split("{").length - 1, 2, "für eine Organisation gilt hier nichts");
 });
 test("öffentliche seite: der satz unter dem namen einer organisation ist so gut zu lesen wie gewöhnlicher text", () => {
   const body = own(".pfn"); assert.ok(Number(/font-size:([\d.]+)rem/.exec(body)[1]) >= 0.9, body); assert.match(body, /color:var\(--ink-2\)/); assert.doesNotMatch(body, /opacity|display|visibility|max-height|overflow/);
@@ -149,7 +167,7 @@ test("öffentliche seite: sie zeichnet Rubriken, Zeilen und Zeitleiste anders al
   const pages = readdirSync(ROOT).filter((f) => f.endsWith(".html") && readFileSync(join(ROOT, f), "utf8").includes("solo--page")); assert.deepEqual(pages, ["contributor.html"], "nur die öffentliche Seite trägt die Klasse");
 });
 test("öffentliche seite: vom früheren kopf ist nichts übrig, und die gemeinsame datei weiss nichts vom neuen", () => {
-  assert.doesNotMatch(plain, /\.(hero|fact2|facts2|bio|pfact|pfacts)(--|__|\b)/); for (const f of ["portfolio.css", "profile.js"]) assert.doesNotMatch(readFileSync(join(ROOT, "assets", f), "utf8"), /hero--pf|hero__(meta|contact|wide)|facts2|fact2|pfb__a/, f);
+  assert.doesNotMatch(plain, /\.(hero|fact2|facts2|bio|pfact|pfacts|pgrid|pmain)(--|__|\b)/); for (const f of ["portfolio.css", "profile.js"]) assert.doesNotMatch(readFileSync(join(ROOT, "assets", f), "utf8"), /hero--pf|hero__(meta|contact|wide)|facts2|fact2|pfb__a/, f);
 });
 test("öffentliche seite: was in einer sprachfassung fehlt, ist auch wirklich weg", () => {
   // Zeile und Abschnitt sind Raster, und «display:grid» ist stärker als das Attribut hidden: ohne diese Regeln stünde eine Beschriftung ohne Wert da, eine Überschrift ohne Text.
@@ -160,7 +178,7 @@ test("öffentliche seite: fehlt neben den texten der platz, weichen die knöpfe 
   // Ohne eigene Mindestbreite verlangt die Spalte die Breite ihres längsten Wortes, höchstens die ganze Reihe; «anywhere» beim Namen oder «min-width:0» an der Spalte nähme ihr das.
   assert.match(own(".hero__id"), /max-width:100%/); assert.doesNotMatch(own(".hero__id"), /min-width/); assert.match(own(".hero__name"), /overflow-wrap:break-word/); assert.match(own(".hero__act .btn"), /white-space:normal/, "auch ein langer Knopf bricht um, statt hinauszuragen");
   const asked = [...pageCss.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)/g)].filter(([, , body]) => /\.hero|\.pfact|\.solo--page/.test(body)).map((m) => m[1]);
-  assert.deepEqual(asked, ["(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:30em) and (max-height:26em)", "(min-width:30em) and (max-width:44.99em) and (max-height:26em)", "(min-width:45em) and (max-width:59.99em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
+  assert.deepEqual(asked, ["(forced-colors:active)", "(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:62em)", "(min-width:30em) and (max-height:26em)", "(min-width:30em) and (max-width:44.99em) and (max-height:26em)", "(min-width:45em) and (max-width:59.99em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
   // Ein Telefon quer: das Bild ist klein und steht nah bei den Texten. Mit dem grossen fiel ein langer Name darunter, und der Satz über die Organisation lag bei 568 × 320 unter dem Rand (Leser, 2026-12-28).
   const low = at("(min-width:30em) and (max-height:26em)"); assert.match(own(".hero", low), /column-gap:1\.4rem/); assert.match(own(".hero__av", low), /width:4\.6rem; height:4\.6rem/); assert.match(own(".hero__id", low), /flex-basis:14rem/);
   // Dort stehen die Knöpfe unter den Texten, sonst nehmen sie ihnen den Platz und der Satz ist auch bei gewöhnlichen Namen abgeschnitten. Über 45em nur bei einer Organisation: eine Person behält

@@ -351,7 +351,6 @@ test("öffentliche seite: die angaben stehen beschriftet in einer liste, jede ei
   const list = p.all((n) => n.className === "pfacts"); assert.equal(list.length, 1); assert.equal(list[0].tag, "dl"); for (const d of list[0].children) assert.deepEqual([d.tag, ...d.children.map((c) => c.tag)], ["div", "dt", "dd"]);
   assert.equal(p.text().split("01.12.2026").length, 2, "das Datum des Beitritts steht einmal da"); assert.doesNotMatch(p.text(), /on the platform since|public entr|\d published/);
   // Die Liste steht zwischen dem Kopf und dem ersten Abschnitt.
-  const row = list[0].parentNode.children.map((n) => n.className); assert.deepEqual(row.slice(0, 3), ["hero", "pfacts", "psect"]);
   // Wer nichts angegeben hat, zeigt nur, wie man ihn erreicht und seit wann er dabei ist: keine leere Beschriftung.
   const bare = await shown({ ...PROFILE, kind: "person", sections: [], links: [], works: [], profile: { org: "", role: "", about: "", bio: "", place: "", website: "", langs: [] } }); assert.deepEqual(bare.errors, []);
   assert.deepEqual(facts(bare), [["Contact", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"], ["Joined", "01.12.2026"]]);
@@ -359,6 +358,15 @@ test("öffentliche seite: die angaben stehen beschriftet in einer liste, jede ei
   const school = await shown({ ...PROFILE, kind: "person", profile: { ...PROFILE.profile, org: "Schule am See" } }); assert.deepEqual(facts(school).slice(0, 2), [["Contact", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"], ["School or organisation", "Schule am See"]]);
   // Ohne eine Zeile über sich steht die Rolle gross unter dem Namen, und dann nicht noch einmal in der Liste.
   const role = await shown({ ...person, profile: { ...person.profile, about: "" } }); assert.equal(role.all((n) => n.className === "hero__line")[0].textContent, "Teacher · Schule am See"); assert.deepEqual(facts(role).map(([label]) => label), ["Portfolio", "Contact", "Place", "Languages", "Joined"]);
+});
+// In einem breiten Fenster stehen die Angaben neben den Abschnitten (portfolio.css). Gibt es keinen, bleiben sie ein Band: neben nichts stünden sie in einer schmalen Spalte, und der Rest wäre leer.
+test("öffentliche seite: kopf, angaben, abschnitte, hinweis, in dieser ordnung; neben den abschnitten stehen die angaben nur, wenn einer da ist", async () => {
+  const PERSON = { ...PROFILE, kind: "person" }, NOTHING = { ...PERSON, links: [], works: [], profile: { ...PROFILE.profile, bio: "", website: "" } };
+  for (const [name, profile, parts] of [["voll", PERSON, 3], ["nur ein Link", { ...NOTHING, links: [{ label: "Blog", url: "https://blog.example.org/" }] }, 1], ["leer", NOTHING, 0], ["alles ausgeschaltet", { ...PERSON, sections: [] }, 0]]) {
+    const p = await shown(profile), frame = p.all((n) => /^pgrid\b/.test(n.className))[0]; assert.deepEqual(p.errors, [], name);
+    assert.deepEqual(frame.parentNode.children.map((n) => n.className), ["hero", parts ? "pgrid pgrid--side" : "pgrid", "pfr"], name); assert.deepEqual(frame.children.map((n) => n.className), ["pfacts", "pmain"], name);
+    assert.deepEqual([frame.children[1].children.map((n) => n.className), p.all((n) => n.className === "psect").length], [Array(parts).fill("psect"), parts], name);
+  }
 });
 // Wohin ein Knopf führt, soll man lesen können, bevor man ihn drückt. Am Telefon war «Portfolio» auf dem ersten Bildschirm und seine Adresse vier Zeilen tiefer, unter dem Rand (Leser, 2026-12-28).
 test("öffentliche seite: zuoberst in der liste stehen die adressen der knöpfe, in der reihenfolge der knöpfe", async () => {

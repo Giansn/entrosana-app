@@ -61,14 +61,25 @@
 .pfs__row .toggle__label{ font-size:1rem; color:var(--ink) }
 .pfs__help{ display:block; max-width:30rem; margin:.7rem 0 0; font-size:var(--step--1); line-height:1.4; color:var(--muted) }
 
+/* ---------- /p/<id>: die Linie zwischen den Teilen ---------- */
+/* Eigentümer 2026-12-28: «use the trennlinien that are on com for the portfolio separations». Es ist die auslaufende Linie von entrosana.com (global.css, .section + .section::before) in der Farbe des
+   Siegels, hell mit 60 % wie dort. Im Dunkeln sind es 45 statt 26 %: hier wechselt der Grund zwischen den Teilen nicht, sie trennt allein. Als border-image, damit auch der Drucker sie zeichnet;
+   darunter liegt eine feste Linie für Fenster mit erzwungenen Farben (Windows, hoher Kontrast). Sie steht unter dem Kopf, über jedem Abschnitt und über dem Hinweis am Fuss, sonst nirgends. */
+.solo--page{ --trenn-ton:color-mix(in srgb, var(--seal) 45%, transparent); --trenn:linear-gradient(90deg, transparent, var(--trenn-ton) 18%, var(--trenn-ton) 82%, transparent) }
+:root[data-theme="light"] .solo--page{ --trenn-ton:color-mix(in srgb, var(--seal) 60%, transparent) }
+@media (forced-colors:active){ .solo--page{ --trenn:none } }
+.pgrid, .solo--page .psect, .pfr{ border-top:1px solid var(--line-ui); border-image:var(--trenn) 1 }
+
 /* ---------- /p/<id>: der Kopf ---------- */
 /* Eigentümer 2026-12-28: «too squished. learn from other portfolio websites». Vorher standen Stand, Datum, Rolle, Ort und Sprachen in einer grauen Zeile, zwei Adressen
    unter den Knöpfen und darunter ein Band mit Zahlen. Jetzt trägt der Kopf Bild, Stand, Name, die eine Zeile und die Knöpfe; alles Weitere steht beschriftet in .pfacts.
    Schmal steht alles untereinander. Ab 45em (720 px) steht das Bild links und die Knöpfe rechts; die Reihe bricht um: fehlt der Platz, rutschen die Knöpfe von selbst unter
-   den Namen. Die Grenzen stehen in em, damit die schmale Ansicht länger bleibt, wenn jemand im Browser grössere Buchstaben einstellt. */
-.hero{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 2rem; padding-top:1.1rem }
+   den Namen. Die Grenzen stehen in em, damit die schmale Ansicht länger bleibt, wenn jemand im Browser grössere Buchstaben einstellt.
+   Am selben Abend: «its to lose. much space not used. make it more dense but not too stuffed». Seither ist das Bild kleiner, die Abstände sind enger, und in einem breiten Fenster stehen
+   die Angaben neben den Abschnitten. */
+.hero{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 2rem; padding-top:.8rem }
 .hero__av{
-  flex:none; width:6rem; height:6rem; margin-bottom:1.35rem; border-radius:999px; overflow:hidden; display:grid; place-items:center;
+  flex:none; width:6rem; height:6rem; margin-bottom:1rem; border-radius:999px; overflow:hidden; display:grid; place-items:center;
   border:1px solid var(--seal); color:var(--seal); background:color-mix(in srgb,var(--seal) 12%,transparent);
   font-family:var(--font-mono); font-size:2.1rem; box-shadow:var(--shadow-1);
 }
@@ -86,7 +97,7 @@
 .hero__also{ margin:.75rem 0 0; font-size:var(--step--1); color:var(--muted) } .hero__also:focus{ outline-offset:3px }
 .hero__lang{ font:inherit; color:var(--ink-2); background:none; border:0; padding:.3rem .1rem; cursor:pointer; text-decoration:underline; text-underline-offset:.2em } .hero__lang:hover{ color:var(--seal) }
 /* Zwei Knöpfe in einer Reihe, die sie füllen; passt der zweite nicht daneben, steht er darunter, beide über die ganze Breite. Ein langer Text bricht im Knopf um. */
-.hero__act{ flex:1 1 15rem; display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.6rem }
+.hero__act{ flex:1 1 15rem; display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.2rem }
 .hero__act .btn{ flex:1 1 max-content; max-width:100%; min-height:3rem; padding:.55rem .8rem; display:inline-flex; align-items:center; justify-content:center; text-align:center; white-space:normal; text-wrap:balance }
 /* «Portfolio» (Eigentümer 2026-12-27: «a lot of presence»): die Farbe und die grössere Schrift machen ihn kräftig; «Contact» daneben tritt zurück. */
 .pfb{ gap:.55em; font-size:1.12rem; line-height:1.2; text-decoration:none }
@@ -94,45 +105,53 @@
 .pfb:hover{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.2em }
 
 /* ---------- /p/<id>: die Angaben ---------- */
-/* Eine Liste mit Beschriftung (dl): schmal die Beschriftung links und die Angabe rechts, unter 360 px darüber; ab 45em zwei oder drei Spalten zwischen zwei Linien. */
-.pfacts{ margin:2.1rem 0 1.6rem }
-.pfact{ display:grid; grid-template-columns:6.4rem minmax(0,1fr); gap:0 1rem; align-items:baseline; padding:.72rem 0; border-top:1px solid color-mix(in srgb, var(--line-ui) 50%, transparent) }
+/* Eine Liste mit Beschriftung (dl): schmal die Beschriftung links und die Angabe rechts, unter 360 px darüber; ab 45em zwei oder drei Spalten, ab 56.25em eine Spalte links neben den
+   Abschnitten. Zwischen den Angaben steht keine Linie: Linien trennen nur die Teile der Seite. */
+.pgrid{ margin-top:1.5rem }
+.pfacts{ margin:0; padding:.9rem 0 1.1rem }
+.pfact{ display:grid; grid-template-columns:6.4rem minmax(0,1fr); gap:0 1rem; align-items:baseline; padding:.4rem 0 }
 .pfact[hidden]{ display:none }   /* ohne Wert in dieser Sprachfassung: die ganze Zeile, mit ihrer Beschriftung */
 .pfact dt{ font-family:var(--font-mono); font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
 .pfact dd{ margin:0; font-size:1rem; line-height:1.45; overflow-wrap:anywhere }
 @media (max-width:22.49em){ .pfact{ grid-template-columns:minmax(0,1fr); gap:.15rem } }
 
 /* ---------- /p/<id>: die Abschnitte ---------- */
-/* Eigentümer 2026-12-28: «mach auch die trennung zwischen den verschiedenen kategorieren klarer»: über jedem eine Linie, mehr Luft, kleinere Überschriften. */
-.solo--page .psect{ margin:0; padding:2.3rem 0 2.6rem; border-top:1px solid var(--line-ui) }
+/* Eigentümer 2026-12-28: «mach auch die trennung zwischen den verschiedenen kategorieren klarer»: über jedem eine Linie, Luft davor und danach, kleinere Überschriften. */
+.solo--page .psect{ margin:0; padding:1.55rem 0 1.7rem }
 .solo--page .psect[hidden]{ display:none }   /* die Biographie gibt es in dieser Sprachfassung nicht; ohne die Zeile zeigte ihn das Raster unten */
-.solo--page .psect__h{ margin:0 0 .9rem }
+.solo--page .psect__h{ margin:0 0 .5rem }
 .solo--page .psect__h h2{ font-size:var(--step-1); line-height:1.2 }
-.solo--page .psect__s{ margin:-.4rem 0 1.2rem }
+.solo--page .psect__s{ margin:-.15rem 0 .8rem }
+.solo--page .row2, .solo--page .tl__d, .pw{ padding:.6rem 0 }
 /* Die erste Zeile einer Liste beginnt auf der Höhe der Überschrift, die letzte endet ohne Rand: den Abstand gibt der Abschnitt. */
 .solo--page .row2:first-child, .solo--page .tl__d:first-child, .pw:first-child{ padding-top:0 }
 .solo--page .row2:last-child, .solo--page .tl__d:last-child, .pw:last-child{ padding-bottom:0 }
-.solo--page .cards{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) }   /* so viele Karten, wie in den Teil neben der Überschrift passen */
-.bio{ max-width:62ch; margin:0; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
+.solo--page .cards{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) }   /* so viele Karten, wie neben den Angaben Platz haben */
+.bio{ max-width:62ch; margin:0; font-size:var(--step-0); line-height:1.55; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
 
 @media (min-width:45em){
-  .hero{ padding-top:1.8rem }
-  .hero__av{ width:7.5rem; height:7.5rem; margin-bottom:0; font-size:2.6rem }
+  .hero{ padding-top:1.1rem }
+  .hero__av{ width:6.5rem; height:6.5rem; margin-bottom:0; font-size:2.3rem }
   .hero__id{ flex-basis:14rem }
   /* «Portfolio» auf der Höhe des Namens (Eigentümer 2026-12-28: «on hight of name»): 1.35rem ist die Zeile mit dem Stand, dann liegt die Mitte des Knopfs (3rem) auf der
      Mitte der ersten Zeile des Namens (1.08-mal seine Schrift). */
   .hero__act{ gap:.65rem; margin-top:calc(1.35rem + max(0px, (var(--step-3) * 1.08 - 3rem) / 2)) }
-  .pfacts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(max(12rem, (100% - 4rem) / 3.01), 1fr)); gap:1.5rem 2rem; margin:2.4rem 0 2.2rem; padding-top:1.6rem; border-top:1px solid var(--line-ui) }
-  .pfact{ display:block; padding:0; border:0 }
-  .pfact dt{ margin-bottom:.3rem }
+  .pfacts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(max(12rem, (100% - 4rem) / 3.01), 1fr)); gap:.8rem 2rem; padding:1.2rem 0 1.3rem }
+  .pfact{ display:block; padding:0 }
+  .pfact dt{ margin-bottom:.1rem }
+  .solo--page .psect{ padding:1.3rem 0 1.45rem }
 }
-/* Ab 56.25em (900 px) steht die Überschrift links und der Inhalt daneben, auf den Spalten der Angaben. Sie spannt über beide Zeilen des Inhalts (Satz und Karten). */
+/* Ab 56.25em (900 px) stehen die Angaben links und die Abschnitte mit ihren Überschriften rechts daneben, statt eines leeren Drittels unter den Überschriften. Die Klasse setzt profile.js, wenn ein
+   Abschnitt zu sehen ist; ohne einen bleiben die Angaben ein Band über die ganze Breite. Der erste, den man sieht, beginnt gleich unter der Linie des Kopfs und hat darum keine eigene; die Biographie
+   davor kann in dieser Sprachfassung fehlen (hidden). */
 @media (min-width:56.25em){
-  .solo--page .psect{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 2rem; padding:2.6rem 0 2.9rem }
-  .solo--page .psect > *{ grid-column:2 / -1 }
-  .solo--page .psect > .psect__h{ grid-column:1; grid-row:1 / span 2; margin:0 }
-  .solo--page .psect__s{ margin:0 0 1.1rem }
+  .pgrid--side{ display:grid; grid-template-columns:17rem minmax(0,1fr); gap:0 3rem; align-items:start; padding-top:1.35rem }
+  .pgrid--side .pfacts{ grid-template-columns:minmax(0,1fr); gap:.75rem; padding:.25rem 0 1.4rem }   /* .25rem: die erste Beschriftung steht auf der Höhe der ersten Überschrift */
+  .solo--page .pgrid--side .psect:first-child, .solo--page .pgrid--side .psect[hidden]:first-child + .psect{ padding-top:0; border-top:0 }
 }
+/* Ab 62em (992 px) stehen die zwei Knöpfe einer Person nebeneinander, beide auf der Höhe des Namens. Der zweite einer Organisation ist lang («Contact the account holder»): dort bleiben sie
+   untereinander, sonst fehlt dem Namen der Platz. */
+@media (min-width:62em){ .hero:not(.hero--org) .hero__act{ flex:0 1 auto; justify-content:flex-end } .hero:not(.hero--org) .hero__act .btn{ flex:none; padding-inline:1.5rem } }
 /* Ein Telefon quer hat wenig Höhe: das Bild ist klein und steht schon ab 30em neben den Texten, nah bei ihnen, damit auch ein langes Wort im Namen daneben Platz hat. Sonst liegt der
    Satz unter dem Namen einer Organisation unter dem Rand (568 × 320). Zuletzt, denn das gilt auch über 45em. */
 @media (min-width:30em) and (max-height:26em){ .hero{ column-gap:1.4rem } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem } .hero__id{ flex-basis:14rem } }
@@ -142,11 +161,12 @@
 @media (min-width:45em) and (max-width:59.99em) and (max-height:26em){ .hero--org .hero__act{ flex-basis:100%; margin-top:1rem } }
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */
-.pfr{ margin:0; padding-top:1.6rem; border-top:1px solid var(--line-ui); font-size:.88rem; color:var(--muted) }
+.pfr{ margin:0; padding-top:1.1rem; font-size:.88rem; color:var(--muted) }
+.solo--page .block{ padding-bottom:0 }   /* bis zur Fusszeile genügt der Abstand der Seite (.solo__main); beide zusammen waren über 100 px Leere */
 
 /* ---------- /p/<id>: Works and papers ---------- */
 .pwl{ display:grid }
-.pw{ padding:1rem 0; border-bottom:1px solid var(--line); min-width:0 }
+.pw{ border-bottom:1px solid var(--line); min-width:0 }
 .pw:last-child{ border-bottom:0 }
 .pw__t{ font-size:1.05rem; font-weight:500; color:inherit; overflow-wrap:anywhere }
 a.pw__t{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--seal) 55%, transparent); text-underline-offset:.18em }

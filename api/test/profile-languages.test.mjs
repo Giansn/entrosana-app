@@ -284,7 +284,9 @@ test("öffentliche seite: mit einer fassung ist nichts neu; ist ihre sprache unb
 test("öffentliche seite: gibt es einen text nur in einer anderen fassung, erscheint er mit ihr, und die rolle wechselt ihren platz", async () => {
   const s = await shown({ profile: { ...PERSON.profile, about: "", bio: "" }, texts: { de: GERMAN } }), role = () => [s.head().line?.[0] === "Teacher · Schule am See" ? "Zeile" : "", s.fact("Role") ? "Angabe" : ""].join(""), titles = () => s.p.all((n) => n.tag === "h2" && !n.parentNode.parentNode.hidden).length;
   assert.deepEqual([s.head(), role(), titles()], [{ line: ["Teacher · Schule am See", null], place: ["Biel", "en"], bio: null, also: "Also in: Deutsch" }, "Zeile", 0]); s.swap("Deutsch"); assert.deepEqual([s.head(), role(), titles()], [{ line: ["Schulleitung", "de"], place: ["Biel", "en"], bio: ["Ich unterrichte draussen.", "de"], also: "Also in: English" }, "Angabe", 1]);
-  s.swap("English"); assert.deepEqual([role(), titles()], ["Zeile", 0]);
+  // Neben den Abschnitten stehen die Angaben nur, solange einer zu sehen ist: ohne die Biographie, die hier der einzige war, werden sie wieder ein Band (2026-12-28).
+  const frame = () => s.p.all((n) => /^pgrid\b/.test(n.className))[0].className; assert.equal(frame(), "pgrid pgrid--side");
+  s.swap("English"); assert.deepEqual([role(), titles(), frame()], ["Zeile", 0, "pgrid"]); s.swap("Deutsch"); assert.equal(frame(), "pgrid pgrid--side");
 });
 // Die Angaben folgen der Fassung: was sie nicht hat und die erste auch nicht, fehlt als ganze Zeile, mit der Beschriftung (2026-12-28).
 test("öffentliche seite: eine angabe ohne wert in dieser fassung verschwindet samt ihrer beschriftung und kommt mit der anderen zurück", async () => {
