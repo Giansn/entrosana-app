@@ -102,7 +102,8 @@ test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vo
 test("leiste: die namen der checklisten, die jedes konto von anfang an hat, stehen in jeder sprache ganz da", () => {
   const allowed = /\n\.nav__projects \.navitem__t\{[^}]*-webkit-line-clamp:(\d+); line-clamp:(\d+);/.exec(css); assert.ok(allowed, "die Regel für die Namen hat sich geändert: dieser Test muss neu überlegt werden");
   assert.equal(allowed[1], allowed[2]);
-  assert.match(css, /\n\.nav__projects \.navitem__t\{[^}]*line-height:1\.25; padding-bottom:\.15em; margin-bottom:-\.15em \}/, "ohne den Rand schneidet Firefox der letzten Zeile den Bogen des «g» ab");
+  assert.match(css, /\n@supports \(-moz-appearance:none\)\{ \.nav__projects \.navitem__t\{ padding-bottom:\.15em; margin-bottom:-\.15em \} \}/, "ohne den Rand schneidet Firefox der letzten Zeile den Bogen des «g» ab");
+  assert.match(css, /\n\.nav__projects \.navitem__t\{[^}]*line-clamp:3; line-height:1\.25 \}/, "in Chromium und WebKit stünden im Rand die Spitzen einer vierten Zeile: dort gibt es keinen");
   const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 13 ? [n, used + 1 + word.length] : [n + Math.ceil(word.length / 13), word.length % 13 || 13]), [0, 0])[0];   // ein Wort, das länger ist als die Zeile, bricht um
   assert.equal(lines("Eigene Sprache hinzufügen"), 3); assert.equal(lines("Eigene Unterrichtssprache hinzufügen"), 4); assert.equal(lines("Work out a module"), 2);
   const first = JSON.parse(/var PROPOSED = (\[[^\]]+\])/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]), books = readdirSync(join(ROOT, "assets", "i18n")).filter((f) => f.endsWith(".json"));
