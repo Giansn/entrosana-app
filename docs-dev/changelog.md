@@ -4,6 +4,12 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-28
 
+- Times on the platform follow the clock of your own device, as they already did on the record trail. Until now your account page, public pages, the services page and the page with the status of your proposals showed them in UTC, one or two hours behind Swiss time, and shortly after midnight a journal entry of today stood under «Yesterday». The letter about a sign-in on a new device gives Swiss time and says so.
+- The services page says in words what kind of service it is and where it runs, for example «Scheduled jobs» and «on site». When you add a service you choose between three places.
+- The record trail says in words what each line is about, for example «project» or «moved».
+- Every page and form that leads you to one of our mailboxes says that a large language model (LLM) can read it. On the request form, «Write a mail instead» goes to the mailbox named under your choice.
+- If you are signed in and send a proposal from your own address, the form no longer speaks of a confirmation link: none is needed.
+- The page «What is kept, and for how long» also names the language you read the platform in, which is stored with your account if it is not English or you chose it.
 - «Sign out and clear this browser» is new on your account page, for a computer that other people use too. It asks once, signs this device out and deletes everything entrosana.app keeps in this browser: all projects, the record trail and the settings. Only the time of the clearing stays. If you only sign out, projects and the record trail stay there, as before. Other open tabs of the platform load again.
 - Corrected on the same day: after «Sign out and clear this browser», «Back» could show the name, the e-mail address and typed text from before again. A page from before the clearing is now loaded afresh; the time of the clearing stays in the browser so that the platform can tell. When the server was slow to answer, your account could also stay on the screen for up to ten seconds; now it goes at once.
 - Corrected on the same day, for Firefox: text typed before «Sign out and clear this browser» could come back in a tab that was closed and opened again, in a tab Firefox had put to sleep, and after Firefox was quit and started again. Such a tab now opens without that text. Text you typed after the clearing, in the tab where you had pressed the button, was always lost when you followed a link and went back; now it stays there if your browser keeps typed text.
