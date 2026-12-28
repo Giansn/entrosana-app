@@ -35,6 +35,11 @@ const ATRIUM_HOST = process.env.ATRIUM_HOST || "atrium.entrosana.com";
 // Testbau: INDEXABLE_TEST=1 in der Umgebung (wie I18N_ENABLED unten), damit api/test/public-page.test.mjs den
 // eingeschalteten Zustand prüfen kann. Der Schalter für die Veröffentlichung bleibt das «false» in dieser Zeile.
 const INDEXABLE = false || process.env.INDEXABLE_TEST === "1";
+// Roboter, die Seiten für das Training grosser Sprachmodelle sammeln, bittet robots.txt auf der Plattform und den Docs draussen zu bleiben (2026-12-28), wie es
+// entrosana.com und Atrium über das CDN schon tun. Das hängt nicht am Schalter für die Suchmaschinen. Hier steht kein Roboter einer Suchmaschine: wer
+// draussen bleibt, sieht den noindex-Kopf nie. Google-Extended und Applebot-Extended sind keine Suchroboter, nur Namen für diese Bitte.
+const NO_TRAINING = ["GPTBot", "ClaudeBot", "anthropic-ai", "Claude-Web", "CCBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "Bytespider", "meta-externalagent",
+  "cohere-ai", "MistralAI-Training", "Diffbot", "omgili"];
 // Sprachen der Oberfläche (i18n, 2026-12-01). Die eine Stelle, an der eine Sprache veröffentlicht wird:
 // erst wenn sie hier steht, bekommt jede Seite sie als data-i18n-on (assets/i18n.js zeigt dann den
 // Umschalter), gibt es /de/… auf den Docs, ?lang=de mit Übersetzung schon im HTML, hreflang und
@@ -535,9 +540,8 @@ createServer((req, res) => {
     // Auch bei noindex bleibt das Crawlen erlaubt: wer nicht laden darf, sieht
     // den noindex-Kopf nicht und darf die URL trotzdem in den Index nehmen.
     const own = host === DOCS_HOST ? DOCS_HOST : host === ATRIUM_HOST ? "" : CANON;   // jeder Name nennt seine eigene Liste, Atrium keine
-    const body = INDEXABLE && own
-      ? `User-agent: *\nAllow: /\n\nSitemap: https://${own}/sitemap.xml\n`
-      : `User-agent: *\nAllow: /\n`;
+    const body = "User-agent: *\nAllow: /\n" + (own ? "\n" + NO_TRAINING.map((name) => `User-agent: ${name}\n`).join("") + "Disallow: /\n" : "")
+      + (INDEXABLE && own ? `\nSitemap: https://${own}/sitemap.xml\n` : "");
     res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" }).end(body);
     return;
   }

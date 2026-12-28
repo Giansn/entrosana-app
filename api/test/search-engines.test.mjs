@@ -36,10 +36,37 @@ test("aus: keine seite steht im index, und niemand nennt eine liste", async () =
       const r = await s.get(host, path); assert.equal(r.status, 200, host + path); assert.equal(r.robots, NO, host + path);
     }
     for (const host of [APP, DOCS, ATRIUM]) {
-      assert.equal((await s.get(host, "/robots.txt")).text, "User-agent: *\nAllow: /\n", host);
+      const txt = (await s.get(host, "/robots.txt")).text; assert.ok(txt.startsWith("User-agent: *\nAllow: /\n"), host); assert.doesNotMatch(txt, /sitemap/i, host);
       assert.equal((await s.get(host, "/sitemap.xml")).status, 404, host);
     }
   } finally { s.stop(); }
+});
+
+// Die Bitte an die Roboter, die für das Training grosser Sprachmodelle sammeln (2026-12-28). Gelesen wird robots.txt, wie ein Roboter es tut (RFC 9309): die Gruppe
+// mit seinem Namen gilt, sonst die mit dem Stern. Wer keinen Namen hier hat, darf wie immer laden: sonst sähe eine Suchmaschine den noindex-Kopf nicht.
+function allowed(txt, robot) {
+  const groups = []; let now = null, names = false;
+  for (const line of txt.split("\n")) {
+    const m = /^([a-z-]+): *(.*)$/i.exec(line); if (!m) continue; const [field, value] = [m[1].toLowerCase(), m[2].trim()];
+    if (field === "user-agent") { if (!names) groups.push(now = { who: [], rules: [] }); now.who.push(value.toLowerCase()); names = true; } else if (field === "allow" || field === "disallow") { now.rules.push([field, value]); names = false; }
+  }
+  const mine = groups.filter((g) => g.who.includes(robot.toLowerCase())), rules = (mine.length ? mine : groups.filter((g) => g.who.includes("*"))).flatMap((g) => g.rules);
+  return !rules.some(([field, value]) => field === "disallow" && value === "/");
+}
+test("robots.txt: wer für das training von sprachmodellen sammelt, soll draussen bleiben, jede suchmaschine darf laden, atrium bleibt, wie es ist", async () => {
+  const OUT = ["GPTBot", "ClaudeBot", "anthropic-ai", "Claude-Web", "CCBot", "Google-Extended", "Applebot-Extended", "Amazonbot", "Bytespider", "meta-externalagent", "cohere-ai", "MistralAI-Training", "Diffbot", "omgili"];
+  const SEARCH = ["Googlebot", "Googlebot-Image", "Bingbot", "DuckDuckBot", "Applebot", "YandexBot", "Qwantify", "Slurp", "Baiduspider", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "irgendwer"];
+  for (const on of ["", "1"]) {
+    const s = await serve({ INDEXABLE_TEST: on });
+    try {
+      for (const host of [APP, DOCS]) {
+        const r = await s.get(host, "/robots.txt"); assert.deepEqual([r.status, r.type], [200, "text/plain; charset=utf-8"]);
+        assert.deepEqual(OUT.filter((x) => allowed(r.text, x)), [], host + ": darf noch laden"); assert.deepEqual(SEARCH.filter((x) => !allowed(r.text, x)), [], host + ": ausgesperrt");
+        assert.equal((r.text.match(/^User-agent: /gm) || []).length, 1 + OUT.length, host);
+      }
+      assert.equal((await s.get(ATRIUM, "/robots.txt")).text, "User-agent: *\nAllow: /\n");
+    } finally { s.stop(); }
+  }
 });
 
 for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentlicht, mit en und de", "", ["en", "de"]]]) test("ein, " + name + ": plattform und docs mit eigener liste, atrium bleibt draussen", async () => {
