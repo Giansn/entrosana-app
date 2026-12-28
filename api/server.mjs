@@ -24,6 +24,7 @@ import { standingOf, currentApplication, openApplication, listApplications, deci
 import { LANG_CODES, MAX_LANGS } from "./languages.mjs";
 import { listJournal, addEntry, updateEntry, deleteEntry, publicProfile, publicProfileBySlug, slugOf, searchPublic, yesNo } from "./journal.mjs";
 import { PAGE_OPEN, holdOf, holdView, eraseHold } from "./hold.mjs";
+import { planTexts, writeTexts, readTexts, eraseTexts, askedLang } from "./profile-texts.mjs";
 import { readPortfolio, savePortfolio, erasePortfolio, PAGE_KIND, LIMITS as PORTFOLIO_LIMITS, SECTIONS as PORTFOLIO_SECTIONS, httpsLink } from "./portfolio.mjs";
 import { QUOTA, MAX_FILE, checkUpload, safeName, safeLabel, pathFor, usedBytes, listFiles, fileRow, receive, removeFile, removeAll, disposition } from "./files.mjs";
 import { say } from "./messages.mjs";
@@ -266,6 +267,7 @@ routes.set("GET /api/me", (ctx) => {
     public_page: !!a.public_page,   // die öffentliche Seite: aus, bis die Person sie einschaltet (027)
     hold: a.kind === "email" ? holdView(holdOf(db, a.id)) : null,   // hält das Team zurück, was öffentlich ist: seit wann und warum (029)
     profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] },
+    text_lang: a.text_lang || null, texts: a.kind === "email" ? readTexts(db, a.id) : {},   // about, bio und place oben sind die Hauptfassung; ihre Sprache (null: nie gesagt) und die weiteren Fassungen (030)
     avatar: a.avatar ? pictureKeyOf(a.id) : null,   // der Schlüssel des Bildes (siehe pictureKey unten); die Seiten hängen ihn als ?v= an
     application: app ? { id: app.id, created: app.created, decided: app.decided, outcome: app.outcome, reason: app.reason } : null });
 });
@@ -1011,7 +1013,8 @@ setTimeout(aside("dormant", () => { setInterval(aside("dormant", dormantTick), 6
 function lift(fn) { try { return fn(); } catch (e) { if (e && e.status) throw new HttpError(e.status, e.message); throw e; } }
 
 // Profil: Name (Pflicht vor dem Beitragen), Organisation, Rolle, eine Zeile,
-// Website, Sprachen. Nur was mitkommt, wird gesetzt; leer löscht das Feld.
+// Website, Sprachen. Nur was mitkommt, wird gesetzt; leer löscht das Feld. Die eine Zeile, der Ort und die Biographie gibt
+// es je Sprache (030): welche Fassung ein Aufruf meint, steht in profile-texts.mjs.
 const ROLES = ["teacher", "school-head", "student", "parent", "social-worker", "developer", "researcher", "other"];
 // Dieselbe Frage an jeder Stelle, an der ein Konto zu seinem Namen kommt: Anmeldung, Vorschlag, Profil. actor: das Konto,
 // dessen Name es wird; ohne actor gilt niemand als Team.
@@ -1030,10 +1033,7 @@ routes.set("PATCH /api/me", async (ctx) => {
   }
   if (body.org !== undefined) { sets.push("org = ?"); vals.push(str(body.org, 200) || null); changed.push("org"); }
   if (body.role !== undefined) { const role = str(body.role, 40); if (role && !ROLES.includes(role)) throw new HttpError(400, "role unknown"); sets.push("role = ?"); vals.push(role || null); changed.push("role"); }
-  if (body.about !== undefined) { sets.push("about = ?"); vals.push(str(body.about, 280) || null); changed.push("about"); }
-  // Die Biographie: der Absatz für die öffentliche Seite, 4000 Zeichen wie bei den Modulen.
-  if (body.bio !== undefined) { sets.push("bio = ?"); vals.push(str(body.bio, 4000) || null); changed.push("bio"); }
-  if (body.place !== undefined) { sets.push("place = ?"); vals.push(str(body.place, 120) || null); changed.push("place"); }
+  const texts = lift(() => planTexts(db, ctx.actor.id, body)); if (texts) changed.push(...texts.changed);   // about, place, bio, text_lang, texts
   // Öffentliche Kontaktadresse: frei wählbar, darf leer sein, muss aber eine Adresse sein. Die Anmeldeadresse bleibt davon unberührt.
   // Eine bei entrosana trägt nur das Team: der Knopf «Contact contributor» auf der Seite eines Fremden führte sonst zu uns.
   // Nur die Adresse selbst (PUBLIC_MAIL, zweite Durchsicht S3), und nicht gekürzt: aus einer zu langen würde eine andere.
@@ -1047,12 +1047,17 @@ routes.set("PATCH /api/me", async (ctx) => {
   // Sprache der Oberfläche (i18n, 2026-12-01): en, de oder es; leer oder null löscht die Wahl.
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
-  if (!sets.length) throw new HttpError(400, "nothing to change");
-  if (sets.length === 1 && body.public_page === false && ctx.actor.public_page) spendUndo(ctx); else spend(ctx);
-  db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
+  if (!changed.length) throw new HttpError(400, "nothing to change");
+  if (changed.length === 1 && body.public_page === false && ctx.actor.public_page) spendUndo(ctx); else spend(ctx);
+  db.exec("BEGIN IMMEDIATE");   // die Felder und die Fassungen in einem Zug: alles oder nichts
+  try {
+    if (sets.length) db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
+    if (texts) writeTexts(db, ctx.actor.id, texts);
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
   auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
-  send(ctx.res, 200, { ok: true, name: a.name, ui_lang: a.ui_lang || null, public_page: !!a.public_page, profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] } });
+  send(ctx.res, 200, { ok: true, name: a.name, ui_lang: a.ui_lang || null, public_page: !!a.public_page, profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] }, text_lang: a.text_lang, texts: readTexts(db, a.id) });
 });
 
 // Abmelden: nur die vorgelegte Marke wird gelöscht, andere Geräte bleiben angemeldet.
@@ -1192,16 +1197,19 @@ const isTeam = a => !!(a && (a.roles.has("reviewer") || a.roles.has("owner")));
 routes.set("GET /api/actors", (ctx) => {
   if (!isTeam(ctx.actor)) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
   // page_kind (028): «organisation», wenn die Seite eine vorstellt, ob sie an ist oder nicht. hold (029): zurückgehalten, seit wann und warum.
-  const rows = db.prepare(`SELECT a.*, IFNULL((SELECT pk.kind FROM portfolio pk WHERE pk.actor_id = a.id), 'person') page_kind, (SELECT COUNT(*) FROM contributions c WHERE c.actor_id = a.id) contributions,
+  // ?lang=de (030): die eine Zeile in dieser Sprache, wo es sie gibt, sonst die der Hauptfassung; about_lang sagt, welche es ist.
+  const lang = askedLang(ctx.query.get("lang"));
+  const rows = db.prepare(`SELECT a.*, (SELECT x.about FROM actor_texts x WHERE x.actor_id = a.id AND x.lang = ?) about_in, IFNULL((SELECT pk.kind FROM portfolio pk WHERE pk.actor_id = a.id), 'person') page_kind, (SELECT COUNT(*) FROM contributions c WHERE c.actor_id = a.id) contributions,
       (SELECT COUNT(*) FROM applications p WHERE p.actor_id = a.id AND p.decided IS NULL) open_applications,
       (SELECT COUNT(*) FROM actor_tokens t WHERE t.actor_id = a.id AND t.expires > ?) devices,
       (SELECT COUNT(*) FROM invites i WHERE i.inviter_id = a.id) invites_sent,
       (SELECT COUNT(*) FROM invites i WHERE i.inviter_id = a.id AND i.accepted IS NOT NULL) invites_accepted,
       (SELECT COUNT(*) FROM services s WHERE s.actor_id = a.id) services,
       (SELECT COUNT(*) FROM files f WHERE f.actor_id = a.id) files,
-      (SELECT COALESCE(SUM(f.size), 0) FROM files f WHERE f.actor_id = a.id) files_bytes FROM actors a ORDER BY a.id`).all(new Date().toISOString());
+      (SELECT COALESCE(SUM(f.size), 0) FROM files f WHERE f.actor_id = a.id) files_bytes FROM actors a ORDER BY a.id`).all(lang, new Date().toISOString());
   send(ctx.res, 200, { ok: true, items: rows.map(r => { const roles = rolesOf(db, r.id); return { id: r.id, kind: r.kind, email: r.email, name: r.name, created: r.created, roles: [...roles], standing: r.kind === "email" ? standingOf(roles) : r.kind,
-    profile: { org: r.org || "", role: r.role || "", about: r.about || "", bio: r.bio || "", place: r.place || "", contact: r.contact_email || "", website: r.website || "", langs: r.langs ? String(r.langs).split(",").filter(Boolean) : [] },
+    about_lang: r.about_in ? lang : r.text_lang || null,
+    profile: { org: r.org || "", role: r.role || "", about: r.about_in || r.about || "", bio: r.bio || "", place: r.place || "", contact: r.contact_email || "", website: r.website || "", langs: r.langs ? String(r.langs).split(",").filter(Boolean) : [] },
     contributions: r.contributions, open_applications: r.open_applications, devices: r.devices, invites_sent: r.invites_sent, invites_accepted: r.invites_accepted,
     services: r.services, files: r.files, files_bytes: r.files_bytes, dormant_notice: r.dormant_notice || null, confirmed: r.confirmed || null, public_page: !!r.public_page, page_kind: r.page_kind, hold: holdView(holdOf(db, r.id)) }; }), quota: QUOTA, max_file: MAX_FILE });
 });
@@ -1374,7 +1382,7 @@ patterns.push([/^\/api\/profiles\/slug\/([a-z0-9_-]{1,80})$/, {
 }]);
 routes.set("GET /api/search", (ctx) => {
   if (searches.limited("search:" + ctx.net, LIMITS.search)) throw new HttpError(429, "too many searches from here; try again later");   // 1200 je Stunde je Netz: eine Klasse hinter einem NAT sucht viel
-  send(ctx.res, 200, { ok: true, ...searchPublic(db, ctx.query.get("q") || "") });
+  send(ctx.res, 200, { ok: true, ...searchPublic(db, ctx.query.get("q") || "", { lang: askedLang(ctx.query.get("lang")) }) });
 });
 
 // Profilbild: JSON mit base64, höchstens 300 KB entpackt, nur JPEG, PNG oder WebP (Magic Bytes).
@@ -1458,6 +1466,7 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
     db.prepare("DELETE FROM journal WHERE actor_id = ?").run(actor.id);                // Journal geht mit
     erasePortfolio(db, actor.id);                                                      // Links, Werke und die Wahl der Abschnitte gehen mit (028)
     eraseHold(db, actor.id);                                                           // und der Grund, wenn das Team das Konto zurückhielt (029)
+    eraseTexts(db, actor.id);                                                          // die weiteren Sprachfassungen der Profiltexte (030); die Hauptfassung unten mit der Zeile
     if (actor.email) db.prepare("DELETE FROM requests WHERE email = ?").run(actor.email);   // Anfragen unter derselben Adresse
     db.prepare("DELETE FROM invites WHERE inviter_id = ?").run(actor.id);              // eigene Einladungen gehen mit
     db.prepare("DELETE FROM services WHERE actor_id = ?").run(actor.id);              // eigene Dienste gehen mit

@@ -14,6 +14,7 @@
 import { append } from "./audit.mjs";
 import { readPortfolio } from "./portfolio.mjs";
 import { holdOf, holdView } from "./hold.mjs";
+import { exportTexts } from "./profile-texts.mjs";
 
 export const DAYS = 7;
 export const PURGE_STEP = 200;   // so viele Platzhalter löscht das Aufräumen in einer Transaktion (siehe unten)
@@ -142,10 +143,11 @@ export function confirmFromChain(db) {
 export const EXPORT_PAGE = 200, EXPORT_SPAN = 1000, EXPORT_PIECE = 32768;
 export function* exportPieces(db, actor, { now = new Date(), page = EXPORT_PAGE, span = EXPORT_SPAN, piece = EXPORT_PIECE } = {}) {
   // 2026-10-31 (Gap 1.6): Profilfelder aus der Zeile, nicht aus dem mitgegebenen Objekt; dazu Bild, Dateien, Punkte, Module.
+  // about, bio und place sind die Hauptfassung, text_lang ihre Sprache (null: nie gesagt), texts jede weitere Fassung (030).
   const row = db.prepare("SELECT * FROM actors WHERE id = ?").get(actor.id) || actor;
   const langs = String(row.langs || "").split(",").filter(Boolean);   // gespeichert als «de,fr»
   const avatar = row.avatar ? { type: row.avatar_type, updated: row.avatar_updated, base64: Buffer.from(row.avatar).toString("base64") } : null;
-  yield `{"exported":${JSON.stringify(now.toISOString())},"actor":` + JSON.stringify({ id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar });
+  yield `{"exported":${JSON.stringify(now.toISOString())},"actor":` + JSON.stringify({ id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, text_lang: row.text_lang || null, texts: exportTexts(db, actor.id), contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar });
   // Eine Liste: ihr Name, dann Seite um Seite, jede Seite in Stücken. Nach jeder Seite ein Stück, auch ein leeres: so
   // kommt der Dienst zum Atmen, auch wenn Abschnitt um Abschnitt nichts für dieses Konto enthält.
   function* list(name, pages, shape = (r) => r) {

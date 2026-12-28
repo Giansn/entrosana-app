@@ -6,6 +6,7 @@ import { rolesOf } from "./policy.mjs";
 import { standingOf } from "./applications.mjs";
 import { publicPortfolio, sectionOff, PAGE_KIND, shownLink } from "./portfolio.mjs";
 import { PAGE_OPEN } from "./hold.mjs";
+import { publicTexts, textIn } from "./profile-texts.mjs";
 import { plain } from "./db.mjs";
 export const MAX_TEXT = 2000;
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
@@ -93,11 +94,12 @@ export function publicProfile(db, id) {
     contact: a.contact_email || "",
     files: on("documents") ? publicFiles(db, a.id) : [],
     profile: { org: org ? "" : a.org || "", role: org ? "" : a.role || "", about: a.about || "", bio: on("about") ? a.bio || "" : "", place: a.place || "", website: on("links") ? shownLink(a.website) : "", langs: a.langs ? String(a.langs).split(",").filter(Boolean) : [] },
+    text_lang: a.text_lang || null, texts: publicTexts(db, a.id, on("about")),   // about, bio und place oben sind die Hauptfassung; ihre Sprache und die weiteren Fassungen (030)
     portfolio_url: pf.portfolio_url, links: pf.links, works: pf.works,
     modules: on("contributions") ? modules : [], journal: on("journal") ? listJournal(db, a.id, true).map(e => ({ id: e.id, text: e.text, created: e.created, updated: e.updated })) : [] };
 }
 // Suche über Öffentliches: Profile, öffentliche Journaleinträge, veröffentlichte Module. Kein Protokoll der Frage.
-export function searchPublic(db, q, limit = 8) {
+export function searchPublic(db, q, { lang = null, limit = 8 } = {}) {
   q = String(q || "").trim().slice(0, 80);
   if (q.length < 2) return { people: [], journal: [], modules: [] };
   const like = "%" + plain(q).replace(/[%_]/g, " ") + "%";   // beide Seiten durch plain(): Gross und klein und Akzente zählen nicht
@@ -105,8 +107,12 @@ export function searchPublic(db, q, limit = 8) {
   // eingeschalteter Seite, der Name an einem Modul. Rolle und «Schule oder Organisation» der Person dahinter zählen für
   // eine Organisation weder als Zeile noch beim Suchen. Ein Journaleintrag ist nur ein Treffer, solange die Seite ihren
   // Abschnitt «journal» zeigt: der Treffer führt dorthin.
-  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE ${PAGE_OPEN} AND (plain(a.name) LIKE ? OR (plain(a.org) LIKE ? AND ${PAGE_KIND} = 'person') OR plain(a.about) LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
-    .map(a => ({ id: a.id, name: a.name, kind: a.page_kind, line: a.page_kind === "organisation" ? a.place || "" : [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
+  // Die eine Zeile zählt in jeder Sprache, in der es sie gibt (030). Der Ort einer Organisation, ihre Zeile im Treffer, folgt der
+  // Sprache der Seite, die fragt (lang); line_lang sagt, welche es ist, damit eine Vorlesestimme ihn richtig liest.
+  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, a.text_lang, ${PAGE_KIND} AS page_kind FROM actors a WHERE ${PAGE_OPEN} AND (plain(a.name) LIKE ? OR (plain(a.org) LIKE ? AND ${PAGE_KIND} = 'person') OR plain(a.about) LIKE ?
+      OR EXISTS (SELECT 1 FROM actor_texts x WHERE x.actor_id = a.id AND plain(x.about) LIKE ?)) ORDER BY a.name LIMIT ?`).all(like, like, like, like, limit)
+    .map(a => { const place = a.page_kind === "organisation" ? textIn(db, a, "place", lang) : null;
+      return { id: a.id, name: a.name, kind: a.page_kind, line: place ? place.text : [a.role, a.org].filter(Boolean).join(" · "), ...(place && place.text && place.lang ? { line_lang: place.lang } : {}), href: "/p/" + a.id }; });
   const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND ${PAGE_OPEN} AND NOT ${sectionOff("journal")} AND plain(j.text) LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
     .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, kind: j.page_kind, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
   const modules = db.prepare(`SELECT c.title, c.slug, a.name, ${PAGE_KIND} AS page_kind FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (plain(c.title) LIKE ? OR plain(c.summary) LIKE ?) ORDER BY c.published DESC LIMIT ?`).all(like, like, limit)

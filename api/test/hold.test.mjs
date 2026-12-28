@@ -27,9 +27,9 @@ const person = (db, email, name, page = 1) => Number(db.prepare("INSERT INTO act
 
 test("migration 029: bestehende konten bleiben, wie sie sind; niemand ist zurückgehalten", () => {
   const db = oldShape(28), a = person(db, "anna@example.org", "Anna Meier");
-  const before = JSON.stringify(db.prepare("SELECT * FROM actors").all()), page = () => publicProfile(db, a);
+  const rows = db.prepare("SELECT * FROM actors").all(), was = Object.keys(rows[0]), page = () => publicProfile(db, a);   // verglichen werden die Spalten von damals
   assert.ok(migrate(db).applied >= 1);
-  assert.equal(JSON.stringify(db.prepare("SELECT * FROM actors").all()), before);
+  assert.deepEqual(db.prepare(`SELECT ${was.join(", ")} FROM actors`).all(), rows);
   assert.equal(db.prepare("SELECT COUNT(*) n FROM holds").get().n, 0); assert.equal(holdOf(db, a), null); assert.equal(holdView(null), null);
   assert.equal(page().name, "Anna Meier");
   // Geht die Zeile eines Kontos je ganz, geht die hier mit: wer später dieselbe Nummer bekommt, beginnt frei.

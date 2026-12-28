@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { open } from "../db.mjs";
 import { exportPieces, exportActor } from "../maintenance.mjs";
+import { exportTexts } from "../profile-texts.mjs";
 import { readPortfolio } from "../portfolio.mjs";
 import { holdOf, holdView } from "../hold.mjs";
 
@@ -35,7 +36,7 @@ function reference(db, actor) {
     .map(f => ({ ...f, public: !!f.public, download: `/api/files/${actor.id}/${f.id}/${encodeURIComponent(f.name)}` }));
   const points = db.prepare("SELECT slug, created FROM points WHERE actor_id = ? ORDER BY created").all(actor.id);
   const modules = db.prepare("SELECT slug, added FROM module_contributors WHERE actor_id = ? ORDER BY added").all(actor.id);
-  return { exported: new Date().toISOString(), actor: { id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar },
+  return { exported: new Date().toISOString(), actor: { id: actor.id, kind: row.kind, email: row.email, name: row.name, created: row.created, confirmed: row.confirmed || null, public_page: !!row.public_page, org: row.org || null, role: row.role || null, about: row.about || null, bio: row.bio || null, place: row.place || null, text_lang: row.text_lang || null, texts: exportTexts(db, actor.id), contact_email: row.contact_email || null, website: row.website || null, langs, ui_lang: row.ui_lang || null, roles: [...(actor.roles || [])], avatar },
            contributions, applications, requests, journal, invites, services, files, points, modules, audit, tokens,
            portfolio: readPortfolio(db, actor.id), hold: holdView(holdOf(db, actor.id)) };   // seit 028 und 029, am Ende
 }

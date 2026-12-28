@@ -122,6 +122,9 @@ export const MESSAGES = {
   "msg.apply.decided": ["this has already been decided", "already decided"],
 
   // ── Profil, Bild, Geräte
+  "msg.texts.twice": ["you already have a version in this language"],
+  "msg.texts.unknown": ["say first which language the texts you have are in"],
+  "msg.texts.many": ["at most {n} languages"],
   "msg.profile.contact": ["the contact address is not a valid e-mail address", "contact must be an e-mail address"],
   "msg.profile.none": ["this page does not exist or is not public", "no public profile"],
   "msg.profile.device": ["this device is no longer signed in", "device not found"],
@@ -241,6 +244,7 @@ export const PROGRAMS = [
   "check must start with url:, mcp:, tcp:, tls: or webhook:", "unknown check", "{n} · {ms} ms",
   "links must be a list", "works must be a list", "{what} must be text", "link {n} must be an object with label and url", "link {n}: the label must be text",
   "work {n} must be an object with a name", "work {n}: {name} must be text",
+  "texts must be an object", "texts: unknown language code", "texts: each language must be an object or null", "texts: known are {list}", "text_lang must be a language code or null",
   "sections must be a list", "at most {n} sections", "sections: unknown section; known are {list}", "sections: on must be true or false", "sections: {name} is listed twice",
 ];
 

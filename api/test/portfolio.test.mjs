@@ -22,9 +22,9 @@ const ALL = SECTIONS.map((key) => ({ key, on: true }));
 test("migration 028: bestehende konten bleiben, wie sie sind; die tabellen entstehen und halten sich an die regel", () => {
   const db = oldShape(27);
   const anna = person(db, "anna@example.org", "Anna Meier", { bio: "seit langem dabei", website: "https://example.org/" });
-  const vorher = JSON.stringify(db.prepare("SELECT * FROM actors WHERE id = ?").get(anna));
+  const vorher = db.prepare("SELECT * FROM actors WHERE id = ?").get(anna);
   assert.ok(migrate(db).applied >= 1);
-  assert.equal(JSON.stringify(db.prepare("SELECT * FROM actors WHERE id = ?").get(anna)), vorher, "028 darf keine Zeile eines Kontos ändern");
+  assert.deepEqual(db.prepare(`SELECT ${Object.keys(vorher).join(", ")} FROM actors WHERE id = ?`).get(anna), vorher, "028 darf keine Zeile eines Kontos ändern");   // die Spalten von damals
   // Ohne eine Zeile hier ist alles wie zuvor: eine Person, alle Abschnitte in der üblichen Reihenfolge, nichts Neues.
   assert.deepEqual(readPortfolio(db, anna), { kind: "person", sections: ALL, portfolio_url: "", links: [], works: [] });
   const p = publicProfile(db, anna);

@@ -178,7 +178,7 @@ test("kontaktformular: scheitert der versand, sagt die antwort es und die kette 
 test("healthz: antwortet die datenbank nicht, kommt 503 mit db «fail», nicht 500", async () => {
   const s = await service();
   try {
-    let r = await s.call("GET", "/api/healthz"); assert.equal(r.s, 200); assert.equal(r.j.ok, true); assert.equal(r.j.db, "ok"); assert.ok(r.j.migrations >= 29);
+    let r = await s.call("GET", "/api/healthz"); assert.equal(r.s, 200); assert.equal(r.j.ok, true); assert.equal(r.j.db, "ok"); assert.ok(r.j.migrations >= 30);
     s.read((db) => db.exec("ALTER TABLE migrations RENAME TO weg"));
     r = await s.call("GET", "/api/healthz"); assert.deepEqual([r.s, r.j], [503, { ok: false, db: "fail", migrations: null }]);
     s.read((db) => db.exec("ALTER TABLE weg RENAME TO migrations"));

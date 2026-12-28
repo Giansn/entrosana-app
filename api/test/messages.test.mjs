@@ -11,7 +11,7 @@ import { up } from "./api-stand-in.mjs";
 import { page } from "./page-stand-in.mjs";
 
 const API = join(dirname(fileURLToPath(import.meta.url)), ".."), PAGES = join(API, "..", "assets");
-const FILES = ["applications", "contributions", "files", "gate", "hold", "journal", "portfolio", "server", "services"];
+const FILES = ["applications", "contributions", "files", "gate", "hold", "journal", "portfolio", "profile-texts", "server", "services"];
 
 // ── JavaScript, so weit wie nötig gelesen: Kommentare weg, Zeichenketten bleiben, Klammern werden gezählt.
 function strip(s) {

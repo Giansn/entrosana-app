@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { up, ADMIN } from "./api-stand-in.mjs";
 
 test("bewerbung: sammler → offen → freigegeben → contributor; tor und policy folgen", () => {
-  const { db, migrations } = open(":memory:"); assert.equal(migrations.total, 29);
+  const { db, migrations } = open(":memory:"); assert.equal(migrations.total, 30);
   const now = new Date().toISOString();
   const a = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','c@x.ch','Cara',?)").run(now).lastInsertRowid;
   const team = db.prepare("INSERT INTO actors(kind,email,name,created) VALUES ('email','t@x.ch','Team',?)").run(now).lastInsertRowid;
