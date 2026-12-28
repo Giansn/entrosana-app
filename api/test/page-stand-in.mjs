@@ -135,7 +135,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     removeItem: (k) => { if (k in storage) { delete storage[k]; tell(k, null); } }, clear: () => { const keys = Object.keys(storage); for (const k of keys) delete storage[k]; if (keys.length) tell(null, null); } });   // die Funktionen am Prototyp, wie bei Storage im Browser; jede Seite hat ihren eigenen
   El.active = null;   // welches Element den Fokus hat (focus() und blur()); document.activeElement liest es
   const document = {
-    body, head, documentElement: html, title: "", readyState: "complete", get activeElement() { return El.active || body; },
+    body, head, documentElement: html, title: "", readyState: ready ? "loading" : "complete", get activeElement() { return El.active || body; },
     createElement: (t) => new El(t), createTextNode: textNode,
     getElementById: (id) => html.querySelector("#" + id), querySelector: (s) => html.querySelector(s), querySelectorAll: (s) => html.querySelectorAll(s),
     listeners: {}, addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }, removeEventListener() {},
@@ -171,6 +171,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } context.I18N = window.I18N; }
+  if (ready) document.readyState = "interactive";
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
   const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };

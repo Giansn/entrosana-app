@@ -19,7 +19,7 @@ const later = () => { let go; const wait = new Promise((ok) => { go = ok; }); re
 
 // Eine Seite mit dem Umschalter, wie i18n.js ihn in die Leiste zeichnet. asked: was gefragt wurde; answer: was die Person antwortet (auch als Funktion).
 async function open(scripts, { answer = true, prepare = null, api = {}, globals = {}, attrs = {}, ...more } = {}) {
-  const asked = [], p = await page({ script: ["assets/i18n.js", ...scripts], clock: true, ...more,
+  const asked = [], p = await page({ script: ["assets/i18n.js", ...scripts], clock: true, ready: true, ...more,
     globals: { CustomEvent: class {}, Event: class { constructor(type) { this.type = type; } }, confirm: (q) => { asked.push(q); return typeof answer === "function" ? answer() : answer; }, ...globals },
     api: { "GET /assets/i18n/de.json": () => [200, {}], "PATCH /api/me": () => [200, { ok: true }], ...api },
     prepare: (body, el) => { for (const [k, v] of Object.entries({ "data-i18n-on": "en,de", ...attrs })) body.parentNode.setAttribute(k, v); body.appendChild(el("div", { class: "rail__end" })); if (prepare) prepare(body, el); } });
@@ -30,7 +30,7 @@ async function open(scripts, { answer = true, prepare = null, api = {}, globals 
 }
 // Drückt DE und sagt, wie oft gefragt wurde. Mit answer: false bleibt die Seite, wie sie ist, und lässt sich weiter prüfen.
 const asks = async (p) => { const before = p.asked.length; await p.press("de"); return p.asked.length - before; };
-const area = (more = {}) => ({ prepare: (body, el) => { const box = body.appendChild(el("div")), f = box.appendChild(el("textarea")); f.value = ""; }, ...more });
+const area = ({ was = "", tag = "textarea", type, ...more } = {}) => ({ prepare: (body, el) => { const box = body.appendChild(el("div")), f = box.appendChild(el(tag)); f.value = was; if (type) f.type = type; }, ...more });   // was: was die Seite selbst hineinschreibt
 
 // ---------------------------------------------------------------- der Umschalter
 
@@ -57,22 +57,23 @@ test("sprache wechseln: auch «auf deutsch lesen» in der hinweiszeile fragt, un
 test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () => {
   const cases = {
     "nichts getippt": () => {}, "getippt und wieder geleert": (p, f) => { p.type(f, "x"); p.type(f, ""); }, "nur Leerzeichen": (p, f) => p.type(f, "  \n"),
-    "zurück auf das, was dastand": (p, f) => { f.value = "Anna"; p.type(f, "Anna B"); p.type(f, "Anna "); }, "das Suchfeld": (p, f) => { f.tagName = "INPUT"; f.type = "search"; p.type(f, "wasser"); },
+    "zurück auf das, was dastand": (p, f) => { p.type(f, "Anna B"); p.type(f, "Anna "); }, "das Suchfeld": (p, f) => { p.type(f, "wasser"); },
     "das Feld ist nicht mehr da": (p, f) => { p.type(f, "x"); f.remove(); }, "das Feld ist versteckt": (p, f) => { p.type(f, "x"); f.parentNode.hidden = true; },
     "gesendet": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode)(); }, "gesendet, das Feld allein": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); },
-    "eine Auswahl": (p, f) => { f.tagName = "SELECT"; p.type(f, "2"); }, "die Seite weiss es genauer": (p, f) => { p.type(f, "x"); p.window.__typed = () => false; },
+    "eine Auswahl": (p, f) => { p.type(f, "2"); }, "die Seite weiss es genauer": (p, f) => { p.type(f, "x"); p.window.__typed = () => false; },
   };
-  for (const [why, act] of Object.entries(cases)) { const p = await open([], area()); act(p, p.fields("textarea")[0]); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG]], [[], 1, "de"], why); }
+  const other = { "das Suchfeld": { tag: "input", type: "search" }, "eine Auswahl": { tag: "select" } };
+  for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ was: /dastand/.test(why) ? "Anna" : "", ...other[why] })); act(p, p.fields((other[why] || {}).tag || "textarea")[0]); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG]], [[], 1, "de"], why); }
   const p = await open([], area()); p.type(p.fields("textarea")[0], "x"); await p.press("en"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads()], [[], 0], "dieselbe Sprache lädt nichts neu");
 });
 
 test("sprache wechseln: offen bleibt, was nach dem senden dazukam, was nicht ankam und was der browser selbst eingesetzt hat", async () => {
   const cases = {
     "nach dem Senden weitergetippt": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); p.type(f, "x und y"); }, "zwischen Senden und Zusage weitergetippt": (p, f) => { p.type(f, "x"); const kept = p.window.I18N.sending(f.parentNode); p.type(f, "x und y"); kept(); },
-    "gesendet, ohne Zusage": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode); }, "geändert, was dastand": (p, f) => { f.value = "Anna"; p.type(f, "Berta"); }, "geleert, was dastand": (p, f) => { f.value = "Anna"; p.type(f, ""); },
+    "gesendet, ohne Zusage": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode); }, "geändert, was dastand": (p, f) => { p.type(f, "Berta"); }, "geleert, was dastand": (p, f) => { p.type(f, ""); },
     "ohne Fokus ausgefüllt": (p, f) => { f.value = "anna@example.org"; for (const fn of p.document.listeners.input) fn({ type: "input", target: f }); }, "die Seite weiss es genauer": (p) => { p.window.__typed = () => true; },
   };
-  for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ answer: false })); act(p, p.fields("textarea")[0]); assert.equal(await asks(p), 1, why); assert.equal(p.reloads(), 0, why); }
+  for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ answer: false, was: /dastand/.test(why) ? "Anna" : "" })); act(p, p.fields("textarea")[0]); assert.equal(await asks(p), 1, why); assert.equal(p.reloads(), 0, why); }
 });
 
 test("sprache wechseln: wer zu tippen beginnt, während das wörterbuch noch unterwegs ist, wird vor dem laden gefragt; wer schon ja sagte, nicht noch einmal", async () => {
@@ -83,6 +84,16 @@ test("sprache wechseln: wer zu tippen beginnt, während das wörterbuch noch unt
   }
   const p = await open([], area({ api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } })), f = p.fields("textarea")[0];
   p.type(f, "x"); await p.press("de"); p.type(f, "x und y"); await p.advance(1500); assert.deepEqual([p.asked, p.reloads()], [[EN], 1]);
+});
+
+// Chromium setzt nach «Zurück» den Text wieder ein, erst nach dem Laden und ohne ein Ereignis. Was die Seite selbst eingetragen hat (Name und Adresse des Kontos), zählt nicht.
+test("sprache wechseln: text, den der browser nach «zurück» wieder einsetzt, gilt als getippt; was die seite selbst einträgt, nicht", async () => {
+  for (const [name, path, store] of [["submit", "/contribute/submit", signed()], ["submit", "/contribute/submit", {}], ["request", "/request", {}]]) {
+    const p = await open(["assets/" + name + ".js"], { hosts: [name], path, store, answer: false }), f = p.fields("textarea")[0]; assert.equal(p.fields("input")[0].value, store[TOKEN] ? "Anna Meier" : "", name);
+    f.value = "Vor dem Weggehen geschrieben."; assert.equal(await asks(p), 1, name + ": der Text kam ohne Ereignis zurück"); assert.deepEqual([p.reloads(), f.value], [0, "Vor dem Weggehen geschrieben."]);
+    p.document.listeners.focusin.forEach((fn) => fn({ type: "focusin", target: f })); assert.equal(await asks(p), 1, name + ": ein Klick ins Feld macht ihn nicht zu dem, was dastand");
+    const q = await open(["assets/" + name + ".js"], { hosts: [name], path, store, answer: false }); assert.equal(await asks(q), 0, name + ": niemand hat getippt");
+  }
 });
 
 // ---------------------------------------------------------------- die Seiten, auf denen jemand tippt

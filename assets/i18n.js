@@ -364,14 +364,18 @@
   // Getippt und noch nicht gespeichert (2026-12-28). Je Feld steht in __was, was darin stand, bevor jemand tippte; offen ist, was davon abweicht und zu sehen ist. Das
   // Suchfeld zählt nicht. Die Seite sagt, was gespeichert ist: var kept = I18N.sending(form) beim Senden, kept() nach der Zusage; was seither dazukam, bleibt offen.
   // Eine Seite, die es genauer weiss, legt window.__typed an (me.js, project.js). Im Browser wird dafür nichts gespeichert.
+  function note(f, was) { if (/^(INPUT|TEXTAREA)$/.test(f.tagName) && f.type !== "search" && f.__was === undefined) f.__was = was; }
   function meet(ev) {
     var f = ev.target; if (ev.type === "input") touched = true;
-    if (f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.type !== "search" && f.__was === undefined) f.__was = ev.type === "input" ? f.defaultValue || "" : f.value;   // ohne Fokus füllt nur der Browser selbst ein Feld aus
+    note(f, ev.type === "input" ? f.defaultValue || "" : f.value);   // ohne Fokus füllt nur der Browser selbst ein Feld aus
   }
   function met(box) { return [box].concat([].slice.call(box.querySelectorAll("input, textarea"))).filter(function (f) { return f.__was !== undefined; }); }
   function typed(box) { return met(box || document).some(function (f) { return f.value.trim() !== f.__was.trim() && f.getClientRects().length > 0; }); }
   function sending(box) { var now = met(box).map(function (f) { return [f, f.value]; }); return function () { now.forEach(function (x) { x[0].__was = x[1]; }); }; }
   document.addEventListener("focusin", meet, true); document.addEventListener("input", meet, true);
+  // Nach «Zurück» setzt Chromium den Text erst nach dem Laden wieder ein und meldet es mit keinem Ereignis (Hinweis der Sitzung für entrosana.com). Was jetzt in den
+  // Feldern steht, hat die Seite selbst hineingeschrieben; was später davon abweicht, hat jemand getippt.
+  domReady(function () { [].slice.call(document.querySelectorAll("input, textarea")).forEach(function (f) { note(f, f.value); }); });
 
   // Sprache wählen: merken, beim angemeldeten Konto auch dort (ui_lang), dann die Seite neu laden,
   // damit auch der Text aus Skripten in der neuen Sprache entsteht. Ein ?lang= in der Adresse fällt
