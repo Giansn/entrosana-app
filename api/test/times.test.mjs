@@ -12,7 +12,7 @@ import { whenIn } from "../mails.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // i18n.js selbst, in einer Sprache.
 function boot(lang) {
-  const store = lang ? { "entrosana-app:lang": lang, ["entrosana-app:i18n:" + lang]: JSON.stringify({ v: "v1", d: {} }) } : {}, attrs = { "data-i18n-v": "v1", "data-i18n-on": "en,de" }, window = {};
+  const store = lang ? { "entrosana-app:lang": lang, ["entrosana-app:i18n:" + lang]: JSON.stringify({ v: "v1", d: {} }) } : {}, attrs = { "data-i18n-v": "v1", "data-i18n-on": "en,de" }, window = { addEventListener() {} };
   vm.runInNewContext(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"), { window, navigator: { languages: ["en"] }, location: { search: "", href: "https://entrosana.app/x", reload() {} }, URLSearchParams, URL, history: { replaceState() {} }, setTimeout: () => 0, clearTimeout() {},
     localStorage: { getItem: (k) => store[k] ?? null, setItem() {}, removeItem() {} }, fetch: () => new Promise(() => {}), CustomEvent: function () {}, document: { readyState: "loading", addEventListener() {}, querySelectorAll: () => [],
       documentElement: { getAttribute: (k) => attrs[k] ?? null, setAttribute() {}, classList: { add() {}, remove() {} } } } });

@@ -378,9 +378,19 @@
       tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
       try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).catch(function () {}); } catch (e) {}
     }
-    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
-    if (l !== lang || asked) location.reload();
+    if (l !== lang || asked) again();
   }
+  function again() {   // ohne ?lang= in der Adresse: es stünde über der neuen Wahl
+    if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
+    location.reload();
+  }
+  // «Zurück» nach einem Wechsel auf einer anderen Seite (2026-12-28): der Browser hält eine verlassene Seite fertig gezeichnet bereit, in der Sprache von vorher; wer DE
+  // gedrückt hatte und zurückging, las wieder Englisch. Sie lädt neu, wenn sich die Wahl geändert hat, seit sie verlassen wurde. Ist auf ihr etwas getippt, bleibt sie.
+  var left = "", typed = false;
+  function wish() { var tk = token(); return (tk && tk.ui_lang) || get(KEY) || ""; }
+  document.addEventListener("input", function () { typed = true; }, true);
+  window.addEventListener("pagehide", function () { left = wish(); });
+  window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !typed && l !== left && l !== lang && on(l)) again(); });
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den
   // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
   // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf

@@ -13,6 +13,7 @@ import { UI_LANGS, LOCALES } from "../i18n.mjs";
 import { fromHtml, fromJs, collect, hashOf, KEY_RE, contentKeys, readGlobal } from "../../tools/i18n-extract.mjs";
 import { compare, check } from "../../tools/i18n-check.mjs";
 import { extract, apply, lookupOf, richSource, parse } from "../../i18n-html.mjs";
+import { page, sameBrowser } from "./page-stand-in.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const RUNTIME = readFileSync(join(ROOT, "assets", "i18n.js"), "utf8");
@@ -25,7 +26,7 @@ export function boot({ store = {}, enabled = null, version = "v1", search = "", 
   if (stale) attrs["data-i18n-stale"] = stale;
   const root = { getAttribute: (k) => attrs[k] ?? null, setAttribute: (k, v) => { attrs[k] = String(v); }, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
   const ls = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
-  const win = {};
+  const win = { addEventListener() {} };
   const ctx = { window: win, localStorage: ls, navigator: { languages }, location: { search, href: "https://entrosana.app/x" + search, reload() {} },
     URLSearchParams, URL, history: { replaceState() {} }, setTimeout: () => 0, clearTimeout() {},
     fetch: (u) => { fetched.push(u); return new Promise(() => {}); }, CustomEvent: function () {},
@@ -34,13 +35,29 @@ export function boot({ store = {}, enabled = null, version = "v1", search = "", 
   return { I18N: win.I18N, win, attrs, classes, fetched, store };
 }
 const cache = (lang, d, v = "v1") => ({ "entrosana-app:lang": lang, [`entrosana-app:i18n:${lang}`]: JSON.stringify({ v, d }) });
-const tr = (text, english) => ({ text, src: hashOf(english) });
+const tr = (text, english) => ({ text, src: hashOf(english) }), TOKEN = "entrosana-app:token";
 
 test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs; ohne data-i18n-on nur en", () => {
   assert.deepEqual(JSON.parse(/var KNOWN = (\[[^\]]*\])/.exec(RUNTIME)[1]), UI_LANGS);
   assert.deepEqual(JSON.parse(/var LOCALES = (\{[^}]*\})/.exec(RUNTIME)[1].replace(/(\w+):/g, '"$1":')), LOCALES);   // eine Tabelle, zwei Orte
   assert.deepEqual([...boot().I18N.enabled], ["en"]);
   assert.deepEqual([...boot({ enabled: ["de", "es"] }).I18N.enabled], ["en", "de", "es"]);   // en ist immer dabei
+});
+
+test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seite: die aufbewahrte seite lädt neu, ohne ?lang=; mit getipptem bleibt sie", async () => {
+  // Der Browser hält eine verlassene Seite fertig gezeichnet bereit: wer dort Englisch las, auf der nächsten DE drückte und zurückging, las wieder Englisch (2026-12-28).
+  const LANG = "entrosana-app:lang", token = (ui_lang) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang });
+  const back = async (before, after, { search = "", typed = false, persisted = true, fixed = false } = {}) => {
+    const b = sameBrowser(before), p = await page({ script: "assets/i18n.js", path: "/modules", search, hash: "#a", browser: b, globals: { CustomEvent: class {}, fetch: () => new Promise(() => {}) },
+      prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); } });
+    if (typed) for (const fn of p.document.listeners.input) fn({ type: "input", target: p.body }); p.fireWindow("pagehide"); for (const k of Object.keys(b.storage)) delete b.storage[k]; Object.assign(b.storage, after); p.fireWindow("pageshow", { persisted });
+    assert.deepEqual(p.errors, []); return [p.reloads(), ...p.history.replaced];
+  };
+  assert.deepEqual(await back({}, { [LANG]: "de" }), [1]); assert.deepEqual(await back({ [LANG]: "de" }, { [LANG]: "en" }), [1]); assert.deepEqual(await back({ [TOKEN]: token("en") }, { [TOKEN]: token("de"), [LANG]: "en" }), [1], "die Wahl steht im Konto");
+  assert.deepEqual(await back({}, { [LANG]: "en" }, { search: "?lang=de&area=x" }), [1, "/modules?area=x#a"], "die Adresse nennt noch die alte Sprache und gälte wieder");
+  for (const [why, args] of Object.entries({ "nichts gewählt": [{}, {}], "dieselbe Wahl": [{ [LANG]: "de" }, { [LANG]: "de" }], "gewählt ist, was dasteht": [{}, { [LANG]: "en" }], "getippt": [{}, { [LANG]: "de" }, { typed: true }], "nicht aufbewahrt": [{}, { [LANG]: "de" }, { persisted: false }],
+    "eine Sprache, die nicht an ist": [{}, { [LANG]: "es" }], "geleert: das macht theme.js": [{ [LANG]: "de" }, {}], "der Verweis verlangte Deutsch, das Konto steht auf Englisch, und niemand hat etwas gewählt": [{ [TOKEN]: token("en") }, { [TOKEN]: token("en"), [LANG]: "de" }, { search: "?lang=de" }],
+    "die Docs nennen die Sprache in der Adresse": [{}, { [LANG]: "de" }, { fixed: true }] })) assert.deepEqual(await back(...args), [0], why);
 });
 
 test("i18n.js: en tut nichts (kein abruf, keine klasse, lang bleibt), t() fällt auf englisch zurück", () => {

@@ -21,7 +21,7 @@ const DE = { "status.area.social": "Soziales", "status.area.natureBased": "Natur
 // Der Katalog in i18n.js selbst, mit einer Übersetzung zu jedem festen Text.
 function german(catalogue) {
   const dict = {}; for (const k of Object.keys(EN)) if (/^(contributed|status\.area)\./.test(k)) dict[k] = { text: "DE " + EN[k].text, src: hashOf(EN[k].text) };
-  const store = { "entrosana-app:lang": "de", "entrosana-app:i18n:de": JSON.stringify({ v: "v1", d: dict }) }, attrs = { "data-i18n-v": "v1", "data-i18n-on": "en,de" }, window = {};
+  const store = { "entrosana-app:lang": "de", "entrosana-app:i18n:de": JSON.stringify({ v: "v1", d: dict }) }, attrs = { "data-i18n-v": "v1", "data-i18n-on": "en,de" }, window = { addEventListener() {} };
   vm.runInNewContext(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"), { window, navigator: { languages: ["en"] }, location: { search: "", href: "https://entrosana.app/x", reload() {} }, URLSearchParams, URL, history: { replaceState() {} }, setTimeout: () => 0, clearTimeout() {},
     localStorage: { getItem: (k) => store[k] ?? null, setItem() {}, removeItem() {} }, fetch: () => new Promise(() => {}), CustomEvent: function () {}, document: { readyState: "loading", addEventListener() {}, querySelectorAll: () => [],
       documentElement: { getAttribute: (k) => attrs[k] ?? null, setAttribute() {}, classList: { add() {}, remove() {} } } } });
