@@ -83,10 +83,12 @@
   .hero--pf .pfb__a{ margin-bottom:.45rem }
 }
 @media (min-width:900.02px){ .hero--pf .pfb__a{ width:auto; min-width:0; max-width:16rem } }
-/* Darunter stehen beide Knöpfe nebeneinander unter dem Namen, dann die beiden Adressen. */
+/* Schmaler steht die Reihe unter dem Namen: jeder Knopf in einer Zeile mit seiner Adresse, beide Knöpfe gleich breit. Zuerst standen die Knöpfe nebeneinander und die
+   Adressen danach; wo die zwei nicht nebeneinander passten, kam die Adresse des Portfolios unter «Contact» zu stehen (vom Manager gesehen, 2026-12-28: 320 und 360 px,
+   bei Organisationen bis 430 px). Ein langer Knopf bricht um, damit der Adresse zwei Fünftel bleiben. */
 @media (max-width:719.98px){
-  .hero--pf .hero__act .btn{ padding-inline:1rem } .hero--pf .pfb{ min-height:2.75rem; gap:.4em; font-size:1.05rem }
-  .hero--pf .pfb__a, .hero--pf .hero__contact{ order:1; flex:1 0 100% }
+  .hero--pf .hero__act{ display:grid; grid-template-columns:fit-content(60%) minmax(0,1fr); gap:.5rem .75rem; align-items:center }
+  .hero--pf .hero__act .btn{ padding-inline:1rem; text-align:center } .hero--pf .pfb{ min-height:2.75rem; gap:.4em; font-size:1.05rem }
 }
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */

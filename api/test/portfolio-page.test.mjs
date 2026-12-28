@@ -337,6 +337,17 @@ test("öffentliche seite: der knopf zum portfolio steht zuerst, in der spalte vo
   }
 });
 
+// Am Telefon standen die Knöpfe nebeneinander und die Adressen danach. Wo die zwei Knöpfe nicht nebeneinander passten, stand die Adresse des Portfolios unter «Contact»
+// (vom Manager gesehen, 2026-12-28). Jetzt sind es zwei Spalten: was hier paarweise steht, steht auf der Seite in einer Zeile.
+test("öffentliche seite am telefon: jeder knopf steht mit seiner eigenen adresse in einer zeile", async () => {
+  const { readFileSync } = await import("node:fs"), css = readFileSync(new URL("../../assets/portfolio.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), phone = /@media \(max-width:719\.98px\)\{([\s\S]*?)\n\}/.exec(css)[1];
+  assert.match(phone, /\.hero--pf \.hero__act\{[^}]*display:grid; grid-template-columns:fit-content\(60%\) minmax\(0,1fr\)/); assert.doesNotMatch(css, /[;{\s]order:/, "keine andere Reihenfolge als im Dokument");
+  for (const more of [{ kind: "person", contact: "anna@example.org" }, { kind: "organisation", contact: "buero@example.org" }, { kind: "person", contact: "" }]) {
+    const p = await shown({ ...PROFILE, ...more, portfolio_url: "https://mappe.example.org/anna" }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []);
+    assert.deepEqual(act.children.map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted"], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
+  }
+});
+
 // ---------------------------------------------------------------- wo der Name einer Organisation sonst noch steht
 const CATALOGUE = { modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "self-implementation" }],
   list: [{ slug: "ein-modul", by: "Schule am See, Beate Beitrag", track: "available", area: "social", updated: "2026-09-09", state: "development", title: "Ein Modul", who: "social", lede: "Worum es geht.", meta: "m", facts: [], gets: [] }] } };
