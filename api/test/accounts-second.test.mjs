@@ -232,7 +232,7 @@ test("löschen: mit dem konto geht der schalter der öffentlichen seite aus", as
   const s = await up((db, { account }) => ({ me: account("geht@example.org", "Gesa Geht", { page: 1 }) }));
   try {
     assert.equal((await s.call("GET", "/api/profiles/" + s.me.id)).s, 200);
-    const r = await s.call("DELETE", "/api/me", {}, s.me.token);
+    const r = await s.call("DELETE", "/api/me", { account: s.me.email }, s.me.token);
     assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.equal((await s.call("GET", "/api/profiles/" + s.me.id)).s, 404);
   } finally { await s.down(); }

@@ -145,12 +145,12 @@ test("konto löschen: der name geht auch von den modulen, an denen die person nu
   try {
     const by = (slug) => new RegExp(`"slug": ?"${slug}"[^}]*?"by": ?"([^"]*)"`).exec(s.catalogue())?.[1];
     s.write(catalogue(entry("garten", "contributed", "Garten").replace('"lede"', '"by":"Anna Meier, Ben Muster",\n    "lede"'), entry("wald", "contributed", "Wald").replace('"lede"', '"by":"Anna Meier",\n    "lede"'))); assert.equal(by("garten"), "Anna Meier, Ben Muster");
-    const r = await s.call("DELETE", "/api/me", {}, s.ben.token); assert.equal(r.s, 200, JSON.stringify(r.j));
+    const r = await s.call("DELETE", "/api/me", { account: s.ben.email }, s.ben.token); assert.equal(r.s, 200, JSON.stringify(r.j));
     assert.deepEqual([by("garten"), by("wald")], ["Anna Meier", "Anna Meier"]); assert.doesNotMatch(s.catalogue(), /Ben Muster/); assert.equal(s.lines().filter((l) => l.kind === "erase.name.failed").length, 0);
   } finally { await end(s); }
   const t = await lab();
   try {   // ein Eintrag, der anders geschrieben ist, als ihn das Programm sucht: gelöscht wird trotzdem, und das Team erfährt, wo der Name noch steht
-    t.write(FULL.replace('"slug":"garten"', '"slug" : "garten"')); assert.equal((await t.call("DELETE", "/api/me", {}, t.ben.token)).s, 200);
+    t.write(FULL.replace('"slug":"garten"', '"slug" : "garten"')); assert.equal((await t.call("DELETE", "/api/me", { account: t.ben.email }, t.ben.token)).s, 200);
     assert.deepEqual(t.lines().filter((l) => l.kind === "erase.name.failed").map((l) => [l.resource, l.text]), [["module:garten", "the catalogue file could not be changed; the module's page still shows the name of an erased account"]]);
   } finally { await end(t); }
 });

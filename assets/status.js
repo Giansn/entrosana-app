@@ -12,7 +12,12 @@
   var I = window.I18N, t = I.t;
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
-  function headers() { var h = {}; var t = token(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
+  // Die Seite bleibt bei dem Konto, für das sie gezeichnet ist (2026-12-28): first ist die Anmeldung der ersten Anfrage. Gelesen wurde sie erst beim Senden, und hatte sich
+  // in einem zweiten Tab jemand anderes angemeldet, löschte «Erase my data» dessen Konto. Jetzt geht die Anfrage dann ohne Anmeldung hinaus, und der Dienst lehnt sie ab.
+  var first;
+  function mine() { var t = token(); if (first === undefined) first = t; return I.sameAccount(t, first) ? t : null; }
+  function headers() { var h = {}; var t = mine(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
+  function ended(r, text) { return r.s === 401 ? I.sentence(t("status.erase.signedOut", "your sign-in on this device has ended; open your account page and sign in again")) : text; }
   function api(path, opts) {
     return fetch(path, Object.assign({ headers: headers() }, opts || {})).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); });
   }
@@ -42,7 +47,7 @@
   // Die Anmeldung auf diesem Gerät ist zu Ende (2026-12-27): hier stand «Could not read your contributions (401).», bei einem einzelnen
   // Beitrag, dass nur die Person ihn lesen könne. Jetzt wie auf /me und bei den Modulen: Marke weg, Anmeldung anbieten.
   function signedOut(sec) {
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
+    if (mine()) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} } if (window.__account && window.__account.paint) window.__account.paint();
     sec.appendChild(el("p", "note note--idle", t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")));
     var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; again.style.marginTop = "1rem"; sec.appendChild(again);
   }
@@ -63,7 +68,7 @@
       cb.addEventListener("change", function () {
         api("/api/contributions/" + c.id, { method: "PATCH", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ attribution: cb.checked ? "keep" : "remove" }) })
           .then(function (r) { if (r.s !== 200) cb.checked = !cb.checked;   // der Schalter zeigt, was gespeichert ist
-            if (r.s === 409 && r.j.fresh_required) { lab.lastChild.textContent = t("status.attribution.fresh", "needs a fresh sign-in"); fresh(lab.parentNode, t("status.attribution.freshWhy", "Changing the attribution needs a fresh sign-in.")); return; } lab.lastChild.textContent = r.s === 200 ? (cb.checked ? stays() : goes()) : t("status.attribution.notSaved", "not saved ({code})", { code: r.s }); })
+            if (r.s === 409 && r.j.fresh_required) { lab.lastChild.textContent = t("status.attribution.fresh", "needs a fresh sign-in"); fresh(lab.parentNode, t("status.attribution.freshWhy", "Changing the attribution needs a fresh sign-in.")); return; } lab.lastChild.textContent = r.s === 200 ? (cb.checked ? stays() : goes()) : ended(r, t("status.attribution.notSaved", "not saved ({code})", { code: r.s })); })
           .catch(function () { cb.checked = !cb.checked; lab.lastChild.textContent = t("status.attribution.unreachable", "not saved, server unreachable"); });
       });
       ar.appendChild(lab); card.appendChild(ar);
@@ -74,7 +79,7 @@
       del.addEventListener("click", function () {
         if (!confirm(t("status.delete.confirm", "Delete this contribution entirely? Its text and links are deleted; the platform's record of its steps stays, without your name."))) return;
         api("/api/contributions/" + c.id, { method: "DELETE" })
-          .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: I.said(r.j) }))); })
+          .then(function (r) { if (r.s === 200) location.href = "/contribute/status"; else sec.appendChild(el("p", "note note--warn", ended(r, t("status.delete.failed", "Not deleted ({code}): {error}", { code: r.s, error: I.said(r.j) })))); })
           .catch(function () { offline(sec); });
       });
       sec.appendChild(del);
@@ -84,7 +89,7 @@
       b.addEventListener("click", function () {
         if (!confirm(t("status.withdraw.confirm", "Withdraw this contribution? The record of it stays."))) return;
         api("/api/contributions/" + c.id, { method: "PATCH", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ status: "withdrawn" }) })
-          .then(function (r) { if (r.s === 200) location.reload(); else sec.appendChild(el("p", "note note--warn", t("status.withdraw.failed", "Not withdrawn ({code}).", { code: r.s }))); })
+          .then(function (r) { if (r.s === 200) location.reload(); else sec.appendChild(el("p", "note note--warn", ended(r, t("status.withdraw.failed", "Not withdrawn ({code}).", { code: r.s })))); })
           .catch(function () { offline(sec); });
       });
       sec.appendChild(b);
@@ -159,10 +164,12 @@
     box.appendChild(exOut); box.appendChild(ex);
     var b = el("button", "btn btn--danger", t("status.erase.button", "Erase my data")); b.type = "button"; b.style.marginTop = ".8rem";
     b.addEventListener("click", function () {
-      if (!confirm(t("status.erase.confirm", "Erase your data now? This cannot be undone. The platform's record keeps its lines, without your name or address."))) return;
+      // Zuoberst in der Frage steht die Adresse des Kontos: der Verweis «Erase my data» auf einer offenen Kontoseite führt hierher, und hier gilt, wer jetzt angemeldet ist.
+      if (!confirm((first || {}).email + "\n\n" + t("status.erase.confirm", "Erase your data now? This cannot be undone. The platform's record keeps its lines, without your name or address."))) return;
       var keep = [], remove = [];
       Object.keys(choices).forEach(function (id) { (choices[id].checked ? keep : remove).push(Number(id)); });
-      api("/api/me", { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ keep: keep, remove: remove }) })
+      // Die Anfrage nennt das Konto, das sie meint; der Dienst löscht nur dieses.
+      api("/api/me", { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ account: (first || {}).email, keep: keep, remove: remove }) })
         .then(function (r) {
           if (r.s === 200) { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem("entrosana-app:submissions"); } catch (e) {}
             host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your account is erased."), null);
@@ -170,7 +177,7 @@
             // Gelöscht ist das Konto. Projekte und Record Trail liegen im Browser und bleiben (2026-12-28, fünfter Leser).
             d.appendChild(el("p", "work__sub measure", t("status.erased.browser", "What this browser has kept, such as projects and the record trail, is still here. To remove it, delete the data of entrosana.app in your browser's settings."))); }
           else if (r.s === 409 && r.j.fresh_required) fresh(box, t("status.erase.freshWhy", "Erasing needs a fresh sign-in."));
-          else box.appendChild(el("p", "note note--warn", t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: I.said(r.j) }))); })
+          else box.appendChild(el("p", "note note--warn", ended(r, t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: I.said(r.j) })))); })
         .catch(function () { offline(sec); });
     });
     box.appendChild(b); sec.appendChild(box);
@@ -187,7 +194,7 @@
         history.replaceState(history.state, "", "/contribute/status");
         // Seit 2026-12-27 (Audit Fund 9) meldet ein Bestätigungsverweis kein Gerät mehr an: er bestätigt die Adresse und
         // den einen Vorschlag, zu dem er verschickt wurde. Eine Marke kommt nur noch von einem Anmelde- oder Einladungsverweis.
-        if (r.j.token) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} if (window.__railFull) window.__railFull();
+        if (r.j.token) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify({ token: r.j.token, expires: r.j.expires, id: r.j.actor.id, email: r.j.actor.email, name: r.j.actor.name, standing: r.j.actor.standing })); } catch (e) {} first = undefined; if (window.__railFull) window.__railFull();
           sec.appendChild(el("p", "note note--ok", (r.j.confirmed ? t("status.verify.confirmed", "{n} contribution(s) confirmed. ", { n: r.j.confirmed }) : "") + t("status.verify.device", "This device can now read your contributions for 30 days.")));
           listOwn(block(t("status.list.eyebrow", "Your contributions"), null, null));
         } else {

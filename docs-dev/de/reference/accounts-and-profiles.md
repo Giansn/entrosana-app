@@ -1,4 +1,4 @@
-<!-- i18n-src: d269a7e1 -->
+<!-- i18n-src: 37795e09 -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -120,6 +120,6 @@ Ein Profil ist nur öffentlich, solange das Konto seine Seite eingeschaltet hat 
 ## Daten herunterladen und Konto löschen
 
 - `GET /api/me/export` gibt eine JSON-Datei zurück mit dem, was bei Ihrem Konto gespeichert ist: Konto, Profil, Journal, die Adresse des Portfolios, die Links, die Arbeiten und Publikationen und die Wahl der Abschnitte für Ihre öffentliche Seite, Bewerbungen, Vorschläge mit den Links zu ihren Dateien (die von vor dem 1. November 2026 auch mit dem Record Trail, der dabei war), Anfragen unter Ihrer E-Mail-Adresse, die Einladungen, die Sie verschickt haben, Dienste, die Liste Ihrer Dateien, Punkte, die Module, an denen Sie mitarbeiten, die Zeiten Ihrer angemeldeten Geräte, ein Entscheid des Teams, das Konto aus der Öffentlichkeit zu nehmen, mit der Begründung, und die Zeilen der Aufzeichnung zu Ihrem Konto und Ihren Vorschlägen.
-- `DELETE /api/me` löscht das Konto. Braucht ein frisches Token. Body, freiwillig: `{"keep": [ids], "remove": [ids]}`, um für jeden veröffentlichten Vorschlag zu bestimmen, ob das Modul unter Ihrem Namen im Katalog bleibt oder mitgelöscht wird; ohne ihn gilt die Namensnennung, die beim Vorschlag gesetzt ist. Antwortet `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
+- `DELETE /api/me` löscht das Konto. Braucht ein frisches Token und einen Body, der das Konto nennt, das Sie meinen: `{"account": "you@example.org"}`. Ohne `account` oder mit der Adresse eines anderen Kontos ist die Antwort 409, und nichts wird gelöscht. Freiwillig im selben Body: `"keep": [ids]` und `"remove": [ids]` bestimmen für jeden veröffentlichten Vorschlag, ob das Modul unter Ihrem Namen im Katalog bleibt oder mitgelöscht wird; ohne sie gilt die Namensnennung, die beim Vorschlag gesetzt ist. Antwortet `{"ok": true, "kept": n, "unpublished": n, "deleted": n}`.
 
 > **Owner:** Das Konto der Inhaberin oder des Inhabers kann sich nicht selbst löschen; die Antwort ist 409, bis die Plattform auf dem Server einem anderen Konto übergeben ist.

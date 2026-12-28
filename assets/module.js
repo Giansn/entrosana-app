@@ -10,8 +10,11 @@
   var TOKEN_KEY = "entrosana-app:token";
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
+  // Die Seite bleibt bei dem Konto, für das sie gezeichnet ist (2026-12-28), wie auf /me: first ist die Anmeldung der ersten Anfrage, und mit einer fremden geht nichts hinaus.
+  var first;
+  function mine() { var t = token(); if (first === undefined) first = t; return I.sameAccount(t, first) ? t : null; }
   function api(path, opts) {
-    opts = opts || {}; var tk = token(); var h = { Accept: "application/json" }; if (tk) h.Authorization = "Bearer " + tk.token; if (opts.body) h["Content-Type"] = "application/json";
+    opts = opts || {}; var tk = mine(); var h = { Accept: "application/json" }; if (tk) h.Authorization = "Bearer " + tk.token; if (opts.body) h["Content-Type"] = "application/json";
     return fetch(path, Object.assign({ headers: h }, opts)).then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }, function () { return { s: r.ok ? 0 : r.status, j: {} }; }); });
   }
   // Wie auf der Kontoseite: ein gesperrter Knopf verliert in Chromium den Fokus. Nach einer Absage bekommt er ihn zurück, wenn ihn
@@ -106,7 +109,7 @@
   api("/api/me/modules").then(function (r) {
     out.textContent = "";
     if (r.s === 401) {   // 2026-10-31: abgelaufen oder abgemeldet, wie /me: Marke weg, Anmeldung anbieten
-      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
+      if (mine()) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} } if (window.__account && window.__account.paint) window.__account.paint();
       host.textContent = ""; var s1 = block(t("module.eyebrow", "Your modules"), t("module.expired.title", "Sign in again"), t("module.expired.sub", "Your sign-in on this device has expired. Ask for a new link.")); var a1 = el("a", "btn", t("module.signIn", "Sign in")); a1.href = "/me"; s1.appendChild(a1); return;
     }
     if (r.s !== 200) { out.appendChild(el("p", "note note--warn", t("module.loadFailed", "Your modules could not be loaded. Try again in a moment."))); return; }

@@ -297,7 +297,7 @@ test("löschen geht auch zurückgehalten, und der grund ist danach nirgends mehr
   try {
     const dump = () => s.read((db) => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => JSON.stringify(db.prepare(`SELECT * FROM "${t.name}"`).all())).join("\n"));
     assert.equal(s.hold(s.held.id, REASON).code, 0); assert.match(dump(), /Grundwort/);
-    assert.equal((await s.call("DELETE", "/api/me", {}, s.held.token)).s, 200);
+    assert.equal((await s.call("DELETE", "/api/me", { account: s.held.email }, s.held.token)).s, 200);
     assert.doesNotMatch(dump(), /Grundwort/); assert.equal(s.read((db) => db.prepare("SELECT COUNT(*) n FROM holds").get().n), 0);
     assert.match(s.hold(s.held.id, "Grund").err, /ist gelöscht oder gehört einem Dienst/);
     // Ebenso nach dem Freigeben: gespeichert ist der Grund nur, solange er gilt.

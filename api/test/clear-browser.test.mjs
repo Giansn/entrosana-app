@@ -81,6 +81,8 @@ test("browser leeren: jeder schlüssel ist weg, das gerät ist mit seiner marke 
   assert.equal(!!s.p.document.getElementById("me-pane-account"), false, "Name und Adresse stehen noch da"); assert.deepEqual(s.p.errors, []);
   // Auch diese Seite vergisst: ein weiterer Schritt legt keine Zeile und kein altes Projekt ab.
   await s.p.window.__hub.record("done", "later"); assert.deepEqual(JSON.parse(s.browser.storage[TRAIL]), { created: null, projects: {}, records: [] });
+  // Das Abmelden gilt dem Gerät: hat sich in einem zweiten Tab jemand anderes angemeldet, endet dessen Anmeldung, sonst bliebe sie beim Dienst stehen.
+  const o = await account(); o.browser.storage[TOKEN] = JSON.stringify({ ...JSON.parse(o.browser.storage[TOKEN]), token: "fremd", id: 4, email: "bruno@example.org" }); o.clear.click(); await o.p.settle(); assert.deepEqual(o.sent().map((r) => r.headers.Authorization), ["Bearer fremd"]);
 });
 
 test("browser leeren: bestätigt der dienst das abmelden nicht, ist trotzdem alles weg, und die seite sagt es", async () => {

@@ -1484,9 +1484,13 @@ function eraseActor(actor, keepIds = new Set(), removeIds = new Set(), why = "pe
 routes.set("DELETE /api/me", async (ctx) => {
   if (!ctx.actor) throw new HttpError(401, "no actor");
   if (ctx.actor.kind !== "email") throw new HttpError(409, "only e-mail actors can erase themselves");
+  // Die Anfrage nennt das Konto, das sie meint (2026-12-28). Eine offene Seite las die Anmeldung erst beim Senden und löschte so das Konto, das sich in einem zweiten Tab
+  // angemeldet hatte. Die Seiten tun das nicht mehr; eine, die noch das alte Skript hat, nennt kein Konto und bekommt hier ihre Absage. Zuerst, vor der Frage nach dem Alter
+  // der Anmeldung: sonst schickte sie erst einen neuen Link ins fremde Postfach.
+  const body = await readJson(ctx.req).catch(() => ({}));
+  if (!body || body.account !== ctx.actor.email) throw new HttpError(409, "account must name the account of this sign-in");
   if (tokenAgeMs(ctx) > FRESH_MS) { send(ctx.res, 409, { error: "fresh sign-in required: open a new link from your mail on this device, then erase", fresh_required: true }); return; }
   if (ctx.actor.roles.has("owner")) throw new HttpError(409, "the owner account cannot erase itself; hand ownership over first");   // 2026-09-10: alle anderen Konten, auch Prüfende, löschen sich selbst
-  const body = await readJson(ctx.req).catch(() => ({}));
   const keepIds = new Set(Array.isArray(body.keep) ? body.keep.map(Number) : []);
   const removeIds = new Set(Array.isArray(body.remove) ? body.remove.map(Number) : []);
   const r = eraseActor(ctx.actor, keepIds, removeIds);

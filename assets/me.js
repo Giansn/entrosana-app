@@ -101,7 +101,12 @@
   function token() { try { var t = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); return t && t.expires > new Date().toISOString() ? t : null; } catch (e) { return null; } }
   function saveToken(t) { try { localStorage.setItem(TOKEN_KEY, JSON.stringify(t)); } catch (e) {} if (window.__railFull) window.__railFull(); }
   function dropToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
-  function headers(json) { var h = json ? { "Content-Type": "application/json" } : {}; var t = token(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
+  // Die Seite bleibt bei dem Konto, für das sie gezeichnet ist (shown, 2026-12-28). Die Anmeldung wird erst beim Senden gelesen: hatte sich in einem zweiten Tab jemand
+  // anderes angemeldet, gingen Einträge, Profil und Links von hier in dessen Konto. Jetzt geht die Anfrage dann ohne Anmeldung hinaus, auch beim Lesen, der Dienst lehnt
+  // sie ab, und die Seite sagt, dass die eigene Anmeldung zu Ende ist. anyone: was dem Gerät gilt und nicht dem Konto, also das Abmelden.
+  var shown = null;
+  function mine() { var t = token(); return t && (!shown || I.sameAccount(t, shown)) ? t : null; }
+  function headers(json, anyone) { var h = json ? { "Content-Type": "application/json" } : {}; var t = anyone ? token() : mine(); if (t) h["Authorization"] = "Bearer " + t.token; return h; }
   // Eine Antwort gilt nur, solange die Seite steht, von der aus gefragt wurde (2026-12-28, zweiter Blick). Kam sie erst, nachdem sich jemand abgemeldet oder den
   // Browser geleert hatte, standen Name und Adresse wieder da und blieben. round zählt, wie oft die Seite abgemeldet gezeichnet wurde.
   // cleared zählt die Leerungen: danach kommt auch keine Datei mehr an, die vorher angefordert wurde (die eigenen Dateien, der Export des Kontos).
@@ -210,7 +215,7 @@
   // msg: { kind, text }; focus dazu, wenn die Person eben selbst abgemeldet hat: ihr Knopf ist weg, der Fokus geht zu dem Satz, der sagt, was geschehen ist.
   // Gibt den Absatz mit dem Satz zurück.
   function signedOut(msg) {
-    host.textContent = ""; target = host; round++;
+    host.textContent = ""; target = host; round++; shown = null;
     typed = null; drafts = {}; if (window.__portfolioForm && window.__portfolioForm.drop) window.__portfolioForm.drop();   // die Formulare sind weg, also auch ihre Entwürfe
     var sec = block(t("me.eyebrow", "Your account"), t("me.signIn.title", "Sign in or create an account"), t("me.signIn.sub", "One link by mail does both, no password. Anyone can join; publishing under your name is approved by the team."));
     var said = null; if (msg) { said = el("p", "note note--" + msg.kind, msg.text); sec.appendChild(said); if (msg.focus) { said.tabIndex = -1; said.focus(); } }
@@ -283,7 +288,7 @@
   // Konto: Team, Einladen, Geräte, Daten, Aufklärung, Gefahrenzone. Vorher
   // zwölf gleichrangige Karten, dann Reiter mit Karten; beides Kästen.
   function profile(me) {
-    host.textContent = ""; target = host;
+    host.textContent = ""; target = host; shown = { id: me.id, email: me.email };
     var t = token(), pr = me.profile || {}, team = me.standing === "owner" || me.standing === "reviewer";
     // Das Team hält zurück, was dieses Konto öffentlich gestellt hat (029): { since, reason }, sonst null. Dann stimmt
     // nirgends, dass andere etwas davon sehen; jede Stelle unten, die das sagt, sieht darum hier nach.
@@ -514,14 +519,14 @@
       Object.keys(send).forEach(function (k) { if (typeof send[k] === "string") send[k] = send[k].trim(); });
       var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify(send) })
-        .then(function (r) { unlock(); if (r.s === 200) { var tk = token(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+        .then(function (r) { unlock(); if (r.s === 200) { var tk = mine(); if (tk) { tk.name = v; saveToken(tk); } pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
     var pic = el("div", "actions me__pic"); var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.hidden = true; fileIn.setAttribute("aria-label", I18N.t("me.pic.choose", "Choose a picture"));
     var pb = el("button", "btn btn--ghost", me.avatar ? I18N.t("me.pic.change", "Change picture") : I18N.t("me.pic.add", "Add a picture")); pb.type = "button"; pb.addEventListener("click", function () { fileIn.click(); });
     var pout = live(); pic.appendChild(pb);
-    if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" }).then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = null; saveToken(tk); } refresh(); } }); }); pic.appendChild(rb); }
+    if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" }).then(function (r) { if (r.s === 200) { var tk = mine(); if (tk) { tk.avatar = null; saveToken(tk); } refresh(); } }); }); pic.appendChild(rb); }
     pic.appendChild(fileIn); edit.insertBefore(pout, edit.firstChild); edit.insertBefore(pic, edit.firstChild);   // Bild zuoberst (2026-12-26): der Knopf stand unter «Save profile» am Ende des Formulars
     fileIn.addEventListener("change", function () {
       var f = fileIn.files && fileIn.files[0]; if (!f) return;
@@ -540,7 +545,7 @@
           var data; try { data = c.toDataURL("image/jpeg", 0.85); } catch (e) { note(pout, "warn", I18N.t("me.pic.convert", "The browser could not convert that image.")); return; }
           note(pout, "idle", I18N.t("me.pic.uploading", "Uploading…"));
           api("/api/me/avatar", { method: "POST", body: JSON.stringify({ data: data, type: "image/jpeg" }) })
-            .then(function (r) { if (r.s === 200) { var tk = token(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+            .then(function (r) { if (r.s === 200) { var tk = mine(); if (tk) { tk.avatar = r.j.avatar; saveToken(tk); } refresh(); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
             .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         };
         im.onerror = function () { note(pout, "warn", I18N.t("me.pic.formats", "The browser could not read that image. JPEG, PNG or WebP work best.")); };
@@ -905,7 +910,7 @@
     so2.addEventListener("click", function () {
       if (!window.__mayLeave()) return;
       var done = function () { dropToken(); paintRail(); signedOut({ kind: "ok", focus: true, text: I18N.t("me.data.signedOut", "Signed out on this device. Other devices stay signed in.") }); };
-      api("/api/me/token", { method: "DELETE" }).then(done, done);
+      api("/api/me/token", { method: "DELETE", headers: headers(false, true) }).then(done, done);
     });
     // Abmelden und den Browser leeren (T24, 2026-12-27): Projekte und Spur bleiben nach dem Abmelden liegen, und auf einem Schulrechner sah sie die
     // nächste Person. Geleert wird sofort und in jedem Fall; die Marke steht dann nur noch in der Anfrage, und die geht auch hinaus, wenn jemand die
@@ -919,7 +924,7 @@
       var old = oldServices();
       if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects. Anything typed and not yet saved is lost too, here and in other open tabs of the platform.")
         + (old ? " " + I18N.tn("me.data.signOutClearOld", old, "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.", "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.") : ""))) return;
-      var h = headers(), over = false, timer; hub.clear(); cleared++; paintRail();
+      var h = headers(false, true), over = false, timer; hub.clear(); cleared++; paintRail();
       var said = signedOut({ kind: "idle", focus: true, text: I18N.t("me.data.signingOutClear", "Everything entrosana.app kept in this browser is deleted. Signing this device out…") });
       said.setAttribute("role", "status");
       var done = function (r) {
@@ -960,12 +965,15 @@
   }
 
   // ui_lang (i18n, 2026-12-01): die Sprache des Kontos wandert mit in die Marke; i18n.js liest sie im <head>.
+  // Geschrieben und weggenommen wird nur die Anmeldung, mit der gefragt wurde: steht inzwischen die von jemand anderem da, bekäme sie sonst diese Nummer und diesen Namen.
   function refresh() {
+    var asked = mine();
     api("/api/me").then(function (r) {
-      if (r.s === 200) { var tk = token(); if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
+      var now = token(), tk = now && asked && now.token === asked.token ? now : null;
+      if (r.s === 200) { if (tk) { tk.id = r.j.id; tk.name = r.j.name; tk.email = r.j.email; tk.standing = r.j.standing; tk.avatar = r.j.avatar || null; tk.ui_lang = r.j.ui_lang || null; saveToken(tk); } paintRail(); profile(r.j); }
       // Nur 401 heisst, dass die Anmeldung zu Ende ist. Startet der Dienst gerade neu (502), bleibt sie auf dem Gerät: vorher war
       // abgemeldet, wer in diesem Augenblick die Seite öffnete (sechste Durchsicht).
-      else if (r.s === 401) { pageFlash = null; dropToken(); paintRail(); signedOut({ kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }
+      else if (r.s === 401) { pageFlash = null; if (tk) dropToken(); paintRail(); signedOut({ kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }
       else throw new Error("HTTP " + r.s);
     }).catch(function () { pageFlash = null; host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
   }

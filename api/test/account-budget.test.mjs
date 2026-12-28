@@ -174,7 +174,7 @@ test("abmelden und das konto löschen hängen nicht am topf: sie werden nie abge
     assert.deepEqual((await s.call("DELETE", "/api/me/token", undefined, s.bea.token)).j, { ok: true, revoked: 1 });
     assert.equal((await s.call("GET", "/api/me", undefined, s.bea.token)).s, 401);
     assert.deepEqual(mine(s, s.bea.id).filter((l) => l.kind !== "profile.update").map((l) => [l.kind, l.text]), [["signout", "token revoked"]]);
-    const gone = await s.call("DELETE", "/api/me", {}, s.anna.token);
+    const gone = await s.call("DELETE", "/api/me", { account: s.anna.email }, s.anna.token);
     assert.deepEqual([gone.s, gone.j.ok], [200, true]);
     assert.equal(mine(s, s.anna.id).at(-1).kind, "erase");
     assert.equal(s.read((db) => db.prepare("SELECT email FROM actors WHERE id = ?").get(s.anna.id).email), null);

@@ -54,7 +54,8 @@ Bei der Einreichung wählt die Person, ob ein veröffentlichtes Modul beim Lösc
 ihrer Daten unter ihrem Namen stehen bleibt (`attribution`: `keep`) oder mit
 hinausgeht (`remove`, Vorgabe). Die Wahl lässt sich auf der Statusseite ändern
 (`PATCH` mit `attribution`, nur Eigenes) und beim Löschen je Modul noch einmal
-treffen. `DELETE /api/me` (nur Akteure der Art `email`, ohne Rollen) löscht
+treffen. `DELETE /api/me` (nur Akteure der Art `email`, ohne Rollen; die Anfrage
+nennt in `account` die Adresse des Kontos, und es muss das der Marke sein) löscht
 Adresse, Marken, Bestätigungen und alle nicht veröffentlichten Beiträge; ein
 veröffentlichtes Modul bleibt nur mit dieser Wahl, dann bleibt auch der Name.
 Die Kettenzeilen bleiben, ohne Personendaten.

@@ -319,7 +319,7 @@ test("über den dienst: nur angemeldet und nur das eigene; kette ohne inhalt; ex
     assert.deepEqual((await call(viel, "GET", "/api/me/portfolio")).j.sections.filter(s => !s.on).map(s => s.key), ["works", "journal"]);
     assert.equal(rows("SELECT COUNT(*) n FROM audit WHERE kind = 'portfolio.update' AND actor_id = ?", viel.id)[0].n, BUDGET.account + 6);
     // Die Löschung des Kontos nimmt alles mit; das öffentliche Profil ist weg.
-    assert.equal((await call(anna, "DELETE", "/api/me", { keep: [] })).s, 200);
+    assert.equal((await call(anna, "DELETE", "/api/me", { account: "anna@example.org", keep: [] })).s, 200);
     for (const t of ["portfolio", "portfolio_links", "portfolio_works"]) assert.equal(rows(`SELECT COUNT(*) n FROM ${t} WHERE actor_id = ?`, anna.id)[0].n, 0, t);
     assert.equal(rows("SELECT COUNT(*) n FROM portfolio_links WHERE actor_id = ?", ben.id)[0].n, 1, "die Zeilen eines anderen Kontos bleiben");
     assert.equal((await call(null, "GET", "/api/profiles/" + anna.id)).s, 404);

@@ -18,7 +18,7 @@
 
 export const MESSAGES = {
   // ── allgemein
-  "msg.signedOut": ["your sign-in on this device has ended; sign in again", "no actor"],
+  "msg.signedOut": ["your sign-in on this device has ended; sign in again", "no actor", "account must name the account of this sign-in"],
   "msg.notAllowed": ["your account may not do this", "not allowed"],
   "msg.notFound": ["it could not be found; perhaps it has been deleted", "not found"],
   "msg.tooLarge": ["what you sent is too large", "body too large", "too large"],
