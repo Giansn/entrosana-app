@@ -7,8 +7,8 @@ Everything about the signed-in account, its public page, journal, applications a
 `GET /api/me`
 
 ```json
-{"id": 4, "kind": "email", "email": "you@example.org", "name": "Dominik Plumettaz", "created": "2026-09-10T09:24:59.000Z",
- "roles": ["contributor"], "standing": "contributor", "slug": "dominik-plumettaz", "public_page": false, "hold": null,
+{"id": 12, "kind": "email", "email": "you@example.org", "name": "Anna Meier", "created": "2026-11-03T08:15:00.000Z",
+ "roles": ["contributor"], "standing": "contributor", "slug": "anna-meier", "public_page": false, "hold": null,
  "profile": {"org": "", "role": "teacher", "about": "", "bio": "", "place": "", "contact": "", "website": "", "langs": ["de"]}, "avatar": null}
 ```
 
