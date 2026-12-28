@@ -160,12 +160,16 @@
  *
  * Es bleibt der Griff, und den gibt es nur während des Rollens. Im
  * Ruhezustand steht an der Kante nichts.
+ *
+ * Seit dem 2026-12-28 rollt nur noch die Liste, Marke und Fuss stehen. Dass es weitergeht, verrät auch die Ruhe: die Liste blendet unten aus,
+ * wo noch etwas kommt, und oben, was schon weggerollt ist (is-more, is-past in app.css), als Maske auf ihr selbst und darum ohne Kante, anders
+ * als der Verlauf von damals.
  */
 (function () {
-  var rail = document.querySelector(".rail");
-  if (!rail) return;
+  var rail = document.querySelector(".rail"), list = rail && rail.querySelector(".rail__list");
+  if (!list) return;
 
-  var INSET = 14, MIN = 26;
+  var MIN = 26;
   var bar = document.createElement("div");
   bar.className = "rail__scroll";
   bar.setAttribute("aria-hidden", "true");
@@ -174,14 +178,15 @@
   var thumb = bar.firstChild;
 
   var idle;
+  function mark(name, on) { if (rail.classList.contains(name) !== on) rail.classList.toggle(name); }
   function draw() {
-    var sh = rail.scrollHeight, ch = rail.clientHeight, max = sh - ch;
-    if (max < 2) { rail.classList.remove("has-scroll"); return; }
+    var sh = list.scrollHeight, ch = list.clientHeight, max = sh - ch;
+    mark("is-more", max - list.scrollTop > 2); mark("is-past", max > 2 && list.scrollTop > 2);
+    if (max < 3) { rail.classList.remove("has-scroll"); return; }
     rail.classList.add("has-scroll");
-    var track = ch - INSET * 2;
-    var h = Math.max(MIN, Math.round(track * ch / sh));
+    var h = Math.max(MIN, Math.round(ch * ch / sh));
     thumb.style.height = h + "px";
-    thumb.style.transform = "translateY(" + (INSET + Math.round((track - h) * (rail.scrollTop / max))) + "px)";
+    thumb.style.transform = "translateY(" + (list.offsetTop + Math.round((ch - h) * (list.scrollTop / max))) + "px)";
   }
   function wake() {
     rail.classList.add("is-scrolling");
@@ -189,8 +194,17 @@
     idle = setTimeout(function () { rail.classList.remove("is-scrolling"); }, 700);
   }
 
-  rail.addEventListener("scroll", function () { draw(); wake(); }, { passive: true });
+  list.addEventListener("scroll", function () { draw(); wake(); }, { passive: true });
   addEventListener("resize", draw);
-  if (window.ResizeObserver) new ResizeObserver(draw).observe(rail);
+  // Auch jeder Eintrag: klappt eine Gruppe auf oder kommen Projekte dazu, wächst der Inhalt und nicht der Kasten.
+  if (window.ResizeObserver) { var seen = new ResizeObserver(draw); [list].concat(Array.prototype.slice.call(list.children)).forEach(function (n) { seen.observe(n); }); }
   draw();
+  // Der Eintrag dieser Seite ist zu sehen, auch wenn er weit unten in einer Liste steht, die rollt. Noch einmal, wenn die Seite fertig geladen ist: der Umschalter
+  // EN/DE kommt erst dann in den Fuss und nimmt der Liste eine Zeile. Hat unterdessen jemand gerollt, bleibt sie, wo sie ist.
+  var at = 0;
+  function here() {
+    var on = list.querySelector(".is-active"); if (!on || list.scrollTop !== at) return;
+    draw(); if (rail.classList.contains("is-more")) on.scrollIntoView({ block: "nearest" }); at = list.scrollTop;
+  }
+  here(); window.addEventListener("load", here);
 })();

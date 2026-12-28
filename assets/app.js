@@ -307,8 +307,10 @@
   function sum(p) {
     return I.hash(JSON.stringify([p.tasks ? p.name : p.title].concat((p.tasks || p.steps).map(function (x) { return CARD.map(function (c) { return x[c[0]] || ""; }); }))));
   }
-  // Ohne stimmendes Kürzel (angelegt vor dieser Fassung, oder die Fassung davor hat die Texte umgestellt) entscheidet der Wortlaut: jeder Text neben dem, was die
-  // Plattform an seiner Stelle sagt oder sagte, verglichen mit den Texten der Seite, dem Englischen darunter und den Wörterbüchern, die i18n.js sich merkt.
+  // Ohne Kürzel (angelegt vor dieser Fassung) entscheidet der Wortlaut: jeder Text neben dem, was die Plattform an seiner Stelle sagt oder sagte, verglichen mit den
+  // Texten der Seite, dem Englischen darunter und den Wörterbüchern, die i18n.js sich merkt.
+  // Mit einem Kürzel, das nicht mehr stimmt, hat jemand etwas geändert, oder eine Seite der Fassung davor hat die Texte umgestellt. Dann zählt nur, was heute dasteht, Schritt
+  // für Schritt: sonst kam ein gelöschter letzter Schritt zurück, sobald das Team einen anderen wegnahm (zehnter Leser, 2026-12-28).
   // WAS sind die Kürzel englischer Texte, die seit August an diesen Stellen standen und heute anders lauten; der Test nennt sie im Wortlaut.
   var WAS = ("dac59de9 57866857 57b64afe b2f9662b c40bf48b d308ec15 e999b71d a475773f fb09995b 4b78d851 3b258a55 65c68c60 1b69341a c9517392 3436848e be5aa8a9 " +
              "bca76982 0ee33e53 fc6d54a5 be858ea1 e293d7d6 d4542512 df749973 949ab84a a33acbe3 fde3e83b 0b10fc20 7845d2f5 3817c7bb 526c752e bbe43575 54f44579").split(" ");
@@ -320,23 +322,26 @@
   }
   function ours(p, seed, list, title, full) {
     if (list.length !== seed.steps.length) return false;
-    var key = "seed." + p.seed.replace(/\//g, "."), all = [];
+    var key = "seed." + p.seed.replace(/\//g, "."), all = [], had = !!p.sum;
     function add(text, s, g, at) { var now = s[g] || ""; all.push({ text: text || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
     function said(d, a) { var v = d[a.key]; return v && typeof v === "object" ? v : { text: v }; }
     add(p[title], seed, "title", ".title");
     list.forEach(function (x, i) { CARD.forEach(function (c) { if (c[1] !== "i" || full) add(x[c[0]], seed.steps[i], c[1], ".steps." + i + "." + c[1]); }); });
     // src ist das Kürzel des Englischen, aus dem eine Übersetzung entstand: ist sie überholt, das frühere.
-    function english(a) { var h = I.hash(a.text); return a.text === a.en || WAS.indexOf(h) >= 0 || known().some(function (d) { return said(d, a).src === h; }); }
+    function english(a) { var h = I.hash(a.text); return a.text === a.en || (!had && (WAS.indexOf(h) >= 0 || known().some(function (d) { return said(d, a).src === h; }))); }
     // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
     // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28). Wo die Übersetzung fehlt oder überholt ist, steht auf Seiten dieser Sprache das Englische.
     return all.every(function (a) { return a.text === a.now; }) || all.every(english) || known().some(function (d) {
-      return all.every(function (a) { var v = said(d, a); return v.text === a.text || ((!v.text || (v.src && v.src !== I.hash(a.en))) && english(a)); });
+      return all.every(function (a) { var v = said(d, a), old = !v.text || (v.src && v.src !== I.hash(a.en)); return (v.text === a.text && !(had && old)) || (old && english(a)); });
     });
   }
   function turn(p) {
     var seed = p && seeds[p.seed], list = p && (p.tasks || p.steps), title = p && p.tasks ? "name" : "title";
     if (!seed || !seed.steps || !Array.isArray(list)) return false;
-    if (I.lang !== "en" && !seed.__en) return false;       // ohne Wörterbuch ist auch die Vorlage englisch
+    var book = I.lang === "en" ? 2 : I.book(); if (!book) return false;       // ohne Wörterbuch ist auch die Vorlage englisch
+    // Mit dem Wörterbuch eines früheren Stands steht ein Schritt, den das Team seither in beiden Sprachen neu sagte, auf dieser Seite englisch zwischen deutschen, und ein
+    // Häkchen hielt ihn dort fest (zehnter Leser). Fehlt der Vorlage so eine Übersetzung, wartet die Liste auf die nächste Seite, die das heutige Wörterbuch hat.
+    var waits = book < 2 && [seed].concat(seed.steps).some(function (s, i) { return (i ? ["t", "n", "i"] : ["title"]).some(function (f) { return s[f] && !(s.__en && s.__en[f]); }); });
     // Zuerst, was sich ohne Wörterbuch sehen lässt: an einer unberührten Karte steht neben ihren Texten nur, was jede hat.
     var own = list.some(function (x, i) {
       var as = { order: i, child_order: i, priority: 1, section_id: "pending" };
@@ -348,6 +353,7 @@
     if (own) return false;
     var was = p.sum, full = list.some(function (x) { return x.instructions; });   // die Kopie hat keine Anleitungen
     if (was !== sum(p) && !ours(p, seed, list, title, full)) return false;
+    if (waits) { p.sum = sum(p); return p.sum !== was; }   // das Kürzel schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
     p[title] = seed.title || "";
     var cards = seed.steps.map(function (s, i) {
       // Ein Schritt mehr als beim Anlegen: an einer unberührten Karte steht nichts Eigenes, also ist die erste das Muster. Der Name folgt aus ihrem: zwei Reiter legen dieselbe Karte an.

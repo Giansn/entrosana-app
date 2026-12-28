@@ -1,4 +1,4 @@
-<!-- i18n-src: 02f576be -->
+<!-- i18n-src: 8755bba5 -->
 # Profil einrichten
 
 Einen Namen brauchen Sie, bevor Sie etwas vorschlagen oder beitragen, denn Ihre Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -11,7 +11,7 @@ Einen Namen brauchen Sie, bevor Sie etwas vorschlagen oder beitragen, denn Ihre 
 | Schule oder Organisation | öffentliche Seite und Suche | 200 |
 | Rolle | öffentliche Seite und Suche: Lehrperson, Schulleitung, Lernende/r, Elternteil, Sozialarbeiter/in, Entwickler/in, Forscher/in, Andere Rolle | eine aus der Liste |
 | Eine Zeile über Sie | öffentliche Seite und Suche | 280 |
-| Biografie | öffentliche Seite | 4’000 |
+| Biographie | öffentliche Seite | 4’000 |
 | Ort | öffentliche Seite; bei einer Organisation auch die Suche | 120 |
 | Öffentliche E-Mail-Adresse | öffentliche Seite, wenn Sie eine angeben; die E-Mail-Adresse, mit der Sie sich anmelden, erscheint nie | nur die E-Mail-Adresse, ohne Zusatz; Adressen bei entrosana sind dem Team vorbehalten |
 | Website | öffentliche Seite | ein Link, der mit https:// beginnt |
@@ -30,7 +30,7 @@ Konten, die schon vor diesem Schalter eine öffentliche Seite hatten, haben sie 
 
 Unter dem Formular für das Profil, ebenfalls unter **Profil**, ergänzen Sie Ihre öffentliche Seite:
 
-- **Portfolio:** die Adresse Ihres Portfolios oder Ihrer Sammlung auf einer anderen Website. Wenn Sie sie angeben, zeigt Ihre öffentliche Seite oben eine grosse Schaltfläche «Portfolio», die dorthin führt und die Adresse nennt. Bleibt das Feld leer, gibt es keine Schaltfläche.
+- **Portfolio:** die Adresse Ihres Portfolios oder Ihrer Sammlung auf einer anderen Website. Wenn Sie sie angeben, zeigt Ihre öffentliche Seite oben eine Schaltfläche «Portfolio», die dorthin führt; die Adresse steht darunter. Bleibt das Feld leer, gibt es keine Schaltfläche.
 - **Weitere Links:** neben Ihrer Website bis zu 12 Adressen, jede mit einem Namen, zum Beispiel «Website der Schule» oder «Blog».
 - **Arbeiten und Publikationen:** bis zu 30 Einträge für das, was Sie geschrieben, gestaltet oder vorgetragen haben. Nötig ist nur der Titel; wo die Arbeit erschienen ist, ein Jahr oder Datum (`2025`, `2025-03` oder `2025-03-17`), ein Link und eine kurze Zusammenfassung sind freiwillig.
 
@@ -40,7 +40,7 @@ Angenommen werden nur Adressen mit `https://`. Portfolio und Links speichern Sie
 
 ## Abschnitte Ihrer öffentlichen Seite
 
-Ihre öffentliche Seite hat sechs Abschnitte: Vorstellung, Dokumente, Links, Arbeiten und Publikationen, Beiträge, Journal. Unter **Abschnitte Ihrer öffentlichen Seite** schalten Sie einen Abschnitt aus, damit er nicht erscheint, und verschieben Abschnitte, um ihre Reihenfolge zu ändern; beides wird von selbst gespeichert. Ein leerer Abschnitt erscheint nie. Zu «Links» gehört auch Ihre Website. Die Schaltfläche zu Ihrem Portfolio ist kein Abschnitt: Sie steht über den Abschnitten, solange die Adresse eingetragen ist.
+Ihre öffentliche Seite hat sechs Abschnitte: Biographie (bei einer Organisation «Über die Organisation»), Dokumente, Links, Arbeiten und Publikationen, Beiträge, Journal. Unter **Abschnitte Ihrer öffentlichen Seite** schalten Sie einen Abschnitt aus, damit er nicht erscheint, und verschieben Abschnitte, um ihre Reihenfolge zu ändern; beides wird von selbst gespeichert. Ein leerer Abschnitt erscheint nie. Zu «Links» gehört auch Ihre Website. Die Schaltfläche zu Ihrem Portfolio ist kein Abschnitt: Sie steht über den Abschnitten, solange die Adresse eingetragen ist.
 
 Ein ausgeschalteter Abschnitt verschwindet von Ihrer Seite, und solange «Journal» ausgeschaltet ist, findet die Suche der Plattform Ihre Journaleinträge nicht. Was an anderer Stelle öffentlich ist, bleibt öffentlich: Module, die unter Ihrem Namen veröffentlicht sind, bleiben im Katalog, und eine Datei, die Sie öffentlich stellen, bleibt für alle offen, die ihren Link haben.
 

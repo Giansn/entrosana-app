@@ -6,7 +6,7 @@ Vieles, was die entrosana-Plattform speichert, hat eine Löschfrist; wo es keine
 | Was | Gespeichert | Wie lange |
 |---|---|---|
 | Konto | E-Mail-Adresse, die Sprache, in der Sie die Plattform lesen (wenn Sie nicht auf Englisch lesen oder die Sprache selbst gewählt haben), Zeitpunkt der Registrierung, zu jedem angemeldeten Gerät ein gehashter Sitzungsschlüssel mit der Zeit der Anmeldung und der letzten Benutzung | bis Sie es löschen, ausser der Nummer und einigen Zeitpunkten (Registrierung, Bestätigung, unser Hinweis auf ein ungenutztes Konto); ein Sitzungsschlüssel gilt 30 Tage und wird sieben Tage danach gelöscht; unbestätigte E-Mail-Adressen 7 Tage |
-| Profil | was Sie hinzufügen: Name, Organisation, Rolle, die Zeile über Sie, Biografie, Ort, E-Mail-Adresse für den Kontakt, Website, Sprachen, Bild | bis Sie es ändern oder löschen |
+| Profil | was Sie hinzufügen: Name, Organisation, Rolle, die Zeile über Sie, Biographie, Ort, E-Mail-Adresse für den Kontakt, Website, Sprachen, Bild | bis Sie es ändern oder löschen |
 | Journal | Ihre Einträge, öffentlich oder privat | bis Sie sie oder das Konto löschen |
 | Portfolio, Links, Arbeiten und Publikationen | die Adresse Ihres Portfolios, was Sie für Ihre öffentliche Seite eintragen, welche Abschnitte sie in welcher Reihenfolge zeigt und ob sie eine Person oder eine Organisation vorstellt | bis Sie es ändern oder löschen |
 | Entscheid des Teams, ein Konto aus der Öffentlichkeit zu nehmen | seit wann er gilt, die Begründung in den Worten des Teams und wann unsere Mail dazu hinausging | bis das Team den Entscheid aufhebt oder Sie Ihr Konto löschen |

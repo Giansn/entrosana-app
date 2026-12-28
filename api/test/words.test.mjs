@@ -15,8 +15,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const EN = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "en.json"), "utf8"));
 const LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), none = { ok: true, items: [] };
 const signed = (standing) => ({ "entrosana-app:token": JSON.stringify({ token: "tok", expires: LATER, id: 1, standing, name: "Anna" }) });
-const DE = { "status.area.social": "Soziales", "status.area.natureBased": "Natur", "status.area.technical": "Technik", "status.area.other": "Anderes", "me.erased": "(gelöscht)", "review.standing.contributor": "Beitragende/r", "review.standing.reviewer": "Prüfende/r",
-  "me.standing.contributor": "Beitragende/r", "cat.modules.value-system.title": "Dein Titel", "me.id.since": "{standing} · seit {date}" };
+const DE = { "status.area.social": "Soziales", "status.area.natureBased": "Natur", "status.area.technical": "Technik", "status.area.other": "Anderes", "me.erased": "(gelöscht)", "review.standing.contributor": "Beitragende", "review.standing.reviewer": "Prüfende",
+  "me.standing.contributor": "Beitragende", "cat.modules.value-system.title": "Dein Titel", "me.id.since": "{standing} · seit {date}" };
 
 // Der Katalog in i18n.js selbst, mit einer Übersetzung zu jedem festen Text.
 function german(catalogue) {
@@ -55,7 +55,7 @@ test("team: gebiete und rollen stehen als wort da, in der liste, auf der seite e
   let p = await open("", { "GET /api/contributions": () => [200, { ok: true, items: [item] }] }, DE); assert.deepEqual(p.errors, []); assert.match(p.text(), /GartenNatur/); assert.doesNotMatch(p.text(), /nature-based/);
   p = await open("?c=7", { "GET /api/contributions/7": () => [200, { ok: true, item }] }, DE); assert.deepEqual(p.errors, []); assert.match(p.text(), /AreaNatur/); assert.doesNotMatch(p.text(), /nature-based/);
   const members = () => [200, { ok: true, items: [{ id: 5, kind: "email", name: "(erased)", email: null, created: "2026-12-01T10:00:00.000Z", standing: "contributor", roles: ["contributor", "reviewer"], langs: [] }] }];
-  p = await open("?tab=members", { "GET /api/actors": members }, DE); assert.deepEqual(p.errors, []); assert.match(p.text(), /\(gelöscht\)/); assert.match(p.text(), /roles: Beitragende\/r, Prüfende\/r/);
+  p = await open("?tab=members", { "GET /api/actors": members }, DE); assert.deepEqual(p.errors, []); assert.match(p.text(), /\(gelöscht\)/); assert.match(p.text(), /roles: Beitragende, Prüfende/);
   p = await open("?tab=members", { "GET /api/actors": members }, null); assert.match(p.text(), /\(erased\)/); assert.match(p.text(), /roles: contributor, reviewer/);
 });
 
@@ -65,7 +65,7 @@ test("konto: «My work» nennt das modul wie der katalog, das gebiet als wort; e
     "GET /api/me/services": () => [200, none], "GET /api/contributions": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/portfolio": () => [200, { sections: [], links: [], works: [] }],
     "GET /api/me/invites": () => [200, { ok: true, items: [{ id: 1, email: "(erased)", created: "2026-12-01T10:00:00.000Z", accepted: "2026-12-02T10:00:00.000Z" }] }],
     "GET /api/me/modules": () => [200, { ok: true, items: [{ slug: "value-system", url: "/modules/value-system", title: "Value System", area: "social", points: 0, state: "running" }, { slug: "eigenes", url: "/modules/eigenes", title: "Mein Garten", area: "other", points: 0, state: "idea" }] }] } }); assert.deepEqual(p.errors, []); return p.text(); };
-  const de = await open(DE); assert.match(de, /Dein TitelSoziales · 0 points/); assert.match(de, /Mein GartenAnderes · 0 points/); assert.match(de, /\(gelöscht\)/); assert.match(de, /Beitragende\/r · seit/, "ein Hauptwort steht im Deutschen gross");
+  const de = await open(DE); assert.match(de, /Dein TitelSoziales · 0 points/); assert.match(de, /Mein GartenAnderes · 0 points/); assert.match(de, /\(gelöscht\)/); assert.match(de, /Beitragende · seit/, "ein Hauptwort steht im Deutschen gross");
   const en = await open(null); assert.match(en, /Value Systemsocial · 0 points/); assert.match(en, /\(erased\)/); assert.match(en, /contributor · since/);
 });
 
@@ -94,6 +94,23 @@ test("eigene module: das gebiet steht als wort im kopf der karte", async () => {
   const mod = { slug: "water", url: "/modules/water", title: "Water", track: "contributed", area: "nature-based", state: "development", lede: "", about: "", who: "", meta: "", facts: [], downloads: [], contributors: [], points: [] };
   const open = async (words) => (await page({ script: "assets/module.js", hosts: ["mymods"], store: signed("contributor"), words, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod] }] } })).text();
   assert.match(await open(DE), /contributedNatur/); assert.match(await open(null), /contributednature-based/);
+});
+
+// Das Schild daneben nannte das Gleis mit seinem Kürzel: «available» stand auf der deutschen Seite (vom Manager gesehen, 2026-12-28).
+test("eigene module: das gleis heisst im kopf der karte wie im katalog, in der sprache der seite", async () => {
+  const mod = (track) => ({ slug: "water", url: "/modules/water", title: "Water", track, area: "", state: "development", lede: "", about: "", who: "", meta: "", facts: [], downloads: [], contributors: [], points: [] });
+  const open = async (track, name, words = null) => { const p = await page({ script: "assets/module.js", hosts: ["mymods"], store: signed("contributor"), words, globals: { __catalogue: name ? { modules: { tracks: [{ id: "available", name }, { id: "development", name: "x" }] } } : undefined }, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod(track)] }] } }); assert.deepEqual(p.errors, []); return p.all((n) => n.className === "chip")[0].textContent; };
+  assert.equal(await open("available", "Jetzt verfügbar"), "Jetzt verfügbar"); assert.equal(await open("available", "Available now"), "Available now"); assert.equal(await open("available", null), "available", "ohne Katalog bleibt das Kürzel, statt nichts");
+  assert.equal(await open("contributed", "Jetzt verfügbar", { "module.card.contributed": "von Beitragenden" }), "von Beitragenden"); assert.equal(await open("", "Jetzt verfügbar"), "module");
+  assert.match(readFileSync(join(ROOT, "module.html"), "utf8"), /src="\/assets\/catalogue\.js"[\s\S]*src="\/assets\/module\.js"/, "die Seite lädt den Katalog vor ihrem Skript");
+});
+
+// Eigentümer 2026-12-28: «nimm genderung weg. ich bin gründer. ersetzte inhaber mit gründer», und wo es alle meint, die Mehrzahl statt der Doppelform.
+test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und wer die plattform führt, heisst «Gründer»", () => {
+  const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), say = (k) => d[k].text, names = Object.keys(d).filter((k) => /^(account|me|profile|review)\.(standing|role)\.\w+$/.test(k)); assert.equal(names.length, 32);
+  for (const k of [...names, "cards.contact.contributors.one", "page.contributor.title"]) assert.doesNotMatch(say(k), /\/|\*|:|_|\bInhaber|[a-zäöü]In(nen)?\b|(er|or)in(nen)?\b/, k);
+  for (const at of ["account", "me", "profile", "review"]) assert.deepEqual(["owner", "collector", "contributor", "reviewer"].map((k) => say(at + ".standing." + k)), ["Gründer", "Sammler", "Beitragende", at === "review" ? "Prüfende" : "Team"], at);
+  for (const at of ["me", "profile"]) assert.deepEqual(["developer", "researcher", "socialWorker", "student", "teacher"].map((k) => say(at + ".role." + k)), ["Entwickler", "Forscher", "Sozialarbeiter", "Lernende", "Lehrperson"], at);
 });
 
 // G3: beim zweiten Besuch ist das Wörterbuch da, bevor die Seite selbst übersetzt ist. Die Übersicht nahm die Worte verborgener Absätze aus dem Element

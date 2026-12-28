@@ -147,6 +147,7 @@
   function why(r) { return r.s === 401 ? I.otherAccount(token(), shown) || t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") : (I.said(r.j) || t("me.why.noAnswer", "the platform did not answer as expected; try again in a moment")); }
   // Derselbe Grund als ganzer Satz, wo er allein steht.
   function whySentence(r) { return I.sentence(why(r)); }
+  var SAVED = t("me.portfolio.saved", "Saved.");
 
   // Ein gesperrter Knopf verliert in Chromium den Fokus (2026-12-27): wer mit der Tastatur arbeitet, stand nach der Antwort oben
   // auf der Seite. lock() sperrt und gibt zurück, was wieder öffnet; den Fokus bekommt der Knopf nur, wenn ihn seither nichts anderes hat.
@@ -520,7 +521,14 @@
       Object.keys(send).forEach(function (k) { if (typeof send[k] === "string") send[k] = send[k].trim(); });
       var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
       api("/api/me", { method: "PATCH", body: JSON.stringify(send) })
-        .then(function (r) { unlock(); if (r.s === 200) { inSign("name", v); pageFlash = !me.name; if (same(now(), sent)) typed = null; refresh(nout); } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+        .then(function (r) {
+          unlock();
+          if (r.s === 200) {
+            // Was der Dienst jetzt hat, ist der neue Stand der Felder, auch wenn sich die Seite gleich nicht neu lesen lässt: wer dann den alten Text wieder hinschrieb,
+            // drückte «Save profile», und es ging nichts hinaus (zehnter Leser).
+            Object.keys(send).forEach(function (k) { clean[k] = sent[k]; }); touched();
+            inSign("name", v); pageFlash = !me.name; refresh(nout, SAVED);
+          } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).
@@ -528,7 +536,7 @@
     var pb = el("button", "btn btn--ghost", me.avatar ? I18N.t("me.pic.change", "Change picture") : I18N.t("me.pic.add", "Add a picture")); pb.type = "button"; pb.addEventListener("click", function () { fileIn.click(); });
     var pout = live(); pic.appendChild(pb);
     if (me.avatar) { var rb = el("button", "btn btn--ghost", I18N.t("me.pic.remove", "Remove picture")); rb.type = "button"; rb.addEventListener("click", function () { api("/api/me/avatar", { method: "DELETE" })
-      .then(function (r) { if (r.s === 200) { inSign("avatar", null); refresh(pout); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); },   // bis 28.12. geschah bei einer Absage nichts, ohne ein Wort
+      .then(function (r) { if (r.s === 200) { inSign("avatar", null); refresh(pout, SAVED); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); },   // bis 28.12. geschah bei einer Absage nichts, ohne ein Wort
         function () { note(pout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); }); }); pic.appendChild(rb); }
     pic.appendChild(fileIn); edit.insertBefore(pout, edit.firstChild); edit.insertBefore(pic, edit.firstChild);   // Bild zuoberst (2026-12-26): der Knopf stand unter «Save profile» am Ende des Formulars
     fileIn.addEventListener("change", function () {
@@ -548,7 +556,7 @@
           var data; try { data = c.toDataURL("image/jpeg", 0.85); } catch (e) { note(pout, "warn", I18N.t("me.pic.convert", "The browser could not convert that image.")); return; }
           note(pout, "idle", I18N.t("me.pic.uploading", "Uploading…"));
           api("/api/me/avatar", { method: "POST", body: JSON.stringify({ data: data, type: "image/jpeg" }) })
-            .then(function (r) { if (r.s === 200) { inSign("avatar", r.j.avatar); refresh(pout); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+            .then(function (r) { if (r.s === 200) { inSign("avatar", r.j.avatar); refresh(pout, SAVED); } else note(pout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
             .catch(function () { note(pout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         };
         im.onerror = function () { note(pout, "warn", I18N.t("me.pic.formats", "The browser could not read that image. JPEG, PNG or WebP work best.")); };
@@ -799,7 +807,7 @@
           if (!me.name) { note(aout, "warn", I18N.t("me.apply.nameFirst", "Set your name first; approvals and publications carry it.")); edit.hidden = false; nameIn.focus(); return; }
           if (v.length < 20) { bad(fAp, I18N.t("me.apply.tooShort", "A few sentences, at least 20 characters.")); return; }
           var unlock = lock(ab); note(aout, "idle", I18N.t("me.sending", "Sending…"));
-          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) { gone("apply", ta); refresh(aout); } else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
+          api("/api/me/apply", { method: "POST", body: JSON.stringify({ text: v }) }).then(function (r) { unlock(); if (r.s === 202) { gone("apply", ta); refresh(aout, I18N.t("me.apply.sent", "Your application has reached the team.")); } else note(aout, "warn", I18N.t("me.apply.notSent", "Not sent: {error}.", { error: why(r) })); }).catch(function () { unlock(); note(aout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
         });
       }
     } else sc.appendChild(el("p", "quiet", (EXPLAIN[me.standing] || "") + " " + I18N.t("me.contrib.propose", "You can propose a module on the page «Contribute».")));
@@ -972,8 +980,9 @@
   // out: wo es steht, wenn die Seite schon da ist und sich nicht neu lesen lässt (2026-12-28, neunter Leser). «Save profile» ohne eine Änderung machte dann das Formular zum
   // Anmelden aus ihr oder «Not reachable», und ein angefangener Eintrag im Journal war weg. Jetzt bleibt sie: immer, wenn der Dienst nicht antwortet, und nach einer beendeten
   // Anmeldung, solange sie Text hält, der noch nicht gespeichert ist, oder ein anderes Konto angemeldet ist.
-  function refresh(out) {
-    var asked = mine(), stands = function () { return !!out && out.isConnected; }, stay = function (text) { pageFlash = null; note(out, "warn", text); };
+  // done: was eben gelungen ist. Bleibt die Seite stehen, steht das zuerst da; vorher sagte sie nur, der Server sei nicht erreichbar, und die Bewerbung war doch da (zehnter Leser).
+  function refresh(out, done) {
+    var asked = mine(), stands = function () { return !!out && out.isConnected; }, stay = function (text) { pageFlash = null; note(out, "warn", (done ? done + " " : "") + text); };
     api("/api/me").then(function (r) {
       var now = token(), tk = now && asked && now.token === asked.token ? now : null;
       if (r.s === 200) {

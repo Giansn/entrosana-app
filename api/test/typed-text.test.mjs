@@ -292,6 +292,16 @@ test("vorschlag mit beendeter anmeldung: die seite sagt es, und nach der anmeldu
   k = await proposal({ answer: () => [401, { error: "no actor" }] }); await k.send(); assert.match(k.p.text(), ENDED); assert.doesNotMatch(k.p.text(), /401/); assert.equal(k.text.value, k.T);
 });
 
+// Zehnter Leser (2026-12-28): die Anmeldung war nicht zu Ende, ein anderes Konto war angemeldet. Wer dem Satz folgte und die Kontoseite öffnete, fand dort das andere.
+test("vorschlag: ist in einem zweiten tab ein anderes konto angemeldet, sagt die seite das und nennt das eigene; danach geht der vorschlag mit der eigenen anmeldung hinaus", async () => {
+  const OTHER = /This browser is now signed in with another account; in a second tab, sign out and sign in as anna@example\.org, then try again here\./, as = (k, token, id, email) => { k.p.storage[TOKEN] = JSON.stringify({ token, expires: LATER, id, email, name: "x" }); };
+  let k = await proposal({ answer: service }); as(k, "bruno", 4, "bruno@example.org"); await k.send(); assert.match(k.p.text(), OTHER); assert.doesNotMatch(k.p.text(), ENDED); assert.deepEqual([k.text.value, !!k.age()], [k.T, true]);
+  as(k, "neu", 3, "anna@example.org"); await k.send(); assert.deepEqual([k.posts[1], k.age()], [["Bearer neu", false], undefined]); assert.match(k.p.text(), /Received and confirmed as contribution #7\./);
+  // Ein 401 nennt dasselbe Konto. Wer das Formular schon mit einer fremden Adresse ausfüllte, hört von keinem Konto.
+  k = await proposal({ answer: () => [401, { error: "no actor" }] }); as(k, "bruno", 4, "bruno@example.org"); await k.send(); assert.match(k.p.text(), /Not sent: this browser is now signed in with another account; .* anna@example\.org/);
+  k = await proposal({ answer: service }); k.mail.value = "carla@example.org"; as(k, "bruno", 4, "bruno@example.org"); await k.send(); assert.doesNotMatch(k.p.text(), /another account|has ended/); assert.match(k.p.text(), /One field needs attention\./);
+});
+
 // Füllt ein Passwortmanager das Feld, das niemand sieht, nimmt der Dienst nichts an und antwortet doch mit 202, ohne eine Nummer. Die Anfrage hiess dann «Received as
 // request #0», und der Vorschlag kam auch beim zweiten Versuch nicht durch.
 test("anfrage und vorschlag: füllt der browser das versteckte feld, sagt die seite, dass nichts ankam, und der zweite versuch geht durch", async () => {

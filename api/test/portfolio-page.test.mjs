@@ -179,7 +179,7 @@ test("kontoseite: getipptes übersteht ein neuzeichnen, und die seite fragt beim
 test("kontoseite: das feld «Portfolio» steht vor den links, geht mit demselben knopf hinaus und sagt, was es bewirkt", async () => {
   const a = await account({ portfolio: { portfolio_url: "https://mappe.example.org/anna" }, put: (b) => (/localhost/.test(b.portfolio_url || "") ? [400, { error: "the portfolio link needs a host name with a dot, like example.org" }] : null) }), { p } = a;
   assert.equal(a.button1().value, "https://mappe.example.org/anna"); assert.equal(a.button1().closest("form"), a.forms()[0]);
-  assert.match(p.text(), /If you fill it in, your public page shows a large button «Portfolio» at the top that leads there\. If it is empty, there is no button\./);
+  assert.match(p.text(), /If you fill it in, your public page shows a button «Portfolio» at the top that leads there\. If it is empty, there is no button\./);
   a.type(a.button1(), "mappe.example.org"); a.forms()[0].fire("submit"); await p.settle();
   assert.equal(a.puts.length, 0); assert.equal(a.button1().getAttribute("aria-invalid"), "true"); assert.equal(p.focused(), a.button1());
   a.type(a.button1(), "https://localhost/"); a.forms()[0].fire("submit"); await p.settle();
@@ -234,7 +234,22 @@ const PROFILE = { id: 3, name: "Schule am See", slug: "schule_am_see", kind: "or
   works: [{ name: "Leitbild", publisher: "Schulrat", releaseDate: "2025-03", url: "https://schule.example.org/leitbild.pdf", summary: "Wie wir arbeiten.\nUnd warum." }, { name: "Jahresbericht", publisher: "", releaseDate: "2024", url: "", summary: "" },
     { name: "Waldtag", publisher: "", releaseDate: "2026-11-05", url: "data:text/html,x", summary: "" }],
   modules: [], journal: [] };
-const shown = (profile) => page({ script: "assets/profile.js", path: "/p/3", hosts: ["profile"], globals: { __languages: [], __catalogue: {} }, api: { "GET /api/profiles/3": () => [200, { ok: true, profile }] } });
+const shown = (profile, words = null) => page({ script: "assets/profile.js", path: "/p/3", hosts: ["profile"], words, globals: { __languages: [], __catalogue: {} }, api: { "GET /api/profiles/3": () => [200, { ok: true, profile }] } });
+
+// Eigentümer 2026-12-28: der Abschnitt mit dem Text über die Person heisst auf Deutsch «Biographie» (vorher «Vorstellung», «Biografie» und «Über» nebeneinander). Eine Organisation hat keine
+// Biographie: dort heisst er «Über die Organisation», in der Liste der Abschnitte wie auf der Seite. Englisch bleibt «About».
+test("der abschnitt mit dem text über die person heisst auf deutsch «Biographie», bei einer organisation «Über die Organisation»: in der liste, an ihren knöpfen und auf der seite", async () => {
+  const { readFileSync } = await import("node:fs"), words = Object.fromEntries(Object.entries(JSON.parse(readFileSync(new URL("../../assets/i18n/de.json", import.meta.url), "utf8"))).map(([k, v]) => [k, v.text]));
+  for (const [w, person, organisation] of [[words, "Biographie", "Über die Organisation"], [null, "About", "About"]]) {
+    const a = await account({ words: w }), list = () => [a.p.all((n) => n.tag === "label" && n.className === "toggle" && n.closest(".pfs"))[0].textContent, a.p.all((n) => n.tag === "button" && n.closest(".pfs"))[0].getAttribute("aria-label")];
+    const choose = async (i) => { const r = a.p.all((n) => n.tag === "input" && n.type === "radio"); r[1 - i].checked = false; r[i].checked = true; r[i].fire("change"); await a.p.settle(); };
+    assert.equal(list()[0], person); assert.ok(list()[1].includes("«" + person + "»"), list()[1]); await choose(1); assert.equal(list()[0], organisation); assert.ok(list()[1].includes("«" + organisation + "»"), list()[1]);
+    await choose(0); assert.equal(list()[0], person); assert.deepEqual(a.p.errors, []);
+    for (const [kind, name] of [["person", person], ["organisation", organisation]]) { const p = await shown({ ...PROFILE, kind }, w); assert.deepEqual(p.errors, []); assert.equal(p.all((n) => n.tag === "h2").map((h) => h.textContent)[2], name, kind); }
+  }
+  // Kein Text sagt es anders.
+  for (const [k, text] of Object.entries(words)) if (!/^(seed|cat)\./.test(k)) assert.doesNotMatch(text, /Biografie|Vorstellung/, k);
+});
 
 // Dieselbe Regel wie für die Schalter der Kontoseite (stored-switches.test.mjs): ohne «off» kann der Browser nach «Zurück» die
 // alten Inhalte in die neu gezeichneten Felder füllen, und die Seite zeigte nicht mehr, was gespeichert ist.
@@ -301,21 +316,24 @@ test("öffentliche seite: eine person wie bisher, auch mit einer antwort ohne di
   assert.deepEqual(p.errors, []); assert.equal(p.all((n) => n.tag === "h2").length, 0); assert.match(p.text(), /Schule am See/);
 });
 
-test("öffentliche seite: der knopf zum portfolio, gross und zuerst, nur mit einer https-adresse, und er sagt, wohin er führt", async () => {
+// Eigentümer 2026-12-28: «portfolio butten should be on hight of name and not occupy unnecesary space». Vorher hatte er eine eigene Zeile über die ganze Breite.
+test("öffentliche seite: der knopf zum portfolio steht zuerst, in der spalte von «Contact» auf der höhe des namens, nur mit einer https-adresse, und er sagt, wohin er führt", async () => {
   let p = await shown({ ...PROFILE, kind: "person", portfolio_url: "https://mappe.example.org/anna/" });
   assert.deepEqual(p.errors, []);
   const b = p.all((n) => n.tag === "a" && n.className === "btn pfb"); assert.equal(b.length, 1);
-  assert.equal(b[0].href, "https://mappe.example.org/anna/"); assert.equal(b[0].rel, "noopener nofollow ugc"); assert.equal(b[0].textContent, "Portfolio mappe.example.org/anna↗");
-  assert.equal(b[0].children[1].getAttribute("aria-hidden"), "true", "der Pfeil ist Zierde");
-  assert.equal(b[0].parentNode.className, "hero"); assert.equal(b[0].nextSibling.className, "hero__act", "im Kopf, vor «Contact»: am Telefon ist er so der erste Knopf");
-  assert.equal(p.withText(/^Contact contributor$/, "a")[0].className, "btn btn--ghost", "der Knopf zum Portfolio ist der erste; «Contact» tritt zurück");
+  assert.equal(b[0].href, "https://mappe.example.org/anna/"); assert.equal(b[0].rel, "noopener nofollow ugc"); assert.equal(b[0].textContent, "Portfolio ↗");
+  assert.equal(b[0].children.filter((n) => n.className === "pfb__i")[0].getAttribute("aria-hidden"), "true", "der Pfeil ist Zierde");
+  const act = b[0].parentNode, contact = p.withText(/^Contact contributor$/, "a")[0], at = b[0].nextSibling;
+  assert.deepEqual([act.className, act.children[0] === b[0], act.parentNode.className], ["hero__act", true, "hero hero--pf"], "in der Spalte von «Contact», vor ihm: am Telefon ist er so der erste Knopf");
+  assert.deepEqual([at.className, at.textContent, at.id, b[0].getAttribute("aria-describedby")], ["pfb__a muted", "mappe.example.org/anna", "pf-to", "pf-to"], "wohin er führt, steht darunter und wird mit ihm vorgelesen"); assert.equal(at.nextSibling, contact);
+  assert.equal(contact.className, "btn btn--ghost", "der Knopf zum Portfolio ist der erste; «Contact» tritt zurück");
   // Eine lange Adresse: der ganze Rechnername, damit niemand mit einem langen Anfang täuscht.
   p = await shown({ ...PROFILE, portfolio_url: "https://schule-am-see.ch.anmeldung.mappe.boese.example/" + "a".repeat(80) });
-  assert.equal(p.all((n) => n.className === "pfb__a")[0].textContent, "schule-am-see.ch.anmeldung.mappe.boese.example");
+  assert.equal(p.all((n) => n.id === "pf-to")[0].textContent, "schule-am-see.ch.anmeldung.mappe.boese.example");
   // Leer oder keine https-Adresse: kein Knopf, und «Contact» bleibt der erste.
   for (const url of ["", undefined, "javascript:alert(1)", "http://mappe.example.org/", "data:text/html,x"]) {
     p = await shown({ ...PROFILE, kind: "person", portfolio_url: url }); assert.deepEqual(p.errors, []);
-    assert.equal(p.all((n) => /\bpfb\b/.test(n.className)).length, 0, String(url)); assert.equal(p.withText(/^Contact contributor$/, "a")[0].className, "btn");
+    assert.equal(p.all((n) => /\bpfb/.test(n.className) || n.id === "pf-to").length, 0, String(url)); assert.equal(p.withText(/^Contact contributor$/, "a")[0].className, "btn"); assert.equal(p.all((n) => /^hero( |$)/.test(n.className))[0].className, "hero");
   }
 });
 

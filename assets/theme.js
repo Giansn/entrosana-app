@@ -25,7 +25,7 @@ try {
 // Wer sich auf dieser Seite gerade anmeldet (me.js, status.js), bekommt die ganze Leiste sofort, nicht erst beim nächsten Laden.
 window.__railFull = function () { document.documentElement.removeAttribute("data-rail"); var m = document.querySelector(".rail__more"); if (m) m.remove(); };
 document.addEventListener("DOMContentLoaded", function () {
-  var h = document.documentElement, last = document.querySelector('.rail > .rail__item[href="/contribute"]');
+  var h = document.documentElement, last = document.querySelector('.rail__list > .rail__item[href="/contribute"]');
   if (h.getAttribute("data-rail") !== "short" || !last) return;
   var I = window.I18N || { t: function (k, f) { return f; }, ready: function (fn) { fn(); } };
   I.ready(function () {
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
     b.addEventListener("click", function () {
       h.removeAttribute("data-rail");
       try { localStorage.setItem("entrosana-rail:more", "1"); } catch (e) { /* siehe oben */ }
-      var first = document.querySelector('.rail > .rail__item[href="/workspace"]'); b.remove(); if (first) first.focus();
+      var first = document.querySelector('.rail__list > .rail__item[href="/workspace"]'); b.remove(); if (first) first.focus();
     });
     last.parentNode.insertBefore(b, last.nextSibling);
   });

@@ -228,7 +228,9 @@
     if (ev.key === null || (ev.key === KEY && ev.newValue === null)) unsaved = false;   // der Browser wurde geleert (T24): was hier keinen Platz fand, wird nicht nachgeholt
     if (unsaved || ev.key === KEY || ev.key === null) refresh();
   });
-  window.addEventListener("entrosana:i18n", refresh);   // das Wörterbuch kam nach dem ersten Zeichnen: app.js hat die unberührten Checklisten gerade umgestellt (2026-12-28)
+  // Das Wörterbuch kam nach dem ersten Zeichnen: app.js hat die unberührten Checklisten gerade umgestellt (2026-12-28). Auch wo nichts umzustellen war, zeichnet das Brett
+  // neu: Spalten, «+ Add» und «Details» blieben sonst bis zur nächsten Seite englisch (zehnter Leser).
+  window.addEventListener("entrosana:i18n", function () { var was = seen; refresh(); if (seen === was) paint(); });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   window.addEventListener("beforeunload", function (ev) { if (!window.__cleared && ((unsaved && changes > 0) || (typedIn && typedIn()))) ev.preventDefault(); });

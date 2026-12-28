@@ -99,7 +99,7 @@ test("meldungen: eine lange adresse in einem satz bricht um, statt die seite sei
 });
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
-// hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). In die Spalte (108 px) passen 13 Zeichen; «Eigene Sprache» mit 14 bricht schon um.
+// hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). Seit der Zähler daneben keinen Abstand mehr dazu hält, passen 14 Zeichen in die Spalte (114 px): zwei Zeilen genügen.
 test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vorleseprogramme zu", () => {
   assert.equal(value(rule(".rail__proj.is-closed > .nav__projects"), "visibility"), "hidden", "nur die Höhe 0 lässt die Verweise in der Reihe von Tab");
   assert.match(rule(".rail__proj > .nav__projects"), /transition:visibility\.22s/, "ohne den Übergang ist die Liste beim Zuklappen weg, bevor sie zugefahren ist"); assert.match(rule(".rail__proj"), /transition:grid-template-rows\.22s/);
@@ -110,8 +110,8 @@ test("leiste: die namen der checklisten, die jedes konto von anfang an hat, steh
   assert.equal(allowed[1], allowed[2]);
   assert.match(css, /\n@supports \(-moz-appearance:none\)\{ \.nav__projects \.navitem__t\{ padding-bottom:\.15em; margin-bottom:-\.15em \} \}/, "ohne den Rand schneidet Firefox der letzten Zeile den Bogen des «g» ab");
   assert.match(css, /\n\.nav__projects \.navitem__t\{[^}]*line-clamp:3; line-height:1\.25 \}/, "in Chromium und WebKit stünden im Rand die Spitzen einer vierten Zeile: dort gibt es keinen");
-  const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 13 ? [n, used + 1 + word.length] : [n + Math.ceil(word.length / 13), word.length % 13 || 13]), [0, 0])[0];   // ein Wort, das länger ist als die Zeile, bricht um
-  assert.equal(lines("Eigene Sprache hinzufügen"), 3); assert.equal(lines("Eigene Unterrichtssprache hinzufügen"), 4); assert.equal(lines("Work out a module"), 2);
+  const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 14 ? [n, used + 1 + word.length] : [n + Math.ceil(word.length / 14), word.length % 14 || 14]), [0, 0])[0];   // ein Wort, das länger ist als die Zeile, bricht um
+  assert.match(css, /\n\.nav__projects \.navitem \.cnt\{ padding-left:0 \}/); assert.equal(lines("Eigene Sprache hinzufügen"), 2); assert.equal(lines("Eigene Unterrichtssprache hinzufügen"), 4); assert.equal(lines("Work out a module"), 2);
   const first = JSON.parse(/var PROPOSED = (\[[^\]]+\])/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]), books = readdirSync(join(ROOT, "assets", "i18n")).filter((f) => f.endsWith(".json"));
   assert.equal(first.length, 3); assert.ok(books.includes("en.json") && books.includes("de.json")); let seen = 0;
   for (const f of books) for (const id of first) {
@@ -121,4 +121,12 @@ test("leiste: die namen der checklisten, die jedes konto von anfang an hat, steh
     assert.ok(lines(name) <= Number(allowed[1]), `${f}: «${name}» braucht ${lines(name)} Zeilen, erlaubt sind ${allowed[1]}`);
   }
   assert.ok(seen >= 6);
+});
+
+// Zwei Funde vom 28.12.2026: «Copy» lag auf der ersten Zeile jedes Codes, über dem keine Sprache steht, sobald sie lang war; und im Suchfeld stand «Im Han» statt «Im Handbuch suchen».
+test("doku: über dem code ist platz für «Copy», in jedem kasten; das suchfeld zeigt ein kurzes wort und heisst für vorleseprogramme ganz", () => {
+  const top = (sel) => px((/padding-top:([^;]+)/.exec(rule(sel) || "") || [])[1]), copy = rule(".code__copy"), down = px(/top:([^;]+)/.exec(copy)[1]), size = px(/font-size:([^;]+)/.exec(copy)[1]), pad = px(/padding:([\d.]+rem)/.exec(copy)[1]);
+  assert.ok(top(".code pre") >= down + size * 1.4 + 2 * pad, "der Knopf reicht in die erste Zeile"); assert.doesNotMatch(rule(".doc pre[data-lang]"), /padding/, "die Regel für Kästen mit Sprache nähme den Platz wieder weg");
+  const words = (l) => JSON.parse(readFileSync(join(ROOT, "assets", "i18n", l + ".json"), "utf8")); assert.deepEqual(["docs.shell.searchShort", "docs.shell.search"].map((k) => [words("en")[k].text, words("de")[k].text]), [["Search", "Suchen"], ["Search the docs", "Im Handbuch suchen"]]);
+  for (const f of ["docs-site", "atrium-site"]) { const field = /<input type="search" id="doc-q"[^>]*>/.exec(readFileSync(join(ROOT, f, "shell.html"), "utf8"))[0]; assert.match(field, / placeholder="Search" aria-label="Search the docs" data-i18n-attr="placeholder:docs\.shell\.searchShort;aria-label:docs\.shell\.search" /, f); }
 });

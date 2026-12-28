@@ -48,9 +48,16 @@
     return w;
   }
 
+  // Der Name des Gleises kommt aus dem Katalog, den diese Seite lädt und der in ihrer Sprache steht: sonst stand «available» auf der deutschen Seite (2026-12-28).
+  function track(id) {
+    if (id === "contributed") return t("module.card.contributed", "contributed");
+    var known = (((window.__catalogue || {}).modules || {}).tracks || []).filter(function (x) { return x.id === id; })[0];
+    return known ? known.name : id || t("module.card.module", "module");
+  }
+
   function card(m) {
     var c = el("div", "card me"); c.id = "m-" + m.slug;
-    var head = el("div", "ptbar"); head.appendChild(el("span", "chip", m.track === "contributed" ? t("module.card.contributed", "contributed") : (m.track || t("module.card.module", "module")))); if (m.area) head.appendChild(el("span", "fine", I.area(m.area))); var live = el("a", "fine", t("module.card.live", "open the live page ›")); live.href = m.url; head.appendChild(live); c.appendChild(head);
+    var head = el("div", "ptbar"); head.appendChild(el("span", "chip", track(m.track))); if (m.area) head.appendChild(el("span", "fine", I.area(m.area))); var live = el("a", "fine", t("module.card.live", "open the live page ›")); live.href = m.url; head.appendChild(live); c.appendChild(head);
     var form = el("div", "rev__form");
     var title = el("input"); title.value = m.title; title.maxLength = 120;
     var who = el("input"); who.value = m.who; who.maxLength = 160;

@@ -65,17 +65,29 @@
 .pfn{ margin:.55rem 0 .1rem; max-width:52ch; font-size:.92rem; line-height:1.4; color:var(--ink-2) }
 
 /* ---------- /p/<id>: der Knopf zum Portfolio anderswo ---------- */
-/* Der grösste Knopf der Seite; Farbe und Fokusrahmen kommen von .btn. Der Rechnername bricht um, statt abgeschnitten zu
-   werden: man soll sehen, wohin der Knopf führt. Er steht im Raster des Kopfs vor «Contact»: am Telefon ist er der erste
-   Knopf, auf breiten Seiten eine eigene Zeile, und «Contact» bleibt rechts oben (Grenze wie bei .hero in app.css). */
-.pfb{ display:flex; align-items:center; justify-content:space-between; gap:1.4rem; box-sizing:border-box; width:100%; max-width:36rem; margin:0; padding:1rem 1.8rem 1.05rem; text-align:left; text-decoration:none; white-space:normal; font-size:inherit }
-.hero .pfb{ grid-column:1 / -1 }
-@media (min-width:900.02px){ .hero .pfb{ grid-row:2 } .hero .pfb ~ .hero__act{ grid-row:1; grid-column:3 } }
-.pfb__w{ display:grid; gap:.15rem; min-width:0 }
-.pfb__t{ font-size:var(--step-2); line-height:1.15; letter-spacing:-.01em }
-.pfb__a{ font-family:var(--font-mono); font-weight:500; font-size:.88rem; line-height:1.35; overflow-wrap:anywhere }
-.pfb__i{ flex:none; font-size:var(--step-2); line-height:1 }
-.pfb:hover .pfb__t{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.16em }
+/* In der Spalte von «Contact», auf der Höhe des Namens und nicht breiter als diese (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»; vorher eine
+   eigene Zeile, 36rem breit). Kräftig machen ihn die Farbe und die grössere Schrift; «Contact» darunter tritt zurück. Die Adresse unter dem Knopf bricht um, statt
+   abgeschnitten zu werden: man soll sehen, wohin er führt. */
+.pfb{ display:inline-flex; align-items:center; justify-content:center; gap:.55em; box-sizing:border-box; min-height:3rem; padding:.5rem 1.5rem; font-size:1.12rem; line-height:1.2; text-decoration:none }
+.pfb__i{ flex:none; font-size:1.1em; line-height:1 }
+.pfb:hover{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.2em }
+.pfb__a{ font-family:var(--font-mono); font-size:var(--step--1); line-height:1.4; overflow-wrap:anywhere; min-width:0 }
+/* Ab 720 px steht die Spalte rechts, auch dort, wo «Contact» allein unter den Namen rückt (app.css, 900 px). Der Knopf ist 3rem hoch, die Zeile des Namens 1,08-mal seine
+   Schrift: der Abstand oben setzt beide auf dieselbe Mitte. Die Breite geben die Knöpfe vor; auf breiten Seiten darf eine Adresse sie bis 16rem weiten. */
+@media (min-width:720px){
+  .hero--pf{ grid-template-columns:auto minmax(0,1fr) fit-content(28rem); align-items:start }
+  .hero--pf .hero__act{ grid-column:3; flex-direction:column; flex-wrap:nowrap; align-items:stretch }
+  .hero--pf .hero__act .btn{ text-align:center }
+  .hero--pf .pfb{ margin-top:max(0px, calc((var(--step-3) * 1.08 - 3rem) / 2)) }
+  .hero--pf .pfb__a, .hero--pf .hero__contact{ width:0; min-width:100% }
+  .hero--pf .pfb__a{ margin-bottom:.45rem }
+}
+@media (min-width:900.02px){ .hero--pf .pfb__a{ width:auto; min-width:0; max-width:16rem } }
+/* Darunter stehen beide Knöpfe nebeneinander unter dem Namen, dann die beiden Adressen. */
+@media (max-width:719.98px){
+  .hero--pf .hero__act .btn{ padding-inline:1rem } .hero--pf .pfb{ min-height:2.75rem; gap:.4em; font-size:1.05rem }
+  .hero--pf .pfb__a, .hero--pf .hero__contact{ order:1; flex:1 0 100% }
+}
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */
 .pfr{ margin:2.6rem 0 0; font-size:.88rem; color:var(--muted) }

@@ -114,15 +114,16 @@
     hero.appendChild(act); sec.appendChild(hero);
 
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
-    // link»): ein grosser Knopf im Kopf, nach dem Namen und vor «Contact», und nur, wenn das Konto eine Adresse
-    // eingetragen hat. Er nennt, wohin er führt: die Adresse, und ist sie lang, wenigstens den ganzen Rechnernamen.
-    // «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
+    // link»): der erste Knopf im Kopf, und nur, wenn das Konto eine Adresse eingetragen hat. Er steht über «Contact» auf der
+    // Höhe des Namens (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»); vorher hatte er eine eigene
+    // Zeile. Wohin er führt, steht klein darunter, wie die Adresse unter «Contact»; ist sie lang, wenigstens der ganze
+    // Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
     if (HTTPS.test(p.portfolio_url || "")) {
-      var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb"), pw = el("span", "pfb__w"), ar = el("span", "pfb__i", "↗");
-      pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; ar.setAttribute("aria-hidden", "true");
-      pw.appendChild(el("span", "pfb__t", t("profile.portfolio.button", "Portfolio"))); pw.appendChild(document.createTextNode(" ")); pw.appendChild(el("span", "pfb__a", to.length > 48 ? to.split(/[/?#]/)[0] : to));
-      pb.appendChild(pw); pb.appendChild(ar); hero.insertBefore(pb, act);
-      cb.className = "btn btn--ghost";
+      var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb", t("profile.portfolio.button", "Portfolio")), ar = el("span", "pfb__i", "↗");
+      var at = el("span", "pfb__a muted", to.length > 48 ? to.split(/[/?#]/)[0] : to); at.id = "pf-to";
+      pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; pb.setAttribute("aria-describedby", "pf-to"); ar.setAttribute("aria-hidden", "true");
+      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.insertBefore(at, cb);
+      hero.className = "hero hero--pf"; cb.className = "btn btn--ghost";
     }
 
     // Zahlenband: nur, was öffentlich belegbar ist. Aufzeichnungen liegen auf
@@ -149,7 +150,7 @@
     function released(d) { d = String(d || ""); return d.length === 10 ? dmy(d) : d.length === 7 ? d.slice(5, 7) + "." + d.slice(0, 4) : d; }
     // Biographie als Prosa, mit Zeilenumbrüchen.
     R.about = function () {
-      if (pr.bio) part(t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
+      if (pr.bio) part(org ? t("profile.about.titleOrg", "About") : t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
     };
     // Dokumente: die öffentlichen Dateien als Liste. Oben die Beschriftung, die die Person gesetzt hat, sonst der Name
     // ohne Endung; darunter Art und Grösse. PDF (Eigentümer, 2026-11-07): ein Klick öffnet die Vorschau im Rahmen; der

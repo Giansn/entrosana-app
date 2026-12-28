@@ -23,6 +23,7 @@
  *   I18N.date(iso, "day"|"minute", englisch)        ein Zeitpunkt als Tag oder mit Uhrzeit, in der Zeitzone dessen, der
  *                                                   liest (2026-12-28, G1); für en «2026-12-28 01:26» oder das mitgegebene Englisch
  *   I18N.local(iso), I18N.ago(iso)                  derselbe Zeitpunkt als «2026-12-28 01:26»; vor wie vielen Kalendertagen er war
+ *   I18N.book()                                     womit die Seite übersetzt: 0 kein Wörterbuch, 1 das eines früheren Stands, 2 das heutige
  *   Katalog und Checklisten (window.__catalogue, window.__seeds) werden beim Zuweisen übersetzt:
  *   cat.<abschnitt>.<slug>.<feld>, seed.<id>.<feld>; Einträge auf dem Gleis «contributed» (Text
  *   von Beitragenden) nie.
@@ -91,7 +92,7 @@
     return !!((asked && on(asked)) || (t && t.ui_lang) || on(get(KEY) || ""));
   }
 
-  var lang = choose(), dict = null, waiting = [], settled = lang === "en";
+  var lang = choose(), dict = null, older = false /* dict gehört zu einem früheren Stand */, waiting = [], settled = lang === "en";
   // Ohne ?lang= in der Adresse: es gälte bei jedem «Zurück» und jedem Neuladen von vorn, auch über einer neueren Wahl.
   function drop() {
     if (!asked) return;
@@ -332,6 +333,7 @@
   }
   function overlayAll() { overlay("cat", content.__catalogue); overlay("seed", content.__seeds); }
 
+  function book() { return !dict ? 0 : older ? 1 : 2; }
   // ready(fn): fn läuft, sobald feststeht, womit t() übersetzt (Wörterbuch da, oder Englisch nach WAIT_MS).
   function settle() {
     if (settled) return;
@@ -361,8 +363,8 @@
       if (inl && inl.getAttribute("data-lang") === lang) { dict = JSON.parse(inl.textContent); cachedV = ver; set(CACHE + lang, JSON.stringify({ v: ver, d: dict })); }
     } catch (e) { dict = null; }
     if (dict) {
-      settle(); domReady(function () { apply(); show(); });
-      if (cachedV !== ver) fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
+      older = cachedV !== ver; settle(); domReady(function () { apply(); show(); });
+      if (older) fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d && typeof d === "object") set(CACHE + lang, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
     }
     else {
@@ -520,5 +522,5 @@
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
                   t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
-                  typed: typed, sending: sending, contentKeys: contentKeys, hash: hash };
+                  typed: typed, sending: sending, contentKeys: contentKeys, hash: hash, book: book };
 })();

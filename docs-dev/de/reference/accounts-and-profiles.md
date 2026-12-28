@@ -1,4 +1,4 @@
-<!-- i18n-src: 6106688b -->
+<!-- i18n-src: b05656fc -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -67,7 +67,7 @@ Die Antwort enthält `name` und `profile` noch einmal. Jede Änderung ist eine Z
 | Teil | Regel |
 |---|---|
 | `kind` | `person` oder `organisation`: was die öffentliche Seite vorstellt. Das geben Sie selbst an; entrosana prüft es nicht, und auf der Seite einer Organisation steht das unter dem Namen. `org` und `role` fallen dort weg |
-| `portfolio_url` | die Adresse eines Portfolios an einem anderen Ort, nach der Regel für `url` bei einem Link; eine leere Zeichenfolge entfernt sie. Solange sie gesetzt ist, zeigt die öffentliche Seite eine grosse Schaltfläche, die dorthin führt |
+| `portfolio_url` | die Adresse eines Portfolios an einem anderen Ort, nach der Regel für `url` bei einem Link; eine leere Zeichenfolge entfernt sie. Solange sie gesetzt ist, zeigt die öffentliche Seite eine Schaltfläche, die dorthin führt |
 | `links` | höchstens 12 Objekte `{"label", "url"}`. `label`: 1 bis 60 Zeichen auf einer Zeile; abgelehnt, wenn ein Link, eine Webadresse oder eine E-Mail-Adresse darin steht, nach der Regel für `name` oben. `url`: eine Adresse mit `https://`, deren Hostname einen Punkt hat, ohne Benutzernamen und Passwort, ohne Leerzeichen, höchstens 300 Zeichen, so wie Sie sie lesen, und 1’200, so wie ein Browser sie kodiert; gespeichert wird sie so, wie ein Browser sie liest. Ein Anmelde- oder Einladungslink der Plattform wird abgelehnt: Er würde Besuchende bei dem Konto anmelden, für das er gemacht ist |
 | `works` | höchstens 30 Objekte mit den Feldnamen von `publications` aus JSON Resume: `name` (1 bis 160 Zeichen, Pflicht), `publisher` (bis 120), `releaseDate` (`2025`, `2025-03` oder `2025-03-17`), `url` (wie bei einem Link), `summary` (bis 600, Zeilenumbrüche bleiben erhalten). Für `name`, `publisher` und `summary` gilt dieselbe Regel wie für den Namen eines Links |
 | `sections` | die Abschnitte der Seite in der gewünschten Reihenfolge, jeder als `{"key", "on"}` oder nur als Schlüssel. Schlüssel: `about`, `documents`, `links`, `works`, `contributions`, `journal`; ein Schlüssel, der fehlt, wird hinten angefügt und ist eingeschaltet |

@@ -8,7 +8,7 @@
  * Vier Teile:
  *   Wen die Seite vorstellt   eine Person oder eine Organisation. Steht vor dem Profilformular, weil die Wahl dessen
  *                             Felder ändert: für eine Organisation fallen Rolle und Schule weg.
- *   Portfolio und Links       zuerst die Adresse eines Portfolios anderswo (oben auf der Seite ein grosser Knopf,
+ *   Portfolio und Links       zuerst die Adresse eines Portfolios anderswo (auf der Seite ein Knopf auf der Höhe des Namens,
  *                             «a portfolio button with a lot of presence»), dann beschriftete https-Adressen.
  *   Works and papers          Titel, wo erschienen, Jahr oder Datum, Link, kurze Zusammenfassung.
  *   Abschnitte der Seite      aus- und einschalten, umstellen.
@@ -28,7 +28,7 @@
     var I = window.I18N, t = I.t;
     var el = x.el, field = x.field, bad = x.bad, note = x.note, live = x.live, api = x.api, why = x.why, toggle = x.toggle;
     var LIM = { links: 12, works: 30, label: 60, url: 300, name: 160, publisher: 120, summary: 600 };
-    var NAMES = { about: t("me.portfolio.section.about", "About"), documents: t("me.portfolio.section.documents", "Documents"), links: t("me.portfolio.section.links", "Links"),
+    var nameSections = null, NAMES = { about: t("me.portfolio.section.about", "About"), documents: t("me.portfolio.section.documents", "Documents"), links: t("me.portfolio.section.links", "Links"),
       works: t("me.portfolio.section.works", "Works and papers"), contributions: t("me.portfolio.section.contributions", "Contributions"), journal: t("me.portfolio.section.journal", "Journal") };
     var HTTPS = /^https:\/\/\S+$/i, DATE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
     if (draft.id !== x.me.id) draft = { id: x.me.id, links: null, works: null };
@@ -41,7 +41,7 @@
     // kommt, sobald der Dienst geantwortet hat. Die Wahl «Person oder Organisation» steht vor dem Profilformular.
     var kindBox = el("div", "pfk"); x.form.parentNode.insertBefore(kindBox, x.form);
     var boxL = el("div", "pfo"), boxW = el("div", "pfo"), boxS = el("div", "pfo");
-    x.psect(t("me.portfolio.links.titleAll", "Portfolio and links"), null, null, t("me.portfolio.links.subAll", "Your portfolio elsewhere on the web gets a large button at the top of your public page. Other addresses, each with a label, such as a school website or a blog, are listed there under «Links», below your website, if that section is on. Nothing here is public while your public page is off.")).appendChild(boxL);
+    x.psect(t("me.portfolio.links.titleAll", "Portfolio and links"), null, null, t("me.portfolio.links.subAll", "Your portfolio elsewhere on the web gets a button of its own at the top of your public page. Other addresses, each with a label, such as a school website or a blog, are listed there under «Links», below your website, if that section is on. Nothing here is public while your public page is off.")).appendChild(boxL);
     x.psect(t("me.portfolio.works.title", "Works and papers"), null, null, t("me.portfolio.works.sub", "What you have written, made or presented: articles, teaching material, talks, theses. Only the title is needed. They appear on your public page under «Works and papers», if your public page and that section are on.")).appendChild(boxW);
     x.psect(t("me.portfolio.sections.title", "Sections of your public page"), null, null, t("me.portfolio.sections.sub", "Switch a section off to leave it out of your public page, and move sections to change their order. A section with nothing in it is never shown. Switches and moves save on their own.")).appendChild(boxS);
 
@@ -98,6 +98,8 @@
       relabel(f.name, org ? t("me.portfolio.org.name", "Name of the organisation") : t("me.field.name", "Your name"));
       relabel(f.about, org ? t("me.portfolio.org.about", "One line about the organisation") : t("me.edit.about", "One line about you"));
       relabel(f.bio, org ? t("me.portfolio.org.bio", "About the organisation") : t("me.edit.bio", "Biography"));
+      // Der Abschnitt heisst in der Liste, wie er auf der Seite heisst: auf Deutsch «Biographie», bei einer Organisation «Über die Organisation» (Eigentümer 2026-12-28).
+      NAMES.about = org ? t("me.portfolio.section.aboutOrg", "About") : t("me.portfolio.section.about", "About"); if (nameSections) nameSections();
     }
     function drawKind() {
       kindBox.textContent = "";
@@ -216,7 +218,7 @@
       headKey: "portfolio_url", headSays: /^the portfolio link/,
       head: function (v) {
         var a = input("url", LIM.url, v, "https://…");
-        var f = field(t("me.portfolio.button.label", "Portfolio"), a, t("me.portfolio.button.help", "The address of your portfolio or collection elsewhere on the web, https only. If you fill it in, your public page shows a large button «Portfolio» at the top that leads there. If it is empty, there is no button."), true);
+        var f = field(t("me.portfolio.button.label", "Portfolio"), a, t("me.portfolio.button.help", "The address of your portfolio or collection elsewhere on the web, https only. If you fill it in, your public page shows a button «Portfolio» at the top that leads there. If it is empty, there is no button."), true);
         return { field: f, value: function () { return a.value.trim(); }, show: function (x) { a.value = x || ""; },
           check: function () { var x = a.value.trim(); return x && !HTTPS.test(x) ? [f, t("me.portfolio.needHttps", "A full address that begins with https://.")] : null; } };
       },
@@ -279,14 +281,19 @@
       order.forEach(function (s) {
         var li = el("li", "pfs__row"), sw = toggle(NAMES[s.key] || s.key, s.on), acts = el("div", "pfo__acts");
         var r = { node: li, key: s.key, input: sw.input };
-        r.up = el("button", "btn btn--ghost btn--sm", "↑"); r.up.type = "button"; r.up.setAttribute("aria-label", t("me.portfolio.sections.up", "Move «{name}» up", { name: NAMES[s.key] || s.key })); r.up.title = t("me.portfolio.up", "Move up");
-        r.down = el("button", "btn btn--ghost btn--sm", "↓"); r.down.type = "button"; r.down.setAttribute("aria-label", t("me.portfolio.sections.down", "Move «{name}» down", { name: NAMES[s.key] || s.key })); r.down.title = t("me.portfolio.down", "Move down");
+        r.up = el("button", "btn btn--ghost btn--sm", "↑"); r.up.type = "button"; r.up.title = t("me.portfolio.up", "Move up");
+        r.down = el("button", "btn btn--ghost btn--sm", "↓"); r.down.type = "button"; r.down.title = t("me.portfolio.down", "Move down");
+        r.name = function () {
+          var name = NAMES[s.key] || s.key; sw.querySelector(".toggle__label").textContent = name;
+          r.up.setAttribute("aria-label", t("me.portfolio.sections.up", "Move «{name}» up", { name: name })); r.down.setAttribute("aria-label", t("me.portfolio.sections.down", "Move «{name}» down", { name: name }));
+        };
+        r.name();
         sw.input.addEventListener("change", function () { order.forEach(function (o) { if (o.key === s.key) o.on = !!sw.input.checked; }); run(); });
         r.up.addEventListener("click", function () { move(r, -1); }); r.down.addEventListener("click", function () { move(r, 1); });
         acts.appendChild(r.up); acts.appendChild(r.down); li.appendChild(sw); li.appendChild(acts);
         rows.push(r); list.appendChild(li);
       });
-      number();
+      number(); nameSections = function () { rows.forEach(function (r) { r.name(); }); };
       boxS.appendChild(list);
       boxS.appendChild(el("p", "help pfs__help", t("me.portfolio.sections.help", "Off means off this page. «About» is your biography, and «Links» includes your website. Modules published under your name stay in the catalogue, and a file you mark public stays open to anyone who has its link.")));
       boxS.appendChild(out);

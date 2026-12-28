@@ -32,15 +32,15 @@
   "src": "1a42c214"
  },
  "account.standing.collector": {
-  "text": "Sammler/in",
+  "text": "Sammler",
   "src": "45af5d18"
  },
  "account.standing.contributor": {
-  "text": "Beitragende/r",
+  "text": "Beitragende",
   "src": "df697eea"
  },
  "account.standing.owner": {
-  "text": "Inhaber/in",
+  "text": "Gründer",
   "src": "f5674cd4"
  },
  "account.standing.reviewer": {
@@ -304,7 +304,7 @@
   "src": "039dd732"
  },
  "cards.contact.contributors.one": {
-  "text": "Beitragende/r",
+  "text": "Beitragende",
   "src": "70cbec8a"
  },
  "cards.contact.contributors.other": {
@@ -1863,6 +1863,10 @@
   "text": "Im Handbuch suchen",
   "src": "44d200a5"
  },
+ "docs.shell.searchShort": {
+  "text": "Suchen",
+  "src": "c646a2c9"
+ },
  "docs.shell.theHub": {
   "text": "Die Plattform",
   "src": "6b67c247"
@@ -1942,6 +1946,10 @@
  "me.apply.send": {
   "text": "Bewerbung senden",
   "src": "84c1621d"
+ },
+ "me.apply.sent": {
+  "text": "Ihre Bewerbung ist beim Team angekommen.",
+  "src": "8d1b3614"
  },
  "me.apply.tooShort": {
   "text": "Ein paar Sätze, mindestens 20 Zeichen.",
@@ -2152,7 +2160,7 @@
   "src": "e130462b"
  },
  "me.edit.bio": {
-  "text": "Biografie",
+  "text": "Biographie",
   "src": "5111d43e"
  },
  "me.edit.bioHelp": {
@@ -2488,7 +2496,7 @@
   "src": "a1c92277"
  },
  "me.info.public": {
-  "text": "Öffentlich, wenn Ihre öffentliche Seite eingeschaltet ist: Ihre Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über Sie, Biografie, Ort, der öffentlichen E-Mail-Adresse, wenn Sie eine angeben, Website, der Adresse Ihres Portfolios, Ihren Links, Ihren Arbeiten und Publikationen, Sprachen, seit wann Sie dabei sind, Ihren veröffentlichten Modulen und den Journaleinträgen und Dateien, die Sie öffentlich stellen. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg; ein Abschnitt, den Sie ausschalten, fehlt. In jedem Fall öffentlich: Module, die unter Ihrem Namen veröffentlicht sind; eine Datei, die Sie öffentlich stellen, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhalten Sie die Begründung per Mail.",
+  "text": "Öffentlich, wenn Ihre öffentliche Seite eingeschaltet ist: Ihre Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über Sie, Biographie, Ort, der öffentlichen E-Mail-Adresse, wenn Sie eine angeben, Website, der Adresse Ihres Portfolios, Ihren Links, Ihren Arbeiten und Publikationen, Sprachen, seit wann Sie dabei sind, Ihren veröffentlichten Modulen und den Journaleinträgen und Dateien, die Sie öffentlich stellen. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg; ein Abschnitt, den Sie ausschalten, fehlt. In jedem Fall öffentlich: Module, die unter Ihrem Namen veröffentlicht sind; eine Datei, die Sie öffentlich stellen, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhalten Sie die Begründung per Mail.",
   "src": "ded5bb7a"
  },
  "me.info.title": {
@@ -2828,8 +2836,8 @@
   "src": "6bb2fb6e"
  },
  "me.portfolio.button.help": {
-  "text": "Die Adresse Ihres Portfolios oder Ihrer Sammlung auf einer anderen Website, nur mit https://. Wenn Sie sie angeben, zeigt Ihre öffentliche Seite oben eine grosse Schaltfläche «Portfolio», die dorthin führt. Bleibt das Feld leer, gibt es keine Schaltfläche.",
-  "src": "5f81501d"
+  "text": "Die Adresse Ihres Portfolios oder Ihrer Sammlung auf einer anderen Website, nur mit https://. Wenn Sie sie angeben, zeigt Ihre öffentliche Seite oben eine Schaltfläche «Portfolio», die dorthin führt. Bleibt das Feld leer, gibt es keine Schaltfläche.",
+  "src": "7b4dfc76"
  },
  "me.portfolio.button.label": {
   "text": "Portfolio",
@@ -2916,8 +2924,8 @@
   "src": "e36c6aec"
  },
  "me.portfolio.links.subAll": {
-  "text": "Für Ihr Portfolio auf einer anderen Website erscheint oben auf Ihrer öffentlichen Seite eine grosse Schaltfläche. Weitere Adressen, jede mit einem Namen, etwa die Website einer Schule oder ein Blog, stehen dort unter «Links», unterhalb Ihrer Website, wenn dieser Abschnitt eingeschaltet ist. Solange Ihre öffentliche Seite ausgeschaltet ist, ist nichts davon öffentlich.",
-  "src": "009a905d"
+  "text": "Für Ihr Portfolio auf einer anderen Website erscheint oben auf Ihrer öffentlichen Seite eine eigene Schaltfläche. Weitere Adressen, jede mit einem Namen, etwa die Website einer Schule oder ein Blog, stehen dort unter «Links», unterhalb Ihrer Website, wenn dieser Abschnitt eingeschaltet ist. Solange Ihre öffentliche Seite ausgeschaltet ist, ist nichts davon öffentlich.",
+  "src": "b557aacf"
  },
  "me.portfolio.links.titleAll": {
   "text": "Portfolio und Links",
@@ -2972,7 +2980,11 @@
   "src": "3bdc1506"
  },
  "me.portfolio.section.about": {
-  "text": "Vorstellung",
+  "text": "Biographie",
+  "src": "58e096de"
+ },
+ "me.portfolio.section.aboutOrg": {
+  "text": "Über die Organisation",
   "src": "58e096de"
  },
  "me.portfolio.section.contributions": {
@@ -3000,7 +3012,7 @@
   "src": "8d0f1863"
  },
  "me.portfolio.sections.help": {
-  "text": "Ausgeschaltet heisst: nicht auf dieser Seite. «Vorstellung» ist Ihre Biografie, und zu «Links» gehört auch Ihre Website. Module, die unter Ihrem Namen veröffentlicht sind, bleiben im Katalog, und eine Datei, die Sie öffentlich stellen, bleibt für alle offen, die ihren Link haben.",
+  "text": "Ausgeschaltet heisst: nicht auf dieser Seite. Zu «Links» gehört auch Ihre Website. Module, die unter Ihrem Namen veröffentlicht sind, bleiben im Katalog, und eine Datei, die Sie öffentlich stellen, bleibt für alle offen, die ihren Link haben.",
   "src": "bdd7a219"
  },
  "me.portfolio.sections.sub": {
@@ -3136,7 +3148,7 @@
   "src": "bf38cbfc"
  },
  "me.role.developer": {
-  "text": "Entwickler/in",
+  "text": "Entwickler",
   "src": "34a3d9ed"
  },
  "me.role.other": {
@@ -3148,7 +3160,7 @@
   "src": "c156ee1d"
  },
  "me.role.researcher": {
-  "text": "Forscher/in",
+  "text": "Forscher",
   "src": "3f27ab9b"
  },
  "me.role.schoolHead": {
@@ -3156,11 +3168,11 @@
   "src": "f7118951"
  },
  "me.role.socialWorker": {
-  "text": "Sozialarbeiter/in",
+  "text": "Sozialarbeiter",
   "src": "2fea0b98"
  },
  "me.role.student": {
-  "text": "Lernende/r",
+  "text": "Lernende",
   "src": "1a07c0c0"
  },
  "me.role.teacher": {
@@ -3264,15 +3276,15 @@
   "src": "fc0fa150"
  },
  "me.standing.collector": {
-  "text": "Sammler/in",
+  "text": "Sammler",
   "src": "ec754fb8"
  },
  "me.standing.contributor": {
-  "text": "Beitragende/r",
+  "text": "Beitragende",
   "src": "70cbec8a"
  },
  "me.standing.owner": {
-  "text": "Inhaber/in",
+  "text": "Gründer",
   "src": "9b22be74"
  },
  "me.standing.reviewer": {
@@ -4732,7 +4744,7 @@
   "src": "87887877"
  },
  "page.contributor.title": {
-  "text": "Beitragende/r | entrosana",
+  "text": "Beitragende | entrosana",
   "src": "a426d8e1"
  },
  "page.detail.desc": {
@@ -4748,7 +4760,7 @@
   "src": "6d62bdb9"
  },
  "page.guidelines.aNameIsNeeded": {
-  "text": "Bevor Sie etwas vorschlagen oder beitragen, brauchen Sie einen Namen; unter ihm wird Ihre Arbeit veröffentlicht. Ihr Profil ist nur öffentlich, wenn Sie Ihre öffentliche Seite einschalten, unter «Profil» auf Ihrer Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über Sie, Biografie, Ort, eine E-Mail-Adresse für den Kontakt, wenn Sie eine angeben, Website, die Adresse Ihres Portfolios, Ihre Links, Ihre Arbeiten und Publikationen, Sprachen, seit wann Sie dabei sind, Ihre veröffentlichten Module sowie die Journaleinträge und Dateien, die Sie öffentlich stellen. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der Sie sich anmelden, ist nie öffentlich.",
+  "text": "Bevor Sie etwas vorschlagen oder beitragen, brauchen Sie einen Namen; unter ihm wird Ihre Arbeit veröffentlicht. Ihr Profil ist nur öffentlich, wenn Sie Ihre öffentliche Seite einschalten, unter «Profil» auf Ihrer Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über Sie, Biographie, Ort, eine E-Mail-Adresse für den Kontakt, wenn Sie eine angeben, Website, die Adresse Ihres Portfolios, Ihre Links, Ihre Arbeiten und Publikationen, Sprachen, seit wann Sie dabei sind, Ihre veröffentlichten Module sowie die Journaleinträge und Dateien, die Sie öffentlich stellen. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der Sie sich anmelden, ist nie öffentlich.",
   "src": "d16321ca"
  },
  "page.guidelines.aPersonDecidesWith": {
@@ -5380,7 +5392,11 @@
   "src": "588a5993"
  },
  "profile.about.title": {
-  "text": "Vorstellung",
+  "text": "Biographie",
+  "src": "58e096de"
+ },
+ "profile.about.titleOrg": {
+  "text": "Über die Organisation",
   "src": "58e096de"
  },
  "profile.card.published": {
@@ -5544,7 +5560,7 @@
   "src": "718f20d9"
  },
  "profile.role.developer": {
-  "text": "Entwickler/in",
+  "text": "Entwickler",
   "src": "34a3d9ed"
  },
  "profile.role.other": {
@@ -5556,7 +5572,7 @@
   "src": "c156ee1d"
  },
  "profile.role.researcher": {
-  "text": "Forscher/in",
+  "text": "Forscher",
   "src": "3f27ab9b"
  },
  "profile.role.schoolHead": {
@@ -5564,11 +5580,11 @@
   "src": "f7118951"
  },
  "profile.role.socialWorker": {
-  "text": "Sozialarbeiter/in",
+  "text": "Sozialarbeiter",
   "src": "2fea0b98"
  },
  "profile.role.student": {
-  "text": "Lernende/r",
+  "text": "Lernende",
   "src": "1a07c0c0"
  },
  "profile.role.teacher": {
@@ -5576,15 +5592,15 @@
   "src": "1a836c35"
  },
  "profile.standing.collector": {
-  "text": "Sammler/in",
+  "text": "Sammler",
   "src": "45af5d18"
  },
  "profile.standing.contributor": {
-  "text": "Beitragende/r",
+  "text": "Beitragende",
   "src": "df697eea"
  },
  "profile.standing.owner": {
-  "text": "Inhaber/in",
+  "text": "Gründer",
   "src": "f5674cd4"
  },
  "profile.standing.reviewer": {
@@ -6644,19 +6660,19 @@
   "src": "2b76c74d"
  },
  "review.standing.collector": {
-  "text": "Sammler/in",
+  "text": "Sammler",
   "src": "45af5d18"
  },
  "review.standing.contributor": {
-  "text": "Beitragende/r",
+  "text": "Beitragende",
   "src": "df697eea"
  },
  "review.standing.owner": {
-  "text": "Inhaber/in",
+  "text": "Gründer",
   "src": "f5674cd4"
  },
  "review.standing.reviewer": {
-  "text": "Prüfende/r",
+  "text": "Prüfende",
   "src": "3178ca1a"
  },
  "review.state.admitted": {

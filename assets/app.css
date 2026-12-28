@@ -489,7 +489,9 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 }
 .rail__none{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted); padding:.35rem .55rem; margin:0 }
 .rail__label{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
-.rail__item .rail__count{ padding-left:.4rem }
+/* Der Zähler füllt, was der Name übrig lässt, und ein leerer nimmt nichts weg: «Laufende Dienste» brach in Firefox auf zwei Zeilen um, mit einem Dienst überall (2026-12-28). */
+.rail__item .rail__count{ flex:1 0 auto; margin-left:-.4rem; padding-left:0; text-align:right }
+.rail__item .rail__count:empty{ display:none }
 
 /* Rückmeldezeile, §6: drei Ausgänge, sonst nichts. */
 .saybar{
@@ -2519,6 +2521,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .docsearch{ position:relative; flex:1 1 12rem; max-width:22rem; margin-left:.4rem }
 .docsearch input{ width:100%; box-sizing:border-box; font:inherit; font-size:.92rem; padding:.45rem .7rem; border:1px solid var(--line-ui); border-radius:999px; background:var(--field-bg); color:var(--ink) }
 .docsearch input:focus{ outline:2px solid var(--seal); outline-offset:1px }
+.docsearch input:placeholder-shown::-webkit-search-cancel-button{ display:none }   /* das leere Feld hielt den Platz des «×» frei, und auf dem Tablet stand «Im Han» da (2026-12-28) */
 .docsearch__r{ position:absolute; top:calc(100% + .45rem); left:0; right:0; z-index:40; background:var(--card-bg); border:1px solid var(--line-ui); border-radius:var(--radius); box-shadow:var(--shadow-2); padding:.3rem; max-height:60vh; overflow:auto }
 .docsearch__a{ display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; padding:.45rem .6rem; text-decoration:none; color:var(--ink); border-radius:3px }
 .docsearch__a:hover, .docsearch__a:focus{ background:color-mix(in srgb, var(--seal) 12%, transparent) }
@@ -2539,10 +2542,10 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .callout--owner{ border-left-color:var(--verify) } .callout--owner .callout__k{ color:var(--verify-text) }
 .callout--tip{ border-left-color:var(--done, var(--seal)) }
 .code{ position:relative; margin:.4rem 0 1.15rem }
-.code pre{ margin:0 }
+.code pre{ margin:0; padding-top:2rem }   /* Platz für «Copy» über dem Code: ohne ihn lag der Knopf auf jeder langen ersten Zeile, wo keine Sprache darüber steht (2026-12-28) */
 .code__copy{ position:absolute; top:.45rem; right:.45rem; font:inherit; font-size:.72rem; padding:.15rem .5rem; border:1px solid var(--line-ui); border-radius:3px; background:var(--card-bg); color:var(--muted); cursor:pointer }
 .code__copy:hover{ color:var(--seal); border-color:var(--seal) }
-.doc pre[data-lang]{ padding-top:1.7rem; position:relative }
+.doc pre[data-lang]{ position:relative }
 .doc pre[data-lang]::before{ content:attr(data-lang); position:absolute; top:.5rem; left:.85rem; font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted) }
 .doc__pn{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:2.4rem 0 .6rem; border-top:1px solid var(--line); padding-top:1.2rem }
 .doc__pn-a{ display:flex; flex-direction:column; gap:.15rem; text-decoration:none; color:var(--ink); padding:.6rem .85rem; border:1px solid var(--line); border-radius:var(--radius) }
@@ -2558,7 +2561,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
   .doctoc .doc__toc{ flex-direction:column; align-items:flex-start; gap:.4rem; margin:0; border-left:1px solid var(--line); padding-left:1rem; font-size:.88rem }
   .doctoc .doc__toc a{ border:0 }
 }
-@media (max-width:759.98px){ .docsearch{ flex-basis:100%; max-width:none; margin:0; order:5 } .doc__pn{ grid-template-columns:1fr } .doc__pn-a--next{ text-align:left; align-items:flex-start } }
+@media (max-width:759.98px){ .docsearch{ flex-basis:100%; max-width:none; margin:0; order:5 } .docsearch input{ padding-inline:.55rem } .doc__pn{ grid-template-columns:1fr } .doc__pn-a--next{ text-align:left; align-items:flex-start } }
 
 
 /* Landeseite, drei kurze Antworten (2026-10-31): Frage fett, Antwort darunter, Abstand
@@ -2841,20 +2844,56 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 .mod__back{ display:inline-block; padding-block:.2rem }
 
 /* Projektnamen in der Leiste: drei Zeilen statt «Add your o…»; mit zweien stand auf Deutsch «Eigene Sprache…» (2026-12-28) */
-.nav__projects .navitem .cnt{ padding-left:.35rem }   /* der Spalte des Namens fehlte ein Pixel: «Zweitmeinung» brach vor dem letzten Buchstaben (2026-12-28) */
+.nav__projects .navitem .cnt{ padding-left:0 }   /* der Spalte des Namens fehlten ein paar Pixel: «Zweitmeinung» brach vor dem letzten Buchstaben, «Eigene Sprache» vor dem zweiten Wort (2026-12-28) */
 .nav__projects .navitem__t{ white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; line-height:1.25 }
 /* Firefox schnitt der letzten Zeile den Bogen des «g» ab. Nur dort: in Chromium und WebKit stünden im Abstand die Spitzen einer vierten Zeile (dritte Durchsicht) */
 @supports (-moz-appearance:none){ .nav__projects .navitem__t{ padding-bottom:.15em; margin-bottom:-.15em } }
 
 /* Kurzes Menü für Besuchende (2026-12-26, theme.js setzt data-rail="short"): nur Tools, Modules, Contribute und «More».
    Vorher standen elf Einträge da, acht davon für Leute, die schon mitarbeiten (Projekte, Dienste, Spur). */
-html[data-rail="short"] .rail > .rail__item[href="/workspace"],
-html[data-rail="short"] .rail > .rail__row,
-html[data-rail="short"] .rail > .rail__proj,
-html[data-rail="short"] .rail > .rail__item[href="/services"],
-html[data-rail="short"] .rail > .rail__group,
-html[data-rail="short"] .rail > .rail__fold{ display:none }
+html[data-rail="short"] .rail__list > .rail__item[href="/workspace"],
+html[data-rail="short"] .rail__list > .rail__row,
+html[data-rail="short"] .rail__list > .rail__proj,
+html[data-rail="short"] .rail__list > .rail__item[href="/services"],
+html[data-rail="short"] .rail__list > .rail__group,
+html[data-rail="short"] .rail__list > .rail__fold{ display:none }
 .rail__more{ font:inherit; width:100%; text-align:left; background:none; border:0; cursor:pointer; color:var(--muted) }
+
+/* ---------- Die Leiste passt ins Fenster (Wunsch des Eigentümers, 2026-12-28) ----------
+   Auf einem Laptop (1255 x 631 px) lagen auf Deutsch 177 px der Leiste unter dem Rand, auch der Umschalter EN/DE, und nichts verriet es.
+   --luft ist, was die Abstände über ihr kleinstes Mass hinaus bekommen: 12.5rem, das volle Mass wie bisher, ab rund 800 px Höhe, darunter weniger. Ab 600 px
+   steht alles da, mit den drei Checklisten, die jedes Konto hat. Ist «Record trail» offen (vier Zeilen mehr), gilt dasselbe mit dem vollen Mass ab rund 960 px.
+   Kleiner werden die Abstände und das Zeichen der Marke, keine Schrift; jedes Ziel bleibt mindestens 24 px hoch.
+   Reicht es nicht (mehr Projekte, ein niedrigeres Fenster), rollt allein die Liste. Marke, Umschalter und die Verweise am Fuss bleiben stehen, und die Liste
+   blendet dort aus, wo es weitergeht: unten (is-more) und oben (is-past, rail-projects.js). Am Telefon ist der Kasten der Liste nicht da: dort liegt alles im Fluss. */
+.rail__list{ display:contents }
+@supports (height:100dvh){ @media (min-width:760px){
+  .rail{ --luft:clamp(0rem, (100dvh - 32.7rem) / 1.4, 12.5rem); overflow:hidden; padding-block:calc(.7rem + var(--luft) * .052); gap:calc(var(--luft) * .016) }
+  .rail:has(.rail__fold[open]){ --luft:clamp(0rem, (100dvh - 39rem) / 1.7, 12.5rem) }
+  .rail__brand{ padding-block:calc(var(--luft) * .016) calc(.15rem + var(--luft) * .072) }
+  .rail__brand .brand__logo{ width:calc(1.9em + var(--luft) * .042); height:calc(1.9em + var(--luft) * .042) }
+  .rail__rule{ margin-bottom:calc(.15rem + var(--luft) * .08) }
+  .rail__list{
+    display:flex; flex-direction:column; gap:inherit; min-height:0; overflow:hidden auto; scrollbar-width:none; scroll-padding-block:2.4rem;
+    margin:-3px -1rem; padding:3px 1rem;   /* bis an den Rand der Leiste: sonst schnitte der Kasten den Rahmen um den Fokus ab */
+  }
+  .rail__list::-webkit-scrollbar{ display:none }
+  .rail__scroll{ position:absolute; right:0; margin:0 }   /* an der Leiste, nicht in ihrer Liste: die blendet aus */
+  .rail__list > *{ flex-shrink:0 }
+  .rail.is-more .rail__list{ --unten:2.2rem } .rail.is-past .rail__list{ --oben:2.2rem }
+  .rail.is-more .rail__list, .rail.is-past .rail__list{
+    -webkit-mask-image:linear-gradient(transparent, #000 var(--oben, 0rem), #000 calc(100% - var(--unten, 0rem)), transparent);
+    mask-image:linear-gradient(transparent, #000 var(--oben, 0rem), #000 calc(100% - var(--unten, 0rem)), transparent);
+  }
+  .rail__item, .nav__projects .navitem{ padding-block:calc(.03rem + var(--luft) * .0312) }
+  .rail__group{ padding-block:calc(.15rem + var(--luft) * .068) calc(.05rem + var(--luft) * .024) }
+  .rail__fold > .rail__item{ margin-top:calc(var(--luft) * .016) }
+  .rail__end{ row-gap:calc(var(--luft) * .012); padding-block:calc(.4rem + var(--luft) * .04) calc(var(--luft) * .016) }
+  .rail__end .rail__lang{ padding-bottom:calc(.1rem + var(--luft) * .02) }
+  .rail__end a:not(.rail__langbtn){ padding-block:calc(.21rem + var(--luft) * .0088); min-width:1.5rem }
+} }
+/* Mit offener Gruppe in einem niedrigen Fenster steht der Umschalter in der ersten Zeile der Verweise statt darüber: das spart die Zeile, die sonst fehlt. */
+@media (min-width:760px) and (max-height:41rem){ .rail:has(.rail__fold[open]) .rail__end .rail__lang{ flex-basis:auto; padding:0 } }
 
 /* Konto (2026-12-26): das Profilformular steht im Reiter «Profile» statt in der schmalen linken Spalte */
 .me__pane .pf__edit-form{ margin-top:0; max-width:36rem }

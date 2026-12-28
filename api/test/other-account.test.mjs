@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { page } from "./page-stand-in.mjs";
 import { formFromPage } from "./services-form.mjs";
+import { readFileSync } from "node:fs";
 
 const TOKEN = "entrosana-app:token", LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), T = "Lange geschrieben.";
 const sign = (token, id, name, more = {}) => ({ token, expires: LATER, id, name, email: name.toLowerCase() + "@example.org", standing: "contributor", ui_lang: "en", ...more });
@@ -185,10 +186,10 @@ test("«Save profile» ohne eine änderung: lässt sich die seite nicht neu lese
 test("ist etwas gespeichert und lässt sich die seite danach nicht neu lesen, bleibt der angefangene eintrag stehen, und sie sagt es an der stelle des knopfs", async () => {
   const image = { FileReader: class { readAsDataURL() { this.result = "data:image/png;base64,AA=="; this.onload(); } }, Image: class { set src(v) { this.width = this.height = 10; this.onload(); } } }, about = (p) => p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0];
   const cases = {
-    "das Profil": { call: "PATCH /api/me", act: (p) => { p.type(about(p), "Neu."); about(p).closest("form").fire("submit"); }, near: (p) => about(p).closest("form") },
-    "das Bild entfernen": { call: "DELETE /api/me/avatar", act: (p) => button(p, /^Remove picture$/).click(), near: (p) => button(p, /^Remove picture$/).parentNode.parentNode },
-    "ein neues Bild": { call: "POST /api/me/avatar", act: (p) => { const i = p.all((n) => n.type === "file" && n.accept === "image/*")[0]; i.files = [{ type: "image/png", name: "a.png" }]; i.fire("change"); }, near: (p) => button(p, /^Remove picture$/).parentNode.parentNode },
-    "die Bewerbung": { call: "POST /api/me/apply", fine: () => [202, { ok: true }], act: (p) => { const f = p.all((n) => n.tag === "textarea" && /Where you work/.test(n.placeholder || ""))[0]; p.type(f, "Ich arbeite an einer Primarschule und möchte unsere Waldtage für andere beschreiben, mit Ablauf, Material und dem, was schiefging."); f.closest("form").fire("submit"); }, near: (p) => p.all((n) => n.tag === "textarea" && /Where you work/.test(n.placeholder || ""))[0].closest("form") },
+    "das Profil": { call: "PATCH /api/me", done: "Saved.", act: (p) => { p.type(about(p), "Neu."); about(p).closest("form").fire("submit"); }, near: (p) => about(p).closest("form") },
+    "das Bild entfernen": { call: "DELETE /api/me/avatar", done: "Saved.", act: (p) => button(p, /^Remove picture$/).click(), near: (p) => button(p, /^Remove picture$/).parentNode.parentNode },
+    "ein neues Bild": { call: "POST /api/me/avatar", done: "Saved.", act: (p) => { const i = p.all((n) => n.type === "file" && n.accept === "image/*")[0]; i.files = [{ type: "image/png", name: "a.png" }]; i.fire("change"); }, near: (p) => button(p, /^Remove picture$/).parentNode.parentNode },
+    "die Bewerbung": { call: "POST /api/me/apply", done: "Your application has reached the team.", fine: () => [202, { ok: true }], act: (p) => { const f = p.all((n) => n.tag === "textarea" && /Where you work/.test(n.placeholder || ""))[0]; p.type(f, "Ich arbeite an einer Primarschule und möchte unsere Waldtage für andere beschreiben, mit Ablauf, Material und dem, was schiefging."); f.closest("form").fire("submit"); }, near: (p) => p.all((n) => n.tag === "textarea" && /Where you work/.test(n.placeholder || ""))[0].closest("form") },
   };
   for (const [why, c] of Object.entries(cases))
     for (const [answer, says] of [[() => Promise.reject(new Error("offline")), /The platform's server is not reachable right now\./], [() => [401, { error: "no actor" }], ENDED]]) {
@@ -196,5 +197,22 @@ test("ist etwas gespeichert und lässt sich die seite danach nicht neu lesen, bl
       const make = k.p.document.createElement; k.p.document.createElement = (tag) => { const n = make.call(k.p.document, tag); if (tag === "canvas") { n.getContext = () => ({ fillRect() {}, drawImage() {} }); n.toDataURL = () => "data:image/jpeg;base64,AA=="; } return n; };
       const entry = named(k.p, /^New entry/); k.p.type(entry, T); const place = c.near(k.p); c.act(k.p); await k.p.settle();
       assert.deepEqual([k.sent, entry.isConnected, entry.value, k.p.errors], [[[c.call, "anna"]], true, T, []], why); assert.match(place.textContent, says, why); assert.doesNotMatch(k.p.text(), /Saving…|Uploading…|Sending…|Not reachable|Sign in or create an account/, why);
+      // Zuerst, dass es gelungen ist: sonst hielt man die Bewerbung für nicht geschickt und schrieb sie noch einmal (zehnter Leser).
+      const said = place.textContent.search(says), done = place.textContent.indexOf(c.done); assert.ok(done >= 0 && done < said, why + ": " + place.textContent.slice(0, 300));
     }
+});
+
+test("ist das profil gespeichert und lässt sich die seite danach nicht neu lesen, zählt für die felder, was der dienst jetzt hat: der alte text, wieder hingeschrieben, geht hinaus", async () => {
+  const about = (p) => p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0], was = { ...ME, profile: { ...ME.profile, about: "Alter Text." } };
+  let over = false; const sent = [], k = await account({ "PATCH /api/me": (r) => { sent.push(r.body); over = true; return [200, { ok: true }]; } }, { reads: { "GET /api/me": () => (over ? Promise.reject(new Error("offline")) : [200, was]) } });
+  const f = about(k.p), save = async () => { f.closest("form").fire("submit"); await k.p.settle(); }, asked = () => { let held = false; k.p.fireWindow("beforeunload", { preventDefault: () => { held = true; } }); return held; };
+  assert.equal(f.value, "Alter Text."); k.p.type(f, "Neu."); assert.equal(asked(), true); await save(); assert.match(k.p.text(), /Saved\. The platform's server is not reachable right now\./); assert.deepEqual([sent.map((b) => b.about), f.value, asked()], [["Neu."], "Neu.", false], "gespeichert: beim Verlassen fragt niemand");
+  k.p.type(f, "Alter Text."); assert.equal(asked(), true, "das ist jetzt eine Änderung"); await save(); assert.deepEqual(sent.map((b) => b.about), ["Neu.", "Alter Text."]);
+});
+
+test("ist niemand angemeldet, nennt keine seite ein anderes konto", () => {
+  const src = readFileSync(new URL("../../assets/i18n.js", import.meta.url), "utf8"), of = (name) => { const a = src.indexOf("  function " + name + "("); return src.slice(a, src.indexOf("\n  }\n", a) + 5); };
+  const other = new Function("t", src.slice(src.indexOf("  function sameAccount("), src.indexOf("\n", src.indexOf("  function sameAccount("))) + "\n" + of("otherAccount") + "\nreturn otherAccount;")((_k, en, v) => en.replace("{email}", v.email));
+  const anna = { token: "a", id: 3, email: "anna@example.org" }; for (const now of [null, undefined, anna, { token: "neu", id: 3, email: "anna@example.org" }]) assert.equal(other(now, anna), "", JSON.stringify(now));
+  assert.equal(other(anna, null), ""); assert.match(other({ token: "b", id: 4, email: "bruno@example.org" }, anna), /sign in as anna@example\.org/);
 });

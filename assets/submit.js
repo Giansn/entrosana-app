@@ -191,7 +191,9 @@
     ev.preventDefault();
     // Die Anmeldung wird beim Senden gelesen, nicht beim Öffnen der Seite (2026-12-28). Vorher ging die alte mit, auch wenn sich jemand inzwischen in einem zweiten Tab
     // wieder angemeldet hatte. Wer jetzt mit der Adresse im Formular angemeldet ist, muss auch die Frage nach dem Alter nicht mehr beantworten.
-    var was = own(); tk = token(); var self = own(); fEmail.baseHelp = mailHelp();
+    var was = own() && tk /* die Anmeldung, mit der das Formular ausgefüllt ist */; tk = token(); var self = own(); fEmail.baseHelp = mailHelp();
+    // Ist inzwischen ein anderes Konto angemeldet, sagt die Seite das und nennt das eigene, wie die anderen Seiten auch (zehnter Leser, 2026-12-28).
+    function whose() { return I.otherAccount(tk, was) || t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here"); }
     if (ageAsked && self && tk.token !== ended) { ageAsked = false; fAge.remove(); }
     var v = validate();
     if (v.fails.length) { say("warn", tn("submit.check.fails", v.fails.length, "One field needs attention.", "{count} fields need attention.")); v.fails[0].input.focus(); return; }
@@ -229,10 +231,10 @@
         // Runde): am Feld age_required der Antwort, das der Dienst seither nennt. Sein englischer Satz zählt nur noch,
         // wenn das Feld ganz fehlt (ein Dienst von vorher); den Satz darf der Dienst ändern, ohne dass die Frage ausbleibt.
         // Bis 28.12. sagte die Seite nicht, warum plötzlich gefragt wird. Beides geht: bestätigen und mit einem Link per Mail senden, oder sich im zweiten Tab wieder anmelden.
-        else if (r.s === 400 && !ageAsked && (r.j.age_required === true || (r.j.age_required === undefined && /13 or older/.test(String(r.j.error || ""))))) { ageAsked = true; ended = self ? tk.token : null; g1.appendChild(fAge); ageBad(); say("warn", was ? I.sentence(t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here")) : tn("submit.check.fails", 1, "One field needs attention.", "{count} fields need attention.")); age.focus(); }
+        else if (r.s === 400 && !ageAsked && (r.j.age_required === true || (r.j.age_required === undefined && /13 or older/.test(String(r.j.error || ""))))) { ageAsked = true; ended = self ? tk.token : null; g1.appendChild(fAge); ageBad(); say("warn", was ? I.sentence(whose()) : tn("submit.check.fails", 1, "One field needs attention.", "{count} fields need attention.")); age.focus(); }
         else if (r.s === 400) say("warn", r.j.error ? t("submit.result.invalid", "Not sent: {error}.", { error: I.said(r.j) }) : t("submit.result.invalidInput", "Not sent: invalid input."));
         else if (r.s === 202) { hp.value = ""; say("warn", t("request.result.notSent", "Not sent, and nothing was stored. Try again, or write to info@entrosana.com, a mailbox that a large language model (LLM) can read.")); }   // die Falle für Automaten, wie im Anfrageformular (request.js); blieb das Feld gefüllt, ging kein Versuch durch
-        else if (r.s === 401) say("warn", t("submit.result.invalid", "Not sent: {error}.", { error: t("me.why.signedOut", "your sign-in on this device has ended; sign in again in a second tab, then try again here") }));
+        else if (r.s === 401) say("warn", t("submit.result.invalid", "Not sent: {error}.", { error: whose() }));
         else say("warn", t("submit.result.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));
       })
       .catch(function () {
