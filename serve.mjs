@@ -132,6 +132,8 @@ const ROUTES = new Map([
   ["/assets/mark.svg",    { file: "assets/mark.svg",    type: "image/svg+xml" }],
   ["/assets/fonts/inconsolata-latin.woff2",     { file: "assets/fonts/inconsolata-latin.woff2",     type: "font/woff2" }],
   ["/assets/fonts/inconsolata-latin-ext.woff2", { file: "assets/fonts/inconsolata-latin-ext.woff2", type: "font/woff2" }],
+  // Der Lizenztext geht mit der Schrift mit (SIL OFL 1.1, Bedingung 2): in den Dateien selbst stehen nur Urheber und Verweis (2026-12-28).
+  ["/assets/fonts/Inconsolata-OFL.txt", { file: "assets/fonts/Inconsolata-OFL.txt", type: "text/plain; charset=utf-8" }],
   // Drei Folien aus «Value System» für die Landeseite (Eigentümer erlaubt 2026-10-31).
   ["/assets/vs-slide-1.webp", { file: "assets/vs-slide-1.webp", type: "image/webp" }],
   ["/assets/vs-slide-2.webp", { file: "assets/vs-slide-2.webp", type: "image/webp" }],

@@ -2203,7 +2203,8 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 }
 .hero__av img{ width:100%; height:100%; object-fit:cover; display:block }
 .hero__name{ font-size:var(--step-3); font-weight:600; letter-spacing:-.03em; line-height:1.02; margin:0; overflow-wrap:anywhere }
-/* Monospace mitgeliefert (Wunsch des Eigentümers, 2026-09-11): Inconsolata, frei (OFL),
+/* Monospace mitgeliefert (Wunsch des Eigentümers, 2026-09-11): Inconsolata, frei (SIL Open
+   Font License 1.1, der Text liegt daneben: /assets/fonts/Inconsolata-OFL.txt),
    nach Consolas entworfen, eine variable Datei je Bereich für alle Schnitte 200 bis 900.
    Damit sieht die Wortmarke auf jedem Gerät so aus wie auf seinem Windows-Rechner.
    Kein Schriftwechsel beim Laden (Eigentümer 2026-09-11): die lateinische Datei wird in jedem
