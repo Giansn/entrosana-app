@@ -108,6 +108,12 @@ test("farben: die wortmarke der startseite hat 4.5:1, auch auf dem schmalsten te
   for (const variant of ["dark", "lighter", "light"]) { const r = ratio(rgb(t[variant]["--seal"]), rgb(ground[variant])); assert.ok(r >= 4.5, `${NAMES[variant]}: --seal ${t[variant]["--seal"]} auf ${ground[variant]} hat ${r.toFixed(2)}:1`); }
 });
 
+// EN und DE stehen oben auf der Landeseite und auf den Profilen auf demselben hellen Grund. Mit --muted hatten sie 4.20:1 und eine Stufe heller 4.39:1 (2026-12-28).
+test("farben: die sprachknöpfe oben auf der landeseite und den profilen haben 4.5:1", () => {
+  const t = tokens("assets/app.css"), ground = { dark: "#304F58", lighter: "#3A5861", light: "#C1DCE0" }, token = /\.solo__top \.rail__langbtn\{\s*color:var\((--[\w-]+)\)/.exec(t.css)?.[1]; assert.ok(token, "die Farbe dieser Knöpfe ist nicht mehr eigens gesetzt");
+  for (const variant of ["dark", "lighter", "light"]) { const r = ratio(rgb(t[variant][token]), rgb(ground[variant])); assert.ok(r >= 4.5, `${NAMES[variant]}: ${token} ${t[variant][token]} auf ${ground[variant]} hat ${r.toFixed(2)}:1`); }
+});
+
 test("farben: /project trägt dieselben schriftfarben wie der rest", () => {
   const app = tokens("assets/app.css"), shell = tokens("assets/project-shell.css"), board = tokens("assets/project.css");
   for (const variant of ["dark", "lighter"]) for (const [mine, theirs] of [["--e-muted", "--muted"], ["--warn", "--warn"]]) assert.equal(shell[variant][mine], app[variant][theirs], `${NAMES[variant]}: ${mine} in project-shell.css`);
