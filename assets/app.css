@@ -2737,6 +2737,7 @@ html.i18n-wait [data-i18n], html.i18n-wait [data-i18n-rich]{ visibility:hidden }
 .rail__end .rail__lang{ flex-basis:100%; padding:0 0 .35rem }
 .rail__langbtn{ font:inherit; font-size:.72rem; letter-spacing:.04em; padding:.2rem .5rem; border-radius:6px;
   border:1px solid var(--line-ui); background:none; color:var(--muted); cursor:pointer }
+.solo__top .rail__langbtn{ color:var(--ink-2) }   /* oben auf der Landeseite und den Profilen ist der Grund heller als in der Leiste: --muted kam dort auf 4.20:1 (Soll 4.5) */
 .rail__langbtn:hover, .rail__langbtn:focus-visible{ color:var(--seal) }
 .rail__langbtn[aria-pressed="true"]{ color:var(--ink); border-color:var(--seal) }
 @media (max-width:759.98px){ .rail:not(.is-open) .rail__lang{ display:none } }
