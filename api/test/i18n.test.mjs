@@ -109,14 +109,15 @@ test("i18n.js: kommt die bestätigung erst, wenn eine andere sprache gewählt od
 
 // Dritte Durchsicht (2026-12-28): wer rasch DE, EN, DE drückte, verlor die letzte Wahl, wenn gerade sie nicht ankam: die Zusage auf die erste nahm den Vermerk weg.
 test("i18n.js: rasch hintereinander gewählt: erst die zusage auf die letzte wahl nimmt den vermerk weg, und nur, wenn keine frühere mehr unterwegs ist", async () => {
-  const YES = [200, { ok: true }], NO = [503, { error: "x" }], run = async (order) => {
+  const YES = [200, { ok: true }], NO = [503, { error: "x" }], LOST = () => Promise.reject(new Error("weg")), run = async (order) => {
     const waits = [], p = await page({ script: "assets/i18n.js", path: "/modules", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "PATCH /api/me": () => new Promise((ok) => { waits.push(ok); }), "GET /assets/i18n/de.json": () => [200, {}] } });
     for (const l of ["de", "en", "de"]) p.window.I18N.set(l); await p.settle(); assert.deepEqual(p.calls.filter((c) => c.method === "PATCH").map((c) => c.body.ui_lang), ["de", "en", "de"]);
-    const seen = []; for (const [i, answer] of order) { waits[i](answer); await p.settle(); const m = JSON.parse(p.storage[TOKEN]); assert.equal(m.ui_lang, "de"); seen.push(m.ui_lang_open); } return seen;
+    const seen = []; for (const [i, answer] of order) { waits[i](answer === LOST ? LOST() : answer); await p.settle(); const m = JSON.parse(p.storage[TOKEN]); assert.equal(m.ui_lang, "de"); seen.push(m.ui_lang_open); } return seen;
   };
   assert.deepEqual(await run([[0, YES], [1, YES], [2, NO]]), ["en", "en", "en"], "die letzte kam nicht an"); assert.deepEqual(await run([[0, YES], [1, YES], [2, YES]]), ["en", "en", undefined]);
   assert.deepEqual(await run([[0, YES], [2, YES], [1, YES]]), ["en", "en", "en"], "die mittlere kam zuletzt an: im Konto steht vielleicht Englisch, die nächste Seite sieht nach");
-  assert.deepEqual(await run([[1, NO], [0, NO], [2, YES]]), ["en", "en", undefined]);
+  assert.deepEqual(await run([[1, NO], [0, NO], [2, YES]]), ["en", "en", undefined]); assert.deepEqual(await run([[0, LOST], [1, LOST], [2, YES]]), ["en", "en", undefined], "eine, die nie ankam, ist nicht mehr unterwegs");
+  assert.deepEqual(await run([[1, YES], [2, NO], [0, YES]]), ["en", "en", "en"], "die erste verlangte dieselbe Sprache: ihre Zusage sagt nichts über die letzte");
 });
 
 // Kam die Zusage erst, als die Seite schon neu lud, blieb der Vermerk bis zum nächsten Besuch der Kontoseite: wer dazwischen auf einem anderen Gerät wählte, bekam die alte Wahl von hier zurück.

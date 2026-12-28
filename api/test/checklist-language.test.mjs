@@ -133,11 +133,13 @@ test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie
 });
 
 test("die kopie, die «Open the checklist» anlegt, wechselt mit; mit einem häkchen nicht", async () => {
-  const id = "tools/000", copy = (steps) => ({ id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps });
+  for (const id of ["tools/000", "hub/004"]) {   // die zweite hat Anleitungen; ihre Kopie nicht
+  const copy = (steps) => ({ id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps });
   const step = (s, i) => ({ id: "t" + i, content: s.t, description: s.n || "", priority: 1, due: null, labels: [], parent_id: null, section_id: null, child_order: i, checked: false, added_at: "2026-12-28T03:00:00.000Z", completed_at: null, instructions: "", note: "" });
   const b = sameBrowser({ [HUB]: JSON.stringify({ created: "2026-12-28T03:00:00.000Z", projects: { [id]: copy(SEEDS[id].steps.map(step)) }, records: [] }) }); await visit(b, "de", { hosts: [] });
-  const p = JSON.parse(b.storage[HUB]).projects[id]; assert.equal(p.title, german(id, "title", SEEDS[id].title)); assert.deepEqual(p.steps.map((s) => s.content), [...SEEDS[id].steps].map((s, i) => german(id, "steps." + i + ".t", s.t)));
+  const p = JSON.parse(b.storage[HUB]).projects[id]; assert.equal(p.title, german(id, "title", SEEDS[id].title)); assert.deepEqual(p.steps.map((s) => s.content), [...SEEDS[id].steps].map((s, i) => german(id, "steps." + i + ".t", s.t))); assert.ok(p.steps.every((s) => !s.instructions), "die Kopie hat keine Anleitungen");
   const steps = SEEDS[id].steps.map(step); steps[1].checked = true; const mine = JSON.stringify({ created: "x", projects: { [id]: copy(steps) }, records: [] }), c = sameBrowser({ [HUB]: mine }); await visit(c, "de", { hosts: [] }); assert.equal(c.storage[HUB], mine);
+  }
 });
 
 test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine checkliste aus «Open the checklist» wechseln; nach einem häkchen auf dem brett bleibt sie", async () => {
@@ -237,6 +239,16 @@ test("zwei reiter in zwei sprachen: was der andere umschrieb, bevor dieser es h�
 test("zwei reiter in zwei sprachen: das wörterbuch, das erst der andere holt, kennt auch dieser", async () => {
   const b = sameBrowser(); await visit(b, "en", { book: false }); const s = board(b); s.projects["hub/004"].tasks[0].content = "Mein Schritt"; b.storage[BOARD] = JSON.stringify(s);   // eine umgeschriebene: an ihr sieht dieser Reiter gleich nach
   const p = await visit(b, "en", { book: false }); await visit(b, "de"); await p.settle(); for (const id of ["hub/005", "hub/006"]) { assert.deepEqual(texts(board(b).projects[id]), want(id, "de")); assert.ok(p.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "en")[0]).length, "in der Leiste dieses Reiters: " + id); }
+  // Der andere Reiter ist noch von der Fassung davor und schreibt ohne Kürzel: dann zählt nur der Wortlaut, und das Wörterbuch dazu muss neu gelesen sein.
+  const c = sameBrowser(); await visit(c, "en", { book: false }); const mine = board(c); mine.projects["hub/004"].tasks[0].content = "Mein Schritt"; c.storage[BOARD] = JSON.stringify(mine); const here = await visit(c, "en", { book: false }), old = await visit(c, "de");
+  const left = board(c); for (const x of Object.values(left.projects)) delete x.sum; old.window.localStorage.setItem(BOARD, JSON.stringify(left)); await here.settle(); for (const id of ["hub/005", "hub/006"]) assert.ok(here.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "en")[0]).length, "ohne Kürzel: " + id);
+});
+
+test("wo nichts umzustellen ist, schreibt die seite die projekte nicht; die kopie einer geöffneten checkliste hat ihr kürzel gleich", async () => {
+  const b = sameBrowser(); await visit(b, "de"); let v = b.storage[BOARD], writes = 0; Object.defineProperty(b.storage, BOARD, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = x; writes++; } });
+  await visit(b, "de"); assert.equal(writes, 0); await visit(b, "en"); assert.equal(writes, 1);
+  const p = await visit(b, "de", { hosts: [], add: (body, make) => body.appendChild(make("div", { "data-seed-list": "tools" })) }), name = german("tools/000", "title", SEEDS["tools/000"].title);
+  p.all((n) => n.tag === "button" && n.textContent.includes(name))[0].click(); await p.settle(); const copy = JSON.parse(b.storage[HUB]).projects["tools/000"]; assert.equal(copy.title, name); assert.match(copy.sum, /^[0-9a-f]{8}$/);
 });
 
 test("zwei reiter in zwei sprachen: leiste und übersicht bleiben in der sprache ihrer seite, wenn der andere speichert", async () => {
