@@ -113,7 +113,16 @@ document.addEventListener("DOMContentLoaded", function () {
   // und «/project?p=…» legte die Checkliste im geleerten Browser gleich wieder an (gefunden von COM). Ohne Rückfrage wegen getipptem Text: speichern
   // liesse er sich nicht mehr, und bliebe die Seite wegen der Frage stehen, sähe die nächste Person, was hier eben gelöscht wurde. Wer mit «beforeunload» fragt
   // (me.js, portfolio.js, project.js), sieht darum auf __cleared; ihm zuvorkommen lässt sich nicht: Chromium ruft diese Zuhörer in der Reihenfolge, in der sie dazukamen.
-  function fresh() { window.__cleared = true; document.documentElement.hidden = true; location.replace(location.pathname); }
+  // Und mit einem Zusatz, der an ihr anders ist als eben (28.12., Fund des unabhängigen Blicks): Firefox hält Getipptes auch selbst fest, das eines geschlossenen oder
+  // entladenen Reiters und über einen Neustart hinweg, und trägt es ein, wenn die erste Seite, die im Reiter fertig lädt, genau dieselbe Adresse hat. Wann, erfährt keine
+  // Seite; darum bleibt der Zusatz, solange sie offen ist, auch wo ein Skript die Adresse umschreibt. Die Reiter von /me tun das beim Zeichnen, und der Text von vorher stünde im
+  // Formular der nächsten Person. «autocomplete» bleibt, wie es ist: es hilft beim Ausfüllen, und Firefox fragt hier nicht danach.
+  var extra = (/[?&](fresh=[12])(?=&|$)/.exec(location.search) || [])[1], put = history.replaceState;
+  function fresh() { window.__cleared = true; document.documentElement.hidden = true; location.replace(location.pathname + "?fresh=" + (extra === "fresh=1" ? 2 : 1)); }
+  if (extra) history.replaceState = function (state, title, to) {
+    if (to == null) return put.call(history, state, title);
+    to = String(to); return put.call(history, state, title, /[?&]fresh=/.test(to) ? to : to.replace(/^([^?#]*)(\?[^#]*)?/, function (m, path, q) { return path + (q ? q + "&" : "?") + extra; }));
+  };
   var at = get(CLEARED), was = who(), note = function () { was = who() || was; };
   function stamp() { if (at && (history.state || {}).cleared !== at) try { history.replaceState(Object.assign({}, history.state, { cleared: at }), ""); } catch (e) { /* ohne Vermerk: dann lädt sie einmal zu viel */ } }
   // Nach einem gewöhnlichen Aufruf gilt eine Seite nie als alt, sonst lüde sie ohne Ende: auch fresh() ist einer.
@@ -122,6 +131,10 @@ document.addEventListener("DOMContentLoaded", function () {
   if (then ? then !== at : at && !called()) fresh(); else stamp();
   window.addEventListener("hashchange", stamp);   // ein Sprung in der Seite macht einen neuen Eintrag, ohne Vermerk
   document.addEventListener("click", note, true); window.addEventListener("pagehide", note);
+  // Der Reiter, in dem geleert wurde, lädt nicht neu; dort steht dann das Formular zum Anmelden, und sein Eintrag im Verlauf ist noch einer von vorher. Mit dem ersten
+  // Tippen wird er einer von danach, sonst wäre dieser Text nach «Zurück» weg (Fund des unabhängigen Blicks, 28.12.). Nicht schon beim Leeren: Firefox merkt sich
+  // Getipptes nur neu, wenn jemand tippt, und hält bis dahin für diesen Reiter das von vorher fest.
+  document.addEventListener("input", function () { var now = get(CLEARED); if (now === at) return; at = now; was = who(); stamp(); }, true);
   window.addEventListener("pageshow", function (ev) {
     if (!ev.persisted) return;
     if (get(CLEARED) !== at) fresh(); else if (who() !== was) { document.documentElement.hidden = true; location.reload(); }

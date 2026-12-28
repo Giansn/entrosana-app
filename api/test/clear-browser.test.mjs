@@ -5,7 +5,8 @@
 // Die Skripte der Seite laufen ganz, im Seitenersatz (page-stand-in.mjs), zwei Seiten im selben Browser wie zwei Reiter.
 // 2026-12-28, nach dem zweiten Blick: «Zurück» zeigte nach dem Leeren wieder Name, Adresse und Getipptes; das Konto stand bis zu zehn Sekunden da oder kam mit
 // einer späten Antwort wieder; abgemeldet wurde, ohne nach Getipptem zu fragen; und ein Reiter, der ein Abmelden und Anmelden im anderen überstand, legte keine
-// Zeile mehr ab. Wie echte Browser sich mit «Zurück» verhalten, prüft launch/pruefung-release/zurueck-taste.cjs vor einer Auslieferung.
+// Zeile mehr ab. Wie echte Browser sich mit «Zurück» verhalten, prüft launch/pruefung-release/zurueck-taste.cjs vor einer Auslieferung; was Firefox in einem wieder
+// geöffneten Reiter von sich aus einträgt, prüfen dort tab-wieder.cjs (ohne Konto), reiter-felder.cjs (jede Stelle, an der jemand tippt) und leeren-selbst.cjs.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -42,10 +43,10 @@ const MARK = "entrosana-cleared", emptied = (browser, why) => { assert.deepEqual
 // api: weitere oder andere Antworten; ME, was der Dienst über das Konto sagt. saved: was als Datei beim Browser ankam. bar: der Knopf «Sign out» in der Leiste oben.
 const ME = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "collector", slug: "anna_meier", ui_lang: null, public_page: false,
   profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
-async function account({ browser = sameBrowser(filled()), signOut = () => [200, { ok: true, revoked: true }], yes = true, clock = false, standing = "collector", api = {} } = {}) {
+async function account({ browser = sameBrowser(filled()), signOut = () => [200, { ok: true, revoked: true }], yes = true, clock = false, standing = "collector", api = {}, search = "" } = {}) {
   const asks = [], saved = [], URL_ = class extends URL { static createObjectURL(b) { saved.push(b.parts.join("")); return "blob:probe"; } static revokeObjectURL() {} };
   const top = (body, make) => { const bar = make("div", { class: "top__acct" }), a = make("a", { class: "rail__acct" }); for (const c of ["rail__avatar", "rail__acctname", "rail__acctsub"]) a.appendChild(make("span", { class: c })); bar.appendChild(a); body.appendChild(bar); };
-  const p = await page({ script: ["assets/theme.js", "assets/app.js", "assets/portfolio.js", "assets/me.js"], hosts: ["me"], prepare: top, path: "/me", browser, clock,
+  const p = await page({ script: ["assets/theme.js", "assets/app.js", "assets/portfolio.js", "assets/me.js"], hosts: ["me"], prepare: top, path: "/me", search, browser, clock,
     globals: globals({ confirm: (q) => { asks.push(q); return typeof yes === "function" ? yes() : yes; }, URL: URL_, Blob: class { constructor(parts) { this.parts = parts; } } }), api: {
     "GET /api/me": () => [200, { ...ME, standing }],
     "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
@@ -99,13 +100,13 @@ test("browser leeren: ein anderer offener reiter lädt neu, ohne nach getipptem 
   // Der andere Reiter hat die Meldung noch nicht, und jemand tut dort etwas: nichts von vorher kommt zurück, und auch dieser Schritt bleibt nicht liegen.
   hub.save(); assert.deepEqual(JSON.parse(s.browser.storage[TRAIL]).projects, {}, "die gelöschte Checkliste ist wieder da");
   await hub.record("done", "in between"); assert.deepEqual(texts(s.browser), [], "die gelöschte Spur ist wieder da, oder eine Zeile ohne Anmeldung");
-  await other.settle(); assert.deepEqual(other.went(), ["/contribute"], "der andere Reiter zeigt weiter, was gelöscht ist"); assert.equal(other.document.documentElement.hidden, true);
+  await other.settle(); assert.deepEqual(other.went(), ["/contribute?fresh=1"], "der andere Reiter zeigt weiter, was gelöscht ist"); assert.equal(other.document.documentElement.hidden, true);
   assert.deepEqual(other.errors, []);
   // Ein Reiter mit getipptem Text: vorher fragt er, nach dem Leeren nicht mehr. Dasselbe für einen Verweis unter «Links».
   const a = await account(), typed = await account({ browser: a.browser }), asks = () => { let n = 0; typed.p.fireWindow("beforeunload", { preventDefault() { n++; } }); return n; };
   const about = typed.p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0]; about.value = "half a"; about.fire("input"); assert.equal(asks(), 1, "der getippte Text zählt nicht: der Test prüft nichts");
   typed.p.all((n) => n.tag === "button" && n.textContent === "Add a link")[0].click(); const [label] = typed.p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); label.value = "Blog"; label.fire("input"); assert.equal(asks(), 2);
-  a.clear.click(); await typed.p.settle(); assert.equal(asks(), 0, "die Frage nach getipptem Text hält das Neuladen auf, und der Reiter bleibt mit Namen und Profil stehen"); assert.deepEqual(typed.p.went(), ["/me"]);
+  a.clear.click(); await typed.p.settle(); assert.equal(asks(), 0, "die Frage nach getipptem Text hält das Neuladen auf, und der Reiter bleibt mit Namen und Profil stehen"); assert.deepEqual(typed.p.went(), ["/me?fresh=1"]);
 });
 
 test("abmelden: nach einem getippten verweis unter «Links» fragt die seite beim schliessen nicht mehr, wenn sein formular weg ist", async () => {
@@ -163,12 +164,12 @@ test("spur: «zurück» zeigt nicht den stand von damals, und ein voller browser
 const T1 = "2026-12-28T00:10:00.000Z", T2 = "2026-12-28T00:20:00.000Z";
 
 test("«zurück» nach dem leeren: eine seite von vorher lädt von vorn; eine von danach behält, was getippt ist; wer nie geleert hat, merkt nichts", async () => {
-  const open = async ({ mark = T2, state = null, nav = "back_forward", globals = {} } = {}) => {
-    const p = await page({ script: "assets/theme.js", path: "/request", search: "?module=garten", hash: "#form", store: mark ? { [MARK]: mark } : {}, state, nav, globals });
+  const open = async ({ mark = T2, state = null, nav = "back_forward", search = "?module=garten", globals = {} } = {}) => {
+    const p = await page({ script: "assets/theme.js", path: "/request", search, hash: "#form", store: mark ? { [MARK]: mark } : {}, state, nav, globals });
     assert.deepEqual(p.errors, []); assert.deepEqual(p.storage, mark ? { [MARK]: mark } : {}, "ein gewöhnlicher Besuch hat im Browser etwas abgelegt");
     return [p.went(), p.document.documentElement.hidden === true, p.window.__cleared === true, p.history.state];
   };
-  const stays = (state) => [[], false, false, state], fresh = (state = null) => [["/request"], true, true, state];   // ohne den Teil ab «?»: er nennt, was die Person von vorher offen hatte
+  const stays = (state) => [[], false, false, state], fresh = (state = null, n = 1) => [["/request?fresh=" + n], true, true, state];   // ohne den Teil ab «?»: er nennt, was die Person von vorher offen hatte
   for (const nav of ["back_forward", "reload"]) assert.deepEqual(await open({ nav }), fresh(), nav + ": die Seite von vorher bleibt stehen, mit allem, was der Browser wieder einfüllt");
   assert.deepEqual(await open({ nav: "navigate" }), stays({ cleared: T2 }), "ein gewöhnlicher Aufruf gilt als alt: dann lüde die Seite ohne Ende");
   for (const nav of ["back_forward", "reload"]) assert.deepEqual(await open({ nav, state: { cleared: T2 } }), stays({ cleared: T2 }), nav + ": was nach dem Leeren getippt wurde, ist weg");
@@ -179,13 +180,40 @@ test("«zurück» nach dem leeren: eine seite von vorher lädt von vorn; eine vo
   // Ältere Browser sagen es nur mit performance.navigation; einer, der gar nichts sagt, lädt nicht ohne Ende.
   assert.deepEqual(await open({ globals: { performance: { navigation: { type: 2 } } } }), fresh()); assert.deepEqual(await open({ globals: { performance: { navigation: { type: 0 } } } }), stays({ cleared: T2 }));
   assert.deepEqual(await open({ globals: { performance: undefined } }), stays({ cleared: T2 }));
+  // Nie zweimal dieselbe Adresse: Firefox trägt Getipptes nur unter genau der ein, unter der es getippt wurde.
+  assert.deepEqual(await open({ search: "?fresh=1" }), fresh(null, 2)); assert.deepEqual(await open({ search: "?fresh=2" }), fresh()); assert.deepEqual(await open({ search: "?area=x&fresh=1" }), fresh(null, 2));
+});
+
+test("firefox: eine von vorn geladene seite behält ihre andere adresse, solange sie offen ist, auch wo ein skript sie umschreibt; sonst kommt nirgends etwas dazu", async () => {
+  // Firefox hält den Text eines geschlossenen oder entladenen Reiters fest, auch über einen Neustart, und trägt ihn in die erste Seite ein, die unter derselben Adresse fertig
+  // lädt. Wann, erfährt keine Seite. Bekäme sie die alte Adresse zurück (die Reiter von /me schreiben sie beim Zeichnen), stünde der Text von vorher im Formular der nächsten Person.
+  const rewritten = async (search) => { const p = await page({ script: "assets/theme.js", path: "/me", search, store: { [MARK]: T2 } }), h = p.window.history; for (const to of ["/me", "/me#profile", "/modules?area=social", "/modules?area=social#x", "/me?fresh=1#a"]) h.replaceState(h.state, "", to); h.replaceState({ own: 1 }, ""); assert.deepEqual(p.errors, []); return [...p.history.replaced, p.history.state]; };
+  assert.deepEqual(await rewritten("?fresh=1"), ["/me?fresh=1", "/me?fresh=1#profile", "/modules?area=social&fresh=1", "/modules?area=social&fresh=1#x", "/me?fresh=1#a", { own: 1 }]);
+  assert.deepEqual(await rewritten("?fresh=2"), ["/me?fresh=2", "/me?fresh=2#profile", "/modules?area=social&fresh=2", "/modules?area=social&fresh=2#x", "/me?fresh=1#a", { own: 1 }]);
+  for (const search of ["", "?lang=de", "?fresh=3", "?refresh=1", "?fresh=12"]) assert.deepEqual(await rewritten(search), ["/me", "/me#profile", "/modules?area=social", "/modules?area=social#x", "/me?fresh=1#a", { own: 1 }], search);
+  // Die Kontoseite selbst, angemeldet: jeder ihrer Reiter schreibt die Adresse um.
+  const browser = sameBrowser({ ...filled(), [MARK]: T2 }), s = await account({ browser, search: "?fresh=1" }), tabs = s.p.all((n) => n.className.includes("tabs__b")); assert.ok(tabs.length >= 4);
+  for (const t of tabs) t.click(); assert.ok(s.p.history.replaced.length >= tabs.length, "die Reiter schreiben die Adresse nicht mehr um: der Test prüft nichts");
+  for (const to of s.p.history.replaced) assert.match(to, /^\/me\?fresh=1(#\w+)?$/);
+});
+
+test("nach dem leeren im selben reiter: erst wer darin tippt, macht den eintrag im verlauf zu einem von danach", async () => {
+  // Vorher blieb er für immer einer von vorher: wer dort seine Adresse tippte, einem Verweis folgte und zurückkam, fand das Feld leer (Fund des unabhängigen Blicks, 2026-12-28).
+  // Früher als beim Tippen darf es nicht sein: Firefox merkt sich Getipptes nur dann neu, und hält bis dahin für diesen Reiter den Text von vorher fest.
+  const s = await account(), typedIn = (f, text) => { f.value = text; f.fire("input"); for (const fn of s.p.document.listeners.input || []) fn({ type: "input", target: f }); };
+  s.clear.click(); await s.p.settle(); const mark = s.browser.storage[MARK]; assert.ok(mark); assert.notEqual((s.p.history.state || {}).cleared, mark, "der Eintrag gilt schon als neu, bevor jemand tippt");
+  const [mail] = s.p.all((n) => n.tag === "input" && n.type === "email"); typedIn(mail, "next@example.org"); assert.equal(s.p.history.state.cleared, mark, "was hier nach dem Leeren getippt wird, ist nach «Zurück» weg");
+  s.p.fireWindow("pagehide", {}); s.p.fireWindow("pageshow", { persisted: true }); assert.deepEqual([s.p.went(), s.p.reloads()], [[], 0], "die aufbewahrte Seite lädt neu, und der Text ist weg");
+  assert.deepEqual(s.p.errors, []); emptied(s.browser);
+  // Wo nie geleert wurde, schreibt Tippen nichts; und wo schon ein Vermerk steht, auch nicht noch einmal.
+  const q = await page({ script: "assets/theme.js", path: "/request" }); for (const fn of q.document.listeners.input || []) fn({ type: "input", target: {} }); assert.equal(q.history.state, null); assert.deepEqual(q.storage, {});
 });
 
 test("«zurück» nach dem leeren: auch eine aufbewahrte seite lädt von vorn, auf der nie jemand angemeldet war", async () => {
   for (const [then, now, persisted, old] of [["", T2, true, true], [T1, T2, true, true], [T1, "", true, true], [T2, T2, true, false], ["", "", true, false], ["", T2, false, false]]) {
     const p = await page({ script: "assets/theme.js", path: "/contribute/submit", store: then ? { [MARK]: then } : {} });
     if (now) p.storage[MARK] = now; else delete p.storage[MARK];   // solange der Browser die Seite aufbewahrt, hört sie nichts davon
-    p.fireWindow("pageshow", { persisted }); assert.deepEqual(p.errors, []); assert.deepEqual([p.went(), p.reloads()], [old ? ["/contribute/submit"] : [], 0], JSON.stringify([then, now, persisted]));
+    p.fireWindow("pageshow", { persisted }); assert.deepEqual(p.errors, []); assert.deepEqual([p.went(), p.reloads()], [old ? ["/contribute/submit?fresh=1"] : [], 0], JSON.stringify([then, now, persisted]));
   }
 });
 
