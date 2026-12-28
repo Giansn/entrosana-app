@@ -1323,8 +1323,11 @@ html{ scrollbar-gutter:stable }
 .rail__chev:hover{ color:var(--seal) }
 .rail__chev[aria-expanded="true"]::before{ transform:rotate(90deg) }
 .rail__proj{ display:grid; grid-template-rows:1fr; transition:grid-template-rows .22s ease }
-.rail__proj > .nav__projects{ overflow:hidden; min-height:0 }
+.rail__proj > .nav__projects{ overflow:hidden; min-height:0; transition:visibility .22s }
 .rail__proj.is-closed{ grid-template-rows:0fr }
+/* Zugeklappt ist die Liste auch für die Tastatur und für Vorleseprogramme zu (2026-12-28): Tab ging durch Verweise, die niemand sah. «visibility» wechselt
+   beim Zuklappen erst am Ende der Fahrt und beim Aufklappen gleich am Anfang. */
+.rail__proj.is-closed > .nav__projects{ visibility:hidden }
 /* Die Gruppe «Record trail» klappt auf (2026-12-27): zugeklappt, bis jemand sie öffnet; rail-projects.js merkt sich
    die Wahl. Der Titel ist der Schalter, mit demselben Zeichen wie neben «Projects». Als Schalter trägt er die volle
    Deckkraft (ein Gruppentitel hat .7) und ein Ziel von mindestens 24 px Höhe. */

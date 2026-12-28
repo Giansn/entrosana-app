@@ -94,11 +94,17 @@ test("karten: die letzte zeile einer karte bricht um, statt mit «…» zu enden
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache
 // hinzufügen»: zwei Zeilen waren erlaubt, drei nötig (2026-12-28). In die Spalte (108 px) passen 13 Zeichen; «Eigene Sprache» mit 14 bricht schon um.
+test("leiste: zugeklappt ist die projektliste auch für die tastatur und für vorleseprogramme zu", () => {
+  assert.equal(value(rule(".rail__proj.is-closed > .nav__projects"), "visibility"), "hidden", "nur die Höhe 0 lässt die Verweise in der Reihe von Tab");
+  assert.match(rule(".rail__proj > .nav__projects"), /transition:visibility\.22s/, "ohne den Übergang ist die Liste beim Zuklappen weg, bevor sie zugefahren ist"); assert.match(rule(".rail__proj"), /transition:grid-template-rows\.22s/);
+});
+
 test("leiste: die namen der checklisten, die jedes konto von anfang an hat, stehen in jeder sprache ganz da", () => {
   const allowed = /\n\.nav__projects \.navitem__t\{[^}]*-webkit-line-clamp:(\d+); line-clamp:(\d+);/.exec(css); assert.ok(allowed, "die Regel für die Namen hat sich geändert: dieser Test muss neu überlegt werden");
   assert.equal(allowed[1], allowed[2]);
   assert.match(css, /\n\.nav__projects \.navitem__t\{[^}]*line-height:1\.25; padding-bottom:\.15em; margin-bottom:-\.15em \}/, "ohne den Rand schneidet Firefox der letzten Zeile den Bogen des «g» ab");
-  const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 13 ? [n, used + 1 + word.length] : [n + 1, word.length]), [0, 0])[0];
+  const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 13 ? [n, used + 1 + word.length] : [n + Math.ceil(word.length / 13), word.length % 13 || 13]), [0, 0])[0];   // ein Wort, das länger ist als die Zeile, bricht um
+  assert.equal(lines("Eigene Sprache hinzufügen"), 3); assert.equal(lines("Eigene Unterrichtssprache hinzufügen"), 4); assert.equal(lines("Work out a module"), 2);
   const first = JSON.parse(/var PROPOSED = (\[[^\]]+\])/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]), books = readdirSync(join(ROOT, "assets", "i18n")).filter((f) => f.endsWith(".json"));
   assert.equal(first.length, 3); assert.ok(books.includes("en.json") && books.includes("de.json")); let seen = 0;
   for (const f of books) for (const id of first) {
