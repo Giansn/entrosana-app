@@ -1,4 +1,4 @@
-<!-- i18n-src: c472f44b -->
+<!-- i18n-src: 7af22235 -->
 # Datenschutz in Kürze
 
 Verbindlich ist die [Datenschutzerklärung](https://entrosana.com/de/privacy/) auf entrosana.com in ihrer deutschen Fassung; es gibt sie auch auf [Englisch](https://entrosana.com/privacy/) und auf [Spanisch](https://entrosana.com/es/privacy/). Diese Seite ist die Kurzfassung für alle, die die entrosana-Plattform benutzen.

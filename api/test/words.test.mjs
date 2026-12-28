@@ -34,12 +34,19 @@ test("katalog: die festen zeilen eines veröffentlichten vorschlags sind überse
   assert.equal(e.who, "DE DE social · contributed"); assert.equal(e.meta, "DE contributed · text by the contributor");
   assert.deepEqual(JSON.parse(JSON.stringify(e.facts)), [["DE Area", "DE social"], ["DE Contributed by", "Anna Meier"], ["DE Status", "DE published; text as submitted by the contributor"], ["DE Record trail", "DE verified on the server"]]);
   assert.deepEqual([e.title, e.lede, e.about, e.by, e.area, e.track], [made.title, made.lede, made.about, "Anna Meier", "social", "contributed"]); assert.equal(e.__en.who, "social · contributed");   // die Suche findet auch das Englische
+  assert.deepEqual(JSON.parse(JSON.stringify(e.downloads)), [{ lang: "DE Files", files: [["Plan", "https://example.org/plan.pdf"]] }]);   // die Überschrift, nicht der Name der Datei
+  // Mehrere Beitragende: by zählt alle auf, die Zeile nennt weiter die erste Person. Ein Teil eines Namens ist kein Name.
+  const line = (by, name = "Anna Meier") => german({ modules: { title: "Modules", tracks: [], list: [{ ...made, by, facts: [["Contributed by", name]] }] } })[0].facts[0].join(": ");
+  for (const by of ["Anna Meier, Nemo Muster", "Nemo Muster, Anna Meier", "Olga, Anna Meier, Nemo"]) assert.equal(line(by), "DE Contributed by: Anna Meier", by);
+  assert.equal(line("Meier, Anna, Nemo", "Meier, Anna"), "DE Contributed by: Meier, Anna"); assert.equal(line("Anna Meierhans, Nemo"), "Contributed by: Anna Meier"); assert.equal(line("Nemo", ""), "Contributed by: ");
+  // Dieselben Worte an einem Eintrag, der nicht von Beitragenden kommt, sind keine festen Zeilen des Dienstes.
+  const ours = { ...made, track: "onrequest" }; assert.deepEqual(JSON.parse(JSON.stringify(german({ modules: { title: "Modules", tracks: [], list: [ours] } })[0])), JSON.parse(JSON.stringify(ours)));
   // Hat die Person eine Zeile geändert, ist es ihr Text; ein eigener «Status» oder «Area» bleibt.
   const own = { ...made, who: "social · for a school class", meta: "one afternoon", facts: [["Area", "30 square metres"], ["Status", "tried twice"], ["Contributed by", "the whole class"], ["Tools", "spade"]] };
   const [o] = german({ modules: { title: "Modules", tracks: [], list: [own] } }); assert.deepEqual([o.who, o.meta, JSON.parse(JSON.stringify(o.facts))], [own.who, own.meta, own.facts]);
   // Die Einträge, die heute im Katalog stehen: keine feste Zeile bleibt englisch, und die Datei selbst ist unberührt.
   const real = readGlobal(join(ROOT, "assets", "catalogue.js"), "__catalogue"), list = german(real).filter((x) => x.track === "contributed"); assert.ok(list.length >= 2);
-  for (const x of list) { assert.match(x.who, /^DE /, x.slug); assert.match(x.meta, /^DE /, x.slug); for (const f of x.facts) if (/^(DE )?(Area|Contributed by|Status|Record trail)$/.test(f[0])) assert.match(f[0], /^DE /, x.slug); }
+  for (const x of list) { assert.match(x.who, /^DE /, x.slug); assert.match(x.meta, /^DE /, x.slug); for (const f of x.facts) if (/^(DE )?(Area|Contributed by|Status|Record trail)$/.test(f[0])) assert.match(f[0], /^DE /, x.slug); for (const g of x.downloads || []) assert.notEqual(g.lang, "Files", x.slug); }
 });
 
 test("team: gebiete und rollen stehen als wort da, in der liste, auf der seite eines vorschlags und bei den mitgliedern", async () => {

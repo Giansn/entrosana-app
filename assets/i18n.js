@@ -295,10 +295,13 @@
       if (!e || e.track !== "contributed") return;
       if (e.who === e.area + " · contributed") put(e, "who", t("contributed.who", "{area} · contributed", { area: area(e.area) }));
       if (e.meta === "contributed · text by the contributor") put(e, "meta", t("contributed.meta", "contributed · text by the contributor"));
+      // Zu einem Modul mit mehreren Beitragenden steht in by die ganze Liste, in der Zeile weiter der erste Name (2026-12-28).
+      function stands(field, v) { return v === e[field] || (field === "by" && (", " + e.by + ", ").indexOf(", " + v + ", ") >= 0); }
       (e.facts || []).forEach(function (f) {
-        PAIRS.forEach(function (p) { if (f[0] === p[0] && f[1] === e[p[1]]) { f[0] = p[2]; f[1] = p[1] === "area" ? area(f[1]) : f[1]; } });
+        PAIRS.forEach(function (p) { if (f[0] === p[0] && stands(p[1], f[1])) { f[0] = p[2]; f[1] = p[1] === "area" ? area(f[1]) : f[1]; } });
         LINES.forEach(function (p) { if (f[0] === p[0] && f[1] === p[1]) { f[0] = p[2]; f[1] = p[3]; } });
       });
+      (e.downloads || []).forEach(function (g) { if (g && g.lang === "Files") g.lang = t("contributed.files", "Files"); });   // so schreibt es api/publish.mjs
     });
   }
   // window.__catalogue und window.__seeds werden von ihren Dateien zugewiesen; für eine andere Sprache

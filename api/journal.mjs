@@ -6,6 +6,7 @@ import { rolesOf } from "./policy.mjs";
 import { standingOf } from "./applications.mjs";
 import { publicPortfolio, sectionOff, PAGE_KIND, shownLink } from "./portfolio.mjs";
 import { PAGE_OPEN } from "./hold.mjs";
+import { plain } from "./db.mjs";
 export const MAX_TEXT = 2000;
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
 export function listJournal(db, actorId, publicOnly = false) {
@@ -99,16 +100,16 @@ export function publicProfile(db, id) {
 export function searchPublic(db, q, limit = 8) {
   q = String(q || "").trim().slice(0, 80);
   if (q.length < 2) return { people: [], journal: [], modules: [] };
-  const like = "%" + q.replace(/[%_]/g, " ") + "%";
+  const like = "%" + plain(q).replace(/[%_]/g, " ") + "%";   // beide Seiten durch plain(): Gross und klein und Akzente zählen nicht
   // Seit 028 kann eine Seite eine Organisation vorstellen: jeder Treffer sagt es (kind), auch ein Journaleintrag und, bei
   // eingeschalteter Seite, der Name an einem Modul. Rolle und «Schule oder Organisation» der Person dahinter zählen für
   // eine Organisation weder als Zeile noch beim Suchen. Ein Journaleintrag ist nur ein Treffer, solange die Seite ihren
   // Abschnitt «journal» zeigt: der Treffer führt dorthin.
-  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE ${PAGE_OPEN} AND (a.name LIKE ? OR (a.org LIKE ? AND ${PAGE_KIND} = 'person') OR a.about LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
+  const people = db.prepare(`SELECT a.id, a.name, a.org, a.role, a.place, ${PAGE_KIND} AS page_kind FROM actors a WHERE ${PAGE_OPEN} AND (plain(a.name) LIKE ? OR (plain(a.org) LIKE ? AND ${PAGE_KIND} = 'person') OR plain(a.about) LIKE ?) ORDER BY a.name LIMIT ?`).all(like, like, like, limit)
     .map(a => ({ id: a.id, name: a.name, kind: a.page_kind, line: a.page_kind === "organisation" ? a.place || "" : [a.role, a.org].filter(Boolean).join(" · "), href: "/p/" + a.id }));
-  const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND ${PAGE_OPEN} AND NOT ${sectionOff("journal")} AND j.text LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
+  const journal = db.prepare(`SELECT j.id, j.text, j.created, j.actor_id, a.name, ${PAGE_KIND} AS page_kind FROM journal j JOIN actors a ON a.id = j.actor_id WHERE j.public = 1 AND ${PAGE_OPEN} AND NOT ${sectionOff("journal")} AND plain(j.text) LIKE ? ORDER BY j.created DESC LIMIT ?`).all(like, limit)
     .map(j => ({ id: j.id, text: j.text.slice(0, 140), name: j.name, kind: j.page_kind, created: j.created, href: "/p/" + j.actor_id + "#j" + j.id }));
-  const modules = db.prepare(`SELECT c.title, c.slug, a.name, ${PAGE_KIND} AS page_kind FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (c.title LIKE ? OR c.summary LIKE ?) ORDER BY c.published DESC LIMIT ?`).all(like, like, limit)
+  const modules = db.prepare(`SELECT c.title, c.slug, a.name, ${PAGE_KIND} AS page_kind FROM contributions c JOIN actors a ON a.id = c.actor_id WHERE c.status = 'published' AND c.slug IS NOT NULL AND (plain(c.title) LIKE ? OR plain(c.summary) LIKE ?) ORDER BY c.published DESC LIMIT ?`).all(like, like, limit)
     .map(c => ({ title: c.title, name: c.name, ...(c.page_kind ? { kind: c.page_kind } : {}), href: "/modules/" + c.slug }));
   return { people, journal, modules };
 }

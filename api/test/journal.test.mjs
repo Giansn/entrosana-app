@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { open } from "../db.mjs";
 import { addEntry, updateEntry, deleteEntry, listJournal, publicProfile, searchPublic } from "../journal.mjs";
 test("journal: eigene einträge, öffentliches profil zeigt nur öffentliche, suche findet öffentliches", () => {
@@ -53,4 +54,21 @@ test("journal: ein eintrag ist privat, solange er nicht ausdrücklich öffentlic
   db.prepare("INSERT INTO journal(actor_id, text, public, created) VALUES (?,?,1,?)").run(a, "von früher", now);
   assert.equal(listJournal(db, a, true).some(e => e.text === "von früher"), true);
   db.close();
+});
+// 2026-12-28 (fünfter Leser): LIKE übergeht bei SQLite Gross und klein nur von A bis Z, und das Suchfenster schickt den Suchtext klein:
+// «übungen» fand «Übungen» nicht, «zurich» fand Zürich nicht. Beide Seiten gehen jetzt durch plain(), dieselbe Regel wie im Fenster.
+test("suche: gross und klein und akzente zählen nicht, bei personen, einträgen und modulen; privates bleibt unauffindbar", () => {
+  const { db } = open(":memory:"), now = new Date().toISOString();
+  const person = (email, name, page) => Number(db.prepare("INSERT INTO actors(kind,email,name,created,confirmed,public_page,org,about) VALUES ('email',?,?,?,?,?,'Schule Zürich','Ich unterrichte Français.')").run(email, name, now, now, page).lastInsertRowid);
+  const shown = person("o@x.ch", "Özlem Ünal", 1), hidden = person("z@x.ch", "Özlem Ünal", 0), entry = (id, text, open) => addEntry(db, { id, kind: "email" }, text, open).id;
+  const mine = entry(shown, "Übungen zum Bruchrechnen, eine Idee aus Genève.", true); entry(shown, "Übung nur für mich.", false); entry(hidden, "Übungen auf einer Seite, die aus ist.", true);
+  db.prepare("INSERT INTO contributions(kind,status,actor_id,title,area,summary,created,confirmed,published,attribution,slug) VALUES ('module','published',?,'Rätsel im Freien','nature-based','Für die École in der Nähe.',?,?,?,'keep','raetsel')").run(shown, now, now, now);
+  const people = (q) => searchPublic(db, q).people.map((x) => x.id), journal = (q) => searchPublic(db, q).journal.map((x) => x.id), modules = (q) => searchPublic(db, q).modules.map((x) => x.href);
+  for (const q of ["özlem", "Özlem", "ÖZLEM", "ozlem", "ünal", "zürich", "zurich", "français", "FRANCAIS"]) assert.deepEqual(people(q), [shown], q);
+  for (const q of ["übungen", "Übungen", "ubungen", "übung", "genève", "geneve"]) assert.deepEqual(journal(q), [mine], q);   // «übung» fände auch den privaten und den auf der Seite, die aus ist
+  for (const q of ["rätsel", "Rätsel", "ratsel", "école", "ecole", "nähe"]) assert.deepEqual(modules(q), ["/modules/raetsel"], q);
+  for (const q of ["nur für mich", "nur fur mich", "die aus ist"]) assert.deepEqual(journal(q), [], q);
+  // Dieselbe Regel wie im Fenster, Zeichen für Zeichen.
+  const read = (rel, rx) => rx.exec(readFileSync(new URL("../../" + rel, import.meta.url), "utf8"))[1], rule = read("api/db.mjs", /export const plain = \(x\) => ([^;]+);/);
+  assert.equal(rule, read("assets/search.js", /function plain\(x\) \{ return ([^;]+); \}/)); db.close();
 });

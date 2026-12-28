@@ -10,6 +10,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 import { UI_LANGS, LOCALES } from "../i18n.mjs";
+import { compose } from "../mails.mjs";
 import { fromHtml, fromJs, collect, hashOf, KEY_RE, contentKeys, readGlobal } from "../../tools/i18n-extract.mjs";
 import { compare, check } from "../../tools/i18n-check.mjs";
 import { extract, apply, lookupOf, richSource, parse } from "../../i18n-html.mjs";
@@ -131,6 +132,14 @@ test("i18n.js: ?lang= gilt und wird gemerkt, das konto vor dem gerät, browsersp
   assert.equal(boot({ enabled: ["en", "de"], auto: true, store: { "entrosana-app:lang": "en" } }).I18N.lang, "en");   // gewählt schlägt Browser
 });
 
+// Setzte jemand die Werte nacheinander ein, füllte der zweite einen Platzhalter, den eine Person in ihren Namen oder Titel geschrieben hat.
+test("i18n.js und die briefe: was wie ein platzhalter aussieht, bleibt in den worten einer person stehen", () => {
+  const v = { name: "{title} $& {count}", title: "{name} $1" }, want = "{title} $& {count}: {name} $1";
+  const de = boot({ enabled: ["en", "de"], store: cache("de", { "x.y": tr("{name}: {title}", "{name}, {title}") }) }).I18N;
+  assert.equal(de.t("x.y", "{name}, {title}", v), want); assert.equal(boot().I18N.t("x.y", "{name}: {title}", v), want); assert.equal(boot().I18N.tn("x.n", 2, "{count} {name}", "{count} {name}", { name: "{count}" }), "2 {count}");
+  const m = compose("decision", "en", { id: 7, title: "{id} {reason}", what: "rejected", reason: "{title} {id}", url: "", site: "https://entrosana.app" }); assert.match(m.text, /\{id\} \{reason\}/); assert.match(m.text, /\{title\} \{id\}/);
+  const i = compose("invite", "de", { inviter: "{message}", message: "{inviter} {url}", link: "https://entrosana.app/me?verify=a" }); assert.match(i.subject, /\{message\}/); assert.match(i.text, /\{inviter\} \{url\}/);
+});
 test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-419", () => {
   const d = { "x.n.one": tr("{count} Aufgabe", "{count} task"), "x.n.other": tr("{count} Aufgaben", "{count} tasks") };
   const de = boot({ enabled: ["en", "de"], store: cache("de", d) }).I18N;

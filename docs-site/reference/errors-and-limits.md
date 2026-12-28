@@ -10,7 +10,7 @@ Every error is a status code and a body `{"error": "…"}` with the reason in pl
 | 401 | no token, or an expired one |
 | 403 | the token is valid but the account may not do this |
 | 404 | nothing under this identifier, or nothing you may see |
-| 409 | the state does not allow it: a closed gate, a second open application, the 30th service, the owner erasing itself, a stale token (`"fresh_required": true`) |
+| 409 | the state does not allow it: a closed gate, a second open application, the 31st service, the owner erasing itself, a stale token (`"fresh_required": true`) |
 | 410 | a link from a mail that was used, has expired or is not valid |
 | 411, 413, 415 | a file upload without a length, too large, or of a kind not accepted; on the other calls the body is too large (413) or was not sent as JSON (415) |
 | 429 | a rate limit reached; try again later |

@@ -165,8 +165,10 @@
       api("/api/me", { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ keep: keep, remove: remove }) })
         .then(function (r) {
           if (r.s === 200) { try { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem("entrosana-app:submissions"); } catch (e) {}
-            host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your data is gone."), null);
-            d.appendChild(el("p", "note note--ok", t("status.erased.counts", "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.", { kept: r.j.kept, unpublished: r.j.unpublished, deleted: r.j.deleted }))); }
+            host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your account is erased."), null);
+            d.appendChild(el("p", "note note--ok", t("status.erased.counts", "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.", { kept: r.j.kept, unpublished: r.j.unpublished, deleted: r.j.deleted })));
+            // Gelöscht ist das Konto. Projekte und Record Trail liegen im Browser und bleiben (2026-12-28, fünfter Leser).
+            d.appendChild(el("p", "work__sub measure", t("status.erased.browser", "What this browser has kept, such as projects and the record trail, is still here. To remove it, delete the data of entrosana.app in your browser's settings."))); }
           else if (r.s === 409 && r.j.fresh_required) fresh(box, t("status.erase.freshWhy", "Erasing needs a fresh sign-in."));
           else box.appendChild(el("p", "note note--warn", t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: I.said(r.j) }))); })
         .catch(function () { offline(sec); });

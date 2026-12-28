@@ -173,7 +173,8 @@ test("prüfseite: die zeile zur aufzeichnung steht nur bei einem vorschlag, der 
 // Die Anfrageseite nannte für jede Art info@entrosana.com. «Report a module or tool» und «Contribute to a module» gehen
 // aber an sygnif@entrosana.com, und das kann ein grosses Sprachmodell lesen: das muss vor dem Senden dastehen, nicht danach.
 test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der gewählten art", async () => {
-  const SYGNIF = /sygnif@entrosana\.com, a mailbox that a large language model \(LLM\) can read/, INFO = /info@entrosana\.com/;
+  // Beide Postfächer mit dem Satz über das Sprachmodell (2026-12-28: für info@ prüfte ihn niemand); das andere darf gar nicht vorkommen.
+  const SYGNIF = /sygnif@entrosana\.com, a mailbox that a large language model \(LLM\) can read/, INFO = /info@entrosana\.com, a mailbox that a large language model \(LLM\) can read/, not = (box) => (box === INFO ? /info@/ : /sygnif@/);
   for (const [kind, where, other] of [["module", INFO, SYGNIF], ["track", INFO, SYGNIF], ["tool", INFO, SYGNIF], ["service", INFO, SYGNIF], ["other", INFO, SYGNIF], ["report", SYGNIF, INFO], ["contribute", SYGNIF, INFO]]) {
     const posts = [];
     const p = await page({ script: "assets/request.js", hosts: ["request"], api: { "POST /api/requests": (r) => { posts.push(r.body); return [202, { ok: true, id: 12 }]; } } });
@@ -182,12 +183,12 @@ test("anfrageseite: unter der auswahl und nach dem senden steht das postfach der
     assert.doesNotMatch(p.withText(/^Everything is required/, "p")[0].textContent, /@/, "die Zeile über dem Formular nennt ein Postfach für alle Arten");
     assert.match(help.textContent, INFO, "vorgewählt ist eine Anfrage für ein Modul: info@");
     select.value = kind; select.fire("change");
-    assert.match(help.textContent, where, kind + ": unter der Auswahl steht nicht, wohin es geht"); assert.equal(p.withText(/^Write a mail instead$/, "a")[0].href, "mailto:" + (where === SYGNIF ? "sygnif" : "info") + "@entrosana.com", kind + ": der Brief ginge anderswohin, als der Satz sagt"); assert.doesNotMatch(help.textContent, other, kind); assert.notEqual(help.hidden, true);
+    assert.match(help.textContent, where, kind + ": unter der Auswahl steht nicht, wohin es geht"); assert.equal(p.withText(/^Write a mail instead$/, "a")[0].href, "mailto:" + (where === SYGNIF ? "sygnif" : "info") + "@entrosana.com", kind + ": der Brief ginge anderswohin, als der Satz sagt"); assert.doesNotMatch(help.textContent, not(other), kind); assert.notEqual(help.hidden, true);
     const inputs = form.querySelectorAll("input"); inputs.find((i) => i.type === "text").value = "Anna Meier"; inputs.find((i) => i.type === "email").value = "anna@example.org"; form.querySelector("textarea").value = "Ten words about what I need from you.";
     form.fire("submit"); await p.settle();
     assert.equal(posts.length, 1); assert.equal(posts[0].kind, kind);
     const line = p.withText(/^Received as request #12\./, "p")[0].textContent;
-    assert.match(line, where, kind + ": nach dem Senden steht das falsche Postfach"); assert.doesNotMatch(line, other, kind);
+    assert.match(line, where, kind + ": nach dem Senden steht das falsche Postfach"); assert.doesNotMatch(line, not(other), kind);
   }
   // Von der Seite eines Moduls kommt man mit der Art «report»: das Postfach steht sofort da.
   const p = await page({ script: "assets/request.js", hosts: ["request"], search: "?kind=report&module=ein-modul" });

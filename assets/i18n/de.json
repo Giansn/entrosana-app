@@ -1019,6 +1019,10 @@
   "text": "auf dem Server geprüft",
   "src": "9c2c2384"
  },
+ "contributed.files": {
+  "text": "Dateien",
+  "src": "e71d1b30"
+ },
  "contributed.meta": {
   "text": "von Beitragenden · Text von der beitragenden Person",
   "src": "f273ba6d"
@@ -8007,6 +8011,10 @@
   "text": "Ihre Daten",
   "src": "2e899bde"
  },
+ "status.erased.browser": {
+  "text": "Was dieser Browser behalten hat, etwa Projekte und der Record Trail, ist noch da. Löschen Sie in den Einstellungen des Browsers die Daten von entrosana.app, um es zu entfernen.",
+  "src": "42e810c7"
+ },
  "status.erased.counts": {
   "text": "Module unter Ihrem Namen behalten: {kept}; aus dem Katalog genommen: {unpublished}; Beiträge gelöscht: {deleted}.",
   "src": "5d807158"
@@ -8016,8 +8024,8 @@
   "src": "7a0b3ac3"
  },
  "status.erased.title": {
-  "text": "Ihre Daten sind gelöscht.",
-  "src": "25cacbc1"
+  "text": "Ihr Konto ist gelöscht.",
+  "src": "d1b963b7"
  },
  "status.fresh.button": {
   "text": "Neuen Link senden",

@@ -1,4 +1,4 @@
-<!-- i18n-src: 0927e8ba -->
+<!-- i18n-src: 89300d5e -->
 # Fehler und Grenzen
 
 Jeder Fehler besteht aus einem Statuscode und einem Body `{"error": "…"}` mit dem Grund in einfachem Englisch. Für Skripte ist `error` da, immer auf Englisch. Bei den meisten Fehlern steht daneben `say`; damit zeigen die Seiten den Grund in der Sprache, in der sie gelesen werden. Das Feld enthält einen Schlüssel, einen englischen Satz und die Werte darin, zum Beispiel `{"key": "msg.work.noTitle", "text": "work {n} needs a title", "vars": {"n": 2}}`. Einige Fehler haben ein weiteres Feld; es steht dort, wo der Aufruf beschrieben ist.

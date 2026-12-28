@@ -95,3 +95,32 @@ test("ui_lang: die seite schickt ihre sprache mit dem verweis aus dem brief, wen
     assert.equal(await asked(script, host, {}), "/api/verify?token=abc&ui_lang=de", script);
   }
 });
+// 2026-12-28 (fünfter Leser): drei Briefe hingen an keinem Test. Wer ein Konto hat, bekommt sie in der Sprache des Kontos, egal in welcher
+// Sprache die Seite steht, auf der gerade jemand die Adresse eintippt; eine eingeladene Person in der Sprache derer, die einlädt.
+test("ui_lang: anmeldelink, hinweis auf ein neues gerät und einladung kommen in der sprache des kontos", async () => {
+  const s = await up({ prepare: (db, { account }) => Object.fromEntries([["dora", "de"], ["emil", "en"], ["leo", null]].map(([name, l]) => { const a = account(name + "@example.org", name); db.prepare("UPDATE actors SET ui_lang = ? WHERE id = ?").run(l, a.id); return [name, a]; })) });
+  const LINK = { de: "entrosana-Plattform: Ihr Anmeldelink", en: "entrosana platform: your sign-in link" };
+  const DEVICE = { de: "entrosana-Plattform: Ein neues Gerät hat sich bei Ihrem Konto angemeldet", en: "entrosana platform: a new device signed in to your account" };
+  try {
+    // [Adresse, Sprache der Seite, Sprache der Briefe]; neu@ hat noch kein Konto, leo eines ohne Sprache.
+    for (const [who, page, want] of [["dora", "en", "de"], ["emil", "de", "en"], ["leo", "de", "de"], ["neu", "de", "de"], ["frisch", null, "en"]]) {
+      const to = who + "@example.org", isLink = (m) => /verify=/.test(m.text);
+      assert.equal((await s.call("POST", "/api/verify/request", { email: to, purpose: "login", age_ok: true, ...(page ? { ui_lang: page } : {}) })).s, 202);
+      assert.equal((await s.letter(to, isLink)).subject, LINK[want], who + ": der Anmeldelink");
+      assert.equal((await s.call("GET", "/api/verify?token=" + await s.link(to) + (page ? "&ui_lang=" + page : ""))).s, 200);
+      if (s[who]) assert.equal((await s.letter(to, (m) => !isLink(m))).subject, DEVICE[want], who + ": der Hinweis auf das neue Gerät");
+    }
+    for (const [who, want] of [["dora", "dora lädt Sie auf die entrosana-Plattform ein"], ["emil", "emil invites you to the entrosana platform"]]) {
+      assert.equal((await s.call("POST", "/api/me/invites", { email: "gast-" + who + "@example.org" }, s[who].token)).s, 200);
+      assert.equal((await s.letter("gast-" + who + "@example.org")).subject, want);
+    }
+  } finally { await s.down(); s.clean(); }
+});
+test("ui_lang: das formular für die anmeldung schickt die sprache der seite mit, wenn sie nicht englisch ist", async () => {
+  for (const [words, want] of [[null, undefined], [{}, "de"]]) {
+    const p = await page({ script: "assets/me.js", hosts: ["me"], path: "/me", words, api: { "POST /api/verify/request": () => [202, { ok: true }] } }); assert.deepEqual(p.errors, []);
+    const form = p.all((n) => n.tag === "form")[0], inputs = form.querySelectorAll("input"); inputs.find((i) => i.type === "email").value = "neu@example.org"; inputs.find((i) => i.type === "text").value = "Neu"; inputs.find((i) => i.type === "checkbox").checked = true;
+    form.fire("submit"); await p.settle();
+    const sent = p.calls.filter((c) => /verify\/request/.test(c.url)); assert.equal(sent.length, 1); assert.equal(sent[0].body.ui_lang, want); assert.equal(sent[0].body.email, "neu@example.org");
+  }
+});
