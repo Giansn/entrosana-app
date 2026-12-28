@@ -45,6 +45,21 @@ test("i18n.js: KNOWN wie UI_LANGS in api/i18n.mjs; ohne data-i18n-on nur en", ()
   assert.deepEqual([...boot({ enabled: ["de", "es"] }).I18N.enabled], ["en", "de", "es"]);   // en ist immer dabei
 });
 
+// Zwei Zeiten (2026-12-28): nach einer Sekunde steht der Rahmen der Seite da, notfalls englisch; was Skripte zeichnen, wartet bis zu drei. Kamen die Texte nach der einen Sekunde, blieb
+// auf 14 von 19 Seiten alles Gezeichnete englisch bis zur nächsten (gemessen vom Manager). Eine Absage beendet das Warten sofort: dann kommt nichts mehr.
+test("i18n.js: der rahmen der seite wartet höchstens eine sekunde auf die texte, das gezeichnete höchstens drei; eine absage beendet beides sofort", async () => {
+  const run = async (answer) => {
+    const drawn = [], p = await page({ script: "assets/i18n.js", path: "/modules", store: { "entrosana-app:lang": "de" }, clock: true, globals: { CustomEvent: class {} }, prepare: (body) => { const r = body.parentNode; r.setAttribute("data-i18n-on", "de"); r.setAttribute("data-i18n-v", "v1"); }, api: { "GET /assets/i18n/de.json": answer } });
+    p.window.I18N.ready(() => drawn.push(p.window.I18N.t("a.b", "Save"))); await p.settle(); const root = p.document.documentElement, out = [], look = () => out.push([root.classList.contains("i18n-wait") ? "wartet" : "da", drawn.join()]); look(); for (const ms of [990, 20, 1980, 20]) { await p.advance(ms); look(); } assert.deepEqual(p.errors, []); return out;
+  };
+  let go; const late = run(() => new Promise((ok) => { go = ok; })); assert.deepEqual(await late, [["wartet", ""], ["wartet", ""], ["da", ""], ["da", ""], ["da", "Save"]], "nie: nach drei Sekunden englisch"); assert.ok(go);
+  assert.deepEqual((await run(() => [200, { "a.b": "Speichern" }]))[0], ["da", "Speichern"], "gleich da");
+  for (const [why, answer] of [["eine Absage", () => [503, { error: "x" }]], ["kein Netz", () => Promise.reject(new Error("weg"))], ["kein Wörterbuch", () => [200, null]]]) assert.deepEqual((await run(answer))[0], ["da", "Save"], why);
+  // Nach zwei Sekunden: der Rahmen steht seit einer da, und das Gezeichnete kommt gleich deutsch.
+  let give; const drawn = [], p = await page({ script: "assets/i18n.js", path: "/modules", store: { "entrosana-app:lang": "de" }, clock: true, globals: { CustomEvent: class {} }, prepare: (body) => { const r = body.parentNode; r.setAttribute("data-i18n-on", "de"); r.setAttribute("data-i18n-v", "v1"); }, api: { "GET /assets/i18n/de.json": () => new Promise((ok) => { give = ok; }) } });
+  p.window.I18N.ready(() => drawn.push(p.window.I18N.t("a.b", "Save"))); await p.advance(2000); assert.deepEqual(drawn, []); give([200, { "a.b": "Speichern" }]); await p.settle(); assert.deepEqual(drawn, ["Speichern"]); await p.advance(2000); assert.deepEqual(drawn, ["Speichern"], "einmal gezeichnet, nicht zweimal");
+});
+
 test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seite: die aufbewahrte seite lädt neu, ohne ?lang=; mit getipptem bleibt sie", async () => {
   // Der Browser hält eine verlassene Seite fertig gezeichnet bereit: wer dort Englisch las, auf der nächsten DE drückte und zurückging, las wieder Englisch (2026-12-28).
   const LANG = "entrosana-app:lang", token = (ui_lang) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang });

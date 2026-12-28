@@ -231,7 +231,7 @@
   function members() {
     var sec = block(t("review.eyebrow", "Team"), t("review.members.title", "Members"), t("review.members.sub", "Everyone with an account. Collectors register freely; contributor standing comes through an application. Roles are granted on the server."));
     sec.appendChild(nav("members"));
-    read(sec, "/api/actors", function (r, out) {
+    read(sec, "/api/actors?lang=" + I.lang, function (r, out) {   // die eine Zeile in der Sprache der Seite, wo es sie gibt (030)
       var items = (r.j.items || []).filter(function (a) { return a.kind === "email"; }).sort(function (a, b) { return b.id - a.id; });
       out.appendChild(el("p", "fine", tn("review.members.count", items.length, "{count} account", "{count} accounts")));
       items.forEach(function (a) {   // hier ist t ein Element, Texte über I.t
@@ -244,7 +244,7 @@
         if (a.page_kind === "organisation") { t.appendChild(document.createTextNode(" ")); t.appendChild(el("span", "tag", I.t("review.members.organisation", "organisation"))); }
         c2.appendChild(el("span", "fine", a.email || ""));
         var line = [pr.role, pr.org, (pr.langs || []).join(", ")].filter(Boolean).join(" · "); if (line) c2.appendChild(el("p", "fine", line));
-        if (pr.about) c2.appendChild(el("p", "fine", pr.about));
+        if (pr.about) c2.appendChild(I.put(el("p", "fine"), { text: pr.about, lang: a.about_lang || "" }));
         if (a.hold) c2.appendChild(el("p", "fine", I.t("review.members.hold", "Out of public view since {date}: {reason}", { date: I.date(a.hold.since, "day"), reason: a.hold.reason })));
         row.appendChild(c2);
         var c3 = el("div"); c3.appendChild(el("span", "chip", STAND[a.standing] || a.standing)); if ((a.roles || []).length) c3.appendChild(el("p", "fine", I.t("review.members.roles", "roles: {roles}", { roles: a.roles.map(function (x) { return STAND[x] || x; }).join(", ") }))); row.appendChild(c3);

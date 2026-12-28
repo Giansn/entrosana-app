@@ -325,7 +325,9 @@ test("öffentliche seite: der knopf zum portfolio steht zuerst, in der spalte vo
   assert.equal(b[0].children.filter((n) => n.className === "pfb__i")[0].getAttribute("aria-hidden"), "true", "der Pfeil ist Zierde");
   const act = b[0].parentNode, contact = p.withText(/^Contact contributor$/, "a")[0], at = b[0].nextSibling;
   assert.deepEqual([act.className, act.children[0] === b[0], act.parentNode.className], ["hero__act", true, "hero hero--pf"], "in der Spalte von «Contact», vor ihm: am Telefon ist er so der erste Knopf");
-  assert.deepEqual([at.className, at.textContent, at.id, b[0].getAttribute("aria-describedby")], ["pfb__a muted", "mappe.example.org/anna", "pf-to", "pf-to"], "wohin er führt, steht darunter und wird mit ihm vorgelesen"); assert.equal(at.nextSibling, contact);
+  assert.deepEqual([at.className, at.textContent, at.id, b[0].getAttribute("aria-describedby")], ["pfb__a muted", "mappe.example.org/anna", "", "pf-to"], "wohin er führt, steht darunter und wird mit ihm vorgelesen");
+  // Vorgelesen wird sie am Stück: die gezeigte hat Fugen zum Umbrechen, und daraus wurden Lücken im Satz (elfter Leser, 2026-12-28).
+  const whole = p.all((n) => n.id === "pf-to"); assert.equal(whole.length, 1); assert.deepEqual([whole[0].hidden, whole[0].querySelectorAll("wbr").length, whole[0].textContent], [true, 0, at.textContent]); assert.ok(at.querySelectorAll("wbr").length > 0); assert.equal(at.nextSibling, contact);
   assert.equal(contact.className, "btn btn--ghost", "der Knopf zum Portfolio ist der erste; «Contact» tritt zurück");
   // Eine lange Adresse: der ganze Rechnername, damit niemand mit einem langen Anfang täuscht.
   p = await shown({ ...PROFILE, portfolio_url: "https://schule-am-see.ch.anmeldung.mappe.boese.example/" + "a".repeat(80) });
@@ -344,7 +346,7 @@ test("öffentliche seite am telefon: jeder knopf steht mit seiner eigenen adress
   assert.match(phone, /\.hero--pf \.hero__act\{[^}]*display:grid; grid-template-columns:fit-content\(60%\) minmax\(0,1fr\)/); assert.doesNotMatch(css, /[;{\s]order:/, "keine andere Reihenfolge als im Dokument");
   for (const more of [{ kind: "person", contact: "anna@example.org" }, { kind: "organisation", contact: "buero@example.org" }, { kind: "person", contact: "" }]) {
     const p = await shown({ ...PROFILE, ...more, portfolio_url: "https://mappe.example.org/anna" }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []);
-    assert.deepEqual(act.children.map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted" + (more.contact ? "" : " hero__wide")], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
+    assert.deepEqual(act.children.filter((n) => !n.hidden).map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted" + (more.contact ? "" : " hero__wide")], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
   }
   // Was länger ist als 40 Zeichen, steht darunter über die ganze Breite: in der schmalen Spalte bräuchte es sechs Zeilen.
   assert.match(phone, /\.hero--pf \.hero__wide\{ grid-column:1 \/ -1; margin:-\.2rem 0 \.4rem \}/, "näher am eigenen Knopf als am nächsten"); const host = (n) => "https://" + "m".repeat(n - ".example.org".length) + ".example.org", mail = (n) => "b".repeat(n - "@example.org".length) + "@example.org";
@@ -360,6 +362,9 @@ test("öffentliche seite: eine adresse bricht nach «@», «/» und einem punkt,
     ["anna.meier@schule.example.org", "https://a-1.host.example.org/mappe/2026/", ["a-1.", "host.", "example.org/", "mappe/", "2026"], ["anna.", "meier@", "schule.", "example.org"]],
     ["a@example.org", "https://example.org", ["example.org"], ["a@", "example.org"]],
     ["a@example.org", "https://example.org:8443/x.y?q=1.2", ["example.org:8443/", "x.y?q=1.2"], ["a@", "example.org"]],
+    // Ein «@» im Pfad (youtube, Mastodon) macht den Rechner davor nicht zum Namen eines Postfachs: seine Endung bleibt bei ihm (beide Leser, 2026-12-28).
+    ["a@example.org", "https://www.example.org/@anna.meier", ["www.", "example.org/", "@anna.meier"], ["a@", "example.org"]],
+    ["a@example.org", "https://example.org?von=a@b.example", ["example.org?von=a@b.example"], ["a@", "example.org"]],
   ]) { const [at, who] = await seen(contact, url); assert.deepEqual([lines(at), lines(who)], [there, mail]); assert.deepEqual([at.textContent, who.textContent], [there.join(""), contact]); }
   // Eine Adresse, die eine andere vortäuscht: die letzte Zeile nennt den Rechner, zu dem es geht. Und nichts davon wird zu Markup.
   assert.deepEqual(lines((await seen("a@example.org", "https://schule.example.sign-in.evil.example"))[0]), ["schule.", "example.", "sign-in.", "evil.example"]);

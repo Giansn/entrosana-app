@@ -128,7 +128,9 @@ test("über den dienst: speichern in einem zug, lesen, team, kette ohne sprache,
     assert.equal(r.s, 200); assert.deepEqual([r.j.profile.about, r.j.text_lang, r.j.texts], ["Teacher", "en", { de: { about: "Lehrperson", place: "", bio: "Deutsch" }, ar: { about: "معلمة", place: "", bio: "" } }]);
     j = await me(); assert.deepEqual([j.text_lang, j.texts], [r.j.text_lang, r.j.texts]); assert.deepEqual((await me(ben)).texts, {});
     r = await call("PATCH", "/api/me", { about: "Head teacher" }, anna.token); assert.deepEqual([r.s, r.j.profile.about, Object.keys(r.j.texts)], [200, "Head teacher", ["de", "ar"]]);
-    assert.equal((await call("PATCH", "/api/me", { texts: { fr: null } }, anna.token)).j.error, "nothing to change");
+    // Was schon weg ist, ist erledigt (zwei Tabs): keine Absage, keine Zeile. Wer nichts nennt, bekommt die Absage wie immer.
+    const rows = s.lines().length; r = await call("PATCH", "/api/me", { texts: { fr: null } }, anna.token); assert.deepEqual([r.s, r.j.profile.about, Object.keys(r.j.texts), s.lines().length], [200, "Head teacher", ["de", "ar"], rows]);
+    for (const none of [{}, { texts: {} }, { nothing: 1 }]) assert.equal((await call("PATCH", "/api/me", none, anna.token)).j.error, "nothing to change");
     r = await call("GET", "/api/profiles/" + anna.id); assert.deepEqual([r.s, r.j.profile.text_lang, Object.keys(r.j.profile.texts)], [200, "en", ["de", "ar"]]);
     const row = async (q) => { const x = (await call("GET", "/api/actors" + q, undefined, olga.token)).j.items.find((i) => i.id === anna.id); return [x.profile.about, x.about_lang]; };
     assert.deepEqual([await row(""), await row("?lang=de"), await row("?lang=es"), await row("?lang=%27")], [["Head teacher", "en"], ["Lehrperson", "de"], ["Head teacher", "en"], ["Head teacher", "en"]]);

@@ -14,7 +14,7 @@ import { hashOf } from "../../i18n-html.mjs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // Die Seiten zeigen Zeiten nach der Uhr dessen, der liest (G1). Hier steht sie auf UTC, damit ein Test überall dasselbe liest; times.test.mjs stellt andere Zonen.
 process.env.TZ = "UTC";
-// said(), sentence(), area(), erased() und die Zeiten kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9 und G1, 2026-12-28).
+// said(), sentence(), area(), erased(), textIn(), put() und die Zeiten kommen aus der Datei der Seite selbst, damit beide nicht auseinanderlaufen (T9 und G1, 2026-12-28).
 const SAID = ((s) => s.slice(s.indexOf("  function sayText("), s.indexOf("  var FS = ")))(readFileSync(join(ROOT, "assets", "i18n.js"), "utf8"));
 
 class El {
@@ -167,7 +167,7 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   const word = (key, en) => (words && words[key]) || en;
   const I18N = { lang: words ? "de" : "en", locale: words ? "de-CH" : undefined, t: (key, en, v) => fill(word(key, en), v), tn: (key, n, one, other, v) => fill(n === 1 ? word(key + ".one", one) : word(key + ".other", other), { count: String(n), ...(v || {}) }),
     num: (n) => String(n), ready: (fn) => fn(), known: ["en", "de", "es"], hash: hashOf, typed: () => false, sending: () => () => {}, heardOf: [], heard(l) { this.heardOf.push(l); } };   // heardOf: welche Sprachen des Kontos die Seite in die Anmeldung geschrieben hätte
-  Object.assign(I18N, new Function("t", "num", "lang", "locale", "Date", SAID + "\nreturn { said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, otherAccount: otherAccount, date: date, local: local, ago: ago };")(I18N.t, I18N.num, I18N.lang, I18N.locale, globals.Date || Date));
+  Object.assign(I18N, new Function("t", "num", "lang", "locale", "Date", SAID + "\nreturn { said: said, sentence: sentence, area: area, erased: erased, textIn: textIn, put: put, sameAccount: sameAccount, otherAccount: otherAccount, date: date, local: local, ago: ago };")(I18N.t, I18N.num, I18N.lang, I18N.locale, globals.Date || Date));
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
   for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } context.I18N = window.I18N; }

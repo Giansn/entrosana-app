@@ -42,7 +42,8 @@
  *
  * Für en geschieht nichts: kein Abruf, keine Klasse, kein Eingriff ins DOM. Für eine andere
  * Sprache bekommt <html> lang und die Klasse i18n-wait (app.css blendet [data-i18n] so lange
- * aus), bis das Wörterbuch angewandt ist, höchstens WAIT_MS lang; dann steht Englisch da.
+ * aus), bis das Wörterbuch angewandt ist, höchstens SHOW_MS lang; dann steht Englisch da. Was Skripte
+ * mit ready() zeichnen, wartet länger, bis WAIT_MS: einmal englisch gezeichnet, bliebe es so.
  * Das Wörterbuch kommt aus localStorage, solange es zum Stand des Servers passt (serve.mjs
  * setzt data-i18n-v am <html>), sonst einmal per Abruf. Wer beim Laden mit t() zeichnet und
  * auch beim allerersten Besuch übersetzt sein will, wartet mit I18N.ready(fn); für en ruft
@@ -65,7 +66,7 @@
   // Schreibweise von Zahlen und Daten je Sprache; de in Schweizer Form (1’234, 01.12.2026), es lateinamerikanisch
   // (1,234.5, 01/12/2026). Wie LOCALES in api/i18n.mjs.
   var LOCALES = { en: "en", de: "de-CH", es: "es-419" };
-  var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", WAIT_MS = 1000;
+  var KEY = "entrosana-app:lang", TOKEN = "entrosana-app:token", CACHE = "entrosana-app:i18n:", SHOW_MS = 1000, WAIT_MS = 3000;
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* Speicher gesperrt */ } }
@@ -160,6 +161,11 @@
     return a === "social" ? t("status.area.social", "social") : a === "nature-based" ? t("status.area.natureBased", "nature-based")
          : a === "technical" ? t("status.area.technical", "technical") : a === "other" ? t("status.area.other", "other") : a || "";
   }
+  // Die drei Texte eines Profils, die es je Sprache gibt (030, 2026-12-28): about, place, bio. x ist, was der Dienst über ein Konto liefert (profile, text_lang, texts). Gibt es
+  // den Text in der Sprache l (ohne l: die der Seite), gilt der, sonst der der ersten Fassung; lang sagt, welche es ist, und "" heisst, niemand hat es gesagt. put() schreibt ihn
+  // in ein Element, mit seiner Sprache, damit eine Vorlesestimme ihn nicht in der der Seite liest, und mit seiner Schreibrichtung.
+  function textIn(x, key, l) { var v = (x.texts || {})[l || lang] || {}; return v[key] ? { text: v[key], lang: l || lang } : { text: (x.profile || {})[key] || "", lang: x.text_lang || "" }; }
+  function put(n, x) { n.textContent = x.text; n.setAttribute("lang", x.lang); n.dir = "auto"; return n; }
   function erased(x) { return x === "(erased)" ? t("me.erased", "(erased)") : x; }
   // Gehören zwei Anmeldungen demselben Konto? Eine Seite bleibt bei dem Konto, für das sie gezeichnet ist (2026-12-28). Wer sich in einem zweiten Tab selbst neu
   // anmeldet, hat eine andere Marke und dieselbe Nummer. Bis zum 27.12. legte /contribute/status Anmeldungen ohne Nummer ab, sie gelten noch: dort zählt die Adresse.
@@ -368,13 +374,15 @@
         .then(function (d) { if (d && typeof d === "object") set(CACHE + lang, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
     }
     else {
-      var timer = setTimeout(function () { show(); settle(); }, WAIT_MS);   // langsames Netz: lieber Englisch als nichts
+      // Langsames Netz oder Gerät: der Rahmen der Seite steht nach einer Sekunde englisch da, lieber als leer, und wird deutsch, sobald die Texte kommen. Was Skripte zeichnen, wurde
+      // es nicht mehr und wartet darum drei (2026-12-28, vom Manager auf /me gesehen). Kommt statt der Texte eine Absage, wartet niemand. Das alles nur, solange der Browser noch keine hat.
+      var early = setTimeout(show, SHOW_MS), late = setTimeout(settle, WAIT_MS), none = function () { show(); settle(); };
       fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-        if (!d || typeof d !== "object") return;
+        if (!d || typeof d !== "object") return none();
         dict = d; set(CACHE + lang, JSON.stringify({ v: ver, d: d }));
         overlayAll();
-        domReady(function () { clearTimeout(timer); apply(); show(); settle(); announce(); });
-      }).catch(function () { /* bleibt Englisch, nach WAIT_MS sichtbar */ });
+        domReady(function () { clearTimeout(early); clearTimeout(late); apply(); show(); settle(); announce(); });
+      }).catch(none);
     }
   }
 
@@ -521,6 +529,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, textIn: textIn, put: put, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
                   typed: typed, sending: sending, contentKeys: contentKeys, hash: hash, book: book };
 })();

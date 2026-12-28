@@ -3339,6 +3339,58 @@
   "text": "Meine Arbeit",
   "src": "cba08484"
  },
+ "me.texts.add": {
+  "text": "Weitere Sprache hinzufügen",
+  "src": "8f2d9eeb"
+ },
+ "me.texts.dropped": {
+  "text": "Ohne Text und darum nicht behalten: {langs}.",
+  "src": "4d4472ad"
+ },
+ "me.texts.helpFirst": {
+  "text": "Auf deiner Seite steht die Fassung in der Sprache, in der jemand sie öffnet. Fehlt sie oder einer ihrer Texte, steht diese hier da.",
+  "src": "338765d0"
+ },
+ "me.texts.helpOne": {
+  "text": "Mit einer weiteren Sprache erscheinen diese Texte in der Sprache, in der jemand die Seite öffnet.",
+  "src": "1a6e4e17"
+ },
+ "me.texts.helpOther": {
+  "text": "Was du hier leer lässt, kommt aus der Fassung «{lang}».",
+  "src": "811c3a76"
+ },
+ "me.texts.in": {
+  "text": "Sprache dieser Texte",
+  "src": "1a1f8fd5"
+ },
+ "me.texts.new": {
+  "text": "Neue Sprache",
+  "src": "a5964d75"
+ },
+ "me.texts.remove": {
+  "text": "Diese Fassung entfernen",
+  "src": "fc134a97"
+ },
+ "me.texts.removeAsk": {
+  "text": "Fassung «{lang}» entfernen? Ihre Texte werden gelöscht, wenn du das Profil speicherst.",
+  "src": "25b160c0"
+ },
+ "me.texts.sayFirst": {
+  "text": "Gib zuerst an, in welcher Sprache diese Texte sind.",
+  "src": "ae849585"
+ },
+ "me.texts.sayWhich": {
+  "text": "Gib an, in welcher Sprache diese Texte sind.",
+  "src": "5c4033c3"
+ },
+ "me.texts.tabs": {
+  "text": "Fassungen nach Sprache",
+  "src": "0594b7f5"
+ },
+ "me.texts.unsaid": {
+  "text": "noch nicht angegeben",
+  "src": "c42b102d"
+ },
  "me.typed.signOut": {
   "text": "Was du auf dieser Seite eingegeben hast, ist noch nicht gespeichert. Wenn du dich jetzt abmeldest, geht es verloren. Trotzdem abmelden?",
   "src": "f9fa919a"
@@ -4302,6 +4354,18 @@
  "msg.textShort": {
   "text": "Der Text ist zu kurz",
   "src": "5f895c49"
+ },
+ "msg.texts.many": {
+  "text": "höchstens {n} Sprachen",
+  "src": "957fe264"
+ },
+ "msg.texts.twice": {
+  "text": "in dieser Sprache hast du schon eine Fassung",
+  "src": "4320e172"
+ },
+ "msg.texts.unknown": {
+  "text": "gib zuerst an, in welcher Sprache deine bisherigen Texte sind",
+  "src": "537649e0"
  },
  "msg.tooLarge": {
   "text": "Deine Eingabe ist zu gross",
@@ -5398,6 +5462,14 @@
  "profile.about.titleOrg": {
   "text": "Über die Organisation",
   "src": "58e096de"
+ },
+ "profile.also": {
+  "text": "Auch in:",
+  "src": "83009bb9"
+ },
+ "profile.alsoNow": {
+  "text": "Die Texte sind jetzt in dieser Sprache: {lang}.",
+  "src": "f854e491"
  },
  "profile.card.published": {
   "text": "veröffentlicht am {date}",

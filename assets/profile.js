@@ -90,23 +90,39 @@
     // (Entscheid 2026-12-27; eine Seite unter dem Namen einer Schule sähe sonst aus wie eine Seite dieser Schule).
     var org = p.kind === "organisation";
     if (org) mid.appendChild(el("p", "pfn", t("profile.kind.notChecked", "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.")));
-    var role = ROLES[pr.role] || pr.role || "";
-    var line = pr.about || [role, pr.org].filter(Boolean).join(" · ");
-    if (line) mid.appendChild(el("p", "hero__line", line));
+    var role = ROLES[pr.role] || pr.role || "", job = [role, pr.org].filter(Boolean).join(" · ");
+    // Die eine Zeile, der Ort und die Biographie gibt es je Sprache (030, 2026-12-28). all: die Fassungen, deren Sprache gesagt ist und in denen etwas steht; now: die, die gerade
+    // dasteht, am Anfang die in der Sprache der Seite, sonst die erste. tell() schreibt die drei Texte; was es in einer Fassung nicht gibt, kommt aus der ersten (I18N.textIn).
+    // «Also in» nennt die anderen: ein Klick tauscht nur diese Texte, ohne neu zu laden; die Sprache der Seite bleibt, und gemerkt wird nichts. Bei einer Fassung steht nichts davon da.
+    var KEYS = ["about", "place", "bio"], more = p.texts || {}, all = Object.keys(more), any = function (k) { return !!pr[k] || Object.keys(more).some(function (l) { return more[l][k]; }); };
+    if (p.text_lang && KEYS.some(function (k) { return pr[k]; })) all.unshift(p.text_lang);
+    var now = all.indexOf(I.lang) >= 0 ? I.lang : p.text_lang || "", line = el("p", "hero__line"), place = el("span"), work = el("span", null, job), bio = el("p", "bio"), about = null, also = el("p", "hero__also"), said = el("p", "vh");
+    function tell() {
+      var a = I.textIn(p, "about", now), l = I.textIn(p, "place", now), b = I.textIn(p, "bio", now);
+      if (a.text) I.put(line, a); else { line.textContent = job; line.removeAttribute("lang"); line.removeAttribute("dir"); }   // ohne Zeile springt die Rolle ein, in der Sprache der Seite
+      I.put(place, l); I.put(bio, b); place.hidden = !l.text; work.hidden = !(a.text && role); line.hidden = !line.textContent; if (about) about.hidden = !b.text;
+      also.textContent = ""; also.appendChild(document.createTextNode(t("profile.also", "Also in:") + " "));
+      all.filter(function (x) { return x !== now; }).forEach(function (x, i) {
+        var s = el("button", "hero__lang", langName(x)); s.type = "button"; s.lang = x; if (i) also.appendChild(document.createTextNode(" · ")); also.appendChild(s);
+        s.addEventListener("click", function () { now = x; tell(); said.textContent = t("profile.alsoNow", "The texts are now in this language: {lang}.", { lang: langName(x) }); also.focus(); });   // der Knopf ist weg, der Fokus bleibt in der Zeile
+      });
+    }
+    if (any("about") || job) mid.appendChild(line);
     var meta = el("div", "hero__meta");
     if (org) meta.appendChild(el("span", "tag", t("profile.kind.organisation", "organisation")));
     meta.appendChild(el("span", "tag", WORDS[p.standing] || p.standing));
     meta.appendChild(el("span", null, t("profile.meta.since", "on the platform since {date}", { date: dmy(p.since) })));
-    if (pr.place) meta.appendChild(el("span", null, pr.place));
-    if (pr.about && role) meta.appendChild(el("span", null, [role, pr.org].filter(Boolean).join(" · ")));
+    if (any("place")) meta.appendChild(place);
+    if (any("about") && role) meta.appendChild(work);
     if (pr.langs && pr.langs.length) meta.appendChild(el("span", null, pr.langs.map(langName).join(" · ")));
-    mid.appendChild(meta); hero.appendChild(mid);
+    mid.appendChild(meta); if (all.length > 1) { also.tabIndex = -1; said.setAttribute("role", "status"); mid.appendChild(also); mid.appendChild(said); }
+    hero.appendChild(mid);
     var act = el("div", "hero__act");
     // Klein beim Knopf steht, wohin er führt. Am Telefon steht es neben ihm (portfolio.css); was dafür zu lang ist, auch der Satz über das Postfach, darunter über die ganze Breite.
     // Eine Adresse bricht an ihren Fugen: nach «@», nach «/» und nach jedem Punkt, ausser dem vor der Endung des Rechnernamens (<wbr>). Am schmalen Telefon stand sonst
     // «vorname@beispielschule.co» und darunter ein einzelnes «m» (Manager, 2026-12-28). Der Satz über das Postfach hat Leerzeichen und bricht dort.
     var where = function (cls, text) {
-      var n = el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : "")), m = /^(\S*@)?([^\s\/?#]*)(\S*)$/.exec(text);
+      var n = el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : "")), m = /^([^\s\/?#]*@)?([^\s\/?#]*)(\S*)$/.exec(text);   // ein «@» weiter hinten gehört zum Pfad (youtube, Mastodon)
       (m ? (m[1] || "").replace(/[.@]/g, "$&\n") + m[2].replace(/\.(?=[^.]*\.)/g, ".\n") + m[3].replace(/\//g, "/\n") : text).split("\n").filter(Boolean)
         .forEach(function (part, i) { if (i) n.appendChild(document.createElement("wbr")); n.appendChild(document.createTextNode(part)); });
       return n;
@@ -129,9 +145,11 @@
     // Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
     if (HTTPS.test(p.portfolio_url || "")) {
       var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb", t("profile.portfolio.button", "Portfolio")), ar = el("span", "pfb__i", "↗");
-      var at = where("pfb__a", to.length > 48 ? to.split(/[/?#]/)[0] : to); at.id = "pf-to";
+      if (to.length > 48) to = to.split(/[/?#]/)[0];
+      // Vorgelesen wird die Adresse am Stück: aus der gezeigten, mit ihren Fugen, wurde «mappe. example.org/ anna» (elfter Leser, 2026-12-28).
+      var at = where("pfb__a", to), whole = el("span", null, to); whole.id = "pf-to"; whole.hidden = true;
       pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; pb.setAttribute("aria-describedby", "pf-to"); ar.setAttribute("aria-hidden", "true");
-      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.insertBefore(at, cb);
+      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.insertBefore(at, cb); act.appendChild(whole);
       hero.className = "hero hero--pf"; cb.className = "btn btn--ghost";
     }
 
@@ -159,7 +177,7 @@
     function released(d) { d = String(d || ""); return d.length === 10 ? dmy(d) : d.length === 7 ? d.slice(5, 7) + "." + d.slice(0, 4) : d; }
     // Biographie als Prosa, mit Zeilenumbrüchen.
     R.about = function () {
-      if (pr.bio) part(org ? t("profile.about.titleOrg", "About") : t("profile.about.title", "About")).appendChild(el("p", "bio", pr.bio));
+      if (any("bio")) { about = part(org ? t("profile.about.titleOrg", "About") : t("profile.about.title", "About")); about.appendChild(bio); }
     };
     // Dokumente: die öffentlichen Dateien als Liste. Oben die Beschriftung, die die Person gesetzt hat, sonst der Name
     // ohne Endung; darunter Art und Grösse. PDF (Eigentümer, 2026-11-07): ein Klick öffnet die Vorschau im Rahmen; der
@@ -239,7 +257,7 @@
         js.appendChild(tl);
       }
     };
-    (p.sections && p.sections.length !== undefined ? p.sections : ["about", "documents", "links", "works", "contributions", "journal"]).forEach(function (k) { if (R[k]) R[k](); });
+    (p.sections && p.sections.length !== undefined ? p.sections : ["about", "documents", "links", "works", "contributions", "journal"]).forEach(function (k) { if (R[k]) R[k](); }); tell();
     // Am Fuss jeder Seite: dass niemand sie prüft, und wie man sie oder eine ihrer Dateien meldet (Entscheide 2026-12-27). Der
     // Satz oben bei einer Organisation steht nur auf einer ehrlichen Seite: wer «eine Person» stehen lässt und die Seite nach
     // einer Schule nennt, bekäme ihn nicht (Prüfung vom selben Tag, F4). Die Meldung geht an info@: darüber

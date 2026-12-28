@@ -24,6 +24,7 @@
   } catch (e) { /* ältere Browser: englische Namen */ }
   function langByCode(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i]; return null; }
   function langName(c) { var l = langByCode(c); return l ? (l[2] || l[1]) : c; }
+  function langBoth(l) { return l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : ""); }   // «German · Deutsch»: in der Sprache der Seite und in der eigenen
   // Sprachwähler: Tippen filtert, Pfeile und Enter wählen, Chips zeigen die Auswahl (Buchstabenleiste entfernt 2026-09-10).
   function langPicker(selected, max) {
     var sel = selected.slice(), hi = -1;
@@ -53,7 +54,7 @@
       // Ein einzelner Buchstabe: nur englische Namen mit diesem Anfang, damit unter S nicht «Albanian · Shqip» steht.
       var m = q.length === 1 ? free.filter(function (l) { return l[1].toLowerCase().indexOf(q) === 0; }) : free.filter(function (l) { return starts(l, q); });
       if (!m.length) m = free.filter(function (l) { return contains(l, q); });
-      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", l[1] + (l[2] && l[2] !== l[1] ? " · " + l[2] : "")); b.type = "button"; b.setAttribute("role", "option"); b.id = list.id + "-" + l[0]; b.setAttribute("aria-selected", "false"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
+      m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", langBoth(l)); b.type = "button"; b.setAttribute("role", "option"); b.id = list.id + "-" + l[0]; b.setAttribute("aria-selected", "false"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
       // Eine listbox enthält nur Einträge: auch der Satz «kein Treffer» ist einer, einer, den man nicht wählen kann.
       if (!m.length) { var none = el("span", "langpick__none", t("me.langs.noMatch", "No language matches «{q}».", { q: input.value })); none.setAttribute("role", "option"); none.setAttribute("aria-disabled", "true"); none.setAttribute("aria-selected", "false"); list.appendChild(none); }
       list.hidden = false; input.setAttribute("aria-expanded", "true");
@@ -74,6 +75,117 @@
     });
     wrap.appendChild(chips); wrap.appendChild(input); wrap.appendChild(list); render();
     return pick;
+  }
+  // Die eine Zeile, der Ort und die Biographie, je Sprache (030, 2026-12-28; Eigentümer: «make the profile able to include multiple languages»). Die drei Felder stehen einmal da;
+  // gibt es mehr als eine Fassung, wählt ein Reiter je Sprache, welche sie zeigen. In welcher Sprache eine Fassung ist, sagt nur die Zeile darüber, bei einer wie bei fünf.
+  //   V   die Fassungen, wie sie hier stehen: { lang, about, place, bio, was }; die erste gilt, wo eine andere oder einer ihrer Texte fehlt. lang "": noch nicht gesagt.
+  //   S   die Fassungen, wie sie gespeichert sind; was zeigt darauf und ist null, solange eine Fassung neu ist.
+  // Hinaus geht nur, was sich unterscheidet (body), je Sprache und Feld; was der Dienst daraus macht, steht in api/profile-texts.mjs.
+  // draft: was hier offen war, als die Seite sich neu zeichnete. say() ruft, wer wissen will, dass sich etwas geändert hat.
+  var TEXTS = ["about", "place", "bio"], MAX_VERSIONS = 5, openTab = null;   // openTab: die Sprache des Reiters, der zuletzt offen war, über ein Neuzeichnen hinweg
+  function textVersions(me, fields, draft, say) {
+    var S = [stored(me.text_lang, me.profile || {})].concat(Object.keys(me.texts || {}).map(function (c) { return stored(c, me.texts[c]); }));
+    var V = draft ? merged(draft) : S.map(fresh), at = 0;
+    function plain(x) { return String(x || "").replace(/\r\n?/g, "\n").trim(); }   // wie ein Feld den Text zurückgibt: verglichen wird, was darin steht
+    function stored(lang, x) { return { lang: lang || "", about: plain(x.about), place: plain(x.place), bio: plain(x.bio) }; }
+    function fresh(s) { return { lang: s.lang, about: s.about, place: s.place, bio: s.bio, was: s }; }
+    function has(v) { return TEXTS.some(function (k) { return v[k].trim(); }); }
+    function differs(v) { return !v.was || TEXTS.some(function (k) { return v[k].trim() !== v.was[k]; }); }
+    function names(list) { return list.map(function (v) { return langName(v.lang); }).join(", "); }
+    // Neu gezeichnet: was hier getippt oder gewählt ist, gilt; alles andere kommt vom Dienst, auch was ein anderes Gerät inzwischen gespeichert hat. Was hier weggenommen ist,
+    // bleibt weg. Was ein anderes Gerät weggenommen hat, kommt nur wieder, wenn hier darin getippt wurde.
+    function merged(d) {
+      var out = [], used = [];
+      S.forEach(function (s, i) {
+        var v = d.V.filter(function (x) { return x.was ? x.was.lang === s.lang || (!i && !x.was.lang) : x.lang === s.lang; })[0];
+        if (!v) { if (!d.S.some(function (x) { return x.lang === s.lang; })) out.push(fresh(s)); return; }
+        var n = fresh(s); used.push(v); if (!v.was || v.lang !== v.was.lang) n.lang = v.lang;
+        TEXTS.forEach(function (k) { if (v.was ? v[k].trim() !== v.was[k] : v[k].trim()) n[k] = v[k]; }); out.push(n);
+      });
+      d.V.forEach(function (v) { if (used.indexOf(v) < 0 && differs(v)) out.push({ lang: v.lang, about: v.about, place: v.place, bio: v.bio, was: null }); });
+      return out.length ? out : S.map(fresh);
+    }
+
+    var box = el("div", "pft"), tabs = el("div", "tabs pft__tabs"), pane = el("div", "pft__pane"), sel = el("select"), act = el("div", "pft__act");
+    var fL = field(t("me.texts.in", "These texts are in"), sel, " "), add = el("button", "btn btn--ghost btn--sm", t("me.texts.add", "Add another language")), rem = el("button", "btn btn--ghost btn--sm", t("me.texts.remove", "Remove this version"));
+    var full = el("span", "fine", t("me.langs.max", "Up to {max} languages.", { max: MAX_VERSIONS })); add.type = rem.type = "button"; pane.id = "me-texts"; fL.className += " pft__lang";
+    [add, full, rem].forEach(function (b) { act.appendChild(b); }); [fL, act, fields.about, fields.place, fields.bio].forEach(function (f) { pane.appendChild(f); }); box.appendChild(tabs); box.appendChild(pane);
+
+    function draw() {
+      var v = V[at], many = V.length > 1, taken = V.filter(function (x) { return x !== v && x.lang; }).map(function (x) { return x.lang; });
+      openTab = v.lang; tabs.hidden = !many; tabs.textContent = "";
+      if (many) V.forEach(function (x, i) {
+        var b = el("button", "tabs__b" + (i === at ? " is-on" : ""), x.lang ? langName(x.lang) : t("me.texts.new", "New language")); if (x.lang) b.lang = x.lang;
+        b.type = "button"; b.id = "me-texts-" + i; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", pane.id); b.setAttribute("aria-selected", String(i === at)); b.tabIndex = i === at ? 0 : -1;
+        b.addEventListener("click", function () { keep(); show(i); });
+        b.addEventListener("keydown", function (ev) {
+          var to = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? V.length - 1 : null;
+          if (to === null || ev.altKey || ev.ctrlKey || ev.metaKey) return; ev.preventDefault(); keep(); show((to + V.length) % V.length);
+        });
+        tabs.appendChild(b);
+      });
+      [[tabs, "role", "tablist"], [tabs, "aria-label", t("me.texts.tabs", "Versions by language")], [pane, "role", "tabpanel"], [pane, "aria-labelledby", "me-texts-" + at]].forEach(function (x) { if (many) x[0].setAttribute(x[1], x[2]); else x[0].removeAttribute(x[1]); });
+      // Zuerst die Sprachen, die am nächsten liegen: die aus «Languages» und die der Plattform; darunter alle anderen. «Noch nicht gesagt» steht nur da, solange es stimmt oder
+      // solange es die einzige Fassung ist.
+      sel.textContent = ""; var near = ((me.profile || {}).langs || []).concat(I.enabled || []), opt = function (l) { var o = el("option", null, l[0] ? langBoth(l) : l[1]); o.value = l[0]; o.disabled = taken.indexOf(l[0]) >= 0; sel.appendChild(o); };
+      if (!v.lang || !many) opt(["", t("me.texts.unsaid", "not said yet")]);
+      var by = function (a, b) { return a[1].localeCompare(b[1], I.locale || "en"); }, close = function (l) { return near.indexOf(l[0]) >= 0; };
+      LANGS.filter(close).sort(by).forEach(opt); sel.appendChild(el("hr")); LANGS.filter(function (l) { return !close(l); }).sort(by).forEach(opt); sel.value = v.lang;
+      TEXTS.forEach(function (k) { var n = fields[k].input; n.value = v[k]; n.dir = "auto"; n.setAttribute("lang", v.lang); });
+      add.hidden = V.length >= MAX_VERSIONS; full.hidden = !add.hidden; rem.hidden = !many;
+      help(!many ? t("me.texts.helpOne", "Add another language, and these texts appear in the language of the page a visitor opens.")
+        : at ? t("me.texts.helpOther", "What you leave empty here is taken from the version «{lang}».", { lang: langName(V[0].lang) })
+        : t("me.texts.helpFirst", "Visitors see the version in the language of the page they open. Where it is missing, or one of its texts is, they see this one."));
+    }
+    function help(text) { fL.baseHelp = text; fL.classList.remove("is-bad"); sel.removeAttribute("aria-invalid"); fL.help.textContent = text; fL.help.hidden = false; }
+    // keep() liest, was in den Feldern steht, und nicht nur, was der Browser als Tippen meldet: was er selbst ausfüllt, zählt auch. show() zeigt eine andere Fassung darin.
+    function keep() { TEXTS.forEach(function (k) { V[at][k] = fields[k].input.value; }); }
+    function show(i, focus) { at = i; draw(); if (focus !== false && tabs.children[at]) tabs.children[at].focus(); }
+    function which(i, msg) { if (i !== at) show(i, false); bad(fL, msg); }
+
+    TEXTS.forEach(function (k) { fields[k].input.addEventListener("input", say); });
+    sel.addEventListener("change", function () { keep(); V[at].lang = sel.value; draw(); say(); });
+    // Eine zweite Fassung braucht die Sprache der ersten: sonst könnte die Seite nicht sagen, welche welche ist. So steht auch nie mehr als ein Reiter ohne Sprache da.
+    add.addEventListener("click", function () {
+      keep(); for (var i = 0; i < V.length; i++) if (!V[i].lang) return which(i, t("me.texts.sayFirst", "First say which language these texts are in."));
+      V.push({ lang: "", about: "", place: "", bio: "", was: null }); show(V.length - 1, false); sel.focus();
+    });
+    rem.addEventListener("click", function () {
+      keep(); var v = V[at]; if (has(v) && !confirm(t("me.texts.removeAsk", "Remove the version «{lang}»? Its texts are deleted when you save the profile.", { lang: v.lang ? langName(v.lang) : t("me.texts.new", "New language") }))) return;
+      V.splice(at, 1); show(Math.max(0, at - 1)); if (V.length < 2) sel.focus(); say();
+    });
+    var here = V.map(function (v) { return v.lang; }); at = Math.max(0, here.indexOf(openTab !== null && here.indexOf(openTab) >= 0 ? openTab : I.lang)); draw();
+
+    return {
+      el: box,
+      // Was «Save profile» schickt, oder null. Eine Fassung heisst nach ihrer Sprache, auch die erste: hat ein anderes Gerät inzwischen eine andere zur ersten gemacht, trifft
+      // der Text trotzdem die richtige. Nur ohne Sprache, oder wenn gerade ihre Sprache wechselt, stehen die Felder der ersten für sich wie früher (about, place, bio).
+      body: function () {
+        keep(); var out = {}, texts = {}, first = S[0], of = function (s) { return V.filter(function (v) { return v.was === s; })[0]; }, one = of(first), moved = !!one && one.lang !== first.lang;
+        S.forEach(function (s, i) { var v = of(s); if (v && (!i || v.lang === s.lang)) return; if (s.lang) texts[s.lang] = null; else TEXTS.forEach(function (k) { if (s[k]) out[k] = ""; }); });
+        if (moved) out.text_lang = one.lang || null;
+        V.forEach(function (v) {
+          var to = {}, whole = !v.was || (v !== one && v.lang !== v.was.lang); if (whole && !(has(v) && v.lang)) return;   // ganz, weil unter dieser Sprache noch nichts steht oder etwas anderes
+          TEXTS.forEach(function (k) { var x = v[k].trim(); if (whole || x !== v.was[k]) to[k] = x; }); if (!Object.keys(to).length) return;
+          if (v === one && (moved || !v.lang)) Object.keys(to).forEach(function (k) { out[k] = to[k]; }); else texts[v.lang] = to;
+        });
+        if (Object.keys(texts).length) out.texts = texts;
+        return Object.keys(out).length ? out : null;
+      },
+      // Fehlt einer Fassung mit Text die Sprache, geht nichts hinaus: gesagt wird es an ihrem Reiter.
+      missing: function () { keep(); for (var i = 0; V.length > 1 && i < V.length; i++) if (!V[i].lang && has(V[i])) { which(i, t("me.texts.sayWhich", "Say which language these texts are in.")); return true; } return false; },
+      draft: function () { return { V: V, S: S }; },
+      // Gespeichert ist, was beim Senden dastand (sent), nicht, was seither dazukam. Eine Fassung ohne Text behält der Dienst nicht; der Satz dazu nennt sie.
+      sending: function () {
+        keep(); var sent = V.map(function (v) { return { v: v, s: stored(v.lang, v) }; });
+        return function () {
+          var gone = sent.filter(function (x) { return sent.length > 1 && !has(x.s); }), left = sent.filter(function (x) { return gone.indexOf(x) < 0; });
+          S = left.map(function (x) { return x.s; }); gone.forEach(function (x) { x.v.was = null; }); left.forEach(function (x) { x.v.was = x.s; }); if (!S.length) S = [stored("", {})];
+          gone = gone.map(function (x) { return x.s; }).filter(function (s) { return s.lang; });
+          return gone.length ? t("me.texts.dropped", "Without text, and so not kept: {langs}.", { langs: names(gone) }) : "";
+        };
+      }
+    };
   }
   var hub = window.__hub || null;
   function roleWord(r) { for (var i = 0; i < ROLES.length; i++) if (ROLES[i][0] === r) return ROLES[i][1]; return r || ""; }
@@ -177,6 +289,7 @@
   var pageCtl = null;      // der Schalter der Seite, wie sie gerade gezeichnet ist
   var pagePending = [];    // Speicherungen des Schalters ohne Antwort: { want }
   var pageFlash = null;    // ein Satz, den der Schalter nach dem nächsten Zeichnen sagt (ein Name macht die Seite öffentlich)
+  var savedFlash = null;   // ebenso der Satz unter «Save profile» (2026-12-28): die Seite zeichnet sich nach dem Speichern neu, und bis dahin sagte sie nichts dazu
   // Wer die Seite verlässt, bevor sie weiss, ob die letzte Wahl am Schalter gespeichert ist: die Wahl geht in einer
   // Anfrage hinaus, die die Seite überlebt. Sonst bliebe gespeichert, was die Person zuletzt nicht mehr wollte (an aus
   // Versehen, gleich wieder aus, Seite zu). Es hängt an der Wahl, nicht an der laufenden Speicherung: die Wahl kann
@@ -290,6 +403,7 @@
   // Konto: Team, Einladen, Geräte, Daten, Aufklärung, Gefahrenzone. Vorher
   // zwölf gleichrangige Karten, dann Reiter mit Karten; beides Kästen.
   function profile(me) {
+    var was = document.activeElement, onSave = !!savedFlash && !!was && was.type === "submit" && host.contains(was);   // der Knopf geht mit der alten Zeichnung, der Fokus soll auf dem neuen stehen
     host.textContent = ""; target = host; shown = { id: me.id, email: me.email };
     var t = token(), pr = me.profile || {}, team = me.standing === "owner" || me.standing === "reviewer";
     // Das Team hält zurück, was dieses Konto öffentlich gestellt hat (029): { since, reason }, sonst null. Dann stimmt
@@ -305,8 +419,7 @@
     side.appendChild(av);
     side.appendChild(el("h1", "pf__name", me.name || I18N.t("me.id.noName", "No name yet")));
     side.appendChild(el("p", "pf__handle", I18N.t("me.id.since", "{standing} · since {date}", { standing: small(WORDS[me.standing] || me.standing), date: when(me.created) })));
-    if (pr.about) side.appendChild(el("p", "pf__bio", pr.about));
-    if (pr.bio) side.appendChild(el("p", "pf__bio", pr.bio));
+    ["about", "bio"].forEach(function (k) { var x = I18N.textIn(me, k); if (x.text) side.appendChild(I18N.put(el("p", "pf__bio"), x)); });   // in der Sprache der Seite, wo es sie gibt (030)
     var facts = el("div", "pf__facts");
     function fact(icon, node) { var f = el("span", "pf__fact"); f.innerHTML = icon; f.appendChild(node); facts.appendChild(f); }
     var I = { pin: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.5 6-11a6 6 0 1 0-12 0c0 5.5 6 11 6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>',
@@ -314,7 +427,7 @@
               web: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6a15 15 0 0 1 0 16.8 15 15 0 0 1 0-16.8"/></svg>',
               role: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg>',
               mail: '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>' };
-    if (pr.place) fact(I.pin, el("span", null, pr.place));
+    var here = I18N.textIn(me, "place"); if (here.text) fact(I.pin, I18N.put(el("span"), here));
     if (pr.org) fact(I.org, el("span", null, pr.org));
     if (pr.role) fact(I.role, el("span", null, roleWord(pr.role)));
     if (pr.website) { var wa = el("a", null, pr.website.replace(/^https:\/\//, "")); wa.href = pr.website; wa.rel = "noopener"; fact(I.web, wa); }
@@ -342,9 +455,9 @@
     var nameIn = el("input"); nameIn.type = "text"; nameIn.maxLength = 120; nameIn.autocomplete = "name"; nameIn.value = me.name || "";
     var orgIn = el("input"); orgIn.type = "text"; orgIn.maxLength = 200; orgIn.autocomplete = "organization"; orgIn.value = pr.org || "";
     var roleIn = el("select"); ROLES.forEach(function (r) { var o = el("option", null, r[1]); o.value = r[0]; roleIn.appendChild(o); }); roleIn.value = pr.role || "";
-    var placeIn = el("input"); placeIn.type = "text"; placeIn.maxLength = 120; placeIn.autocomplete = "address-level2"; placeIn.value = pr.place || "";
-    var aboutIn = el("textarea"); aboutIn.rows = 2; aboutIn.maxLength = 280; aboutIn.value = pr.about || "";
-    var bioIn = el("textarea"); bioIn.rows = 7; bioIn.maxLength = 4000; bioIn.value = pr.bio || "";
+    var placeIn = el("input"); placeIn.type = "text"; placeIn.maxLength = 120; placeIn.autocomplete = "address-level2";
+    var aboutIn = el("textarea"); aboutIn.rows = 2; aboutIn.maxLength = 280;
+    var bioIn = el("textarea"); bioIn.rows = 7; bioIn.maxLength = 4000;
     var webIn = el("input"); webIn.type = "url"; webIn.maxLength = 200; webIn.placeholder = "https://…"; webIn.value = pr.website || "";
     var contactIn = el("input"); contactIn.type = "email"; contactIn.maxLength = 254; contactIn.autocomplete = "off"; contactIn.value = pr.contact || "";
     var fN = field(I18N.t("me.field.name", "Your name"), nameIn, me.name ? I18N.t("me.edit.nameHelp", "Contributions are published under this name.") : I18N.t("me.edit.nameHelpNew", "Needed before you apply or contribute; publications carry it."));
@@ -493,41 +606,45 @@
     pageFlash = null;
     if (pgFirst) setTimeout(function () { if (pgAlive() && !pgBusy && !pgOut.textContent) pgSay(pgFirst[0], pgFirst[1], pgFirst[2]); }, 300);
     edit.insertBefore(fPg, nf);
-    var fs1 = el("fieldset"); [fN, fO, fR, fP, fA, fB, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
+    var own = typed && typed.id === me.id ? typed : null, tv = textVersions(me, { about: fA, place: fP, bio: fB }, own && own.t, touched);   // was es je Sprache gibt
+    var fs1 = el("fieldset"); [fN, fO, fR, tv.el, fC, fW, fL].forEach(function (f) { fs1.appendChild(f); }); nf.appendChild(fs1);
     var na = el("div", "actions"), nb = el("button", "btn", I18N.t("me.edit.save", "Save profile")); nb.type = "submit"; na.appendChild(nb);
     nf.appendChild(na); var nout = live(); nf.appendChild(nout);
     // Verglichen wird mit dem, was die Felder gleich nach dem Zeichnen zeigen: wer alles zurücknimmt, hat nichts Offenes mehr (K1).
-    var IN = { name: nameIn, org: orgIn, role: roleIn, place: placeIn, about: aboutIn, bio: bioIn, contact: contactIn, website: webIn };
+    var IN = { name: nameIn, org: orgIn, role: roleIn, contact: contactIn, website: webIn };
     function now() { var x = { langs: picker.value() }; Object.keys(IN).forEach(function (k) { x[k] = IN[k].value; }); return x; }
     function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
     var clean = now();
     function changed() { var x = now(), v = {}; Object.keys(x).forEach(function (k) { if (!same(x[k], clean[k])) v[k] = x[k]; }); return Object.keys(v).length ? v : null; }
     function touched() {
-      var before = !!typed, v = changed(); typed = v && { id: me.id, v: v };
+      var before = !!typed, v = changed(), t = tv.body() && tv.draft(); typed = v || t ? { id: me.id, v: v || {}, t: t } : null;
       if (typed && !before) note(nout, "idle", I18N.t("me.portfolio.dirty", "Not saved yet.")); else if (!typed && before) nout.textContent = "";
     }
-    if (typed && typed.id === me.id) {   // die Seite hat sich neu gezeichnet, während hier etwas getippt war
+    if (own) {   // die Seite hat sich neu gezeichnet, während hier etwas getippt war
       Object.keys(IN).forEach(function (k) { if (k in typed.v) IN[k].value = typed.v[k]; }); if (typed.v.langs) picker.set(typed.v.langs);
-      if (!changed()) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
+      if (!changed() && !tv.body()) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
     } else typed = null;
     Object.keys(IN).forEach(function (k) { IN[k].addEventListener("input", touched); }); picker.changed = touched;
+    var flash = savedFlash; savedFlash = null;
+    if (flash) setTimeout(function () { if (!nf.isConnected) return; if (onSave && (!document.activeElement || document.activeElement === document.body)) nb.focus({ preventScroll: true }); if (!nout.textContent) note(nout, "ok", flash); }, 300);
     nf.addEventListener("submit", function (ev) {
       ev.preventDefault(); var v = nameIn.value.trim();
       if (v.length < 2) { bad(fN, I18N.t("me.edit.badName", "At least two characters.")); return; }
       var w = webIn.value.trim(); if (w && !/^https:\/\/\S+$/.test(w)) { bad(fW, I18N.t("me.edit.badWebsite", "An https:// link.")); return; }
       var cmail = contactIn.value.trim(); if (cmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cmail)) { bad(fC, I18N.t("me.edit.badContact", "An e-mail address, or leave it empty.")); return; }
       // Hinaus geht nur, was hier geändert wurde (2026-12-28): sonst schriebe diese Seite über, was inzwischen auf einem anderen Gerät gespeichert wurde.
-      var send = changed(); if (!send) return refresh(nout);
+      if (tv.missing()) return;
+      var send = changed(), texts = tv.body(); if (!send && !texts) return refresh(nout); send = send || {};
       Object.keys(send).forEach(function (k) { if (typeof send[k] === "string") send[k] = send[k].trim(); });
-      var unlock = lock(nb), sent = now(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
-      api("/api/me", { method: "PATCH", body: JSON.stringify(send) })
+      var unlock = lock(nb), sent = now(), stored = tv.sending(); note(nout, "idle", I18N.t("me.saving", "Saving…"));
+      api("/api/me", { method: "PATCH", body: JSON.stringify(Object.assign({}, send, texts)) })
         .then(function (r) {
           unlock();
           if (r.s === 200) {
             // Was der Dienst jetzt hat, ist der neue Stand der Felder, auch wenn sich die Seite gleich nicht neu lesen lässt: wer dann den alten Text wieder hinschrieb,
             // drückte «Save profile», und es ging nichts hinaus (zehnter Leser).
-            Object.keys(send).forEach(function (k) { clean[k] = sent[k]; }); touched();
-            inSign("name", v); pageFlash = !me.name; refresh(nout, SAVED);
+            Object.keys(send).forEach(function (k) { clean[k] = sent[k]; }); var empty = stored(); touched();
+            inSign("name", v); pageFlash = !me.name; savedFlash = [SAVED, empty].filter(Boolean).join(" "); refresh(nout, savedFlash);
           } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
@@ -982,7 +1099,7 @@
   // Anmeldung, solange sie Text hält, der noch nicht gespeichert ist, oder ein anderes Konto angemeldet ist.
   // done: was eben gelungen ist. Bleibt die Seite stehen, steht das zuerst da; vorher sagte sie nur, der Server sei nicht erreichbar, und die Bewerbung war doch da (zehnter Leser).
   function refresh(out, done) {
-    var asked = mine(), stands = function () { return !!out && out.isConnected; }, stay = function (text) { pageFlash = null; note(out, "warn", (done ? done + " " : "") + text); };
+    var asked = mine(), stands = function () { return !!out && out.isConnected; }, stay = function (text) { pageFlash = savedFlash = null; note(out, "warn", (done ? done + " " : "") + text); };
     api("/api/me").then(function (r) {
       var now = token(), tk = now && asked && now.token === asked.token ? now : null;
       if (r.s === 200) {
@@ -995,11 +1112,11 @@
       // Nur 401 heisst, dass die Anmeldung zu Ende ist. Startet der Dienst gerade neu (502), bleibt sie auf dem Gerät: vorher war
       // abgemeldet, wer in diesem Augenblick die Seite öffnete (sechste Durchsicht).
       else if (r.s === 401 && stands() && (window.__typed() || I.otherAccount(token(), shown))) stay(whySentence(r));
-      else if (r.s === 401) { pageFlash = null; if (tk) dropToken(); paintRail(); signedOut({ kind: "idle", text: t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }
+      else if (r.s === 401) { pageFlash = savedFlash = null; if (tk) dropToken(); paintRail(); signedOut({ kind: "idle", text: (done ? done + " " : "") + t("me.expired", "Your sign-in on this device has expired. Ask for a new link.") }); }
       else throw new Error("HTTP " + r.s);
     }).catch(function () {
       if (stands()) { stay(t("me.unreachable", "The platform's server is not reachable right now.")); return; }
-      pageFlash = null; host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
+      pageFlash = savedFlash = null; host.textContent = ""; block(t("me.eyebrow", "Your account"), t("me.notReachable", "Not reachable"), t("me.unreachableDevice", "The platform's server is not reachable right now. What is on this device stays on this device.")); });
   }
 
   // Den Verweis aus der Mail einlösen. ageOk: die Bestätigung des Alters, die eine Einladung braucht (zweite Runde, B2).

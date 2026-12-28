@@ -8,7 +8,7 @@
 //   die Seite könnte sonst nicht sagen, welche welche ist.
 // - Eine Fassung ohne Text gibt es nicht. Wer sie leert, nimmt sie weg; ist es die Hauptfassung, rückt die älteste andere nach.
 // - Gewählt wird je Text: gibt es ihn in der verlangten Sprache, gilt der, sonst der der Hauptfassung (textIn, und auf den
-//   Seiten I18N.version). Eine Übersetzung macht hier niemand, auch keine Maschine.
+//   Seiten I18N.textIn). Eine Übersetzung macht hier niemand, auch keine Maschine.
 import { LANG_CODES } from "./languages.mjs";
 
 export const TEXTS = Object.freeze({ about: 280, place: 120, bio: 4000 });   // was es je Sprache gibt, und wie lang es sein darf
@@ -53,8 +53,9 @@ export function textIn(db, row, key, lang) {
 //                       Gerät eine andere Fassung zur ersten gemacht hat, schreibt so trotzdem in die richtige.
 // Reihenfolge: erst was weggeht, dann die Sprache der Hauptfassung, dann die Texte. So geht in einem Aufruf «die deutsche
 // Fassung weg, und was bisher Englisch hiess, ist Deutsch».
-// Gibt null zurück, wenn der Aufruf nichts davon enthält, sonst { main, others, changed }. changed ist für die Kette und nennt
-// nie eine Sprache: die Kette vergisst nichts, und in welchen Sprachen jemand schrieb, soll eine Löschung nicht überdauern.
+// Gibt null zurück, wenn der Aufruf nichts davon enthält, sonst { main, others, changed, named }. changed ist für die Kette und
+// nennt nie eine Sprache: die Kette vergisst nichts, und in welchen Sprachen jemand schrieb, soll eine Löschung nicht überdauern.
+// named: der Aufruf nennt eine Fassung, auch wenn sich nichts ändert, weil die, die weg soll, schon weg ist.
 export function planTexts(db, actorId, body) {
   const given = (k) => body[k] !== undefined;
   if (!given("text_lang") && !given("texts") && !KEYS.some(given)) return null;
@@ -93,7 +94,7 @@ export function planTexts(db, actorId, body) {
   }
   if (others.size && !lang) throw err(400, "say first which language the texts you have are in");
   if (1 + others.size > MAX_VERSIONS) throw err(400, `at most ${MAX_VERSIONS} languages`);
-  return { main: { text_lang: lang, ...main }, others, changed: [...changed] };
+  return { main: { text_lang: lang, ...main }, others, changed: [...changed], named: Object.keys(sent).length > 0 };
 }
 
 // Schreibt, was planTexts gerechnet hat. Der Aufrufer hält die Transaktion.

@@ -62,7 +62,7 @@
     out.sort(function (a, b) { return a.s - b.s || GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group); });
     var seen = {}; out.forEach(function (it) { seen[it.href] = true; });
     if (server.q === q) {
-      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, tag: orgTag(p), line: p.line || I.t("search.profile", "profile"), href: p.href, s: 2 }); });
+      server.people.forEach(function (p) { if (!seen[p.href]) out.push({ group: "People", title: p.name, tag: orgTag(p), line: p.line || I.t("search.profile", "profile"), lang: p.line_lang, href: p.href, s: 2 }); });
       server.journal.forEach(function (j) { if (!seen[j.href]) out.push({ group: "Journal", title: j.name, tag: orgTag(j), line: j.text, href: j.href, s: 3 }); });
       server.modules.forEach(function (m) { if (!seen[m.href]) out.push({ group: "Modules", title: m.title, line: I.t("search.tag.by", "by {name}", { name: m.kind === "organisation" ? I.t("name.organisation", "{name} (organisation)", { name: m.name }) : m.name }), href: m.href, s: 2 }); });
     }
@@ -82,7 +82,7 @@
       var kopf = el("span", "eyebrow", groupLabel(g)); kopf.setAttribute("aria-hidden", "true"); box.appendChild(kopf);
       byGroup[g].slice(0, 8).forEach(function (it) {
         var a = el("a", "palette__row"); a.href = it.href; a.setAttribute("role", "option"); a.id = "pal-" + rows.length;
-        a.appendChild(el("span", "palette__t", it.title)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(el("span", "palette__l", it.line));
+        a.appendChild(el("span", "palette__t", it.title)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(it.lang ? I.put(el("span", "palette__l"), { text: it.line, lang: it.lang }) : el("span", "palette__l", it.line));
         a.addEventListener("mousemove", function () { setHi(rows.indexOf(a)); });
         box.appendChild(a); rows.push(a);
       });
@@ -95,7 +95,7 @@
     q = q.trim().toLowerCase(); clearTimeout(timer);
     if (q.length < 2) { server = { q: "", people: [], journal: [], modules: [] }; return; }
     timer = setTimeout(function () {
-      fetch("/api/search?q=" + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j) { if (input.value.trim().toLowerCase() !== q) return; server = { q: q, people: j.people || [], journal: j.journal || [], modules: j.modules || [] }; var keep = hi; render(input.value); if (keep >= 0 && keep < rows.length) setHi(keep); }).catch(function () {});
+      fetch("/api/search?q=" + encodeURIComponent(q) + "&lang=" + I.lang).then(function (r) { return r.json(); }).then(function (j) { if (input.value.trim().toLowerCase() !== q) return; server = { q: q, people: j.people || [], journal: j.journal || [], modules: j.modules || [] }; var keep = hi; render(input.value); if (keep >= 0 && keep < rows.length) setHi(keep); }).catch(function () {});
     }, 160);
   }
   function ensureCatalogue(then) {

@@ -1047,15 +1047,18 @@ routes.set("PATCH /api/me", async (ctx) => {
   // Sprache der Oberfläche (i18n, 2026-12-01): en, de oder es; leer oder null löscht die Wahl.
   if (body.ui_lang !== undefined) { const l = parseUiLang(body.ui_lang); if (l === undefined) throw new HttpError(400, "ui_lang must be one of en, de, es"); sets.push("ui_lang = ?"); vals.push(l); changed.push("ui_lang"); }
   if (body.langs !== undefined) { const l = [...new Set((Array.isArray(body.langs) ? body.langs : []).map(x => String(x).toLowerCase()).filter(x => LANG_CODES.has(x)))].slice(0, MAX_LANGS); sets.push("langs = ?"); vals.push(l.length ? l.join(",") : null); changed.push("langs"); }
-  if (!changed.length) throw new HttpError(400, "nothing to change");
-  if (changed.length === 1 && body.public_page === false && ctx.actor.public_page) spendUndo(ctx); else spend(ctx);
-  db.exec("BEGIN IMMEDIATE");   // die Felder und die Fassungen in einem Zug: alles oder nichts
-  try {
-    if (sets.length) db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
-    if (texts) writeTexts(db, ctx.actor.id, texts);
-    db.exec("COMMIT");
-  } catch (e) { db.exec("ROLLBACK"); throw e; }
-  auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
+  // Eine Sprachfassung wegnehmen, die es nicht mehr gibt (ein zweiter Tab war schneller), ist erledigt und kein Fehler: nichts ändert sich, und die Kette bekommt keine Zeile.
+  if (!changed.length && !(texts && texts.named)) throw new HttpError(400, "nothing to change");
+  if (changed.length) {
+    if (changed.length === 1 && body.public_page === false && ctx.actor.public_page) spendUndo(ctx); else spend(ctx);
+    db.exec("BEGIN IMMEDIATE");   // die Felder und die Fassungen in einem Zug: alles oder nichts
+    try {
+      if (sets.length) db.prepare(`UPDATE actors SET ${sets.join(", ")} WHERE id = ?`).run(...vals, ctx.actor.id);
+      if (texts) writeTexts(db, ctx.actor.id, texts);
+      db.exec("COMMIT");
+    } catch (e) { db.exec("ROLLBACK"); throw e; }
+    auditAppend(db, { kind: "profile.update", actor_id: ctx.actor.id, resource: "actor:" + ctx.actor.id, text: "profile fields set: " + changed.join(", ") });
+  }
   const a = withRoles(db, db.prepare("SELECT * FROM actors WHERE id = ?").get(ctx.actor.id));
   send(ctx.res, 200, { ok: true, name: a.name, ui_lang: a.ui_lang || null, public_page: !!a.public_page, profile: { org: a.org || "", role: a.role || "", about: a.about || "", bio: a.bio || "", place: a.place || "", contact: a.contact_email || "", website: a.website || "", langs: a.langs || [] }, text_lang: a.text_lang, texts: readTexts(db, a.id) });
 });
