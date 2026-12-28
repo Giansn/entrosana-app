@@ -67,6 +67,21 @@ test("brett: halb getippter text übersteht das neuzeichnen und wird danach gesp
   assert.equal(p.stored().projects.y.name, "Reading days");
 });
 
+test("brett: ein cursor in einem titel, in dem niemand tippt, überschreibt nichts", async () => {
+  // Der zweite Reiter und die spät geladene Übersetzung ändern den Titel im Speicher, während hier nur der Cursor darin steht.
+  for (const event of ["storage", "entrosana:i18n"]) {
+    const p = await board(two()); p.at("task__content", "x2").focus();
+    p.other((s) => { s.projects.x.tasks[1].content = "Ask all parents"; }); p.fireWindow(event, { key: KEY });
+    const f = p.at("task__content", "x2"); assert.equal(f.value, "Ask all parents", event + ": der alte Titel steht noch da"); assert.equal(p.focused(), f, "der Fokus ist weg");
+    f.blur(); assert.equal(p.stored().projects.x.tasks[1].content, "Ask all parents", event + ": das Verlassen hat den neuen Titel überschrieben");
+  }
+  // Ohne neu zu zeichnen: das Umbenennen einer Karte speichert und übernimmt dabei, was der andere Reiter eben geschrieben hat. Die andere Karte zeigt noch den alten Titel.
+  const p = await board(two()); type(p.at("task__content", "x1"), "Book two buses");
+  p.other((s) => { s.projects.x.tasks[1].content = "Ask everybody"; }); p.at("task__content", "x1").blur();
+  const f = p.at("task__content", "x2"); assert.equal(f.value, "Ask the parents"); f.focus(); f.blur();
+  assert.deepEqual(p.stored().projects.x.tasks.map((t) => t.content), ["Book two buses", "Ask everybody"]); assert.equal(f.value, "Ask everybody", "nach dem Verlassen steht der gespeicherte Titel da");
+});
+
 test("brett: escape holt den alten titel zurück, ein leerer titel bleibt nicht", async () => {
   const p = await board(two());
   let f = p.at("task__content", "x1");

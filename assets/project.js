@@ -548,12 +548,15 @@
      autocomplete «off»: nach «Zurück» füllt der Browser sonst die alten Inhalte der Reihe nach in die neuen Felder, und
      das erste Verlassen eines solchen Feldes speicherte den fremden Titel. */
   function key(n, k) { if ("autocomplete" in n) n.autocomplete = "off"; n.dataset.k = k; return n; }
+  /* __given: was die Seite zuletzt in das Feld eines Titels schrieb; nur was davon abweicht, hat jemand getippt (2026-12-28, dritte Durchsicht). Vorher reichte ein Cursor
+     im Titel: beim Verlassen überschrieb der alte Wortlaut, was ein zweiter Reiter oder die spät geladene Übersetzung inzwischen daraus gemacht hatte. */
+  function byHand(f) { return f.__given === undefined || f.value !== f.__given; }
   function byKey(k) { return k ? [].filter.call(document.querySelectorAll("[data-k]"), function (n) { return n.dataset.k === k; })[0] || null : null; }
   function place(main) {
     var n = document.activeElement; n = (n && n.closest && n.closest("[data-k]")) || n;   // nach einer Wahl liegt der Fokus noch auf dem Eintrag der Liste
     var k = n && n.dataset ? n.dataset.k : null, col = n && n.closest ? n.closest("[data-section]") : null;
     var add = col ? "add:" + col.dataset.section : null, same = main.dataset.project === state.active;
-    var text = k && /^(TEXTAREA|INPUT)$/.test(n.tagName) ? { v: n.value, a: n.selectionStart, b: n.selectionEnd } : null;
+    var text = k && /^(TEXTAREA|INPUT)$/.test(n.tagName) ? { v: byHand(n) ? n.value : null, a: n.selectionStart, b: n.selectionEnd } : null;
     var line = main.querySelector(".addbar__input"), half = line ? line.value : "";   // auch ohne Fokus: wer dazwischen eine Karte abhakt, verlor den angefangenen Titel
     var board = main.querySelector(".board"), left = board ? board.scrollLeft : 0, y = window.scrollY, down = {};
     main.querySelectorAll(".col").forEach(function (c) { down[c.dataset.section] = c.querySelector(".col__body").scrollTop; });
@@ -567,7 +570,7 @@
       var m = byKey(k) || (k && same ? byKey(add) : null);
       if (!m) return;
       if (!same) text = null;   // getippt war es im anderen Projekt: der halbe Name eines gelöschten wurde sonst der des nächsten
-      if (text && m.dataset.k === k && m.value !== text.v) { m.value = text.v; m.dispatchEvent(new Event("input")); }
+      if (text && text.v !== null && m.dataset.k === k && m.value !== text.v) { m.value = text.v; m.dispatchEvent(new Event("input")); }
       m.focus({ preventScroll: true });
       if (text && m.dataset.k === k && m.setSelectionRange) m.setSelectionRange(text.a, text.b);
     };
@@ -645,13 +648,14 @@
      blur statt change: nach einem Neuzeichnen hält der Browser mitgenommenen Text nicht für eine Änderung. */
   var painting = false;
   function inPlace(field, read, write) {
-    function reset() { field.value = read(); I.sending(field)(); field.dispatchEvent(new Event("input")); }   // was dasteht, ist gespeichert
-    field.value = read();
+    function show() { field.value = read(); field.__given = field.value; }
+    function reset() { show(); I.sending(field)(); field.dispatchEvent(new Event("input")); }   // was dasteht, ist gespeichert
+    show();
     field.addEventListener("blur", function () {
       if (painting) return;                             // das Feld fällt gerade weg; sein Text geht mit ins neue
       var v = field.value.trim();
       if (!v) toast(t("project.toast.titleEmpty", "Title can’t be empty"));
-      if (!v || v === read()) reset(); else { write(v); if (field.isConnected) reset(); }
+      if (!v || v === read() || !byHand(field)) reset(); else { write(v); if (field.isConnected) reset(); }
     });
     field.addEventListener("keydown", function (ev) {
       if (ev.key === "Escape") reset();
