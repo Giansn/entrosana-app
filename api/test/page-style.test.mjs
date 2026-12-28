@@ -97,6 +97,7 @@ test("karten: die letzte zeile einer karte bricht um, statt mit «…» zu enden
 test("leiste: die namen der checklisten, die jedes konto von anfang an hat, stehen in jeder sprache ganz da", () => {
   const allowed = /\n\.nav__projects \.navitem__t\{[^}]*-webkit-line-clamp:(\d+); line-clamp:(\d+);/.exec(css); assert.ok(allowed, "die Regel für die Namen hat sich geändert: dieser Test muss neu überlegt werden");
   assert.equal(allowed[1], allowed[2]);
+  assert.match(css, /\n\.nav__projects \.navitem__t\{[^}]*line-height:1\.25; padding-bottom:\.15em; margin-bottom:-\.15em \}/, "ohne den Rand schneidet Firefox der letzten Zeile den Bogen des «g» ab");
   const lines = (name) => name.split(" ").reduce(([n, used], word) => (n && used + 1 + word.length <= 13 ? [n, used + 1 + word.length] : [n + 1, word.length]), [0, 0])[0];
   const first = JSON.parse(/var PROPOSED = (\[[^\]]+\])/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]), books = readdirSync(join(ROOT, "assets", "i18n")).filter((f) => f.endsWith(".json"));
   assert.equal(first.length, 3); assert.ok(books.includes("en.json") && books.includes("de.json")); let seen = 0;
