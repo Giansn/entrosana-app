@@ -359,7 +359,9 @@
       });
     });
     if (own) return false;
-    var was = p.sum, stood = sum(p), full = list.some(function (x) { return x.instructions; });   // die Kopie hat keine Anleitungen
+    // full: die Anleitungen zählen mit. Die Kopie (steps) hat keine. Auf dem Brett zählen sie mit einem Kürzel auch, wenn keine mehr dasteht: wer alle geleert hatte, dessen
+    // Checkliste galt sonst als unberührt (Leser des Managers, 2026-12-28). Ohne Kürzel sieht das aus wie eine aus der Zeit, als es noch keine gab.
+    var was = p.sum, stood = sum(p), full = (!!p.tasks && !!was) || list.some(function (x) { return x.instructions; });
     if (was !== stood && !ours(p, seed, list, title, full)) return false;
     if (waits) { p.sum = stood; return stood !== was; }   // das Kürzel schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
     p[title] = seed.title || "";

@@ -98,6 +98,10 @@ test("meldungen: eine lange adresse in einem satz bricht um, statt die seite sei
   assert.match(rule("p.note, .actions > .fine") || "", /overflow-wrap:anywhere/); assert.doesNotMatch(rule(".note"), /overflow-wrap/);
 });
 
+test("suchfeld: der hinweis auf das kürzel bricht nicht, auch neben einem langen pfad (elfter leser, 2026-12-28)", () => {
+  assert.match(plain, /\.search kbd\{[^}]*white-space:nowrap/);
+});
+
 // Der Pfad oben endete auf einem Tablet in «…» («Handbuch / Anleitungen /…»). Gemessen von 744 bis 1440 px in drei Browsern, beide Sprachen (Manager und Leiste, 2026-12-28).
 test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder seite, in den docs und im atrium; eine seite ohne bereich behält ihren namen", () => {
   assert.ok(plain.includes("@media (min-width:760px) and (max-width:1000px){ .top .crumb i:has(+ b), .top .crumb i + b{ display:none } }"), "die Regel fehlt");
@@ -108,6 +112,8 @@ test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder s
   // Auf dem Brett steht der Name, den die Person gewählt hat: dort bricht der Pfad um wie anderswo, statt in einer Zeile zu enden.
   const shell = read("assets", "project-shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), one = shell.indexOf("\n.top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }"), two = shell.indexOf("@media (min-width:760px) and (max-width:1199.98px){ .top .crumb{ white-space:normal; overflow-wrap:anywhere } }");
   assert.ok(one > 0 && two > one, "die Ausnahme muss nach der Regel stehen");
+  // Bis 1000 px bekommt ihr längstes Wort seinen Platz, statt mitten im Wort zu brechen: das geht nur nach der Regel, die überall bricht.
+  const three = shell.indexOf("@media (min-width:760px) and (max-width:1000px){ .top .crumb{ min-width:min-content; overflow-wrap:normal } }"); assert.ok(three > two, "die engere Regel muss nach der weiteren stehen");
 });
 // Am Telefon und am Tablet stand das Bild eines Profils auf der halben Höhe des Textes daneben (2026-12-28).
 test("öffentliche seite: bis 900 px steht das bild auf der höhe des namens", () => {

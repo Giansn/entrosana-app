@@ -55,7 +55,7 @@ test("zuerst deutsch, dann EN: aus dem gemerkten wörterbuch erkannt; auf einer 
 test("berührt bleibt berührt: häkchen, spalte, wortlaut, reihenfolge, neue und gelöschte karten, alles bleibt zeichen für zeichen", async () => {
   const DEEDS = { "abgehakt": (p) => { Object.assign(p.tasks[2], { checked: true, section_id: "done", completed_at: "2026-12-28T04:00:00.000Z" }); }, "verschoben": (p) => { p.tasks[0].section_id = "in_progress"; },
     "Schritt umgeschrieben": (p) => { p.tasks[1].content += " (Klasse 5b)"; }, "Erklärung umgeschrieben": (p) => { p.tasks[1].description = "Meine Notiz"; }, "Anleitung umgeschrieben": (p) => { p.tasks[1].instructions = "Zuerst Olga fragen"; },
-    "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "Erklärung geleert": (p) => { p.tasks[1].description = ""; }, "Projekt umbenannt": (p) => { p.name = "Unser Modul"; }, "umgereiht": (p) => { [p.tasks[0].order, p.tasks[1].order] = [1, 0]; },
+    "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "alle Anleitungen geleert": (p) => { p.tasks.forEach((x) => { x.instructions = ""; }); }, "Erklärung geleert": (p) => { p.tasks[1].description = ""; }, "Projekt umbenannt": (p) => { p.name = "Unser Modul"; }, "umgereiht": (p) => { [p.tasks[0].order, p.tasks[1].order] = [1, 0]; },
     "Karte dazu": (p) => { p.tasks.push({ ...p.tasks[0], id: "neu", content: "Turnhalle reservieren", order: 99 }); }, "Karte weg": (p) => { p.tasks.pop(); }, "Karte ersetzt": (p) => { p.tasks[3] = { ...p.tasks[3], id: "neu", content: "Eigene Karte" }; },
     "Marke": (p) => { p.tasks[0].labels = ["Mai"]; }, "Termin": (p) => { p.tasks[0].due = { date: "2027-01-10" }; }, "Dringlichkeit": (p) => { p.tasks[0].priority = 4; }, "Unterkarte": (p) => { p.tasks[1].parent_id = p.tasks[0].id; }, "ein Feld von morgen": (p) => { p.tasks[0].note = "wichtig"; } };
   for (const [from, to] of [["en", "de"], ["de", "en"]]) for (const what of Object.keys(DEEDS)) {
@@ -249,13 +249,13 @@ test("ein schritt, der umgeschrieben wörtlich wie unserer in der anderen sprach
   assert.ok(tried > 20, "zu wenige Stellen, an denen sich die Sprachen unterscheiden: " + tried);
 });
 
-// Ein Wörterbuch, das erst kommt, wenn der Test es will; bis dahin wartet die Seite, nach einer Sekunde steht sie englisch da.
+// Ein Wörterbuch, das erst kommt, wenn der Test es will; bis dahin wartet die Seite; was Skripte zeichnen, steht nach drei Sekunden englisch da.
 const late = () => { let come; const answer = new Promise((ok) => { come = () => ok([200, DE]); }); return { come, rest: { book: false, clock: true, api: { "GET /assets/i18n/de.json": () => answer } } }; };
 
 test("record trail: was ein anderer reiter schreibt, solange das wörterbuch unterwegs ist, bleibt; vor und nach der wartezeit", async () => {
   const id = "tools/000", LATER = new Date(Date.now() + 30 * 86400e3).toISOString(), sealed = () => ({ crypto: sealing().crypto, TextEncoder });
   const step = (s, i) => ({ id: "t" + i, content: s.t, description: s.n || "", priority: 1, due: null, labels: [], parent_id: null, section_id: null, child_order: i, checked: false, added_at: "2026-12-28T03:00:00.000Z", completed_at: null, instructions: "", note: "" });
-  for (const wait of [0, 1500]) {
+  for (const wait of [0, 3500]) {
     const b = sameBrowser({ "entrosana-app:token": JSON.stringify({ token: "t", expires: LATER, ui_lang: "de" }), "entrosana-proposed:v2": "1",
       [HUB]: JSON.stringify({ created: "2026-12-28T03:00:00.000Z", projects: { [id]: { id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps: SEEDS[id].steps.map(step) } }, records: [] }) });
     const book = late(), p = await visit(b, "de", { ...book.rest, hosts: [], path: "/workspace", globals: sealed() }); await p.advance(wait);
@@ -270,10 +270,10 @@ test("record trail: was ein anderer reiter schreibt, solange das wörterbuch unt
 });
 
 test("kommt das wörterbuch erst nach der wartezeit, folgen leiste und brett noch auf derselben seite, und ein häkchen danach gilt der deutschen checkliste", async () => {
-  const b = sameBrowser(); await visit(b, "en"); let book = late(), p = await visit(b, "de", book.rest); await p.advance(1100);
+  const b = sameBrowser(); await visit(b, "en"); let book = late(), p = await visit(b, "de", book.rest); await p.advance(3100);
   const named = (q, l) => THREE.every((id) => q.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, l)[0]).length === 1);
-  assert.ok(named(p, "en"), "nach einer Sekunde steht die Leiste englisch da"); book.come(); await p.settle(); assert.ok(named(p, "de"), "die Leiste folgt"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
-  const c = sameBrowser(); await visit(c, "en"); await open(c, "en", "?p=hub%2F006"); book = late(); p = await open(c, "de", "", book.rest); await p.advance(1100); assert.deepEqual(shown(p), steps("hub/006", "en"));
+  assert.ok(named(p, "en"), "nach drei Sekunden steht die Leiste englisch da"); book.come(); await p.settle(); assert.ok(named(p, "de"), "die Leiste folgt"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
+  const c = sameBrowser(); await visit(c, "en"); await open(c, "en", "?p=hub%2F006"); book = late(); p = await open(c, "de", "", book.rest); await p.advance(3100); assert.deepEqual(shown(p), steps("hub/006", "en"));
   book.come(); await p.settle(); assert.deepEqual(shown(p), steps("hub/006", "de"), "das Brett folgt"); assert.ok(named(p, "de"));
   ticks(p)[0].click(); await p.settle(); await p.advance(2000); assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "de")); assert.equal(board(c).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
 });
@@ -282,7 +282,7 @@ test("kommt das wörterbuch erst nach der wartezeit, folgen leiste und brett noc
 test("kommt das wörterbuch erst nach der wartezeit, folgen auch arbeitsplatz, übersicht, checklisten zum öffnen und record trail; der fokus bleibt auf seinem knopf", async () => {
   const w = (key) => DE[key].text, html = readFileSync(join(ROOT, "index.html"), "utf8"), says = (p, id) => p.all((n) => n.getAttribute("id") === id)[0].textContent, go = (p, words) => p.all((n) => n.tag === "a" && words.includes(n.textContent));
   const add = (body, make) => { for (const id of ["greeting-resume", "lede-resume-one", "lede-resume-many", "lede-resume", "greeting-suggest", "lede-suggest"]) { const m = html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>([^<]*)<')), key = (m[0].match(/data-i18n="([^"]+)"/) || [])[1], n = make(m[1], { id, ...(key ? { "data-i18n": key } : {}) }); n.textContent = m[2]; body.appendChild(n); } };
-  const slow = async (b, rest) => { const book = late(), p = await visit(b, "de", { ...book.rest, ...rest }); await p.advance(1100); return [p, async () => { book.come(); await p.settle(); }]; };
+  const slow = async (b, rest) => { const book = late(), p = await visit(b, "de", { ...book.rest, ...rest }); await p.advance(3100); return [p, async () => { book.come(); await p.settle(); }]; };
   const three = sameBrowser(); await visit(three, "en"); let [p, come] = await slow(three, { add }); const OPEN = ["Open", w("app.workspace.open")];   // nur Vorschläge
   assert.equal(says(p, "greeting-resume"), "Projects you can join"); go(p, OPEN)[1].focus(); const was = p.focused(); await come();
   assert.equal(says(p, "greeting-resume"), w("page.workspace.projectsYouCanJoin")); assert.equal(says(p, "lede-resume"), w("page.workspace.threeThingsTheHub")); assert.deepEqual(go(p, OPEN).map((n) => n.textContent), THREE.map(() => OPEN[1]));
@@ -458,7 +458,20 @@ test("lädt das wörterbuch nicht, bleibt eine unberührte deutsche checkliste d
 
 test("kommt das wörterbuch erst nach der wartezeit, zeichnet das brett neu, auch wo keine checkliste umzustellen ist", async () => {
   const b = sameBrowser(); await visit(b, "en"); const s = board(b), mine = { ...s.projects["hub/006"], id: "own", seed: null, name: "Schulfest" }; delete mine.sum; s.projects = { own: mine }; s.active = "own"; b.storage[BOARD] = JSON.stringify(s);
-  const late_ = late(), p = await open(b, "de", "?p=own", late_.rest); await p.advance(1100); const words = (t) => p.text().includes(t), [en, de] = [["Details", DE["project.task.details"].text], ["Pending", DE["project.lane.pending"].text]][1];
+  const late_ = late(), p = await open(b, "de", "?p=own", late_.rest); await p.advance(3100); const words = (t) => p.text().includes(t), [en, de] = [["Details", DE["project.task.details"].text], ["Pending", DE["project.lane.pending"].text]][1];
   assert.ok(words(en) && !words(de), "nach einer Sekunde steht das Brett englisch da: " + p.text().slice(0, 300)); const before = b.storage[BOARD]; late_.come(); await p.settle();
   assert.ok(words(de) && !words(en), "das Brett ist nicht neu gezeichnet: " + p.text().slice(0, 300)); assert.equal(b.storage[BOARD], before);
+});
+
+// Der Leser des Managers (2026-12-28): eine Checkliste mit «Sie» und ohne Kürzel; Reiter 1, englisch, liest sie, solange der Browser noch kein deutsches Wörterbuch hat. In Reiter 2
+// tippt jemand Titel und Erklärung, und bevor Reiter 1 davon hört, wird dort etwas getan. Dann schrieb Reiter 1 unsere alten Texte über die getippten.
+test("zwei reiter: kam das wörterbuch erst nach dem lesen, gilt der neue wortlaut unserer texte nicht als änderung von hier, und was im anderen reiter getippt ist, bleibt", async () => {
+  for (const id of ALL) for (const l of ["en", "de"]) {
+    const search = "?p=" + encodeURIComponent(id), b = yesterday(), one = await open(b, l, search, { book: false, ...(l === "de" ? { api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } } : {}) }); if (l === "de") await one.advance(3100);
+    assert.deepEqual(texts(board(b).projects[id]), then(id), id + ": ohne Wörterbuch bleibt sie, wie sie ist"); assert.ok(ticks(one).length, "das Brett ist gezeichnet");
+    const c = sameBrowser({ ...b.storage }); await open(c, "de", search); const s = board(c), x = s.projects[id].tasks[1]; x.content = "Mein eigener Titel"; x.description = "Meine eigene Erklärung"; const typed = texts(s.projects[id]);
+    b.storage[BOARD] = JSON.stringify(s); b.storage[BOOK] = c.storage[BOOK];   // ohne «storage»: davon hat Reiter 1 noch nichts gehört
+    ticks(one)[0].click(); await one.settle(); await one.advance(2000); const p = board(b).projects[id];
+    assert.deepEqual(texts(p), typed, `${id}, Reiter 1 auf ${l}: das Getippte ist weg`); assert.equal(p.tasks.filter((t) => t.checked).length, 1, "das Häkchen von hier gilt auch");
+  }
 });

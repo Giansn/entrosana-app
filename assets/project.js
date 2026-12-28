@@ -118,10 +118,13 @@
      - Nimmt der Browser nichts an (voll oder gesperrt), steht das über dem Brett. Vorher sah die Karte gespeichert aus.
        Ist wieder Platz, wird es nachgeholt, solange die Seite offen ist (again).
      - Was sich nicht lesen lässt, wird beiseitegelegt und nicht überschrieben. */
-  var seen = null, unsaved = false, locked = false, waiting = null;
+  /* stood: derselbe Stand, so wie dieser Reiter ihn damals las. Aus seen noch einmal gelesen, stünde er heute vielleicht anders da: kam dazwischen das Wörterbuch,
+     erkennt read() unsere eigenen Texte und stellt sie um, hier aber stehen noch die alten. Der Unterschied galt als Änderung von hier, und ein Häkchen schrieb sie
+     über das, was im anderen Reiter getippt war (Leser des Managers, 2026-12-28). */
+  var seen = null, stood = null, unsaved = false, locked = false, waiting = null;
   /* Eine unberührte Checkliste steht hier in der Sprache dieser Seite, auch wenn ein zweiter Reiter sie in seiner gespeichert hat (2026-12-28, zweite
      Durchsicht). Vorher wurden die Karten auf einer englischen Seite deutsch, und ein Häkchen darauf hielt sie so fest. Jeder gelesene Stand geht hier
-     durch, auch der, mit dem store() vergleicht: sonst gälte die andere Sprache als Änderung von hier. */
+     durch, auch der, mit dem store() vergleicht (stood): sonst gälte die andere Sprache als Änderung von hier. */
   function read(raw) {
     var b = migrate(JSON.parse(raw));
     if (window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage(b.projects);
@@ -130,9 +133,9 @@
   function load() {
     var raw = null;
     try { raw = localStorage.getItem(KEY); } catch (e) { return none(); }
-    seen = raw;
+    seen = raw; stood = null;
     if (raw) {
-      try { return read(raw); } catch (e) {
+      try { var b = read(raw); stood = JSON.stringify(b); return b; } catch (e) {
         try { localStorage.setItem(KEY + ":unreadable", raw); } catch (e2) { locked = true; }
         return none();
       }
@@ -178,11 +181,11 @@
   function store() {
     var came = false;
     try {
-      var raw = localStorage.getItem(KEY), now = null;
-      if (raw && (raw !== seen || locked)) { try { now = read(raw); } catch (e) {} }
+      var raw = localStorage.getItem(KEY), now = null, there = null;
+      if (raw && (raw !== seen || locked)) { try { now = read(raw); there = JSON.stringify(now); } catch (e) {} }
       if (locked) { if (raw && !now) localStorage.setItem(KEY + ":unreadable", raw); locked = false; }   // ohne Platz wirft es: dann bleibt alles, wie es ist
       if (now) {
-        var base = none(); try { base = read(seen); } catch (e) {}
+        var base = stood ? JSON.parse(stood) : none();
         Object.keys(state.projects).forEach(function (id) {
           var old = has(base.projects, id);
           if (old && !has(now.projects, id)) return;      // dort gelöscht
@@ -191,10 +194,10 @@
         });
         if (has(now.projects, state.active)) now.active = state.active;
         else if (state.active) setTimeout(removed, 0);     // nach der Meldung dessen, der gerade speichert
-        state = now; seen = raw; came = true;              // seen auch dann, wenn das Schreiben scheitert: was dort stand, ist jetzt hier
+        state = now; seen = raw; stood = there; came = true;              // seen auch dann, wenn das Schreiben scheitert: was dort stand, ist jetzt hier
       }
       var text = JSON.stringify(state);
-      localStorage.setItem(KEY, text); seen = text; unsaved = false;
+      localStorage.setItem(KEY, text); seen = stood = text; unsaved = false;
     } catch (e) { unsaved = true; }
     // Nicht nur auf ein Zeichen von aussen warten: Platz kann es auch geben, ohne dass ein anderer Reiter etwas ändert.
     clearTimeout(waiting); waiting = unsaved ? setTimeout(again, 5000) : null;
