@@ -1406,8 +1406,8 @@ html{ scrollbar-gutter:stable }
 .filters button.is-on{ color:var(--btn-fg); background:var(--seal); border-color:var(--seal) }
 
 /* ------------------------------------------------------------ Unterseite */
-.mod__back{ font-size:var(--step--1); color:var(--muted); text-decoration:none }
-.mod__back:hover{ color:var(--ink-2) }
+.mod__back{ font-size:var(--step--1); color:var(--ink-2); text-decoration:none }   /* nicht --muted: auf dem hellsten Stück des Grundes, oben auf dem Telefon, fehlte ihm ein Hauch (4.496 statt 4.5; 2026-12-28) */
+.mod__back:hover{ color:var(--ink) }
 .mod__lede{ font-size:var(--step-1); color:var(--ink-2); max-width:56ch; margin:.4rem 0 0 }
 .facts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 var(--gap-grid) }
 @media (max-width:759.98px){ .facts{ grid-template-columns:minmax(0,1fr) } }
