@@ -48,6 +48,8 @@ export function textIn(db, row, key, lang) {
 // Stundengrenze, dann schreibt writeTexts alles in einem Zug.
 //   about, place, bio   die Hauptfassung, wie immer; mehr kennt eine Seite von früher nicht, und mehr ändert sie nicht
 //   text_lang           die Sprache der Hauptfassung; null oder "" heisst wieder unbekannt
+//   text_lang_was       welche Sprache die Hauptfassung nach dem Wissen der Seite hat. Alle vier Felder darüber meinen «die erste», welche das auch ist: hat ein anderes
+//                       Gerät inzwischen eine andere dazu gemacht, träfen sie den falschen Text. Dann wird nichts geschrieben (409), und die Seite liest neu.
 //   texts               { de: { bio: "…" }, es: null }: je Sprache nur, was sich ändert; null nimmt die Fassung weg. Eine Sprache
 //                       meint die Fassung, die sie trägt, auch die Hauptfassung. Eine Seite, die offen war, während ein anderes
 //                       Gerät eine andere Fassung zur ersten gemacht hat, schreibt so trotzdem in die richtige.
@@ -60,6 +62,7 @@ export function planTexts(db, actorId, body) {
   const given = (k) => body[k] !== undefined;
   if (!given("text_lang") && !given("texts") && !KEYS.some(given)) return null;
   const changed = new Set(), row = db.prepare("SELECT text_lang, about, place, bio FROM actors WHERE id = ?").get(Number(actorId));
+  if (given("text_lang_was") && (body.text_lang_was || null) !== (row.text_lang || null)) throw err(409, "another version of your texts comes first by now; read your profile again");
   const main = version(row), others = new Map(rowsOf(db, actorId).map((r) => [r.lang, { ...version(r), created: r.created }]));
   let lang = row.text_lang || null;
   const put = (v, values) => { for (const k of KEYS) if (values[k] !== undefined) { v[k] = text(values[k], TEXTS[k]); changed.add(k); } };

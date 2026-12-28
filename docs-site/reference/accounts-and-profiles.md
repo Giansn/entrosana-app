@@ -33,6 +33,7 @@ Everything about the signed-in account, its public page, journal, applications a
 | `place` | up to 120 |
 | `text_lang` | the language `about`, `place` and `bio` are in: a language code from the entrosana platform's list; `null` or an empty string says that it is not known. 400 if another version already has this language |
 | `texts` | `about`, `place` and `bio` in further languages, by language code: `{"de": {"bio": "…"}, "es": null}`. What is absent stays as it is, `null` removes a version, and the code in `text_lang` means the first version. Up to five versions together; without `text_lang` there can be no second one |
+| `text_lang_was` | optional: the language the first version had when you last read it, or `null`. If another version comes first by now, the answer is 409 and nothing is written; without this field, `about`, `place`, `bio` and `text_lang` go to whichever version is first |
 | `contact` | an e-mail address for the public page and nothing after it, so no `?subject=…` or `?cc=…`; one at entrosana is for the team, and a word that mixes two alphabets is refused as in a name |
 | `website` | an `https://` address, by the rule for a link's `url` in [Portfolio: button, links, works, sections, kind of page](#portfolio-button-links-works-sections-kind-of-page) |
 | `langs` | an array of language codes from the entrosana platform's list |

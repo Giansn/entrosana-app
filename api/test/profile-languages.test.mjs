@@ -20,21 +20,26 @@ const EN = { about: "Head teacher", place: "Biel", bio: "I teach outdoors." }, G
 // Eine neue Fassung schickt nur, was darin steht.
 const written = (v) => Object.fromEntries(Object.entries(v).filter(([, x]) => x));
 
-// Das Konto von Anna und eine Seite davon. have: was schon gespeichert ist. sent: was die Seite schickt. device(body): ein anderes Gerät speichert. gate: hält die Antwort auf,
+// Ein Feld nach seiner Beschriftung.
+const field = (a, name) => { const l = a.p.all((n) => n.tag === "label" && n.textContent.startsWith(name))[0]; assert.ok(l, "kein Feld " + name); return a.p.document.getElementById(l.htmlFor); };
+
+// Das Konto von Anna und eine Seite davon. have: was schon gespeichert ist. sent: was die Seite schickt; welche erste Fassung sie dabei nennt (text_lang_was), steht in was. device(body): ein anderes Gerät speichert. lost: gespeichert wird, aber die Antwort kommt nie an. before: der Dienst ist der von vor den Fassungen (nach einem Weg zurück). gate: hält die Antwort auf,
 // bis der Test sie freigibt. after: was statt des Kontos kommt, wenn die Seite nach dem Speichern liest.
 async function account(t, { have = null, words = null, confirm = () => true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "entrosana-langs-")), { db } = open(join(dir, "x.sqlite")); t.after(() => { db.close(); removeDir(dir); });
   const id = Number(db.prepare("INSERT INTO actors(kind, created, email, name, confirmed) VALUES ('email', ?, 'anna@example.org', 'Anna Meier', ?)").run("2026-12-01T10:00:00.000Z", "2026-12-01T10:00:00.000Z").lastInsertRowid);
   let clock = Date.parse("2026-12-02T10:00:00.000Z"); const device = (body) => writeTexts(db, id, planTexts(db, id, body), new Date(clock += 1000).toISOString()); if (have) device(have);
-  const a = { sent: [], asked: [], gate: null, after: null, device }, rest = { org: "", role: "", contact: "", website: "", langs: [] };
+  const a = { sent: [], was: [], asked: [], gate: null, after: null, lost: false, before: false, device }, rest = { org: "", role: "", contact: "", website: "", langs: [] };
   const me = () => { const r = db.prepare("SELECT text_lang, about, place, bio FROM actors WHERE id = ?").get(id);
     return { id, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "contributor", slug: "anna_meier", ui_lang: null, public_page: false, avatar: "x", application: null,
       profile: { ...rest, about: r.about || "", bio: r.bio || "", place: r.place || "" }, text_lang: r.text_lang, texts: readTexts(db, id) }; };
   a.stored = () => { const m = me(); return { lang: m.text_lang, main: { about: m.profile.about, place: m.profile.place, bio: m.profile.bio }, texts: m.texts }; };
   const p = a.p = await page({ script: ["assets/portfolio.js", "assets/me.js"], hosts: ["me"], path: "/me", words, store: { [TOKEN]: JSON.stringify({ token: "tok", expires: LATER, id, name: "Anna Meier", email: "anna@example.org", standing: "contributor" }) },
     globals: { __languages: LANGS, confirm: (x) => { a.asked.push(x); return confirm(); } }, api: {
-      "GET /api/me": () => (a.after && a.sent.length ? a.after() : [200, me()]),
-      "PATCH /api/me": async (r) => { a.sent.push(r.body); if (a.gate) await a.gate; try { const plan = planTexts(db, id, r.body); if (plan) writeTexts(db, id, plan, new Date(clock += 1000).toISOString()); for (const k in rest) if (k in r.body) rest[k] = r.body[k]; return [200, { ok: true, name: "Anna Meier" }]; } catch (e) { return [e.status, { error: e.message }]; } },
+      "GET /api/me": () => (a.after && a.sent.length ? a.after() : [200, a.before ? { ...me(), text_lang: undefined, texts: undefined } : me()]),
+      "PATCH /api/me": async (r) => { const { text_lang_was, ...rest_ } = r.body; a.sent.push(rest_); a.was.push(text_lang_was); if (a.gate) await a.gate;
+        if (a.before) { let n = 0; for (const [k, x] of Object.entries(r.body)) if (["about", "place", "bio"].includes(k)) { n++; db.prepare(`UPDATE actors SET ${k} = ? WHERE id = ?`).run(x || null, id); } else if (k in rest) { n++; rest[k] = x; } return n ? [200, { ok: true, name: "Anna Meier" }] : [400, { error: "nothing to change" }]; }
+        try { const plan = planTexts(db, id, r.body); if (plan) writeTexts(db, id, plan, new Date(clock += 1000).toISOString()); for (const k in rest) if (k in r.body) rest[k] = r.body[k]; if (a.lost) return Promise.reject(new Error("offline")); const m = me(); return [200, { ok: true, name: "Anna Meier", text_lang: m.text_lang, texts: m.texts }]; } catch (e) { return [e.status, { error: e.message }]; } },
       "DELETE /api/me/avatar": () => [200, { ok: true }], "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
       "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], "GET /api/me/portfolio": () => [200, { ok: true, kind: "person", portfolio_url: "", sections: [], links: [], works: [] }] } });
   assert.deepEqual(p.errors, []);
@@ -78,7 +83,9 @@ test("zuerst steht die fassung in der sprache der seite da, sonst die erste; mit
   let a = await account(t, { have }); assert.deepEqual([a.names(), a.on()], [["English", "Español", "Deutsch"], "English"]); a = await account(t, { have, words: DE }); assert.deepEqual([a.on(), a.shows()], ["Deutsch", GERMAN]);
   a = await account(t, { have: { ...EN, text_lang: "en", texts: { es: { about: "Directora" } } }, words: DE }); assert.equal(a.on(), "English"); assert.match(a.says(), /^Wer deine Seite öffnet, sieht die Fassung in der Sprache der Seite, sonst diese\./);
   a = await account(t, { have }); a.tabs()[0].focus(); assert.deepEqual([key(a, "ArrowRight"), key(a, "ArrowRight"), key(a, "ArrowRight"), key(a, "ArrowLeft"), key(a, "Home"), key(a, "End")], [[true, "Español"], [true, "Deutsch"], [true, "English"], [true, "Deutsch"], [true, "English"], [true, "Deutsch"]]);
-  assert.deepEqual([key(a, "a"), key(a, "ArrowLeft", { altKey: true })], [[false, "Deutsch"], [false, "Deutsch"]]); assert.deepEqual(a.tabs().map((x) => x.tabIndex), [-1, -1, 0]); assert.equal(a.open(), false, "wechseln ist keine Änderung");
+  assert.deepEqual([key(a, "a"), key(a, "ArrowLeft", { altKey: true })], [[false, "Deutsch"], [false, "Deutsch"]]); assert.deepEqual(a.tabs().map((x) => x.tabIndex), [-1, -1, 0]); // Was der Browser selbst in ein Feld schreibt, meldet er nicht als Tippen. Auch das geht nicht verloren, weder mit der Pfeiltaste noch beim Wählen der Sprache.
+  a.about().value = "Ausgefüllt"; a.tabs()[2].focus(); key(a, "ArrowRight"); assert.equal(a.shows().about, EN.about); key(a, "End"); assert.equal(a.shows().about, "Ausgefüllt"); a.place().value = "Biel"; a.choose("it"); assert.deepEqual([a.on(), a.shows()], ["Italiano", { ...GERMAN, about: "Ausgefüllt", place: "Biel" }]);
+  a.choose("de"); a.p.type(a.about(), GERMAN.about); a.p.type(a.place(), ""); assert.equal(a.open(), false, "wechseln ist keine Änderung");
 });
 
 test("eine fassung wegnehmen fragt nur, wenn etwas darin steht, und gilt erst mit «Save profile»; geht die erste weg, rückt die nächste nach", async (t) => {
@@ -122,9 +129,89 @@ test("neu gezeichnet: das getippte bleibt in jeder fassung; was ein anderes ger�
   const c = await account(t, { have: EN }); c.p.type(c.about(), "Head"); c.device({ text_lang: "en" }); await c.redraw(); assert.deepEqual([c.sel().value, c.shows().about, c.open()], ["en", "Head", true]); await c.save(); assert.deepEqual(c.sent, [{ texts: { en: { about: "Head" } } }]);
 });
 
+test("bleibt eine einzige fassung übrig, deren sprache niemand mehr oder noch niemand sagt, wird sie die erste, mit ihrem ganzen text", async (t) => {
+  const a = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); a.tab("English"); a.remove(); a.choose(""); assert.deepEqual([a.tabs().length, a.shows()], [0, GERMAN]); await a.save();
+  assert.deepEqual(a.stored(), { lang: null, main: GERMAN, texts: {} }, "was im Formular steht, ist gespeichert"); assert.deepEqual(a.sent, [{ texts: { en: null, de: null }, text_lang: null, ...GERMAN }]); assert.deepEqual([a.shows(), a.open()], [GERMAN, false]);
+  // Eine neue, und die einzige andere geht weg.
+  const b = await account(t, { have: { ...EN, text_lang: "en" } }); b.add(); b.p.type(b.about(), "Neu"); b.tab("English"); b.remove(); assert.equal(b.tabs().length, 0); await b.save(); assert.deepEqual(b.stored(), { lang: null, main: { about: "Neu", place: "", bio: "" }, texts: {} });
+  // Hat ein anderes Gerät inzwischen eine Fassung dazugelegt, lehnt der Dienst ab, und nichts ist verloren.
+  const c = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); c.tab("English"); c.remove(); c.choose(""); c.device({ texts: { es: { about: "Directora" } } }); const was = c.stored(); await c.save(); assert.match(c.out(), /^Not saved: say first which language/); assert.deepEqual([c.stored(), c.shows(), c.open()], [was, GERMAN, true]);
+});
+
+test("getippt in einer neuen fassung, deren sprache noch niemand gesagt hat: auch das gilt als offen und übersteht ein neuzeichnen", async (t) => {
+  const a = await account(t, { have: { ...EN, text_lang: "en" } }); a.add(); assert.equal(a.open(), false, "ein leerer Reiter ist nichts Offenes"); a.p.type(a.bio(), "Zuerst getippt."); assert.equal(a.open(), true); assert.equal(a.out(), "Not saved yet.");
+  await a.redraw(); assert.deepEqual([a.names(), a.open()], [["English", "New language"], true]); a.tab("New language"); assert.equal(a.shows().bio, "Zuerst getippt."); await a.save(); assert.deepEqual(a.sent, []); assert.equal(a.says(), "Say which language these texts are in.");
+  a.choose("de"); await a.save(); assert.deepEqual(a.sent, [{ texts: { de: { bio: "Zuerst getippt." } } }]); assert.equal(a.open(), false);
+});
+
 test("zwei tabs legen dieselbe sprache an: ein leeres feld des zweiten löscht nicht, was der erste gespeichert hat", async (t) => {
   const a = await account(t, { have: { ...EN, text_lang: "en" } }); a.add(); a.choose("de"); a.p.type(a.about(), "Zwei"); a.device({ texts: { de: { about: "Eins", bio: "Aus dem ersten." } } });
   await a.save(); assert.deepEqual(a.sent, [{ texts: { de: { about: "Zwei" } } }]); assert.deepEqual(a.stored().texts, { de: { about: "Zwei", place: "", bio: "Aus dem ersten." } }); assert.equal(a.shows().bio, "Aus dem ersten.");
+});
+
+test("eine fassung weggenommen und in derselben sprache neu angelegt, oder zwei sprachen vertauscht: vom alten text bleibt nichts stehen", async (t) => {
+  const have = { ...EN, text_lang: "en", texts: { de: GERMAN, es: { about: "Directora", place: "Biel/Bienne" } } }, a = await account(t, { have });
+  a.tab("Deutsch"); a.remove(); a.add(); a.choose("de"); a.p.type(a.about(), "Neu"); await a.save(); assert.deepEqual(a.stored().texts.de, { about: "Neu", place: "", bio: "" }, "die Biographie von vorher ist gelöscht, wie die Frage es sagte"); assert.deepEqual(a.sent, [{ texts: { de: { about: "Neu", place: "", bio: "" } } }]);
+  // Dasselbe mit der ersten.
+  const b = await account(t, { have }); b.tab("English"); b.remove(); b.add(); b.choose("en"); b.p.type(b.about(), "New"); await b.save(); assert.deepEqual(b.stored(), { lang: "en", main: { about: "New", place: "", bio: "" }, texts: { de: GERMAN, es: { about: "Directora", place: "Biel/Bienne", bio: "" } } });
+  // Zeichnet sich die Seite dazwischen neu, kommt der alte Text auch nicht wieder. Hat dagegen ein anderes Gerät die Sprache eben erst angelegt, steht dessen Text in den Feldern, die hier leer sind.
+  const d = await account(t, { have }); d.tab("Deutsch"); d.remove(); d.add(); d.choose("de"); d.p.type(d.about(), "Neu"); await d.redraw(); assert.deepEqual([d.on(), d.shows()], ["Deutsch", { about: "Neu", place: "", bio: "" }]); await d.save(); assert.deepEqual(d.stored().texts.de, { about: "Neu", place: "", bio: "" });
+  const e = await account(t, { have: { ...EN, text_lang: "en" } }); e.add(); e.choose("de"); e.p.type(e.about(), "Neu"); e.device({ texts: { de: GERMAN } }); await e.redraw(); assert.deepEqual(e.shows(), { ...GERMAN, about: "Neu" });
+  // Vertauscht, über eine dritte Sprache: jede Sprache hat danach genau den Text der anderen.
+  const c = await account(t, { have }); c.tab("Deutsch"); c.choose("fr"); c.tab("Español"); c.choose("de"); c.tab("Français"); c.choose("es"); await c.save(); assert.deepEqual(c.stored().texts, { de: { about: "Directora", place: "Biel/Bienne", bio: "" }, es: GERMAN }); assert.deepEqual(c.stored().main, EN);
+});
+
+test("hat ein anderes gerät inzwischen eine andere fassung zur ersten gemacht, trifft hier nichts den falschen text: das getippte bleibt, und ein zweites «Save profile» speichert es an seinem ort", async (t) => {
+  const have = { ...EN, text_lang: "en", texts: { de: GERMAN } }, KEPT = /^Not saved yet: what you typed here is still only on this page\.$/;
+  // Hier die erste umbenannt und darin getippt, dort die erste weggenommen: Deutsch ist jetzt die erste, und ihr Text bleibt, wie er ist.
+  const a = await account(t, { have }); a.tab("English"); a.choose("it"); a.p.type(a.about(), "Capo"); a.device({ texts: { en: null } }); await a.save(); assert.deepEqual([a.was, a.stored()], [["en"], { lang: "de", main: GERMAN, texts: {} }]);
+  assert.deepEqual([a.names(), a.open()], [["Deutsch", "Italiano"], true]); assert.match(a.out(), KEPT); a.tab("Italiano"); assert.deepEqual(a.shows(), { ...EN, about: "Capo" }); await a.save(); assert.deepEqual(a.stored(), { lang: "de", main: GERMAN, texts: { it: { ...EN, about: "Capo" } } }); assert.equal(a.open(), false);
+  // Hier blieb nur eine übrig, ohne Sprache; dort ist inzwischen eine dritte die erste.
+  const b = await account(t, { have }); b.tab("English"); b.remove(); b.choose(""); b.device({ texts: { es: { about: "Directora" } } }); b.device({ texts: { en: null, de: null } }); await b.save(); assert.deepEqual(b.stored(), { lang: "es", main: { about: "Directora", place: "", bio: "" }, texts: {} }, "nichts überschrieben");
+  // Die Sprache der ersten ist dort eben gesagt worden: hier kommt sie an, das Getippte steht darin.
+  const c = await account(t, { have: EN }); c.p.type(c.about(), "Head"); c.device({ text_lang: "en" }); await c.save(); assert.deepEqual([c.was, c.sel().value, c.shows(), c.open()], [[null], "en", { ...EN, about: "Head" }, true]); assert.match(c.out(), KEPT); await c.save(); assert.deepEqual([c.sent[1], c.was[1]], [{ texts: { en: { about: "Head" } } }, undefined]);
+  // In einem Zug heisst auch: die Organisation, im selben Formular getippt, ist nach der Absage nicht gespeichert und nicht weg.
+  const e = await account(t, { have: EN }), org = () => field(e, "School or organisation"); e.p.type(org(), "Schule Biel"); e.p.type(e.about(), "Head"); e.device({ text_lang: "en" }); await e.save();
+  assert.deepEqual([org().value, e.about().value, e.open()], ["Schule Biel", "Head", true]); assert.match(e.out(), KEPT); await e.save(); assert.deepEqual([e.sent[1], org().value, e.stored().main.about, e.open()], [{ org: "Schule Biel", texts: { en: { about: "Head" } } }, "Schule Biel", "Head", false]);
+  // Wer nur Fassungen mit ihrem Namen nennt, braucht es nicht.
+  const d = await account(t, { have }); d.tab("Deutsch"); d.p.type(d.about(), "Leitung"); d.device({ texts: { en: null } }); await d.save(); assert.deepEqual([d.was, d.stored()], [[undefined], { lang: "de", main: { ...GERMAN, about: "Leitung" }, texts: {} }]);
+});
+
+test("kommt die antwort auf ein speichern nie an (lost), steht danach nichts doppelt da, und wer noch einmal drückt, liest «Saved.»", async (t) => {
+  const have = { ...EN, text_lang: "en", texts: { de: GERMAN } }, says = async (a) => { await new Promise((r) => setTimeout(r, 350)); return a.out(); };
+  // Die erste umbenannt und darin getippt: gespeichert, und die Seite weiss es nicht. Beim zweiten Mal ist die erste schon die umbenannte.
+  const a = await account(t, { have }); a.tab("English"); a.choose("it"); a.p.type(a.about(), "Capo"); a.lost = true; await a.save(); const now = { lang: "it", main: { ...EN, about: "Capo" }, texts: { de: GERMAN } }; assert.deepEqual([a.stored(), a.open()], [now, true]); assert.match(a.out(), /not reachable/);
+  a.lost = false; await a.save(); assert.deepEqual([a.names(), a.shows(), a.open(), a.stored()], [["Italiano", "Deutsch"], { ...EN, about: "Capo" }, false, now]); assert.equal(await says(a), "Saved.");
+  // Seither weiter getippt: das steht noch da, als eigene Fassung neben der gespeicherten.
+  const b = await account(t, { have }); b.tab("English"); b.choose("it"); b.p.type(b.about(), "Capo"); b.lost = true; await b.save(); b.lost = false; b.p.type(b.place(), "Bienna"); b.box().closest("form").querySelectorAll("button").filter((x) => x.type === "submit")[0].focus(); await b.save(); assert.deepEqual([b.names(), b.open(), b.stored().main.place], [["Italiano", "Deutsch", "New language"], true, "Biel"]);
+  assert.match(await says(b), /^Not saved yet: what you typed here/); assert.equal(b.p.focused().textContent, "Save profile", "und der Fokus ist noch auf dem Knopf"); b.tab("New language"); assert.deepEqual(b.shows(), { ...EN, about: "Capo", place: "Bienna" });
+  // Gleich heisst: derselbe Text unter derselben Sprache. Wer den englischen als Anfang in eine neue Sprache kopiert, behält ihn dort.
+  const d = await account(t, { have }); d.add(); d.choose("es"); d.p.type(d.about(), EN.about); d.p.type(d.place(), EN.place); d.p.type(d.bio(), EN.bio); await d.redraw(); assert.deepEqual([d.names(), d.open()], [["English", "Deutsch", "Español"], true]); await d.save(); assert.deepEqual(d.stored().texts, { de: GERMAN, es: EN });
+  // Eine neue Sprache, und eine weggenommene.
+  const c = await account(t, { have }); c.add(); c.choose("es"); c.p.type(c.about(), "Directora"); c.tab("Deutsch"); c.remove(); c.lost = true; await c.save(); c.lost = false; await c.save(); assert.deepEqual([c.names(), c.open(), c.stored()], [["English", "Español"], false, { lang: "en", main: EN, texts: { es: { about: "Directora", place: "", bio: "" } } }]); assert.equal(await says(c), "Saved.");
+});
+
+test("kennt der dienst keine fassungen (die version davor, nach einem weg zurück), sagt die offene seite nicht «Saved.», und das getippte steht noch da", async (t) => {
+  const have = { ...EN, text_lang: "en", texts: { de: GERMAN } }, later = () => new Promise((r) => setTimeout(r, 350));
+  // Die Organisation speichert er, die Fassungen übergeht er, ohne es zu sagen.
+  const a = await account(t, { have }); a.p.type(field(a, "School or organisation"), "Schule Biel"); a.tab("English"); a.p.type(a.about(), "Head"); a.tab("Deutsch"); a.p.type(a.about(), "Leitung"); a.before = true; await a.save(); await later();
+  assert.match(a.out(), /^Not saved yet: what you typed here/); assert.equal(a.open(), true); for (const [name, text] of [["Deutsch", "Leitung"], ["English", "Head"]]) { a.tab(name); assert.equal(a.shows().about, text); } assert.equal(field(a, "School or organisation").value, "Schule Biel");
+  // Ist die neue Version wieder da, speichert ein zweites Mal alles.
+  a.before = false; await a.save(); assert.deepEqual(a.stored(), { lang: "en", main: { ...EN, about: "Head" }, texts: { de: { ...GERMAN, about: "Leitung" } } }); assert.equal(a.open(), false);
+  // Nur an der zweiten getippt: der Dienst weist es ab, und auch das bleibt.
+  const b = await account(t, { have }); b.tab("Deutsch"); b.p.type(b.about(), "Leitung"); b.before = true; await b.save(); assert.match(b.out(), /^Not saved: /); assert.deepEqual([b.shows().about, b.open()], ["Leitung", true]);
+  // Ebenso, wenn nur gesagt ist, welche Sprache die Texte haben.
+  const d = await account(t, { have: EN }); d.p.type(field(d, "School or organisation"), "Schule Biel"); d.choose("en"); d.before = true; await d.save(); await later(); assert.match(d.out(), /^Not saved yet/); assert.deepEqual([d.sel().value, d.open()], ["en", true]);
+  // Was es nur einmal gibt, speichert er, und die Seite sagt es.
+  const c = await account(t, { have: EN }); c.p.type(c.about(), "Head"); c.before = true; await c.save(); await later(); assert.deepEqual([c.out(), c.open(), c.stored().main.about], ["Saved.", false, "Head"]);
+});
+
+test("hier eine fassung umbenannt, dort dieselbe sprache angelegt: nach dem neuzeichnen stehen beide da, und gefragt wird nach der sprache; nichts überschreibt das andere", async (t) => {
+  const a = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); a.tab("Deutsch"); a.choose("it"); a.device({ texts: { it: { about: "Direttrice" } } }); await a.redraw(); assert.deepEqual(a.names(), ["English", "New language", "Italiano"]); await a.save();
+  assert.deepEqual([a.sent, a.on(), a.says()], [[], "New language", "Say which language these texts are in."]); a.choose("de"); await a.save(); assert.deepEqual(a.stored().texts, { de: GERMAN, it: { about: "Direttrice", place: "", bio: "" } });
+  // Dasselbe, und die umbenannte ist dort weggenommen: was hier getippt ist, steht als eigene Fassung da, ohne Sprache.
+  const b = await account(t, { have: { ...EN, text_lang: "en", texts: { de: GERMAN } } }); b.tab("Deutsch"); b.choose("it"); b.p.type(b.about(), "Capo"); b.device({ texts: { de: null, it: { about: "Direttrice" } } }); await b.redraw(); assert.deepEqual(b.names(), ["English", "Italiano", "New language"]);
+  b.tab("New language"); assert.deepEqual(b.shows(), { ...GERMAN, about: "Capo" }); await b.save(); assert.deepEqual([b.sent, b.stored().texts], [[], { it: { about: "Direttrice", place: "", bio: "" } }]);
 });
 
 test("getippt, während gespeichert wird: gespeichert gilt, was beim drücken dastand, der rest bleibt offen, in jeder fassung", async (t) => {
@@ -138,7 +225,7 @@ test("getippt, während gespeichert wird: gespeichert gilt, was beim drücken da
 
 // Die Felder, die es nur einmal gibt, hält das Formular neben den Fassungen (IN und clean in assets/me.js). Die Lücke fand der zehnte Leser: der Code war richtig, kein Test hätte einen Fehler gemerkt.
 test("die felder, die es nur einmal gibt: weitergetippt beim speichern, danach nicht neu lesbar, leerzeichen am ende, nichts geändert", async (t) => {
-  const field = (a, name) => { const l = a.p.all((n) => n.tag === "label" && n.textContent.startsWith(name))[0]; assert.ok(l, "kein Feld " + name); return a.p.document.getElementById(l.htmlFor); }, offline = () => Promise.reject(new Error("offline"));
+  const offline = () => Promise.reject(new Error("offline"));
   for (const down of [false, true]) {   // dasselbe Feld und ein anderes, getippt, während gespeichert wird
     const a = await account(t); let go; a.gate = new Promise((r) => { go = r; }); if (down) a.after = offline;
     a.p.type(field(a, "School or organisation"), "Eins"); await a.save(); a.p.type(field(a, "School or organisation"), "Eins und zwei"); a.p.type(field(a, "Role"), "Später"); go(); a.gate = null; await a.p.settle();

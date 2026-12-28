@@ -125,6 +125,7 @@ export const MESSAGES = {
   "msg.texts.twice": ["you already have a version in this language"],
   "msg.texts.unknown": ["say first which language the texts you have are in"],
   "msg.texts.many": ["at most {n} languages"],
+  "msg.texts.moved": ["another version of your texts comes first by now; read your profile again"],
   "msg.profile.contact": ["the contact address is not a valid e-mail address", "contact must be an e-mail address"],
   "msg.profile.none": ["this page does not exist or is not public", "no public profile"],
   "msg.profile.device": ["this device is no longer signed in", "device not found"],

@@ -1,4 +1,4 @@
-<!-- i18n-src: bcd6d101 -->
+<!-- i18n-src: 24dbad79 -->
 # Fehler und Grenzen
 
 Jeder Fehler besteht aus einem Statuscode und einem Body `{"error": "…"}` mit dem Grund in einfachem Englisch. Für Skripte ist `error` da, immer auf Englisch. Bei den meisten Fehlern steht daneben `say`; damit zeigen die Seiten den Grund in der Sprache, in der sie gelesen werden. Das Feld enthält einen Schlüssel, einen englischen Satz und die Werte darin, zum Beispiel `{"key": "msg.work.noTitle", "text": "work {n} needs a title", "vars": {"n": 2}}`. Einige Fehler haben ein weiteres Feld; es steht dort, wo der Aufruf beschrieben ist.
@@ -11,7 +11,7 @@ Jeder Fehler besteht aus einem Statuscode und einem Body `{"error": "…"}` mit 
 | 401 | kein Token oder ein abgelaufenes |
 | 403 | das Token ist gültig, aber das Konto darf das nicht |
 | 404 | unter dieser Kennung gibt es nichts, oder nichts, was du sehen darfst |
-| 409 | der Stand der Dinge lässt es nicht zu: eine Kontrolle vor der Veröffentlichung ist nicht erfüllt, es gibt schon eine offene Bewerbung, das Konto hat schon 30 Dienste, der Gründer will das eigene Konto löschen, `DELETE /api/me` nennt in `account` nicht das Konto dieses Tokens, das Token ist zu alt (`"fresh_required": true`) |
+| 409 | der Stand der Dinge lässt es nicht zu: eine Kontrolle vor der Veröffentlichung ist nicht erfüllt, es gibt schon eine offene Bewerbung, das Konto hat schon 30 Dienste, ein `text_lang_was` stimmt nicht mehr, der Gründer will das eigene Konto löschen, `DELETE /api/me` nennt in `account` nicht das Konto dieses Tokens, das Token ist zu alt (`"fresh_required": true`) |
 | 410 | ein Link aus einer Mail, der schon benutzt, abgelaufen oder ungültig ist |
 | 411, 413, 415 | eine Datei beim Hochladen: ohne Längenangabe, zu gross oder von einer Art, die nicht angenommen wird; bei den anderen Aufrufen ist der Body zu gross (413) oder nicht als JSON gesendet (415) |
 | 429 | eine Grenze ist erreicht; versuche es später noch einmal |

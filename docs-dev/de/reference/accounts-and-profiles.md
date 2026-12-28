@@ -1,4 +1,4 @@
-<!-- i18n-src: 9778999c -->
+<!-- i18n-src: 01c92f50 -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -34,6 +34,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `place` | bis 120 |
 | `text_lang` | die Sprache, in der `about`, `place` und `bio` sind: ein Sprachcode aus der Liste der entrosana-Plattform; `null` oder eine leere Zeichenfolge heisst, dass sie nicht bekannt ist. 400, wenn schon eine andere Fassung diese Sprache hat |
 | `texts` | `about`, `place` und `bio` in weiteren Sprachen, nach Sprachcode: `{"de": {"bio": "…"}, "es": null}`. Was fehlt, bleibt, wie es ist; `null` entfernt eine Fassung, und der Code in `text_lang` meint die erste Fassung. Zusammen höchstens fünf Fassungen; ohne `text_lang` gibt es keine zweite |
+| `text_lang_was` | freiwillig: in welcher Sprache die erste Fassung war, als du sie zuletzt gelesen hast, oder `null`. Ist inzwischen eine andere Fassung die erste, ist die Antwort 409, und nichts wird geschrieben; ohne dieses Feld gelten `about`, `place`, `bio` und `text_lang` für die Fassung, die gerade die erste ist |
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |

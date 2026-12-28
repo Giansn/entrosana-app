@@ -90,6 +90,8 @@
     function stored(lang, x) { return { lang: lang || "", about: plain(x.about), place: plain(x.place), bio: plain(x.bio) }; }
     function fresh(s) { return { lang: s.lang, about: s.about, place: s.place, bio: s.bio, was: s }; }
     function has(v) { return TEXTS.some(function (k) { return v[k].trim(); }); }
+    // Kam die Antwort auf ein Speichern nie an, ist schon gespeichert, was hier noch als offen steht: genau so, unter seiner Sprache.
+    function known(v) { return S.some(function (s) { return s.lang === v.lang && TEXTS.every(function (k) { return v[k].trim() === s[k]; }); }); }
     function differs(v) { return !v.was || TEXTS.some(function (k) { return v[k].trim() !== v.was[k]; }); }
     function names(list) { return list.map(function (v) { return langName(v.lang); }).join(", "); }
     // Neu gezeichnet: was hier getippt oder gewählt ist, gilt; alles andere kommt vom Dienst, auch was ein anderes Gerät inzwischen gespeichert hat. Was hier weggenommen ist,
@@ -99,10 +101,13 @@
       S.forEach(function (s, i) {
         var v = d.V.filter(function (x) { return x.was ? x.was.lang === s.lang || (!i && !x.was.lang) : x.lang === s.lang; })[0];
         if (!v) { if (!d.S.some(function (x) { return x.lang === s.lang; })) out.push(fresh(s)); return; }
-        var n = fresh(s); used.push(v); if (!v.was || v.lang !== v.was.lang) n.lang = v.lang;
-        TEXTS.forEach(function (k) { if (v.was ? v[k].trim() !== v.was[k] : v[k].trim()) n[k] = v[k]; }); out.push(n);
+        // over: hier neu angelegt anstelle der gespeicherten, die hier weggenommen ist; von der bleibt nichts.
+        var n = fresh(s), over = !v.was && d.S.some(function (x) { return x.lang === s.lang; }); used.push(v); if (!v.was || v.lang !== v.was.lang) n.lang = v.lang;
+        TEXTS.forEach(function (k) { if (v.was ? v[k].trim() !== v.was[k] : over || v[k].trim()) n[k] = v[k]; }); out.push(n);
       });
-      d.V.forEach(function (v) { if (used.indexOf(v) < 0 && differs(v)) out.push({ lang: v.lang, about: v.about, place: v.place, bio: v.bio, was: null }); });
+      d.V.forEach(function (v) { if (used.indexOf(v) < 0 && differs(v) && !known(v)) out.push({ lang: v.lang, about: v.about, place: v.place, bio: v.bio, was: null }); });
+      // Eine, die hier eine Sprache bekam, unter der ein anderes Gerät inzwischen selbst eine angelegt hat: beide bleiben, und die von hier braucht wieder eine Sprache.
+      out.forEach(function (n) { if (n.lang && !(n.was && n.lang === n.was.lang) && out.some(function (x) { return x !== n && x.lang === n.lang; })) n.lang = ""; });
       return out.length ? out : S.map(fresh);
     }
 
@@ -162,17 +167,26 @@
       // der Text trotzdem die richtige. Nur ohne Sprache, oder wenn gerade ihre Sprache wechselt, stehen die Felder der ersten für sich wie früher (about, place, bio).
       body: function () {
         keep(); var out = {}, texts = {}, first = S[0], of = function (s) { return V.filter(function (v) { return v.was === s; })[0]; }, one = of(first), moved = !!one && one.lang !== first.lang;
+        // lone: nur noch eine steht da, sie war nicht die erste, und niemand sagt ihre Sprache. Sie wird die erste, mit allem, was darin steht.
+        var lone = V.length === 1 && !V[0].lang && V[0] !== one ? V[0] : null;
         S.forEach(function (s, i) { var v = of(s); if (v && (!i || v.lang === s.lang)) return; if (s.lang) texts[s.lang] = null; else TEXTS.forEach(function (k) { if (s[k]) out[k] = ""; }); });
         if (moved) out.text_lang = one.lang || null;
+        if (lone) { if (first.lang) out.text_lang = null; TEXTS.forEach(function (k) { out[k] = lone[k].trim(); }); }
         V.forEach(function (v) {
-          var to = {}, whole = !v.was || (v !== one && v.lang !== v.was.lang); if (whole && !(has(v) && v.lang)) return;   // hier neu unter dieser Sprache: alles, was dasteht
-          // Ein leeres Feld einer neuen Fassung geht nicht mit: hat ein zweiter Tab dieselbe Sprache schon angelegt, löschte es dessen Text.
-          TEXTS.forEach(function (k) { var x = v[k].trim(); if (whole ? x : x !== v.was[k]) to[k] = x; }); if (!Object.keys(to).length) return;
+          if (v === lone) return; var to = {}, whole = !v.was || (v !== one && v.lang !== v.was.lang); if (whole && !(has(v) && v.lang)) return;   // hier neu unter dieser Sprache: alles, was dasteht
+          // Ein leeres Feld einer neuen Fassung geht nicht mit: hat ein zweiter Tab dieselbe Sprache schon angelegt, löschte es dessen Text. Steht sie anstelle einer, die von hier
+          // weggeht (over), gehen alle drei mit: sonst bliebe von der alten stehen, was die neue leer lässt.
+          var over = texts[v.lang] === null;
+          TEXTS.forEach(function (k) { var x = v[k].trim(); if (whole ? x || over : x !== v.was[k]) to[k] = x; }); if (!Object.keys(to).length) return;
           if (v === one && (moved || !v.lang)) Object.keys(to).forEach(function (k) { out[k] = to[k]; }); else texts[v.lang] = to;
         });
+        // Ohne Sprache genannt ist «die erste», welche das auch ist. Welche es nach dem Wissen dieser Seite ist, geht darum mit: ist es inzwischen eine andere, schreibt der Dienst nichts.
+        if (Object.keys(out).length) out.text_lang_was = first.lang || null;
         if (Object.keys(texts).length) out.texts = texts;
         return Object.keys(out).length ? out : null;
       },
+      // Ob hier etwas noch nicht gespeichert ist. Der Text einer neuen Fassung zählt auch, solange ihre Sprache fehlt; body() lässt ihn dann weg.
+      open: function () { return !!this.body() || V.some(function (v) { return !v.was && has(v); }); },
       // Fehlt einer Fassung mit Text die Sprache, geht nichts hinaus: gesagt wird es an ihrem Reiter.
       missing: function () { keep(); for (var i = 0; V.length > 1 && i < V.length; i++) if (!V[i].lang && has(V[i])) { which(i, t("me.texts.sayWhich", "Say which language these texts are in.")); return true; } return false; },
       draft: function () { return { V: V, S: S }; },
@@ -618,12 +632,12 @@
     var clean = now();
     function changed() { var x = now(), v = {}; Object.keys(x).forEach(function (k) { if (!same(x[k], clean[k])) v[k] = x[k]; }); return Object.keys(v).length ? v : null; }
     function touched() {
-      var before = !!typed, v = changed(), t = tv.body() && tv.draft(); typed = v || t ? { id: me.id, v: v || {}, t: t } : null;
+      var before = !!typed, v = changed(), t = tv.open() && tv.draft(); typed = v || t ? { id: me.id, v: v || {}, t: t } : null;
       if (typed && !before) note(nout, "idle", I18N.t("me.portfolio.dirty", "Not saved yet.")); else if (!typed && before) nout.textContent = "";
     }
     if (own) {   // die Seite hat sich neu gezeichnet, während hier etwas getippt war
       Object.keys(IN).forEach(function (k) { if (k in typed.v) IN[k].value = typed.v[k]; }); if (typed.v.langs) picker.set(typed.v.langs);
-      if (!changed() && !tv.body()) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
+      if (!changed() && !tv.open()) typed = null; else note(nout, "idle", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page."));
     } else typed = null;
     Object.keys(IN).forEach(function (k) { IN[k].addEventListener("input", touched); }); picker.changed = touched;
     var flash = savedFlash; savedFlash = null;
@@ -644,9 +658,15 @@
           if (r.s === 200) {
             // Was der Dienst jetzt hat, ist der neue Stand der Felder, auch wenn sich die Seite gleich nicht neu lesen lässt: wer dann den alten Text wieder hinschrieb,
             // drückte «Save profile», und es ging nichts hinaus (zehnter Leser).
-            Object.keys(send).forEach(function (k) { clean[k] = sent[k]; }); var empty = stored(); touched();
-            inSign("name", v); pageFlash = !me.name; savedFlash = [SAVED, empty].filter(Boolean).join(" "); refresh(nout, savedFlash);
-          } else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
+            Object.keys(send).forEach(function (k) { clean[k] = sent[k]; }); inSign("name", v);
+            // Ein Dienst, der keine Fassungen kennt (die Version davor, nach einem Weg zurück), übergeht sie und nennt in der Antwort keine. Die Seite bleibt dann, wie sie ist, und sagt es.
+            if (texts && (texts.texts || "text_lang" in texts) && !r.j.texts) { touched(); note(nout, "warn", I18N.t("me.portfolio.dirtyKept", "Not saved yet: what you typed here is still only on this page.")); return; }
+            var empty = stored(); touched(); pageFlash = !me.name; savedFlash = [SAVED, empty].filter(Boolean).join(" "); refresh(nout, savedFlash);
+          }
+          // Inzwischen ist eine andere Fassung die erste: durch ein anderes Gerät, oder weil die Antwort auf das letzte Speichern nie ankam. Die Seite liest neu; was hier getippt
+          // ist, steht danach noch da, als nicht gespeichert. Ist nichts mehr offen, steht «Saved.» da.
+          else if (r.s === 409) { touched(); savedFlash = SAVED; refresh(nout); }
+          else note(nout, "warn", I18N.t("me.notSaved", "Not saved: {error}.", { error: why(r) })); })
         .catch(function () { unlock(); note(nout, "warn", I18N.t("me.unreachable", "The platform's server is not reachable right now.")); });
     });
     // Profilbild: Datei wählen, im Browser auf 256 px verkleinern, als JPEG senden (data:-URL, siehe 2026-09-09).

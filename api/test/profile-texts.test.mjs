@@ -56,6 +56,13 @@ test("regeln: eine seite von früher ändert nur die hauptfassung; jede sprache 
   save(db, a, { texts: { en: { about: "Back again" } } }); assert.equal(main(db, a).about, "Lehrperson", "der englische Satz steht in der deutschen Fassung"); assert.deepEqual(readTexts(db, a), { en: { about: "Back again", place: "", bio: "" } });
 });
 
+test("regeln: wer sagt, welche fassung die erste war, ändert keine andere; ohne diese angabe gilt, was gerade die erste ist, wie bei einer seite von früher", () => {
+  const { db } = open(":memory:"), a = account(db, { about: "Teacher" }); assert.deepEqual(save(db, a, { text_lang_was: null, text_lang: "en" }), ["language of the texts"]); save(db, a, { text_lang_was: "en", texts: { de: { about: "Lehrperson" } } });
+  save(db, a, { texts: { en: null } }); const stale = (body) => { const was = JSON.stringify([main(db, a), readTexts(db, a)]); assert.throws(() => save(db, a, body), (e) => e.status === 409 && e.message === "another version of your texts comes first by now; read your profile again"); assert.equal(JSON.stringify([main(db, a), readTexts(db, a)]), was); };
+  for (const was of ["en", null, "", "xx", 7]) stale({ text_lang_was: was, about: "Overwritten?" }); stale({ text_lang_was: "en", text_lang: "it" }); assert.equal(planTexts(db, a, { text_lang_was: "en" }), null, "allein ändert die Angabe nichts und fragt auch nichts");
+  save(db, a, { text_lang_was: "de", about: "Leitung" }); assert.equal(main(db, a).about, "Leitung"); save(db, a, { about: "Von früher" }); assert.equal(main(db, a).about, "Von früher");
+});
+
 test("regeln: ohne die sprache der ersten gibt es keine zweite; hat die erste keinen text, wird die zweite zur ersten", () => {
   const { db } = open(":memory:"), a = account(db, { about: "Teacher" }), b = account(db, { email: "ben@example.org" });
   refused(db, a, { texts: { de: { about: "Lehrperson" } } }, /^say first which language/);
@@ -115,6 +122,9 @@ test("export: jede fassung mit ihrer sprache und ihren zeiten", () => {
   const x = JSON.parse([...exportPieces(db, { id: a, roles: new Set() })].join("")).actor;
   assert.deepEqual([x.about, x.text_lang, x.texts.map((t) => [t.lang, t.about, t.place, t.bio])], ["One", "en", [["de", "Eins", null, "Bio"], ["ar", null, null, "نص"]]]);
   assert.ok(x.texts[0].updated > x.texts[0].created); assert.equal(x.texts[1].created, x.texts[1].updated);
+  // «Zuletzt geändert» meint diese Fassung: eine Änderung an einer anderen, oder derselbe Text noch einmal, lässt ihre Zeit stehen.
+  save(db, a, { about: "Two", texts: { ar: { about: "سطر" }, de: { bio: "Bio" } } }); const y = JSON.parse([...exportPieces(db, { id: a, roles: new Set() })].join("")).actor.texts;
+  assert.deepEqual(y[0], x.texts[0]); assert.ok(y[1].updated > x.texts[1].updated); assert.equal(y[1].created, x.texts[1].created);
 });
 
 test("über den dienst: speichern in einem zug, lesen, team, kette ohne sprache, eine absage ändert nichts, löschen lässt nichts zurück", async () => {

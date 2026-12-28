@@ -4359,6 +4359,10 @@
   "text": "höchstens {n} Sprachen",
   "src": "957fe264"
  },
+ "msg.texts.moved": {
+  "text": "Inzwischen steht eine andere Fassung deiner Texte an erster Stelle; lade dein Profil neu",
+  "src": "223d6963"
+ },
  "msg.texts.twice": {
   "text": "In dieser Sprache hast du schon eine Fassung",
   "src": "4320e172"
