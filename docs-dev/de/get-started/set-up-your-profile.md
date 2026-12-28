@@ -1,4 +1,4 @@
-<!-- i18n-src: ad9859f0 -->
+<!-- i18n-src: af2a688f -->
 # Profil einrichten
 
 Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen, denn deine Arbeit wird unter ihm veröffentlicht. Alles andere ist freiwillig.
@@ -38,7 +38,7 @@ Konten, die schon vor diesem Schalter eine öffentliche Seite hatten, haben sie 
 
 Unter dem Formular für das Profil, ebenfalls unter **Profil**, ergänzt du deine öffentliche Seite:
 
-- **Portfolio:** die Adresse deines Portfolios oder deiner Sammlung auf einer anderen Website. Wenn du sie angibst, zeigt deine öffentliche Seite oben eine Schaltfläche «Portfolio», die dorthin führt; die Adresse steht darunter. Bleibt das Feld leer, gibt es keine Schaltfläche.
+- **Portfolio:** die Adresse deines Portfolios oder deiner Sammlung auf einer anderen Website. Wenn du sie angibst, zeigt deine öffentliche Seite oben eine Schaltfläche «Portfolio», die dorthin führt; die Adresse steht in der Liste darunter. Bleibt das Feld leer, gibt es keine Schaltfläche.
 - **Weitere Links:** neben deiner Website bis zu 12 Adressen, jede mit einem Namen, zum Beispiel «Website der Schule» oder «Blog».
 - **Arbeiten und Publikationen:** bis zu 30 Einträge für das, was du geschrieben, gestaltet oder vorgetragen hast. Nötig ist nur der Titel; wo die Arbeit erschienen ist, ein Jahr oder Datum (`2025`, `2025-03` oder `2025-03-17`), ein Link und eine kurze Zusammenfassung sind freiwillig.
 

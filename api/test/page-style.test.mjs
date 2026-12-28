@@ -115,9 +115,32 @@ test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder s
   // Bis 1000 px bekommt ihr längstes Wort seinen Platz, statt mitten im Wort zu brechen: das geht nur nach der Regel, die überall bricht.
   const three = shell.indexOf("@media (min-width:760px) and (max-width:1000px){ .top .crumb{ min-width:min-content; overflow-wrap:normal } }"); assert.ok(three > two, "die engere Regel muss nach der weiteren stehen");
 });
-// Am Telefon und am Tablet stand das Bild eines Profils auf der halben Höhe des Textes daneben (2026-12-28).
-test("öffentliche seite: bis 900 px steht das bild auf der höhe des namens", () => {
-  assert.match(plain, /@media \(max-width:900px\)\{[^@]*\.hero\{ grid-template-columns:auto minmax\(0,1fr\); align-items:start \}/);
+
+// ---------------------------------------------------------------- Die öffentliche Seite /p/<id> (2026-12-28)
+// Eigentümer: «too squished. learn from other portfolio websites», «mach auch die trennung zwischen den verschiedenen kategorieren klarer». Ihr Aussehen steht in portfolio.css, das auch
+// /me lädt. Gemessen wurde in Chromium, Firefox und WebKit bei 13 Breiten, mit grösseren Buchstaben und quer am Telefon (launch/pruefung-release/profil-luft/profil-check.cjs).
+const pageCss = readFileSync(join(ROOT, "assets", "portfolio.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const own = (selector) => new RegExp("(?:^|[}{\\n])\\s*" + selector.replace(/[.[\]>*]/g, "\\$&") + "\\{([^{}]*)\\}").exec(pageCss)?.[1];
+test("öffentliche seite: sie zeichnet Rubriken, Zeilen und Zeitleiste anders als /me, und nichts davon erreicht /me", () => {
+  // Was hier an einer gemeinsamen Klasse hängt, gilt nur unter .solo--page. Die eine Ausnahme galt schon immer auf beiden Seiten: lange Adressen brechen um.
+  const both = [".rowlist .row2__t", ".rowlist .row2__s"], found = [];
+  for (const [, list] of pageCss.matchAll(/([^{}]+)\{[^{}]*\}/g)) for (const sel of list.split(",").map((x) => x.trim())) if (/\.(psect|row2|rowlist|tl|cards)(__\w+)?\b/.test(sel)) { found.push(sel); if (!both.includes(sel)) assert.match(sel, /^\.solo--page /, `«${sel}» gälte auch auf /me`); }
+  assert.ok(found.length >= 15, "Regeln gefunden: " + found.length);
+  const pages = readdirSync(ROOT).filter((f) => f.endsWith(".html") && readFileSync(join(ROOT, f), "utf8").includes("solo--page")); assert.deepEqual(pages, ["contributor.html"], "nur die öffentliche Seite trägt die Klasse");
+});
+test("öffentliche seite: vom früheren kopf ist nichts übrig, und die gemeinsame datei weiss nichts vom neuen", () => {
+  assert.doesNotMatch(plain, /\.(hero|fact2|facts2|bio|pfact|pfacts)(--|__|\b)/); for (const f of ["portfolio.css", "profile.js"]) assert.doesNotMatch(readFileSync(join(ROOT, "assets", f), "utf8"), /hero--pf|hero__(meta|contact|wide)|facts2|fact2|pfb__a/, f);
+});
+test("öffentliche seite: was in einer sprachfassung fehlt, ist auch wirklich weg", () => {
+  // Zeile und Abschnitt sind Raster, und «display:grid» ist stärker als das Attribut hidden: ohne diese Regeln stünde eine Beschriftung ohne Wert da, eine Überschrift ohne Text.
+  assert.match(own(".pfact"), /display:grid/); assert.match(own(".pfact[hidden]"), /^ display:none $/); assert.match(own(".solo--page .psect[hidden]"), /^ display:none $/);
+});
+test("öffentliche seite: fehlt neben den texten der platz, weichen die knöpfe nach unten, bevor ein name mitten im wort bricht; die grenzen wachsen mit den buchstaben", () => {
+  assert.match(own(".hero"), /display:flex; flex-wrap:wrap;/);
+  // Ohne eigene Mindestbreite verlangt die Spalte die Breite ihres längsten Wortes, höchstens die ganze Reihe; «anywhere» beim Namen oder «min-width:0» an der Spalte nähme ihr das.
+  assert.match(own(".hero__id"), /max-width:100%/); assert.doesNotMatch(own(".hero__id"), /min-width/); assert.match(own(".hero__name"), /overflow-wrap:break-word/); assert.match(own(".hero__act .btn"), /white-space:normal/, "auch ein langer Knopf bricht um, statt hinauszuragen");
+  const asked = [...pageCss.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)/g)].filter(([, , body]) => /\.hero|\.pfact|\.solo--page/.test(body)).map((m) => m[1]);
+  assert.deepEqual(asked, ["(max-width:22.49em)", "(min-width:30em) and (max-height:26em)", "(min-width:45em)", "(min-width:56.25em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
 });
 
 // Drei Checklisten hat jedes Konto von Anfang an, und die Leiste nennt sie auf jeder Seite. Auf Deutsch stand dort «Eigene Sprache…» statt «Eigene Sprache

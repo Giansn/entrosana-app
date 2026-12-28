@@ -125,7 +125,7 @@ test("farben: /project trägt dieselben schriftfarben wie der rest", () => {
 const SIGNS = /\.rail__plus:hover|\.iconbtn--info\.is-on|\.rail__avatar|\.hero__av|\.pf__av|\.me__avatar|\.idband__av/;
 test("farben: was fläche ist, wird nicht schrift; gewähltes trägt die tinte; nichts nimmt der schrift die deckkraft", () => {
   const sets = tokens("assets/app.css");
-  for (const file of ["assets/app.css", "assets/project.css", "assets/project-shell.css"]) {
+  for (const file of ["assets/app.css", "assets/portfolio.css", "assets/project.css", "assets/project-shell.css"]) {
     const css = readFileSync(join(ROOT, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       const name = `${file}: ${sel.trim().split("\n").pop()}`, colour = /(?<![-\w])color\s*:\s*([^;}]+)/.exec(body)?.[1].trim();

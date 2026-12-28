@@ -37,7 +37,7 @@ Accounts that had a public page before this switch existed kept it; their switch
 
 Below the profile form, still under **Profile**, you add to your public page:
 
-- **Portfolio:** the address of your portfolio or collection elsewhere on the web. If you fill it in, your public page shows a button «Portfolio» at the top that leads there, with the address under it. If it is empty, there is no button.
+- **Portfolio:** the address of your portfolio or collection elsewhere on the web. If you fill it in, your public page shows a button «Portfolio» at the top that leads there; the address stands in the list below it. If it is empty, there is no button.
 - **Other links:** up to 12 addresses besides your website, each with a label, like «School website» or «Blog».
 - **Works and papers:** up to 30 entries for what you have written, made or presented. Only the title is needed; where it appeared, a year or date (`2025`, `2025-03` or `2025-03-17`), a link and a short summary are optional.
 

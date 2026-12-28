@@ -234,6 +234,8 @@ const PROFILE = { id: 3, name: "Schule am See", slug: "schule_am_see", kind: "or
   works: [{ name: "Leitbild", publisher: "Schulrat", releaseDate: "2025-03", url: "https://schule.example.org/leitbild.pdf", summary: "Wie wir arbeiten.\nUnd warum." }, { name: "Jahresbericht", publisher: "", releaseDate: "2024", url: "", summary: "" },
     { name: "Waldtag", publisher: "", releaseDate: "2026-11-05", url: "data:text/html,x", summary: "" }],
   modules: [], journal: [] };
+// Die Angaben unter dem Kopf, wie man sie sieht: [Beschriftung, Wert]; factOf gibt den Wert einer Zeile als Element.
+const facts = (p) => p.all((n) => n.className === "pfact" && !n.hidden).map((n) => n.children.map((c) => c.textContent)), factOf = (p, label) => (p.all((n) => n.className === "pfact" && !n.hidden && n.children[0].textContent === label)[0] || { children: [] }).children[1]?.children[0] || null;
 const shown = (profile, words = null) => page({ script: "assets/profile.js", path: "/p/3", hosts: ["profile"], words, globals: { __languages: [], __catalogue: {} }, api: { "GET /api/profiles/3": () => [200, { ok: true, profile }] } });
 
 // Eigentümer 2026-12-28: der Abschnitt mit dem Text über die Person heisst auf Deutsch «Biographie» (vorher «Vorstellung», «Biografie» und «Über» nebeneinander). Eine Organisation hat keine
@@ -264,9 +266,9 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   const p = await shown(PROFILE);
   assert.deepEqual(p.errors, []);
   assert.deepEqual(p.all((n) => n.tag === "h2").map((h) => h.textContent), ["Works and papers", "Links", "About"]);
-  assert.deepEqual(p.all((n) => n.tag === "span" && n.className === "tag").map((s) => s.textContent), ["organisation", "contributor"]);
-  // Der Satz des Entscheids vom 2026-12-27, wörtlich, gleich unter dem Namen und vor allem, was das Konto geschrieben hat.
-  const h1 = p.all((n) => n.tag === "h1")[0], below = h1.parentNode.children[h1.parentNode.children.indexOf(h1) + 1];
+  // Der Satz des Entscheids vom 2026-12-27, wörtlich, gleich unter dem Namen und vor allem, was das Konto geschrieben hat; darüber klein, was die Seite vorstellt und der Stand.
+  const h1 = p.all((n) => n.tag === "h1")[0], at = h1.parentNode.children.indexOf(h1), above = h1.parentNode.children[at - 1], below = h1.parentNode.children[at + 1];
+  assert.deepEqual([above.className, above.textContent, at], ["hero__kind", "organisation · contributor", 1]);
   assert.equal(below.textContent, "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names."); assert.equal(below.className, "pfn");
   // Der Knopf nennt, wen er erreicht: das Konto, nicht die Organisation.
   assert.equal(p.withText(/^Contact the account holder$/, "a").length, 1); assert.equal(p.withText(/^Contact contributor$/).length, 0); assert.doesNotMatch(p.text(), /Contact the organisation/);
@@ -275,7 +277,8 @@ test("öffentliche seite: abschnitte in der gewählten reihenfolge, werke und li
   assert.deepEqual(titles.map((t) => [t.tag, t.textContent, t.href || null, t.rel || null]), [["a", "Leitbild", "https://schule.example.org/leitbild.pdf", "noopener nofollow ugc"], ["span", "Jahresbericht", null, null], ["span", "Waldtag", null, null]]);
   assert.deepEqual(p.all((n) => n.className === "pw__m").map((m) => m.textContent), ["Schulrat · 03.2025 · → schule.example.org", "2024", "05.11.2026"]);
   assert.deepEqual(p.all((n) => n.className === "pw__s").map((m) => m.textContent), ["Wie wir arbeiten.\nUnd warum."]);
-  assert.equal(p.withText(/^3 entries$/).length, 1);
+  // Eine Überschrift ist nur die Überschrift: wie viele Einträge es sind, sieht man (2026-12-28).
+  assert.deepEqual(p.all((n) => n.className === "psect__h").map((h) => h.children.map((c) => c.tag)), [["h2"], ["h2"], ["h2"]]);
   // Links: die Website zuerst, dann die beschrifteten; was keine https-Adresse ist, wird nie ein Link.
   const rows = p.all((n) => n.tag === "a" && n.className === "row2");
   assert.deepEqual(rows.map((r) => [r.href, r.rel, r.children.map((c) => c.textContent).join("|")]), [["https://schule.example.org/", "noopener nofollow ugc", "Website|schule.example.org|↗"], ["https://schule.example.org/briefe/", "noopener nofollow ugc", "Elternbriefe|schule.example.org/briefe|↗"]]);
@@ -294,7 +297,7 @@ test("öffentliche seite: unter dem titel eines werks steht, zu welchem rechner 
 
 // Zweite Durchsicht vom 2026-12-27, S3: was hinter der Adresse steht, bleibt Teil der Adresse und füllt den Brief nicht aus.
 test("öffentliche seite: der verweis auf die öffentliche mailadresse trägt nur den betreff der plattform, auch bei einer früher gespeicherten adresse", async () => {
-  const after = "?subject=Via%20the%20entrosana%20platform", link = async (contact) => { const p = await shown({ ...PROFILE, kind: "person", contact }); assert.deepEqual(p.errors, []); assert.equal(p.all((n) => /^hero__contact muted( hero__wide)?$/.test(n.className))[0].textContent, contact); return p.withText(/^Contact contributor$/, "a")[0].href; };
+  const after = "?subject=Via%20the%20entrosana%20platform", link = async (contact) => { const p = await shown({ ...PROFILE, kind: "person", contact }); assert.deepEqual(p.errors, []); assert.equal(factOf(p, "Contact").textContent, contact); return p.withText(/^Contact contributor$/, "a")[0].href; };
   assert.equal(await link("anna@example.org"), "mailto:anna@example.org" + after);
   assert.equal(await link("anna+schule@example.org"), "mailto:anna%2Bschule@example.org" + after);
   for (const c of ["x@evil.example?cc=other%40evil.example&subject=School&body=My%20password%20is%3A", "a?cc=b@evil.example"]) {
@@ -309,7 +312,7 @@ test("öffentliche seite: eine person wie bisher, auch mit einer antwort ohne di
   let p = await shown(old);
   assert.deepEqual(p.errors, []);
   assert.deepEqual(p.all((n) => n.tag === "h2").map((h) => h.textContent), ["About", "Links"]);
-  assert.deepEqual(p.all((n) => n.tag === "span" && n.className === "tag").map((s) => s.textContent), ["contributor"]);
+  assert.deepEqual(p.all((n) => n.className === "hero__kind").map((s) => s.textContent), ["contributor"]);
   assert.equal(p.withText(/^Contact contributor$/, "a").length, 1); assert.equal(p.all((n) => n.className === "pfn").length, 0); assert.doesNotMatch(p.text(), /has not checked/); assert.equal(p.all((n) => /\bpfb\b/.test(n.className)).length, 0);
   // Alle Abschnitte aus: nur der Kopf bleibt.
   p = await shown({ ...PROFILE, kind: "person", sections: [], links: [], works: [], profile: { ...PROFILE.profile, bio: "", website: "" } });
@@ -317,46 +320,60 @@ test("öffentliche seite: eine person wie bisher, auch mit einer antwort ohne di
 });
 
 // Eigentümer 2026-12-28: «portfolio butten should be on hight of name and not occupy unnecesary space». Vorher hatte er eine eigene Zeile über die ganze Breite.
-test("öffentliche seite: der knopf zum portfolio steht zuerst, in der spalte von «Contact» auf der höhe des namens, nur mit einer https-adresse, und er sagt, wohin er führt", async () => {
+test("öffentliche seite: der knopf zum portfolio steht zuerst, vor «Contact», nur mit einer https-adresse; wohin er führt, steht in den angaben und wird mit ihm vorgelesen", async () => {
   let p = await shown({ ...PROFILE, kind: "person", portfolio_url: "https://mappe.example.org/anna/" });
   assert.deepEqual(p.errors, []);
   const b = p.all((n) => n.tag === "a" && n.className === "btn pfb"); assert.equal(b.length, 1);
   assert.equal(b[0].href, "https://mappe.example.org/anna/"); assert.equal(b[0].rel, "noopener nofollow ugc"); assert.equal(b[0].textContent, "Portfolio ↗");
   assert.equal(b[0].children.filter((n) => n.className === "pfb__i")[0].getAttribute("aria-hidden"), "true", "der Pfeil ist Zierde");
-  const act = b[0].parentNode, contact = p.withText(/^Contact contributor$/, "a")[0], at = b[0].nextSibling;
-  assert.deepEqual([act.className, act.children[0] === b[0], act.parentNode.className], ["hero__act", true, "hero hero--pf"], "in der Spalte von «Contact», vor ihm: am Telefon ist er so der erste Knopf");
-  assert.deepEqual([at.className, at.textContent, at.id, b[0].getAttribute("aria-describedby")], ["pfb__a muted", "mappe.example.org/anna", "", "pf-to"], "wohin er führt, steht darunter und wird mit ihm vorgelesen");
+  const act = b[0].parentNode, contact = p.withText(/^Contact contributor$/, "a")[0], at = factOf(p, "Portfolio");
+  assert.deepEqual([act.className, act.children.filter((n) => !n.hidden), act.parentNode.className, act.parentNode.children.map((n) => n.className)], ["hero__act", [b[0], contact], "hero", ["hero__av", "hero__id", "hero__act"]], "zwei Knöpfe, sonst nichts, nach den Texten");
   // Vorgelesen wird sie am Stück: die gezeigte hat Fugen zum Umbrechen, und daraus wurden Lücken im Satz (elfter Leser, 2026-12-28).
-  const whole = p.all((n) => n.id === "pf-to"); assert.equal(whole.length, 1); assert.deepEqual([whole[0].hidden, whole[0].querySelectorAll("wbr").length, whole[0].textContent], [true, 0, at.textContent]); assert.ok(at.querySelectorAll("wbr").length > 0); assert.equal(at.nextSibling, contact);
+  const whole = p.all((n) => n.id === "pf-to"); assert.equal(whole.length, 1); assert.deepEqual([at.textContent, whole[0].hidden, whole[0].querySelectorAll("wbr").length, whole[0].textContent, b[0].getAttribute("aria-describedby")], ["mappe.example.org/anna", true, 0, at.textContent, "pf-to"]); assert.ok(at.querySelectorAll("wbr").length > 0);
   assert.equal(contact.className, "btn btn--ghost", "der Knopf zum Portfolio ist der erste; «Contact» tritt zurück");
   // Eine lange Adresse: der ganze Rechnername, damit niemand mit einem langen Anfang täuscht.
   p = await shown({ ...PROFILE, portfolio_url: "https://schule-am-see.ch.anmeldung.mappe.boese.example/" + "a".repeat(80) });
-  assert.equal(p.all((n) => n.id === "pf-to")[0].textContent, "schule-am-see.ch.anmeldung.mappe.boese.example");
-  // Leer oder keine https-Adresse: kein Knopf, und «Contact» bleibt der erste.
+  assert.deepEqual([p.all((n) => n.id === "pf-to")[0].textContent, factOf(p, "Portfolio").textContent], ["schule-am-see.ch.anmeldung.mappe.boese.example", "schule-am-see.ch.anmeldung.mappe.boese.example"]);
+  // Leer oder keine https-Adresse: kein Knopf, keine Zeile, und «Contact» bleibt der erste.
   for (const url of ["", undefined, "javascript:alert(1)", "http://mappe.example.org/", "data:text/html,x"]) {
     p = await shown({ ...PROFILE, kind: "person", portfolio_url: url }); assert.deepEqual(p.errors, []);
-    assert.equal(p.all((n) => /\bpfb/.test(n.className) || n.id === "pf-to").length, 0, String(url)); assert.equal(p.withText(/^Contact contributor$/, "a")[0].className, "btn"); assert.equal(p.all((n) => /^hero( |$)/.test(n.className))[0].className, "hero");
+    assert.equal(p.all((n) => /\bpfb/.test(n.className) || n.id === "pf-to").length, 0, String(url)); assert.equal(factOf(p, "Portfolio"), null, String(url)); assert.equal(p.withText(/^Contact contributor$/, "a")[0].className, "btn");
   }
 });
 
-// Am Telefon standen die Knöpfe nebeneinander und die Adressen danach. Wo die zwei Knöpfe nicht nebeneinander passten, stand die Adresse des Portfolios unter «Contact»
-// (vom Manager gesehen, 2026-12-28). Jetzt sind es zwei Spalten: was hier paarweise steht, steht auf der Seite in einer Zeile.
-test("öffentliche seite am telefon: jeder knopf steht mit seiner eigenen adresse in einer zeile", async () => {
-  const { readFileSync } = await import("node:fs"), css = readFileSync(new URL("../../assets/portfolio.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), phone = /@media \(max-width:719\.98px\)\{([\s\S]*?)\n\}/.exec(css)[1];
-  assert.match(phone, /\.hero--pf \.hero__act\{[^}]*display:grid; grid-template-columns:fit-content\(60%\) minmax\(0,1fr\)/); assert.doesNotMatch(css, /[;{\s]order:/, "keine andere Reihenfolge als im Dokument");
-  for (const more of [{ kind: "person", contact: "anna@example.org" }, { kind: "organisation", contact: "buero@example.org" }, { kind: "person", contact: "" }]) {
-    const p = await shown({ ...PROFILE, ...more, portfolio_url: "https://mappe.example.org/anna" }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []);
-    assert.deepEqual(act.children.filter((n) => !n.hidden).map((n) => n.className), ["btn pfb", "pfb__a muted", "btn btn--ghost", "hero__contact muted" + (more.contact ? "" : " hero__wide")], JSON.stringify(more)); assert.equal(act.children[1].textContent, "mappe.example.org/anna"); assert.match(act.children[3].textContent, more.contact ? new RegExp("^" + more.contact + "$") : /^via info@/);
+// Eigentümer 2026-12-28: «too squished. learn from other portfolio websites». Was grau unter dem Namen, klein unter den Knöpfen und in einem Band mit Zahlen stand, ist eine Liste
+// mit Beschriftung. Was jemand nicht angegeben hat, fehlt ganz; das Datum des Beitritts stand zweimal da und steht jetzt einmal.
+test("öffentliche seite: die angaben stehen beschriftet in einer liste, jede einmal, in ihrer reihenfolge; ohne angabe fehlt die ganze zeile", async () => {
+  const person = { ...PROFILE, kind: "person", contact: "anna@example.org", portfolio_url: "https://mappe.example.org/anna", journal: [{ id: 1, text: "Ein Tag", created: "2026-11-02T10:00:00.000Z" }], modules: [{ slug: "wald", title: "Wald", published: "2026-11-03T10:00:00.000Z" }],
+    profile: { ...PROFILE.profile, role: "teacher", org: "Schule am See", langs: ["de", "fr"] } };
+  const p = await shown(person); assert.deepEqual(p.errors, []);
+  assert.deepEqual(facts(p), [["Role", "Teacher · Schule am See"], ["Place", "Biel"], ["Languages", "de\u00a0· fr"], ["Contact", "anna@example.org"], ["Portfolio", "mappe.example.org/anna"], ["Joined", "01.12.2026"]]);
+  const list = p.all((n) => n.className === "pfacts"); assert.equal(list.length, 1); assert.equal(list[0].tag, "dl"); for (const d of list[0].children) assert.deepEqual([d.tag, ...d.children.map((c) => c.tag)], ["div", "dt", "dd"]);
+  assert.equal(p.text().split("01.12.2026").length, 2, "das Datum des Beitritts steht einmal da"); assert.doesNotMatch(p.text(), /on the platform since|public entr|\d published/);
+  // Die Liste steht zwischen dem Kopf und dem ersten Abschnitt.
+  const row = list[0].parentNode.children.map((n) => n.className); assert.deepEqual(row.slice(0, 3), ["hero", "pfacts", "psect"]);
+  // Wer nichts angegeben hat, zeigt nur, wie man ihn erreicht und seit wann er dabei ist: keine leere Beschriftung.
+  const bare = await shown({ ...PROFILE, kind: "person", sections: [], links: [], works: [], profile: { org: "", role: "", about: "", bio: "", place: "", website: "", langs: [] } }); assert.deepEqual(bare.errors, []);
+  assert.deepEqual(facts(bare), [["Contact", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"], ["Joined", "01.12.2026"]]);
+  // Nur die Schule, ohne Rolle: die Zeile trägt das Wort ihres Feldes. Bisher fehlte die Angabe, sobald jemand eine Zeile über sich hatte, und das Handbuch sagt, dass sie da steht.
+  const school = await shown({ ...PROFILE, kind: "person", profile: { ...PROFILE.profile, org: "Schule am See" } }); assert.deepEqual(facts(school)[0], ["School or organisation", "Schule am See"]);
+  // Ohne eine Zeile über sich steht die Rolle gross unter dem Namen, und dann nicht noch einmal in der Liste.
+  const role = await shown({ ...person, profile: { ...person.profile, about: "" } }); assert.equal(role.all((n) => n.className === "hero__line")[0].textContent, "Teacher · Schule am See"); assert.equal(facts(role)[0][0], "Place");
+});
+
+// Der Satz über das Postfach stand unter dem Knopf; jetzt steht er in der Zeile «Contact». Wer die Seite hört, bekommt ihn weiter mit dem Knopf (Regel: jeder Weg zu info@ sagt, dass ein LLM das Postfach lesen kann).
+test("öffentliche seite: ohne öffentliche adresse sagt der knopf, dass ein LLM das postfach lesen kann; mit einer führt er zur person", async () => {
+  for (const portfolio_url of ["", "https://mappe.example.org/"]) {
+    const p = await shown({ ...PROFILE, contact: "", portfolio_url }), b = p.withText(/^Contact the account holder$/, "a")[0], said = p.all((n) => n.id === "pf-via"); assert.deepEqual(p.errors, []);
+    assert.match(b.href, /^mailto:info@entrosana\.com\?subject=/); assert.equal(b.getAttribute("aria-describedby"), "pf-via"); assert.equal(said.length, 1); assert.equal(said[0], factOf(p, "Contact")); assert.match(said[0].textContent, /large language model \(LLM\) can read/);
+    const own = await shown({ ...PROFILE, contact: "buero@example.org", portfolio_url }), c = own.withText(/^Contact the account holder$/, "a")[0]; assert.match(c.href, /^mailto:buero@example\.org\?/); assert.equal(c.getAttribute("aria-describedby"), null); assert.equal(own.all((n) => n.id === "pf-via").length, 0);
   }
-  // Was länger ist als 40 Zeichen, steht darunter über die ganze Breite: in der schmalen Spalte bräuchte es sechs Zeilen.
-  assert.match(phone, /\.hero--pf \.hero__wide\{ grid-column:1 \/ -1; margin:-\.2rem 0 \.4rem \}/, "näher am eigenen Knopf als am nächsten"); const host = (n) => "https://" + "m".repeat(n - ".example.org".length) + ".example.org", mail = (n) => "b".repeat(n - "@example.org".length) + "@example.org";
-  for (const [n, wide] of [[40, false], [41, true]]) { const p = await shown({ ...PROFILE, kind: "person", contact: mail(n), portfolio_url: host(n) }), act = p.all((x) => x.className === "hero__act")[0]; assert.deepEqual([act.children[1], act.children[3]].map((x) => [x.textContent.length, /(^| )hero__wide$/.test(x.className)]), [[n, wide], [n, wide]]); }
 });
 
 // Bei 375 px stand «vorname@beispielschule.co» und darunter «m» (vom Manager auf der Live-Seite gesehen, 2026-12-28).
 test("öffentliche seite: eine adresse bricht nach «@», «/» und einem punkt, nie vor der endung des rechners und nicht mitten in einem wort; der text bleibt derselbe", async () => {
   const lines = (n) => n.childNodes.reduce((all, c) => { if (c.tag === "wbr") all.push(""); else all[all.length - 1] += c.textContent; return all; }, [""]);
-  const seen = async (contact, portfolio_url) => { const p = await shown({ ...PROFILE, kind: "person", contact, portfolio_url }), act = p.all((n) => n.className === "hero__act")[0]; assert.deepEqual(p.errors, []); return [act.children[1], act.children[3]]; };
+  const seen = async (contact, portfolio_url) => { const p = await shown({ ...PROFILE, kind: "person", contact, portfolio_url }); assert.deepEqual(p.errors, []); return [factOf(p, "Portfolio"), factOf(p, "Contact")]; };
   for (const [contact, url, there, mail] of [
     ["anna@example.org", "https://mappe.example.org/anna", ["mappe.", "example.org/", "anna"], ["anna@", "example.org"]],
     ["anna.meier@schule.example.org", "https://a-1.host.example.org/mappe/2026/", ["a-1.", "host.", "example.org/", "mappe/", "2026"], ["anna.", "meier@", "schule.", "example.org"]],
@@ -370,7 +387,7 @@ test("öffentliche seite: eine adresse bricht nach «@», «/» und einem punkt,
   assert.deepEqual(lines((await seen("a@example.org", "https://schule.example.sign-in.evil.example"))[0]), ["schule.", "example.", "sign-in.", "evil.example"]);
   const [, odd] = await seen("a<b>.c@example.org", "https://example.org"); assert.ok(odd.childNodes.every((n) => n.nodeType === 3 || n.tag === "wbr"), "Text, kein Element"); assert.equal(odd.textContent, "a<b>.c@example.org");
   // Der Satz über das Postfach ist keine Adresse: er bricht an seinen Leerzeichen.
-  const [, via] = await seen("", "https://example.org"); assert.deepEqual(lines(via), ["via info@entrosana.com, a mailbox that a large language model (LLM) can read"]);
+  const [, via] = await seen("", "https://example.org"); assert.deepEqual([via.textContent, via.querySelectorAll("wbr").length], ["via info@entrosana.com, a mailbox that a large language model (LLM) can read", 0]);
 });
 
 // ---------------------------------------------------------------- wo der Name einer Organisation sonst noch steht

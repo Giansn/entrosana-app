@@ -36,7 +36,7 @@ test("karten, reiter und knopfreihen halten auch längere wörter; die engere st
   const SHELL = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "project-shell.css"), "utf8");
   const cards = [...CSS.matchAll(/\.cards(?:--2)?\{[^}]*grid-template-columns:([^;}]+?)\s*\}/g)].map((m) => m[1]); assert.equal(cards.length, 5);
   for (const c of cards) assert.match(c, /^(repeat\([23],minmax\(0,1fr\)\)|minmax\(0,1fr\))$/, c);
-  assert.match(CSS, /\.pf__main > \.tabs \.tabs__b\{ flex:1 1 auto; min-width:0;/); assert.match(CSS, /\.hero__act \.btn\{ white-space:normal \}/);
+  assert.match(CSS, /\.pf__main > \.tabs \.tabs__b\{ flex:1 1 auto; min-width:0;/);
   assert.match(SHELL, /\.view__tools\{ flex:1 1 100%; gap:\.4rem; flex-wrap:wrap \} \.view__tools \.seg\{ flex:none \}/); assert.match(SHELL, /^\.modal__row\{[^}]*flex-wrap:wrap \}\n\.modal__foot\{ flex-wrap:wrap \}/m);
   const narrow = /@media \(max-width:399\.98px\)\{\n([\s\S]*?)\n\}/.exec(CSS)[1].split("\n"); assert.equal(narrow.length, 4); for (const l of narrow) assert.match(l, /^  html:not\(:lang\(en\)\) \.solo__top/);
 });

@@ -262,8 +262,9 @@ const PERSON = { id: 3, name: "Anna Meier", slug: "anna_meier", kind: "person", 
 async function shown(over = {}, words = null) {
   const p = await page({ script: "assets/profile.js", path: "/p/3", hosts: ["profile"], words, globals: { __languages: LANGS, __catalogue: {} }, api: { "GET /api/profiles/3": () => [200, { ok: true, profile: { ...PERSON, ...over } }] } }); assert.deepEqual(p.errors, []);
   const seen = (n) => { for (let x = n; x; x = x.parentNode) if (x.hidden) return false; return true; }, one = (cls) => p.all((n) => n.className === cls && seen(n))[0] || null, read = (n) => n && [n.textContent, n.getAttribute("lang")], also = () => one("hero__also");
-  const head = () => { const meta = p.all((n) => n.tag === "span" && n.closest(".hero__meta") && !n.hidden && n.getAttribute("lang") !== null)[0]; return { line: read(one("hero__line")), place: read(meta || null), bio: read(one("bio")), also: also() && also().textContent }; };
-  return { p, head, also, swap: (name) => also().children.filter((n) => n.textContent === name)[0].click(), said: () => p.all((n) => n.getAttribute("role") === "status").map((n) => n.textContent).join() };
+  const fact = (label) => (p.all((n) => n.className === "pfact" && !n.hidden && n.children[0].textContent === label)[0] || { children: [] }).children[1]?.children[0] || null, labels = () => p.all((n) => n.tag === "dt" && seen(n)).map((n) => n.textContent);
+  const head = () => ({ line: read(one("hero__line")), place: read(fact(words ? "Ort" : "Place")), bio: read(one("bio")), also: also() && also().textContent });
+  return { p, head, also, fact, labels, swap: (name) => also().children.filter((n) => n.textContent === name)[0].click(), said: () => p.all((n) => n.getAttribute("role") === "status").map((n) => n.textContent).join() };
 }
 test("öffentliche seite: die fassung in der sprache der seite, sonst die erste; fehlt ein text, kommt er aus der ersten; jeder trägt seine sprache", async () => {
   assert.deepEqual((await shown()).head(), { line: ["Head teacher", "en"], place: ["Biel", "en"], bio: ["I teach outdoors.", "en"], also: "Also in: Deutsch · Español" });
@@ -281,9 +282,16 @@ test("öffentliche seite: mit einer fassung ist nichts neu; ist ihre sprache unb
   const bare = await shown({ texts: {}, profile: { ...PERSON.profile, about: "", place: "", bio: "" } }); assert.deepEqual(bare.head(), { line: ["Teacher · Schule am See", null], place: null, bio: null, also: null }); assert.equal(bare.p.all((n) => n.tag === "h2").length, 0);
 });
 test("öffentliche seite: gibt es einen text nur in einer anderen fassung, erscheint er mit ihr, und die rolle wechselt ihren platz", async () => {
-  const s = await shown({ profile: { ...PERSON.profile, about: "", bio: "" }, texts: { de: GERMAN } }), role = () => s.p.withText(/^Teacher · Schule am See$/).filter((n) => !n.hidden).map((n) => n.className), titles = () => s.p.all((n) => n.tag === "h2" && !n.parentNode.parentNode.hidden).length;
-  assert.deepEqual([s.head(), role(), titles()], [{ line: ["Teacher · Schule am See", null], place: ["Biel", "en"], bio: null, also: "Also in: Deutsch" }, ["hero__line"], 0]); s.swap("Deutsch"); assert.deepEqual([s.head(), role(), titles()], [{ line: ["Schulleitung", "de"], place: ["Biel", "en"], bio: ["Ich unterrichte draussen.", "de"], also: "Also in: English" }, [""], 1]);
-  s.swap("English"); assert.deepEqual([role(), titles()], [["hero__line"], 0]);
+  const s = await shown({ profile: { ...PERSON.profile, about: "", bio: "" }, texts: { de: GERMAN } }), role = () => [s.head().line?.[0] === "Teacher · Schule am See" ? "Zeile" : "", s.fact("Role") ? "Angabe" : ""].join(""), titles = () => s.p.all((n) => n.tag === "h2" && !n.parentNode.parentNode.hidden).length;
+  assert.deepEqual([s.head(), role(), titles()], [{ line: ["Teacher · Schule am See", null], place: ["Biel", "en"], bio: null, also: "Also in: Deutsch" }, "Zeile", 0]); s.swap("Deutsch"); assert.deepEqual([s.head(), role(), titles()], [{ line: ["Schulleitung", "de"], place: ["Biel", "en"], bio: ["Ich unterrichte draussen.", "de"], also: "Also in: English" }, "Angabe", 1]);
+  s.swap("English"); assert.deepEqual([role(), titles()], ["Zeile", 0]);
+});
+// Die Angaben folgen der Fassung: was sie nicht hat und die erste auch nicht, fehlt als ganze Zeile, mit der Beschriftung (2026-12-28).
+test("öffentliche seite: eine angabe ohne wert in dieser fassung verschwindet samt ihrer beschriftung und kommt mit der anderen zurück", async () => {
+  for (const words of [null, DE]) {
+    const s = await shown({ profile: { ...PERSON.profile, place: "" }, text_lang: "fr", texts: { it: { about: "", place: "Bienna", bio: "" } } }, words), [role, place, contact, since] = words ? ["Rolle", "Ort", "Kontakt", "Dabei seit"] : ["Role", "Place", "Contact", "Joined"];
+    assert.deepEqual(s.labels(), [role, contact, since]); assert.doesNotMatch(s.p.all((n) => n.className === "pfacts")[0].children.filter((n) => !n.hidden).map((n) => n.textContent).join(), /Bienna/); s.swap("Italiano"); assert.deepEqual([s.labels(), s.head().place], [[role, place, contact, since], ["Bienna", "it"]]); s.swap("Français"); assert.deepEqual(s.labels(), [role, contact, since]);
+  }
 });
 test("öffentliche seite einer organisation: der satz, dass niemand sie geprüft hat, bleibt in der sprache der seite, gleich welche fassung dasteht", async () => {
   for (const words of [null, DE]) { const s = await shown({ kind: "organisation" }, words), note = () => s.p.all((n) => n.className === "pfn").map((n) => [n.textContent, n.getAttribute("lang")]), was = note(); assert.equal(was.length, 1); assert.equal(was[0][0], words ? DE["profile.organisation.unchecked"] || was[0][0] : "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names."); s.swap("Español"); assert.deepEqual(note(), was); }

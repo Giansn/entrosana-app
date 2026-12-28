@@ -1,15 +1,16 @@
 /* profile.js — /p/<id>: das öffentliche Profil einer Person, als Portfolio.
  *
- * Ohne Marke lesbar. Kopf mit Bild, Name und Einzeiler, darunter Stand,
- * Beitritt, Ort, Rolle und Sprachen; ein Zahlenband mit dem, was sich belegen
- * lässt; die Biographie als Prosa; die veröffentlichten Module als
- * Schaufenster, angereichert aus dem Katalog per Slug; die öffentlichen
- * Journaleinträge als Zeitleiste. Vorher drei Karten untereinander
- * (umgebaut 2026-09-10, Wunsch des Eigentümers: «wie eine Portfolio-Übersicht»).
+ * Ohne Marke lesbar. Oben Bild, Stand, Name, die eine Zeile und die Knöpfe;
+ * darunter die Angaben als Liste mit Beschriftung (Rolle, Ort, Sprachen, Kontakt,
+ * Portfolio, Beitritt); dann die Abschnitte, jeder unter einer eigenen Linie: die
+ * Biographie als Prosa, Dokumente, Links, Werke, die veröffentlichten Module als
+ * Schaufenster, angereichert aus dem Katalog per Slug, und die öffentlichen
+ * Journaleinträge als Zeitleiste. So seit 2026-12-28 (Eigentümer: «too squished.
+ * learn from other portfolio websites»); das Aussehen steht in portfolio.css.
  * Texte über I18N.t (i18n, 2026-12-01). */
 (function () {
   "use strict";
-  var I = window.I18N, t = I.t, tn = I.tn;
+  var I = window.I18N, t = I.t;
   var host = document.getElementById("profile"); if (!host) return;
   // Zwei Adressen für dieselbe Seite: /p/<id> ist die feste, /contributors/<name>
   // die lesbare. Wer über die Nummer kommt, landet in der Adresszeile auf dem Namen.
@@ -78,17 +79,18 @@
     }
     var sec = block(null, null, null);
 
-    // Kopf. Der Einzeiler ist die Überschrift; fehlt er, springt die Rolle ein,
-    // und dann steht sie in der Zeile darunter nicht ein zweites Mal.
-    var hero = el("div", "hero"), av = el("div", "hero__av");
+    // Der Kopf: Bild, Stand, Name, die eine Zeile, die Knöpfe. Fehlt die Zeile, springt die Rolle ein,
+    // und dann steht sie in den Angaben darunter nicht ein zweites Mal.
+    var hero = el("div", "hero"), av = el("div", "hero__av"), org = p.kind === "organisation";
     if (p.avatar) { var img = el("img"); img.src = "/api/avatars/" + p.id + "?v=" + encodeURIComponent(p.avatar); img.alt = ""; av.appendChild(img); }
     else av.textContent = p.name.trim().charAt(0).toUpperCase();
     hero.appendChild(av);
-    var mid = el("div"); mid.appendChild(el("h1", "hero__name", p.name));
+    var mid = el("div", "hero__id");
+    mid.appendChild(el("p", "hero__kind", [org && t("profile.kind.organisation", "organisation"), WORDS[p.standing] || p.standing].filter(Boolean).join(" · ")));
+    mid.appendChild(el("h1", "hero__name", p.name));
     // Eine Organisation (028): die Angabe macht das Konto selbst, und niemand prüft sie. Darum steht das gleich unter dem
     // Namen, vor allem anderen, was das Konto geschrieben hat: dort sieht es, wer die Seite öffnet, ohne zu rollen
     // (Entscheid 2026-12-27; eine Seite unter dem Namen einer Schule sähe sonst aus wie eine Seite dieser Schule).
-    var org = p.kind === "organisation";
     if (org) mid.appendChild(el("p", "pfn", t("profile.kind.notChecked", "This page was set up by its account holder. entrosana has not checked that it speaks for the organisation it names.")));
     var role = ROLES[pr.role] || pr.role || "", job = [role, pr.org].filter(Boolean).join(" · ");
     // Die eine Zeile, der Ort und die Biographie gibt es je Sprache (030, 2026-12-28). all: die Fassungen, deren Sprache gesagt ist und in denen etwas steht; now: die, die gerade
@@ -96,11 +98,12 @@
     // «Also in» nennt die anderen: ein Klick tauscht nur diese Texte, ohne neu zu laden; die Sprache der Seite bleibt, und gemerkt wird nichts. Bei einer Fassung steht nichts davon da.
     var KEYS = ["about", "place", "bio"], more = p.texts || {}, all = Object.keys(more), any = function (k) { return !!pr[k] || Object.keys(more).some(function (l) { return more[l][k]; }); };
     if (p.text_lang && KEYS.some(function (k) { return pr[k]; })) all.unshift(p.text_lang);
-    var now = all.indexOf(I.lang) >= 0 ? I.lang : p.text_lang || "", line = el("p", "hero__line"), place = el("span"), work = el("span", null, job), bio = el("p", "bio"), about = null, also = el("p", "hero__also"), said = el("p", "vh");
+    var now = all.indexOf(I.lang) >= 0 ? I.lang : p.text_lang || "", line = el("p", "hero__line"), place = el("span"), bio = el("p", "bio"), about = null, also = el("p", "hero__also"), said = el("p", "vh");
     function tell() {
       var a = I.textIn(p, "about", now), l = I.textIn(p, "place", now), b = I.textIn(p, "bio", now);
       if (a.text) I.put(line, a); else { line.textContent = job; line.removeAttribute("lang"); line.removeAttribute("dir"); }   // ohne Zeile springt die Rolle ein, in der Sprache der Seite
-      I.put(place, l); I.put(bio, b); place.hidden = !l.text; work.hidden = !(a.text && role); line.hidden = !line.textContent; if (about) about.hidden = !b.text;
+      I.put(place, l); I.put(bio, b); line.hidden = !line.textContent; if (about) about.hidden = !b.text;
+      if (fPlace) fPlace.hidden = !l.text; if (fWork) fWork.hidden = !a.text;   // die ganze Zeile, mit ihrer Beschriftung
       also.textContent = ""; also.appendChild(document.createTextNode(t("profile.also", "Also in:") + " "));
       all.filter(function (x) { return x !== now; }).forEach(function (x, i) {
         var s = el("button", "hero__lang", langName(x)); s.type = "button"; s.lang = x; if (i) also.appendChild(document.createTextNode(" · ")); also.appendChild(s);
@@ -108,66 +111,62 @@
       });
     }
     if (any("about") || job) mid.appendChild(line);
-    var meta = el("div", "hero__meta");
-    if (org) meta.appendChild(el("span", "tag", t("profile.kind.organisation", "organisation")));
-    meta.appendChild(el("span", "tag", WORDS[p.standing] || p.standing));
-    meta.appendChild(el("span", null, t("profile.meta.since", "on the platform since {date}", { date: dmy(p.since) })));
-    if (any("place")) meta.appendChild(place);
-    if (any("about") && role) meta.appendChild(work);
-    if (pr.langs && pr.langs.length) meta.appendChild(el("span", null, pr.langs.map(langName).join(" · ")));
-    mid.appendChild(meta); if (all.length > 1) { also.tabIndex = -1; said.setAttribute("role", "status"); mid.appendChild(also); mid.appendChild(said); }
+    if (all.length > 1) { also.tabIndex = -1; said.setAttribute("role", "status"); mid.appendChild(also); mid.appendChild(said); }
     hero.appendChild(mid);
-    var act = el("div", "hero__act");
-    // Klein beim Knopf steht, wohin er führt. Am Telefon steht es neben ihm (portfolio.css); was dafür zu lang ist, auch der Satz über das Postfach, darunter über die ganze Breite.
+    // Die Angaben: eine Liste mit Beschriftung. Sie steht für die graue Zeile unter dem Namen, die Adressen unter den Knöpfen und das Zahlenband von früher, das den
+    // Beitritt ein zweites Mal nannte. Was die Person nicht angegeben hat, fehlt mitsamt der Beschriftung; Aufzeichnungen liegen auf ihrem Gerät und stehen nie hier.
+    var facts = el("dl", "pfacts");
+    function fact(label, value) { var d = el("div", "pfact"), v = el("dd"); d.appendChild(el("dt", null, label)); v.appendChild(value); d.appendChild(v); facts.appendChild(d); return d; }
+    // Die Beschriftung ist das Wort des Feldes auf /me: «Rolle» passt auch zu Eltern und Lernenden, «Arbeit» nicht.
+    var fWork = any("about") && job ? fact(role ? t("profile.fact.role", "Role") : t("profile.fact.org", "School or organisation"), el("span", null, job)) : null;
+    var fPlace = any("place") ? fact(t("profile.fact.place", "Place"), place) : null;
+    if (pr.langs && pr.langs.length) fact(t("profile.fact.langs", "Languages"), el("span", null, pr.langs.map(langName).join("\u00a0· ")));   // der Punkt bleibt am Ende der Zeile, wenn sie umbricht
     // Eine Adresse bricht an ihren Fugen: nach «@», nach «/» und nach jedem Punkt, ausser dem vor der Endung des Rechnernamens (<wbr>). Am schmalen Telefon stand sonst
-    // «vorname@beispielschule.co» und darunter ein einzelnes «m» (Manager, 2026-12-28). Der Satz über das Postfach hat Leerzeichen und bricht dort.
-    var where = function (cls, text) {
-      var n = el("span", cls + " muted" + (text.length > 40 ? " hero__wide" : "")), m = /^([^\s\/?#]*@)?([^\s\/?#]*)(\S*)$/.exec(text);   // ein «@» weiter hinten gehört zum Pfad (youtube, Mastodon)
+    // «vorname@beispielschule.co» und darunter ein einzelnes «m» (Manager, 2026-12-28).
+    function where(text) {
+      var n = el("span"), m = /^([^\s\/?#]*@)?([^\s\/?#]*)(\S*)$/.exec(text);   // ein «@» weiter hinten gehört zum Pfad (youtube, Mastodon)
       (m ? (m[1] || "").replace(/[.@]/g, "$&\n") + m[2].replace(/\.(?=[^.]*\.)/g, ".\n") + m[3].replace(/\//g, "/\n") : text).split("\n").filter(Boolean)
         .forEach(function (part, i) { if (i) n.appendChild(document.createElement("wbr")); n.appendChild(document.createTextNode(part)); });
       return n;
-    };
+    }
     // Ein Knopf «Contact contributor» (Eigentümer, 2026-11-07). Mit öffentlicher
     // Adresse aus /me geht die Mail direkt an die Person; ohne läuft sie über die
     // Hub-Adresse, denn die Anmeldeadresse bleibt privat, wie auf /me versprochen.
     // An einer Organisationsseite heisst er nach dem, den er erreicht: das Konto, nicht die Organisation.
-    var cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
+    // An wen er geht, steht in der Zeile «Kontakt»; dass ein LLM das Postfach lesen kann, wird mit dem Knopf auch vorgelesen.
+    var act = el("div", "hero__act"), cb = el("a", "btn", org ? t("profile.contact.buttonHolder", "Contact the account holder") : t("profile.contact.button", "Contact contributor"));
     // Die Adresse steht im Verweis verschlüsselt (zweite Durchsicht, S3): ein «?» in einer früher gespeicherten füllte sonst
     // Kopie, Betreff und Text im Brief des Besuchers aus.
-    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); act.appendChild(cb); act.appendChild(where("hero__contact", p.contact)); }
-    else { cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); act.appendChild(cb); act.appendChild(where("hero__contact", t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read"))); }
-    hero.appendChild(act); sec.appendChild(hero);
+    if (p.contact) { cb.href = "mailto:" + encodeURIComponent(p.contact).replace("%40", "@") + "?subject=" + encodeURIComponent(t("profile.contact.subject", "Via the entrosana platform")); fact(t("profile.fact.contact", "Contact"), where(p.contact)); }
+    else {
+      var via = el("span", null, t("profile.contact.via", "via info@entrosana.com, a mailbox that a large language model (LLM) can read")); via.id = "pf-via";
+      cb.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(t("profile.contact.subjectHub", "For {name} (entrosana platform)", { name: p.name })); cb.setAttribute("aria-describedby", "pf-via"); fact(t("profile.fact.contact", "Contact"), via);
+    }
+    act.appendChild(cb); hero.appendChild(act); sec.appendChild(hero);
 
     // Das Portfolio anderswo (028; Eigentümer 2026-12-27: «a portfolio button with a lot of presence if filled with
     // link»): der erste Knopf im Kopf, und nur, wenn das Konto eine Adresse eingetragen hat. Er steht über «Contact» auf der
-    // Höhe des Namens (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»); vorher hatte er eine eigene
-    // Zeile. Wohin er führt, steht klein darunter, wie die Adresse unter «Contact»; ist sie lang, wenigstens der ganze
-    // Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
+    // Höhe des Namens (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»), am Telefon neben ihm.
+    // Wohin er führt, steht in der Zeile «Portfolio» der Angaben, zu lesen, bevor jemand klickt; ist die Adresse lang,
+    // wenigstens der ganze Rechnername. «Contact» tritt dann zurück, damit auf der Seite ein Knopf der erste ist.
     if (HTTPS.test(p.portfolio_url || "")) {
       var to = shortUrl(p.portfolio_url), pb = el("a", "btn pfb", t("profile.portfolio.button", "Portfolio")), ar = el("span", "pfb__i", "↗");
       if (to.length > 48) to = to.split(/[/?#]/)[0];
       // Vorgelesen wird die Adresse am Stück: aus der gezeigten, mit ihren Fugen, wurde «mappe. example.org/ anna» (elfter Leser, 2026-12-28).
-      var at = where("pfb__a", to), whole = el("span", null, to); whole.id = "pf-to"; whole.hidden = true;
+      var whole = el("span", null, to); whole.id = "pf-to"; whole.hidden = true;
       pb.href = p.portfolio_url; pb.rel = "noopener nofollow ugc"; pb.setAttribute("aria-describedby", "pf-to"); ar.setAttribute("aria-hidden", "true");
-      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.insertBefore(at, cb); act.appendChild(whole);
-      hero.className = "hero hero--pf"; cb.className = "btn btn--ghost";
+      pb.appendChild(document.createTextNode(" ")); pb.appendChild(ar); act.insertBefore(pb, cb); act.appendChild(whole);
+      cb.className = "btn btn--ghost"; fact(t("profile.fact.portfolio", "Portfolio"), where(to));
     }
-
-    // Zahlenband: nur, was öffentlich belegbar ist. Aufzeichnungen liegen auf
-    // dem Gerät der Person und stehen deshalb nicht hier.
-    var fmt = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; };
-    var facts = el("div", "facts2");
-    // Die Sprachen stehen schon im Kopf; ihre Zahl hier nicht nochmals (Eigentümer, 2026-11-07).
-    // Seit 2026-12-27 stehen hier nur noch Zahlen, die etwas sagen: «0 published» fällt weg, und die Dateien haben
-    // unten einen eigenen Abschnitt (vorher standen sie als fette Titel zwischen den Zahlen).
-    [p.modules.length ? [String(p.modules.length), t("profile.facts.published", "published")] : null, [dmy(p.since), t("profile.facts.since", "on the platform since")],
-     p.journal.length ? [String(p.journal.length), tn("profile.facts.entries", p.journal.length, "public entry", "public entries")] : null
-    ].forEach(function (f) { if (!f) return; var d = el("div", "fact2"); d.appendChild(el("b", null, f[0])); d.appendChild(el("span", null, f[1])); facts.appendChild(d); });
+    if (p.since) fact(t("profile.fact.since", "Joined"), el("span", null, dmy(p.since)));
     sec.appendChild(facts);
 
+    var fmt = function (b) { return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : b >= 1024 ? Math.round(b / 1024) + " KB" : b + " B"; };
+
     // Portfolio (Eigentümer 2026-12-27: «clear field for links, pdfs, works papers and informations»): jeder Teil hat
-    // eine Überschrift und steht nur da, wenn er etwas enthält. Reihenfolge: About, Documents, Links, Contributions, Journal.
-    function part(title, right) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); if (right) h.appendChild(el("span", null, right)); s.appendChild(h); sec.appendChild(s); return s; }
+    // eine Überschrift und steht nur da, wenn er etwas enthält; über jedem steht eine Linie (portfolio.css). Wie viele
+    // Einträge es sind, sieht man: die Zahl neben der Überschrift ist weg (2026-12-28).
+    function part(title) { var s = el("div", "psect"), h = el("div", "psect__h"); h.appendChild(el("h2", null, title)); s.appendChild(h); sec.appendChild(s); return s; }
 
     // Die Abschnitte (028, 2026-12-27): jeder ist eine Funktion, gezeichnet in der Reihenfolge, die die Person gewählt
     // hat (p.sections: nur die eingeschalteten). Ein ausgeschalteter Abschnitt kommt vom Dienst schon leer; einer ohne
@@ -184,7 +183,7 @@
     // Verweis bleibt der Download, für Mittel- und Strg-Klick und ohne Skript.
     R.documents = function () {
       if (p.files && p.files.length) {
-        var dl = el("div", "rowlist"); part(t("profile.docs.title", "Documents"), tn("profile.docs.count", p.files.length, "{count} file", "{count} files", { count: p.files.length })).appendChild(dl);
+        var dl = el("div", "rowlist"); part(t("profile.docs.title", "Documents")).appendChild(dl);
         p.files.forEach(function (f) {
           var url = "/api/files/" + p.id + "/" + f.id + "/" + encodeURIComponent(f.name);
           var ext = f.name.indexOf(".") > 0 ? f.name.split(".").pop() : t("profile.file.noExt", "file"), pdf = f.type === "application/pdf";
@@ -216,7 +215,7 @@
     // Zeilenumbrüchen.
     R.works = function () {
       if (!(p.works && p.works.length)) return;
-      var wl = el("div", "pwl"); part(t("profile.works.title", "Works and papers"), tn("profile.works.count", p.works.length, "{count} entry", "{count} entries", { count: p.works.length })).appendChild(wl);
+      var wl = el("div", "pwl"); part(t("profile.works.title", "Works and papers")).appendChild(wl);
       p.works.forEach(function (w) {
         var d = el("div", "pw"), site = siteOf(w.url), h = el(site ? "a" : "span", "pw__t", w.name);
         if (site) { h.href = w.url; h.rel = "noopener nofollow ugc"; }
@@ -230,7 +229,7 @@
     // Schaufenster.
     R.contributions = function () {
       if (p.modules.length) {
-        var ps = part(t("profile.contrib.title", "Contributions"), t("profile.contrib.count", "{n} published", { n: p.modules.length }));
+        var ps = part(t("profile.contrib.title", "Contributions"));
         ps.appendChild(el("p", "psect__s", t("profile.contrib.sub", "Modules published under this name.")));
         // Dieselbe Karte wie auf /modules: cards.js zeichnet sie, der Katalog liefert
         // den Eintrag per Slug. Fehlt er dort, bleibt eine karge Karte aus dem, was
@@ -247,7 +246,7 @@
     // Journal als Zeitleiste.
     R.journal = function () {
       if (p.journal.length) {
-        var js = part(t("profile.journal.title", "Journal"), t("profile.journal.sub", "public entries"));
+        var js = part(t("profile.journal.title", "Journal"));
         var tl = el("div", "tl");
         p.journal.forEach(function (e) {
           var d = el("div", "tl__d"); d.id = "j" + e.id;

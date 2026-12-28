@@ -1,6 +1,7 @@
 /* portfolio.css — das Portfolio (028, 2026-12-27): das Formular im Reiter «Profile» von /me (assets/portfolio.js) und
-   der Abschnitt «Works and papers» der öffentlichen Seite (assets/profile.js). Eigene Datei, geladen nur von me.html
-   und contributor.html, nach app.css: Farben, Schriften und Abstände kommen von dort (var(--…)). */
+   das Aussehen der öffentlichen Seite /p/<id> (assets/profile.js). Eigene Datei, geladen nur von me.html und
+   contributor.html, nach app.css: Farben, Schriften und Abstände kommen von dort (var(--…)). Rubriken, Zeilen und
+   Zeitleiste (.psect, .row2, .tl) zeichnet auch /me: was hier nur für die öffentliche Seite gilt, beginnt mit .solo--page. */
 
 /* ---------- /me, Reiter «Profile» ---------- */
 /* Für eine Organisation fallen «School or organisation» und «Role» weg. .field ist ein Raster, darum reicht das
@@ -60,42 +61,83 @@
 .pfs__row .toggle__label{ font-size:1rem; color:var(--ink) }
 .pfs__help{ display:block; max-width:30rem; margin:.7rem 0 0; font-size:var(--step--1); line-height:1.4; color:var(--muted) }
 
-/* ---------- /p/<id>: der Satz unter dem Namen einer Organisation ---------- */
-/* Gewöhnlicher Text, gut lesbar, ohne Farbe und ohne Zeichen: nichts daran soll nach einer Prüfung aussehen. */
+/* ---------- /p/<id>: der Kopf ---------- */
+/* Eigentümer 2026-12-28: «too squished. learn from other portfolio websites». Vorher standen Stand, Datum, Rolle, Ort und Sprachen in einer grauen Zeile, zwei Adressen
+   unter den Knöpfen und darunter ein Band mit Zahlen. Jetzt trägt der Kopf Bild, Stand, Name, die eine Zeile und die Knöpfe; alles Weitere steht beschriftet in .pfacts.
+   Schmal steht alles untereinander. Ab 45em (720 px) steht das Bild links und die Knöpfe rechts; die Reihe bricht um: fehlt der Platz, rutschen die Knöpfe von selbst unter
+   den Namen. Die Grenzen stehen in em, damit die schmale Ansicht länger bleibt, wenn jemand im Browser grössere Buchstaben einstellt. */
+.hero{ display:flex; flex-wrap:wrap; align-items:flex-start; gap:0 2rem; padding-top:1.1rem }
+.hero__av{
+  flex:none; width:6rem; height:6rem; margin-bottom:1.35rem; border-radius:999px; overflow:hidden; display:grid; place-items:center;
+  border:1px solid var(--seal); color:var(--seal); background:color-mix(in srgb,var(--seal) 12%,transparent);
+  font-family:var(--font-mono); font-size:2.1rem; box-shadow:var(--shadow-1);
+}
+.hero__av img{ width:100%; height:100%; object-fit:cover; display:block }
+/* Kein «min-width:0» und beim Namen «break-word» statt «anywhere»: so verlangt der Text wenigstens die Breite seines längsten Wortes, und die Knöpfe weichen nach unten,
+   bevor «Arbeitsgemeinschaft» mitten im Wort bricht (gemessen bei 768 px). Mehr als die ganze Reihe verlangt er nie (max-width); erst dort bricht ein Wort. */
+.hero__id{ flex:999 1 100%; max-width:100% }
+.hero__kind{ margin:0 0 .35rem; font-family:var(--font-mono); font-size:.76rem; line-height:1rem; letter-spacing:.09em; text-transform:uppercase; color:var(--muted) }
+.hero__name{ margin:0; font-size:var(--step-3); line-height:1.08; text-wrap:balance; overflow-wrap:break-word }
+/* Der Satz unter dem Namen einer Organisation: gewöhnlicher Text, gut lesbar, ohne Farbe und ohne Zeichen: nichts daran soll nach einer Prüfung aussehen. */
 .pfn{ margin:.55rem 0 .1rem; max-width:52ch; font-size:.92rem; line-height:1.4; color:var(--ink-2) }
-
-/* ---------- /p/<id>: der Knopf zum Portfolio anderswo ---------- */
-/* In der Spalte von «Contact», auf der Höhe des Namens und nicht breiter als diese (Eigentümer 2026-12-28: «on hight of name and not occupy unnecesary space»; vorher eine
-   eigene Zeile, 36rem breit). Kräftig machen ihn die Farbe und die grössere Schrift; «Contact» darunter tritt zurück. Die Adresse unter dem Knopf bricht um, statt
-   abgeschnitten zu werden: man soll sehen, wohin er führt. */
-.pfb{ display:inline-flex; align-items:center; justify-content:center; gap:.55em; box-sizing:border-box; min-height:3rem; padding:.5rem 1.5rem; font-size:1.12rem; line-height:1.2; text-decoration:none }
+/* So breit wie ihr Text: eine Zeile, die von rechts nach links läuft, bleibt unter dem Namen, statt an den rechten Rand zu springen. */
+.hero__line{ margin:.55rem 0 0; width:fit-content; max-width:min(100%, 44ch); font-size:var(--step-1); line-height:1.42; color:var(--ink-2); text-wrap:balance; overflow-wrap:anywhere }
+/* «Also in: English · Español» (030): die anderen Sprachfassungen der Texte im Kopf und der Biographie */
+.hero__also{ margin:.75rem 0 0; font-size:var(--step--1); color:var(--muted) } .hero__also:focus{ outline-offset:3px }
+.hero__lang{ font:inherit; color:var(--ink-2); background:none; border:0; padding:.3rem .1rem; cursor:pointer; text-decoration:underline; text-underline-offset:.2em } .hero__lang:hover{ color:var(--seal) }
+/* Zwei Knöpfe in einer Reihe, die sie füllen; passt der zweite nicht daneben, steht er darunter, beide über die ganze Breite. Ein langer Text bricht im Knopf um. */
+.hero__act{ flex:1 1 15rem; display:flex; flex-wrap:wrap; gap:.7rem; margin-top:1.6rem }
+.hero__act .btn{ flex:1 1 max-content; max-width:100%; min-height:3rem; padding:.55rem .8rem; display:inline-flex; align-items:center; justify-content:center; text-align:center; white-space:normal; text-wrap:balance }
+/* «Portfolio» (Eigentümer 2026-12-27: «a lot of presence»): die Farbe und die grössere Schrift machen ihn kräftig; «Contact» daneben tritt zurück. */
+.pfb{ gap:.55em; font-size:1.12rem; line-height:1.2; text-decoration:none }
 .pfb__i{ flex:none; font-size:1.1em; line-height:1 }
 .pfb:hover{ text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:.2em }
-.pfb__a{ font-family:var(--font-mono); font-size:var(--step--1); line-height:1.4; overflow-wrap:anywhere; min-width:0 }
-.hero--pf .hero__contact{ line-height:1.4 }
-/* Ab 720 px steht die Spalte rechts, auch dort, wo «Contact» allein unter den Namen rückt (app.css, 900 px). Der Knopf ist 3rem hoch, die Zeile des Namens 1,08-mal seine
-   Schrift: der Abstand oben setzt beide auf dieselbe Mitte. Die Breite geben die Knöpfe vor; auf breiten Seiten darf eine Adresse sie bis 16rem weiten. */
-@media (min-width:720px){
-  .hero--pf{ grid-template-columns:auto minmax(0,1fr) fit-content(28rem); align-items:start }
-  .hero--pf .hero__act{ grid-column:3; flex-direction:column; flex-wrap:nowrap; align-items:stretch }
-  .hero--pf .hero__act .btn{ text-align:center }
-  .hero--pf .pfb{ margin-top:max(0px, calc((var(--step-3) * 1.08 - 3rem) / 2)) }
-  .hero--pf .pfb__a, .hero--pf .hero__contact{ width:0; min-width:100% }
-  .hero--pf .pfb__a{ margin-bottom:.45rem }
+
+/* ---------- /p/<id>: die Angaben ---------- */
+/* Eine Liste mit Beschriftung (dl): schmal die Beschriftung links und die Angabe rechts, unter 360 px darüber; ab 45em zwei oder drei Spalten zwischen zwei Linien. */
+.pfacts{ margin:2.1rem 0 1.6rem }
+.pfact{ display:grid; grid-template-columns:6.4rem minmax(0,1fr); gap:0 1rem; align-items:baseline; padding:.72rem 0; border-top:1px solid color-mix(in srgb, var(--line-ui) 50%, transparent) }
+.pfact[hidden]{ display:none }   /* ohne Wert in dieser Sprachfassung: die ganze Zeile, mit ihrer Beschriftung */
+.pfact dt{ font-family:var(--font-mono); font-size:.76rem; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.pfact dd{ margin:0; font-size:1rem; line-height:1.45; overflow-wrap:anywhere }
+@media (max-width:22.49em){ .pfact{ grid-template-columns:minmax(0,1fr); gap:.15rem } }
+
+/* ---------- /p/<id>: die Abschnitte ---------- */
+/* Eigentümer 2026-12-28: «mach auch die trennung zwischen den verschiedenen kategorieren klarer»: über jedem eine Linie, mehr Luft, kleinere Überschriften. */
+.solo--page .psect{ margin:0; padding:2.3rem 0 2.6rem; border-top:1px solid var(--line-ui) }
+.solo--page .psect[hidden]{ display:none }   /* die Biographie gibt es in dieser Sprachfassung nicht; ohne die Zeile zeigte ihn das Raster unten */
+.solo--page .psect__h{ margin:0 0 .9rem }
+.solo--page .psect__h h2{ font-size:var(--step-1); line-height:1.2 }
+.solo--page .psect__s{ margin:-.4rem 0 1.2rem }
+/* Die erste Zeile einer Liste beginnt auf der Höhe der Überschrift, die letzte endet ohne Rand: den Abstand gibt der Abschnitt. */
+.solo--page .row2:first-child, .solo--page .tl__d:first-child, .pw:first-child{ padding-top:0 }
+.solo--page .row2:last-child, .solo--page .tl__d:last-child, .pw:last-child{ padding-bottom:0 }
+.solo--page .cards{ grid-template-columns:repeat(auto-fill, minmax(min(100%, 17rem), 1fr)) }   /* so viele Karten, wie in den Teil neben der Überschrift passen */
+.bio{ max-width:62ch; margin:0; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
+
+/* Ein Telefon quer hat wenig Höhe: dort steht das Bild schon neben den Texten, sonst liegt der Satz unter dem Namen einer Organisation unter dem Rand (568 × 320). */
+@media (min-width:30em) and (max-height:26em){ .hero__id{ flex-basis:14rem } }
+@media (min-width:45em){
+  .hero{ padding-top:1.8rem }
+  .hero__av{ width:7.5rem; height:7.5rem; margin-bottom:0; font-size:2.6rem }
+  .hero__id{ flex-basis:14rem }
+  /* «Portfolio» auf der Höhe des Namens (Eigentümer 2026-12-28: «on hight of name»): 1.35rem ist die Zeile mit dem Stand, dann liegt die Mitte des Knopfs (3rem) auf der
+     Mitte der ersten Zeile des Namens (1.08-mal seine Schrift). */
+  .hero__act{ gap:.65rem; margin-top:calc(1.35rem + max(0px, (var(--step-3) * 1.08 - 3rem) / 2)) }
+  .pfacts{ display:grid; grid-template-columns:repeat(auto-fill, minmax(max(12rem, (100% - 4rem) / 3.01), 1fr)); gap:1.5rem 2rem; margin:2.4rem 0 2.2rem; padding-top:1.6rem; border-top:1px solid var(--line-ui) }
+  .pfact{ display:block; padding:0; border:0 }
+  .pfact dt{ margin-bottom:.3rem }
 }
-@media (min-width:900.02px){ .hero--pf .pfb__a{ width:auto; min-width:0; max-width:16rem } }
-/* Schmaler steht die Reihe unter dem Namen: jeder Knopf in einer Zeile mit seiner Adresse, beide Knöpfe gleich breit. Zuerst standen die Knöpfe nebeneinander und die
-   Adressen danach; wo die zwei nicht nebeneinander passten, kam die Adresse des Portfolios unter «Contact» zu stehen (vom Manager gesehen, 2026-12-28: 320 und 360 px,
-   bei Organisationen bis 430 px). Ein langer Knopf bricht um, damit der Adresse zwei Fünftel bleiben; was länger ist als 40 Zeichen, steht unter seinem Knopf (hero__wide,
-   profile.js): in der schmalen Spalte bräuchte es sechs Zeilen. */
-@media (max-width:719.98px){
-  .hero--pf .hero__act{ display:grid; grid-template-columns:fit-content(60%) minmax(0,1fr); gap:.5rem .75rem; align-items:center }
-  .hero--pf .hero__wide{ grid-column:1 / -1; margin:-.2rem 0 .4rem }   /* näher am eigenen Knopf als am nächsten */
-  .hero--pf .hero__act .btn{ padding-inline:1rem; text-align:center } .hero--pf .pfb{ min-height:2.75rem; gap:.4em; font-size:1.05rem }
+/* Ab 56.25em (900 px) steht die Überschrift links und der Inhalt daneben, auf den Spalten der Angaben. Sie spannt über beide Zeilen des Inhalts (Satz und Karten). */
+@media (min-width:56.25em){
+  .solo--page .psect{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:0 2rem; padding:2.6rem 0 2.9rem }
+  .solo--page .psect > *{ grid-column:2 / -1 }
+  .solo--page .psect > .psect__h{ grid-column:1; grid-row:1 / span 2; margin:0 }
+  .solo--page .psect__s{ margin:0 0 1.1rem }
 }
 
 /* ---------- /p/<id>: am Fuss, wie man die Seite oder eine Datei meldet ---------- */
-.pfr{ margin:2.6rem 0 0; font-size:.88rem; color:var(--muted) }
+.pfr{ margin:0; padding-top:1.6rem; border-top:1px solid var(--line-ui); font-size:.88rem; color:var(--muted) }
 
 /* ---------- /p/<id>: Works and papers ---------- */
 .pwl{ display:grid }

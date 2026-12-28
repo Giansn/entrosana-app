@@ -5499,10 +5499,6 @@
   "text": "über info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann",
   "src": "25e81534"
  },
- "profile.contrib.count": {
-  "text": "{n} veröffentlicht",
-  "src": "9d4e11e5"
- },
  "profile.contrib.sub": {
   "text": "Module, die unter diesem Namen veröffentlicht sind.",
   "src": "f183f725"
@@ -5519,14 +5515,6 @@
   "text": "Gestern",
   "src": "93ae68c7"
  },
- "profile.docs.count.one": {
-  "text": "{count} Datei",
-  "src": "1c3b363a"
- },
- "profile.docs.count.other": {
-  "text": "{count} Dateien",
-  "src": "ba3674eb"
- },
  "profile.docs.title": {
   "text": "Dokumente",
   "src": "5a036285"
@@ -5535,21 +5523,33 @@
   "text": "Profil",
   "src": "cd17328e"
  },
- "profile.facts.entries.one": {
-  "text": "öffentlicher Eintrag",
-  "src": "5e91acb4"
+ "profile.fact.contact": {
+  "text": "Kontakt",
+  "src": "73ac94c3"
  },
- "profile.facts.entries.other": {
-  "text": "öffentliche Einträge",
-  "src": "34f0f5c0"
+ "profile.fact.langs": {
+  "text": "Sprachen",
+  "src": "0c632e38"
  },
- "profile.facts.published": {
-  "text": "veröffentlicht",
-  "src": "bc488789"
+ "profile.fact.org": {
+  "text": "Schule oder Organisation",
+  "src": "56b9bdf4"
  },
- "profile.facts.since": {
-  "text": "auf der Plattform seit",
-  "src": "89f46b84"
+ "profile.fact.place": {
+  "text": "Ort",
+  "src": "9ad2489c"
+ },
+ "profile.fact.portfolio": {
+  "text": "Portfolio",
+  "src": "de43fd83"
+ },
+ "profile.fact.role": {
+  "text": "Rolle",
+  "src": "902b7e39"
+ },
+ "profile.fact.since": {
+  "text": "Dabei seit",
+  "src": "f8f2b670"
  },
  "profile.file.download": {
   "text": "herunterladen",
@@ -5566,10 +5566,6 @@
  "profile.journal.edited": {
   "text": "bearbeitet",
   "src": "6df599e8"
- },
- "profile.journal.sub": {
-  "text": "öffentliche Einträge",
-  "src": "34f0f5c0"
  },
  "profile.journal.title": {
   "text": "Journal",
@@ -5590,10 +5586,6 @@
  "profile.links.website": {
   "text": "Website",
   "src": "3013116a"
- },
- "profile.meta.since": {
-  "text": "auf der Plattform seit {date}",
-  "src": "1b8abe7c"
  },
  "profile.none.sub": {
   "text": "Die Adresse braucht eine Nummer, zum Beispiel /p/2, oder einen Namen, zum Beispiel /contributors/anna_meier.",
@@ -5690,14 +5682,6 @@
  "profile.unreachable.title": {
   "text": "Nicht erreichbar",
   "src": "8490d035"
- },
- "profile.works.count.one": {
-  "text": "{count} Eintrag",
-  "src": "d81f06e0"
- },
- "profile.works.count.other": {
-  "text": "{count} Einträge",
-  "src": "d62658d4"
  },
  "profile.works.title": {
   "text": "Arbeiten und Publikationen",

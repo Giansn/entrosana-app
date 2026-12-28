@@ -2198,19 +2198,10 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .danger__row p{ margin:0; font-size:.9rem; color:var(--ink-2); flex:1 1 22rem }
 
 /* ---------- Profil als Portfolio (2026-09-10) ----------
-   Für /p/<id> und /me dieselbe Form. Kopf mit Bild, Name und Einzeiler,
-   ein Zahlenband mit dem, was sich belegen lässt, die Biographie als Prosa,
-   die Module als Schaufenster, das Journal als Zeitleiste. Kästen nur für
-   die Ausstellungsstücke. Auf /me kommt links die Person mit Bearbeiten,
-   rechts die Arbeit als geführte Liste. */
-.hero{ display:grid; grid-template-columns:auto minmax(0,1fr) fit-content(28rem); gap:1.8rem; align-items:center; padding:1.2rem 0 2rem }
-.hero__av{
-  width:7.5rem; height:7.5rem; border-radius:999px; overflow:hidden; display:grid; place-items:center;
-  border:1px solid var(--seal); color:var(--seal); background:color-mix(in srgb,var(--seal) 12%,transparent);
-  font-family:var(--font-mono); font-size:2.6rem; box-shadow:var(--shadow-1);
-}
-.hero__av img{ width:100%; height:100%; object-fit:cover; display:block }
-.hero__name{ font-size:var(--step-3); font-weight:600; letter-spacing:-.03em; line-height:1.02; margin:0; overflow-wrap:anywhere }
+   Was /p/<id> und /me gemeinsam haben: Rubriken mit Überschrift, Zeilen, das
+   Journal als Zeitleiste. Den Kopf, die Angaben und die Abstände von /p/<id>
+   zeichnet seit 2026-12-28 portfolio.css. Auf /me kommt links die Person mit
+   Bearbeiten, rechts die Arbeit als geführte Liste. */
 /* Monospace mitgeliefert (Wunsch des Eigentümers, 2026-09-11): Inconsolata, frei (SIL Open
    Font License 1.1, der Text liegt daneben: /assets/fonts/Inconsolata-OFL.txt),
    nach Consolas entworfen, eine variable Datei je Bereich für alle Schnitte 200 bis 900.
@@ -2225,31 +2216,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 @font-face{ font-family:"Inconsolata"; font-style:normal; font-weight:200 900; font-display:block;
   src:url(/assets/fonts/inconsolata-latin-ext.woff2) format("woff2");
   unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF }
-.solo .hero__name, .solo .psect__h h2{ font-family:var(--font-head); font-weight:400; font-synthesis:none; letter-spacing:0 }
-.solo .hero__name{ line-height:1.08 }
-.hero__line{ font-size:var(--step-1); color:var(--ink-2); margin:.45rem 0 .7rem; max-width:44ch; line-height:1.4; overflow-wrap:anywhere }
-.hero__meta{ display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); overflow-wrap:anywhere }
-.hero__meta .tag{ margin:0 }
-/* «Also in: English · Español» (030): die anderen Sprachfassungen der Texte im Kopf und der Biographie */
-.hero__also{ margin:.55rem 0 0; font-size:var(--step--1); color:var(--muted) } .hero__also:focus{ outline-offset:3px }
-.hero__lang{ font:inherit; color:var(--ink-2); background:none; border:0; padding:.3rem .1rem; cursor:pointer; text-decoration:underline; text-underline-offset:.2em } .hero__lang:hover{ color:var(--seal) }
-.hero__act{ display:flex; flex-direction:column; gap:.5rem; align-items:stretch }
-.facts2{ display:flex; flex-wrap:wrap; gap:0 2.4rem; padding:1rem 0 1.4rem; position:relative; margin-bottom:2rem }
-.facts2::before,.facts2::after{
-  content:""; position:absolute; left:0; right:0; height:1px;
-  background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%);
-}
-.facts2::before{ top:0 } .facts2::after{ bottom:0 }
-.fact2{ display:grid; gap:.1rem; min-width:0; overflow-wrap:anywhere }
-.fact2 b{ font-size:var(--step-1); font-weight:600; letter-spacing:-.015em }
-.fact2 span{ font-family:var(--font-mono); font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
-/* Dateien im Band (2026-09-10): Beschriftung oben, Art und Grösse unten, der Eintrag lädt die Datei. */
-.fact2--file{ text-decoration:none; color:inherit }
-.fact2--file b{ max-width:18ch; line-height:1.15 }
-.fact2--file:hover b, .fact2--file:focus-visible b{ color:var(--seal) }
 .inline-edit{ font:inherit; font-size:.95rem; padding:.15rem .45rem; border:1px solid var(--line-ui); border-radius:.4rem; background:transparent; color:var(--ink); width:min(100%, 22rem) }
-.bio{ max-width:62ch; margin:0 0 2.6rem; font-size:var(--step-0); line-height:1.65; color:var(--ink-2); white-space:pre-wrap; overflow-wrap:anywhere }
-.bio--none{ color:var(--muted); font-style:italic }
 .psect{ margin:0 0 2.8rem }
 .psect__h{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.7rem; margin:0 0 .25rem }
 .psect__h h2{ font-size:var(--step-2); font-weight:600; letter-spacing:-.02em; margin:0 }
@@ -2309,8 +2276,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .acct .block{ padding-top:1.2rem }
 @media (max-width:900px){
   .pf{ grid-template-columns:minmax(0,1fr); gap:1.6rem } .pf__id{ position:static } .pf__av{ width:5rem; height:5rem; font-size:1.8rem }
-  .hero{ grid-template-columns:auto minmax(0,1fr); align-items:start }   /* das Bild auf der Höhe des Namens: am Telefon stand es auf der halben Höhe des Textes (2026-12-28) */
-  .hero__act{ grid-column:1/-1; flex-direction:row } .hero__av{ width:4.6rem; height:4.6rem; font-size:1.6rem }
 }
 .psect > .tl__t{ margin-bottom:.85rem; max-width:70ch }
 .pf__main > .tabs{ margin-bottom:1.6rem }
@@ -2330,7 +2295,6 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .solo__foot::before{ content:""; position:absolute; top:0; left:var(--gutter); right:var(--gutter); height:1px;
   background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
 .solo__foot a{ color:var(--muted); text-decoration:none } .solo__foot a:hover{ color:var(--seal) }
-.hero__contact{ font-family:var(--font-mono); font-size:var(--step--1); overflow-wrap:anywhere }
 
 /* PDF-Vorschau auf der Profilseite (2026-11-07): ein <dialog> im obersten Layer,
    Rahmen über ?inline=1 der API; auf dem Telefon füllt er den Bildschirm. */
@@ -2389,7 +2353,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
    kein künstliches Fett, keine Unterschneidung. Zeilentitel in Listen, Eyebrows
    und Zahlen im Band bleiben in der Grundschrift. Steht am Ende, damit die Regel
    über den älteren Gewichtsangaben liegt. */
-h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, .psect__h h2, .modal__title, .dlg__title,
+h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2, .modal__title, .dlg__title,
 .mcard__t, .piece__t, .step--empty .step__t, .doc h1, .doc h2, .doc h3{
   font-family:var(--font-head); font-weight:400; font-synthesis:none; letter-spacing:0 }
 
@@ -2405,9 +2369,6 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 .edit-panel__t{ margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--muted) }
 .edit-panel .actions .btn--danger{ margin-left:auto }
 .tl__acts .btn--sm{ margin-top:.2rem }
-/* Auch die grossen Werte im Zahlenband der Profilseite, Zahlen wie Dateititel, stehen in
-   Glegoo (Eigentümer 2026-09-11: «the letter is still the old one»). */
-.fact2 b{ font-family:var(--font-head); font-weight:400; letter-spacing:0 }
 
 /* ---------- Telefon: Fortsetzen-Karte und Kopfpille (2026-09-11) ----------
    Gemessen auf entrosana.app bei echten Telefonbreiten, nicht geschätzt:
@@ -2440,7 +2401,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
 }
 @media (max-width:359.98px){
   .top{ flex-wrap:wrap; height:auto; min-height:62px; padding-block:.5rem; row-gap:.35rem }
-  .solo__top{ gap:.35rem } .hero__act{ flex-wrap:wrap }
+  .solo__top{ gap:.35rem }
 }
 /* Auf schmalen Fenstern bricht die Leiste um und reicht weiter hinunter als sonst: gemessen bis 122 px bei 360 px Breite und bis 174 px
    darunter (Docs, Pfad mit drei Teilen). Der Abstand für Fokus und Sprünge geht mit (2026-12-27, WCAG 2.4.11). */
@@ -2623,9 +2584,9 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, 
    Glegoo raus, Überschriften wie auf entrosana.com in Calibri/Carlito, Schnitt 600, leicht
    unterschnitten. Ersetzt die Glegoo-Regel vom 2026-09-10; steht am Ende, damit sie über ihr liegt. */
 :root{ --font-head:var(--font-sans) }
-h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .hero__name, .psect__h h2, .modal__title, .dlg__title,
-.mcard__t, .piece__t, .step--empty .step__t, .doc h1, .doc h2, .doc h3, .solo .hero__name, .solo .psect__h h2,
-.fact2 b, .lp-hero__h, .lp-sec__h, .lp-way__t{
+h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2, .modal__title, .dlg__title,
+.mcard__t, .piece__t, .step--empty .step__t, .doc h1, .doc h2, .doc h3,
+.lp-hero__h, .lp-sec__h, .lp-way__t{
   font-family:var(--font-sans); font-weight:600; font-synthesis:weight; letter-spacing:-.02em }
 .lp-hero__h, .work__h{ letter-spacing:-.028em }
 
@@ -2930,10 +2891,3 @@ html[data-rail="short"] .rail__list > .rail__fold{ display:none }
   html:not(:lang(en)) .solo__top .brand{ gap:.35rem }
   html:not(:lang(en)) .solo__top .brand__word{ font-size:13px }
 }
-
-/* Öffentliches Profil (2026-12-27): am Handy schob die Knopfreihe im Kopf die Seite um 153 px in die Breite */
-@media (max-width:760px){ .hero__act{ flex-direction:row; flex-wrap:wrap; align-items:center; min-width:0 } .hero__act .hero__contact{ overflow-wrap:anywhere; min-width:0 } .hero__act .btn{ white-space:normal } }
-/* Neben dem Namen bestimmt der Knopf die Breite der Spalte, nicht der Satz darunter: sonst nahm er dem Namen den Platz (2026-12-28, Fund von COM). */
-@media (min-width:900.02px){ .hero__act .hero__contact{ width:0; min-width:100% } }
-.psect > .bio{ margin-bottom:0 }
-
