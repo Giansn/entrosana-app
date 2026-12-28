@@ -68,6 +68,11 @@ test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () =>
   const p = await open([], area()); p.type(p.fields("textarea")[0], "x"); await p.press("en"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads()], [[], 0], "dieselbe Sprache lädt nichts neu");
 });
 
+test("getippt in einem formular: nach einem anderen gefragt, ist nichts offen", async () => {
+  const p = await open([], { prepare: (body, el) => { for (const id of ["a", "b"]) body.appendChild(el("form", { id })).appendChild(el("textarea")); } }), form = (id) => p.document.getElementById(id);
+  p.type(form("a").querySelector("textarea"), "Text"); assert.deepEqual(["a", "b"].map((id) => p.window.I18N.typed(form(id))), [true, false]);
+});
+
 test("sprache wechseln: offen bleibt, was nach dem senden dazukam, was nicht ankam und was der browser selbst eingesetzt hat", async () => {
   const cases = {
     "nach dem Senden weitergetippt": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); p.type(f, "x und y"); }, "zwischen Senden und Zusage weitergetippt": (p, f) => { p.type(f, "x"); const kept = p.window.I18N.sending(f.parentNode); p.type(f, "x und y"); kept(); },
@@ -122,6 +127,7 @@ test("eigene module: getippt wird gefragt, gespeichert nicht mehr, und nach eine
   const p = await go([200, { ok: true, item: mod }]), about = p.fields("textarea")[1]; assert.equal(about.value, "What it is."); p.type(about, "What it is, in more words."); assert.equal(await asks(p), 1); await save(p); assert.match(p.text(), /Saved\. Live within seconds\./); assert.equal(await asks(p), 0, "gespeichert");
   const no = await go([409, { error: "x" }]); no.type(no.fields("textarea")[1], "Anders."); await save(no); assert.equal(await asks(no), 1, "nicht gespeichert");
   const mail = await go([200, {}]); mail.type(mail.all((n) => n.type === "email")[0], "bruno@example.org"); assert.equal(await asks(mail), 1, "eine Adresse, die noch nicht hinzugefügt ist");
+  const both = await go([200, { ok: true, item: mod }]); both.type(both.fields("textarea")[1], "Mehr Worte."); both.type(both.all((n) => n.type === "email")[0], "bruno@example.org"); await save(both); assert.match(both.text(), /Saved\./); assert.equal(await asks(both), 1, "gespeichert ist das Modul, nicht die Adresse daneben");
 });
 
 test("teamseite: eine angefangene begründung geht nicht ohne frage verloren, bei einem vorschlag und bei einer bewerbung", async () => {
@@ -167,6 +173,7 @@ test("kontoseite: profil, eintrag und links fragen mit dem satz über die sprach
   p = await account({ api: { "POST /api/me/journal": () => [201, { ok: true, item: { id: 1, text: "Heute", public: false, created: "2026-12-28T08:00:00.000Z" } }] } });
   const entry = named(p, /^New entry/); assert.ok(entry, "das Feld für einen Eintrag fehlt"); p.type(entry, "Heute"); assert.equal(await asks(p), 1); entry.closest("form").fire("submit"); await p.settle(); assert.equal(await asks(p), 0, "der Eintrag ist gespeichert");
   p = await account(); p.button(/^Add a link$/).click(); const row = p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); p.type(row[row.length - 1], "https://example.org/"); assert.equal(await asks(p), 1, "ein Link in Arbeit");
+  const before = p.asked.length; assert.equal(p.window.__mayLeave(), false); assert.deepEqual(p.asked.slice(before), ["What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?"], "auch vor dem Abmelden");
 });
 
 test("kontoseite, nicht angemeldet: eine getippte adresse fragt, eine gesendete nicht, auch wenn «Other address» das formular zurückholt", async () => {
@@ -219,6 +226,8 @@ test("vorschlag mit beendeter anmeldung: die seite sagt es, und nach der anmeldu
     assert.equal(/For the confirmation link/.test(k.p.text()), asked, "unter der Adresse steht noch der Link, den niemand bekommt"); }
   // Eine andere Adresse im Formular: der Dienst fragt nach dem Alter, aber die Anmeldung ist nicht zu Ende, und die Seite behauptet es nicht.
   k = await proposal({ answer: service }); k.mail.value = "bruno@example.org"; await k.send(); assert.ok(k.age()); assert.doesNotMatch(k.p.text(), /has ended/); assert.match(k.p.text(), /One field needs attention\./);
+  // In einem zweiten Tab abgemeldet: die Seite ging angemeldet auf, und der Satz sagt, warum sie jetzt fragt.
+  k = await proposal({ answer: service }); delete k.p.storage[TOKEN]; await k.send(); assert.deepEqual([k.posts, !!k.age()], [[[null, false]], true]); assert.match(k.p.text(), ENDED);
   // Ein 401 gibt der Dienst hier heute nicht; käme eines, stünde derselbe Satz da und keine Zahl.
   k = await proposal({ answer: () => [401, { error: "no actor" }] }); await k.send(); assert.match(k.p.text(), ENDED); assert.doesNotMatch(k.p.text(), /401/); assert.equal(k.text.value, k.T);
 });
