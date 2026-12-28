@@ -60,7 +60,7 @@ Two actions need a token younger than 15 minutes: `DELETE /api/me` and changing 
 {"error": "fresh sign-in required: open a new link from your mail on this device, then erase", "fresh_required": true}
 ```
 
-with status 409. Ask for a new link, open it, and repeat the call with the new token.
+with status 409. Ask for a new link, open it, and repeat the call with the new token. `DELETE /api/me` also has to name the account in its body; how, says [Accounts and profiles](/reference/accounts-and-profiles).
 
 ## Team access
 

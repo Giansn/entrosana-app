@@ -1,4 +1,4 @@
-<!-- i18n-src: 475c03c7 -->
+<!-- i18n-src: 57751b53 -->
 # Authentifizierung
 
 Angemeldet wird mit einem Link per E-Mail, auch für die API. Ein Link erzeugt ein Token für ein Gerät; dieses Token senden Sie danach mit.
@@ -61,7 +61,7 @@ Zwei Handlungen brauchen ein Token, das jünger als 15 Minuten ist: `DELETE /api
 {"error": "fresh sign-in required: open a new link from your mail on this device, then erase", "fresh_required": true}
 ```
 
-Fordern Sie einen neuen Link an, öffnen Sie ihn, und wiederholen Sie den Aufruf mit dem neuen Token.
+Fordern Sie einen neuen Link an, öffnen Sie ihn, und wiederholen Sie den Aufruf mit dem neuen Token. `DELETE /api/me` muss im Body ausserdem das Konto nennen; wie, steht unter [Konten und Profile](/reference/accounts-and-profiles).
 
 ## Zugang des Teams
 
