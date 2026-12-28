@@ -6,7 +6,7 @@
 // bloss abgesichert. Neue Seite heisst: neuer Eintrag in ROUTES.
 import { createServer } from "node:http";
 import { readFileSync, statSync, existsSync, readdirSync } from "node:fs";
-import { manifest as docsManifest, sitePage, siteIndex, siteStamp, docPath } from "./docs-render.mjs";
+import { manifest as docsManifest, sitePage, siteIndex, siteStamp, docPath, docLangs } from "./docs-render.mjs";
 import { apply as applyI18n, lookupOf, langUrlOf, hreflangLinks, sitemapXml } from "./i18n-html.mjs";
 import { LOCALES } from "./api/i18n.mjs";
 import { createHash } from "node:crypto";
@@ -521,7 +521,7 @@ createServer((req, res) => {
     return;
   }
   if (host === DOCS_HOST && path === "/sitemap.xml" && INDEXABLE) {   // die Docs haben ihre eigene Liste: jede Seite aus docs-site/pages.json
-    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" }).end(sitemapXml(DOCS_HOST, docsManifest(ROOT, "docs-site").flat.map((p) => p.key), LANGS_ON, (h, key, l) => "https://" + h + docPath(key, l)));
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8" }).end(sitemapXml(DOCS_HOST, docsManifest(ROOT, "docs-site").flat.map((p) => p.key), (key) => docLangs(ROOT, "docs-site", key, LANGS_ON), (h, key, l) => "https://" + h + docPath(key, l)));
     return;
   }
   if (host === DOCS_HOST && !path.startsWith("/assets/") && path !== "/robots.txt") { serveDocs(req, res, path, proto); return; }

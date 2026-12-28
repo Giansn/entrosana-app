@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,13 +70,20 @@ test("ein: plattform und docs mit eigener liste, atrium bleibt draussen", async 
   } finally { s.stop(); }
 });
 
-test("ein, mit zwei sprachen: die liste der docs trägt die sprache im pfad", async () => {
-  const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: "de" });
+// F10 (2026-12-28): die Liste nannte jede Seite in jeder eingeschalteten Sprache, auch wo unter /de/ noch der englische Text stand, und eine solche Seite
+// nannte sich selbst als gültige Adresse. Deutsch steht hier für die Sprache, deren Seiten es gibt oder bald gibt, Spanisch für eine ohne übersetzte Seite.
+test("ein, mit mehreren sprachen: die liste der docs nennt eine seite nur in den sprachen, in denen es sie gibt", async () => {
+  const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: "de,es" }), D = "https://" + DOCS, at = (key, l) => D + (l === "en" ? "" : "/" + l) + (key === "index" ? (l === "en" ? "/" : "") : "/" + key);
   try {
-    const xml = (await s.get(DOCS, "/sitemap.xml")).text, all = locs(xml);
-    assert.ok(all.includes("https://" + DOCS + "/de") && all.includes("https://" + DOCS + "/de/how-to/keep-files"), all.slice(0, 4).join(" "));
-    assert.match(xml, /hreflang="x-default" href="https:\/\/docs\.entrosana\.app\/how-to\/keep-files"/);
-    const r = await s.get(DOCS, "/de/how-to/keep-files"); assert.deepEqual([r.status, r.robots], [200, null]);
+    const keys = JSON.parse(readFileSync(join(ROOT, "docs-site", "pages.json"), "utf8")).groups.flatMap((g) => g.items.map((i) => i.key));
+    const has = (key, l) => l === "en" || existsSync(join(ROOT, "docs-site", l, key + ".md")), langs = (key) => ["en", "de", "es"].filter((l) => has(key, l));
+    const xml = (await s.get(DOCS, "/sitemap.xml")).text; assert.deepEqual(locs(xml), keys.flatMap((k) => langs(k).map((l) => at(k, l)))); assert.ok(!locs(xml).some((u) => u.startsWith(D + "/es")));
+    for (const key of ["index", "how-to/keep-files", "changelog"]) for (const l of ["en", "de", "es"]) {
+      const r = await s.get(DOCS, new URL(at(key, l)).pathname), alt = [...r.text.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]), own = has(key, l) ? l : "en";
+      assert.deepEqual([r.status, r.robots, canonical(r.text), (r.text.match(/<meta property="og:url" content="([^"]+)"/) || [])[1]], [200, null, at(key, own), at(key, own)], key + " " + l);
+      assert.deepEqual(alt, langs(key).length < 2 ? [] : [...langs(key).map((x) => [x, at(key, x)]), ["x-default", at(key, "en")]], key + " " + l);
+      assert.match(r.text, new RegExp(`<a class="rail__langbtn" href="${new URL(at(key, "es")).pathname}" hreflang="es"`), "der Umschalter bleibt: die Hülle gibt es in jeder Sprache");
+    }
   } finally { s.stop(); }
 });
 

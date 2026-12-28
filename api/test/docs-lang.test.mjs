@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "nod
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { sitePage, siteIndex, siteStamp, pageFile, manifest } from "../../docs-render.mjs";
-import { hashOf, lookupOf } from "../../i18n-html.mjs";
+import { sitePage, siteIndex, siteStamp, pageFile, manifest, docLangs, docPath } from "../../docs-render.mjs";
+import { hashOf, lookupOf, sitemapXml } from "../../i18n-html.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SHELL = `<!DOCTYPE html>\n<html lang="en">\n<title>{{titletag}}</title><main>{{content}}</main>`;
@@ -33,6 +33,16 @@ test("docs: übersetzte seite aus <dir>/<lang>/, sonst je seite das englische", 
     const two = sitePage(root, "how-to/propose", SHELL.replace("</title>", "</title></head><div>{{langs}}</div>"), { lang: "de", langs: ["en", "de"], host: "docs.example" });
     assert.match(two, /<a class="rail__langbtn" href="\/how-to\/propose" hreflang="en"[^>]*>EN<\/a><a class="rail__langbtn" href="\/de\/how-to\/propose" hreflang="de"[^>]*aria-current="true">DE<\/a>/);
     assert.match(two, /<link rel="alternate" hreflang="de" href="https:\/\/docs\.example\/de\/how-to\/propose">/);
+    // Was es auf Deutsch noch nicht gibt, gibt sich auch nicht dafür aus (F10, 28.12.): kein Verweis auf eine deutsche Fassung, und die gültige Adresse ist die englische.
+    const HEAD = SHELL.replace("</title>", '</title><link rel="canonical" href="https://docs.example{{path}}"></head>');
+    for (const base of ["", "/docs"]) for (const lang of ["en", "de"]) { const o = { lang, langs: ["en", "de"], host: "docs.example", base }, own = lang === "de" ? "/de" : "";
+      const done = sitePage(root, "how-to/propose", HEAD, o), open = sitePage(root, "how-to/erase", HEAD, o);
+      assert.ok(done.includes(`<link rel="canonical" href="https://docs.example${base}${own}/how-to/propose">`) && done.includes(`hreflang="de" href="https://docs.example${base}/de/how-to/propose"`), base + " " + lang);
+      assert.ok(open.includes(`<link rel="canonical" href="https://docs.example${base}/how-to/erase">`) && !/rel="alternate"/.test(open), base + " " + lang + ": " + open.slice(0, 400)); }
+    assert.deepEqual(["index", "how-to/propose", "how-to/erase"].map((k) => docLangs(root, "docs-site", k, ["en", "de", "es"])), [["en"], ["en", "de"], ["en"]]);
+    const list = sitemapXml("docs.example", ["how-to/propose", "how-to/erase"], (k) => docLangs(root, "docs-site", k, ["en", "de"]), (h, k, l) => "https://" + h + docPath(k, l));
+    assert.deepEqual([...list.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ["https://docs.example/how-to/propose", "https://docs.example/de/how-to/propose", "https://docs.example/how-to/erase"]);
+    assert.ok(/<urlset [^>]*xmlns:xhtml=/.test(list) && /\/how-to\/erase<\/loc><\/url>/.test(list), list);
     assert.equal(pageFile(root, "docs-site", "how-to/propose", "de").lang, "de");
     assert.equal(pageFile(root, "docs-site", "how-to/propose", "es").lang, "en");
     const idx = siteIndex(root, { lang: "de" });

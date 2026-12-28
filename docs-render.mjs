@@ -105,6 +105,9 @@ export function pageFile(root, dir, key, lang) {
   if (lang && lang !== "en" && (DOC_LANGS.includes(lang) || /^[a-z]{2}$/.test(lang))) { const f = join(root, dir, lang, key + ".md"); if (existsSync(f)) return { file: f, lang }; }
   return { file: join(root, dir, key + ".md"), lang: "en" };
 }
+// In welchen der eingeschalteten Sprachen es eine Seite wirklich gibt (F10, 28.12.). Nur sie stehen in der Liste für Suchmaschinen und im Kopf der Seite:
+// eine Seite, die noch nicht übersetzt ist, steht unter /de/ mit englischem Text und galt dort als deutsche Fassung.
+export const docLangs = (root, dir, key, langs) => langs.filter((l) => l === "en" || pageFile(root, dir, key, l).lang === l);
 
 // Eine Seite: Hülle mit {{title}} {{desc}} {{lede}} {{path}} {{crumb}} {{nav}} {{toc}} {{content}} {{prevnext}} {{updated}} {{group}}
 // und {{langs}} (Umschalter, leer bei einer Sprache).
@@ -166,11 +169,12 @@ export function sitePage(root, key, shell, opts = {}) {
       const names = { en: "English", de: "Deutsch", es: "Español" };
       const btns = langs.map((l) => `<a class="rail__langbtn" href="${hrefOf(page.key, l)}" hreflang="${l}" lang="${l}" title="${esc(names[l] || l)}"${l === lang ? ' aria-current="true"' : ""}>${l.toUpperCase()}</a>`).join("");
       langsHtml = `<div class="rail__lang" role="group" aria-label="${esc(t("lang.label", "Language"))}">${btns}</div>`;
-      if (opts.host) alt = langs.map((l) => `<link rel="alternate" hreflang="${l}" href="https://${opts.host}${hrefOf(page.key, l)}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="https://${opts.host}${hrefOf(page.key, "en")}">\n`;
+      const has = docLangs(root, dir, page.key, langs);
+      if (opts.host && has.length > 1) alt = has.map((l) => `<link rel="alternate" hreflang="${l}" href="https://${opts.host}${hrefOf(page.key, l)}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="https://${opts.host}${hrefOf(page.key, "en")}">\n`;
     }
     let html = shell;
     if (lang !== "en" || langs.length > 1) html = html.replace(/<html lang="en"/, `<html lang="${lang}" data-i18n-fixed="${lang}"`);
-    html = html.replace("{{titletag}}", titletag).replace(/\{\{title\}\}/g, esc(r.title || label)).replace(/\{\{desc\}\}/g, esc(desc)).replace("{{lede}}", r.lede_html).replace(/\{\{path\}\}/g, hrefOf(page.key))
+    html = html.replace("{{titletag}}", titletag).replace(/\{\{title\}\}/g, esc(r.title || label)).replace(/\{\{desc\}\}/g, esc(desc)).replace("{{lede}}", r.lede_html).replace(/\{\{path\}\}/g, hrefOf(page.key, got))
                 .replace("{{crumb}}", crumb).replace("{{group}}", esc(group)).replace("{{nav}}", nav).replace("{{toc}}", toc).replace("{{content}}", r.html)
                 .replace("{{prevnext}}", prevnext).replace("{{updatedline}}", esc(t("docs.lastUpdated", "Last updated {date}", { date: updated }))).replace(/\{\{langs\}\}/g, langsHtml)
                 .replace("</head>", () => alt + "</head>");
