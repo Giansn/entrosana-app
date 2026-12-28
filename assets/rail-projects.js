@@ -70,6 +70,8 @@
   var erste = document.getElementById("projects");
   if (erste && !erste.children.length) male();
   window.__rail = male;
+  // Auf der ersten Seite nach der Wahl einer Sprache kommen die Texte erst nach der Leiste an: «none yet» blieb dort englisch (G5, 2026-12-28).
+  if (window.I18N && window.I18N.lang !== "en") window.I18N.ready(function () { wieder(); });
   // «Zurück» zeigt eine aufbewahrte Seite, und ein zweiter Reiter ändert die Projekte (2026-12-27); auf /project zeichnet project.js.
   function wieder() { var m = document.getElementById("main"); if (!m || !("project" in m.dataset)) male(); }
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) wieder(); });

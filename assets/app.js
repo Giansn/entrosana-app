@@ -313,6 +313,20 @@
     } catch (e) { return false; }
   }
 
+  // Der Text eines Absatzes der Seite, den das Team in der Konsole ändern kann. Gezeichnet wird, bevor die Seite selbst übersetzt ist: aus dem Element
+  // allein käme beim zweiten Besuch das Englische (G3, 2026-12-28). Darum über das Wörterbuch, mit dem Schlüssel, der am Element steht.
+  function pageWords(n) {
+    var s = n ? n.textContent.trim() : "", key = n && n.getAttribute("data-i18n");
+    return s && key ? I.t(key, s) : s;
+  }
+  // Karte eines Projekts: Ring, Titel, eine Zeile, ein Weg hinein.
+  function projectCard(ringHtml, title, line, cls, id, label) {
+    var card = el("div", "card resume"), box = el("div"), go = el("a", cls, label);
+    card.innerHTML = ringHtml;
+    box.appendChild(el("p", "h3", title)); box.appendChild(el("p", "resume__m", line)); card.appendChild(box);
+    go.href = "/project?p=" + encodeURIComponent(id); card.appendChild(go);
+    return card;
+  }
   function paintWorkspace() {
     ensureStarter();
     var emptyBox = document.getElementById("state-empty");
@@ -328,21 +342,18 @@
     if (resumeBox) resumeBox.hidden = !list.length;
     if (resume) resume.textContent = "";
     var gr = document.getElementById("greeting-resume");
-    if (gr && gr.dataset.own == null) gr.dataset.own = gr.textContent;
+    if (gr && gr.dataset.own == null) gr.dataset.own = pageWords(gr);
     if (list.length && resumeBox && list.every(function (p) { return p.fresh; })) {
       // Nur Vorschläge: alle zeigen, als Angebote, nicht als «your projects».
       var gs = document.getElementById("greeting-suggest"), ls = document.getElementById("lede-suggest"), lr = document.getElementById("lede-resume");
-      if (gr) gr.textContent = (gs && gs.textContent.trim()) || I.t("app.workspace.suggestTitle", "Projects you can join");
-      if (lr) lr.textContent = (ls && ls.textContent.trim()) || "";
+      if (gr) gr.textContent = pageWords(gs) || I.t("app.workspace.suggestTitle", "Projects you can join");
+      if (lr) lr.textContent = pageWords(ls);
       list.sort(function (a, b) { return PROPOSED.indexOf(a.id) - PROPOSED.indexOf(b.id); }).forEach(function (p) {
         var first = (p.steps[0] || {}).content || "";
-        var card = el("div", "card resume");
-        card.innerHTML = ring(0, p.steps.length) + '<div><p class="h3"></p><p class="resume__m"></p></div><a class="btn btn--ghost" href="/project?p=' + encodeURIComponent(p.id) + '">' + I.t("app.workspace.open", "Open") + '</a>';
-        card.querySelector(".h3").textContent = p.title;
-        card.querySelector(".resume__m").textContent = first
+        resume.appendChild(projectCard(ring(0, p.steps.length), p.title, first
           ? I.tn("app.workspace.suggestMetaFirst", p.steps.length, "{n} steps · first: {first}", "{n} steps · first: {first}", { n: p.steps.length, first: first })
-          : I.tn("app.workspace.suggestMeta", p.steps.length, "{n} steps", "{n} steps", { n: p.steps.length });
-        resume.appendChild(card);
+          : I.tn("app.workspace.suggestMeta", p.steps.length, "{n} steps", "{n} steps", { n: p.steps.length }),
+          "btn btn--ghost", p.id, I.t("app.workspace.open", "Open")));
       });
     } else if (list.length && resumeBox) {
       if (gr) gr.textContent = gr.dataset.own;
@@ -352,26 +363,20 @@
       var lede = document.getElementById("lede-resume");
       if (lede) {
         if (list.length === 1) {
-          lede.textContent = (one && one.textContent.trim()) || I.t("app.workspace.oneOpen", "One project open.");
+          lede.textContent = pageWords(one) || I.t("app.workspace.oneOpen", "One project open.");
         } else {
-          var manyTpl = (many && many.textContent.trim()) || I.t("app.workspace.manyOpen", "{n} projects open.");
+          var manyTpl = pageWords(many) || I.t("app.workspace.manyOpen", "{n} projects open.");
           lede.textContent = manyTpl.replace(/\{n\}/g, String(list.length));
         }
       }
       if (resume) {
         var p = list[0], pr = progress(p);
         var next = (p.steps || []).filter(function (s) { return !s.checked; })[0];
-        var card = el("div", "card resume");
-        var openHref = "/project?p=" + encodeURIComponent(p.seed);
-        card.innerHTML = ring(pr.done, pr.total) +
-          '<div><p class="h3"></p><p class="resume__m"></p></div>' +
-          '<a class="btn" href="' + openHref + '">' + I.t("app.workspace.openProject", "Open project") + '</a>';
-        card.querySelector(".h3").textContent = p.title;
-        card.querySelector(".resume__m").textContent =
+        resume.appendChild(projectCard(ring(pr.done, pr.total), p.title,
           (p.board ? "" : p.seed + " · ") +   // Titel steht schon darüber (2026-10-31)
           (next ? I.t("app.workspace.resumeNext", "{done}/{total} done · next: {next}", { done: pr.done, total: pr.total, next: next.content || "" })
-                : I.t("app.workspace.resumeFinished", "{done}/{total} done · finished", { done: pr.done, total: pr.total }));
-        resume.appendChild(card);
+                : I.t("app.workspace.resumeFinished", "{done}/{total} done · finished", { done: pr.done, total: pr.total })),
+          "btn", p.seed, I.t("app.workspace.openProject", "Open project")));
       }
     }
   }

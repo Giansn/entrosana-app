@@ -75,3 +75,40 @@ test("eigene module: das gebiet steht als wort im kopf der karte", async () => {
   const open = async (words) => (await page({ script: "assets/module.js", hosts: ["mymods"], store: signed("contributor"), words, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod] }] } })).text();
   assert.match(await open(DE), /contributedNatur/); assert.match(await open(null), /contributednature-based/);
 });
+
+// G3: beim zweiten Besuch ist das Wörterbuch da, bevor die Seite selbst übersetzt ist. Die Übersicht nahm die Worte verborgener Absätze aus dem Element
+// und zeigte darum das Englische, das dort noch stand.
+test("übersicht: die worte der verborgenen absätze kommen aus dem wörterbuch, nicht aus dem noch englischen element", async () => {
+  const html = readFileSync(join(ROOT, "index.html"), "utf8"), ids = ["greeting-resume", "lede-resume-one", "lede-resume-many", "lede-resume", "greeting-suggest", "lede-suggest"];
+  const parts = ids.map((id) => { const m = html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>([^<]*)<')); return { tag: m[1], id, key: (m[0].match(/data-i18n="([^"]+)"/) || [])[1], text: m[2] }; });
+  const words = Object.fromEntries(parts.filter((x) => x.key).map((x) => [x.key, "DE " + x.text])), task = (id, done) => ({ id, content: "Schritt " + id, section_id: done ? "done" : "pending", order: 0 });
+  const board = (...ps) => JSON.stringify({ active: null, projects: Object.fromEntries(ps.map((p) => [p.id, p])) });
+  const open = async (store, w) => { const p = await page({ script: "assets/app.js", path: "/", words: w, hosts: ["state-empty", "state-resume", "resume"], store: { "entrosana-todo-demo:v3": store }, globals: { crypto: null, TextEncoder, __seeds: {} },
+    prepare: (body, make) => { for (const x of parts) { const n = make(x.tag, { id: x.id, ...(x.key ? { "data-i18n": x.key } : {}) }); n.textContent = x.text; body.appendChild(n); } } }); assert.deepEqual(p.errors, []); return (id) => p.all((n) => n.getAttribute("id") === id)[0].textContent; };
+  const one = { id: "eins", name: "Garten", tasks: [task("a", true), task("b", false)] }, two = { id: "zwei", name: "Chor", tasks: [task("c", true)] }, fresh = { id: "hub/004", name: "Beitragen", tasks: [task("d", false)] };
+  let at = await open(board(one), words); assert.equal(at("lede-resume"), "DE One project open"); assert.equal(at("greeting-resume"), "DE Continue and track your projects"); assert.match(at("resume"), /Garten/);
+  at = await open(board(one, two), words); assert.equal(at("lede-resume"), "DE 2 projects open"); assert.equal(at("greeting-resume"), "DE Continue and track your projects");
+  at = await open(board(fresh), words); assert.equal(at("greeting-resume"), "DE Projects you can join"); assert.match(at("lede-resume"), /^DE Three checklists/);
+  at = await open(board(one, two), null); assert.equal(at("lede-resume"), "2 projects open"); assert.equal(at("greeting-resume"), "Continue and track your projects");
+});
+
+// G5: auf der ersten Seite nach der Wahl einer Sprache kommt das Wörterbuch erst nach der Leiste an.
+test("leiste: «none yet» wird neu gezeichnet, sobald die texte da sind; auf /project zeichnet das brett selbst", async () => {
+  let dict = {}; const waiting = [], late = () => ({ lang: "de", t: (k, en) => dict[k] || en, ready: (fn) => waiting.push(fn) });
+  const open = async (prepare) => { dict = {}; waiting.length = 0; const p = await page({ script: "assets/rail-projects.js", hosts: ["projects"], prepare, globals: { I18N: late() } }); assert.deepEqual(p.errors, []); return p; };
+  let p = await open(); assert.equal(p.text(), "none yet"); dict = { "rail.projectsNone": "noch keine" }; for (const f of waiting) f(); assert.equal(p.text(), "noch keine");
+  p = await open((body, make) => { const m = make("div", { id: "main" }); m.dataset.project = ""; body.appendChild(m); }); dict = { "rail.projectsNone": "noch keine" }; for (const f of waiting) f(); assert.equal(p.text(), "none yet", "auf /project gehört die Gruppe project.js");
+});
+
+// G4: steht im Quelltext «&rarr;», sieht die Übersetzung ein anderes Englisch als der Browser und gilt dort als veraltet.
+test("texte: kein englischer text trägt eine benannte entität", () => {
+  for (const [k, v] of Object.entries(EN)) assert.doesNotMatch(v.text, /&[a-z]+;/i, k);
+});
+
+// G10 und G8: kein Schild ohne Wort, kein Kasten ohne Inhalt.
+test("karte: ein modul, das der katalog der seite nicht kennt, bekommt kein leeres schild; die leere sprachliste ist zu", async () => {
+  const p = await page({ script: "assets/cards.js", globals: { __catalogue: { modules: { title: "Modules", tracks: [{ id: "available", short: "now" }], list: [] }, tools: { title: "Tools", tracks: [], list: [] } } }, api: { "GET /api/modules/meta": () => [200, { items: {} }] } });
+  const chips = (track) => { const c = p.window.__moduleCard("modules", { slug: "x", title: "X", lede: "", meta: "", track }), out = []; const walk = (n) => { for (const k of n.children || []) { if (k.className === "chip") out.push(k.textContent); walk(k); } }; walk(c); return out; };
+  assert.deepEqual(chips(""), []); assert.deepEqual(chips("available"), ["now"]); assert.deepEqual(p.errors, []);
+  assert.match(readFileSync(join(ROOT, "assets", "app.css"), "utf8"), /\.langpick__list\[hidden\]\{ display:none \}/);
+});

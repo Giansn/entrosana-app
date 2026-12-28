@@ -92,7 +92,7 @@ test("changelog: einträge für den 26. und 27. dezember 2026, in beiden doku-or
 // des Teams zeigt, prüft hold.test.mjs.
 test("datenschutz: konto, browser und kontenliste stehen so da, wie der code es hält", () => {
   for (const [name, text] of both("privacy/retention.md")) for (const part of [
-    "| Account | e-mail address, time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |",
+    "| Account | e-mail address, the language you read the platform in (if it is not English, or you chose it), time of registration, a hashed token per signed-in device with the time of sign-in and of last use | until you erase it, except its number and a few times (registration, confirmation, our notice about an unused account); a device token 30 days, removed seven days after that; unconfirmed addresses 7 days |",
     "the area you last opened on the Modules page, and how many services you watch; and, if you have used «Sign out and clear this browser», the time of it.",
     "**Sign out and clear this browser** on your account page removes it and everything else named here except that time, and so does clearing the browser's site data, which removes the time too.",
     "If you entered services to watch up to 10 September 2026, those entries stay there until you move them to your account, discard them or clear this browser; anyone who signs in with this browser sees them.",

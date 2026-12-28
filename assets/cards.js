@@ -112,7 +112,7 @@
     var chip = document.createElement("span");
     chip.className = "chip";
     chip.textContent = name;
-    head.appendChild(chip);
+    if (name) head.appendChild(chip);   // kein leeres Schild an einem Modul, das der Katalog dieser Seite noch nicht kennt (G10, 2026-12-28)
     // Stand des Eintrags (2026-09-09): finished/available grün, running grün,
     // development bernstein, idea grau. Gesetzt im Katalog-Editor der Konsole
     // oder von der beitragenden Person auf /me/modules.
