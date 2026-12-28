@@ -52,23 +52,6 @@
     var again = el("a", "btn", t("status.verify.signIn", "Sign in")); again.href = "/me"; again.style.marginTop = "1rem"; sec.appendChild(again);
   }
 
-  // Gelöscht ist das Konto. Projekte und Record Trail liegen im Browser und bleiben, bis jemand ihn leert (2026-12-28): vorher hiess es «Your data is gone.», dann
-  // schickte der Satz in die Einstellungen des Browsers. Die Leiste zeigte bis zur nächsten Seite noch den Namen und «Sign out».
-  function erased(j) {
-    try { if (mine()) localStorage.removeItem(TOKEN_KEY); localStorage.removeItem("entrosana-app:submissions"); } catch (e) {} if (window.__account && window.__account.paint) window.__account.paint();
-    host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your account is erased."), null), hub = window.__hub;
-    d.appendChild(el("p", "note note--ok", t("status.erased.counts", "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.", { kept: j.kept, unpublished: j.unpublished, deleted: j.deleted })));
-    var h = d.querySelector("h1"); h.tabIndex = -1; h.focus();   // der gedrückte Knopf ist weg, der Fokus wäre auf der leeren Seite
-    var left = el("p", "work__sub measure", t("status.erased.browser", "What is stored in this browser, such as projects and the record trail, is still here.")); d.appendChild(left);
-    if (!hub) return;
-    var b = el("button", "btn btn--ghost", t("status.erased.clear", "Clear this browser")); b.type = "button"; b.style.marginTop = ".8rem"; d.appendChild(b);
-    b.addEventListener("click", function () {
-      if (!hub.mayClear(t("status.erased.clearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. Anything typed and not yet saved in other open tabs of the platform is lost too."))) return;
-      hub.clear(); b.remove(); left.className = "note note--ok"; left.tabIndex = -1;
-      left.textContent = t("status.erased.cleared", "Everything entrosana.app kept in this browser is deleted. Only the time of the clearing stays, so that «Back» shows nothing from before."); left.focus();
-    });
-  }
-
   function showItem(sec, c) {
     var card = el("div", "card");
     row(card, t("status.row.title", "title"), c.title); row(card, t("status.row.area", "area"), I.area(c.area)); row(card, t("status.row.status", "status"), word(c.status));
@@ -188,7 +171,11 @@
       // Die Anfrage nennt das Konto, das sie meint; der Dienst löscht nur dieses.
       api("/api/me", { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, headers()), body: JSON.stringify({ account: (first || {}).email, keep: keep, remove: remove }) })
         .then(function (r) {
-          if (r.s === 200) erased(r.j);
+          if (r.s === 200) { try { if (mine()) localStorage.removeItem(TOKEN_KEY); localStorage.removeItem("entrosana-app:submissions"); } catch (e) {}   // nur die eigene: inzwischen kann jemand anderes angemeldet sein
+            host.textContent = ""; var d = block(t("status.erased.eyebrow", "Erased"), t("status.erased.title", "Your account is erased."), null);
+            d.appendChild(el("p", "note note--ok", t("status.erased.counts", "{kept} module(s) kept under your name, {unpublished} taken out of the catalogue, {deleted} contribution(s) deleted.", { kept: r.j.kept, unpublished: r.j.unpublished, deleted: r.j.deleted })));
+            // Gelöscht ist das Konto. Projekte und Record Trail liegen im Browser und bleiben (2026-12-28, fünfter Leser).
+            d.appendChild(el("p", "work__sub measure", t("status.erased.browser", "What this browser has kept, such as projects and the record trail, is still here. To remove it, delete the data of entrosana.app in your browser's settings."))); }
           else if (r.s === 409 && r.j.fresh_required) fresh(box, t("status.erase.freshWhy", "Erasing needs a fresh sign-in."));
           else box.appendChild(el("p", "note note--warn", ended(r, t("status.erase.failed", "Not erased ({code}): {error}", { code: r.s, error: I.said(r.j) })))); })
         .catch(function () { offline(sec); });

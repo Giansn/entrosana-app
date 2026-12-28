@@ -8020,20 +8020,8 @@
   "src": "2e899bde"
  },
  "status.erased.browser": {
-  "text": "Was in diesem Browser gespeichert ist, etwa Projekte und der Record Trail, ist noch da.",
-  "src": "4d3fcdf9"
- },
- "status.erased.clear": {
-  "text": "Diesen Browser leeren",
-  "src": "bce0fe0e"
- },
- "status.erased.clearAsk": {
-  "text": "Das löscht alle Projekte und den Record Trail in diesem Browser endgültig, auch die von anderen Personen, die diesen Browser benutzt haben. Beides ist sonst nirgends gespeichert. Verloren geht auch, was in anderen offenen Tabs der Plattform eingegeben und noch nicht gespeichert ist.",
-  "src": "ac463712"
- },
- "status.erased.cleared": {
-  "text": "Alles, was entrosana.app in diesem Browser gespeichert hatte, ist gelöscht. Gespeichert bleibt nur, wann Sie den Browser geleert haben, damit «Zurück» nichts von vorher zeigt.",
-  "src": "de932a39"
+  "text": "Was dieser Browser behalten hat, etwa Projekte und der Record Trail, ist noch da. Löschen Sie in den Einstellungen des Browsers die Daten von entrosana.app, um es zu entfernen.",
+  "src": "42e810c7"
  },
  "status.erased.counts": {
   "text": "Module unter Ihrem Namen behalten: {kept}; aus dem Katalog genommen: {unpublished}; Beiträge gelöscht: {deleted}.",

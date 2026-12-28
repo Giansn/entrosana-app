@@ -1,11 +1,10 @@
-<!-- i18n-src: 3171f992 -->
+<!-- i18n-src: 5d15525c -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 28. Dezember 2026
 
-- Wenn Sie Ihr Konto gelöscht haben, können Sie auf derselben Seite auch löschen, was in diesem Browser gespeichert ist, etwa Projekte und den Record Trail. Bisher verwies die Seite dafür auf die Einstellungen des Browsers. Ausserdem zeigt die Seite sofort, dass niemand mehr angemeldet ist.
 - Lässt sich die Sprache, die Sie mit EN oder DE wählen, gerade nicht in Ihrem Konto speichern, bleibt Ihre Wahl in diesem Browser erhalten, und die nächste Seite, die Sie öffnen, versucht es noch einmal. Bisher galt wieder die alte Sprache, sobald Sie Ihre Kontoseite öffneten. Haben Sie die Plattform ohne Anmeldung über einen Link geöffnet, der die Sprache vorgibt, und wählen Sie später eine andere, bleibt es jetzt bei Ihrer Wahl.
 - Kleinere Korrekturen. Haben Sie einen Schritt einer Checkliste umgeschrieben, bleibt er, wie Sie ihn geschrieben haben, auch wenn er jetzt genauso lautet wie unserer in der anderen Sprache. Eine Checkliste, an der Sie noch nicht gearbeitet haben, übernimmt es jetzt, wenn wir einen Schritt ändern, hinzufügen oder weglassen. Der Titel eines Schritts wird nur noch gespeichert, wenn Sie darin etwas geschrieben haben; bisher konnte schon ein Klick in das Feld einen älteren Wortlaut zurückholen. Zeilen, die ein anderer Tab in den Record Trail schreibt, während eine deutsche Seite ihre Texte noch lädt, gehen nicht mehr verloren. Kommen diese Texte spät an, wechseln jetzt auch die Karten im Arbeitsbereich und in der Projektübersicht auf Deutsch. Und die Tabulatortaste überspringt die Projektliste im Menü, solange sie zugeklappt ist.
 - Was Sie geschrieben haben, bleibt jetzt an weiteren Stellen stehen. Wenn Sie bei Ihrem Modul eine Person hinzufügen oder entfernen, bleiben Ihre noch nicht gespeicherten Änderungen im Formular. Und wenn Sie auf einer anderen Seite die Sprache wechseln und dann zurückgehen, bleibt eine Seite, auf der Ihr Text steht, wie sie ist.

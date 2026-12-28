@@ -919,8 +919,12 @@
     // Name und Adresse gehen sofort vom Bildschirm (2026-12-28), nicht erst mit der Antwort: antwortete der Server nicht, standen sie zehn Sekunden da, und der Fokus
     // war auf der leeren Seite. Mit der Antwort ändert sich nur der Satz; das Formular darunter bleibt, wer schon tippt, tippt weiter.
     var so3 = el("button", "btn btn--ghost", I18N.t("me.data.signOutClear", "Sign out and clear this browser")); so3.type = "button";
+    // Einträge der früheren Seite «Running services» gehen mit; die Frage nennt sie, wenn es welche gibt (gezählt wie in services-ui.js, legacyItems).
+    function oldServices() { try { return JSON.parse(localStorage.getItem("entrosana-services:v1")).items.filter(function (i) { return i && i.name; }).length; } catch (e) { return 0; } }
     so3.addEventListener("click", function () {
-      if (!hub.mayClear(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects. Anything typed and not yet saved is lost too, here and in other open tabs of the platform."))) return;
+      var old = oldServices();
+      if (!confirm(I18N.t("me.data.signOutClearAsk", "This deletes all projects and the record trail in this browser for good, including those of other people who used it. They are kept nowhere else. You can export the record trail first, but not the projects. Anything typed and not yet saved is lost too, here and in other open tabs of the platform.")
+        + (old ? " " + I18N.tn("me.data.signOutClearOld", old, "It also deletes {count} entry from the earlier version of «Running services» that was never moved to an account.", "It also deletes {count} entries from the earlier version of «Running services» that were never moved to an account.") : ""))) return;
       var h = headers(false, true), over = false, timer; hub.clear(); cleared++; paintRail();
       var said = signedOut({ kind: "idle", focus: true, text: I18N.t("me.data.signingOutClear", "Everything entrosana.app kept in this browser is deleted. Signing this device out…") });
       said.setAttribute("role", "status");
