@@ -314,6 +314,15 @@
   // WAS sind die Kürzel englischer Texte, die seit August an diesen Stellen standen und heute anders lauten; der Test nennt sie im Wortlaut.
   var WAS = ("dac59de9 57866857 57b64afe b2f9662b c40bf48b d308ec15 e999b71d a475773f fb09995b 4b78d851 3b258a55 65c68c60 1b69341a c9517392 3436848e be5aa8a9 " +
              "bca76982 0ee33e53 fc6d54a5 be858ea1 e293d7d6 d4542512 df749973 949ab84a a33acbe3 fde3e83b 0b10fc20 7845d2f5 3817c7bb 526c752e bbe43575 54f44579").split(" ");
+  // SIE sind die deutschen Texte, wie sie am 2026-12-28 einen Tag lang mit «Sie» dastanden, jeder mit seiner Stelle (Kürzel von Schlüssel und Text); der Test nennt auch sie.
+  // Das Wörterbuch von damals kennt der Browser nur, bis er das neue holt, und das kann auf einer Seite ohne Checklisten sein (/start, ein öffentliches Profil).
+  var SIE = ("6124e653 f3d0b792 932fd91f 78055949 5b15f08b be8986cf 107c61c9 3caaa6f9 a9b35622 266926c3 c07c7966 dc2ce826 0f31b36c b4fa6085 66a0c371 2dca70fd " +
+             "9ba7f2a1 92cc1405 b14e8b9d 00db8b3b ea5f5ebf fdeecff3 1520b11b bc39a1dd 4d58945f 06333226 fc87a4a2 a19ca375 6f4d57b8 9d2850a9 b2829b13 3fad7745 " +
+             "2b897b40 f20f2c2f ef2e43ff 68ce7f00 837acde7 b295135e 52f3f7dd c50c7a01 35304f87 5520c909 66293118 9ad5c27d 8643a6c0 f5dbd110").split(" ");
+  // MANY: so viele Schritte hatte jede Checkliste, solange die Plattform noch kein Kürzel dazuschrieb (vom 2026-08-02 bis zum 2026-12-28). Eine Liste ohne Kürzel ist aus
+  // dieser Zeit. Hat ihre Vorlage heute eine andere Zahl, lässt sich nicht mehr sagen, ob jemand einen Schritt gelöscht hat: wer damals den letzten löschte, bekam ihn
+  // zurück, sobald das Team einen anderen wegnahm, denn beide hatten wieder gleich viele (Leser zu Fassung 2a, N1). Diese Zahlen ändern sich nie mehr.
+  var MANY = { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 };
   var books = null;   // die gemerkten Wörterbücher; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
   function known() {
     return (books = books || I.known.filter(function (l) { return l !== "en"; }).map(function (l) {
@@ -321,7 +330,7 @@
     }));
   }
   function ours(p, seed, list, title, full) {
-    if (list.length !== seed.steps.length) return false;
+    if (list.length !== seed.steps.length || (!p.sum && MANY[p.seed] && MANY[p.seed] !== list.length)) return false;
     var key = "seed." + p.seed.replace(/\//g, "."), all = [], had = !!p.sum;
     function add(text, s, g, at) { var now = s[g] || ""; all.push({ text: text || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
     function said(d, a) { var v = d[a.key]; return v && typeof v === "object" ? v : { text: v }; }
@@ -332,7 +341,7 @@
     // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
     // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28). Wo die Übersetzung fehlt oder überholt ist, steht auf Seiten dieser Sprache das Englische.
     return all.every(function (a) { return a.text === a.now; }) || all.every(english) || known().some(function (d) {
-      return all.every(function (a) { var v = said(d, a), old = !v.text || (v.src && v.src !== I.hash(a.en)); return (v.text === a.text && !(had && old)) || (old && english(a)); });
+      return all.every(function (a) { var v = said(d, a), old = !v.text || (v.src && v.src !== I.hash(a.en)); return (v.text === a.text && !(had && old)) || (old && english(a)) || (!had && v.text && SIE.indexOf(I.hash(a.key + " " + a.text)) >= 0); });
     });
   }
   function turn(p) {
@@ -350,9 +359,9 @@
       });
     });
     if (own) return false;
-    var was = p.sum, full = list.some(function (x) { return x.instructions; });   // die Kopie hat keine Anleitungen
-    if (was !== sum(p) && !ours(p, seed, list, title, full)) return false;
-    if (waits) { p.sum = sum(p); return p.sum !== was; }   // das Kürzel schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
+    var was = p.sum, stood = sum(p), full = list.some(function (x) { return x.instructions; });   // die Kopie hat keine Anleitungen
+    if (was !== stood && !ours(p, seed, list, title, full)) return false;
+    if (waits) { p.sum = stood; return stood !== was; }   // das Kürzel schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
     p[title] = seed.title || "";
     var cards = seed.steps.map(function (s, i) {
       // Ein Schritt mehr als beim Anlegen: an einer unberührten Karte steht nichts Eigenes, also ist die erste das Muster. Der Name folgt aus ihrem: zwei Reiter legen dieselbe Karte an.
@@ -363,7 +372,7 @@
     });
     if (p.tasks) p.tasks = cards; else p.steps = cards;
     p.sum = sum(p);
-    return p.sum !== was;
+    return p.sum !== was || p.sum !== stood;   // auch wenn nur die Texte anders sind: ein altes Kürzel kann schon das richtige sein, und dann blieb die Liste, wie sie war
   }
   // Alle in projects, an denen noch niemand etwas getan hat. Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
   function turnAll(projects) {

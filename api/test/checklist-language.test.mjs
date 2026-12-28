@@ -19,11 +19,11 @@ const german = (id, at, english) => { const v = DE["seed." + id.replace("/", "."
 // Was auf dem Brett steht: der Name, dann je Karte Titel, Erklärung und Anleitung.
 const texts = (p) => [p.name, ...p.tasks.flatMap((x) => [x.content, x.description, x.instructions])];
 const want = (id, l) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s, i) => ["t", "n", "i"].map((f) => ["steps." + i + "." + f, s[f] || ""]))].map(([at, en]) => l === "de" && en ? german(id, at, en) : en);
-// Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz.
-async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, ...rest } = {}) {
-  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify({ v: "v1", d: DE }); else delete browser.storage[BOOK];
+// Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz. held: eines von früher. seeds: andere Checklisten.
+async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, held = null, seeds = null, ...rest } = {}) {
+  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: DE }); else delete browser.storage[BOOK];
   let p = null; const own = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); } };   // was die Seite sich selbst meldet («entrosana:i18n»)
-  p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
+  p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", seeds ? { name: "seeds.js", text: "window.__seeds = " + JSON.stringify(seeds) + ";" } : "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
     prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); if (add) add(body, make); } });
   assert.deepEqual(p.errors, []); return p;
 }
@@ -115,6 +115,88 @@ test("ein brett von früher: ein alter englischer wortlaut der plattform ist nic
     if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text;
     b.storage[BOARD] = JSON.stringify(s); const before = b.storage[BOARD]; await visit(b, "en"); assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), "auf einer englischen Seite steht der heutige Wortlaut: " + id + " " + spot); b.storage[BOARD] = before;
     await visit(b, "de"); assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + " " + spot); }
+});
+
+// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js). Seither sagt die Plattform «du».
+const THEN = [
+  ["hub/004","0.i","Senden Sie eine Anfrage auf entrosana.app/request, wählen Sie «Etwas anderes» und nennen Sie die Sprache. Wenn zwei Personen dieselben Seiten übersetzen, wird die Arbeit doppelt gemacht."],
+  ["hub/004","1.i","Das Team schickt sie Ihnen als Antwort auf Ihre Anfrage. Schreiben Sie nur in die Spalte «translation»; alles andere bleibt, wie es ist."],
+  ["hub/004","2.i","Zur Tabelle gehört das Glossar mit den deutschen und den spanischen Wörtern. Legen Sie die Anrede einmal fest (förmlich oder vertraut), und sagen Sie dem Team, welche Sie gewählt haben."],
+  ["hub/004","3.i","Lassen Sie Platzhalter wie {name} und Auszeichnungen wie <b> genau so, wie sie sind. Ist ein Text länger als erlaubt, kürzen Sie den Inhalt, nicht die Wörter."],
+  ["hub/004","4.i","Übersetzen Sie auch die Überschriften, aber lassen Sie jede an ihrem Platz: Aus ihnen entsteht die Zeile «Auf dieser Seite». API-Aufrufe und Feldnamen bleiben englisch."],
+  ["hub/004","6.i","Das Team baut eine Testversion mit Ihrer Sprache und schickt Ihnen den Link. Live geht die Sprache, sobald Sie sie geprüft haben. Fragen über entrosana.app/request."],
+  ["hub/004","6.n","Antworten Sie auf die Mail des Teams, mit der ausgefüllten Tabelle im Anhang."],
+  ["hub/005","0.i","Schreiben Sie in ein paar Sätzen auf, was geschah, wer dabei war und was die Lernenden selbst gemacht haben. Ein Modul wächst aus der Praxis, nicht aus einem leeren Blatt."],
+  ["hub/005","0.n","Etwas, das Sie mit einer Gruppe durchgeführt haben oder durchführen möchten."],
+  ["hub/005","1.i","Öffnen Sie auf entrosana.app die Seite «Module». Gibt es dort ein ähnliches Modul, machen Sie mit, statt ein zweites zu beginnen: Senden Sie eine Anfrage, und wählen Sie «An einem Modul mitarbeiten»."],
+  ["hub/005","1.n","Vielleicht gibt es schon ein Modul, das Ihrem nahe kommt."],
+  ["hub/005","3.i","Beschreiben Sie, was die Lernenden tun, für welches Alter das Modul ist, wie lange es dauert und was es braucht. Eine Lehrperson, die Sie nie getroffen hat, sollte es anhand Ihres Textes durchführen können."],
+  ["hub/005","4.i","Im Vorschlag verlinken Sie die Dateien, statt sie anzuhängen. Ablegen können Sie sie auf Ihrer Kontoseite unter «Dokumente»; was Sie dort öffentlich stellen, kann öffnen, wer den Link hat. Nichts Persönliches über Kinder, keine Gesichter von Schülerinnen und Schülern."],
+  ["hub/005","5.i","Was die Person Sie fragen musste, fehlt im Material. Ergänzen Sie es im Text oder in den Dateien."],
+  ["hub/005","6.i","Was veröffentlicht wird, steht unter der AGPL-3.0 und unter Ihrem Namen; senden Sie nur, woran Sie die Rechte haben. Auf der Statusseite sehen Sie, wie weit Ihr Vorschlag ist und wie der letzte Entscheid begründet wurde."],
+  ["hub/005","7.i","Bewerben Sie sich auf Ihrer Kontoseite. Sobald das Modul veröffentlicht ist, bearbeiten Sie es selbst und können weitere Beitragende hinzufügen."],
+  ["hub/005","7.n","Damit Ihr Modul veröffentlicht werden kann, brauchen Sie den Stand «Beitragende/r»."],
+  ["hub/005","7.t","Als Beitragende/r bewerben"],
+  ["hub/006","0.i","Schreiben Sie so, wie Sie einer Kollegin oder einem Kollegen aus einer anderen Schule schreiben würden. Keine Namen von Kindern."],
+  ["hub/006","0.n","Wer Sie sind, wie viele Personen es betrifft und wie es heute läuft."],
+  ["hub/006","1.n","Die Veränderung, die Sie nach drei Monaten bemerken würden."],
+  ["hub/006","1.t","Sagen, was Sie erreichen möchten"],
+  ["hub/006","2.i","Seien Sie konkret: Oft entscheidet das Hindernis, ob die Antwort ein Modul, ein Werkzeug oder eine Dienstleistung ist."],
+  ["hub/006","3.i","Diese Möglichkeiten stehen im Anfrageformular. Wenn Sie nicht sicher sind, wählen Sie «Etwas anderes»; das Team ordnet die Anfrage ein."],
+  ["hub/006","4.i","Zeigen Sie den Entwurf der Person, die zustimmen muss, bevor Sie ihn senden. Die Antwort geht an die E-Mail-Adresse, die Sie angeben."],
+  ["hub/006","4.t","In Ihrer Organisation absprechen"],
+  ["hub/006","5.i","Name, E-Mail-Adresse, Organisation, worum es geht, und Ihr Text aus den Schritten oben. Telefonisch: 077 529 73 01."],
+  ["modules/000","0.n","Soziales, Natur oder Technik. Oder eine Mischung; sagen Sie dann, welche Teile."],
+  ["modules/000","6.n","Über das Formular auf entrosana.app/request. Nennen Sie die Altersgruppe, die Termine und was wir mitbringen sollen."],
+  ["modules/000","title","Modul für Ihre Gruppe planen"],
+  ["modules/001","1.t","Aufschreiben, bei welchem Wetter Sie absagen"],
+  ["modules/001","2.n","Wie viele Begleitpersonen Ihr Kanton für Ihre Gruppe verlangt, und wer auf dem Hin- und Rückweg versichert ist."],
+  ["modules/001","5.n","Eine Seite, eine Adresse für die Antwort und ein Datum, nach dem Sie telefonisch nachfragen."],
+  ["modules/002","2.n","Welche Geräte im Zimmer benutzt werden dürfen und was mit den Daten darauf geschieht. Das klären Sie mit der Person, die für die IT zuständig ist, nicht in der Lektion."],
+  ["modules/002","5.n","Über das Formular auf entrosana.app/request. Nennen Sie die Altersgruppe und wie viel Zeit Sie haben. Sie erhalten Material, mit dem Sie die Lektion auch ohne uns wiederholen können."],
+  ["tools/000","0.n","In Ihren eigenen Worten, so, wie Sie es einer neuen Person im Team erklären würden."],
+  ["tools/000","0.t","Den Ablauf beschreiben, den Sie abgeben möchten"],
+  ["tools/000","5.n","Eine Person in Ihrer Organisation und eine Stellvertretung. Eine Routineaufgabe, für die niemand zuständig ist, landet wieder dort, wo sie herkam."],
+  ["tools/000","6.n","Schreiben Sie uns über das Formular auf entrosana.app/request, welche Schritte erledigt sind und wo Sie nicht weiterkommen. Was wir antworten, entscheidet ein Mensch. Diese Checkliste bleibt in Ihrem Browser; wir sehen sie nicht."],
+  ["tools/000","6.t","entrosana sagen, wo Sie stehen"],
+  ["tools/001","5.n","Eine Anlaufstelle in Ihrer Organisation, direkt auf der Lohnabrechnung genannt."],
+  ["tools/002","0.t","Festhalten, wozu Sie schon neigen"],
+  ["tools/002","1.n","Bevor Sie die Antwort lesen."],
+  ["tools/002","1.t","Aufschreiben, was Sie umstimmen würde"],
+  ["tools/002","3.n","Eine Person aus Ihrer Organisation, die am Entscheid nicht beteiligt war, oder entrosana, über das Formular auf entrosana.app/request."],
+  ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
+];
+test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
+  const sie = /var SIE = \(("[^;]+)\)\.split/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1].match(/[0-9a-f]{8}/g);
+  assert.deepEqual([...sie].sort(), THEN.map(([id, spot, text]) => hashOf(at(id, spot) + " " + text)).sort(), "SIE und die Liste hier sind dasselbe"); assert.equal(new Set(sie).size, 46);
+  for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
+});
+// Das Wörterbuch von gestern, und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
+const at = (id, spot) => "seed." + id.replace("/", ".") + (spot === "title" ? ".title" : ".steps." + spot), YESTERDAY = { ...DE, ...Object.fromEntries(THEN.map(([id, spot, text]) => [at(id, spot), { ...DE[at(id, spot)], text }])) };
+const ALL = [...new Set([...THREE, ...THEN.map((r) => r[0])])], then = (id) => want(id, "de").map((text, i) => { const k = i ? Math.floor((i - 1) / 3) + "." + "tni"[(i - 1) % 3] : "title", v = YESTERDAY[at(id, k)]; return v ? v.text : text; });
+const yesterday = (deed = () => {}) => { const b = sameBrowser({ "entrosana-proposed:v2": "1" }), projects = {};
+  for (const id of ALL) { const t = then(id), p = projects[id] = { id, name: t[0], seed: id, created_at: "2026-12-28T07:00:00.000Z", tasks: SEEDS[id].steps.map((x, i) => ({ id: "t" + i, content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i], priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null })) }; deed(p); }
+  b.storage[BOARD] = JSON.stringify({ projects }); return b; };
+// Die erste Seite nach der Umstellung zeigt noch das Wörterbuch von gestern und holt das heutige für die nächste (i18n.js).
+const firstPage = async (b, l) => { const p = await visit(b, l, { hosts: ["projects"], held: YESTERDAY, api: { "GET /assets/i18n/de.json": () => [200, DE] }, clock: true }); await p.settle(); await p.advance(2000); if (l === "de") assert.deepEqual(JSON.parse(b.storage[BOOK]), { v: "v1", d: DE }); return p; };
+test("eine unberührte checkliste von gestern: auf der ersten deutschen seite steht sie deutsch, auf der nächsten mit «du», und auf englischen seiten englisch", async () => {
+  assert.equal(ALL.length, 9); assert.ok(ALL.every((id) => then(id).join() !== want(id, "de").join()), "in jeder ist etwas neu");
+  let b = yesterday(); await firstPage(b, "de"); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), then(id), id + ", erste Seite"); assert.ok(board(b).projects[id].sum, id); }
+  await visit(b, "de"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + ", nächste Seite"); await visit(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id);
+  b = yesterday(); await firstPage(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id + ", erste Seite englisch");
+  // War die erste Seite eine ohne Checklisten (/start, ein öffentliches Profil), ist das Wörterbuch von gestern schon weg, bevor jemand sie ansieht.
+  for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); }
+});
+test("eine berührte checkliste von gestern bleibt, wie sie ist: das häkchen, der gelöschte letzte schritt, ein umgeschriebener, zwei vertauschte", async () => {
+  const SWAP = (p) => { const [a, c] = [0, 1].map((i) => p.tasks[i].content); p.tasks[0].content = c; p.tasks[1].content = a; }, NOTES = (p) => { const n = p.tasks.map((x, i) => i).filter((i) => THEN.some((r) => r[0] === p.id && r[1] === i + ".i")).slice(0, 2); if (n.length < 2) return SWAP(p); const [a, c] = n.map((i) => p.tasks[i].instructions); p.tasks[n[0]].instructions = c; p.tasks[n[1]].instructions = a; };
+  const DEEDS = { "zwei Titel vertauscht": SWAP, "zwei Anleitungen vertauscht, beide von gestern": NOTES, "ein Häkchen": (p) => Object.assign(p.tasks[1], { checked: true, section_id: "done", completed_at: "2026-12-28T08:00:00.000Z" }), "der letzte Schritt gelöscht": (p) => { p.tasks.pop(); }, "ein Schritt umgeschrieben": (p) => { p.tasks[0].content += " (Klasse 5b)"; }, "ein Schritt gelöscht, der heute anders heisst": (p) => { p.tasks.splice(0, 1); } };
+  for (const [what, deed] of Object.entries(DEEDS)) for (const ways of [[firstPage, visit], [visit, visit]]) { const b = yesterday(deed), mine = JSON.stringify(board(b).projects); for (const l of ["de", "en", "de"]) { await (l === "de" && ways.length ? ways.shift() : visit)(b, l); assert.equal(JSON.stringify(board(b).projects), mine, what + ", " + l); } }
+  // Mit einem Kürzel zählt, was heute dasteht: wer einen Schritt von Hand wieder mit «Sie» schreibt, behält ihn.
+  for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]) && r[1] !== "title")) { const b = sameBrowser(); await visit(b, "de"); const s = board(b), x = s.projects[id].tasks[spot[0]]; x[{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(board(b).projects[id]);
+    for (const l of ["de", "en"]) { await visit(b, l); assert.equal(JSON.stringify(board(b).projects[id]), mine, id + " " + spot + ", " + l); } }
+  // Und ein Satz von gestern in einer englischen Checkliste ist nicht von uns: alle Texte in einer Sprache.
+  for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]))) { const b = sameBrowser(); await visit(b, "en"); const s = board(b), p = s.projects[id]; delete p.sum; if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(p);
+    for (const l of ["en", "de"]) { await visit(b, l); assert.equal(JSON.stringify(board(b).projects[id]), mine, id + " " + spot + " in einer englischen, " + l); } }
 });
 
 test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie es ist, und die seite steht", async () => {
@@ -318,6 +400,28 @@ test("eine checkliste aus der fassung davor, ohne kürzel: am wortlaut erkannt, 
     const c = await begin("de"), s = board(c); s.projects[PICNIC].tasks[1].content = STEP.breadNew[0][0]; c.storage[BOARD] = JSON.stringify(s); if (first === "en") bare(c); await v2(c, l); assert.deepEqual(texts(picnic(c)), says(TWO, l, ["breadNew"]));
   }
   const b = await begin("de"); bare(b); await v1(b, "de"); assert.ok(picnic(b).sum, "schon das Ansehen gibt ihr eines"); await v2de(b, "en"); assert.deepEqual(texts(picnic(b)), says(TWO, "en"));
+});
+
+// ---------------------------------------------------------------- Leser zu Fassung 2a (2026-12-28), N1
+// Dieselben Seiten, nachdem das Team aus jeder Checkliste den Schritt cut weggenommen hat; das Wörterbuch dazu, und das von vorher.
+const without = (cut) => ({ seeds: Object.fromEntries(Object.entries(SEEDS).map(([id, s]) => [id, { ...s, steps: s.steps.filter((_, i) => i !== cut) }])),
+  book: Object.fromEntries(Object.entries(DE).flatMap(([k, v]) => { const m = /^(seed\..+\.steps\.)(\d+)(\..+)$/.exec(k), i = m && Number(m[2]); return !m || i < cut ? [[k, v]] : i === cut ? [] : [[m[1] + (i - 1) + m[3], v]]; })) });
+test("eine checkliste ohne kürzel, aus der jemand den letzten schritt gelöscht hat: er kommt nicht zurück, wenn das team danach einen anderen wegnimmt", async () => {
+  const many = JSON.parse(/var MANY = (\{[^}]+\});/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]);
+  assert.deepEqual(many, { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 }, "so viele Schritte hatten sie, bis es Kürzel gab; das bleibt so, auch wenn eine Checkliste heute mehr oder weniger hat");
+  for (const cut of [0, 2]) { const N = without(cut);
+    for (const id of ALL) assert.equal(N.seeds[id].steps.length, many[id] - 1, id);
+    for (const from of ["de", "en"]) for (const held of [YESTERDAY, DE, N.book]) for (const l of ["de", "en"]) {
+      const b = yesterday((p) => { if (from === "en") { const t = want(p.id, "en"); p.name = t[0]; p.tasks.forEach((x, i) => Object.assign(x, { content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i] })); } p.tasks.pop(); }), mine = JSON.stringify(board(b).projects);
+      for (const [n, D] of [[l, held], ["de", N.book], ["en", N.book]]) { await visit(b, n, { held: D, seeds: N.seeds, hosts: ["projects"] }); assert.equal(JSON.stringify(board(b).projects), mine, `Schritt ${cut} weg, Liste ${from}, Seite ${n}`); }
+    } }
+});
+
+// Die Zahl von damals zählt nur für Listen von damals. Eine spätere trägt ihr Kürzel; stimmt es nicht mehr, weil eine Seite einer früheren Fassung sie umgestellt hat, entscheidet der Wortlaut.
+test("eine checkliste mit kürzel, deren vorlage weniger schritte hat als früher, folgt der sprache der seite, auch wenn ihr kürzel nicht mehr stimmt", async () => {
+  for (const cut of [0, 5]) { const N = without(cut), b = sameBrowser(), go = (l) => visit(b, l, { held: N.book, seeds: N.seeds }), all = () => THREE.map((id) => board(b).projects[id]);
+    await go("de"); const de = all(); await go("en"); const en = all(); for (const [i, id] of THREE.entries()) { assert.equal(en[i].tasks.length, SEEDS[id].steps.length - 1); assert.ok(en[i].sum && de[i].sum !== en[i].sum); }
+    const s = board(b); THREE.forEach((id, i) => { s.projects[id] = { ...de[i], sum: en[i].sum }; }); b.storage[BOARD] = JSON.stringify(s); await go("en"); assert.deepEqual(all(), en, "Schritt " + cut); }
 });
 
 // ---------------------------------------------------------------- Zehnter Leser (2026-12-28)
