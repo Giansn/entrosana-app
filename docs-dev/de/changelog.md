@@ -1,4 +1,4 @@
-<!-- i18n-src: 137cfab7 -->
+<!-- i18n-src: 591abf58 -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
@@ -6,6 +6,7 @@ Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datu
 ## 28. Dezember 2026
 
 - Die Plattform gibt es jetzt auch auf Deutsch: die Seiten, die Checklisten, das Handbuch und die Mails, die sie verschickt. Die Sprache wählen Sie mit EN und DE im Menü; auf Seiten ohne Menü stehen sie oben oder unten. Sind Sie angemeldet, merkt sich Ihr Konto die Wahl, und auch die Mails an Sie kommen in dieser Sprache. Was andere beigetragen haben, bleibt in der Sprache, in der sie es geschrieben haben, und eine Checkliste, an der Sie schon gearbeitet haben, bleibt, wie sie ist.
+- Wenn Sie mit EN oder DE die Sprache wechseln und auf der Seite Text steht, den Sie eingegeben und noch nicht gespeichert oder gesendet haben, fragt die Plattform jetzt zuerst nach. In den ersten Stunden der deutschen Version ging solcher Text in den meisten Formularen ohne Rückfrage verloren.
 - Die Suche findet mehr: Bei Modulen und Werkzeugen liest sie die ganze Einleitung, nicht nur den Teil, der in der Liste steht. Ein Wort findet sie auch, wenn Sie «u» statt «ü» oder «e» statt «é» schreiben, und oft auch mit einer anderen Endung.
 - Die Zeiten auf der Plattform richten sich nach der Uhr Ihres Geräts, wie bisher schon im Record Trail. Ihre Kontoseite, die öffentlichen Seiten, die Seite «Laufende Dienste» und die Seite mit dem Status Ihrer Vorschläge zeigten sie bisher in UTC, eine oder zwei Stunden hinter der Schweizer Zeit, und kurz nach Mitternacht stand ein Journaleintrag von heute unter «Gestern». Die Mail über eine Anmeldung auf einem neuen Gerät nennt die Schweizer Zeit und sagt das dazu.
 - Die Seite «Laufende Dienste» sagt in Worten, was für ein Dienst es ist und wo er läuft, zum Beispiel «Programme nach Zeitplan» und «vor Ort». Wenn Sie einen Dienst hinzufügen, wählen Sie zwischen drei Orten.

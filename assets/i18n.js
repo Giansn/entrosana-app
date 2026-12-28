@@ -361,27 +361,50 @@
     }
   }
 
+  // Getippt und noch nicht gespeichert (2026-12-28). Je Feld steht in __was, was darin stand, bevor jemand tippte; offen ist, was davon abweicht und zu sehen ist. Das
+  // Suchfeld zählt nicht. Die Seite sagt, was gespeichert ist: var kept = I18N.sending(form) beim Senden, kept() nach der Zusage; was seither dazukam, bleibt offen.
+  // Eine Seite, die es genauer weiss, legt window.__typed an (me.js, project.js). Im Browser wird dafür nichts gespeichert.
+  function meet(ev) {
+    var f = ev.target; if (ev.type === "input") touched = true;
+    if (f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.type !== "search" && f.__was === undefined) f.__was = ev.type === "input" ? f.defaultValue || "" : f.value;   // ohne Fokus füllt nur der Browser selbst ein Feld aus
+  }
+  function met(box) { return [box].concat([].slice.call(box.querySelectorAll("input, textarea"))).filter(function (f) { return f.__was !== undefined; }); }
+  function typed(box) { return met(box || document).some(function (f) { return f.value.trim() !== f.__was.trim() && f.getClientRects().length > 0; }); }
+  function sending(box) { var now = met(box).map(function (f) { return [f, f.value]; }); return function () { now.forEach(function (x) { x[0].__was = x[1]; }); }; }
+  document.addEventListener("focusin", meet, true); document.addEventListener("input", meet, true);
+
   // Sprache wählen: merken, beim angemeldeten Konto auch dort (ui_lang), dann die Seite neu laden,
   // damit auch der Text aus Skripten in der neuen Sprache entsteht. Ein ?lang= in der Adresse fällt
   // dabei weg, sonst gälte nach dem Laden wieder die alte Wahl.
+  // Neu laden verwirft, was getippt und noch nicht gespeichert ist; das geschah ohne ein Wort (2026-12-28). Gefragt wird, bevor die Wahl gemerkt ist: wer ablehnt,
+  // behält Text und Sprache, auch auf der nächsten Seite. Der Umschalter fragt selbst, denn «beforeunload» kennt Safari auf dem iPhone nicht. Nach einem Ja fragt
+  // die Seite nicht noch einmal (__cleared). may() gilt auch unmittelbar vor dem Laden: bis das Wörterbuch da ist, kann jemand zu tippen beginnen.
   function pick(l) {
     if (!on(l)) return;
+    var loads = l !== lang || asked, yes = false;
+    function may() {
+      if (yes || !(window.__typed || typed)()) return true;
+      yes = confirm(t("lang.typed", "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?"));
+      if (yes) window.__cleared = true;
+      return yes;
+    }
+    if (loads && !may()) return;
     set(KEY, l);
     // Vor dem Neuladen das Wörterbuch holen und merken, damit die neue Seite sofort übersetzt zeichnet.
     var ver = root.getAttribute("data-i18n-v") || "0", done = false;
-    var once = function () { if (!done) { done = true; reload(l); } };
+    var once = function () { if (!done) { done = true; reload(l, may); } };
     if (l === "en") { once(); return; }
     setTimeout(once, 1500);
     fetch("/assets/i18n/" + l + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { if (d && typeof d === "object") set(CACHE + l, JSON.stringify({ v: ver, d: d })); once(); }).catch(once);
   }
-  function reload(l) {
+  function reload(l, may) {
     var tk = token();
     if (tk) {
       tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
       try { fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).catch(function () {}); } catch (e) {}
     }
-    if (l !== lang || asked) again();
+    if ((l !== lang || asked) && may()) again();
   }
   function again() {   // ohne ?lang= in der Adresse: es stünde über der neuen Wahl
     if (asked) { try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {} }
@@ -389,11 +412,10 @@
   }
   // «Zurück» nach einem Wechsel auf einer anderen Seite (2026-12-28): der Browser hält eine verlassene Seite fertig gezeichnet bereit, in der Sprache von vorher; wer DE
   // gedrückt hatte und zurückging, las wieder Englisch. Sie lädt neu, wenn sich die Wahl geändert hat, seit sie verlassen wurde. Ist auf ihr etwas getippt, bleibt sie.
-  var left = "", typed = false;
+  var left = "", touched = false;   // touched: etwas getippt oder gewählt, gespeichert oder nicht
   function wish() { var tk = token(); return (tk && tk.ui_lang) || get(KEY) || ""; }
-  document.addEventListener("input", function () { typed = true; }, true);
   window.addEventListener("pagehide", function () { left = wish(); });
-  window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !typed && l !== left && l !== lang && on(l)) again(); });
+  window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !touched && l !== left && l !== lang && on(l)) again(); });
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den
   // Verweisen in .rail__end, unter 760 px im aufgeklappten Kontoblock .rail__account (app.css blendet je den
   // anderen Ort aus); auf Seiten ohne Leiste (/start, Profil) in der Kopfzeile .solo__top vor dem Themenknopf
@@ -450,5 +472,5 @@
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
                   t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, switcher: switcher,
-                  contentKeys: contentKeys, hash: hash };
+                  typed: typed, sending: sending, contentKeys: contentKeys, hash: hash };
 })();

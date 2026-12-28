@@ -91,7 +91,7 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { bad(fEmail, t("request.check.email", "An address we can answer to.")); fails.push(fEmail); }
     if (text.value.trim().length < 10) { bad(fText, t("request.check.text", "A few words on what you need.")); fails.push(fText); }
     if (fails.length) { note("warn", tn("request.check.fails", fails.length, "One field needs attention.", "{count} fields need attention.")); fails[0].input.focus(); return; }
-    var unlock = lock(go); note("idle", t("request.sending", "Sending…"));
+    var unlock = lock(go), kept = I.sending(form); note("idle", t("request.sending", "Sending…"));
     var asked = kind.value;   // die Art, wie sie jetzt gewählt ist: sie entscheidet über das Postfach und den Satz danach
     // Eingangsbestätigung in der Sprache der Seite, wenn die Adresse kein Konto hat (i18n).
     function withLang(b) { if (I.lang !== "en") b.ui_lang = I.lang; return b; }
@@ -103,7 +103,7 @@
           var v = { id: r.j.id, email: email.value.trim() };
           note("ok", toSygnif(asked) ? t("request.result.receivedSygnif", "Received as request #{id}. It goes to sygnif@entrosana.com, a mailbox that a large language model (LLM) can read. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v)
                                           : t("request.result.received", "Received as request #{id}. It goes to info@entrosana.com, a mailbox that a large language model (LLM) can read. We answer within a few days. A short confirmation normally follows to {email}; if none arrives, your request is stored all the same.", v));
-          go.textContent = t("request.sent", "Sent");
+          go.textContent = t("request.sent", "Sent"); kept();
         }
         else if (r.s === 429) { unlock(); note("warn", t("request.result.tooMany", "The limit for this hour is reached: for your address, your account, your connection or the whole platform. Try again in an hour, or call {phone}.", { phone: PHONE })); }
         else { unlock(); note("warn", t("request.result.failed", "Not sent: {error}.", { error: I.said(r.j) || r.s })); }

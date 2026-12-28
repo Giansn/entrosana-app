@@ -59,6 +59,7 @@ class El {
   focus() { El.active = this; } blur() { if (El.active === this) { El.active = null; this.fire("blur"); } } select() {} scrollIntoView() {}
   get isConnected() { let x = this; while (x.parentNode) x = x.parentNode; return x.tag === "html"; }
   showModal() { this.open = true; } close() { this.open = false; this.fire("close"); }   // <dialog>, für assets/search.js
+  getClientRects() { for (let x = this; x; x = x.parentNode) if (x.hidden || (x.tag === "dialog" && !x.open)) return []; return this.isConnected ? [{}] : []; }   // ohne Layout: zu sehen ist, was auf der Seite steht und nicht versteckt ist
   contains(n) { for (let x = n; x; x = x.parentNode) if (x === this) return true; return false; }
   matches(sel) { return sel.split(",").some(s => compound(this, s.trim())); }
   closest(sel) { for (let x = this; x; x = x.parentNode) if (x.nodeType === 1 && x.matches(sel)) return x; return null; }
@@ -114,6 +115,8 @@ const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (v && v[k] != n
 // state und nav (2026-12-28): was der Browser zu dieser Seite schon weiss: der Vermerk in ihrem Eintrag des Verlaufs (history.state) und wie sie aufgerufen
 // wurde («navigate», «reload», «back_forward»), wie performance es nennt.
 // fireWindow(typ) ruft, was die Seite mit window.addEventListener angemeldet hat (etwa «pagehide»).
+// type(feld, text) tippt wie eine Person: das Feld bekommt den Fokus, dann den Text, und auch das Dokument hört beides (focusin, input). Steht assets/i18n.js unter
+// den Skripten, gilt sein I18N auch für die Skripte danach, nicht mehr das englische von hier.
 // hashchange(hash) stellt den Teil der Adresse ab «#» um und ruft, was die Seite dafür angemeldet hat (auch window.onhashchange).
 // words: ein Wörterbuch { schlüssel: text }; die Seite ist dann deutsch, und was nicht darin steht, bleibt englisch wie im Betrieb.
 // path (seit 028): der Pfad der Adresse, für Skripte, die ihn lesen (assets/profile.js liest die Nummer aus «/p/3»).
@@ -163,11 +166,11 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
   // I18N wie assets/i18n.js für Englisch: das mitgegebene Englisch, {name} gefüllt; ready() ruft sofort.
   const word = (key, en) => (words && words[key]) || en;
   const I18N = { lang: words ? "de" : "en", locale: words ? "de-CH" : undefined, t: (key, en, v) => fill(word(key, en), v), tn: (key, n, one, other, v) => fill(n === 1 ? word(key + ".one", one) : word(key + ".other", other), { count: String(n), ...(v || {}) }),
-    num: (n) => String(n), ready: (fn) => fn(), known: ["en", "de", "es"], hash: hashOf };
+    num: (n) => String(n), ready: (fn) => fn(), known: ["en", "de", "es"], hash: hashOf, typed: () => false, sending: () => () => {} };
   Object.assign(I18N, new Function("t", "num", "lang", "locale", "Date", SAID + "\nreturn { said: said, sentence: sentence, area: area, erased: erased, date: date, local: local, ago: ago };")(I18N.t, I18N.num, I18N.lang, I18N.locale, globals.Date || Date));
   const window = { I18N, localStorage, location, history, performance, document, fetch, Intl, navigator: { language: "en" }, addEventListener(type, fn) { (windowListeners[type] = windowListeners[type] || []).push(fn); }, removeEventListener() {}, ...timers, ...globals };
   const context = vm.createContext({ window, document, localStorage, location, history, fetch, I18N, navigator: window.navigator, URLSearchParams, URL, Intl, console, ...timers, ...globals });
-  for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } }
+  for (const one of [].concat(script)) { try { vm.runInContext(typeof one === "string" ? readFileSync(join(ROOT, one), "utf8") : one.text, context, { filename: typeof one === "string" ? one : one.name }); } catch (e) { errors.push(e.message); } context.I18N = window.I18N; }
   if (ready) for (const fn of document.listeners.DOMContentLoaded || []) { try { fn.call(document, { type: "DOMContentLoaded" }); } catch (e) { errors.push(e.message); } }
   // Die Skripte arbeiten mit Promise-Ketten über fetch: ein paar Runden warten, bis sie gezeichnet haben.
   const settle = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
@@ -178,8 +181,10 @@ export async function page({ script, search = "", path = "/", hash = "", hosts =
     now = end; await settle();
   };
   const hashchange = (to) => { location.hash = to; try { if (typeof window.onhashchange === "function") window.onhashchange({ type: "hashchange" }); } catch (e) { errors.push(e.message); } fireWindow("hashchange"); };
+  const heard = (type, target) => { for (const fn of document.listeners[type] || []) fn({ type, target }); };
+  const type = (field, text) => { field.focus(); heard("focusin", field); field.value = text; heard("input", field); field.fire("input"); };
   const all = (pred) => { const out = []; const walk = (n) => { for (const c of n.children) { if (c.nodeType === 1 && pred(c)) out.push(c); walk(c); } }; walk(body); return out; };
-  return { body, storage, calls, unanswered, errors, history, settle, all, advance, fireWindow, hashchange, reloads: () => reloads, went: () => went, focused: () => El.active, window, document,
+  return { body, storage, calls, unanswered, errors, history, settle, all, type, advance, fireWindow, hashchange, reloads: () => reloads, went: () => went, focused: () => El.active, window, document,
     text: () => body.textContent,
     // Elemente, deren eigener Text (nicht der ihrer Kinder) auf re passt; tag schränkt ein.
     withText: (re, tag) => all(n => (!tag || n.tag === tag) && re.test(n._text || (n.children.length === 1 && n.children[0].nodeType === 3 ? n.children[0]._text : ""))) };

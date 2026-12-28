@@ -1887,6 +1887,10 @@
   "text": "Sprache",
   "src": "9a73db9b"
  },
+ "lang.typed": {
+  "text": "Was Sie auf dieser Seite eingegeben haben, ist noch nicht gespeichert. Wenn Sie jetzt die Sprache wechseln, geht es verloren. Trotzdem wechseln?",
+  "src": "6ff00d98"
+ },
  "me.action.cancel": {
   "text": "Abbrechen",
   "src": "35afca3b"

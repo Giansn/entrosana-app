@@ -1,0 +1,157 @@
+// typed-text.test.mjs — EN und DE fragen, bevor getippter Text verloren geht (2026-12-28).
+// Ein Wechsel der Sprache lädt die Seite neu. Was im Formular für einen Vorschlag oder eine Anfrage stand, auf der Seite der eigenen Module, in der Zeile «Add a task»
+// oder in einer Begründung des Teams, war danach weg, und niemand hatte gefragt (gefunden von der unabhängigen Durchsicht). Jetzt fragt der Umschalter selbst, an einer
+// Stelle für alle Seiten (assets/i18n.js), und nur, wenn es etwas zu verlieren gibt. Die Skripte der Seiten laufen ganz, im Seitenersatz (page-stand-in.mjs); wie es in
+// drei Browsern aussieht, prüft launch/pruefung-release/text-verloren.cjs vor einer Auslieferung.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { page } from "./page-stand-in.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const LANG = "entrosana-app:lang", TOKEN = "entrosana-app:token", BOARD = "entrosana-todo-demo:v3", LATER = new Date(Date.now() + 30 * 86400e3).toISOString();
+const BOOK = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8"));
+const EN = "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?", DE = BOOK["lang.typed"].text;
+const signed = (more = {}) => ({ [TOKEN]: JSON.stringify({ token: "tok", expires: LATER, id: 3, name: "Anna Meier", email: "anna@example.org", standing: "contributor", ui_lang: "en", ...more }) });
+const later = () => { let go; const wait = new Promise((ok) => { go = ok; }); return { wait, go }; };
+
+// Eine Seite mit dem Umschalter, wie i18n.js ihn in die Leiste zeichnet. asked: was gefragt wurde; answer: was die Person antwortet (auch als Funktion).
+async function open(scripts, { answer = true, prepare = null, api = {}, globals = {}, attrs = {}, ...more } = {}) {
+  const asked = [], p = await page({ script: ["assets/i18n.js", ...scripts], clock: true, ...more,
+    globals: { CustomEvent: class {}, Event: class { constructor(type) { this.type = type; } }, confirm: (q) => { asked.push(q); return typeof answer === "function" ? answer() : answer; }, ...globals },
+    api: { "GET /assets/i18n/de.json": () => [200, {}], "PATCH /api/me": () => [200, { ok: true }], ...api },
+    prepare: (body, el) => { for (const [k, v] of Object.entries({ "data-i18n-on": "en,de", ...attrs })) body.parentNode.setAttribute(k, v); body.appendChild(el("div", { class: "rail__end" })); if (prepare) prepare(body, el); } });
+  assert.deepEqual(p.errors, []);
+  const press = async (l) => { p.all((n) => n.className === "rail__langbtn" && n.lang === l)[0].click(); await p.settle(); };
+  const button = (re) => p.withText(re, "button")[0], fields = (tag) => p.all((n) => n.tag === tag);
+  return { ...p, asked, press, button, fields };
+}
+// Drückt DE und sagt, wie oft gefragt wurde. Mit answer: false bleibt die Seite, wie sie ist, und lässt sich weiter prüfen.
+const asks = async (p) => { const before = p.asked.length; await p.press("de"); return p.asked.length - before; };
+const area = (more = {}) => ({ prepare: (body, el) => { const box = body.appendChild(el("div")), f = box.appendChild(el("textarea")); f.value = ""; }, ...more });
+
+// ---------------------------------------------------------------- der Umschalter
+
+test("sprache wechseln: steht getipptes da, wird zuerst gefragt; ohne ein ja ist nichts gemerkt, nichts geschickt und nichts neu geladen", async () => {
+  const german = { [LANG]: "de", "entrosana-app:i18n:de": JSON.stringify({ v: "0", d: BOOK }) };
+  for (const [store, to, question] of [[{}, "de", EN], [signed(), "de", EN], [german, "en", DE]]) {
+    const no = await open([], area({ store, answer: false })), f = no.fields("textarea")[0]; no.type(f, "Ein langer Text"); const before = JSON.stringify(no.storage);
+    await no.press(to); await no.advance(2000);
+    assert.deepEqual([no.asked, no.reloads(), JSON.stringify(no.storage), no.calls, f.value, no.window.__cleared], [[question], 0, before, [], "Ein langer Text", undefined], to + ", abgelehnt");
+    const yes = await open([], area({ store })); yes.type(yes.fields("textarea")[0], "Ein langer Text"); await yes.press(to); await yes.advance(2000);
+    assert.deepEqual([yes.asked, yes.reloads(), yes.storage[LANG], yes.window.__cleared], [[question], 1, to, true], to + ": einmal gefragt, dann gewechselt; die Seite fragt nicht noch einmal");
+    assert.equal(yes.calls.filter((c) => c.method === "PATCH").length, store[TOKEN] ? 1 : 0);
+  }
+});
+
+test("sprache wechseln: auch «auf deutsch lesen» in der hinweiszeile fragt, und auch, wo nur die adresse eine andere sprache verlangt", async () => {
+  const hint = await open([], area({ answer: false, attrs: { "data-i18n-suggest": "de" }, api: { "GET /assets/i18n/de.json": () => [200, BOOK] } })); await hint.settle();
+  hint.type(hint.fields("textarea")[0], "Ein langer Text"); const go = hint.withText(/^Auf Deutsch lesen$/)[0]; assert.ok(go, "die Hinweiszeile fehlt"); go.click(); await hint.settle();
+  assert.deepEqual([hint.asked, hint.reloads(), hint.storage[LANG]], [[EN], 0, undefined]);
+  // Das Konto steht auf Englisch, die Adresse verlangte Deutsch: DE lädt die deutsche Seite neu, ohne ?lang=.
+  const same = await open([], area({ answer: false, search: "?lang=de", store: signed() })); same.type(same.fields("textarea")[0], "Ein langer Text"); await same.press("de"); assert.deepEqual([same.asked.length, same.reloads()], [1, 0]);
+});
+
+test("sprache wechseln: gibt es nichts zu verlieren, fragt niemand", async () => {
+  const cases = {
+    "nichts getippt": () => {}, "getippt und wieder geleert": (p, f) => { p.type(f, "x"); p.type(f, ""); }, "nur Leerzeichen": (p, f) => p.type(f, "  \n"),
+    "zurück auf das, was dastand": (p, f) => { f.value = "Anna"; p.type(f, "Anna B"); p.type(f, "Anna "); }, "das Suchfeld": (p, f) => { f.tagName = "INPUT"; f.type = "search"; p.type(f, "wasser"); },
+    "das Feld ist nicht mehr da": (p, f) => { p.type(f, "x"); f.remove(); }, "das Feld ist versteckt": (p, f) => { p.type(f, "x"); f.parentNode.hidden = true; },
+    "gesendet": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode)(); }, "gesendet, das Feld allein": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); },
+    "eine Auswahl": (p, f) => { f.tagName = "SELECT"; p.type(f, "2"); }, "die Seite weiss es genauer": (p, f) => { p.type(f, "x"); p.window.__typed = () => false; },
+  };
+  for (const [why, act] of Object.entries(cases)) { const p = await open([], area()); act(p, p.fields("textarea")[0]); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads(), p.storage[LANG]], [[], 1, "de"], why); }
+  const p = await open([], area()); p.type(p.fields("textarea")[0], "x"); await p.press("en"); await p.advance(2000); assert.deepEqual([p.asked, p.reloads()], [[], 0], "dieselbe Sprache lädt nichts neu");
+});
+
+test("sprache wechseln: offen bleibt, was nach dem senden dazukam, was nicht ankam und was der browser selbst eingesetzt hat", async () => {
+  const cases = {
+    "nach dem Senden weitergetippt": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f)(); p.type(f, "x und y"); }, "zwischen Senden und Zusage weitergetippt": (p, f) => { p.type(f, "x"); const kept = p.window.I18N.sending(f.parentNode); p.type(f, "x und y"); kept(); },
+    "gesendet, ohne Zusage": (p, f) => { p.type(f, "x"); p.window.I18N.sending(f.parentNode); }, "geändert, was dastand": (p, f) => { f.value = "Anna"; p.type(f, "Berta"); }, "geleert, was dastand": (p, f) => { f.value = "Anna"; p.type(f, ""); },
+    "ohne Fokus ausgefüllt": (p, f) => { f.value = "anna@example.org"; for (const fn of p.document.listeners.input) fn({ type: "input", target: f }); }, "die Seite weiss es genauer": (p) => { p.window.__typed = () => true; },
+  };
+  for (const [why, act] of Object.entries(cases)) { const p = await open([], area({ answer: false })); act(p, p.fields("textarea")[0]); assert.equal(await asks(p), 1, why); assert.equal(p.reloads(), 0, why); }
+});
+
+test("sprache wechseln: wer zu tippen beginnt, während das wörterbuch noch unterwegs ist, wird vor dem laden gefragt; wer schon ja sagte, nicht noch einmal", async () => {
+  for (const [answer, reloads] of [[false, 0], [true, 1]]) {
+    const p = await open([], area({ answer, api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } })), f = p.fields("textarea")[0];
+    await p.press("de"); assert.deepEqual([p.asked, p.reloads()], [[], 0]); p.type(f, "Ein Satz"); await p.advance(1500);
+    assert.deepEqual([p.asked, p.reloads(), f.value], [[EN], reloads, "Ein Satz"], String(answer));
+  }
+  const p = await open([], area({ api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } })), f = p.fields("textarea")[0];
+  p.type(f, "x"); await p.press("de"); p.type(f, "x und y"); await p.advance(1500); assert.deepEqual([p.asked, p.reloads()], [[EN], 1]);
+});
+
+// ---------------------------------------------------------------- die Seiten, auf denen jemand tippt
+
+test("vorschlag und anfrage: getippt wird gefragt, gesendet nicht mehr; kam die sendung nicht an, bleibt die frage", async () => {
+  const fill = (p) => { const [name, email] = p.fields("input"), text = p.fields("textarea")[0]; p.type(name, "Anna Meier"); p.type(email, "anna@example.org"); const title = p.fields("input").find((n) => n.maxLength === 160); if (title) p.type(title, "Wasser"); p.type(text, "Ein langer Text für den Versand."); const age = p.fields("input").find((n) => n.id === "age-ok"); if (age) age.checked = true; };
+  const pages = [["submit", "/contribute/submit", "POST /api/contributions", () => [202, { id: 7, status: "received", mail: true }]], ["request", "/request", "POST /api/requests", () => [202, { ok: true, id: 12 }]]];
+  for (const [name, path, call, fine] of pages) {
+    const go = async (answer) => { const p = await open(["assets/" + name + ".js"], { hosts: [name], path, answer: false, api: { [call]: answer } }); fill(p); return p; };
+    const send = async (p) => { p.fields("form")[0].fire("submit"); await p.settle(); assert.equal(p.calls.filter((c) => c.method === "POST").length, 1, name + ": nichts gesendet: " + p.text().slice(-200)); };
+    const typed = await go(fine); assert.equal(await asks(typed), 1, name); assert.equal(typed.fields("textarea")[0].value, "Ein langer Text für den Versand.", name);
+    const sent = await go(fine); await send(sent); assert.equal(await asks(sent), 0, name + ": gesendet"); assert.equal(sent.storage[LANG], "de");
+    for (const answer of [() => [429, { error: "x" }], () => [400, { error: "x" }], () => [503, {}], () => Promise.reject(new Error("offline"))]) { const p = await go(answer); await send(p); assert.equal(await asks(p), 1, name + ": nicht angenommen"); }
+  }
+  // Gespeichert, aber der Brief zur Bestätigung ging nicht hinaus: der Vorschlag zählt so nie, das Formular steht zum zweiten Versuch da.
+  const p = await open(["assets/submit.js"], { hosts: ["submit"], path: "/contribute/submit", answer: false, api: { "POST /api/contributions": () => [202, { id: 7, status: "received", mail: false }] } }); fill(p); p.fields("form")[0].fire("submit"); await p.settle();
+  assert.match(p.text(), /Send again/); assert.equal(await asks(p), 1, "ohne Bestätigung ist nichts erledigt");
+});
+
+test("eigene module: getippt wird gefragt, gespeichert nicht mehr, und nach einer absage wieder", async () => {
+  const mod = { slug: "water", title: "Water", who: "social", lede: "A lead sentence.", about: "What it is.", note: "", state: "finished", meta: "", facts: [], gets: [], track: "contributed", area: "social", url: "/modules/water", by: "Anna Meier", points: 2, contributors: [{ id: 3, name: "Anna Meier" }] };
+  const go = (answer) => open(["assets/module.js"], { hosts: ["mymods"], path: "/me/modules", store: signed(), answer: false, api: { "GET /api/me/modules": () => [200, { ok: true, items: [mod] }], "PATCH /api/me/modules/water": () => answer } });
+  const save = async (p) => { p.button(/^Save$/).click(); await p.settle(); };
+  const p = await go([200, { ok: true, item: mod }]), about = p.fields("textarea")[1]; assert.equal(about.value, "What it is."); p.type(about, "What it is, in more words."); assert.equal(await asks(p), 1); await save(p); assert.match(p.text(), /Saved\. Live within seconds\./); assert.equal(await asks(p), 0, "gespeichert");
+  const no = await go([409, { error: "x" }]); no.type(no.fields("textarea")[1], "Anders."); await save(no); assert.equal(await asks(no), 1, "nicht gespeichert");
+  const mail = await go([200, {}]); mail.type(mail.all((n) => n.type === "email")[0], "bruno@example.org"); assert.equal(await asks(mail), 1, "eine Adresse, die noch nicht hinzugefügt ist");
+});
+
+test("teamseite: eine angefangene begründung geht nicht ohne frage verloren, bei einem vorschlag und bei einer bewerbung", async () => {
+  const item = { id: 5, status: "reviewing", title: "Wasser", name: "Bruno", email: "bruno@example.org", summary: "…", area: "social", files: [], created: "2026-12-20T10:00:00.000Z", confirmed: "2026-12-20T10:01:00.000Z" };
+  const views = [["?c=5", { "GET /api/contributions/5": () => [200, { ok: true, item, decisions: [], events: [], records: [] }] }], ["?tab=applications", { "GET /api/applications": () => [200, { items: [{ id: 1, actor_name: "Bruno", actor_email: "bruno@example.org", text: "…", created: item.created, decided: null }] }] }]];
+  for (const [search, api] of views) { const p = await open(["assets/review.js"], { hosts: ["review"], path: "/review", search, store: signed({ standing: "owner" }), answer: false, api }); const reason = p.fields("textarea")[0]; assert.ok(reason, search + ": " + p.text().slice(0, 200)); p.type(reason, "Der zweite Teil fehlt noch."); assert.equal(await asks(p), 1, search); assert.equal(reason.value, "Der zweite Teil fehlt noch."); }
+});
+
+test("brett: die zeile «Add a task», ein fenster und ein titel in arbeit fragen; was sich selbst speichert, nicht", async () => {
+  const card = (id, content, order) => ({ id, content, section_id: "pending", order, priority: 1, labels: [], description: "", instructions: "" });
+  const go = async (more = {}) => { const p = await open(["assets/project.js"], { hosts: ["projects", "main"], path: "/project", answer: false, store: { [BOARD]: JSON.stringify({ active: "x", projects: { x: { id: "x", name: "Class trip", view: "board", sort: "manual", showDone: true, tasks: [card("x1", "Book the bus", 0), card("x2", "Ask the parents", 1)] } } }) }, ...more,
+    globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), scrollY: 0, scrollTo() {}, __hub: { state: () => ({ projects: {} }), record() {} }, ...more.globals } });
+    const at = (cls, id) => p.all((n) => n.className.split(" ").includes(cls) && (!id || n.closest("[data-id=" + id + "]")))[0]; return { ...p, at, stored: () => JSON.parse(p.storage[BOARD]).projects.x }; };
+  let p = await go(); assert.equal(await asks(p), 0, "nichts getippt");
+  p = await go(); p.type(p.at("addbar__input"), "Pack the lunch"); assert.equal(await asks(p), 1, "die Zeile"); p.at("prio", "x1").click(); assert.equal(p.at("addbar__input").value, "Pack the lunch"); assert.equal(await asks(p), 1, "das Brett hat sich neu gezeichnet, der Text steht noch da");
+  p.at("addbar__input").fire("keydown", { key: "Enter" }); assert.equal(p.stored().tasks.length, 3); assert.equal(await asks(p), 0, "die Aufgabe steht auf dem Brett");
+  p = await go(); const title = p.at("task__content", "x1"); p.type(title, "Book two buses"); assert.equal(await asks(p), 1, "der Titel ist noch nicht verlassen"); title.blur(); assert.equal(p.stored().tasks[0].content, "Book two buses"); assert.equal(await asks(p), 0, "verlassen heisst gespeichert");
+  p = await go(); const name = p.all((n) => n.dataset.k === "name")[0]; p.type(name, "Class trip 2027"); name.blur(); assert.equal(p.stored().name, "Class trip 2027"); assert.equal(await asks(p), 0, "der Name auch");
+  p = await go(); p.all((n) => n.dataset.k === "details:x1")[0].click(); p.type(p.at("modal__area"), "Zwei Busse, einer mit Rampe."); assert.equal(await asks(p), 1, "das Fenster einer Karte");
+});
+
+// ---------------------------------------------------------------- die Kontoseite
+
+const none = { ok: true, items: [] }, ME = { id: 3, kind: "email", email: "anna@example.org", name: "Anna Meier", created: "2026-12-01T10:00:00.000Z", roles: [], standing: "contributor", slug: "anna_meier", ui_lang: "en", public_page: false,
+  profile: { org: "", role: "", about: "", bio: "", place: "", contact: "", website: "", langs: [] }, avatar: null, application: null };
+const account = (more = {}) => open(["assets/app.js", "assets/portfolio.js", "assets/me.js"], { hosts: ["me"], path: "/me", store: signed(), answer: false, ...more, api: {
+  "GET /api/me": () => [200, ME], "GET /api/me/services": () => [200, none], "GET /api/me/journal": () => [200, none], "GET /api/me/files": () => [200, { ...none, used: 0, quota: 1, max_file: 1 }], "GET /api/contributions": () => [200, none],
+  "GET /api/me/invites": () => [200, none], "GET /api/me/devices": () => [200, none], "GET /api/me/modules": () => [200, none], "GET /api/me/portfolio": () => [200, { sections: [], links: [], works: [] }], ...more.api } });
+const named = (p, re) => p.all((n) => (n.tag === "input" || n.tag === "textarea") && p.all((l) => l.tag === "label" && l.htmlFor === n.id && re.test(l.textContent)).length)[0];
+
+test("kontoseite: profil, eintrag und links fragen mit dem satz über die sprache, auch aus einem anderen reiter der seite; nach einem ja fragt der browser nicht noch einmal", async () => {
+  const leave = (p) => { let n = 0; p.fireWindow("beforeunload", { preventDefault() { n++; } }); return n; };
+  let p = await account(); assert.equal(await asks(p), 0, "nichts getippt");
+  p = await account(); p.type(p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0], "Lehrerin in Chur"); assert.equal(await asks(p), 1); assert.deepEqual([p.asked, p.reloads(), leave(p)], [[EN], 0, 1]);
+  p.hashchange("#files"); assert.equal(await asks(p), 1, "das Profil ist nicht zu sehen, der Text steht noch darin");
+  p = await account({ answer: true }); p.type(p.document.getElementById("me-pane-profile").querySelectorAll("textarea")[0], "Lehrerin in Chur"); await p.press("de"); await p.advance(1500); assert.deepEqual([p.asked, p.reloads(), leave(p)], [[EN], 1, 0]);
+  p = await account({ api: { "POST /api/me/journal": () => [201, { ok: true, item: { id: 1, text: "Heute", public: false, created: "2026-12-28T08:00:00.000Z" } }] } });
+  const entry = named(p, /^New entry/); assert.ok(entry, "das Feld für einen Eintrag fehlt"); p.type(entry, "Heute"); assert.equal(await asks(p), 1); entry.closest("form").fire("submit"); await p.settle(); assert.equal(await asks(p), 0, "der Eintrag ist gespeichert");
+  p = await account(); p.button(/^Add a link$/).click(); const row = p.all((n) => n.tag === "input" && n.closest(".pfo__row--link")); p.type(row[row.length - 1], "https://example.org/"); assert.equal(await asks(p), 1, "ein Link in Arbeit");
+});
+
+test("kontoseite, nicht angemeldet: eine getippte adresse fragt, eine gesendete nicht, auch wenn «Other address» das formular zurückholt", async () => {
+  const p = await account({ store: {}, api: { "POST /api/verify/request": () => [202, { ok: true }] } }), mail = p.all((n) => n.type === "email")[0]; assert.equal(await asks(p), 0);
+  p.type(mail, "anna@example.org"); assert.equal(await asks(p), 1); p.all((n) => n.id === "age-ok")[0].checked = true; mail.closest("form").fire("submit"); await p.settle(); assert.match(p.text(), /Mail sent\. Check your Inbox or Spam\./); assert.equal(await asks(p), 0, "gesendet");
+  p.button(/^Other address$/).click(); assert.equal(await asks(p), 0, "es steht noch da, was gesendet ist"); p.type(mail, "anna.meier@example.org"); assert.equal(await asks(p), 1, "eine andere Adresse, noch nicht gesendet");
+});

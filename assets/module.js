@@ -69,11 +69,11 @@
     form.appendChild(field(t("module.field.gets", "What you get"), gets, t("module.field.getsHelp", "One line each, up to eight.")));
     var bar = el("div", "actions"); var save = el("button", "btn", t("module.save", "Save")); save.type = "button"; var msg = el("span", "fine", ""); msg.setAttribute("role", "status"); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
     save.addEventListener("click", function () {
-      msg.textContent = "…"; var unlock = lock(save);
+      msg.textContent = "…"; var unlock = lock(save), kept = I.sending(form);
       var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
-        .then(function (r) { unlock(); if (r.s === 200) { msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = I.sentence(why(r)); } })
+        .then(function (r) { unlock(); if (r.s === 200) { kept(); msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = I.sentence(why(r)); } })
         .catch(function () { unlock(); msg.textContent = t("module.unreachable", "The platform's server is not reachable."); });
     });
     c.appendChild(form);

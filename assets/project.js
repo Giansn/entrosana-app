@@ -223,6 +223,12 @@
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refresh(); });
   window.addEventListener("beforeunload", function (ev) { if (!window.__cleared && ((unsaved && changes > 0) || (typedIn && typedIn()))) ev.preventDefault(); });
+  // Vor einem Wechsel der Sprache fragt i18n.js danach (2026-12-28): was keinen Platz fand, was in einem Fenster steht, die Zeile «Add a task» (das Brett zeichnet sie
+  // samt ihrem Text neu) und ein Titel, der noch nicht verlassen ist.
+  window.__typed = function () {
+    var line = document.querySelector(".addbar__input");
+    return (unsaved && changes > 0) || !!(typedIn && typedIn()) || !!(line && line.value.trim()) || I.typed();
+  };
 
   var state = none();                                   // gelesen wird, sobald das Wörterbuch feststeht (unten)
 
@@ -630,7 +636,7 @@
      blur statt change: nach einem Neuzeichnen hält der Browser mitgenommenen Text nicht für eine Änderung. */
   var painting = false;
   function inPlace(field, read, write) {
-    function reset() { field.value = read(); field.dispatchEvent(new Event("input")); }
+    function reset() { field.value = read(); I.sending(field)(); field.dispatchEvent(new Event("input")); }   // was dasteht, ist gespeichert
     field.value = read();
     field.addEventListener("blur", function () {
       if (painting) return;                             // das Feld fällt gerade weg; sein Text geht mit ins neue

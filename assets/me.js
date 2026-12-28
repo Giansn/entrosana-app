@@ -192,11 +192,16 @@
   function half() { return Object.keys(drafts).some(function (k) { var x = drafts[k]; return x.n.isConnected && x.n.value.trim() !== x.from.trim(); }); }
   window.addEventListener("beforeunload", function (ev) { if (!(typed || half()) || window.__cleared) return; ev.preventDefault(); ev.returnValue = ""; });
 
+  // Ob solcher Text offen ist: danach richten sich die Frage vor dem Abmelden (unten) und die vor einem Wechsel der Sprache (i18n.js). Wer nicht angemeldet ist, hat hier
+  // nur das Formular für die Anmeldung; darin weiss es i18n.js.
+  window.__typed = function () {
+    var form = window.__portfolioForm, signin = host.querySelector(".signin");
+    return !!(typed || half() || (form && form.typed && form.typed()) || (signin && I18N.typed(signin)));
+  };
   // Wer sich abmeldet, wird vorher gefragt, wenn solcher Text offen ist (2026-12-28): hier und vom Knopf in der Leiste (app.js). Vorher war er mit dem einen Knopf
   // ohne ein Wort weg, und der andere fragte erst, als schon abgemeldet war. question: was der Knopf ohnehin fragt; es bleibt bei einer Frage.
   window.__mayLeave = function (question) {
-    var form = window.__portfolioForm, open = typed || half() || (form && form.typed && form.typed());
-    var ask = [question, open && t("me.typed.signOut", "What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?")].filter(Boolean).join(" ");
+    var ask = [question, window.__typed() && t("me.typed.signOut", "What you typed on this page is not saved yet. If you sign out now, it is lost. Sign out all the same?")].filter(Boolean).join(" ");
     return !ask || confirm(ask);
   };
 
@@ -248,11 +253,11 @@
       sent.scrollIntoView({ block: "center", behavior: "smooth" }); sent.focus({ preventScroll: true });
     }
     function send(btn, where) {
-      var unlock = lock(btn); note(where, "idle", t("me.sending", "Sending…"));
+      var unlock = lock(btn), kept = I18N.sending(form); note(where, "idle", t("me.sending", "Sending…"));
       api("/api/verify/request", { method: "POST", body: JSON.stringify(Object.assign({ email: email.value.trim(), name: name.value.trim(), purpose: "login", age_ok: true }, I18N.lang !== "en" ? { ui_lang: I18N.lang } : {})) })
         .then(function (r) {
           unlock();
-          if (r.s === 202) { if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }
+          if (r.s === 202) { kept(); if (where === out) { out.textContent = ""; showSent(email.value.trim()); } else note(where, "ok", t("me.sent.sentAgain", "Sent again.")); }
           else if (r.s === 429 && r.j && r.j.reason === "address") note(where, "warn", t("me.sent.three", "Three sign-in links went to this address within 20 minutes. Open the newest one, and look in the spam folder too. You can ask for another one in about 20 minutes."));
           else if (r.s === 429) note(where, "warn", t("me.sent.tooMany", "The limit for this hour is reached: for your connection or the whole platform. Try again in an hour."));
           else note(where, "warn", t("me.sent.failed", "Not sent ({code}). Nothing was stored.", { code: r.s }));

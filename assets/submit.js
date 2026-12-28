@@ -196,7 +196,7 @@
     if (I.lang !== "en") body.ui_lang = I.lang;   // Bestätigungsmail in der Sprache der Seite (ohne Konto)
     if (ageAsked) body.age_ok = true;             // nur mit dem Häkchen kommt die Seite bis hierher (validate)
     var headers = { "Content-Type": "application/json" }; if (tk) headers["Authorization"] = "Bearer " + tk.token;
-    var unlock = lock(go); say("idle", t("submit.sending", "Sending…"));
+    var unlock = lock(go), kept = I.sending(form); say("idle", t("submit.sending", "Sending…"));
     fetch("/api/contributions", { method: "POST", headers: headers, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
       .then(function (r) {
@@ -212,7 +212,7 @@
             go.textContent = t("submit.again", "Send again");
             return;
           }
-          remember(r.j.id);
+          remember(r.j.id); kept();
           var msg = r.j.status === "confirmed" ? t("submit.result.confirmed", "Received and confirmed as contribution #{id}.", { id: r.j.id })
                   : t("submit.result.received", "Received as #{id}. We sent a link to {email}; the proposal counts once you open it.", { id: r.j.id, email: email.value.trim() });
           say("ok", msg); link("/contribute/status?id=" + r.j.id, t("submit.result.follow", "Follow its status"));
