@@ -1866,8 +1866,10 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .rev, .rev .fine, .rev__id{ font-family:var(--font-sans) }
 .rev__id{ color:var(--muted) } .rev__id > span:first-child{ color:var(--seal); font-weight:600 }
 /* Abgeschlossene Kästen (2026-09-09): grüne Marke «done», leicht zurückgenommen. Seit 2026-12-27 liegen sie flach, ohne
-   Karte und Schatten: die Deckkraft von 78 % nahm auch der Schrift den Kontrast (3.28:1 bis 3.88:1). */
-.rev--done{ background:var(--rand); box-shadow:none }
+   Karte und Schatten: die Deckkraft von 78 % nahm auch der Schrift den Kontrast (3.28:1 bis 3.88:1). Seit 2026-12-29
+   trennt sie eine Linie von der nächsten abgeschlossenen Zeile: ihre vier Kanten standen 13 px neben deren Kanten. */
+.rev--done{ background:var(--trenn) bottom / 100% 1px no-repeat border-box; box-shadow:none }
+.rev--done:not(:has(+ .rev--done)){ background:none }   /* die Karte darunter hebt sich selbst ab, und eine Liste endet ohne Linie */
 .rev__done{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase }
 .rev__t{ font-weight:600; margin:0 } .rev__t a{ color:inherit }
 .rev__pre{ white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.55; margin:.4rem 0 1rem }

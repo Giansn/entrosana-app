@@ -272,17 +272,25 @@ button{ cursor:pointer }
 }
 .btn-cancel:hover{ background:var(--bg-hover) }
 
-/* board = Trello status lists */
+/* board = Trello status lists
+   Eine Linie, wo zwei nebeneinander stünden (2026-12-29): Spalten, ihre Karten und die Abschnitte der Liste tragen keine Kanten, ihr Grund hält sie.
+   Auf der Tafel steht unsere Linie in der Mitte der Lücke, in der Liste zwischen den Zeilen. */
 .board{
-  display:flex; gap:1rem; overflow-x:auto; padding:.25rem 0 1.25rem;
+  --spalt:1rem;   /* die Lücke zwischen zwei Spalten */
+  display:flex; gap:var(--spalt); overflow-x:auto; padding:.25rem 0 1.25rem;
   align-items:stretch; min-height:22rem; width:100%;
 }
 .col{
-  flex:1 1 16rem; min-width:15.5rem; max-width:none;
-  background:var(--rand), var(--bg-2); border:1px solid var(--fest);
+  flex:1 1 16rem; min-width:15.5rem; max-width:none; position:relative;
+  background:var(--bg-2); border:1px solid var(--fest);
   border-radius:var(--r-lg); padding:.65rem .7rem; min-height:18rem;
   display:flex; flex-direction:column; max-height:calc(100vh - 12rem);
 }
+.col + .col::after{   /* 1px: gerechnet wird ab der Innenkante des Rands */
+  content:""; position:absolute; top:0; bottom:0; left:calc(var(--spalt) / -2 - 1px); pointer-events:none;
+  border-left:1px solid var(--line); border-image:var(--trenn-hoch) 1;
+}
+@media print, (forced-colors:active){ .col + .col::after{ content:none } }   /* dort haben die Spalten ihren geschlossenen Rand */
 .col.is-over, .col__body.is-over{
   outline:2px dashed color-mix(in srgb, var(--accent) 55%, transparent);
   background:color-mix(in srgb, var(--accent) 6%, var(--bg-2));
@@ -350,7 +358,7 @@ button{ cursor:pointer }
 }
 .sec{
   border:1px solid var(--fest); border-radius:var(--r-lg);
-  background:var(--rand), var(--bg-2); overflow:hidden;
+  background:var(--bg-2); overflow:hidden;
 }
 .sec--over, .sec__body.is-over{
   outline:2px solid color-mix(in srgb, var(--accent) 55%, transparent);

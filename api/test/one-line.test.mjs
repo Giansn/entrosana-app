@@ -27,6 +27,8 @@ const CLOSED = new RegExp("(?:^|[\\s.])(?:" + [
   "rail|top|nav|sec__empty|col__empty|col__addb",
 ].join("|") + ")$|^::picker\\(select\\)$");
 
+const HELD = /^\.(col|sec)$/;   // Kästen ohne eigene Kante, damit nicht zwei Linien nebeneinander stehen: ihr Grund hält sie, die Linie steht in der Lücke oder zwischen den Zeilen
+
 const OURS = /^var\(--trenn(-hoch)?\) 1$/, seen = (v) => !/^(0|none)\b/.test(v) && !/(^|\s)(transparent|var\(--fest\))$/.test(v);
 export function foreign(css) {
   const out = [];
@@ -40,7 +42,7 @@ export function foreign(css) {
       if (/^border-(top|bottom|left|right|block|inline)[\w-]*-(width|style)$/.test(name) && !/^(0|none)/.test(value)) say(`${name}:${value}`);
       if (/^border-image/.test(name) && !OURS.test(value) && value !== "none") say(`${name}:${value}`);
       if (name === "border" && seen(value) && !last(CLOSED)) say(`${name}:${value}`);                                                                          // ein Kasten mit hartem Rand
-      if (name === "border" && /var\(--fest\)$/.test(value) && !/^var\(--rand(-grund)?\)/.test(all.background || "")) say(`${name}:${value}, ohne --rand im Grund`);
+      if (name === "border" && /var\(--fest\)$/.test(value) && !/^var\(--rand(-grund)?\)/.test(all.background || "") && !HELD.test(selector)) say(`${name}:${value}, ohne --rand im Grund`);
       if (name === "box-shadow" && /(^|, ?)(inset )?0 -?[12]px 0( 0)? /.test(value) && !last(DRAWN)) say(`${name}:${value}`);                                // eine Linie als Schatten
       if (/^(outline|box-shadow)$/.test(name) && /(^|\s)[12]px( solid| dashed)? var\(--line/.test(value)) say(`${name}:${value}`);                              // ein Rand als Umriss oder Schatten
     }
@@ -81,4 +83,12 @@ test("eine linie je überschrift: wo die gruppe darunter mit ihrer eigenen begin
   const line = (selector) => rules(app).find((r) => r.selector === selector)?.body.trim();
   assert.equal(line(".lp-hero + .lp-sec"), "border-top:0", "Startseite, über «What you find here»"); assert.equal(line(".hair + .hair:has(> .eyebrow + .folds)::before"), "content:none", "Contribute, über «Good to know»");
   for (const selector of [".doc__pn", ".col__h"]) for (const r of rules(app).filter((x) => x.selector === selector)) assert.doesNotMatch(r.body, /border/, `${selector}: die Kästen darunter bringen ihre Kante mit`);
+});
+test("eine linie, wo zwei nebeneinander stünden: auf der projekttafel in der mitte der lücke, in der liste zwischen den zeilen, in der prüfliste zwischen zwei abgeschlossenen", () => {
+  const css = sheet("project") + sheet("project-shell"), of = (selector) => rules(css).filter((r) => r.selector === selector), all = (selector) => Object.assign({}, ...of(selector).map((r) => Object.fromEntries(r.set)));
+  for (const selector of [".col", ".sec", ".col .task"]) for (const r of of(selector)) assert.doesNotMatch(r.body, /--rand|--trenn/, `${selector}: ihr Grund hält sie, eigene Kanten stünden neben der Linie`);
+  const [line, none] = of(".col + .col::after").map((r) => Object.fromEntries(r.set)); assert.equal(line["border-left"], "1px solid var(--line)"); assert.equal(line["border-image"], "var(--trenn-hoch) 1"); assert.equal(line.left, "calc(var(--spalt) / -2 - 1px)");
+  assert.equal(all(".col").position, "relative", "die Linie misst sich an ihrer Spalte"); assert.equal(all(".board").gap, "var(--spalt)"); assert.equal(of(".board").filter((r) => r.set.some(([n]) => /gap$/.test(n))).length, 1, "wer die Lücke ändert, ändert --spalt, sonst steht die Linie nicht in der Mitte");
+  assert.deepEqual(none, { content: "none" }); assert.match(css, /@media print, \(forced-colors:active\)\{ \.col \+ \.col::after\{ content:none \} \}/, "dort haben die Spalten ihren geschlossenen Rand"); for (const selector of [".col", ".sec"]) assert.equal(all(selector).border, "1px solid var(--fest)", selector);
+  const ground = (selector) => Object.fromEntries(rules(app).find((r) => r.selector === selector).set).background; assert.equal(ground(".rev--done"), "var(--trenn) bottom / 100% 1px no-repeat border-box"); assert.equal(ground(".rev--done:not(:has(+ .rev--done))"), "none", "vor einer Karte und am Ende der Liste steht keine");
 });

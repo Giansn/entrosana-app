@@ -292,7 +292,7 @@ body{
 
 /* Schichtung: Wanne unten, Karte oben. */
 .col{
-  background:var(--rand), color-mix(in srgb, var(--paper) 55%, transparent);
+  background:color-mix(in srgb, var(--paper) 55%, transparent);
 }
 .col__h{
   font-weight:400; letter-spacing:.12em;
@@ -300,11 +300,11 @@ body{
   backdrop-filter:blur(6px);
 }
 .col__cnt{ background:var(--field-bg); font-family:var(--font-mono); font-weight:400 }
-.col .task, .card{
-  background:var(--rand-grund), var(--card-bg); box-shadow:var(--shadow-1);
-}
+.col .task, .card{ box-shadow:var(--shadow-1) }
+.col .task{ background:var(--card-bg) }
+.card{ background:var(--rand-grund), var(--card-bg) }
 .col .task:hover, .card:hover{ background-color:color-mix(in srgb, var(--seal) 6%, var(--card-bg)) }
-.sec{ background:var(--rand), color-mix(in srgb, var(--paper) 55%, transparent) }
+.sec{ background:color-mix(in srgb, var(--paper) 55%, transparent) }
 .sec__h{ background:color-mix(in srgb, var(--paper-2) 88%, transparent); backdrop-filter:blur(6px) }
 
 /* Zustände im Vorrat des Hauses, gleiche Rezeptur wie die Bahnenpunkte in app.css. */
@@ -356,7 +356,7 @@ body{
   .main{ min-height:0 }
   .view{ margin:0; max-width:100%; min-width:0; align-self:stretch }
   .board{
-    margin-inline:.6rem; max-width:none; overflow-x:auto; gap:.6rem; padding-bottom:.75rem;
+    --spalt:.6rem; margin-inline:.6rem; max-width:none; overflow-x:auto; padding-bottom:.75rem;
     scroll-snap-type:x mandatory; scroll-padding-inline:.6rem;
   }
   .col{ flex:0 0 min(86vw, 20rem); min-width:0; max-height:none; scroll-snap-align:start }

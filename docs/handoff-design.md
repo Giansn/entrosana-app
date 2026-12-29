@@ -199,8 +199,11 @@ betriebssystemabhängig. Der fehlende Latein-Bereich ist es nicht.
 Atrium trennt überall dieselbe auslaufende Linie wie auf entrosana.com, auch an den
 Kanten der Kästen: das Siegel mit 60 % hell und 45 % dunkel. Die Werte stehen einmal in
 `assets/app.css` unter `:root` (`--trenn`, `--trenn-hoch`, `--rand`, `--rand-grund`);
-`api/test/one-line.test.mjs` hält die Regel fest. Der Rest dieses Abschnitts beschreibt,
-woher die Form kommt; seine vier Stärken und seine Setzregel gelten hier nicht mehr.
+`api/test/one-line.test.mjs` hält die Regel fest. Wo zwei Linien nebeneinander
+stünden, steht eine: auf der Projekttafel in der Lücke zwischen den Spalten, in der
+Liste zwischen den Zeilen, in der Prüfliste zwischen zwei abgeschlossenen Zeilen. Der
+Rest dieses Abschnitts beschreibt, woher die Form kommt; seine vier Stärken und seine
+Setzregel gelten hier nicht mehr.
 
 Er ist das wiedererkennbare Mittel und muss in der Anwendung überleben. Es gibt
 ihn in vier Stärken, alle aus derselben Rezeptur.
