@@ -16,6 +16,8 @@ Each step is a card with a title and a note. The circle marks it as done. The li
 
 Some entries in the catalogue carry a checklist, for example under Tools. On the page of such an entry, **Open the checklist** creates a project from it on your board.
 
+The titles, notes and instructions that come with a checklist follow the language of the page, in the three proposed projects too, and also when you have already worked on them. What you wrote or changed yourself stays as it is, and so does a step that we have since replaced.
+
 ## Start from nothing
 
 **+** next to Projects in the rail starts an empty project: give it a name, then add cards. What you type is the card's title; everything else is set on the card or under **Details**. Sort them by hand, by priority or by due date.

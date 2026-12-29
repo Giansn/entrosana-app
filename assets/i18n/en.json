@@ -67,7 +67,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:754"
+  "at": "assets/app.js:822"
  },
  "account.notSignedIn": {
   "text": "Not signed in",
@@ -106,7 +106,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:737"
+  "at": "assets/app.js:805"
  },
  "account.signOut": {
   "text": "Sign out",
@@ -117,7 +117,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:744"
+  "at": "assets/app.js:812"
  },
  "account.signedIn": {
   "text": "Signed in",
@@ -128,7 +128,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:724"
+  "at": "assets/app.js:792"
  },
  "account.signedInLower": {
   "text": "signed in",
@@ -139,7 +139,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:708"
+  "at": "assets/app.js:776"
  },
  "account.standing.collector": {
   "text": "collector",
@@ -150,7 +150,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:707"
+  "at": "assets/app.js:775"
  },
  "account.standing.contributor": {
   "text": "contributor",
@@ -161,7 +161,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:707"
+  "at": "assets/app.js:775"
  },
  "account.standing.owner": {
   "text": "owner",
@@ -172,7 +172,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:708"
+  "at": "assets/app.js:776"
  },
  "account.standing.reviewer": {
   "text": "team",
@@ -183,7 +183,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:708"
+  "at": "assets/app.js:776"
  },
  "account.yourAccount": {
   "text": "Your account: {name}",
@@ -194,7 +194,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:733"
+  "at": "assets/app.js:801"
  },
  "app.back.workspace": {
   "text": "Back to the workspace",
@@ -205,7 +205,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:566"
+  "at": "assets/app.js:635"
  },
  "app.export.nothingYet": {
   "text": "Nothing to export yet.",
@@ -216,7 +216,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:646"
+  "at": "assets/app.js:715"
  },
  "app.export.refused": {
   "text": "The browser refused the download.",
@@ -227,7 +227,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:648"
+  "at": "assets/app.js:717"
  },
  "app.export.trailDone": {
   "text": "Trail exported.",
@@ -238,7 +238,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:647"
+  "at": "assets/app.js:716"
  },
  "app.kind.done": {
   "text": "done",
@@ -249,7 +249,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:548"
+  "at": "assets/app.js:617"
  },
  "app.kind.lane": {
   "text": "moved",
@@ -260,7 +260,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:549"
+  "at": "assets/app.js:618"
  },
  "app.kind.open": {
   "text": "project",
@@ -271,7 +271,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:548"
+  "at": "assets/app.js:617"
  },
  "app.kind.undone": {
   "text": "reopened",
@@ -282,7 +282,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:549"
+  "at": "assets/app.js:618"
  },
  "app.kind.view": {
   "text": "page",
@@ -293,7 +293,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:548"
+  "at": "assets/app.js:617"
  },
  "app.line.opened": {
   "text": "Project opened from the checklist «{title}»",
@@ -316,7 +316,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:669"
+  "at": "assets/app.js:738"
  },
  "app.project.untitled": {
   "text": "Untitled",
@@ -349,7 +349,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:605"
+  "at": "assets/app.js:674"
  },
  "app.seed.meta.other": {
   "text": "{n} steps · {id}",
@@ -360,7 +360,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:605"
+  "at": "assets/app.js:674"
  },
  "app.seed.metaOpen.one": {
   "text": "{n} steps · {id} · already open",
@@ -371,7 +371,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:604"
+  "at": "assets/app.js:673"
  },
  "app.seed.metaOpen.other": {
   "text": "{n} steps · {id} · already open",
@@ -382,7 +382,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:604"
+  "at": "assets/app.js:673"
  },
  "app.trail.broken": {
   "text": "chain broken · a line does not match its predecessor",
@@ -393,7 +393,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:589"
+  "at": "assets/app.js:658"
  },
  "app.trail.cannotVerify": {
   "text": "cannot verify here — seals need HTTPS",
@@ -404,7 +404,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:586"
+  "at": "assets/app.js:655"
  },
  "app.trail.colKind": {
   "text": "kind",
@@ -415,7 +415,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:572"
+  "at": "assets/app.js:641"
  },
  "app.trail.colSeal": {
   "text": "seal",
@@ -426,7 +426,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:572"
+  "at": "assets/app.js:641"
  },
  "app.trail.colTime": {
   "text": "time",
@@ -437,7 +437,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:571"
+  "at": "assets/app.js:640"
  },
  "app.trail.colWhat": {
   "text": "what happened",
@@ -448,7 +448,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:571"
+  "at": "assets/app.js:640"
  },
  "app.trail.empty": {
   "text": "Empty",
@@ -459,7 +459,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:564"
+  "at": "assets/app.js:633"
  },
  "app.trail.emptyHint": {
   "text": "Each page you open and each step you take leaves a record.",
@@ -470,7 +470,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:565"
+  "at": "assets/app.js:634"
  },
  "app.trail.emptyTitle": {
   "text": "Nothing recorded yet.",
@@ -481,7 +481,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:565"
+  "at": "assets/app.js:634"
  },
  "app.trail.verified.one": {
   "text": "chain verified · {n} records",
@@ -492,7 +492,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:588"
+  "at": "assets/app.js:657"
  },
  "app.trail.verified.other": {
   "text": "chain verified · {n} records",
@@ -503,7 +503,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:588"
+  "at": "assets/app.js:657"
  },
  "app.verify.broken": {
   "text": "Chain broken: a line does not match its predecessor.",
@@ -514,7 +514,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:641"
+  "at": "assets/app.js:710"
  },
  "app.verify.cannot": {
   "text": "Cannot verify here — seals need HTTPS.",
@@ -525,7 +525,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:639"
+  "at": "assets/app.js:708"
  },
  "app.verify.nothing": {
   "text": "Nothing to verify yet.",
@@ -536,7 +536,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:637"
+  "at": "assets/app.js:706"
  },
  "app.verify.ok.one": {
   "text": "Chain verified, {n} records match.",
@@ -547,7 +547,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:640"
+  "at": "assets/app.js:709"
  },
  "app.verify.ok.other": {
   "text": "Chain verified, {n} records match.",
@@ -558,7 +558,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:640"
+  "at": "assets/app.js:709"
  },
  "app.workspace.manyOpen": {
   "text": "{n} projects open.",
@@ -569,7 +569,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:463"
+  "at": "assets/app.js:532"
  },
  "app.workspace.oneOpen": {
   "text": "One project open.",
@@ -580,7 +580,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:461"
+  "at": "assets/app.js:530"
  },
  "app.workspace.open": {
   "text": "Open",
@@ -591,7 +591,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:451"
+  "at": "assets/app.js:520"
  },
  "app.workspace.openProject": {
   "text": "Open project",
@@ -602,7 +602,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:474"
+  "at": "assets/app.js:543"
  },
  "app.workspace.resumeFinished": {
   "text": "{done}/{total} done · finished",
@@ -613,7 +613,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:473"
+  "at": "assets/app.js:542"
  },
  "app.workspace.resumeNext": {
   "text": "{done}/{total} done · next: {next}",
@@ -624,7 +624,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:472"
+  "at": "assets/app.js:541"
  },
  "app.workspace.suggestMeta.one": {
   "text": "{n} steps",
@@ -635,7 +635,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:450"
+  "at": "assets/app.js:519"
  },
  "app.workspace.suggestMeta.other": {
   "text": "{n} steps",
@@ -646,7 +646,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:450"
+  "at": "assets/app.js:519"
  },
  "app.workspace.suggestMetaFirst.one": {
   "text": "{n} steps · first: {first}",
@@ -657,7 +657,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() one",
-  "at": "assets/app.js:449"
+  "at": "assets/app.js:518"
  },
  "app.workspace.suggestMetaFirst.other": {
   "text": "{n} steps · first: {first}",
@@ -668,7 +668,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "tn() other",
-  "at": "assets/app.js:449"
+  "at": "assets/app.js:518"
  },
  "app.workspace.suggestTitle": {
   "text": "Projects you can join",
@@ -679,7 +679,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/app.js:444"
+  "at": "assets/app.js:513"
  },
  "atrium.nav.group.atrium": {
   "text": "Atrium",

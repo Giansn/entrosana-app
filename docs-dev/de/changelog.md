@@ -1,10 +1,11 @@
-<!-- i18n-src: 084f4eea -->
+<!-- i18n-src: 0e7d41f3 -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 29. Dezember 2026
 
+- Titel, Beschreibungen und Anleitungen, die eine Checkliste mitbringt, stehen jetzt in der Sprache der Seite, auch in einem Projekt, an dem du schon gearbeitet hast. Bisher blieb ein solches Projekt in der Sprache, in der du es zum ersten Mal geändert hattest. Was du geschrieben oder geändert hast, bleibt, wie es ist, ebenso deine Häkchen, Fälligkeiten und die Reihenfolge der Karten.
 - Die Linien, die etwas trennen, sehen jetzt überall gleich aus: auf der Plattform, in diesem Handbuch und auf Atrium. Kästen haben keinen harten Rand mehr.
 - Auf der Seite «Module» lässt sich ein Bereich öffnen, sobald er einen eigenen Text hat, auch wenn es dort noch kein Modul gibt.
 

@@ -175,7 +175,7 @@
       sections: [],
       steps: seed.steps.map(function (s, i) { return normTask({ content: s.t, description: s.n }, i); })
     };
-    p.sum = sum(p); state.projects[seedId] = p;
+    p.sum = sum(p); turn(p); state.projects[seedId] = p;
     if (!state.created) state.created = p.opened;
     save(state);
     return record("open", I.t("app.line.opened", "Project opened from the checklist «{title}»", { title: seed.title }), seedId).then(function () { return p; });
@@ -293,35 +293,41 @@
     var now = new Date().toISOString(), stamp = Date.now().toString(36) + id.replace(/\W/g, "");
     var p = { id: id, name: seed.title, seed: id, created_at: now, updated_at: now, sort: "manual", view: "board", showDone: true,
       tasks: seed.steps.map(function (s, i) { return { id: "t" + stamp + i, content: s.t || "", description: s.n || "", instructions: s.i || "", priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null }; }) };
-    p.sum = sum(p); return p;
+    p.sum = sum(p); turn(p); return p;
   }
-  // Eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite und im heutigen Wortlaut (2026-12-28). Gespeichert ist ihr Text, wie er beim
-  // Anlegen war: wer die Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten. Unberührt heisst: die Texte
-  // sind noch die, die die Plattform hineinschrieb, und sonst steht nichts an den Karten. Hat jemand abgehakt, verschoben, umgeschrieben, etwas dazugelegt oder
-  // weggenommen, bleibt die Checkliste ganz, wie sie ist. Gilt für das Brett (name, tasks) und für die Kopie von openProject (title, steps).
-  // sum an der Checkliste ist das Kürzel ihrer Texte, wie die Plattform sie zuletzt hineinschrieb. Stimmt es noch, hat niemand ein Wort geändert, gleich was das Team
-  // seither an der Vorlage tat: einen Schritt anders gesagt, eine Übersetzung erneuert, einen Schritt dazugelegt oder weggenommen. Vorher wurde nur der Wortlaut
-  // verglichen, und nach einer solchen Änderung blieb eine deutsche Checkliste auf englischen Seiten deutsch (dritte Durchsicht). Das Kürzel steht in dem Eintrag, den
-  // es ohnehin gibt, und sagt nichts über die Person: es ist aus unseren eigenen Texten gerechnet.
+  // Was die Plattform in eine Checkliste schrieb, steht in der Sprache der Seite und im heutigen Wortlaut. Gespeichert ist ihr Text, wie er beim Anlegen war: wer die
+  // Plattform zuerst auf Englisch sah und dann DE drückte, hatte auf einer deutschen Seite drei englische Checklisten (2026-12-28).
+  // Hat noch niemand etwas an ihr getan, ist sie als Ganzes die von heute, auch mit dem Schritt, den das Team seither dazulegte oder wegnahm (turn).
+  // Arbeitet jemand mit ihr, geht es Text um Text (byText, 2026-12-29): was noch Zeichen für Zeichen von uns ist, folgt; was jemand geschrieben oder geändert hat, bleibt.
+  // Häkchen, Spalten, Reihenfolge, Termine und eigene Karten fasst das nicht an, und keine Karte kommt dazu oder fällt weg. Vorher blieb eine solche Checkliste ganz
+  // in der Sprache, in der sie beim ersten Häkchen stand.
+  // Gilt für das Brett (name, tasks) und für die Kopie von openProject (title, steps). An der Checkliste stehen dafür zwei Angaben. Beide sind nur aus unseren eigenen
+  // Texten gerechnet und sagen nichts über die Person:
+  // sum   das Kürzel aller ihrer Texte, wie die Plattform sie zuletzt hineinschrieb. Stimmt es noch, hat niemand ein Wort geändert, gleich was das Team seither an der
+  //       Vorlage tat: einen Schritt anders gesagt, eine Übersetzung erneuert, einen Schritt dazugelegt oder weggenommen.
+  // ours  dasselbe für jeden Text: zu seinem Kürzel das des Englischen, zu dem er gehört. Ein umgeschriebener Schritt steht nicht darin, auch wenn er wörtlich wie
+  //       unserer in der anderen Sprache heisst (zweite Durchsicht, 2026-12-28).
   var CARD = [["content", "t"], ["description", "n"], ["instructions", "i"]];   // Feld der Karte, Feld der Vorlage
   function sum(p) {
     return I.hash(JSON.stringify([p.tasks ? p.name : p.title].concat((p.tasks || p.steps).map(function (x) { return CARD.map(function (c) { return x[c[0]] || ""; }); }))));
   }
-  // Ohne Kürzel (angelegt vor dieser Fassung) entscheidet der Wortlaut: jeder Text neben dem, was die Plattform an seiner Stelle sagt oder sagte, verglichen mit den
-  // Texten der Seite, dem Englischen darunter und den Wörterbüchern, die i18n.js sich merkt.
-  // Mit einem Kürzel, das nicht mehr stimmt, hat jemand etwas geändert, oder eine Seite der Fassung davor hat die Texte umgestellt. Dann zählt nur, was heute dasteht, Schritt
-  // für Schritt: sonst kam ein gelöschter letzter Schritt zurück, sobald das Team einen anderen wegnahm (zehnter Leser, 2026-12-28).
-  // WAS sind die Kürzel englischer Texte, die seit August an diesen Stellen standen und heute anders lauten; der Test nennt sie im Wortlaut.
-  var WAS = ("dac59de9 57866857 57b64afe b2f9662b c40bf48b d308ec15 e999b71d a475773f fb09995b 4b78d851 3b258a55 65c68c60 1b69341a c9517392 3436848e be5aa8a9 " +
-             "bca76982 0ee33e53 fc6d54a5 be858ea1 e293d7d6 d4542512 df749973 949ab84a a33acbe3 fde3e83b 0b10fc20 7845d2f5 3817c7bb 526c752e bbe43575 54f44579").split(" ");
-  // SIE sind die deutschen Texte, wie sie am 2026-12-28 einen Tag lang mit «Sie» dastanden, jeder mit seiner Stelle (Kürzel von Schlüssel und Text); der Test nennt auch sie.
-  // Das Wörterbuch von damals kennt der Browser nur, bis er das neue holt, und das kann auf einer Seite ohne Checklisten sein (/start, ein öffentliches Profil).
-  var SIE = ("6124e653 f3d0b792 932fd91f 78055949 5b15f08b be8986cf 107c61c9 3caaa6f9 a9b35622 266926c3 c07c7966 dc2ce826 0f31b36c b4fa6085 66a0c371 2dca70fd " +
-             "9ba7f2a1 92cc1405 b14e8b9d 00db8b3b ea5f5ebf fdeecff3 1520b11b bc39a1dd 4d58945f 06333226 fc87a4a2 a19ca375 6f4d57b8 9d2850a9 b2829b13 3fad7745 " +
-             "2b897b40 f20f2c2f ef2e43ff 68ce7f00 837acde7 b295135e 52f3f7dd c50c7a01 35304f87 5520c909 66293118 9ad5c27d 8643a6c0 f5dbd110").split(" ");
-  // MANY: so viele Schritte hatte jede Checkliste, solange die Plattform noch kein Kürzel dazuschrieb (vom 2026-08-02 bis zum 2026-12-28). Eine Liste ohne Kürzel ist aus
-  // dieser Zeit. Hat ihre Vorlage heute eine andere Zahl, lässt sich nicht mehr sagen, ob jemand einen Schritt gelöscht hat: wer damals den letzten löschte, bekam ihn
-  // zurück, sobald das Team einen anderen wegnahm, denn beide hatten wieder gleich viele (Leser zu Fassung 2a, N1). Diese Zahlen ändern sich nie mehr.
+  // Frühere Wortlaute der Plattform; je Paar das Kürzel des Textes und das des Englischen, zu dem er gehört. WAS: englische Texte, die seit August an diesen Stellen standen.
+  // SIE: die deutschen, wie sie am 2026-12-28 einen Tag lang mit «Sie» dastanden; das Wörterbuch von damals kennt der Browser nur, bis er das neue holt, und das kann auf
+  // einer Seite ohne Checklisten sein. Der Test nennt alle im Wortlaut. Gebraucht werden sie, wo ours noch fehlt: wer heute einen Text ändert, muss hier nichts nachtragen.
+  function pairs(text) { var m = {}; text.split(" ").forEach(function (x) { m[x.slice(0, 8)] = x.slice(8); }); return m; }
+  var WAS = pairs("dac59de9ed25cd60 b2f9662b314936f1 57b64afeba39d787 d308ec15651ea060 c40bf48b706b701d 4b78d851661e2cbb 3b258a55661e2cbb a475773fad2b82e1 " +
+                    "e999b71d810b2346 57866857516c7bd9 fb09995b9b3071f6 a33acbe362730814 949ab84a55093b7d df749973466e181e fde3e83ba96b4446 bbe43575a96b4446 " +
+                    "54f44579a96b4446 0b10fc2010bd4d55 3817c7bb20ad1be8 7845d2f520b3ddf1 526c752e313c8d97 65c68c60b5677cee fc6d54a5343bc6f6 be858ea124f3b139 " +
+                    "e293d7d624f3b139 d45425128a097110 1b69341a54402118 c951739254402118 be5aa8a954402118 bca7698254402118 3436848e655572b1 0ee33e53221f1399");
+  var SIE = pairs("fa833f29b23afbab c8b48b91314936f1 bf9feeeb651ea060 f7a845f4c9900acb c9fb0875ad2b82e1 b701c5e7516c7bd9 598efb409b3071f6 389327e4c5b7c49f " +
+                    "cd5a0f46c837b816 5cb6c3adb8e9f001 5fa146f9f61ef3df 203ee67a62730814 67e40a9ba96b4446 cd08becb10bd4d55 317e3d2420ad1be8 245bc39ddff2c38a " +
+                    "8506e60c313c8d97 08b6ac841d99c930 4270d3992856faec 7ddaa398d589ef2c f2248df986b45403 04c56d17b684aac5 810add49e62a8782 81a3ddb84393019f " +
+                    "f3fe52cf8a5fcc40 85b84bd347c9a33a 1909368995bceb82 2abc571cc26fbe0e 28d3991924f3b139 c1e2871fe8159b2c 2f501402652f6d80 b7347089254922a4 " +
+                    "2861f82baa1481ab 342178e0888b841e 3bb181ef8a097110 aa59d21b7ce49295 c9953da25dd38c7f a9afa52efaf33686 ee96986454402118 5fb357b8655572b1 " +
+                    "360d0234c830d8d0 dcb9d70adecab6be a431f482d7fb93f4 5f23b8c1040cd148 2a0c0d2c221f1399 5edb6276b0c53ba3");
+  // MANY: so viele Schritte hatte jede Checkliste, solange die Plattform noch kein Kürzel dazuschrieb (vom 2026-08-02 bis zum 2026-12-28). Hat ihre Vorlage heute eine
+  // andere Zahl, lässt sich an einer Liste aus dieser Zeit nicht mehr sagen, ob jemand einen Schritt gelöscht hat: wer damals den letzten löschte, bekam ihn zurück,
+  // sobald das Team einen anderen wegnahm, denn beide hatten wieder gleich viele (Leser zu Fassung 2a, N1). Diese Zahlen ändern sich nie mehr.
   var MANY = { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 };
   var books = null;   // die gemerkten Wörterbücher; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
   function known() {
@@ -329,28 +335,90 @@
       try { return JSON.parse(localStorage.getItem("entrosana-app:i18n:" + l)).d || {}; } catch (e) { return {}; }
     }));
   }
-  function ours(p, seed, list, title, full) {
-    if (list.length !== seed.steps.length || (!p.sum && MANY[p.seed] && MANY[p.seed] !== list.length)) return false;
-    var key = "seed." + p.seed.replace(/\//g, "."), all = [], had = !!p.sum;
-    function add(text, s, g, at) { var now = s[g] || ""; all.push({ text: text || "", now: now, en: (s.__en && s.__en[g]) || now, key: key + at }); }
-    function said(d, a) { var v = d[a.key]; return v && typeof v === "object" ? v : { text: v }; }
-    add(p[title], seed, "title", ".title");
-    list.forEach(function (x, i) { CARD.forEach(function (c) { if (c[1] !== "i" || full) add(x[c[0]], seed.steps[i], c[1], ".steps." + i + "." + c[1]); }); });
-    // src ist das Kürzel des Englischen, aus dem eine Übersetzung entstand: ist sie überholt, das frühere.
-    function english(a) { var h = I.hash(a.text); return a.text === a.en || (!had && (WAS.indexOf(h) >= 0 || known().some(function (d) { return said(d, a).src === h; }))); }
-    // Alle Texte in einer Sprache, nicht jeder in irgendeiner: wer einen Schritt so umschrieb, dass er wie unserer in der anderen Sprache hiess, bekam ihn auf
-    // der nächsten Seite zurückgestellt (zweite Durchsicht, 2026-12-28). Wo die Übersetzung fehlt oder überholt ist, steht auf Seiten dieser Sprache das Englische.
-    return all.every(function (a) { return a.text === a.now; }) || all.every(english) || known().some(function (d) {
-      return all.every(function (a) { var v = said(d, a), old = !v.text || (v.src && v.src !== I.hash(a.en)); return (v.text === a.text && !(had && old)) || (old && english(a)) || (!had && v.text && SIE.indexOf(I.hash(a.key + " " + a.text)) >= 0); });
+  // Die Stellen der Vorlage: zuerst ihr Titel, dann je Schritt t, n und i. now: was auf dieser Seite dasteht; en: das Englische darunter; src: dessen Kürzel, wie im Wörterbuch.
+  function places(p, seed) {
+    var key = "seed." + p.seed.replace(/\//g, ".");
+    return [seed].concat(seed.steps).map(function (s, i) {
+      var at = {};
+      (i ? ["t", "n", "i"] : ["title"]).forEach(function (g) {
+        var en = (s.__en && s.__en[g]) || s[g] || "";
+        at[g] = { key: key + (i ? ".steps." + (i - 1) : "") + "." + g, now: s[g] || "", en: en, src: I.hash(en.replace(/\s+/g, " ").trim()) };
+      });
+      return at;
     });
   }
+  // Was ein Wörterbuch zu einer Stelle sagt, und ob das fehlt oder zu einem früheren Englisch gehört: dann steht auf Seiten dieser Sprache das Englische.
+  function said(d, a) { var v = d[a.key]; return v && typeof v === "object" ? v : { text: v }; }
+  function behind(v, a) { return !v.text || !!(v.src && v.src !== a.src); }
+  // Alle Texte einer Checkliste, die leeren nicht: x und f sagen, wo er steht, g, welcher Art er ist (title, t, n, i), h ist sein Kürzel.
+  function words(p) {
+    var out = [];
+    function add(x, f, g) { if (x[f]) out.push({ x: x, f: f, g: g, h: I.hash(x[f]) }); }
+    add(p, p.tasks ? "name" : "title", "title");
+    (p.tasks || p.steps).forEach(function (x) { CARD.forEach(function (c) { add(x, c[0], c[1]); }); });
+    return out;
+  }
+  // Eine Checkliste ohne beide Angaben: ist sie noch ganz von uns? Dann steht jeder Text an seiner Stelle, und alle in einer Sprache.
+  function allOurs(p, at, list, title, full) {
+    if (list.length !== at.length - 1 || (MANY[p.seed] && MANY[p.seed] !== list.length && (p.created_at || p.opened || "") < "2026-12-29")) return false;
+    var all = [[p[title] || "", at[0].title]];
+    list.forEach(function (x, i) { CARD.forEach(function (c) { if (c[1] !== "i" || full) all.push([x[c[0]] || "", at[i + 1][c[1]]]); }); });
+    // src ist das Kürzel des Englischen, aus dem eine Übersetzung entstand: ist sie überholt, das frühere.
+    function english(w) { var h = I.hash(w[0]); return w[0] === w[1].en || !!WAS[h] || known().some(function (d) { return said(d, w[1]).src === h; }); }
+    return all.every(function (w) { return w[0] === w[1].now; }) || all.every(english) || known().some(function (d) {
+      return all.every(function (w) { var v = said(d, w[1]); return v.text === w[0] || (behind(v, w[1]) && english(w)) || (!!v.text && SIE[I.hash(w[0])] === w[1].src); });
+    });
+  }
+  // Was die Plattform in einer Sprache sagt, in der Form von ours. Ohne d: auf dieser Seite. {}: auf Englisch. Sonst mit einem gemerkten Wörterbuch.
+  function says(at, d) {
+    var en = d && !Object.keys(d).length, m = Object.assign({}, en ? WAS : d && SIE);
+    at.forEach(function (s) {
+      Object.keys(s).forEach(function (g) {
+        var a = s[g], v = d ? said(d, a) : { text: a.now };
+        if (v.text) m[I.hash(v.text)] = v.src || a.src;
+        if (a.en && behind(v, a)) m[I.hash(a.en)] = a.src;
+        // Ein früheres Englisch, dessen Übersetzung der Browser sich noch merkt: sein Kürzel steht dort als src.
+        if (en) known().forEach(function (k) { var old = said(k, a).src; if (old) m[old] = old; });
+      });
+    });
+    return m;
+  }
+  function pick(p, m) { var out = { n: 0, ours: {} }; words(p).forEach(function (w) { if (m[w.h]) { out.ours[w.h] = m[w.h]; out.n++; } }); return out; }
+  // Welche Texte von uns sind, wo es noch nicht dasteht: die der Sprache, in der die meisten dastehen, und nur die. Zwei Sprachen in einer Liste sind nicht von uns.
+  function recognise(p, at) {
+    var best = { n: 0, ours: {} };
+    [null, {}].concat(known()).forEach(function (d) { var x = pick(p, says(at, d)); if (x.n > best.n) best = x; });
+    return best.ours;
+  }
+  // Text um Text. Ein Titel gehört zu dem Schritt, dessen Englisch er ist; gibt es das nicht mehr, bleibt er stehen: ein abgehakter Schritt soll nie auf einmal eine
+  // andere Aufgabe sein. Erklärung und Anleitung gehen nach ihrem eigenen Englisch und, wenn das Team es neu gesagt hat, nach dem Schritt, zu dem der Titel ihrer Karte
+  // gehört. Der Name gehört zur Checkliste selbst.
+  function byText(p, at, same, waits) {
+    var was = p.ours || {}, now = {}, card = null, step = null, all = words(p);
+    // Noch nicht erkannt, oder eine Seite einer früheren Fassung hat die Texte seither umgestellt.
+    if (all.filter(function (w) { return was[w.h]; }).length < (same ? all.length : 1)) was = Object.assign(recognise(p, at), was);
+    all.forEach(function (w) {
+      var src = was[w.h], to;
+      if (w.x !== card) { card = w.x; step = null; }
+      if (!src) return;
+      to = [step].concat(at).filter(function (s) { return s && s[w.g] && s[w.g].src === src; })[0];
+      if (w.g === "t") step = to; else to = to || (w.g === "title" ? at[0] : step);
+      if (to && to[w.g].now && !waits) { w.x[w.f] = to[w.g].now; src = to[w.g].src; }
+      now[I.hash(w.x[w.f])] = src;
+    });
+    if (p.ours || Object.keys(now).length) p.ours = now;
+    if (same) p.sum = sum(p);
+  }
+  // Gibt zurück, ob sich an der Checkliste etwas geändert hat.
   function turn(p) {
     var seed = p && seeds[p.seed], list = p && (p.tasks || p.steps), title = p && p.tasks ? "name" : "title";
     if (!seed || !seed.steps || !Array.isArray(list)) return false;
-    // Ohne Wörterbuch ist auch die Vorlage englisch. Mit dem eines früheren Stands steht ein Schritt, den das Team seither in beiden Sprachen neu sagte, auf dieser Seite
-    // englisch zwischen deutschen, und ein Häkchen hielt ihn dort fest (zehnter Leser). Fehlt der Vorlage so eine Übersetzung, wartet die Liste auf die nächste Seite.
+    if (I.lang !== "en" && !I.book()) return false;   // ohne Wörterbuch ist auch die Vorlage englisch: bis es da ist, bleibt alles, wie es ist
+    var before = JSON.stringify(p), at = places(p, seed);
+    // Mit dem Wörterbuch eines früheren Stands steht ein Schritt, den das Team seither in beiden Sprachen neu sagte, auf dieser Seite englisch zwischen deutschen (zehnter
+    // Leser). Fehlt der Vorlage so eine Übersetzung, wartet die Checkliste auf die nächste Seite.
     var waits = I.lang !== "en" && I.book() < 2 && [seed].concat(seed.steps).some(function (s, i) { return (i ? ["t", "n", "i"] : ["title"]).some(function (f) { return s[f] && !(s.__en && s.__en[f]); }); });
-    // Zuerst, was sich ohne Wörterbuch sehen lässt: an einer unberührten Karte steht neben ihren Texten nur, was jede hat.
+    // An einer unberührten Karte steht neben ihren Texten nur, was jede hat.
     var own = list.some(function (x, i) {
       var as = { order: i, child_order: i, priority: 1, section_id: "pending" };
       return Object.keys(x).some(function (k) {
@@ -358,25 +426,26 @@
         return v !== as[k];
       });
     });
-    if (own) return false;
     // full: die Anleitungen zählen mit. Die Kopie (steps) hat keine. Auf dem Brett zählen sie mit einem Kürzel auch, wenn keine mehr dasteht: wer alle geleert hatte, dessen
     // Checkliste galt sonst als unberührt (Leser des Managers, 2026-12-28). Ohne Kürzel sieht das aus wie eine aus der Zeit, als es noch keine gab.
-    var was = p.sum, stood = sum(p), full = (!!p.tasks && !!was) || list.some(function (x) { return x.instructions; });
-    if (was !== stood && !ours(p, seed, list, title, full)) return false;
-    if (waits) { p.sum = stood; return stood !== was; }   // das Kürzel schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
-    p[title] = seed.title || "";
-    var cards = seed.steps.map(function (s, i) {
-      // Ein Schritt mehr als beim Anlegen: an einer unberührten Karte steht nichts Eigenes, also ist die erste das Muster. Der Name folgt aus ihrem: zwei Reiter legen dieselbe Karte an.
-      var x = list[i] || Object.assign(JSON.parse(JSON.stringify(list[0])), { id: list[0].id + "-" + i });
-      ["order", "child_order"].forEach(function (k) { if (k in x) x[k] = i; });
-      CARD.forEach(function (c) { if (c[1] !== "i" || full) x[c[0]] = s[c[1]] || ""; });
-      return x;
-    });
-    if (p.tasks) p.tasks = cards; else p.steps = cards;
-    p.sum = sum(p);
-    return p.sum !== was || p.sum !== stood;   // auch wenn nur die Texte anders sind: ein altes Kürzel kann schon das richtige sein, und dann blieb die Liste, wie sie war
+    var stood = sum(p), same = p.sum === stood, full = (!!p.tasks && !!p.sum) || list.some(function (x) { return x.instructions; });
+    if (own || !(same || (!p.sum && !p.ours && allOurs(p, at, list, title, full)))) byText(p, at, same, waits);
+    else if (waits) { p.sum = stood; if (!p.ours) p.ours = recognise(p, at); }   // schon jetzt: neben dem neuen Wörterbuch wäre ihr alter Wortlaut nicht mehr zu erkennen
+    else {
+      p[title] = seed.title || "";
+      var cards = seed.steps.map(function (s, i) {
+        // Ein Schritt mehr als beim Anlegen: an einer unberührten Karte steht nichts Eigenes, also ist die erste das Muster. Der Name folgt aus ihrem: zwei Reiter legen dieselbe Karte an.
+        var x = list[i] || Object.assign(JSON.parse(JSON.stringify(list[0])), { id: list[0].id + "-" + i });
+        ["order", "child_order"].forEach(function (k) { if (k in x) x[k] = i; });
+        CARD.forEach(function (c) { if (c[1] !== "i" || full) x[c[0]] = s[c[1]] || ""; });
+        return x;
+      });
+      if (p.tasks) p.tasks = cards; else p.steps = cards;
+      p.sum = sum(p); p.ours = pick(p, says(at)).ours;
+    }
+    return JSON.stringify(p) !== before;
   }
-  // Alle in projects, an denen noch niemand etwas getan hat. Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
+  // Alle in projects. Eine, die sich nicht lesen lässt, hält weder die anderen auf noch die Seite.
   function turnAll(projects) {
     books = null;
     return Object.keys(projects || {}).filter(function (id) { try { return turn(projects[id]); } catch (e) { return false; } }).length > 0;
@@ -685,9 +754,8 @@
     // Angefangene Projekte, wie der Arbeitsplatz sie zählt: ohne die Vorschläge, die noch niemand angerührt hat (K6, 2026-12-27).
     projects: function () { return activeProjects().filter(function (p) { return !p.fresh; }); },
     record: record, say: say, markdown: markdown, download: download, clear: clear, keep: keep,
-    // Für Brett, Übersicht und Leiste, wenn sie den Speicher neu lesen: was unberührt ist, in die Sprache dieser Seite, nur im Gelesenen (2026-12-28). Ein zweiter
-    // Reiter in einer anderen Sprache speichert es in seiner; ein Häkchen hier hielt die Checkliste dann in ihr fest. Geschrieben wird deswegen nichts: sonst
-    // schrieben zwei Reiter in zwei Sprachen einander ohne Ende um.
+    // Für Brett, Übersicht und Leiste, wenn sie den Speicher neu lesen: unsere Texte in die Sprache dieser Seite, nur im Gelesenen (2026-12-28). Ein zweiter
+    // Reiter in einer anderen Sprache speichert sie in seiner. Geschrieben wird deswegen nichts: sonst schrieben zwei Reiter in zwei Sprachen einander ohne Ende um.
     inPageLanguage: function (projects) { turnAll(projects); return projects; }
   };
 })();

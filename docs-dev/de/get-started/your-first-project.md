@@ -1,4 +1,4 @@
-<!-- i18n-src: 4a5cd600 -->
+<!-- i18n-src: 5b3e5a27 -->
 # Dein erstes Projekt
 
 Der Arbeitsbereich ist deine eigene Tafel: Projekte mit Spalten und Karten, gespeichert in deinem Browser. Nichts davon geht an die entrosana-Plattform.
@@ -16,6 +16,8 @@ Jeder Schritt ist eine Karte mit Titel und Beschreibung. Mit dem Kreis hakst du 
 ## Mit einer Checkliste beginnen
 
 Zu manchen Einträgen im Katalog gehört eine Checkliste, zum Beispiel unter «Werkzeuge». **Checkliste öffnen** auf der Seite des Eintrags legt daraus ein Projekt auf deiner Tafel an.
+
+Titel, Beschreibungen und Anleitungen, die eine Checkliste mitbringt, stehen in der Sprache der Seite, auch in den drei vorgeschlagenen Projekten und auch dann, wenn du schon daran gearbeitet hast. Was du selbst geschrieben oder geändert hast, bleibt, wie es ist, ebenso ein Schritt, den wir seither ersetzt haben.
 
 ## Leer beginnen
 

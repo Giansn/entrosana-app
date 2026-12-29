@@ -1,12 +1,13 @@
-// checklist-language.test.mjs — eine Checkliste, an der noch niemand etwas getan hat, steht in der Sprache der Seite (2026-12-28).
+// checklist-language.test.mjs — was die Plattform in eine Checkliste schrieb, steht in der Sprache der Seite (2026-12-28), auch wenn schon jemand mit ihr arbeitet (2026-12-29).
 // Anlass: Die drei vorgeschlagenen Checklisten legt der erste Besuch an, und das Brett behielt ihren Text. Wer die Plattform zuerst auf Englisch sah und dann
 // DE drückte, hatte auf einer deutschen Seite drei englische Checklisten, Titel, Schritte und Anleitungen; umgekehrt blieben sie deutsch. Gefunden beim Üben des
-// Rückwegs. Regel (app.js, turn): Nur eine unberührte wechselt. Wer abgehakt, verschoben, umgeschrieben, etwas dazugelegt oder weggenommen hat, behält alles, wie
-// es ist. Gespeichert wird dafür nur ein Kürzel ihrer Texte (sum), im Eintrag der Checkliste. Hier laufen i18n.js, seeds.js und app.js selbst, mit dem deutschen Wörterbuch, das ausgeliefert wird.
+// Rückwegs. Regel (app.js, turn): Eine unberührte ist als Ganzes die von heute. Hat jemand abgehakt, verschoben, umgeschrieben, etwas dazugelegt oder weggenommen, geht es Text
+// um Text: was noch Zeichen für Zeichen von uns ist, wechselt, alles andere bleibt, wie die Person es hinterliess. Gespeichert sind dafür zwei Angaben im Eintrag der Checkliste, beide
+// aus unseren eigenen Texten gerechnet: sum und ours. Hier laufen i18n.js, seeds.js und app.js selbst, mit dem deutschen Wörterbuch, das ausgeliefert wird, und einer erfundenen dritten Sprache.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { page, sameBrowser, sealing } from "./page-stand-in.mjs";
@@ -18,13 +19,16 @@ const sha = (text) => createHash("sha256").update(text).digest("hex");
 const german = (id, at, english) => { const v = DE["seed." + id.replace("/", ".") + "." + at]; assert.equal(v.src, hashOf(english), id + " " + at + ": die Übersetzung gehört zu diesem Englisch"); return v.text; };
 // Was auf dem Brett steht: der Name, dann je Karte Titel, Erklärung und Anleitung.
 const texts = (p) => [p.name, ...p.tasks.flatMap((x) => [x.content, x.description, x.instructions])];
-const want = (id, l) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s, i) => ["t", "n", "i"].map((f) => ["steps." + i + "." + f, s[f] || ""]))].map(([at, en]) => l === "de" && en ? german(id, at, en) : en);
+const spots = (id) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s, i) => ["t", "n", "i"].map((f) => ["steps." + i + "." + f, s[f] || ""]))];
+const want = (id, l) => spots(id).map(([at, en]) => !en || l === "en" ? en : l === "de" ? german(id, at, en) : "es: " + en);
+// Die dritte Sprache: jeder Text der Checklisten mit «es: » davor. three: die Seite kennt sie.
+const ES = Object.fromEntries(Object.keys(SEEDS).flatMap((id) => spots(id).filter((r) => r[1]).map(([at, en]) => ["seed." + id.replace("/", ".") + "." + at, { text: "es: " + en, src: hashOf(en) }])));
 // Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz. held: eines von früher. seeds: andere Checklisten.
-async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, held = null, seeds = null, ...rest } = {}) {
-  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: DE }); else delete browser.storage[BOOK];
+async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, held = null, seeds = null, three = false, ...rest } = {}) {
+  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: DE }); else delete browser.storage[BOOK]; if (three) browser.storage[BOOK.replace(/de$/, "es")] = JSON.stringify({ v: "v1", d: ES });
   let p = null; const own = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); } };   // was die Seite sich selbst meldet («entrosana:i18n»)
   p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", seeds ? { name: "seeds.js", text: "window.__seeds = " + JSON.stringify(seeds) + ";" } : "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
-    prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); if (add) add(body, make); } });
+    prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", three ? "en,de,es" : "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); if (add) add(body, make); } });
   assert.deepEqual(p.errors, []); return p;
 }
 const board = (browser) => JSON.parse(browser.storage[BOARD]);
@@ -33,17 +37,24 @@ const open = (b, lang, search, rest = {}) => visit(b, lang, { more: ["assets/pro
   globals: { getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class {}, confirm: () => true, scrollY: 0, scrollTo() {} }, ...rest });
 const ticks = (p) => p.all((n) => n.tag === "button" && /(^| )check( |$)/.test(n.className)), shown = (p) => p.all((n) => n.tag === "textarea" && /task__content/.test(n.className)).map((n) => n.value);
 const steps = (id, l) => want(id, l).filter((_, i) => i % 3 === 1);
+// Eine Checkliste ohne unsere zwei Angaben: alles, was der Person gehört, und unsere Texte.
+const plain = (p) => JSON.parse(JSON.stringify(p, (k, v) => (k === "sum" || k === "ours" ? undefined : v))), FIELDS = ["content", "description", "instructions"];
+// Wie sie auf einer Seite in der Sprache l dastehen muss: jeder Text, der noch wörtlich einer von first ist (so, wie die Plattform sie hineinschrieb), übersetzt, alles andere Zeichen für Zeichen gleich.
+const should = (p, first, id, l) => { const q = plain(p), to = want(id, l), maps = FIELDS.map((f, k) => new Map(first.tasks.map((x, i) => [x[f], to[1 + 3 * i + k]]).filter((r) => r[0])));
+  if (q.name === first.name) q.name = to[0]; for (const x of q.tasks) FIELDS.forEach((f, k) => { if (maps[k].has(x[f])) x[f] = maps[k].get(x[f]); }); return q; };
+// Woher eine Checkliste kommt: von heute; von der Fassung vor dem 2026-12-29 (sum, aber kein ours); von der vor dem 2026-12-28 (keines von beiden).
+const AGES = { "von heute": () => {}, "von gestern": (p) => { delete p.ours; }, "von vorher": (p) => { delete p.ours; delete p.sum; } };
 
 test("zuerst englisch, dann DE: titel, schritte, erklärungen und anleitungen sind deutsch, auch in der leiste; mit EN ist alles wieder, wie es war", async () => {
-  const b = sameBrowser(); await visit(b, "en"); const first = board(b); for (const id of THREE) assert.deepEqual(texts(first.projects[id]), want(id, "en"), id);
+  const b = sameBrowser(); await visit(b, "en"); const first = board(b); for (const id of THREE) { assert.deepEqual(texts(first.projects[id]), want(id, "en"), id); assert.deepEqual(first.projects[id].ours, Object.fromEntries(want(id, "en").filter(Boolean).map((x) => [hashOf(x), hashOf(x)])), "schon beim Anlegen steht da, welche Texte von uns sind: " + id); }
   const keys = Object.keys(b.storage).sort(), fields = Object.keys(first.projects["hub/004"]).sort();
   const p = await visit(b, "de"); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
   for (const id of THREE) assert.ok(p.withText(new RegExp("^" + want(id, "de")[0] + "$"), "span").length, "in der Leiste: " + id);
   // Auch die Karten des Arbeitsplatzes sind schon beim ersten Zeichnen deutsch: «7 Schritte · zuerst: …».
   for (const id of THREE) { assert.ok(p.text().includes(want(id, "de")[1]), "auf der Karte: " + id); for (const en of [SEEDS[id].title, SEEDS[id].steps[0].t]) assert.ok(!p.text().includes(en), "auf der Seite steht noch: " + en); }
-  // Keine neuen Einträge im Browser, dieselben Felder, und ausser den Texten und ihrem Kürzel (sum) ist nichts anders.
+  // Keine neuen Einträge im Browser, dieselben Felder, und ausser den Texten und den zwei Angaben dazu ist nichts anders.
   assert.deepEqual(Object.keys(b.storage).sort(), [...new Set([...keys, "entrosana-app:lang", BOOK])].sort()); assert.deepEqual(Object.keys(board(b).projects["hub/004"]).sort(), fields);
-  const bare = (s) => JSON.stringify(s, (k, v) => (["name", "content", "description", "instructions", "sum"].includes(k) ? undefined : v)); assert.equal(bare(board(b)), bare(first));
+  const bare = (s) => JSON.stringify(s, (k, v) => (["name", "content", "description", "instructions", "sum", "ours"].includes(k) ? undefined : v)); assert.equal(bare(board(b)), bare(first));
   await visit(b, "en"); assert.deepEqual(board(b), first);
 });
 
@@ -52,16 +63,35 @@ test("zuerst deutsch, dann EN: aus dem gemerkten wörterbuch erkannt; auf einer 
   const p = await visit(b, "en", { hosts: ["projects"] }); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id); assert.ok(p.withText(/^Work out a module$/, "span").length);
 });
 
-test("berührt bleibt berührt: häkchen, spalte, wortlaut, reihenfolge, neue und gelöschte karten, alles bleibt zeichen für zeichen", async () => {
+test("in gebrauch: was noch von uns ist, steht in der sprache der seite, und alles andere bleibt zeichen für zeichen; durch drei sprachen und zurück", async () => {
+  const OWN = { id: "neu", content: "Turnhalle reservieren", description: "", instructions: "", priority: 1, section_id: "pending", parent_id: null, order: 99, labels: [], due: null, checked: false, completed_at: null };
   const DEEDS = { "abgehakt": (p) => { Object.assign(p.tasks[2], { checked: true, section_id: "done", completed_at: "2026-12-28T04:00:00.000Z" }); }, "verschoben": (p) => { p.tasks[0].section_id = "in_progress"; },
     "Schritt umgeschrieben": (p) => { p.tasks[1].content += " (Klasse 5b)"; }, "Erklärung umgeschrieben": (p) => { p.tasks[1].description = "Meine Notiz"; }, "Anleitung umgeschrieben": (p) => { p.tasks[1].instructions = "Zuerst Olga fragen"; },
-    "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "alle Anleitungen geleert": (p) => { p.tasks.forEach((x) => { x.instructions = ""; }); }, "Erklärung geleert": (p) => { p.tasks[1].description = ""; }, "Projekt umbenannt": (p) => { p.name = "Unser Modul"; }, "umgereiht": (p) => { [p.tasks[0].order, p.tasks[1].order] = [1, 0]; },
-    "Karte dazu": (p) => { p.tasks.push({ ...p.tasks[0], id: "neu", content: "Turnhalle reservieren", order: 99 }); }, "Karte weg": (p) => { p.tasks.pop(); }, "Karte ersetzt": (p) => { p.tasks[3] = { ...p.tasks[3], id: "neu", content: "Eigene Karte" }; },
-    "Marke": (p) => { p.tasks[0].labels = ["Mai"]; }, "Termin": (p) => { p.tasks[0].due = { date: "2027-01-10" }; }, "Dringlichkeit": (p) => { p.tasks[0].priority = 4; }, "Unterkarte": (p) => { p.tasks[1].parent_id = p.tasks[0].id; }, "ein Feld von morgen": (p) => { p.tasks[0].note = "wichtig"; } };
-  for (const [from, to] of [["en", "de"], ["de", "en"]]) for (const what of Object.keys(DEEDS)) {
-    const b = sameBrowser(); await visit(b, from); const s = board(b); DEEDS[what](s.projects["hub/005"]); const mine = JSON.stringify(s.projects["hub/005"]); b.storage[BOARD] = JSON.stringify(s);
-    await visit(b, to); assert.equal(JSON.stringify(board(b).projects["hub/005"]), mine, `${from} → ${to}, ${what}`); assert.deepEqual(texts(board(b).projects["hub/004"]), want("hub/004", to), "die daneben wechselt: " + what);
+    "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "alle Anleitungen geleert": (p) => { p.tasks.forEach((x) => { x.instructions = ""; }); }, "Erklärung geleert": (p) => { p.tasks[1].description = ""; }, "Projekt umbenannt": (p) => { p.name = "Unser Modul"; }, "umgereiht": (p) => { [p.tasks[0].order, p.tasks[1].order] = [1, 0]; }, "umgereiht, auch im Speicher": (p) => { p.tasks.reverse(); p.tasks.forEach((x, i) => { x.order = i; }); },
+    "Karte dazu": (p) => { p.tasks.push(OWN); }, "Karte dazu, zuvorderst": (p) => { p.tasks.unshift(OWN); }, "Karte weg": (p) => { p.tasks.pop(); }, "erste Karte weg": (p) => { p.tasks.shift(); }, "Karte ersetzt": (p) => { p.tasks[3] = { ...OWN, order: 3 }; },
+    "Marke": (p) => { p.tasks[0].labels = ["Mai"]; }, "Termin": (p) => { p.tasks[0].due = { date: "2027-01-10" }; }, "Dringlichkeit": (p) => { p.tasks[0].priority = 4; }, "Unterkarte": (p) => { p.tasks[1].parent_id = p.tasks[0].id; }, "ein Feld von morgen": (p) => { p.tasks[0].note = "wichtig"; },
+    "alles auf einmal": (p) => { p.name = "Unser Modul"; p.tasks.pop(); p.tasks.unshift(OWN); Object.assign(p.tasks[1], { checked: true, section_id: "done", completed_at: "2026-12-28T04:00:00.000Z", due: { date: "2027-01-10" }, priority: 3 }); p.tasks[2].content = "Mit der 5b beginnen"; p.tasks[3].instructions = "Zuerst Olga fragen"; p.tasks[4].description = ""; } };
+  // Alle Fälle auf einem Brett, jeder eine eigene Checkliste zur selben Vorlage: so genügt je Sprache eine Seite.
+  const id = "hub/005"; for (const from of ["en", "de"]) {
+    const b = sameBrowser(); await visit(b, from, { three: true }); const s = board(b), first = structuredClone(s.projects[id]), mine = {};
+    for (const [age, forget] of Object.entries(AGES)) for (const [what, deed] of Object.entries(DEEDS)) {
+      if (age === "von vorher" && what === "alle Anleitungen geleert") continue;   // sieht aus wie eine aus der Zeit, als es noch keine gab, und die bekommt sie
+      const key = `${from}, ${age}, ${what}`, p = structuredClone(first); p.id = key; deed(p); forget(p); s.projects[key] = p; mine[key] = plain(p); }
+    b.storage[BOARD] = JSON.stringify(s); assert.ok(Object.keys(mine).length > 60);
+    for (const l of [from === "en" ? "de" : "en", "es", from]) { await visit(b, l, { three: true, hosts: [] }); const now = board(b).projects; for (const id of THREE) assert.deepEqual(texts(now[id]), want(id, l), "die unberührten daneben wechseln: " + id);
+      for (const key of Object.keys(mine)) assert.deepEqual(plain(now[key]), should(mine[key], first, id, l), key + " → " + l); }
+    // Wieder in der ersten Sprache ist alles wie am Anfang, Zeichen für Zeichen; und ours nennt nur Texte von uns, keinen, den die Person schrieb.
+    const all = new Set(["en", "de", "es"].flatMap((l) => want(id, l).map(hashOf))), src = new Set(want(id, "en").map(hashOf)), now = board(b).projects;
+    for (const key of Object.keys(mine)) { assert.deepEqual(plain(now[key]), mine[key], key); for (const [h, e] of Object.entries(now[key].ours)) assert.ok(all.has(h) && src.has(e), key + ": ours"); }
   }
+});
+
+test("in gebrauch, auf dem brett: ein titel, der dort umgeschrieben wird, bleibt; die erklärung derselben karte und die anderen karten folgen der seite, und das häkchen steht am selben schritt", async () => {
+  const b = sameBrowser(), id = "hub/006"; await visit(b, "en"); let p = await open(b, "en", "?p=hub%2F006"); const card = (q, i) => q.all((n) => n.tag === "textarea" && /task__content/.test(n.className))[i];
+  ticks(p)[3].click(); await p.settle(); await p.advance(2000); const f = card(p, 0); f.focus(); f.value = "Mit wem wir reden"; f.fire("input"); f.blur(); await p.settle(); await p.advance(2000);
+  const mine = plain(board(b).projects[id]); assert.equal(mine.tasks[0].content, "Mit wem wir reden"); assert.deepEqual(mine.tasks.map((x) => x.checked), [0, 0, 0, 1, 0, 0].map(Boolean));
+  p = await open(b, "de", ""); const now = board(b).projects[id], de = want(id, "de"); de[1] = "Mit wem wir reden"; assert.deepEqual(texts(now), de); assert.deepEqual(now.tasks.map((x) => [x.id, x.checked, x.section_id, x.order]), mine.tasks.map((x) => [x.id, x.checked, x.section_id, x.order]));
+  assert.ok(shown(p).includes("Mit wem wir reden")); assert.ok(p.text().includes(de[2]), "die Erklärung derselben Karte ist deutsch"); assert.ok(!p.text().includes(SEEDS[id].steps[0].n));
 });
 
 test("nur angeschaut ist unberührt: das brett legt felder ohne wert dazu, abgelegt und die ansicht zählen nicht", async () => {
@@ -71,7 +101,7 @@ test("nur angeschaut ist unberührt: das brett legt felder ohne wert dazu, abgel
 });
 
 // Texte, die ein Brett von früher noch hält: [Checkliste, Stelle, Wortlaut], aus der Geschichte von assets/seeds.js, wo die Zahl der Schritte dieselbe war.
-// Sie gelten Brettern ohne Kürzel (sum), also solchen, die seit der Fassung mit dem Kürzel niemand geöffnet hat. Wer heute einen Text ändert, muss hier nichts nachtragen.
+// Sie gelten Checklisten, an denen noch nicht steht, welche Texte von uns sind (ours, 2026-12-29). Wer heute einen Text ändert, muss hier nichts nachtragen.
 const OLD = [
   ["hub/004","0.n","English is the source; German and Spanish are in preparation."],
   ["hub/004","1.i","The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are."],
@@ -106,15 +136,20 @@ const OLD = [
   ["tools/000","6.t","Send the checklist to entrosana"],
   ["tools/002","3.n","Someone in your organisation who was not part of the decision — or entrosana at info@entrosana.com."],
 ];
-test("ein brett von früher: ein alter englischer wortlaut der plattform ist nicht der einer person", async () => {
-  const was = /var WAS = \(("[^;]+)\)\.split/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1].match(/[0-9a-f]{8}/g);
-  assert.deepEqual([...was].sort(), OLD.map((r) => hashOf(r[2])).sort(), "WAS und die Liste hier sind dasselbe"); assert.equal(new Set(was).size, 32);
-  const at = (id, spot) => spot === "title" ? SEEDS[id].title : SEEDS[id].steps[spot[0]][spot[2]]; for (const [id, spot, text] of OLD) assert.notEqual(at(id, spot), text, id + " " + spot + " heisst heute wieder so");
-  for (const [id, spot, text] of OLD) { const b = sameBrowser(); await visit(b, "en");
-    const s = board(b), steps = SEEDS[id].steps, p = s.projects[id] = { id, name: SEEDS[id].title, seed: id, created_at: "2026-12-05T10:00:00.000Z", tasks: steps.map((x, i) => ({ id: "t" + i, content: x.t, description: x.n || "", instructions: x.i || "", priority: 1, section_id: "pending", order: i })) };
-    if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text;
-    b.storage[BOARD] = JSON.stringify(s); const before = b.storage[BOARD]; await visit(b, "en"); assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), "auf einer englischen Seite steht der heutige Wortlaut: " + id + " " + spot); b.storage[BOARD] = before;
-    await visit(b, "de"); assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + " " + spot); }
+// Was app.js von früher kennt: je Text das Kürzel des Englischen, zu dem er gehört. Hat das Team dieses Englisch seither neu gesagt, steht dort das vom 2026-12-29.
+const pairs = (name) => new Map(new RegExp("var " + name + ' = pairs\\(("[^;]+)\\);').exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1].match(/[0-9a-f]{16}/g).map((x) => [x.slice(0, 8), x.slice(8)]));
+const EN_NOW = new Set(Object.keys(SEEDS).flatMap((id) => spots(id).map((r) => hashOf(r[1])))), enAt = (id, spot) => spot === "title" ? SEEDS[id].title : SEEDS[id].steps[spot[0]][spot[2]];
+const belongs = (map, rows) => { assert.deepEqual([...map.keys()].sort(), rows.map((r) => hashOf(r[2])).sort(), "app.js und die Liste hier nennen dieselben Texte"); for (const [id, spot, text] of rows) { const src = map.get(hashOf(text)); assert.ok(src === hashOf(enAt(id, spot)) || !EN_NOW.has(src), id + " " + spot + ": gehört zu einem anderen Schritt"); } };
+const put = (p, spot, text) => { if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; };
+test("ein brett von früher: ein alter englischer wortlaut der plattform ist nicht der einer person, auch wo schon jemand abgehakt hat", async () => {
+  const was = pairs("WAS"); belongs(was, OLD); assert.equal(was.size, 32); for (const [id, spot, text] of OLD) assert.notEqual(enAt(id, spot), text, id + " " + spot + " heisst heute wieder so");
+  // Jeder frühere Wortlaut in einer eigenen Checkliste, einmal unberührt, einmal mit einem Häkchen an seinem Schritt; alle auf einem Brett.
+  const mine = {}; for (const [id, spot, text] of OLD.filter((r) => was.get(hashOf(r[2])) === hashOf(enAt(r[0], r[1])))) for (const done of [-1, spot === "title" ? 1 : Number(spot[0])]) {
+    const p = { id: `${id} ${spot} ${done < 0 ? "unberührt" : "abgehakt"} ${text}`, name: SEEDS[id].title, seed: id, created_at: "2026-12-05T10:00:00.000Z", tasks: [...SEEDS[id].steps].map((x, i) => ({ id: "t" + i, content: x.t, description: x.n || "", instructions: x.i || "", priority: 1, section_id: "pending", order: i })) };
+    put(p, spot, text); if (done >= 0) Object.assign(p.tasks[done], { checked: true, section_id: "done" }); mine[p.id] = { p, done }; }
+  assert.ok(Object.keys(mine).length > 40); const raw = JSON.stringify({ projects: Object.fromEntries(Object.entries(mine).map(([k, x]) => [k, x.p])) });
+  for (const l of ["en", "de"]) { const b = sameBrowser({ [BOARD]: raw, "entrosana-proposed:v2": "1" }); await visit(b, l); const now = board(b).projects;
+    for (const [key, { p, done }] of Object.entries(mine)) { assert.deepEqual(texts(now[key]), want(p.seed, l), l + ": " + key); assert.deepEqual(now[key].tasks.map((x) => !!x.checked), p.tasks.map((_, i) => i === done)); assert.equal(!!now[key].sum, done < 0, key); } }
 });
 
 // Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js). Seither sagt die Plattform «du».
@@ -167,8 +202,7 @@ const THEN = [
   ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
 ];
 test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
-  const sie = /var SIE = \(("[^;]+)\)\.split/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1].match(/[0-9a-f]{8}/g);
-  assert.deepEqual([...sie].sort(), THEN.map(([id, spot, text]) => hashOf(at(id, spot) + " " + text)).sort(), "SIE und die Liste hier sind dasselbe"); assert.equal(new Set(sie).size, 46);
+  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 46);
   for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
 });
 // Das Wörterbuch von gestern, und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
@@ -185,24 +219,33 @@ test("eine unberührte checkliste von gestern: auf der ersten deutschen seite st
   await visit(b, "de"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + ", nächste Seite"); await visit(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id);
   b = yesterday(); await firstPage(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id + ", erste Seite englisch");
   // War die erste Seite eine ohne Checklisten (/start, ein öffentliches Profil), ist das Wörterbuch von gestern schon weg, bevor jemand sie ansieht.
-  for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); }
+  for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); assert.ok(board(b).projects[id].sum, id + ": als Ganzes unsere, sie folgt auch einem neuen Schritt"); } }
 });
-test("eine berührte checkliste von gestern bleibt, wie sie ist: das häkchen, der gelöschte letzte schritt, ein umgeschriebener, zwei vertauschte", async () => {
-  const SWAP = (p) => { const [a, c] = [0, 1].map((i) => p.tasks[i].content); p.tasks[0].content = c; p.tasks[1].content = a; }, NOTES = (p) => { const n = p.tasks.map((x, i) => i).filter((i) => THEN.some((r) => r[0] === p.id && r[1] === i + ".i")).slice(0, 2); if (n.length < 2) return SWAP(p); const [a, c] = n.map((i) => p.tasks[i].instructions); p.tasks[n[0]].instructions = c; p.tasks[n[1]].instructions = a; };
+test("eine checkliste von gestern in gebrauch: ein häkchen, der gelöschte letzte schritt, ein umgeschriebener, zwei vertauschte bleiben, und unsere texte stehen mit «du» da oder englisch", async () => {
+  const SWAP = (p) => { const [a, c] = [0, 1].map((i) => p.tasks[i].content); p.tasks[0].content = c; p.tasks[1].content = a; }, NOTES = (p) => { const n = p.tasks.map((x, i) => i).filter((i) => THEN.some((r) => r[0] === p.seed && r[1] === i + ".i")).slice(0, 2); if (n.length < 2) return SWAP(p); const [a, c] = n.map((i) => p.tasks[i].instructions); p.tasks[n[0]].instructions = c; p.tasks[n[1]].instructions = a; };
   const DEEDS = { "zwei Titel vertauscht": SWAP, "zwei Anleitungen vertauscht, beide von gestern": NOTES, "ein Häkchen": (p) => Object.assign(p.tasks[1], { checked: true, section_id: "done", completed_at: "2026-12-28T08:00:00.000Z" }), "der letzte Schritt gelöscht": (p) => { p.tasks.pop(); }, "ein Schritt umgeschrieben": (p) => { p.tasks[0].content += " (Klasse 5b)"; }, "ein Schritt gelöscht, der heute anders heisst": (p) => { p.tasks.splice(0, 1); } };
-  for (const [what, deed] of Object.entries(DEEDS)) for (const ways of [[firstPage, visit], [visit, visit]]) { const b = yesterday(deed), mine = JSON.stringify(board(b).projects); for (const l of ["de", "en", "de"]) { await (l === "de" && ways.length ? ways.shift() : visit)(b, l); assert.equal(JSON.stringify(board(b).projects), mine, what + ", " + l); } }
-  // Mit einem Kürzel zählt, was heute dasteht: wer einen Schritt von Hand wieder mit «Sie» schreibt, behält ihn.
-  for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]) && r[1] !== "title")) { const b = sameBrowser(); await visit(b, "de"); const s = board(b), x = s.projects[id].tasks[spot[0]]; x[{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(board(b).projects[id]);
-    for (const l of ["de", "en"]) { await visit(b, l); assert.equal(JSON.stringify(board(b).projects[id]), mine, id + " " + spot + ", " + l); } }
-  // Und ein Satz von gestern in einer englischen Checkliste ist nicht von uns: alle Texte in einer Sprache.
-  for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]))) { const b = sameBrowser(); await visit(b, "en"); const s = board(b), p = s.projects[id]; delete p.sum; if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(p);
-    for (const l of ["en", "de"]) { await visit(b, l); assert.equal(JSON.stringify(board(b).projects[id]), mine, id + " " + spot + " in einer englischen, " + l); } }
+  const first = board(yesterday()).projects; for (const early of [firstPage, visit]) for (const start of ["de", "en"]) {
+    const b = yesterday(), mine = {}; for (const [what, deed] of Object.entries(DEEDS)) for (const id of ALL) { const p = structuredClone(first[id]); p.id = id + ", " + what; deed(p); mine[p.id] = p; } b.storage[BOARD] = JSON.stringify({ projects: mine });
+    const all = (l) => { const now = board(b).projects; for (const [key, p] of Object.entries(mine)) assert.deepEqual(plain(now[key]), l ? should(p, first[p.seed], p.seed, l) : plain(p), `${key}, ${l || "erste Seite"}`); };
+    await early(b, start); all(start === "de" && early === firstPage ? null : start); for (const l of ["en", "de"]) { await visit(b, l); all(l); } }
+  // Steht an der Checkliste, welche Texte von uns sind, zählt nur das: wer einen Schritt von Hand wieder mit «Sie» schreibt, behält ihn. Und ein Satz von gestern in einer
+  // englischen Checkliste, an der es noch nicht steht, ist nicht von uns: alle Texte in einer Sprache.
+  for (const from of ["de", "en"]) { const b = sameBrowser(); await visit(b, from); const s = board(b), mine = {}, was = structuredClone(s.projects);
+    for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]) && r[1] !== "title")) { const p = structuredClone(was[id]); if (from === "en") AGES["von vorher"](p); put(p, spot, text); p.id = id + " " + spot; mine[p.id] = { p, text }; s.projects[p.id] = p; } b.storage[BOARD] = JSON.stringify(s);
+    for (const l of ["de", "en"]) { await visit(b, l); const now = board(b).projects; for (const [key, { p, text }] of Object.entries(mine)) { assert.deepEqual(plain(now[key]), should(p, was[p.seed], p.seed, l), `${key}, ${from} → ${l}`); assert.ok(texts(now[key]).includes(text)); } } }
 });
 
 test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie es ist, und die seite steht", async () => {
   const b = sameBrowser(); await visit(b, "de"); const before = b.storage[BOARD];
   await visit(b, "de", { book: false, globals: { fetch: () => new Promise(() => {}) } }); assert.equal(b.storage[BOARD], before, "deutsche Seite, das Wörterbuch kommt nicht"); await visit(b, "en", { book: false }); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), "englische Seite ohne gemerktes Deutsch: das Kürzel genügt");
-  const bare = JSON.parse(before); for (const p of Object.values(bare.projects)) delete p.sum; b.storage[BOARD] = JSON.stringify(bare); await visit(b, "en", { book: false }); assert.equal(b.storage[BOARD], JSON.stringify(bare), "ohne Kürzel und ohne Wörterbuch bleibt sie, wie sie ist"); b.storage[BOARD] = before;
+  // Eine deutsche Seite, deren Wörterbuch nicht kommt, rührt keine an, gleich aus welcher Zeit und ob jemand mit ihr arbeitet; auch nicht, wenn ein Text darin noch englisch ist.
+  for (const used of [false, true]) for (const from of Object.values(AGES)) for (const mixed of [false, true]) { const s = JSON.parse(before); for (const p of Object.values(s.projects)) { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); if (mixed) p.tasks[2].description = SEEDS[p.seed].steps[2].n; from(p); } b.storage[BOARD] = JSON.stringify(s);
+    const p = await visit(b, "de", { book: false, clock: true, globals: { fetch: () => new Promise(() => {}) } }); await p.advance(3000); await p.settle(); assert.ok(p.withText(new RegExp("^" + want("hub/006", "de")[0] + "$"), "span").length, "die Seite hat ohne es weitergemacht, die Leiste ist gezeichnet"); assert.equal(b.storage[BOARD], JSON.stringify(s)); }
+  // In Gebrauch ebenso: es steht da, welche Texte von uns sind. Und ohne beide Angaben und ohne Wörterbuch bleibt sie, wie sie ist, bis eines da ist.
+  for (const used of [false, true]) for (const [age, from] of Object.entries(AGES)) { const s = JSON.parse(before), first = structuredClone(s.projects); for (const p of Object.values(s.projects)) { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); from(p); } b.storage[BOARD] = JSON.stringify(s); await visit(b, "en", { book: false }); const known = age === "von heute" || (age === "von gestern" && !used);
+    if (!known) assert.equal(b.storage[BOARD], JSON.stringify(s), age); else for (const id of THREE) assert.deepEqual(plain(board(b).projects[id]), should(s.projects[id], first[id], id, "en"), age);
+    await visit(b, "de"); await visit(b, "en"); for (const id of THREE) { assert.deepEqual(plain(board(b).projects[id]), should(s.projects[id], first[id], id, "en"), age + ", mit Wörterbuch"); if (!used) assert.ok(board(b).projects[id].sum, age + ": wieder als Ganzes unsere"); } }
+  b.storage[BOARD] = before;
   const [id, spot, text] = OLD.find((r) => r[1] === "0.n"), old = sameBrowser(); await visit(old, "en"); const s = board(old); s.projects[id].tasks[spot[0]].description = text; old.storage[BOARD] = JSON.stringify(s); const raw0 = old.storage[BOARD];
   await visit(old, "de", { book: false, globals: { fetch: () => new Promise(() => {}) } }); assert.equal(old.storage[BOARD], raw0, "ohne Wörterbuch auch kein früherer Wortlaut");
   b.storage[BOOK] = "kein json"; const p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js"], hosts: ["projects"], browser: b, globals: { CustomEvent: class {} } }); assert.deepEqual(p.errors, []); for (const id of THREE) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), "ein unlesbares Wörterbuch hält nichts auf: " + id);
@@ -214,17 +257,18 @@ test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie
   await visit(mixed, "de", { hosts: [] }); assert.deepEqual(texts(board(mixed).projects["hub/005"]), want("hub/005", "de")); assert.equal(board(mixed).projects["hub/004"].name, SEEDS["hub/004"].title);
 });
 
-test("die kopie, die «Open the checklist» anlegt, wechselt mit; mit einem häkchen nicht", async () => {
+test("die kopie, die «Open the checklist» anlegt, wechselt mit, auch mit einem häkchen", async () => {
   for (const id of ["tools/000", "hub/004"]) {   // die zweite hat Anleitungen; ihre Kopie nicht
   const copy = (steps) => ({ id, seed: id, title: SEEDS[id].title, opened: "2026-12-28T03:00:00.000Z", view_style: "list", sort: "manual", show_completed: true, sections: [], steps });
   const step = (s, i) => ({ id: "t" + i, content: s.t, description: s.n || "", priority: 1, due: null, labels: [], parent_id: null, section_id: null, child_order: i, checked: false, added_at: "2026-12-28T03:00:00.000Z", completed_at: null, instructions: "", note: "" });
   const b = sameBrowser({ [HUB]: JSON.stringify({ created: "2026-12-28T03:00:00.000Z", projects: { [id]: copy(SEEDS[id].steps.map(step)) }, records: [] }) }); await visit(b, "de", { hosts: [] });
   const p = JSON.parse(b.storage[HUB]).projects[id]; assert.equal(p.title, german(id, "title", SEEDS[id].title)); assert.deepEqual(p.steps.map((s) => s.content), [...SEEDS[id].steps].map((s, i) => german(id, "steps." + i + ".t", s.t))); assert.ok(p.steps.every((s) => !s.instructions), "die Kopie hat keine Anleitungen");
-  const steps = SEEDS[id].steps.map(step); steps[1].checked = true; const mine = JSON.stringify({ created: "x", projects: { [id]: copy(steps) }, records: [] }), c = sameBrowser({ [HUB]: mine }); await visit(c, "de", { hosts: [] }); assert.equal(c.storage[HUB], mine);
+  const steps = SEEDS[id].steps.map(step); steps[1].checked = true; const c = sameBrowser({ [HUB]: JSON.stringify({ created: "x", projects: { [id]: copy(steps) }, records: [] }) });
+  for (const l of ["de", "en"]) { await visit(c, l, { hosts: [] }); const q = JSON.parse(c.storage[HUB]).projects[id]; assert.deepEqual([q.title, ...q.steps.flatMap((s) => [s.content, s.description, s.instructions])], want(id, l).map((x, i) => (i && i % 3 === 0 ? "" : x)), id + " " + l); assert.deepEqual(q.steps.map((s) => s.checked), q.steps.map((_, i) => i === 1)); }
   }
 });
 
-test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine checkliste aus «Open the checklist» wechseln; nach einem häkchen auf dem brett bleibt sie", async () => {
+test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine checkliste aus «Open the checklist» wechseln; nach einem häkchen auf dem brett auch, und es bleibt", async () => {
   const b = sameBrowser(); await visit(b, "en"); for (const id of ["hub/004", "tools/000"]) await open(b, "en", "?p=" + encodeURIComponent(id));
   assert.equal(board(b).active, "tools/000"); assert.deepEqual(texts(board(b).projects["tools/000"]), want("tools/000", "en"));
   let p = await open(b, "de", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id);
@@ -233,20 +277,25 @@ test("auf dem brett geöffnet ist noch nicht berührt: ein vorschlag und eine ch
   await open(b, "en", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id);
   // Direkt auf Deutsch geöffnet, nachdem die Kopie auf Englisch entstand; und mit einem Häkchen, das auf dem Brett gesetzt wurde.
   p = await open(b, "en", ""); const tick = p.all((n) => n.tag === "button" && /check|tick|box/.test(n.className) && n.closest("[data-id]"))[0]; assert.ok(tick, "ein Knopf zum Abhaken"); tick.click(); await p.settle(); await p.advance(2000);
-  assert.equal(board(b).projects["tools/000"].tasks.filter((x) => x.checked).length, 1); const mine = texts(board(b).projects["tools/000"]);
-  await open(b, "de", ""); assert.deepEqual(texts(board(b).projects["tools/000"]), mine); assert.deepEqual(texts(board(b).projects["hub/004"]), want("hub/004", "de"));
+  const mine = board(b).projects["tools/000"].tasks.map((x) => [x.id, x.checked, x.section_id, x.completed_at]); assert.equal(mine.filter((x) => x[1]).length, 1);
+  await open(b, "de", ""); for (const id of ["hub/004", "tools/000"]) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id); assert.deepEqual(board(b).projects["tools/000"].tasks.map((x) => [x.id, x.checked, x.section_id, x.completed_at]), mine);
 });
 
 // ---------------------------------------------------------------- Zweite Durchsicht am Stand 1e03fd3 (2026-12-28)
-test("ein schritt, der umgeschrieben wörtlich wie unserer in der anderen sprache heisst, bleibt: alle texte in einer sprache, nicht jeder in irgendeiner", async () => {
-  const id = "hub/006", put = (p, i, text) => { if (!i) p.name = text; else p.tasks[Math.floor((i - 1) / 3)][["content", "description", "instructions"][(i - 1) % 3]] = text; }; let tried = 0;
-  for (const [from, to] of [["en", "de"], ["de", "en"]]) for (const i of want(id, "en").keys()) {
-    const mineIn = want(id, to)[i]; if (mineIn === want(id, from)[i]) continue;   // gleich in beiden, etwa leer: nichts umgeschrieben
-    const b = sameBrowser(); await visit(b, from); const s = board(b); put(s.projects[id], i, mineIn); const mine = JSON.stringify(s.projects[id]); b.storage[BOARD] = JSON.stringify(s); tried++;
-    for (const l of [from, to, from]) { await visit(b, l, { hosts: [] }); assert.equal(JSON.stringify(board(b).projects[id]), mine, `${from}, umgeschrieben zu «${mineIn}», dann eine Seite auf ${l}`); }
-    assert.deepEqual(texts(board(b).projects["hub/005"]), want("hub/005", from), "die daneben wechselt weiter");
-  }
-  assert.ok(tried > 20, "zu wenige Stellen, an denen sich die Sprachen unterscheiden: " + tried);
+test("in jedem wörterbuch gehört eine übersetzung innerhalb einer checkliste zu einem einzigen englischen text: sonst stünde nach dem wechsel zurück der falsche da", () => {
+  let seen = 0; for (const f of readdirSync(join(ROOT, "assets", "i18n")).filter((n) => /^[a-z]{2}\.json$/.test(n) && n !== "en.json")) { const D = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", f), "utf8"));
+    for (const id of Object.keys(SEEDS)) { const of = new Map(); for (const [at, en] of spots(id)) { const v = D["seed." + id.replace("/", ".") + "." + at]; if (!en || !v) continue; const text = v.text || v; seen++; assert.ok(!of.has(text) || of.get(text) === en, `${f}, ${id}, ${at}: «${text}» steht für «${of.get(text)}» und für «${en}»`); of.set(text, en); } } }
+  assert.ok(seen > 100, "keine Übersetzungen gefunden: " + seen);
+});
+
+test("ein schritt, der umgeschrieben wörtlich wie unserer in der anderen sprache heisst, bleibt, wie die person ihn schrieb; die anderen texte folgen der seite", async () => {
+  const id = "hub/006", set = (p, i, text) => { if (!i) p.name = text; else p.tasks[Math.floor((i - 1) / 3)][FIELDS[(i - 1) % 3]] = text; }; let tried = 0;
+  for (const [from, to] of [["en", "de"], ["de", "en"]]) { const b = sameBrowser(); await visit(b, from); const s = board(b), first = structuredClone(s.projects[id]), mine = {};
+    for (const [age, forget] of Object.entries(AGES)) for (const i of want(id, "en").keys()) { const text = want(id, to)[i]; if (text === want(id, from)[i]) continue;   // gleich in beiden, etwa leer: nichts umgeschrieben
+      const p = structuredClone(first); p.id = `${age}, ${from}, umgeschrieben zu «${text}»`; set(p, i, text); forget(p); s.projects[p.id] = p; mine[p.id] = [i, text]; tried++; }
+    b.storage[BOARD] = JSON.stringify(s); for (const l of [from, to, from]) { await visit(b, l, { hosts: [] }); const now = board(b).projects; assert.deepEqual(texts(now[id]), want(id, l), "die daneben wechselt weiter");
+      for (const [key, [i, text]] of Object.entries(mine)) { const both = want(id, l); both[i] = text; assert.deepEqual(texts(now[key]), both, key + ", dann eine Seite auf " + l); } } }
+  assert.ok(tried > 60, "zu wenige Stellen, an denen sich die Sprachen unterscheiden: " + tried);
 });
 
 // Ein Wörterbuch, das erst kommt, wenn der Test es will; bis dahin wartet die Seite; was Skripte zeichnen, steht nach drei Sekunden englisch da.
@@ -298,21 +347,23 @@ test("kommt das wörterbuch erst nach der wartezeit, folgen auch arbeitsplatz, �
   for (const x of [german("tools/000", "title", SEEDS["tools/000"].title), w("app.trail.emptyTitle")]) assert.ok(seen().includes(x), x); for (const x of [SEEDS["tools/000"].title, "Nothing recorded yet."]) assert.ok(!seen().includes(x), x);
 });
 
-test("zwei reiter in zwei sprachen: jeder zeigt unberührte checklisten in seiner, keiner schreibt den anderen um, und ein häkchen gilt dem, was dasteht", async () => {
+test("zwei reiter in zwei sprachen: jeder zeigt unsere texte in seiner, keiner schreibt den anderen um, und ein häkchen gilt in beiden demselben schritt", async () => {
   const b = sameBrowser(); await visit(b, "en"); const one = await open(b, "en", "?p=hub%2F006"), two = await open(b, "de", ""); await one.settle(); await two.settle();
   assert.deepEqual(shown(one), steps("hub/006", "en"), "der englische Reiter bleibt englisch"); assert.deepEqual(shown(two), steps("hub/006", "de"));
   const quiet = b.storage[BOARD]; for (let i = 0; i < 5; i++) { await one.settle(); await two.settle(); await one.advance(6000); await two.advance(6000); } assert.equal(b.storage[BOARD], quiet, "die Reiter schreiben einander um");
   ticks(one)[0].click(); await one.settle(); await one.advance(2000); await two.settle();
   assert.deepEqual(texts(board(b).projects["hub/006"]), want("hub/006", "en")); assert.equal(board(b).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
-  assert.deepEqual(shown(two).sort(), steps("hub/006", "en").sort(), "berührt bleibt berührt, auch auf der deutschen Seite"); for (const id of ["hub/004", "hub/005"]) assert.ok(two.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "de")[0]).length, "die unberührten daneben stehen dort deutsch: " + id);
+  const done = board(b).projects["hub/006"].tasks.findIndex((x) => x.checked); assert.deepEqual(shown(two).sort(), steps("hub/006", "de").sort(), "auch in Gebrauch steht sie auf der deutschen Seite deutsch");
+  assert.deepEqual(shown(two).filter((_, i) => ticks(two)[i].getAttribute("aria-label") === DE["project.task.markNotDone"].text), [steps("hub/006", "de")[done]], "abgehakt ist dort derselbe Schritt");
+  const still = b.storage[BOARD]; for (let i = 0; i < 5; i++) { await one.settle(); await two.settle(); await one.advance(6000); await two.advance(6000); } assert.equal(b.storage[BOARD], still, "auch danach schreiben die Reiter einander nicht um"); for (const id of ["hub/004", "hub/005"]) assert.ok(two.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, "de")[0]).length, "die unberührten daneben stehen dort deutsch: " + id);
 });
 
 test("zwei reiter in zwei sprachen: was der andere umschrieb, bevor dieser es hörte, bleibt neben dem häkchen von hier", async () => {
   const b = sameBrowser(); await visit(b, "en"); const one = await open(b, "en", "?p=hub%2F006"); await open(b, "de", ""); await one.settle();
   // Direkt in den Speicher, ohne Meldung: der englische Reiter weiss noch nichts davon.
   const s = board(b), p = s.projects["hub/006"]; assert.deepEqual(texts(p), want("hub/006", "de")); p.tasks[2].content = "Meine Karte"; b.storage[BOARD] = JSON.stringify(s);
-  ticks(one)[0].click(); await one.settle(); await one.advance(2000); const now = board(b).projects["hub/006"], should = want("hub/006", "de"); should[1 + 3 * 2] = "Meine Karte";
-  assert.deepEqual(texts(now), should, "die Sprache dieses Reiters gilt nicht als Änderung"); assert.deepEqual(now.tasks.map((x) => x.checked), now.tasks.map((_, i) => i === 0));
+  ticks(one)[0].click(); await one.settle(); await one.advance(2000); const now = board(b).projects["hub/006"], both = want("hub/006", "en"); both[1 + 3 * 2] = "Meine Karte";
+  assert.deepEqual(texts(now), both, "das Umgeschriebene von dort und das Häkchen von hier, und unsere Texte in der Sprache dieses Reiters"); assert.deepEqual(now.tasks.map((x) => x.checked), now.tasks.map((_, i) => i === 0));
   // Hat der andere nur umgestellt und sonst nichts getan, gilt das Häkchen dem, was hier dasteht.
   const c = sameBrowser(); await visit(c, "en"); const q = await open(c, "en", "?p=hub%2F006"), g = sameBrowser({ ...c.storage }); await visit(g, "de"); c.storage[BOARD] = g.storage[BOARD]; assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "de"));
   ticks(q)[0].click(); await q.settle(); await q.advance(2000); assert.deepEqual(shown(q).sort(), steps("hub/006", "en").sort()); assert.deepEqual(texts(board(c).projects["hub/006"]), want("hub/006", "en")); assert.equal(board(c).projects["hub/006"].tasks.filter((x) => x.checked).length, 1);
@@ -330,7 +381,7 @@ test("wo nichts umzustellen ist, schreibt die seite die projekte nicht; die kopi
   const b = sameBrowser(); await visit(b, "de"); let v = b.storage[BOARD], writes = 0; Object.defineProperty(b.storage, BOARD, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = x; writes++; } });
   await visit(b, "de"); assert.equal(writes, 0); await visit(b, "en"); assert.equal(writes, 1);
   const p = await visit(b, "de", { hosts: [], add: (body, make) => body.appendChild(make("div", { "data-seed-list": "tools" })) }), name = german("tools/000", "title", SEEDS["tools/000"].title);
-  p.all((n) => n.tag === "button" && n.textContent.includes(name))[0].click(); await p.settle(); const copy = JSON.parse(b.storage[HUB]).projects["tools/000"]; assert.equal(copy.title, name); assert.match(copy.sum, /^[0-9a-f]{8}$/);
+  p.all((n) => n.tag === "button" && n.textContent.includes(name))[0].click(); await p.settle(); const copy = JSON.parse(b.storage[HUB]).projects["tools/000"]; assert.equal(copy.title, name); assert.match(copy.sum, /^[0-9a-f]{8}$/); assert.equal(copy.ours[hashOf(name)], hashOf(SEEDS["tools/000"].title));
 });
 
 test("zwei reiter in zwei sprachen: leiste und übersicht bleiben in der sprache ihrer seite, wenn der andere speichert", async () => {
@@ -351,8 +402,8 @@ const seed = (names) => ({ title: "Plan a picnic", section: "tools", steps: name
 const book = (names, old = {}, title = "Ein Picknick planen") => ({ ["seed.tools.900.title"]: { text: title, src: hashOf("Plan a picnic") }, ...Object.fromEntries(names.flatMap((n, i) => ["t", "n", "i"].flatMap((f, k) => { const x = STEP[old[n] || n]; return x[0][k] ? [["seed.tools.900.steps." + i + "." + f, { text: x[1][k], src: hashOf(x[0][k]) }]] : []; }))) });
 // Eine Seite mit dieser Fassung statt der Checklisten der Plattform; auf Englisch kennt sie das Wörterbuch, das der Browser sich gemerkt hat.
 // held: das Wörterbuch, das der Browser sich vor dieser Fassung gemerkt hat; die Seite zeigt es noch und holt D für die nächste (i18n.js).
-const team = (names, old, title, held) => async (b, l, kind = visit, ...rest) => {
-  const D = book(names, old, title), text = "window.__seeds = " + JSON.stringify({ [PICNIC]: seed(names) }) + ";"; b.storage["entrosana-proposed:v2"] = "1"; b.storage["entrosana-app:lang"] = l; b.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: D }); let p = null;
+const team = (names, old, title, held, D = book(names, old, title)) => async (b, l, kind = visit, ...rest) => {
+  const text = "window.__seeds = " + JSON.stringify({ [PICNIC]: seed(names) }) + ";"; b.storage["entrosana-proposed:v2"] = "1"; b.storage["entrosana-app:lang"] = l; b.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: D }); let p = null;
   p = await page({ api: { "GET /assets/i18n/de.json": () => [200, D] }, script: ["assets/i18n.js", "assets/rail-projects.js", { name: "seeds.js", text }, "assets/app.js", ...(kind === visit ? [] : ["assets/project.js"])], browser: b, hosts: kind === visit ? ["projects"] : ["projects", "main"], path: kind === visit ? "/tools" : "/project", search: rest[0] || "", clock: true,
     globals: { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); }, getComputedStyle: () => ({ lineHeight: "20px", paddingTop: "0", paddingBottom: "0" }), Event: class {}, confirm: () => true, scrollY: 0, scrollTo() {} },
     prepare: (body) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); } });
@@ -373,6 +424,8 @@ test("das team sagt einen schritt neu: eine unberührte checkliste folgt, in der
 
 test("eine übersetzung wird verbessert, ohne dass sich das englische ändert: auch dann folgt die unberührte checkliste in beiden richtungen", async () => {
   const better = team(ONE, {}, "Picknick planen"); for (const l of ["de", "en"]) { const b = await begin("de"); await better(b, l); assert.deepEqual(texts(picnic(b)), l === "de" ? ["Picknick planen", ...says(ONE, "de").slice(1)] : says(ONE, "en")); await better(b, "en"); assert.deepEqual(texts(picnic(b)), says(ONE, "en")); }
+  // In Gebrauch auch, obwohl kein Wörterbuch dieses Browsers den früheren Wortlaut noch kennt.
+  for (const l of ["de", "en"]) { const b = await begin("de"), s = board(b); Object.assign(s.projects[PICNIC].tasks[1], { checked: true, section_id: "done" }); b.storage[BOARD] = JSON.stringify(s); for (const n of [l, "en", "de"]) { await better(b, n); assert.deepEqual(texts(picnic(b)), n === "de" ? ["Picknick planen", ...says(ONE, "de").slice(1)] : says(ONE, "en"), n); assert.ok(picnic(b).tasks[1].checked); } }
 });
 
 test("das team legt einen schritt dazu oder nimmt einen weg: die unberührte checkliste hat ihn auch, und zwei reiter legen dieselbe karte an", async () => {
@@ -386,20 +439,59 @@ test("das team legt einen schritt dazu oder nimmt einen weg: die unberührte che
   ticks(one)[3].click(); await one.settle(); await one.advance(2000); assert.equal(picnic(b).tasks.length, 4, "keine Karte doppelt"); assert.deepEqual(picnic(b).tasks.filter((x) => x.checked).map((x) => x.id), [mine[3]]);
 });
 
-test("berührt bleibt berührt, auch wenn das team danach etwas ändert: häkchen, umgeschriebener schritt, eigener name, eigene karte, gelöschte karte", async () => {
-  const DEEDS = { "Häkchen": (p) => Object.assign(p.tasks[0], { checked: true, section_id: "done" }), "Schritt": (p) => { p.tasks[1].content = "Zopf mitbringen"; }, "Anleitung geleert": (p) => { p.tasks[1].instructions = ""; }, "Name": (p) => { p.name = "Unser Ausflug"; },
-    "Karte dazu": (p) => { p.tasks.push({ ...p.tasks[0], id: "neu", content: "Ball", order: 3 }); }, "Karte weg": (p) => { p.tasks.pop(); }, "wie unserer in der anderen Sprache": (p) => { p.tasks[2].content = STEP.tidy[p.name === "Plan a picnic" ? 1 : 0][0]; } };
-  for (const first of ["en", "de"]) for (const what of Object.keys(DEEDS)) { const b = await begin(first), s = board(b); DEEDS[what](s.projects[PICNIC]); b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(picnic(b));
-    for (const go of [v1, v2, v2de, team(["place", "bread", "song", "tidy"])]) for (const l of ["en", "de"]) { await go(b, l); assert.equal(JSON.stringify(picnic(b)), mine, first + ", " + what); } }
+test("das team ändert eine checkliste, mit der schon jemand arbeitet: keine karte kommt dazu oder fällt weg, ein abgehakter schritt heisst nie auf einmal anders, und was jemand schrieb, bleibt", async () => {
+  // Abgehakt ist «Bring bread». Was die Fassungen aus ihm machen: noch da (FOUR), weg (LESS), der Titel neu gesagt (TWO), durch einen anderen ersetzt (CHEESE), die Anleitung neu gesagt (ASK).
+  const FOUR = ["song", "place", "bread", "tidy"], LESS = ["place", "tidy"], CHEESE = ["place", "cheese", "tidy"], ASK = ["place", "breadAsk", "tidy"], at = (l) => (l === "de" ? 1 : 0), BREAD = (l) => STEP.bread[at(l)];
+  const middle = { FOUR: (l) => BREAD(l), LESS: (l, was) => BREAD(was), TWO: (l, was) => [BREAD(was)[0], BREAD(l)[1], BREAD(l)[2]], CHEESE: (l, was) => [BREAD(was)[0], BREAD(was)[1], BREAD(l)[2]], ASK: (l) => STEP.breadAsk[at(l)] }, V = { FOUR, LESS, TWO, CHEESE, ASK };
+  for (const first of ["en", "de"]) for (const [name, names] of Object.entries(V)) { const b = await begin(first), s = board(b), p = s.projects[PICNIC], own = { ...p.tasks[0], id: "neu", content: "Ball", description: "", instructions: "", order: 3 };
+    Object.assign(p.tasks[1], { checked: true, section_id: "done", completed_at: "2026-12-29T10:00:00.000Z" }); p.tasks[2].description = "Meine Notiz"; p.tasks.push(own); b.storage[BOARD] = JSON.stringify(s); const bare = (q) => q.tasks.map(({ content, description, instructions, ...x }) => x), mine = bare(p), what = `${first}, ${name}`;
+    const now = (l, card) => [at(l) ? "Ein Picknick planen" : "Plan a picnic", ...STEP.place[at(l)], ...card, STEP.tidy[at(l)][0], "Meine Notiz", "", "Ball", "", ""], go = team(names);
+    for (const l of ["en", "de", "en"]) { await go(b, l); assert.deepEqual(texts(picnic(b)), now(l, middle[name](l, first)), what + " → " + l); assert.deepEqual(bare(picnic(b)), mine, what); }
+    for (const l of ["de", "en"]) { await v1(b, l); assert.deepEqual(texts(picnic(b)), now(l, BREAD(l)), what + ", und das Team nimmt es zurück → " + l); assert.deepEqual(bare(picnic(b)), mine, what); } }
+  // Dasselbe mit dem, was jemand sonst noch tut: sein Text bleibt, und die Karten bleiben dieselben.
+  const DEEDS = { "Schritt": [(p) => { p.tasks[1].content = "Zopf mitbringen"; }, "Zopf mitbringen"], "Anleitung geleert": [(p) => { p.tasks[1].instructions = ""; }, ""], "Name": [(p) => { p.name = "Unser Ausflug"; }, "Unser Ausflug"], "Karte weg": [(p) => { p.tasks.pop(); }],
+    "wie unserer in der anderen Sprache": [(p) => { p.tasks[2].content = STEP.tidy[p.name === "Plan a picnic" ? 1 : 0][0]; }, null] };
+  for (const first of ["en", "de"]) for (const [what, [deed, text]] of Object.entries(DEEDS)) { const b = await begin(first), s = board(b); deed(s.projects[PICNIC]); b.storage[BOARD] = JSON.stringify(s); const ids = picnic(b).tasks.map((x) => x.id), mine = text === null ? STEP.tidy[first === "en" ? 1 : 0][0] : text;
+    for (const go of [v1, v2, v2de, team(FOUR), team(LESS)]) for (const l of ["en", "de"]) { await go(b, l); const p = picnic(b), t = texts(p); assert.deepEqual(p.tasks.map((x) => x.id), ids, first + ", " + what); if (what !== "Karte weg") assert.ok(t.includes(mine), `${first}, ${what}: «${mine}» fehlt in ${t}`); assert.ok(!t.some((x) => STEP.song.flat().includes(x) && x), what); if (what === "Karte weg") assert.ok(!t.some((x) => x && STEP.tidy.flat().includes(x)), "der gelöschte Schritt ist wieder da"); if (what === "Anleitung geleert") assert.equal(p.tasks[1].instructions, ""); } }
+});
+
+test("in gebrauch, die ecken: eigener titel über unserer notiz, eine notiz, die das team streicht, zweimal dasselbe englisch, und ein häkchen, das jemand zurücknimmt", async () => {
+  const change = async (deed, first = "en") => { const b = await begin(first), s = board(b); deed(s.projects[PICNIC]); b.storage[BOARD] = JSON.stringify(s); return b; }, bread = (b) => FIELDS.map((f) => picnic(b).tasks[1][f]);
+  // Der Titel ist von der Person, die Notiz von uns, und das Team sagt sie nicht mehr: sie bleibt, statt die einer anderen Karte zu werden.
+  let b = await change((p) => { p.tasks[1].content = "Zopf mitbringen"; }); for (const l of ["de", "en"]) { await team(["place", "cheese", "tidy"])(b, l); assert.deepEqual(bread(b), ["Zopf mitbringen", "Enough for all.", STEP.bread[l === "de" ? 1 : 0][2]]); }
+  // Das Team streicht die Notiz eines Schritts, mit dem schon jemand arbeitet: dort bleibt sie stehen.
+  STEP.breadBare = [["Bring bread", "", "Ask who eats what."], ["Brot mitbringen", "", "Fragen Sie, wer was isst."]];
+  b = await change((p) => { p.tasks[1].priority = 4; }); for (const l of ["de", "en"]) { await team(["place", "breadBare", "tidy"])(b, l); assert.deepEqual(bread(b), [STEP.bread[l === "de" ? 1 : 0][0], "Enough for all.", STEP.bread[l === "de" ? 1 : 0][2]]); }
+  // Zweimal dasselbe Englisch, zwei Übersetzungen: jede Karte hat die ihres Schritts.
+  STEP.song2 = [["Sing a song", "Optional.", ""], ["Ein Lied singen", "Wer mag.", ""]]; STEP.game = [["Play a game", "Optional.", ""], ["Etwas spielen", "Freiwillig.", ""]]; const both = team(["place", "song2", "game"]), notes = () => picnic(b).tasks.map((x) => x.description);
+  b = sameBrowser(); await both(b, "en", open, "?p=" + encodeURIComponent(PICNIC)); { const s = board(b); s.projects[PICNIC].tasks[0].priority = 4; b.storage[BOARD] = JSON.stringify(s); } await both(b, "de"); assert.deepEqual(notes(), ["Schatten hilft.", "Wer mag.", "Freiwillig."]); await both(b, "en"); assert.deepEqual(notes(), ["Shade helps.", "Optional.", "Optional."]);
+  // Abgehakt, in der anderen Sprache wieder geöffnet: sie ist wieder unberührt und folgt dem Team auch mit einem neuen Schritt.
+  b = await change((p) => { Object.assign(p.tasks[1], { checked: true, section_id: "done", completed_at: "2026-12-29T10:00:00.000Z" }); }); await v1(b, "de"); { const s = board(b); Object.assign(s.projects[PICNIC].tasks[1], { checked: false, section_id: "pending", completed_at: null }); b.storage[BOARD] = JSON.stringify(s); } const FOUR = ["place", "bread", "song", "tidy"]; await team(FOUR)(b, "de"); assert.deepEqual(texts(picnic(b)), says(FOUR, "de"));
+  // Eine Seite einer früheren Fassung hat eine unberührte umgestellt und dabei nur sum nachgeführt; ein Text heisst in beiden Sprachen gleich. Danach hat jemand abgehakt.
+  STEP.picnic = [["Picnic", "Enjoy it.", ""], ["Picnic", "Geniesst es.", ""]]; const last = team(["place", "picnic"]); b = sameBrowser(); await last(b, "de", open, "?p=" + encodeURIComponent(PICNIC)); const de = picnic(b); await last(b, "en"); { const s = board(b), p = s.projects[PICNIC]; p.ours = de.ours; Object.assign(p.tasks[0], { checked: true, section_id: "done" }); b.storage[BOARD] = JSON.stringify(s); }
+  await last(b, "de"); assert.deepEqual(texts(picnic(b)), says(["place", "picnic"], "de")); await last(b, "en"); assert.deepEqual(texts(picnic(b)), says(["place", "picnic"], "en"));
+  // Zwei Leerzeichen im Englischen: das Wörterbuch rechnet sein Kürzel ohne sie.
+  STEP.wide = [["Bring  bread ", "Enough for all.", ""], ["Brot mitbringen", "Genug für alle.", ""]]; const D = book(["place", "wide"]); D["seed.tools.900.steps.1.t"].src = hashOf("Bring bread"); const wide = team(["place", "wide"], {}, undefined, null, D);
+  for (const [age, forget] of Object.entries(AGES)) { b = sameBrowser(); await wide(b, "de", open, "?p=" + encodeURIComponent(PICNIC)); assert.equal(bread(b)[0], "Brot mitbringen"); { const s = board(b); s.projects[PICNIC].tasks[0].priority = 4; forget(s.projects[PICNIC]); b.storage[BOARD] = JSON.stringify(s); }
+    for (const l of ["en", "de"]) { await wide(b, l); assert.equal(bread(b)[0], l === "de" ? "Brot mitbringen" : "Bring  bread ", age); } }
+});
+
+test("merkt sich der browser das wörterbuch nicht, etwa weil sein speicher voll ist, erkennt die deutsche seite unsere texte an ihren eigenen", async () => {
+  for (const [age, forget] of Object.entries(AGES)) { const b = sameBrowser(); await visit(b, "de"); const s = board(b), first = structuredClone(s.projects); for (const p of Object.values(s.projects)) { if (p.id !== THREE[2]) p.tasks[0].content = "Mein Schritt"; forget(p); } b.storage[BOARD] = JSON.stringify(s);
+    b.storage = new Proxy(b.storage, { set: (o, k, v) => { if (k !== BOOK) o[k] = v; return true; } });
+    const p = await visit(b, "de", { book: false, clock: true, api: { "GET /assets/i18n/de.json": () => [200, DE] } }); await p.settle(); await p.advance(2000); assert.equal(b.storage[BOOK], undefined); for (const id of THREE) assert.ok(Object.keys(board(b).projects[id].ours).length > 10, age); assert.ok(board(b).projects[THREE[2]].sum, age + ": die unberührte ist als Ganzes unsere");
+    await visit(b, "en", { book: false }); for (const id of THREE) assert.deepEqual(plain(board(b).projects[id]), should(s.projects[id], first[id], id, "en"), age); }
 });
 
 test("eine checkliste aus der fassung davor, ohne kürzel: am wortlaut erkannt, auch wenn ein schritt neu gesagt ist und die übersetzung aussteht; danach hat sie eines", async () => {
-  const bare = (b) => { const s = board(b); for (const p of Object.values(s.projects)) delete p.sum; b.storage[BOARD] = JSON.stringify(s); };
+  const bare = (b) => { const s = board(b); for (const p of Object.values(s.projects)) AGES["von vorher"](p); b.storage[BOARD] = JSON.stringify(s); };
   for (const first of ["en", "de"]) for (const l of ["en", "de"]) {
     const b = await begin(first); bare(b); await v2(b, l); assert.deepEqual(texts(picnic(b)), says(TWO, l, ["breadNew"]), first + " → " + l); assert.ok(picnic(b).sum);
     // Die Fassung davor stellt die Karten selbst um und lässt das neue Englisch in der deutschen Liste stehen.
     const c = await begin("de"), s = board(c); s.projects[PICNIC].tasks[1].content = STEP.breadNew[0][0]; c.storage[BOARD] = JSON.stringify(s); if (first === "en") bare(c); await v2(c, l); assert.deepEqual(texts(picnic(c)), says(TWO, l, ["breadNew"]));
   }
+  // Dieselbe in Gebrauch: der Schritt, der auf die Übersetzung wartete, folgt mit den anderen, sobald sie da ist; auch wenn die erste Seite danach eine englische war.
+  for (const l of ["de", "en"]) { const b = await begin("de"), s = board(b), p = s.projects[PICNIC]; p.tasks[1].content = STEP.breadNew[0][0]; Object.assign(p.tasks[0], { checked: true, section_id: "done" }); b.storage[BOARD] = JSON.stringify(s); bare(b); await v2(b, l); assert.deepEqual(texts(picnic(b)), says(TWO, l, ["breadNew"]), l); await v2de(b, "de"); assert.deepEqual(texts(picnic(b)), says(TWO, "de"), l); await v2de(b, "en"); assert.deepEqual(texts(picnic(b)), says(TWO, "en"), l); }
   const b = await begin("de"); bare(b); await v1(b, "de"); assert.ok(picnic(b).sum, "schon das Ansehen gibt ihr eines"); await v2de(b, "en"); assert.deepEqual(texts(picnic(b)), says(TWO, "en"));
 });
 
@@ -407,15 +499,19 @@ test("eine checkliste aus der fassung davor, ohne kürzel: am wortlaut erkannt, 
 // Dieselben Seiten, nachdem das Team aus jeder Checkliste den Schritt cut weggenommen hat; das Wörterbuch dazu, und das von vorher.
 const without = (cut) => ({ seeds: Object.fromEntries(Object.entries(SEEDS).map(([id, s]) => [id, { ...s, steps: s.steps.filter((_, i) => i !== cut) }])),
   book: Object.fromEntries(Object.entries(DE).flatMap(([k, v]) => { const m = /^(seed\..+\.steps\.)(\d+)(\..+)$/.exec(k), i = m && Number(m[2]); return !m || i < cut ? [[k, v]] : i === cut ? [] : [[m[1] + (i - 1) + m[3], v]]; })) });
-test("eine checkliste ohne kürzel, aus der jemand den letzten schritt gelöscht hat: er kommt nicht zurück, wenn das team danach einen anderen wegnimmt", async () => {
+test("eine checkliste von vorher, aus der jemand den letzten schritt gelöscht hat: er kommt nicht zurück, wenn das team danach einen anderen wegnimmt, und jede karte bleibt derselbe schritt", async () => {
   const many = JSON.parse(/var MANY = (\{[^}]+\});/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]);
   assert.deepEqual(many, { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 }, "so viele Schritte hatten sie, bis es Kürzel gab; das bleibt so, auch wenn eine Checkliste heute mehr oder weniger hat");
-  for (const cut of [0, 2]) { const N = without(cut);
-    for (const id of ALL) assert.equal(N.seeds[id].steps.length, many[id] - 1, id);
+  for (const cut of [0, 2]) { const N = without(cut); for (const id of ALL) assert.equal(N.seeds[id].steps.length, many[id] - 1, id);
     for (const from of ["de", "en"]) for (const held of [YESTERDAY, DE, N.book]) for (const l of ["de", "en"]) {
-      const b = yesterday((p) => { if (from === "en") { const t = want(p.id, "en"); p.name = t[0]; p.tasks.forEach((x, i) => Object.assign(x, { content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i] })); } p.tasks.pop(); }), mine = JSON.stringify(board(b).projects);
-      for (const [n, D] of [[l, held], ["de", N.book], ["en", N.book]]) { await visit(b, n, { held: D, seeds: N.seeds, hosts: ["projects"] }); assert.equal(JSON.stringify(board(b).projects), mine, `Schritt ${cut} weg, Liste ${from}, Seite ${n}`); }
+      const b = yesterday((p) => { if (from === "en") { const t = want(p.id, "en"); p.name = t[0]; p.tasks.forEach((x, i) => Object.assign(x, { content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i] })); } p.tasks.pop(); }), mine = board(b).projects;
+      for (const [n, D] of [[l, held], ["de", N.book], ["en", N.book]]) { await visit(b, n, { held: D, seeds: N.seeds, hosts: ["projects"] }); const now = board(b).projects;
+        for (const id of ALL) { const what = `${id}, Schritt ${cut} weg, Liste ${from}, Seite ${n}`, all = want(id, n), was = texts(mine[id]); assert.deepEqual(now[id].tasks.map((x) => x.id), mine[id].tasks.map((x) => x.id), what); if (D !== N.book) continue;
+          // Jede Karte ist derselbe Schritt wie vorher; die zum weggenommenen behält ihren Wortlaut.
+          assert.deepEqual(texts(now[id]), was.map((x, i) => (i > 3 * cut && i <= 3 * cut + 3 ? x : x && all[i])), what); } }
     } }
+  // Die Zahl von damals gilt nur für Listen von damals: wer heute eine öffnet, deren Vorlage weniger Schritte hat, bekommt eine unberührte, und die folgt dem Team weiter.
+  const LATER = without(5), c = sameBrowser(); await open(c, "en", "?p=tools%2F000", { seeds: LATER.seeds }); assert.equal(board(c).projects["tools/000"].tasks.length, 6); assert.ok(board(c).projects["tools/000"].sum); await visit(c, "de"); assert.deepEqual(texts(board(c).projects["tools/000"]), want("tools/000", "de"), "der Schritt, den das Team dazulegt, kommt dazu");
 });
 
 // Die Zahl von damals zählt nur für Listen von damals. Eine spätere trägt ihr Kürzel; stimmt es nicht mehr, weil eine Seite einer früheren Fassung sie umgestellt hat, entscheidet der Wortlaut.
@@ -427,23 +523,27 @@ test("eine checkliste mit kürzel, deren vorlage weniger schritte hat als frühe
 
 // ---------------------------------------------------------------- Zehnter Leser (2026-12-28)
 test("ein gelöschter letzter schritt kommt nicht zurück, wenn das team danach einen anderen wegnimmt", async () => {
-  // Zwei Karten hier, zwei Schritte dort: am Kürzel ist zu sehen, dass jemand etwas geändert hat, und dann zählt nur der Wortlaut von heute, nicht der frühere an derselben Stelle.
+  // Zwei Karten hier, zwei Schritte dort: am Kürzel ist zu sehen, dass jemand etwas geändert hat, und dann geht es Text um Text, nicht Stelle um Stelle.
   const LESS = ["place", "tidy"], ways = { "die Übersetzung steht noch beim weggenommenen": team(LESS, { tidy: "bread" }), "alles neu": team(LESS), "mit dem Wörterbuch von vorher": team(LESS, {}, undefined, book(ONE)) };
   for (const first of ["en", "de"]) for (const [what, go] of Object.entries(ways)) for (const l of ["en", "de"]) { const b = await begin(first), s = board(b); s.projects[PICNIC].tasks.pop(); b.storage[BOARD] = JSON.stringify(s); const mine = JSON.stringify(picnic(b));
-    await go(b, l); assert.equal(JSON.stringify(picnic(b)), mine, `${first} → ${l}, ${what}`); await go(b, "en"); await go(b, "de"); assert.equal(JSON.stringify(picnic(b)), mine, `${first} → ${l}, ${what}, später`); }
+    const there = (n) => [n === "de" ? "Ein Picknick planen" : "Plan a picnic", ...STEP.place[n === "de" ? 1 : 0], ...STEP.bread[first === "de" ? 1 : 0]];   // «Tidy up» kommt nicht wieder, und «Bring bread» gibt es in der Vorlage nicht mehr: es bleibt, wie es dasteht
+    await go(b, l); if (l === "en" || !what.startsWith("mit dem")) assert.deepEqual(texts(picnic(b)), there(l), `${first} → ${l}, ${what}`); else assert.deepEqual(plain(picnic(b)), plain(JSON.parse(mine)), "auf dieser Seite wartet sie"); for (const n of ["en", "de"]) { await go(b, n); if (n === "en" || !what.startsWith("mit dem")) assert.deepEqual(texts(picnic(b)), there(n), `${first} → ${l}, ${what}, später ${n}`); } }
 });
 
 test("die erste deutsche seite nach einer änderung hat noch das wörterbuch von vorher: die unberührte checkliste wartet, statt halb englisch dazustehen, und die nächste seite stellt sie um", async () => {
   for (const fresh of ["breadNew", "cheese", "breadAsk"]) for (const first of ["en", "de"]) for (const bare of [false, true]) {
     const NEW = ["place", fresh, "tidy"], early = team(NEW, {}, undefined, book(ONE)), today = team(NEW), what = `${fresh}, ${first}, ${bare ? "ohne" : "mit"} Kürzel`;   // cheese: auch die Erklärung ist neu
-    const start = async () => { const b = await begin(first), s = board(b); if (bare) delete s.projects[PICNIC].sum; b.storage[BOARD] = JSON.stringify(s); return b; };
+    const start = async () => { const b = await begin(first), s = board(b); if (bare) AGES["von vorher"](s.projects[PICNIC]); b.storage[BOARD] = JSON.stringify(s); return b; };
     let b = await start(); await early(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, first), what + ": sie wartet"); assert.ok(picnic(b).sum, what + ": das Kürzel hat sie schon");
     await today(b, "de"); assert.deepEqual(texts(picnic(b)), says(NEW, "de"), what + ": die nächste Seite stellt sie um"); await today(b, "en"); assert.deepEqual(texts(picnic(b)), says(NEW, "en"), what);
+    // In Gebrauch wartet sie auch.
+    { const c = await start(), s = board(c); Object.assign(s.projects[PICNIC].tasks[0], { checked: true, section_id: "done" }); c.storage[BOARD] = JSON.stringify(s); await early(c, "de"); assert.deepEqual(texts(picnic(c)), says(ONE, first), what + ": in Gebrauch wartet sie auch"); await today(c, "de"); assert.deepEqual(texts(picnic(c)).slice(0, 4), ["Ein Picknick planen", ...STEP.place[1]], what + ": und folgt auf der nächsten"); }
     // Eine englische Seite braucht kein Wörterbuch und wartet nicht.
     b = await start(); await early(b, "en"); assert.deepEqual(texts(picnic(b)), says(NEW, "en"), what + ", auf einer englischen Seite");
-    // Ein Häkchen auf der Seite, die wartet, gilt den Schritten, die dastehen: alle in einer Sprache.
+    // Ein Häkchen auf der Seite, die wartet, gilt den Schritten, die dastehen, alle in einer Sprache; auf der nächsten folgt Text um Text, was es noch gibt.
     b = await start(); const p = await early(b, "de", open, "?p=" + encodeURIComponent(PICNIC)); assert.deepEqual(shown(p), ONE.map((n) => STEP[n][first === "de" ? 1 : 0][0]), what); ticks(p)[1].click(); await p.settle(); await p.advance(2000);
-    await today(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, first), what + ": berührt"); assert.deepEqual(picnic(b).tasks.map((x) => x.checked), [false, true, false], what);
+    const was = STEP.bread[first === "de" ? 1 : 0], de = STEP.bread[1], done = { breadNew: [was[0], de[1], de[2]], cheese: [was[0], was[1], de[2]], breadAsk: STEP.breadAsk[1] }[fresh];
+    await today(b, "de"); assert.deepEqual(texts(picnic(b)), ["Ein Picknick planen", ...STEP.place[1], ...done, ...STEP.tidy[1]], what + ": in Gebrauch"); assert.deepEqual(picnic(b).tasks.map((x) => x.checked), [false, true, false], what);
   }
   // Fehlt im früheren Wörterbuch nur der Titel, wartet sie auch: sonst stünden deutsche Schritte unter einem englischen Titel.
   { const b = await begin("en"), noTitle = book(ONE); delete noTitle["seed.tools.900.title"]; await team(ONE, {}, undefined, noTitle)(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, "en"), "ohne den Titel wartet sie"); await v1(b, "de"); assert.deepEqual(texts(picnic(b)), says(ONE, "de")); }
@@ -472,7 +572,7 @@ test("zwei reiter: kam das wörterbuch erst nach dem lesen, gilt der neue wortla
   for (const id of ALL) for (const l of ["en", "de"]) {
     const search = "?p=" + encodeURIComponent(id), b = yesterday(), one = await open(b, l, search, { book: false, ...(l === "de" ? { api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) } } : {}) }); if (l === "de") await one.advance(3100);
     assert.deepEqual(texts(board(b).projects[id]), then(id), id + ": ohne Wörterbuch bleibt sie, wie sie ist"); assert.ok(ticks(one).length, "das Brett ist gezeichnet");
-    const c = sameBrowser({ ...b.storage }); await open(c, "de", search); const s = board(c), x = s.projects[id].tasks[1]; x.content = "Mein eigener Titel"; x.description = "Meine eigene Erklärung"; const typed = texts(s.projects[id]);
+    const c = sameBrowser({ ...b.storage }); await open(c, "de", search); const s = board(c), x = s.projects[id].tasks[1]; x.content = "Mein eigener Titel"; x.description = "Meine eigene Erklärung"; const typed = want(id, l); typed.splice(4, 2, "Mein eigener Titel", "Meine eigene Erklärung");
     b.storage[BOARD] = JSON.stringify(s); b.storage[BOOK] = c.storage[BOOK];   // ohne «storage»: davon hat Reiter 1 noch nichts gehört
     ticks(one)[0].click(); await one.settle(); await one.advance(2000); const p = board(b).projects[id];
     assert.deepEqual(texts(p), typed, `${id}, Reiter 1 auf ${l}: das Getippte ist weg`); assert.equal(p.tasks.filter((t) => t.checked).length, 1, "das Häkchen von hier gilt auch");

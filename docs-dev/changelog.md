@@ -4,6 +4,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-29
 
+- The titles, notes and instructions that come with a checklist now follow the language of the page, also in a project you have already worked on. Until now such a project stayed in the language in which you first changed it. What you wrote or changed stays as it is, and so do your ticks, due dates and the order of the cards.
 - The lines that separate things now look the same everywhere: on the platform, in these docs and on Atrium. Boxes no longer have a hard outline.
 - On the modules page an area opens as soon as it has a text of its own, also while it has no module yet.
 

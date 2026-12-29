@@ -122,9 +122,9 @@
      erkennt read() unsere eigenen Texte und stellt sie um, hier aber stehen noch die alten. Der Unterschied galt als Änderung von hier, und ein Häkchen schrieb sie
      über das, was im anderen Reiter getippt war (Leser des Managers, 2026-12-28). */
   var seen = null, stood = null, unsaved = false, locked = false, waiting = null;
-  /* Eine unberührte Checkliste steht hier in der Sprache dieser Seite, auch wenn ein zweiter Reiter sie in seiner gespeichert hat (2026-12-28, zweite
-     Durchsicht). Vorher wurden die Karten auf einer englischen Seite deutsch, und ein Häkchen darauf hielt sie so fest. Jeder gelesene Stand geht hier
-     durch, auch der, mit dem store() vergleicht (stood): sonst gälte die andere Sprache als Änderung von hier. */
+  /* Die Texte einer Checkliste, die von uns sind, stehen hier in der Sprache dieser Seite, auch wenn ein zweiter Reiter sie in seiner gespeichert hat
+     (2026-12-28, zweite Durchsicht; seit dem 2026-12-29 auch, wenn schon jemand mit ihr arbeitet). Jeder gelesene Stand geht hier durch, auch der, mit dem
+     store() vergleicht (stood): sonst gälte die andere Sprache als Änderung von hier. */
   function read(raw) {
     var b = migrate(JSON.parse(raw));
     if (window.__hub && window.__hub.inPageLanguage) window.__hub.inPageLanguage(b.projects);
@@ -231,7 +231,7 @@
     if (ev.key === null || (ev.key === KEY && ev.newValue === null)) unsaved = false;   // der Browser wurde geleert (T24): was hier keinen Platz fand, wird nicht nachgeholt
     if (unsaved || ev.key === KEY || ev.key === null) refresh();
   });
-  // Das Wörterbuch kam nach dem ersten Zeichnen: app.js hat die unberührten Checklisten gerade umgestellt (2026-12-28). Auch wo nichts umzustellen war, zeichnet das Brett
+  // Das Wörterbuch kam nach dem ersten Zeichnen: app.js hat die Checklisten gerade umgestellt (2026-12-28). Auch wo nichts umzustellen war, zeichnet das Brett
   // neu: Spalten, «+ Add» und «Details» blieben sonst bis zur nächsten Seite englisch (zehnter Leser).
   window.addEventListener("entrosana:i18n", function () { var was = seen; refresh(); if (seen === was) paint(); });
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) refresh(); });
