@@ -94,6 +94,18 @@ test("die strenge regel schliesst, was die prüfung zeigte, und lässt durch, wa
   for (const s of no) assert.equal(hasWebAddress(s), false, "abgewiesen: " + JSON.stringify(s));
 });
 
+// Fund aus der spanischen Übersetzung (29.12.2026): «EE.UU.» und «RR.HH.» galten als Adressen. Spanisch und Italienisch verdoppeln in einer Abkürzung die
+// Grossbuchstaben für die Mehrzahl; das darf in einer Einladung und im Namen der Person stehen, die einlädt.
+test("verdoppelte grossbuchstaben sind eine abkürzung; was eine adresse ist, bleibt eine", () => {
+  const no = ["EE.UU.", "EE.UU", "EE. UU.", "Vivo en EE.UU. desde 2019.", "Trabajo en RR.HH.", "(RR.HH.)", "las RR.SS. de la escuela", "FF.CC.", "FF.AA.", "JJ.OO.", "CC.AA. y CC.OO.", "RR.EE.", "SS.AA.RR.", "SS.MM. los Reyes", "gli AA.VV.", "EE.UU.Hola", "«EE.UU.»: escríbame a anna@example.org", "ÁÁ.ÉÉ."];
+  const yes = ["ee.uu", "Ee.Uu.com", "ff.cc", "Ff.cc", "ff.CC", "EE.uu", "EE.UU.com", "EE.UU.es", "www.EE.UU", "https://EE.UU", "EE.UU/login", "EE.UU./login", "FF.CC/login", "FF.CC.?x=1", "EE.UU:8080", "FF.CC@evil.example.org/login",
+    "evil.EE", "EVIL.EE", "evil-example.CC", "EVIL.EE.UU", "evil.EE.UU.", "evil-example.com.EE.UU", "EE.EVIL", "AB.CC", "EE.AB", "EEE.UUU", "E.UU", "1EE.UU", "EE-UU.CC", "EE.UU1.CC", "evil-example.com EE.UU."];
+  for (const s of no) { assert.equal(hasWebAddress(s), false, "abgewiesen: " + s); if (!s.includes("@")) assert.equal(hasLink(s), false, "als Name abgewiesen: " + s); }
+  for (const s of yes) { assert.equal(hasWebAddress(s), true, "geht durch: " + s); assert.equal(hasLink(s), true, "geht als Name durch: " + s); }
+  // Die Absage nennt das Stück, das eine Adresse ist, nicht die Abkürzung daneben.
+  assert.equal(R.webAddressIn("Vivo en EE.UU.; mire evil-example.com").part, "evil-example.com"); assert.equal(R.webAddressIn("evil.EE.UU.").part, "evil.EE");
+});
+
 test("eine absage nennt das stück; der rat mit dem leerschlag steht nur bei einem wort mit punkt ohne pfad", () => {
   const says = (f) => f && R.looksLike(f);
   assert.equal(says(R.webAddressIn("Schau mal: T.Me/abc, lohnt sich")), "«T.Me/abc» looks like one");

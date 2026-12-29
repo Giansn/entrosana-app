@@ -330,7 +330,7 @@ Beiträge (5 je Stunde je Adresse und je IP), legt die Zeile in `requests`
 info@entrosana.com (`INFO_INBOX`) und der anfragenden Person eine kurze
 Bestätigung ohne fremden Text. Der Eingang bleibt 180 Tage (`purge`), damit
 nichts verloren geht, wenn eine Mail nicht ankommt. Die Telefonnummer
-077 529 73 01 steht auf `/contribute`, im Formular und in der Bestätigung als
++41 77 529 73 01 steht auf `/contribute`, im Formular und in der Bestätigung als
 dritter Weg für Beiträge und Anfragen (Wunsch des Eigentümers, 2026-09-08).
 
 ## Verwaltung im privaten Netz (2026-09-08, abends)

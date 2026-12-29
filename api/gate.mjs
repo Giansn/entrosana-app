@@ -7,15 +7,16 @@
 //
 // Den Brief mit dem Grund (mails.mjs, takenBack) schickt, wer aufruft: der Dienst nach der Antwort, der Befehl sofort.
 import { append } from "./audit.mjs";
-import { lines } from "./contributions.mjs";
+import { lines, LIMITS } from "./contributions.mjs";
 import { readCatalogue, removeEntry } from "./publish.mjs";
 
 function err(status, message) { const e = new Error(message); e.status = status; return e; }
 
 // actorId: wer es im Netz tut; ohne ihn war es der Eigentümer auf der Maschine. Die Kette nennt den Beitrag, nie den Grund.
 export function takeBack(db, c, reason, actorId = null) {
-  const text = lines(reason, 2000), via = actorId ? "" : " via cli (owner on the machine)";
+  const text = lines(reason, LIMITS.reason + 1), via = actorId ? "" : " via cli (owner on the machine)";
   if (text.length < 3) throw err(400, "reason required");
+  if (text.length > LIMITS.reason) throw err(400, `the reason has at most ${LIMITS.reason} characters`);
   if (c.status !== "published") throw err(409, `not published (${c.status})`);
   // Ein Original des Katalogs (Spur nicht «contributed») wird nie über diesen Weg entfernt.
   const entry = ((readCatalogue().modules || {}).list || []).find((x) => x.slug === c.slug);

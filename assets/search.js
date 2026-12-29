@@ -37,20 +37,20 @@
     var items = pages().map(function (p) { return { group: "Pages", title: p[0], line: p[2] || "", href: p[1], alt: p[3] + " " + p[4] }; });
     var cat = window.__catalogue || {};
     [["modules", "Modules"], ["tools", "Tools"], ["contribute", "Contribute"]].forEach(function (s) {
-      ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), href: "/" + s[0] + "/" + e.slug, tag: e.draft ? I.t("search.tag.draft", "draft") : (e.by ? I.t("search.tag.by", "by {name}", { name: e.by }) : ""), alt: [e.who, e.lede].concat(e.__en ? [e.__en.title, e.__en.who, e.__en.lede] : []).filter(Boolean).join(" ") }); });
+      ((cat[s[0]] || {}).list || []).forEach(function (e) { if (typeof e.slug === "string") items.push({ group: s[1], title: e.title || e.slug, line: [e.who, e.lede].filter(Boolean).join(" · ").slice(0, 110), lang: [e.who, e.lede].filter(Boolean).every(I.still) ? "en" : "", href: "/" + s[0] + "/" + e.slug, tag: e.draft ? I.t("search.tag.draft", "draft") : (e.by ? I.t("search.tag.by", "by {name}", { name: e.by }) : ""), alt: [e.who, e.lede].concat(e.__en ? [e.__en.title, e.__en.who, e.__en.lede] : []).filter(Boolean).join(" ") }); });
     });
     try { var b = JSON.parse(localStorage.getItem("entrosana-todo-demo:v3") || "null"); if (b && b.projects) Object.keys(b.projects).forEach(function (id) { var p = b.projects[id]; if (p.is_archived) return; items.push({ group: "Your projects", title: p.name || I.t("search.untitled", "Untitled"), line: I.tn("search.projectLine", (p.tasks || []).length, "{n} task · on this device", "{n} tasks · on this device", { n: I.num((p.tasks || []).length) }), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     try { var st = window.__hub && window.__hub.state(); if (st && st.projects) Object.keys(st.projects).forEach(function (id) { items.push({ group: "Your projects", title: st.projects[id].title || id, line: I.t("search.hubFileLine", "Platform file on this device"), href: "/project?p=" + encodeURIComponent(id) }); }); } catch (e) {}
     return items;
   }
-  function score(item, q) { var t = item.title.toLowerCase(), l = (item.line || "").toLowerCase(); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0) return 3; if (item.alt && item.alt.toLowerCase().indexOf(q) >= 0) return 3; return loose(item, q) ? 4 : -1; }
+  // Akzente zählen nirgends (I18N.plain): «modulos» findet die Seite «Módulos» zuerst, nicht nach allem, worin das Wort vorkommt (2026-12-29).
+  function score(item, q) { var t = I.plain(item.title), l = I.plain(item.line); q = I.plain(q); if (t === q) return 0; if (t.indexOf(q) === 0) return 1; if (t.indexOf(q) >= 0) return 2; if (l.indexOf(q) >= 0 || I.plain(item.alt).indexOf(q) >= 0) return 3; return loose(item, q) ? 4 : -1; }
   // Wörter ändern ihre Endung («anmelden», «Anmeldung») und werden zusammengeschrieben («zweite Meinung», «Zweitmeinung»).
-  // Darum zuletzt, nach allen genauen Treffern: jedes Wort der Suche muss vorkommen, Akzente zählen nicht, und ein Wort ab
+  // Darum zuletzt, nach allen genauen Treffern: jedes Wort der Suche muss vorkommen, und ein Wort ab
   // sechs Buchstaben darf seine Endung verlieren (zwei Buchstaben, ab acht drei).
-  function plain(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   function loose(item, q) {
-    var hay = plain([item.title, item.line, item.alt].join(" "));
-    return plain(q).split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0 || (w.length >= 6 && hay.indexOf(w.slice(0, w.length - (w.length >= 8 ? 3 : 2))) >= 0); });
+    var hay = I.plain([item.title, item.line, item.alt].join(" "));
+    return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0 || (w.length >= 6 && hay.indexOf(w.slice(0, w.length - (w.length >= 8 ? 3 : 2))) >= 0); });
   }
   // Seit 028 kann eine öffentliche Seite eine Organisation vorstellen: der Treffer trägt dieselbe Marke wie die Seite.
   function orgTag(x) { return x.kind === "organisation" ? I.t("search.organisation", "organisation") : ""; }
@@ -82,7 +82,7 @@
       var kopf = el("span", "eyebrow", groupLabel(g)); kopf.setAttribute("aria-hidden", "true"); box.appendChild(kopf);
       byGroup[g].slice(0, 8).forEach(function (it) {
         var a = el("a", "palette__row"); a.href = it.href; a.setAttribute("role", "option"); a.id = "pal-" + rows.length;
-        a.appendChild(el("span", "palette__t", it.title)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(it.lang ? I.put(el("span", "palette__l"), { text: it.line, lang: it.lang }) : el("span", "palette__l", it.line));
+        var name = el("span", "palette__t", it.title); a.appendChild(g === "People" || g === "Journal" ? name : I.asEnglish(name)); if (it.tag) a.appendChild(el("span", "palette__k", it.tag)); if (it.line) a.appendChild(it.lang ? I.put(el("span", "palette__l"), { text: it.line, lang: it.lang }) : el("span", "palette__l", it.line));
         a.addEventListener("mousemove", function () { setHi(rows.indexOf(a)); });
         box.appendChild(a); rows.push(a);
       });

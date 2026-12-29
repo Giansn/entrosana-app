@@ -45,8 +45,8 @@ const NO_TRAINING = ["GPTBot", "ClaudeBot", "anthropic-ai", "Claude-Web", "CCBot
 // Umschalter), gibt es /de/… auf den Docs, ?lang=de mit Übersetzung schon im HTML, hreflang und
 // Alternativen in der Sitemap. Für einen Testbau ohne Veröffentlichung: Umgebung I18N_ENABLED=en,de,es
 // (dazu I18N_EXTRA_DIR=/pfad für ein Wörterbuch ausserhalb des Repos, etwa die Pseudo-Sprache xx).
-// Deutsch seit 2026-12-28. Diese Zeile allein nimmt es nicht zurück: die Briefe richten sich nach der Sprache des Kontos, nicht nach ihr.
-const UI_LANGS_ON = ["en", "de"];
+// Deutsch seit 2026-12-28, Spanisch seit 2026-12-29. Diese Zeile allein nimmt sie nicht zurück: die Briefe richten sich nach der Sprache des Kontos, nicht nach ihr.
+const UI_LANGS_ON = ["en", "de", "es"];
 const LANGS_ON = process.env.I18N_ENABLED ? ["en"].concat(process.env.I18N_ENABLED.split(",").map((l) => l.trim()).filter((l) => /^[a-z]{2}$/.test(l) && l !== "en")) : UI_LANGS_ON;
 // Sprache des Browsers beim ersten Besuch übernehmen (ohne Umleitung, im Browser): Entscheid des Eigentümers
 // offen, Vorgabe nach PLAN aus. Veraltete Übersetzung zeigen statt Englisch: aus (Englisch ist dann richtig).

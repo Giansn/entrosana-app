@@ -1,4 +1,4 @@
-<!-- i18n-src: 57751b53 -->
+<!-- i18n-src: c3309d47 -->
 # Authentifizierung
 
 Angemeldet wird mit einem Link per E-Mail, auch für die API. Ein Link erzeugt ein Token für ein Gerät; dieses Token sendest du danach mit.
@@ -17,7 +17,7 @@ curl -X POST https://entrosana.app/api/verify/request \
 {"ok": true, "sent": true}
 ```
 
-Die Antwort ist 202, ob es zur E-Mail-Adresse ein Konto gibt oder nicht. `purpose` muss `login` sein: ein Anmeldelink, 20 Minuten gültig; bei jedem anderen Wert ist die Antwort 400. `age_ok: true` ist Pflicht (sonst 400 mit `"age_required": true`); es wird nicht gespeichert. Die Mail grüsst ohne Namen («Hallo»), wie jede Mail, die die Plattform an eine Person sendet. Das freiwillige Feld `name` (eine Zeile, nach [der Regel für den Namen eines Kontos](/reference/accounts-and-profiles)) wird zum Namen des Kontos, wenn der Link geöffnet und die E-Mail-Adresse damit zum ersten Mal bestätigt wird; ein Konto, das es schon gibt, behält seinen Namen. Das freiwillige Feld `ui_lang` (`en` oder `de`) bestimmt die Sprache der Mail; hat das Konto zu dieser E-Mail-Adresse schon eine Sprache, gilt diese. An eine E-Mail-Adresse gehen höchstens drei Links innert 20 Minuten, getrennt von den anderen Formularen gezählt (ein Vorschlag, eine Anfrage oder eine Einladung mit deiner E-Mail-Adresse verbraucht sie nicht); ein Link, der geöffnet wurde oder sich nicht senden liess, zählt nicht. Darüber enthält die Antwort `"reason": "address"`. Ein Internetanschluss erhält fünf Links in der Stunde, danach Links aus einem Vorrat von 30 in der Stunde, den sich alle Anschlüsse teilen. Alle Anmeldelinks zusammen: 60 in der Stunde. Über einer Grenze ist die Antwort 429, und gespeichert wird nichts; 502 bedeutet, dass der Mailserver die Mail nicht angenommen hat. Eine E-Mail-Adresse ist genau ein Postfach: Leerzeichen, die Zeichen `, ; : < > " ( ) [ ] \`, die Folge `=?` (ein kodiertes Wort) und Steuerzeichen oder unsichtbare Zeichen werden mit 400 abgelehnt, und Adressen mit einem `+tag` (`you+tag@example.org`) zählen zusammen, getrennt von `you@example.org`.
+Die Antwort ist 202, ob es zur E-Mail-Adresse ein Konto gibt oder nicht. `purpose` muss `login` sein: ein Anmeldelink, 20 Minuten gültig; bei jedem anderen Wert ist die Antwort 400. `age_ok: true` ist Pflicht (sonst 400 mit `"age_required": true`); es wird nicht gespeichert. Die Mail grüsst ohne Namen («Hallo»), wie jede Mail, die die Plattform an eine Person sendet. Das freiwillige Feld `name` (eine Zeile, nach [der Regel für den Namen eines Kontos](/reference/accounts-and-profiles)) wird zum Namen des Kontos, wenn der Link geöffnet und die E-Mail-Adresse damit zum ersten Mal bestätigt wird; ein Konto, das es schon gibt, behält seinen Namen. Das freiwillige Feld `ui_lang` (`en`, `de` oder `es`) bestimmt die Sprache der Mail; hat das Konto zu dieser E-Mail-Adresse schon eine Sprache, gilt diese. An eine E-Mail-Adresse gehen höchstens drei Links innert 20 Minuten, getrennt von den anderen Formularen gezählt (ein Vorschlag, eine Anfrage oder eine Einladung mit deiner E-Mail-Adresse verbraucht sie nicht); ein Link, der geöffnet wurde oder sich nicht senden liess, zählt nicht. Darüber enthält die Antwort `"reason": "address"`. Ein Internetanschluss erhält fünf Links in der Stunde, danach Links aus einem Vorrat von 30 in der Stunde, den sich alle Anschlüsse teilen. Alle Anmeldelinks zusammen: 60 in der Stunde. Über einer Grenze ist die Antwort 429, und gespeichert wird nichts; 502 bedeutet, dass der Mailserver die Mail nicht angenommen hat. Eine E-Mail-Adresse ist genau ein Postfach: Leerzeichen, die Zeichen `, ; : < > " ( ) [ ] \`, die Folge `=?` (ein kodiertes Wort) und Steuerzeichen oder unsichtbare Zeichen werden mit 400 abgelehnt, und Adressen mit einem `+tag` (`you+tag@example.org`) zählen zusammen, getrennt von `you@example.org`.
 
 **2. Link öffnen.** Er führt auf `/me?verify=<token>`. Steht am Ende der Adresse unten `&ui_lang=de`, wird Deutsch die Sprache eines Kontos, das noch keine hat. Die Seite ruft auf:
 
@@ -51,7 +51,7 @@ Das Token gilt 30 Tage, je Gerät. Es verlängert sich durch Benutzen nicht; der
 | `DELETE /api/me/devices?all=1` | beendet alle Sitzungen, auch diese |
 | `DELETE /api/me/token` | meldet dieses Gerät ab |
 
-Meldet sich ein Gerät bei einem bestehenden Konto an, erhält die E-Mail-Adresse des Kontos eine Mail mit Zeit und grober Herkunft.
+Meldet sich ein Gerät bei einem bestehenden Konto an, erhält die E-Mail-Adresse des Kontos eine Mail mit der Zeit und der gekürzten IP-Adresse.
 
 ## Frisches Token
 

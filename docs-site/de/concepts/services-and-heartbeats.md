@@ -1,4 +1,4 @@
-<!-- i18n-src: 13b1a25a -->
+<!-- i18n-src: 31c11750 -->
 # Dienste und Lebenszeichen
 
 Du hast Dinge, die laufen müssen: einen Schulserver, einen gemeinsamen Ordner, eine Sicherung in der Nacht, einen MCP-Server, den dein Assistent benutzt. Die Seite «Laufende Dienste» führt deine Liste davon und zeigt für jeden Eintrag einen Punkt: grün, wenn der Dienst geantwortet hat; gelb, wenn etwas nicht stimmt; ein leerer Ring, solange die entrosana-Plattform noch nichts von ihm gehört hat oder ihn zurzeit nicht prüft. Das Prüfen übernimmt die Plattform. Fällt etwas aus, schickt sie keine Nachricht; schau deshalb ab und zu auf der Seite «Laufende Dienste» nach.
@@ -12,7 +12,7 @@ Du hast Dinge, die laufen müssen: einen Schulserver, einen gemeinsamen Ordner, 
 | Adresse | eine Webadresse, `https://…` | öffnet sie und erwartet eine Antwort mit einem Status unter 400 |
 | MCP | den Endpunkt eines MCP-Servers («Streamable HTTP») | sendet `initialize` und `tools/list` und zählt die Werkzeuge; verlangt der Server einen Schlüssel, steht in der Liste «Anmeldung nötig» |
 | Port | `host:port` | prüft, ob der Port antwortet |
-| Zertifikat | einen Hostnamen | liest das TLS-Zertifikat und warnt zwei Wochen, bevor es abläuft |
+| Zertifikat | einen Hostnamen | liest das TLS-Zertifikat; zwei Wochen bevor es abläuft, wird der Punkt gelb |
 
 **Dein Dienst meldet sich bei der Plattform.** Für Dinge, die die Plattform nicht selbst erreicht: einen Rechner in deinem Netz, einen Cronjob, ein Skript für die Sicherung. Die Plattform gibt dir eine geheime Webadresse. Dein Programm ruft sie bei jedem Lauf auf; ein solcher Aufruf heisst Lebenszeichen. Solange die Aufrufe kommen, bleibt der Punkt grün. Bleiben sie länger aus als der gewählte Abstand, wird der Punkt gelb, und in der Liste steht «verspätet»; nach dem doppelten Abstand steht dort «verstummt».
 

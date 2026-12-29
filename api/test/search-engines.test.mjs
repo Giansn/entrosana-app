@@ -70,7 +70,7 @@ test("robots.txt: wer für das training von sprachmodellen sammelt, soll drausse
   }
 });
 
-for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentlicht, mit en und de", "", ["en", "de"]]]) test("ein, " + name + ": plattform und docs mit eigener liste, atrium bleibt draussen", async () => {
+for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentlicht, mit en, de und es", "", ["en", "de", "es"]]]) test("ein, " + name + ": plattform und docs mit eigener liste, atrium bleibt draussen", async () => {
   const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: on });
   try {
     for (const host of [APP, DOCS]) assert.match((await s.get(host, "/robots.txt")).text, new RegExp("\\nSitemap: https://" + host.replace(/\./g, "\\.") + "/sitemap\\.xml\\n$"), host);
@@ -86,7 +86,7 @@ for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentl
     const pages = JSON.parse(readFileSync(join(ROOT, "docs-site", "pages.json"), "utf8")).groups.flatMap((g) => g.items.map((i) => i.key));
     const docs = await s.get(DOCS, "/sitemap.xml"); assert.equal(docs.status, 200); assert.match(docs.type, /application\/xml/);
     assert.deepEqual(locs(docs.text), pages.flatMap((k) => langs.map((l) => "https://" + DOCS + (l === "en" ? "" : "/" + l) + (k === "index" ? (l === "en" ? "/" : "") : "/" + k))));
-    const app = locs((await s.get(APP, "/sitemap.xml")).text); assert.ok(app.includes("https://" + APP + "/start")); assert.equal(app.includes("https://" + APP + "/start?lang=de"), langs.includes("de"));
+    const app = locs((await s.get(APP, "/sitemap.xml")).text); assert.ok(app.includes("https://" + APP + "/start")); for (const l of ["de", "es"]) assert.equal(app.includes("https://" + APP + "/start?lang=" + l), langs.includes(l), l);
     for (const path of ["/me", "/project", "/projects", "/records", "/services"]) assert.ok(!app.some((u) => u.split("?")[0] === "https://" + APP + path), path);
 
     // Jede genannte Adresse antwortet, ist freigegeben und nennt sich selbst als die gültige.
@@ -97,24 +97,24 @@ for (const [name, on, langs] of [["nur mit en", "en", ["en"]], ["wie veröffentl
     }
     // Das Vorschaubild trägt das Kürzel seines Inhalts, wie jede andere Datei: wird es ersetzt, holen auch Dienste, die Bilder nach Adresse aufbewahren, das neue. Unter dieser Adresse liegt es.
     const tag = createHash("sha1").update(readFileSync(join(ROOT, "assets", "share-1200x630.png"))).digest("base64url").slice(0, 10), named = new Set();
-    for (const [host, path] of [[APP, "/start"], [APP, "/modules/your-value-system"], [APP, "/me"], [DOCS, "/"], [DOCS, "/de/changelog"]]) for (const [, url] of (await s.get(host, path)).text.matchAll(/"(https:\/\/entrosana\.app\/assets\/share[^"]*)"/g)) named.add(url);
+    for (const [host, path] of [[APP, "/start"], [APP, "/modules/your-value-system"], [APP, "/me"], [DOCS, "/"], [DOCS, "/de/changelog"], [DOCS, "/es/changelog"]]) for (const [, url] of (await s.get(host, path)).text.matchAll(/"(https:\/\/entrosana\.app\/assets\/share[^"]*)"/g)) named.add(url);
     assert.deepEqual([...named], ["https://entrosana.app/assets/share-1200x630.png?v=" + tag]); const pic = await s.get(APP, "/assets/share-1200x630.png?v=" + tag); assert.deepEqual([pic.status, pic.type], [200, "image/png"]);
   } finally { s.stop(); }
 });
 
 // F10 (2026-12-28): die Liste nannte jede Seite in jeder eingeschalteten Sprache, auch wo unter /de/ noch der englische Text stand, und eine solche Seite
-// nannte sich selbst als gültige Adresse. Deutsch steht hier für die Sprache, deren Seiten es gibt oder bald gibt, Spanisch für eine ohne übersetzte Seite.
+// nannte sich selbst als gültige Adresse. Deutsch und Spanisch stehen hier für Sprachen, deren Seiten es gibt, Französisch für eine ohne übersetzte Seite.
 test("ein, mit mehreren sprachen: die liste der docs nennt eine seite nur in den sprachen, in denen es sie gibt", async () => {
-  const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: "de,es" }), D = "https://" + DOCS, at = (key, l) => D + (l === "en" ? "" : "/" + l) + (key === "index" ? (l === "en" ? "/" : "") : "/" + key);
+  const s = await serve({ INDEXABLE_TEST: "1", I18N_ENABLED: "de,es,fr" }), D = "https://" + DOCS, at = (key, l) => D + (l === "en" ? "" : "/" + l) + (key === "index" ? (l === "en" ? "/" : "") : "/" + key);
   try {
     const keys = JSON.parse(readFileSync(join(ROOT, "docs-site", "pages.json"), "utf8")).groups.flatMap((g) => g.items.map((i) => i.key));
-    const has = (key, l) => l === "en" || existsSync(join(ROOT, "docs-site", l, key + ".md")), langs = (key) => ["en", "de", "es"].filter((l) => has(key, l));
-    const xml = (await s.get(DOCS, "/sitemap.xml")).text; assert.deepEqual(locs(xml), keys.flatMap((k) => langs(k).map((l) => at(k, l)))); assert.ok(!locs(xml).some((u) => u.startsWith(D + "/es")));
-    for (const key of ["index", "how-to/keep-files", "changelog"]) for (const l of ["en", "de", "es"]) {
+    const has = (key, l) => l === "en" || existsSync(join(ROOT, "docs-site", l, key + ".md")), langs = (key) => ["en", "de", "es", "fr"].filter((l) => has(key, l));
+    const xml = (await s.get(DOCS, "/sitemap.xml")).text; assert.deepEqual(locs(xml), keys.flatMap((k) => langs(k).map((l) => at(k, l)))); assert.ok(!locs(xml).some((u) => u.startsWith(D + "/fr")) && locs(xml).some((u) => u.startsWith(D + "/es/")));
+    for (const key of ["index", "how-to/keep-files", "changelog"]) for (const l of ["en", "de", "es", "fr"]) {
       const r = await s.get(DOCS, new URL(at(key, l)).pathname), alt = [...r.text.matchAll(/<link rel="alternate" hreflang="([a-z-]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]), own = has(key, l) ? l : "en";
       assert.deepEqual([r.status, r.robots, canonical(r.text), (r.text.match(/<meta property="og:url" content="([^"]+)"/) || [])[1]], [200, null, at(key, own), at(key, own)], key + " " + l);
       assert.deepEqual(alt, langs(key).length < 2 ? [] : [...langs(key).map((x) => [x, at(key, x)]), ["x-default", at(key, "en")]], key + " " + l);
-      assert.match(r.text, new RegExp(`<a class="rail__langbtn" href="${new URL(at(key, "es")).pathname}" hreflang="es"`), "der Umschalter bleibt: die Hülle gibt es in jeder Sprache");
+      assert.match(r.text, new RegExp(`<a class="rail__langbtn" href="${new URL(at(key, "fr")).pathname}" hreflang="fr"`), "der Umschalter bleibt: die Hülle gibt es in jeder Sprache");
     }
   } finally { s.stop(); }
 });

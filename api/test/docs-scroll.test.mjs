@@ -34,6 +34,16 @@ async function docs(widths) {
   return { p, blocks, stops: () => blocks.map((n) => n.getAttribute("tabindex")) };
 }
 
+// Die Suche im Handbuch (2026-12-29): auf Spanisch fand «modulo» die Seite «Proponer un módulo» nicht, und auf Deutsch «uber» nicht «Über …».
+test("docs: die suche findet titel, überschriften und text auch ohne akzent, und der verweis führt zur überschrift", async () => {
+  const PAGES = [{ path: "/es/how-to/propose-a-module", title: "Proponer un módulo", group: "Cómo hacerlo", heads: ["Después del envío"], text: "Le llega un correo." },
+    { path: "/es/privacy/summary", title: "Privacidad", group: "Privacidad", heads: ["Qué guardamos"], text: "No hay ninguna contraseña en este año." }];
+  let q, box; const p = await page({ script: "assets/docs.js", api: { "GET /es/docs-index.json": () => [200, PAGES] }, prepare: (body, make) => { q = make("input", { id: "doc-q", "data-index": "/es/docs-index.json" }); box = make("div", { id: "doc-r" }); body.appendChild(q); body.appendChild(box); } });
+  const found = async (text) => { q.value = text; q.fire("input"); await p.settle(); return box.querySelectorAll("a").map((a) => a.href); }; assert.deepEqual(p.errors, []);
+  for (const [text, want] of [["modulo", [PAGES[0].path]], ["MÓDULO", [PAGES[0].path]], ["despues del envio", [PAGES[0].path + "#despu-s-del-env-o"]], ["que guardamos", [PAGES[1].path + "#qu-guardamos"]], ["contrasena", [PAGES[1].path]], ["correo", [PAGES[0].path]], ["zebra", []]]) assert.deepEqual(await found(text), want, text);
+  assert.equal(box.textContent, "Nothing found."); assert.deepEqual(p.errors, []);
+});
+
 test("docs: einen halt für die tastatur hat nur, was wirklich rollt; ändert sich die breite, wird neu nachgesehen", async () => {
   const { p, blocks, stops } = await docs([["pre", 900, 600], ["pre", 600, 600], ["table", 720, 300], ["table", 300, 300], ["pre", 601, 600]]);
   assert.deepEqual(stops(), ["0", null, "0", null, null], "wo nichts rollt, bleibt ein Halt stehen, oder wo etwas rollt, fehlt er");

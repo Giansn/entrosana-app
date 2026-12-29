@@ -27,7 +27,7 @@ export const EMAIL = new RegExp(`^(?!.*=\\?)(?![^]*[${INVISIBLE}])[^@\\s,;:<>"()
 // «mailto:» Kopie, Betreff und Text, und der Knopf «Contact contributor» füllte damit den Brief eines Besuchers aus. Sonst wie
 // EMAIL, aber mit jeder Endung («.рф», «.xn--p1ai»): hier kommt kein Brief von uns an.
 export const PUBLIC_MAIL = new RegExp(`^(?![^]*[${INVISIBLE}])[^@\\s?,;:<>"()\\[\\]\\\\\\u0000-\\u001f\\u007f-\\u009f]{1,64}@[\\p{L}\\p{M}\\p{N}-]+(?:\\.[\\p{L}\\p{M}\\p{N}-]+)+$`, "u");
-export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500 };
+export const LIMITS = { name: 120, title: [3, 160], summary: [1, 4000], trail: 12000, files: 10, label: 120, url: 500, reason: 2000 };
 
 const str = (v, max) => (typeof v === "string" ? v : "").trim().slice(0, max + 1);
 // Eine Zeile: Steuerzeichen und jeder Leerraum werden ein Leerschlag (2026-12-27, zweite Runde, C10). Für alles, was in
@@ -154,6 +154,10 @@ const FILE_ENDINGS = new Set("pdf doc docx xls xlsx ppt pptx txt jpg jpeg png gi
 const TITLE_PAIRS = new Set(("prof.ssa dott.ssa avv.ssa sig.ra sig.na sig.ri gent.ma gent.mo egr.sig spett.le ill.mo ill.ma dr.med dr.phil dr.iur dr.jur dr.rer dr.sc dr.oec dr.theol dr.ing dr.in prof.in prof.dr " +
   "med.dent med.vet med.univ m.sc b.sc m.ed b.ed rer.nat rer.pol rer.soc rer.oec sc.nat sc.techn phil.nat lic.phil lic.iur lic.oec lic.theol dipl.ing dipl.phys dipl.math p.ex p.es p.ej co.kg").split(" "));
 const isTitleChain = (labels, ending) => { const parts = [...labels, ending].map((x) => x.toLowerCase()); for (let i = 0; i + 1 < parts.length; i++) if (!TITLE_PAIRS.has(parts[i] + "." + parts[i + 1])) return false; return true; };
+// «EE.UU.», «RR.HH.», «CC.AA.» (29.12.2026): Spanisch und Italienisch verdoppeln in einer Abkürzung die Grossbuchstaben für die Mehrzahl. Zwei solche Teile
+// hintereinander sind keine Adresse, auch wo es die Endung gibt («FF.CC.»). Klein geschrieben, mit einem anderen Wort davor, mit einem Pfad, einer Frage oder
+// einem Port dahinter bleibt es eine («ff.cc», «evil.EE», «FF.CC/login»).
+const DOUBLED = /^(\p{Lu})\1$/u;
 const SCHEME_SLASHES = /:\/\/|(?:^|\s)(?:\/\/|\\\\)(?=[\p{L}\p{N}])/u;                 // ein Schema mit //, oder //rechner, \\rechner
 // Schemata ohne «//», mit etwas direkt hinter dem Doppelpunkt. Die milde Regel kennt nur «mailto:» und eine Nummer.
 const SCHEME = /(?:^|[^\p{L}\p{N}])(?:mailto|tel|sms|smsto|mms|callto|sip|sips|skype|facetime|geo|bitcoin|magnet|xmpp|webcal|ftp|file|data|javascript|vbscript|blob|viber|whatsapp|tg|market|intent):(?=\S)/iu;
@@ -235,6 +239,7 @@ function dotted(t) {
       const head = parts.slice(0, -1), tail = parts[parts.length - 1], puny = /^xn--[a-z0-9-]{2,}$/i.test(tail);
       if (!WORD_PART.test(tail) && !puny) break;
       if (isTitleChain(head, tail)) break;                                             // «Prof.ssa», «Dr.med.dent.»
+      if (DOUBLED.test(tail) && DOUBLED.test(head[head.length - 1])) continue;         // «EE.UU.»; was davor steht, wird wieder beurteilt
       // «datei.pdf»; ein neues Wort nach dem Punkt. Eine Endung in der Schreibweise «xn--…» ist nie ein Wort, auch gross
       // begonnen nicht («Evil-Example.Xn--P1ai»).
       if (!puny && (FILE_ENDINGS.has(tail.toLowerCase()) || newWord(tail))) continue;

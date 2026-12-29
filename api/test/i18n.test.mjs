@@ -248,10 +248,10 @@ test("i18n.js: mehrzahl, zahlen und daten in de-CH und es-419", () => {
   assert.equal(es.locale, "es-419");                                            // lateinamerikanisch (Eigentümer 2026-12-01)
   assert.equal(es.date("2026-12-01", "day", "2026-12-01"), "01/12/2026");      // Datum wie in es-ES
   assert.equal(es.date(new Date(2026, 11, 1, 9, 5), "minute"), "01/12/2026, 09:05");
-  assert.equal(es.num(1234.5), "1,234.5");                                      // es-ES schriebe 1234,5
-  assert.equal(es.num(12345.67), "12,345.67");                                  // es-ES: 12.345,67
+  assert.equal(es.num(4000), "4000");                                           // nie «4,000»: das liest sich in vielen Ländern als vier (2026-12-29)
+  assert.equal(es.num(12345.67), "12345.67");                                   // es-ES: 12.345,67
   assert.equal(es.num(0.35, { style: "percent" }), "35%");                      // es-ES: 35 %
-  assert.equal(es.tn("x.n", 1234, "{count} task", "{count} tasks"), "1,234 tasks");
+  assert.equal(es.tn("x.n", 1234, "{count} task", "{count} tasks"), "1234 tasks");
   const en = boot({ enabled: ["en", "es"] }).I18N;                               // Englisch bleibt String(n) und das mitgegebene Datum
   assert.equal(en.num(1234.5), "1234.5");
   assert.equal(en.date("2026-12-01", "day", "2026-12-01"), "2026-12-01");

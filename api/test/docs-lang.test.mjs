@@ -71,12 +71,17 @@ test("docs: jeder verweis einer seite führt auf eine seite, auch auf dem atrium
   for (const s of [{ dir: "docs-site", shell: "docs-site", base: "" }, { dir: "docs-dev", shell: "atrium-site", base: "/docs" }, { dir: "atrium-site", navDir: "docs-dev", shell: "atrium-site", base: "/docs" }]) {
     const shell = readFileSync(join(ROOT, s.shell, "shell.html"), "utf8");
     const known = new Set(["/", ...manifest(ROOT, s.navDir || s.dir).flat.map((p) => p.key === "index" ? s.base || "/" : s.base + "/" + p.key)]);
-    for (const lang of ["en", "de"]) {
-      const dead = new Set(); let seen = 0;
+    for (const lang of ["en", "de", "es"]) {
+      const dead = new Set(), pages = {}; let seen = 0, marks = 0;
       for (const { key } of manifest(ROOT, s.dir).flat) {
         const html = sitePage(ROOT, key, shell, { dir: s.dir, navDir: s.navDir, base: s.base, lang });
-        for (const [, u] of html.matchAll(/<a [^>]*href="(\/(?!\/|assets\/)[^"#?]*)/g)) { seen++; if (!known.has(lang === "en" ? u : u.replace(s.base + "/de", s.base) || "/")) dead.add(u); }
+        for (const [, u] of html.matchAll(/<a [^>]*href="(\/(?!\/|assets\/)[^"#?]*)/g)) { seen++; if (!known.has(lang === "en" ? u : u.replace(s.base + "/" + lang, s.base) || "/")) dead.add(u); }
       }
+      // Und jeder Verweis auf eine Überschrift führt zu einer, die es in dieser Sprache gibt: ihre Adresse entsteht aus ihrem Wortlaut (2026-12-29).
+      const pre = s.base + (lang === "en" ? "" : "/" + lang); for (const dir of new Set([s.dir, s.navDir || s.dir])) for (const { key } of manifest(ROOT, dir).flat) pages[key === "index" ? "" : "/" + key] ??= sitePage(ROOT, key, shell, { dir, navDir: s.navDir, base: s.base, lang });
+      for (const [at, html] of Object.entries(pages)) for (const [, u, mark] of html.matchAll(/<a [^>]*href="([^"#]*)#([^"]+)"/g)) {
+        const to = u ? (u.startsWith(pre) ? u.slice(pre.length).replace(/^\/$/, "") : null) : at; if (to === null || !(to in pages)) continue; marks++; if (!pages[to].includes(`id="${mark}"`)) dead.add(at + " → " + u + "#" + mark); }
+      assert.ok(marks > 200, s.dir + " " + lang + ": " + marks + " links to a heading");
       assert.ok(seen > 20, s.dir + " " + lang + ": " + seen + " links seen");
       assert.deepEqual([...dead], [], s.dir + " " + lang);
     }

@@ -1,4 +1,4 @@
-<!-- i18n-src: 8d1e07ce -->
+<!-- i18n-src: 7029e6b3 -->
 # Endpunkte des Teams
 
 Aufrufe für die Prüfenden und den Gründer. Sie nehmen ein Bearer-Token eines Kontos mit der Rolle «Prüfende» oder «Gründer» an oder das Dienst-Token der Konsole. Andere Konten erhalten 403, bei den Listen der Vorschläge und der Module aber ihre eigenen; Aufrufe ohne Anmeldung erhalten 401.
@@ -9,7 +9,7 @@ Aufrufe für die Prüfenden und den Gründer. Sie nehmen ein Bearer-Token eines 
 |---|---|---|
 | `GET /api/contributions` | Team | gibt die neuesten 200 Vorschläge mit ihrem Status zurück, mit `?mine=1` nur deine eigenen; von welchem Konto einer stammt und welche Kontrollen vor der Veröffentlichung fehlschlagen, zeigt erst der Abruf dieses einen Vorschlags |
 | `PATCH /api/contributions/<id>` mit `{"status": "reviewing"}` | Team | nimmt einen bestätigten Vorschlag in Prüfung; braucht keine Begründung, speichert keine und verschickt keine Mail |
-| `PATCH /api/contributions/<id>` mit `{"status": "admitted"}` oder `"rejected"` und `reason` | Team | entscheidet; die Begründung hat mindestens drei Zeichen und geht per Mail an die Person, die den Vorschlag eingereicht hat |
+| `PATCH /api/contributions/<id>` mit `{"status": "admitted"}` oder `"rejected"` und `reason` | Team | entscheidet; die Begründung hat 3 bis 2’000 Zeichen und geht per Mail an die Person, die den Vorschlag eingereicht hat |
 | `PATCH /api/contributions/<id>` mit `{"status": "published"}` und `reason` | Gründer | veröffentlicht einen Vorschlag, der angenommen oder in Prüfung ist, in einem Schritt; ist eine Kontrolle nicht erfüllt, ist die Antwort 409 mit der Liste der Kontrollen, die fehlgeschlagen sind |
 | `PATCH /api/contributions/<id>` mit `{"status": "admitted"}` ab `published` | Gründer | nimmt ein Modul aus dem Katalog zurück; auch das braucht `reason`, eine Begründung. Ist das Konto der Person, die den Vorschlag eingereicht hat, gelöscht, wird auch der Vorschlag gelöscht, und `item` in der Antwort ist `null` |
 

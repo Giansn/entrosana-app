@@ -42,7 +42,7 @@ export const MAIL_EN = {
   // Ein veröffentlichtes Modul ist zurückgenommen (gate.mjs). Der Grund steht unter mail.application.reason, der Titel unter mail.decision.title.
   "mail.takenBack.subject": "entrosana platform: the module from your contribution #{id} was taken back",
   "mail.takenBack.body": "the module from your contribution #{id} was taken back: it is no longer in the catalogue.",
-  "mail.takenBack.effect": "Its page with all later changes to the text, its points and its list of contributors went with it. Your contribution stays as you sent it: admitted and not published.",
+  "mail.takenBack.effect": "Its page with all later changes to the text, its points and its list of contributors went with it. Your contribution stays as you sent it; it is still admitted, but no longer published.",
   // Bestätigungsverweis
   "mail.verify.subject.contribution": "entrosana platform: confirm your contribution",
   "mail.verify.subject.login": "entrosana platform: your sign-in link",
@@ -60,7 +60,7 @@ export const MAIL_EN = {
   "mail.invite.subject": "{inviter} invites you to the entrosana platform",
   "mail.invite.body": "{inviter} invites you to the entrosana platform: modules, tools and a record trail of your own work that you can verify and export in your browser.",
   "mail.invite.words": "Their words:\n{message}",
-  "mail.invite.open": "Open this link within seven days on the device you want to use. It registers you as a collector under this address, no password:",
+  "mail.invite.open": "Open this link within seven days on the device you want to use. Once you have confirmed the age rule there, it registers you as a collector under this address, no password:",
   "mail.invite.reply": "A reply to this mail goes to sygnif@entrosana.com, the entrosana team's mailbox, which a large language model (LLM) can read; it does not go to {inviter}.",
   "mail.invite.ignore": "If you do not want this, ignore the mail; nothing happens. The address stays only as an unanswered invitation for 180 days.",
   // Ruhendes Konto

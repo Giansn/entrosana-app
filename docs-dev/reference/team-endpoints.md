@@ -8,7 +8,7 @@ Calls for reviewers and the owner. They accept a bearer token of an account with
 |---|---|---|
 | `GET /api/contributions` | team | the newest 200 proposals with their state, with `?mine=1` only your own; the submitter's account number and the failed checks come with a single proposal |
 | `PATCH /api/contributions/<id>` with `{"status": "reviewing"}` | team | opens a confirmed proposal; needs no reason, keeps none and mails nobody |
-| `PATCH /api/contributions/<id>` with `{"status": "admitted"}` or `"rejected"` and `reason` | team | decides; reason at least three characters, mailed to the submitter |
+| `PATCH /api/contributions/<id>` with `{"status": "admitted"}` or `"rejected"` and `reason` | team | decides; reason of 3 to 2000 characters, mailed to the submitter |
 | `PATCH /api/contributions/<id>` with `{"status": "published"}` and `reason` | owner | publishes an admitted or reviewing proposal in one step; refused with 409 and the list of failed checks while the gate is closed |
 | `PATCH /api/contributions/<id>` with `{"status": "admitted"}` from `published` | owner | takes a module back from the catalogue; needs a `reason` too. If the submitter's account is erased, the proposal is deleted as well, and `item` in the answer is `null` |
 

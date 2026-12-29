@@ -456,6 +456,8 @@
     instIn.placeholder = t("project.details.instructionsPlaceholder", "Step-by-step instructions, checklist, links, notes for the person doing the work…");
     field(box, "task-instructions", t("project.details.instructions", "Detailed instructions"), instIn);
 
+    [titleIn, descIn, instIn].forEach(function (f) { I.asEnglish(f); f.addEventListener("input", function () { I.asEnglish(f); }); });
+
     // Fälligkeit (2026-09-09): Datum setzen oder leeren; die Karte zeigt es als Pille.
     var dueRow = el("div", "modal__row");
     var dueIn = el("input", "modal__input modal__input--date"); dueIn.type = "date"; dueIn.value = task.due && task.due.date ? task.due.date : "";
@@ -637,7 +639,7 @@
       var b = el("button", "navitem" + (id === state.active ? " is-on" : ""));
       b.type = "button";
       b.appendChild(el("span", "pdot"));
-      b.appendChild(el("span", "navitem__t", pr.name));
+      b.appendChild(I.asEnglish(el("span", "navitem__t", pr.name)));
       b.appendChild(el("span", "cnt", progress(pr)));
       b.addEventListener("click", function () {
         state.active = id; save(); paint();
@@ -653,9 +655,10 @@
      blur statt change: nach einem Neuzeichnen hält der Browser mitgenommenen Text nicht für eine Änderung. */
   var painting = false;
   function inPlace(field, read, write) {
-    function show() { field.value = read(); field.__given = field.value; }
+    function show() { field.value = read(); field.__given = field.value; I.asEnglish(field); }
     function reset() { show(); I.sending(field)(); field.dispatchEvent(new Event("input")); }   // was dasteht, ist gespeichert
     show();
+    field.addEventListener("input", function () { I.asEnglish(field); });   // der eigene Text ist nicht mehr der englische der Checkliste
     field.addEventListener("blur", function () {
       if (painting) return;                             // das Feld fällt gerade weg; sein Text geht mit ins neue
       var v = field.value.trim();
@@ -672,8 +675,7 @@
      der Klick ankommt, der es verlassen hat, und ein neu gezeichnetes Brett nahm ihm sein Ziel. */
   function renamed(name) {
     var entry = byKey("project:" + state.active), crumb = document.getElementById("proj-name");
-    if (entry) entry.querySelector(".navitem__t").textContent = name;
-    if (crumb) crumb.textContent = name;
+    [entry && entry.querySelector(".navitem__t"), crumb].forEach(function (n) { if (n) { n.textContent = name; I.asEnglish(n); } });
     document.title = name;
   }
   function head(p) {
@@ -891,7 +893,7 @@
 
     // Short description preview on the card
     if (task.description) {
-      var descPrev = el("p", "task__desc", task.description);
+      var descPrev = I.asEnglish(el("p", "task__desc", task.description));
       descPrev.title = t("project.task.descTitle", "Open Details for full instructions");
       descPrev.addEventListener("click", function (ev) {
         ev.stopPropagation();

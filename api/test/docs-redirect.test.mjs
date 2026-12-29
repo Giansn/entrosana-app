@@ -45,8 +45,8 @@ test("docs und atrium: hinter /de/ und /es/ bleibt die weiterleitung auf dem eig
       ["atrium.test", "/docs/de/how-to/propose-a-module", "/docs/how-to/propose-a-module"],
     ]) {
       const [status, location] = await head(port, path, host);
-      // Wie veröffentlicht ist Deutsch an: dort gibt es die Seite oder nicht, eine Weiterleitung nie. Spanisch bleibt aus und leitet weiter.
-      if (!on && !/\/es(\/|$)/.test(path)) { assert.equal(location, undefined, host + path); assert.equal(status, /fremd/.test(path) ? 404 : 200, host + path); continue; }
+      // Wie veröffentlicht sind Deutsch und Spanisch an: dort gibt es die Seite oder nicht, eine Weiterleitung nie.
+      if (!on) { assert.equal(location, undefined, host + path); assert.equal(status, /fremd/.test(path) ? 404 : 200, host + path); continue; }
       assert.equal(status, 302, host + path);
       assert.equal(location, to, host + path);
       assert.match(location, /^\/(?![\/\\])/, "die Weiterleitung beginnt nicht mit genau einem Schrägstrich: " + location);

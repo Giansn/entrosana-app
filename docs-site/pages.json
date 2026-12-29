@@ -13,13 +13,13 @@
     { "key": "concepts/record-trail", "label": "Record trail", "desc": "How a later change shows." } ] },
   { "title": "How to", "items": [
     { "key": "how-to/propose-a-module", "label": "Propose a module", "desc": "The form, the confirmation, the status page." },
-    { "key": "how-to/edit-a-module", "label": "Edit a published module", "desc": "Text, state, facts and links." },
+    { "key": "how-to/edit-a-module", "label": "Edit a published module", "desc": "Text, state, facts and «What you get»." },
     { "key": "how-to/add-contributors", "label": "Add contributors to a module", "desc": "Several people, one module." },
     { "key": "how-to/watch-a-service", "label": "Watch a service", "desc": "Address, MCP, port or certificate." },
     { "key": "how-to/report-with-a-heartbeat", "label": "Report with a heartbeat", "desc": "For jobs and machines the platform cannot reach." },
     { "key": "how-to/keep-files", "label": "Keep files in your account", "desc": "400 MB per account, public or private." },
     { "key": "how-to/invite-someone", "label": "Invite someone", "desc": "A link that creates a collector account." },
-    { "key": "how-to/export-or-erase", "label": "Export or erase your data", "desc": "Everything as JSON, or gone." } ] },
+    { "key": "how-to/export-or-erase", "label": "Export or erase your data", "desc": "What is stored with your account: download it or erase it." } ] },
   { "title": "API reference", "items": [
     { "key": "reference/api-overview", "label": "API overview", "desc": "Base URL, JSON, conventions." },
     { "key": "reference/authentication", "label": "Authentication", "desc": "Sign-in links, tokens, devices, fresh tokens." },
@@ -27,7 +27,7 @@
     { "key": "reference/modules-and-points", "label": "Modules and points", "desc": "Module editing, contributors, points, search." },
     { "key": "reference/services-and-hooks", "label": "Services and hooks", "desc": "Checks, heartbeats, rotation." },
     { "key": "reference/files", "label": "Files", "desc": "Upload, list, share, delete." },
-    { "key": "reference/requests-and-proposals", "label": "Requests and proposals", "desc": "The public forms behind the API." },
+    { "key": "reference/requests-and-proposals", "label": "Requests and proposals", "desc": "The public forms and the API behind them." },
     { "key": "reference/team-endpoints", "label": "Team endpoints", "desc": "Queue, decisions, members." },
     { "key": "reference/errors-and-limits", "label": "Errors and limits", "desc": "Status codes and rate limits in one place." } ] },
   { "title": "Privacy", "items": [

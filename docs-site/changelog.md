@@ -4,6 +4,8 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 
 ## 2026-12-29
 
+- The platform can now be read in Spanish too: its pages, the checklists, the docs and the letters it sends. You choose the language with EN, DE and ES in the menu; on pages without a menu they stand at the top or the bottom. If you are signed in, your account remembers it, and your letters come in that language. What people contributed stays in the language they wrote it in. The texts of the modules are not in Spanish yet.
+- When you edit a module, its title can now have up to 160 characters, as when you propose it. If a line under «Facts» or «What you get» is too long, the page says which one, and nothing is saved until you shorten it; until now the end was cut off without a word. In an invitation you can now write abbreviations such as «EE.UU.» (Spanish for USA); until now the platform took them for web addresses.
 - The titles, notes and instructions that come with a checklist now follow the language of the page, also in a project you have already worked on. Until now such a project stayed in the language in which you first changed it. What you wrote or changed stays as it is, and so do your ticks, due dates and the order of the cards.
 - The lines that separate things now look the same everywhere: on the platform, in these docs and on Atrium. Boxes no longer have a hard outline.
 - On the modules page an area opens as soon as it has a text of its own, also while it has no module yet.

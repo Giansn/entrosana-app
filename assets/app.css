@@ -1558,7 +1558,7 @@ html{ scrollbar-gutter:stable }
 .asks li:last-child{ border-bottom:0 }
 .ask__t{ flex:1 1 22rem; min-width:0 }
 .ask__w{
-  font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); white-space:nowrap;
+  font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted);   /* bricht um, wenn die Zeile schmaler ist als der Text: auf Spanisch schob er die Seite am Handy zur Seite (2026-12-29) */
 }
 .block > .actions{ margin-top:1.2rem }
 .block > ul.measure{ margin:0; padding-left:1.15rem }
@@ -1798,9 +1798,11 @@ html{ scrollbar-gutter:stable }
 
 /* Handlungszeilen (2026-09-08): Knöpfe standen als Inline-Elemente und legten sich
    am Telefon übereinander (/contribute: 410–443 px und 434–467 px gemessen).
-   Jetzt eine Flex-Zeile mit Abstand; am Telefon dürfen Beschriftungen umbrechen. */
+   Jetzt eine Flex-Zeile mit Abstand; Beschriftungen dürfen umbrechen, seit 2026-12-29 in jeder Breite: ein Knopf, der allein breiter ist als seine
+   Zeile, schob sonst die Seite zur Seite (/me auf Spanisch bei 932 x 430). Umgebrochen wird erst dann, vorher rückt er in die nächste Zeile. */
 .actions{ display:flex; flex-wrap:wrap; gap:.6rem; align-items:center }
-@media (max-width:759.98px){ .actions .btn{ white-space:normal; text-align:center; line-height:1.3 } }
+.actions .btn{ white-space:normal; text-align:center }
+@media (max-width:759.98px){ .actions .btn{ line-height:1.3 } }
 
 /* Profilbild, Journal, öffentliches Profil (2026-09-08). */
 .me__avatar{ overflow:hidden }

@@ -228,7 +228,7 @@
       var head = el("div", "ov__head");
       head.innerHTML = ring(k.done, k.total);
       var titel = el("div", "ov__titel");
-      titel.appendChild(el("p", "h3", k.p.name || I.t("overview.untitled", "Untitled")));
+      titel.appendChild(I.asEnglish(el("p", "h3", k.p.name || I.t("overview.untitled", "Untitled"))));
       // Der Zähler steht im Ring und je Bahn; hier nur Stand und Datum (2026-10-31). Angefangen ist, was eine Karte aus «Pending» heraus hat (2026-12-27).
       var angefangen = k.done || k.proBahn.in_progress || k.proBahn.audit;
       titel.appendChild(el("p", "ov__m", !angefangen ? I.t("overview.card.notStarted", "not started yet")
@@ -288,7 +288,7 @@
     archiv.forEach(function (k) {
       var row = el("div", "ov__row");
       row.appendChild(el("span", "pdot"));
-      row.appendChild(el("span", "ov__rname", k.p.name || I.t("overview.untitled", "Untitled")));
+      row.appendChild(I.asEnglish(el("span", "ov__rname", k.p.name || I.t("overview.untitled", "Untitled"))));
       row.appendChild(el("span", "ov__rcount", k.done + "/" + k.total));
       row.appendChild(el("span", "ov__rwhen", I.t("overview.archive.when", "archived {when}", { when: when(k.p.archived_at) })));
 

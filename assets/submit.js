@@ -97,7 +97,7 @@
 
   var form = el("form"); form.noValidate = true; card.appendChild(form);
   var rule = el("p", "submit__rule", t("submit.rule", "Everything is required except the links and the switch at the end. Questions: info@entrosana.com, a mailbox that a large language model (LLM) can read, or call "));
-  var tel = el("a", null, "077 529 73 01"); tel.href = "tel:+41775297301"; rule.appendChild(tel); rule.appendChild(document.createTextNode(".")); form.appendChild(rule);
+  var tel = el("a", null, "+41 77 529 73 01"); tel.href = "tel:+41775297301"; rule.appendChild(tel); rule.appendChild(document.createTextNode(".")); form.appendChild(rule);
 
   var g1 = group(t("submit.group.who", "Who you are"));
   var name = el("input"); name.type = "text"; name.maxLength = 120; name.autocomplete = "name"; name.required = true;

@@ -43,7 +43,7 @@ test("mails: ruhendes konto, meldung und mithilfe als vorlage gerechnet, gleich 
   const rep = byStep.get("request report with module"), con = byStep.get("request contribute");
   const pick = (ms, to) => { const m = ms.find(x => x.to === to); return { subject: m.subject, text: m.text }; };
   assert.deepEqual(inbox("request", { kind: "report", id: 3, name: "Finn", email: "finn@example.org", org: "", module: "honest-records", text: "A link in it is broken.", site: SITE }), pick(rep, "inbox@example.org"));
-  assert.deepEqual(compose("requestReceived", null, { id: 3, phone: "077 529 73 01", mailbox: "inbox@example.org" }), pick(rep, "finn@example.org"));
+  assert.deepEqual(compose("requestReceived", null, { id: 3, phone: "+41 77 529 73 01", mailbox: "inbox@example.org" }), pick(rep, "finn@example.org"));
   assert.deepEqual(inbox("request", { kind: "contribute", id: 4, name: "Gil", email: "gil@example.org", org: "", module: "", text: "I would like to help out.", site: SITE }), pick(con, "inbox@example.org"));
 });
 
@@ -68,10 +68,9 @@ test("mails: jede englische vorlage kommt in der vorlage von master vor", () => 
 test("mails: sprache des kontos, rückfall auf englisch", () => {
   const v = { name: "Anna", when: "2026-12-01 10:00", from: "203.0.x.x", site: SITE };
   const en = compose("signin", "en", v);
-  assert.deepEqual(compose("signin", "es", v), en);          // es ist noch leer
   assert.deepEqual(compose("signin", "fr", v), en);          // unbekannt
   assert.deepEqual(compose("signin", null, v), en);
-  assert.notDeepEqual(compose("signin", "de", v), en);       // de gibt es
+  for (const l of ["de", "es"]) assert.notDeepEqual(compose("signin", l, v), en, l);   // gibt es
   assert.deepEqual(compose("signin", " DE ", v), compose("signin", "de", v));
   const dict = { ...MAILS, de: { signin: ({ name }) => ({ subject: "Neues Gerät", text: `Hallo ${name}` }) } };
   assert.deepEqual(compose("signin", "de", v, dict), { subject: "Neues Gerät", text: "Hallo Anna" });

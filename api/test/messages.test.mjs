@@ -102,7 +102,7 @@ function texts() {
     if (name === "services") { arg(/\bstatus: /g, 0); arg(/export const TEAM_ONLY = /g, 0, ";"); }
     if (name === "services" || name === "files") arg(/\bnew Error\((?!msg\b)/g, 0);   // steht hinter «unreachable: », oder lift() reicht es weiter
     if (name === "files") arg(/(?<!const )\bfail\(/g, 1);
-    if (name === "server") { arg(/\bconst status = (?=hb \?)/g, 0, ","); arg(/(?<!function )\bnotOnHold\(ctx, /g, 0); arg(/\bspend\(ctx, \[/g, 2); arg(/\bhttpsLink\(body\.\w+, /g, 0); }
+    if (name === "server") { arg(/\bconst status = (?=hb \?)/g, 0, ","); arg(/(?<!function )\bnotOnHold\(ctx, /g, 0); arg(/\bspend\(ctx, \[/g, 2); arg(/\bhttpsLink\(body\.\w+, /g, 0); arg(/(?<!const )\bwhole\(/g, 2, ")"); }
     if (name === "contributions") { arg(/\bf\.push\(/g, 0); arg(/export const (?:borrowedName|borrowedMailbox) = \([^)]*\) => /g, 0, ";"); arg(/const mixes = [^?]*\? /g, 0, ":"); arg(/export const looksLike = \(f\) => /g, 0, ";"); }
     if (name === "portfolio") { arg(/\bhttpsLink\(x\.url, /g, 0); arg(/\bwords\(x\.\w+, /g, 1); arg(/\breleaseDate\(x\.\w+, /g, 0); arg(/\blookup\(body\.\w+, /g, 0); arg(/\bhttpsLink\(body\.\w+, /g, 0); }
   }

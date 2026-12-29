@@ -108,7 +108,7 @@ test("kopfleiste: von 760 bis 1000 px steht im pfad nur der bereich, auf jeder s
   const read = (...f) => readFileSync(join(ROOT, ...f), "utf8"), paths = readdirSync(ROOT).filter((f) => f.endsWith(".html")).map((f) => [f, (/<span class="crumb"[^>]*>(.*)<\/span>/.exec(read(f)) || [])[1]]).filter((x) => x[1]); assert.ok(paths.length >= 14, String(paths.length));
   // Der Name der Seite steht in <b>. Steht ein Bereich davor, trennt sie ein <i>, das mit dem Namen wegfällt; sonst bliebe «Bereich /» stehen.
   for (const [f, inside] of paths) assert.match(inside, /^(<b\b[^>]*>[^<]+<\/b>|(<a\b[^>]*>[^<]+<\/a>|[^<]+) ?<i>\/<\/i> <b\b[^>]*>[^<]+<\/b>)$/, f);
-  assert.match(read("docs-render.mjs"), /`\$\{esc\(group\)\} <i>\/<\/i> <b>\$\{esc\(label\)\}<\/b>`/); assert.match(read("assets", "detail.js"), /crumb\.appendChild\(el\("i", null, "\/"\)\)[^\n]*\n\s*crumb\.appendChild\(el\("b", null, e\.title\)\)/, "die Seite eines Moduls oder Werkzeugs");
+  assert.match(read("docs-render.mjs"), /`\$\{esc\(group\)\} <i>\/<\/i> <b>\$\{esc\(label\)\}<\/b>`/); assert.match(read("assets", "detail.js"), /crumb\.appendChild\(el\("i", null, "\/"\)\)[^\n]*\n\s*crumb\.appendChild\(own\("b", null, e\.title\)\)/, "die Seite eines Moduls oder Werkzeugs");
   // Auf dem Brett steht der Name, den die Person gewählt hat: dort bricht der Pfad um wie anderswo, statt in einer Zeile zu enden.
   const shell = read("assets", "project-shell.css").replace(/\/\*[\s\S]*?\*\//g, ""), one = shell.indexOf("\n.top .crumb{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }"), two = shell.indexOf("@media (min-width:760px) and (max-width:1199.98px){ .top .crumb{ white-space:normal; overflow-wrap:anywhere } }");
   assert.ok(one > 0 && two > one, "die Ausnahme muss nach der Regel stehen");
@@ -236,4 +236,13 @@ test("doku: über dem code ist platz für «Copy», in jedem kasten; das suchfel
   assert.ok(top(".code pre") >= down + size * 1.4 + 2 * pad, "der Knopf reicht in die erste Zeile"); assert.doesNotMatch(rule(".doc pre[data-lang]"), /padding/, "die Regel für Kästen mit Sprache nähme den Platz wieder weg");
   const words = (l) => JSON.parse(readFileSync(join(ROOT, "assets", "i18n", l + ".json"), "utf8")); assert.deepEqual(["docs.shell.searchShort", "docs.shell.search"].map((k) => [words("en")[k].text, words("de")[k].text]), [["Search", "Suchen"], ["Search the docs", "Im Handbuch suchen"]]);
   for (const f of ["docs-site", "atrium-site"]) { const field = /<input type="search" id="doc-q"[^>]*>/.exec(readFileSync(join(ROOT, f, "shell.html"), "utf8"))[0]; assert.match(field, / placeholder="Search" aria-label="Search the docs" data-i18n-attr="placeholder:docs\.shell\.searchShort;aria-label:docs\.shell\.search" /, f); }
+});
+
+// Ein Knopf, der allein breiter ist als seine Zeile, bricht in jeder Breite um (2026-12-29). Die Regel galt nur unter 760 px: auf einem Telefon, das quer liegt
+// (932 x 430), schob «Cerrar la sesión y vaciar este navegador» auf /me die Seite um 2 px zur Seite.
+test("gestaltung: ein langer knopf in einer handlungszeile bricht in jeder breite um", () => {
+  assert.match(rule(".btn"), /white-space:nowrap/, "ein Knopf bricht von selbst um: dieser Test muss neu überlegt werden");
+  assert.match(rule(".actions .btn") || "", /white-space:normal/);
+  assert.match(rule(".actions"), /flex-wrap:wrap/, "sonst würden die Knöpfe zuerst schmal statt in die nächste Zeile zu rücken");
+  assert.ok(css.indexOf("\n.actions .btn{") > css.indexOf("\n.btn{"), "die Ausnahme steht nach der Regel");
 });

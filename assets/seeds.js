@@ -17,7 +17,7 @@ window.__seeds = {
   "steps": [
    {
     "t": "Ask whether someone already works on it",
-    "n": "English is the source; German is there already, Spanish is in preparation.",
+    "n": "English is the source; German and Spanish are there already.",
     "i": "Send a request on entrosana.app/request, kind «Something else», naming the language. Two people translating the same screens is work done twice."
    },
    {
@@ -132,7 +132,7 @@ window.__seeds = {
    {
     "t": "Send the request",
     "n": "On entrosana.app/request.",
-    "i": "Name, e-mail, organisation, the kind, and your text from the steps above. By phone: 077 529 73 01."
+    "i": "Name, e-mail, organisation, the kind, and your text from the steps above. By phone: +41 77 529 73 01."
    }
   ]
  },

@@ -86,7 +86,7 @@
       var mail = document.createElement("a"); mail.href = "mailto:info@entrosana.com?subject=" + encodeURIComponent(I.t("cards.contact.mailSubject", "Contribution to {title}", { title: e.title || e.slug })); mail.textContent = "info@entrosana.com"; c.appendChild(mail);
       c.appendChild(document.createTextNode(I.t("cards.contact.mailNote", ", a mailbox that a large language model (LLM) can read")));
       c.appendChild(document.createTextNode(" · "));
-      var tel = document.createElement("a"); tel.href = "tel:+41775297301"; tel.textContent = "077 529 73 01"; c.appendChild(tel);
+      var tel = document.createElement("a"); tel.href = "tel:+41775297301"; tel.textContent = "+41 77 529 73 01"; c.appendChild(tel);
     }
     paintContact(null);
     withMeta(paintContact);
@@ -113,7 +113,7 @@
     var chip = document.createElement("span");
     chip.className = "chip";
     chip.textContent = name;
-    if (name) head.appendChild(chip);   // kein leeres Schild an einem Modul, das der Katalog dieser Seite noch nicht kennt (G10, 2026-12-28)
+    if (name) head.appendChild(I.asEnglish(chip));   // kein leeres Schild an einem Modul, das der Katalog dieser Seite noch nicht kennt (G10, 2026-12-28)
     // Stand des Eintrags (2026-09-09): finished/available grün, running grün,
     // development bernstein, idea grau. Gesetzt im Katalog-Editor der Konsole
     // oder von der beitragenden Person auf /me/modules.
@@ -132,13 +132,13 @@
     var t = document.createElement("p");
     t.className = "mcard__t" + fsClass(e, "title");
     t.textContent = e.title;
-    a.appendChild(t);
+    a.appendChild(I.asEnglish(t));
 
     if (e.who) {
       var w = document.createElement("p");
       w.className = "mcard__who" + fsClass(e, "who");
       w.textContent = e.who;
-      a.appendChild(w);
+      a.appendChild(I.asEnglish(w));
     }
 
     if (e.by) {
@@ -152,14 +152,14 @@
     var l = document.createElement("p");
     l.className = "mcard__l" + fsClass(e, "lede");
     l.textContent = e.lede;
-    a.appendChild(l);
+    a.appendChild(I.asEnglish(l));
 
     var m = document.createElement("span");
     m.className = "mcard__m";
     var c = document.createElement("span");
     c.className = (c.className || "") + fsClass(e, "meta");
-    c.textContent = [e.seed ? I.tn("cards.card.steps", steps(e), "{n} steps", "{n} steps", { n: I.num(steps(e)) }) : "", e.meta]
-      .filter(function (x) { return x; }).join(" · ");
+    if (e.seed) c.appendChild(document.createTextNode(I.tn("cards.card.steps", steps(e), "{n} steps", "{n} steps", { n: I.num(steps(e)) }) + (e.meta ? " · " : "")));
+    if (e.meta) { var note = document.createElement("span"); note.textContent = e.meta; c.appendChild(I.asEnglish(note)); }   // ein eigenes Element: die Zahl davor steht in der Sprache der Seite
     var go = document.createElement("span");
     go.className = "mcard__go";
     go.textContent = I.t("cards.card.open", "open ›");
@@ -241,7 +241,7 @@
       panel.textContent = "";
       if (a.intro) {
         var intro = document.createElement("div"); intro.className = "area__intro";
-        var pth = document.createElement("p"); pth.className = "work__sub measure"; pth.textContent = a.intro.lede || a.intro.about || ""; intro.appendChild(pth);
+        var pth = document.createElement("p"); pth.className = "work__sub measure"; pth.textContent = a.intro.lede || a.intro.about || ""; intro.appendChild(I.asEnglish(pth));
         var go = document.createElement("a"); go.className = "fine"; go.href = "/modules/" + a.intro.slug; go.textContent = I.t("cards.area.introLink", "What this area covers, and how a module is scoped on request ›"); intro.appendChild(go);
         panel.appendChild(intro);
       }

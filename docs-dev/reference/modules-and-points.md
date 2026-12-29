@@ -21,7 +21,7 @@ Published modules are catalogue entries with contributors. This page covers edit
 
 | Field | Rule |
 |---|---|
-| `title` | 3 to 120 characters |
+| `title` | 3 to 160 characters |
 | `who` | up to 160 |
 | `lede` | up to 300 |
 | `about` | up to 4000 |
@@ -29,7 +29,9 @@ Published modules are catalogue entries with contributors. This page covers edit
 | `state` | `idea`, `development` or `finished` |
 | `meta` | up to 160, empty clears |
 | `facts` | up to 12 pairs `[label, value]`, label up to 60, value up to 200; pairs with an empty side are dropped |
-| `gets` | up to 8 lines |
+| `gets` | up to 8 lines, each up to 200 characters |
+
+A text over its limit answers 400 and changes nothing.
 
 ```bash
 curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Authorization: Bearer $T" -H "Content-Type: application/json" \

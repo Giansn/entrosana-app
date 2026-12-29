@@ -44,8 +44,8 @@ export const MESSAGES = {
   "msg.signIn.link": ["this link is no longer valid; ask for a new one", "link invalid or expired"],
   "msg.signIn.void": ["this invitation is void: the address has an account now; ask for a sign-in link instead"],
   "msg.signIn.age": ["confirm that you are 13 or older"],
-  "msg.signIn.againToChange": ["sign in again first: open a new link from your mail on this device, then change it", "fresh sign-in required: open a new link from your mail on this device, then change it"],
-  "msg.signIn.againToErase": ["sign in again first: open a new link from your mail on this device, then erase", "fresh sign-in required: open a new link from your mail on this device, then erase"],
+  "msg.signIn.againToChange": ["sign in again first: ask for a sign-in link, use it on this device, then change it", "fresh sign-in required: open a new link from your mail on this device, then change it"],
+  "msg.signIn.againToErase": ["sign in again first: ask for a sign-in link, use it on this device, then erase", "fresh sign-in required: open a new link from your mail on this device, then erase"],
 
   // ── Namen. {look} sagt, welches Stück gemeint ist.
   "msg.name.missing": ["the name is missing", "name missing"],
@@ -97,6 +97,19 @@ export const MESSAGES = {
   "msg.module.titleShort": ["the title is too short", "title too short"],
   "msg.module.facts": ["at most {n} facts", "facts: up to {n} pairs"],
   "msg.module.gets": ["at most {n} lines under «What you get»", "gets: up to {n} lines"],
+  // Was zu lang ist: {what} in «{what} has at most {n} characters» (msg.link.long). Auf den Seiten hat das meiste eine Grenze im Feld; zwei Felder mit einer
+  // Angabe je Zeile haben keine.
+  "msg.at.title": ["the title"],
+  "msg.at.name": ["the name"],
+  "msg.at.moduleWho": ["the line under the title"],
+  "msg.at.moduleLede": ["the lead sentence"],
+  "msg.at.moduleAbout": ["the text under «What it is»"],
+  "msg.at.moduleNote": ["the closing note"],
+  "msg.at.moduleMeta": ["the footer line"],
+  "msg.at.factLabel": ["fact {n}: the label"],
+  "msg.at.factValue": ["fact {n}: the value"],
+  "msg.at.getsLine": ["line {n} under «What you get»"],
+  "msg.at.serviceWhat": ["the text under «What it serves»"],
   "msg.module.noAccount": ["no account has this address", "no account with this address"],
   "msg.module.noStanding": ["this account has no contributor standing yet", "this account is not approved as contributor yet"],
   "msg.module.noName": ["this account has no name yet"],
@@ -126,14 +139,14 @@ export const MESSAGES = {
   "msg.texts.unknown": ["say first which language the texts you have are in"],
   "msg.texts.many": ["at most {n} languages"],
   "msg.texts.moved": ["another version of your texts comes first by now; read your profile again"],
-  "msg.profile.contact": ["the contact address is not a valid e-mail address", "contact must be an e-mail address"],
+  "msg.profile.contact": ["the public e-mail is not a valid e-mail address", "contact must be an e-mail address"],
   "msg.profile.none": ["this page does not exist or is not public", "no public profile"],
-  "msg.profile.device": ["this device is no longer signed in", "device not found"],
+  "msg.profile.device": ["that device is no longer signed in", "device not found"],
   "msg.profile.owner": ["the owner account cannot erase itself; hand ownership over first"],
   "msg.picture.size": ["the picture may have at most 180 KB", "image must be 1 byte to 180 KB"],
   "msg.picture.kind": ["the picture must be a JPEG, PNG or WebP", "image must be JPEG, PNG or WebP"],
 
-  // ── Links und Werke im Portfolio. {what} ist eines der ersten neun.
+  // ── Links und Werke im Portfolio. {what} ist eines der ersten neun, in msg.link.long auch eines aus den Modulen oben.
   "msg.at.linkLabel": ["link {n}: the label"],
   "msg.at.linkAddress": ["link {n}: the address"],
   "msg.at.workTitle": ["work {n}: the title"],

@@ -110,6 +110,15 @@ test("deutsch: in unseren texten, im handbuch und im atrium steht kein ß", () =
   const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), pages = ["docs-site/de", "docs-dev/de", "atrium-site/de"].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true }).filter((f) => /\.(md|html|json)$/.test(f)).map((f) => join(dir, f))); assert.ok(pages.length > 50, "Seiten gefunden: " + pages.length);
   assert.deepEqual([...Object.keys(d).filter((k) => !k.startsWith("cat.") && d[k].text.includes("ß")), ...pages.filter((f) => readFileSync(join(ROOT, f), "utf8").includes("ß"))], []);
 });
+// Auf Spanisch redet die Plattform mit «usted», nennt ein grosses Sprachmodell nie «IA» und schreibt keine Doppelformen (2026-12-29). Die Texte der Module (cat.modules, seed.modules)
+// schreibt der Eigentümer: solange es sie auf Spanisch nicht gibt, stehen sie auf spanischen Seiten englisch, und sonst fehlt nichts.
+test("spanisch: «usted», «LLM», keine doppelformen, und ausser den modulen ist alles übersetzt", () => {
+  const read = (f) => readFileSync(join(ROOT, f), "utf8"), books = ["assets/i18n/es.json", "api/i18n/es.json"].map((f) => Object.entries(JSON.parse(read(f))).map(([k, v]) => [k, v.text])), all = new Map(books.flat());
+  const pages = ["docs-site/es", "docs-dev/es", "atrium-site/es"].flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true }).filter((f) => f.endsWith(".md")).map((f) => [join(dir, f), read(join(dir, f)).replace(/```[\s\S]*?```|`[^`]*`|\]\([^)]*\)/g, " ")])); assert.equal(pages.length, 59);
+  const RULES = { "IA": /(?<![\p{L}.])(IA|I\.A\.)(?!\p{L})|inteligencia artificial/u, "tú, vosotros": /(?<!\p{L})(tú|tus?|ti|contigo|vosotr[oa]s|vuestr[oa]s?)(?!\p{L})/iu, "Doppelform": /\p{L}(\/a|\/as|\(a\)|\(as\)|@s?)(?![\p{L}.])|(?<!\p{L})(\p{L}+)[oe]s y \2as(?!\p{L})/u, "gerade Anführungszeichen": /["“”]/ };
+  for (const [name, re] of Object.entries(RULES)) assert.deepEqual([...all, ...pages].filter(([, x]) => re.test(x.replace(/\S+@\S+/g, " "))).map(([k, x]) => k + ": " + re.exec(x.replace(/\S+@\S+/g, " "))[0]), [], name);
+  assert.deepEqual(Object.keys(EN).filter((k) => !all.has(k) && !/^(cat|seed)\.modules\./.test(k)), []); for (const at of ["account", "me", "profile", "review"]) assert.match(all.get(at + ".standing.owner"), /^[Ff]undador$/, at);
+});
 // Eigentümer 2026-12-28: «nimm genderung weg. ich bin gründer. ersetzte inhaber mit gründer», und wo es alle meint, die Mehrzahl statt der Doppelform.
 test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und wer die plattform führt, heisst «Gründer»", () => {
   const d = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), say = (k) => d[k].text, names = Object.keys(d).filter((k) => /^(account|me|profile|review)\.(standing|role)\.\w+$/.test(k)); assert.equal(names.length, 32);
@@ -119,9 +128,9 @@ test("bezeichnungen auf deutsch: stand und rolle stehen in einer form da, und we
   for (const h of ["docs", "dev"]) assert.equal(say(h + ".nav.concepts.standings-and-roles.desc"), ["collector", "contributor", "reviewer", "owner"].map((k) => say((k === "reviewer" ? "review" : "me") + ".standing." + k)).join(", ") + ".", h);
   for (const at of ["account", "me", "profile", "review"]) assert.deepEqual(["owner", "collector", "contributor", "reviewer"].map((k) => say(at + ".standing." + k)), ["Gründer", "Sammler", "Beitragende", at === "review" ? "Prüfende" : "Team"], at);
   for (const at of ["me", "profile"]) assert.deepEqual(["developer", "researcher", "socialWorker", "student", "teacher"].map((k) => say(at + ".role." + k)), ["Entwickler", "Forscher", "Sozialarbeiter", "Lernende", "Lehrperson"], at);
-  // Das Handbuch zählt die Auswahl der Kontoseite auf: in derselben Reihenfolge und mit denselben Worten, in beiden Sprachen.
+  // Das Handbuch zählt die Auswahl der Kontoseite auf: in derselben Reihenfolge und mit denselben Worten, in jeder Sprache.
   const me = readFileSync(join(ROOT, "assets", "me.js"), "utf8"), keys = [...me.slice(me.indexOf("var ROLES"), me.indexOf("var ROLES") + 1500).matchAll(/t\("(me\.role\.\w+)"/g)].map((m) => m[1]); assert.equal(keys.length, 8, "die Auswahl der Rollen steht nicht mehr, wo dieser Test sie sucht");
-  for (const h of ["docs-site", "docs-dev"]) for (const [file, words, start] of [["get-started/set-up-your-profile.md", EN, "| Role |"], ["de/get-started/set-up-your-profile.md", d, "| Rolle |"]]) {
+  for (const h of ["docs-site", "docs-dev"]) for (const [file, words, start] of [["get-started/set-up-your-profile.md", EN, "| Role |"], ["de/get-started/set-up-your-profile.md", d, "| Rolle |"], ["es/get-started/set-up-your-profile.md", JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "es.json"), "utf8")), "| Función |"]]) {
     const row = readFileSync(join(ROOT, h, file), "utf8").split("\n").find((l) => l.startsWith(start)); assert.ok(row, h + "/" + file); assert.ok(row.toLowerCase().includes(keys.map((k) => words[k].text).join(", ").toLowerCase()), h + "/" + file + ": " + row);
   }
 });

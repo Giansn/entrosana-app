@@ -91,3 +91,9 @@ test("kontoseite: eine sprachwahl, die das konto noch nicht hat, wird nicht zur�
   assert.deepEqual(await visit({ ui_lang: "de", ui_lang_open: "en" }, "de"), ["de", undefined, [], "Anna Meier"], "das Konto hat sie schon"); assert.deepEqual(await visit({ ui_lang: "de" }, "en"), ["en", undefined, [], "Anna Meier"], "auf einem anderen Gerät geändert: das Konto gilt");
   assert.deepEqual(await visit({}, null), [null, undefined, [], "Anna Meier"]);
 });
+
+// Wer auf einer Tastatur ohne Akzente tippt, findet seine Sprache trotzdem (2026-12-29).
+test("sprachwähler: akzente zählen nicht", async () => {
+  const { type, options } = await picker();
+  for (const [text, want] of [["espanol", ["es"]], ["Español", ["es"]], ["francais", ["fr"]], ["nçai", ["fr"]], ["spän", ["es"]]]) { type(text); assert.deepEqual(options().map((o) => o.getAttribute("data-code")), want, text); }
+});

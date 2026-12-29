@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const DB_DIR = join(HERE, "db");
 
-// Suchen ohne Gross und klein und ohne Akzente, wie das Suchfenster (plain in assets/search.js). LIKE kennt bei SQLite nur A bis Z:
+// Suchen ohne Gross und klein und ohne Akzente, wie das Suchfenster (plain in assets/i18n.js). LIKE kennt bei SQLite nur A bis Z:
 // «übungen», so schickt es das Fenster, fand «Übungen» nicht, und «zurich» fand Zürich nicht (2026-12-28, fünfter Leser).
 export const plain = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 

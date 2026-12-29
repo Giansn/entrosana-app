@@ -104,6 +104,7 @@ test("nur angeschaut ist unberührt: das brett legt felder ohne wert dazu, abgel
 // Sie gelten Checklisten, an denen noch nicht steht, welche Texte von uns sind (ours, 2026-12-29). Wer heute einen Text ändert, muss hier nichts nachtragen.
 const OLD = [
   ["hub/004","0.n","English is the source; German and Spanish are in preparation."],
+  ["hub/004","0.n","English is the source; German is there already, Spanish is in preparation."],
   ["hub/004","1.i","The team sends it in reply to your request. Write only in the column of your language; the English and the keys stay as they are."],
   ["hub/004","1.n","One table: every text, where it appears, how long it may be."],
   ["hub/004","2.i","The worksheet carries the glossary with the German and Spanish choices. Decide the form of address once (formal or informal) and write it at the top of the sheet."],
@@ -129,6 +130,7 @@ const OLD = [
   ["modules/000","6.n","info@entrosana.com, or the form at entrosana.app/request. Say the age group, the dates, and what you want us to bring."],
   ["modules/000","6.n","info@entrosana.com, or the form on entrosana.com/request-access. Say the age group, the dates, and what you want us to bring."],
   ["modules/002","5.n","info@entrosana.com — say the age group and how long you have. It comes back as something you can repeat without us."],
+  ["hub/006","5.i","Name, e-mail, organisation, the kind, and your text from the steps above. By phone: 077 529 73 01."],
   ["tools/000","6.n","Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person decides what we answer. This checklist stays in your browser; we do not see it."],
   ["tools/000","6.n","Write to info@entrosana.com which steps are done and where you are stuck, or use the form at entrosana.app/request. A person answers. This checklist stays in your browser; we do not see it."],
   ["tools/000","6.n","Export the trail and mail it to info@entrosana.com, or use the form at entrosana.app/request. The answer comes from a person, not a queue."],
@@ -142,7 +144,7 @@ const EN_NOW = new Set(Object.keys(SEEDS).flatMap((id) => spots(id).map((r) => h
 const belongs = (map, rows) => { assert.deepEqual([...map.keys()].sort(), rows.map((r) => hashOf(r[2])).sort(), "app.js und die Liste hier nennen dieselben Texte"); for (const [id, spot, text] of rows) { const src = map.get(hashOf(text)); assert.ok(src === hashOf(enAt(id, spot)) || !EN_NOW.has(src), id + " " + spot + ": gehört zu einem anderen Schritt"); } };
 const put = (p, spot, text) => { if (spot === "title") p.name = text; else p.tasks[spot[0]][{ t: "content", n: "description", i: "instructions" }[spot[2]]] = text; };
 test("ein brett von früher: ein alter englischer wortlaut der plattform ist nicht der einer person, auch wo schon jemand abgehakt hat", async () => {
-  const was = pairs("WAS"); belongs(was, OLD); assert.equal(was.size, 32); for (const [id, spot, text] of OLD) assert.notEqual(enAt(id, spot), text, id + " " + spot + " heisst heute wieder so");
+  const was = pairs("WAS"); belongs(was, OLD); assert.equal(was.size, 34); for (const [id, spot, text] of OLD) assert.notEqual(enAt(id, spot), text, id + " " + spot + " heisst heute wieder so");
   // Jeder frühere Wortlaut in einer eigenen Checkliste, einmal unberührt, einmal mit einem Häkchen an seinem Schritt; alle auf einem Brett.
   const mine = {}; for (const [id, spot, text] of OLD.filter((r) => was.get(hashOf(r[2])) === hashOf(enAt(r[0], r[1])))) for (const done of [-1, spot === "title" ? 1 : Number(spot[0])]) {
     const p = { id: `${id} ${spot} ${done < 0 ? "unberührt" : "abgehakt"} ${text}`, name: SEEDS[id].title, seed: id, created_at: "2026-12-05T10:00:00.000Z", tasks: [...SEEDS[id].steps].map((x, i) => ({ id: "t" + i, content: x.t, description: x.n || "", instructions: x.i || "", priority: 1, section_id: "pending", order: i })) };
@@ -152,8 +154,11 @@ test("ein brett von früher: ein alter englischer wortlaut der plattform ist nic
     for (const [key, { p, done }] of Object.entries(mine)) { assert.deepEqual(texts(now[key]), want(p.seed, l), l + ": " + key); assert.deepEqual(now[key].tasks.map((x) => !!x.checked), p.tasks.map((_, i) => i === done)); assert.equal(!!now[key].sum, done < 0, key); } }
 });
 
-// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js). Seither sagt die Plattform «du».
+// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js); seither sagt die Plattform «du». Zuvorderst die zwei,
+// die sich änderten, als Spanisch dazukam.
 const THEN = [
+  ["hub/004","0.n","Die Vorlage ist Englisch; Deutsch gibt es schon, Spanisch ist in Vorbereitung."],
+  ["hub/006","5.i","Name, E-Mail-Adresse, Organisation, worum es geht, und dein Text aus den Schritten oben. Telefonisch: 077 529 73 01."],
   ["hub/004","0.i","Senden Sie eine Anfrage auf entrosana.app/request, wählen Sie «Etwas anderes» und nennen Sie die Sprache. Wenn zwei Personen dieselben Seiten übersetzen, wird die Arbeit doppelt gemacht."],
   ["hub/004","1.i","Das Team schickt sie Ihnen als Antwort auf Ihre Anfrage. Schreiben Sie nur in die Spalte «translation»; alles andere bleibt, wie es ist."],
   ["hub/004","2.i","Zur Tabelle gehört das Glossar mit den deutschen und den spanischen Wörtern. Legen Sie die Anrede einmal fest (förmlich oder vertraut), und sagen Sie dem Team, welche Sie gewählt haben."],
@@ -202,14 +207,14 @@ const THEN = [
   ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
 ];
 test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
-  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 46);
+  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 48);
   for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
 });
-// Das Wörterbuch von gestern, und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
-const at = (id, spot) => "seed." + id.replace("/", ".") + (spot === "title" ? ".title" : ".steps." + spot), YESTERDAY = { ...DE, ...Object.fromEntries(THEN.map(([id, spot, text]) => [at(id, spot), { ...DE[at(id, spot)], text }])) };
-const ALL = [...new Set([...THREE, ...THEN.map((r) => r[0])])], then = (id) => want(id, "de").map((text, i) => { const k = i ? Math.floor((i - 1) / 3) + "." + "tni"[(i - 1) % 3] : "title", v = YESTERDAY[at(id, k)]; return v ? v.text : text; });
-const yesterday = (deed = () => {}) => { const b = sameBrowser({ "entrosana-proposed:v2": "1" }), projects = {};
-  for (const id of ALL) { const t = then(id), p = projects[id] = { id, name: t[0], seed: id, created_at: "2026-12-28T07:00:00.000Z", tasks: SEEDS[id].steps.map((x, i) => ({ id: "t" + i, content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i], priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null })) }; deed(p); }
+// Das Wörterbuch von gestern (von zwei Texten zur selben Stelle gilt der spätere in der Liste), und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
+const at = (id, spot) => "seed." + id.replace("/", ".") + (spot === "title" ? ".title" : ".steps." + spot), bookOf = (rows) => ({ ...DE, ...Object.fromEntries(rows.map(([id, spot, text]) => [at(id, spot), { ...DE[at(id, spot)], text }])) }), YESTERDAY = bookOf(THEN);
+const ALL = [...new Set([...THREE, ...THEN.map((r) => r[0])])], then = (id, book = YESTERDAY) => want(id, "de").map((text, i) => { const k = i ? Math.floor((i - 1) / 3) + "." + "tni"[(i - 1) % 3] : "title", v = book[at(id, k)]; return v ? v.text : text; });
+const yesterday = (deed = () => {}, book = YESTERDAY) => { const b = sameBrowser({ "entrosana-proposed:v2": "1" }), projects = {};
+  for (const id of ALL) { const t = then(id, book), p = projects[id] = { id, name: t[0], seed: id, created_at: "2026-12-28T07:00:00.000Z", tasks: SEEDS[id].steps.map((x, i) => ({ id: "t" + i, content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i], priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null })) }; deed(p); }
   b.storage[BOARD] = JSON.stringify({ projects }); return b; };
 // Die erste Seite nach der Umstellung zeigt noch das Wörterbuch von gestern und holt das heutige für die nächste (i18n.js).
 const firstPage = async (b, l) => { const p = await visit(b, l, { hosts: ["projects"], held: YESTERDAY, api: { "GET /assets/i18n/de.json": () => [200, DE] }, clock: true }); await p.settle(); await p.advance(2000); if (l === "de") assert.deepEqual(JSON.parse(b.storage[BOOK]), { v: "v1", d: DE }); return p; };
@@ -220,6 +225,11 @@ test("eine unberührte checkliste von gestern: auf der ersten deutschen seite st
   b = yesterday(); await firstPage(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id + ", erste Seite englisch");
   // War die erste Seite eine ohne Checklisten (/start, ein öffentliches Profil), ist das Wörterbuch von gestern schon weg, bevor jemand sie ansieht.
   for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); assert.ok(board(b).projects[id].sum, id + ": als Ganzes unsere, sie folgt auch einem neuen Schritt"); } }
+});
+test("die zwei sätze, die sich mit spanisch änderten (stand der sprachen, telefonnummer): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
+  const rows = THEN.slice(0, 2), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 /.test(r[2])), [true, true]);
+  for (const l of ["de", "en"]) for (const used of [false, true]) { const b = yesterday((p) => { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); }, bookOf(rows)); for (const [id, , text] of rows) assert.ok(texts(board(b).projects[id]).includes(text));
+    await visit(b, l); for (const id of ids) { const p = board(b).projects[id]; assert.deepEqual(texts(p), want(id, l), `${id}, ${l}, ${used}`); assert.deepEqual([!!p.sum, p.tasks[1].checked], [!used, used], id); } }
 });
 test("eine checkliste von gestern in gebrauch: ein häkchen, der gelöschte letzte schritt, ein umgeschriebener, zwei vertauschte bleiben, und unsere texte stehen mit «du» da oder englisch", async () => {
   const SWAP = (p) => { const [a, c] = [0, 1].map((i) => p.tasks[i].content); p.tasks[0].content = c; p.tasks[1].content = a; }, NOTES = (p) => { const n = p.tasks.map((x, i) => i).filter((i) => THEN.some((r) => r[0] === p.seed && r[1] === i + ".i")).slice(0, 2); if (n.length < 2) return SWAP(p); const [a, c] = n.map((i) => p.tasks[i].instructions); p.tasks[n[0]].instructions = c; p.tasks[n[1]].instructions = a; };

@@ -17,7 +17,7 @@
     // Name der Datei in den Pfad der Pille und in den Reiter spiegeln.
     var input = head.querySelector(".view__title input");
     var name = document.getElementById("proj-name");
-    if (input && name && name.textContent !== input.value) name.textContent = input.value;
+    if (input && name && name.textContent !== input.value) { name.textContent = input.value; I.asEnglish(name); }
     if (input && input.value && document.title !== input.value) document.title = input.value;
 
     // Das Menü nur einmal je Zeichnung, gleich hinter dem Titel.

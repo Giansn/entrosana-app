@@ -231,7 +231,7 @@
              mcp: I.t("services.help.mcp", "Streamable HTTP endpoint of an MCP server, for example https://host/mcp. The platform sends initialize and tools/list and counts the tools. Servers behind a key show as «needs sign-in»."),
              webhook: I.t("services.help.webhook", "Nothing to type here. Press «Add and get the address» and the platform shows the secret address for this entry, once, with a ready curl line. It looks like https://entrosana.app/api/hooks/3f9c… Copy it into the job or the machine you want to watch and have it call the address on its schedule, at least once per interval. If the calls stop for longer than the interval, the dot turns amber. Lost it? «new address» in the row makes a fresh one."),
              tcp: I.t("services.help.tcp", "host:port, for example mail.example.org:993. The platform checks that the port answers."),
-             tls: I.t("services.help.tls", "A host name, for example example.org. The platform reads the certificate and warns two weeks before it expires.") }[k];
+             tls: I.t("services.help.tls", "A host name, for example example.org. The platform reads the certificate, and the dot turns amber two weeks before it expires.") }[k];
   }
   var PLACEHOLDER = { url: "https://schulserver.example.org/", mcp: "https://tools.example.org/mcp", webhook: "", tcp: "mail.example.org:993", tls: "example.org" };
   // Welche Gruppen und Orte das Formular anbietet. Die fünf Orte aus der Technik («cloudflared», «tailnet» …) sieht nur das Team; wer einen

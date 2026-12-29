@@ -3,6 +3,7 @@
 // freigibt (Rolle contributor). Reine Funktionen über der Datenbank; die
 // Fehler tragen einen HTTP-Status, den der Dienst weiterreicht.
 import { append } from "./audit.mjs";
+import { LIMITS } from "./contributions.mjs";
 import { rolesOf } from "./policy.mjs";
 
 export function standingOf(roles) {
@@ -34,9 +35,10 @@ export function listApplications(db, all = false) {
                      ${all ? "" : "WHERE a.decided IS NULL"} ORDER BY a.id DESC`).all();
 }
 export function decideApplication(db, id, decider, outcome, reason) {
-  reason = String(reason || "").trim().slice(0, 2000);
+  reason = String(reason || "").trim();
   if (!["approved", "declined"].includes(outcome)) throw err(400, "outcome must be approved or declined");
   if (reason.length < 3) throw err(400, "reason required");
+  if (reason.length > LIMITS.reason) throw err(400, `the reason has at most ${LIMITS.reason} characters`);
   const a = db.prepare("SELECT * FROM applications WHERE id = ?").get(Number(id));
   if (!a) throw err(404, "not found");
   if (a.decided) throw err(409, "already decided");

@@ -124,8 +124,8 @@
   "src": "600bc174"
  },
  "mail.invite.open": {
-  "text": "Öffne diesen Link innert sieben Tagen auf dem Gerät, das du benutzen möchtest. Damit registrierst du dich unter dieser E-Mail-Adresse, ohne Passwort, mit dem Stand «Sammler»:",
-  "src": "89bf73d5"
+  "text": "Öffne diesen Link innert sieben Tagen auf dem Gerät, das du benutzen möchtest. Wenn du dort die Altersregel bestätigst, registrierst du dich unter dieser E-Mail-Adresse, ohne Passwort, mit dem Stand «Sammler»:",
+  "src": "11a8faae"
  },
  "mail.invite.reply": {
   "text": "Eine Antwort auf diese Mail geht an sygnif@entrosana.com, das Postfach des Teams von entrosana, das ein grosses Sprachmodell (LLM) lesen kann; sie geht nicht an {inviter}.",
@@ -185,7 +185,7 @@
  },
  "mail.takenBack.effect": {
   "text": "Die Seite des Moduls mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden sind gelöscht. Dein Beitrag selbst bleibt so, wie du ihn eingereicht hast; er gilt weiter als angenommen, aber nicht mehr als veröffentlicht.",
-  "src": "11f51056"
+  "src": "415a5fe5"
  },
  "mail.takenBack.subject": {
   "text": "entrosana-Plattform: Das Modul aus deinem Beitrag #{id} wurde zurückgenommen",

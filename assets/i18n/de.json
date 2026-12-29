@@ -376,8 +376,8 @@
   "src": "147eb74c"
  },
  "cat.contribute.add-your-language.about": {
-  "text": "Die Plattform gibt es auf Englisch und Deutsch; Spanisch ist in Vorbereitung. Jede weitere Sprache kommt von einer Person, die sie spricht. Die Checkliste führt von der Frage, ob schon jemand an der Sprache arbeitet, bis zur Testversion, die du prüfst, bevor sie live geht.",
-  "src": "0d72006e"
+  "text": "Die Plattform gibt es auf Englisch, Deutsch und Spanisch. Jede weitere Sprache kommt von einer Person, die sie spricht. Die Checkliste führt von der Frage, ob schon jemand an der Sprache arbeitet, bis zur Testversion, die du prüfst, bevor sie live geht.",
+  "src": "f6deb389"
  },
  "cat.contribute.add-your-language.facts.0.0": {
   "text": "Für wen",
@@ -436,8 +436,8 @@
   "src": "6e56ac09"
  },
  "cat.contribute.prepare-a-request.facts.2.1": {
-  "text": "entrosana.app/request; telefonisch 077 529 73 01",
-  "src": "d35c6b34"
+  "text": "entrosana.app/request; telefonisch +41 77 529 73 01",
+  "src": "6c9e5d98"
  },
  "cat.contribute.prepare-a-request.lede": {
   "text": "Beschreibe, was deine Schule braucht, und zwar so, dass das Team von entrosana darauf antworten kann: die Situation, das Ziel und was im Weg steht. Für ein einzelnes Modul genügt das Anfrageformular.",
@@ -1377,7 +1377,7 @@
  },
  "dev.nav.how-to.edit-a-module.desc": {
   "text": "Text, Status, Eckdaten und «Was du erhältst».",
-  "src": "9d729ca0"
+  "src": "18865c92"
  },
  "dev.nav.how-to.edit-a-module.label": {
   "text": "Veröffentlichtes Modul ändern",
@@ -1385,7 +1385,7 @@
  },
  "dev.nav.how-to.export-or-erase.desc": {
   "text": "Was bei deinem Konto gespeichert ist: herunterladen oder löschen.",
-  "src": "0fab8cb4"
+  "src": "2aa58c6b"
  },
  "dev.nav.how-to.export-or-erase.label": {
   "text": "Daten herunterladen oder löschen",
@@ -1505,7 +1505,7 @@
  },
  "dev.nav.reference.requests-and-proposals.desc": {
   "text": "Die öffentlichen Formulare und ihre Endpunkte.",
-  "src": "779d44e1"
+  "src": "52276494"
  },
  "dev.nav.reference.requests-and-proposals.label": {
   "text": "Anfragen und Vorschläge",
@@ -1677,7 +1677,7 @@
  },
  "docs.nav.how-to.edit-a-module.desc": {
   "text": "Text, Status, Eckdaten und «Was du erhältst».",
-  "src": "9d729ca0"
+  "src": "18865c92"
  },
  "docs.nav.how-to.edit-a-module.label": {
   "text": "Veröffentlichtes Modul ändern",
@@ -1685,7 +1685,7 @@
  },
  "docs.nav.how-to.export-or-erase.desc": {
   "text": "Was bei deinem Konto gespeichert ist: herunterladen oder löschen.",
-  "src": "0fab8cb4"
+  "src": "2aa58c6b"
  },
  "docs.nav.how-to.export-or-erase.label": {
   "text": "Daten herunterladen oder löschen",
@@ -1805,7 +1805,7 @@
  },
  "docs.nav.reference.requests-and-proposals.desc": {
   "text": "Die öffentlichen Formulare und ihre Endpunkte.",
-  "src": "779d44e1"
+  "src": "52276494"
  },
  "docs.nav.reference.requests-and-proposals.label": {
   "text": "Anfragen und Vorschläge",
@@ -3519,6 +3519,10 @@
   "text": "Deine Module",
   "src": "f833f3ab"
  },
+ "module.factForm": {
+  "text": "Nicht gespeichert: Angabe {n} braucht die Form «Bezeichnung: Wert».",
+  "src": "b6eace26"
+ },
  "module.field.about": {
   "text": "Worum es geht",
   "src": "065b8fa0"
@@ -3675,6 +3679,18 @@
   "text": "Du hast dich schon beworben, und das Team hat noch nicht entschieden",
   "src": "40327577"
  },
+ "msg.at.factLabel": {
+  "text": "Die Bezeichnung von Angabe {n}",
+  "src": "f3095186"
+ },
+ "msg.at.factValue": {
+  "text": "Der Wert von Angabe {n}",
+  "src": "0c8e6cc9"
+ },
+ "msg.at.getsLine": {
+  "text": "Zeile {n} unter «Was du erhältst»",
+  "src": "bb9a20ca"
+ },
  "msg.at.linkAddress": {
   "text": "Die Adresse von Link {n}",
   "src": "0a12467e"
@@ -3683,9 +3699,41 @@
   "text": "Der Name von Link {n}",
   "src": "61894f5c"
  },
+ "msg.at.moduleAbout": {
+  "text": "Der Text unter «Worum es geht»",
+  "src": "932ae5ae"
+ },
+ "msg.at.moduleLede": {
+  "text": "Der Einleitungssatz",
+  "src": "6fe36153"
+ },
+ "msg.at.moduleMeta": {
+  "text": "Die Fusszeile",
+  "src": "efabc08f"
+ },
+ "msg.at.moduleNote": {
+  "text": "Die Schlussbemerkung",
+  "src": "6736e491"
+ },
+ "msg.at.moduleWho": {
+  "text": "Die Zeile unter dem Titel",
+  "src": "79070681"
+ },
+ "msg.at.name": {
+  "text": "Der Name",
+  "src": "9867386f"
+ },
  "msg.at.portfolio": {
   "text": "Die Adresse des Portfolios",
   "src": "50c10ce4"
+ },
+ "msg.at.serviceWhat": {
+  "text": "Der Text unter «Wozu er dient»",
+  "src": "bf3724b6"
+ },
+ "msg.at.title": {
+  "text": "Der Titel",
+  "src": "54e99502"
  },
  "msg.at.website": {
   "text": "Die Adresse der Website",
@@ -3993,11 +4041,11 @@
  },
  "msg.profile.contact": {
   "text": "Die öffentliche E-Mail-Adresse ist nicht gültig",
-  "src": "228a40e1"
+  "src": "3e4d38a7"
  },
  "msg.profile.device": {
-  "text": "Dieses Gerät ist nicht mehr angemeldet",
-  "src": "c3003474"
+  "text": "Das andere Gerät ist nicht mehr angemeldet",
+  "src": "aa2b2365"
  },
  "msg.profile.none": {
   "text": "Diese Seite gibt es nicht, oder sie ist nicht öffentlich",
@@ -4184,12 +4232,12 @@
   "src": "a7885653"
  },
  "msg.signIn.againToChange": {
-  "text": "Melde dich zuerst neu an: Öffne auf diesem Gerät einen neuen Link aus deiner Mail und versuche es danach noch einmal",
-  "src": "3b53d8a9"
+  "text": "Melde dich zuerst neu an: Fordere einen Anmeldelink an, benutze ihn auf diesem Gerät und versuche es danach noch einmal",
+  "src": "819b00ee"
  },
  "msg.signIn.againToErase": {
-  "text": "Melde dich zuerst neu an: Öffne auf diesem Gerät einen neuen Link aus deiner Mail und lösche danach deine Daten",
-  "src": "2614cf86"
+  "text": "Melde dich zuerst neu an: Fordere einen Anmeldelink an, benutze ihn auf diesem Gerät und lösche danach deine Daten",
+  "src": "a4e022a9"
  },
  "msg.signIn.age": {
   "text": "Bestätige, dass du mindestens 13 Jahre alt bist",
@@ -4764,8 +4812,8 @@
   "src": "741e6743"
  },
  "page.contribute.theHubIsOpen": {
-  "text": "Die Plattform steht Lernenden, Eltern, Lehrpersonen und Beitragenden von aussen unter AGPL-3.0 offen. Dein Name bleibt auf dem, was du einsendest, und die Aufzeichnung dazu bleibt überprüfbar.",
-  "src": "0fcea86a"
+  "text": "Die Plattform steht Lernenden, Eltern, Lehrpersonen und Beitragenden von aussen unter AGPL-3.0 offen. Dein Name bleibt auf dem, was du einsendest, und was die Plattform dazu aufzeichnet, bleibt überprüfbar.",
+  "src": "e5703cb0"
  },
  "page.contribute.theRules": {
   "text": "Die Regeln",
@@ -5060,8 +5108,8 @@
   "src": "c4c44844"
  },
  "page.request.desc": {
-  "text": "Bei entrosana ein Modul, ein Werkzeug oder eine Dienstleistung anfragen, ein Problem mit einem Modul melden oder Mitarbeit anbieten. Ein Konto ist nicht nötig; du kannst auch anrufen: 077 529 73 01.",
-  "src": "fb02f140"
+  "text": "Bei entrosana ein Modul, ein Werkzeug oder eine Dienstleistung anfragen, ein Problem mit einem Modul melden oder Mitarbeit anbieten. Ein Konto ist nicht nötig; du kannst auch anrufen: +41 77 529 73 01.",
+  "src": "1f8ee0d4"
  },
  "page.request.title": {
   "text": "Anfrage | entrosana",
@@ -6940,8 +6988,8 @@
   "src": "b23afbab"
  },
  "seed.hub.004.steps.0.n": {
-  "text": "Die Vorlage ist Englisch; Deutsch gibt es schon, Spanisch ist in Vorbereitung.",
-  "src": "ed25cd60"
+  "text": "Die Vorlage ist Englisch; Deutsch und Spanisch gibt es schon.",
+  "src": "6f65c0e3"
  },
  "seed.hub.004.steps.0.t": {
   "text": "Fragen, ob schon jemand daran arbeitet",
@@ -7192,8 +7240,8 @@
   "src": "47c9a33a"
  },
  "seed.hub.006.steps.5.i": {
-  "text": "Name, E-Mail-Adresse, Organisation, worum es geht, und dein Text aus den Schritten oben. Telefonisch: 077 529 73 01.",
-  "src": "95bceb82"
+  "text": "Name, E-Mail-Adresse, Organisation, worum es geht, und dein Text aus den Schritten oben. Telefonisch: +41 77 529 73 01.",
+  "src": "cba9d3c6"
  },
  "seed.hub.006.steps.5.n": {
   "text": "Auf entrosana.app/request.",
@@ -7644,8 +7692,8 @@
   "src": "a5a30b32"
  },
  "services.help.tls": {
-  "text": "Ein Hostname, zum Beispiel example.org. Die Plattform liest das Zertifikat und warnt zwei Wochen, bevor es abläuft.",
-  "src": "95616194"
+  "text": "Ein Hostname, zum Beispiel example.org. Die Plattform liest das Zertifikat; zwei Wochen bevor es abläuft, wird der Punkt gelb.",
+  "src": "4a5c2ab0"
  },
  "services.help.url": {
   "text": "Die Adresse, die die Plattform öffnen soll, https://… Erwartet wird eine Antwort mit einem Status unter 400. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse sehen. Schreib keine Passwörter und keine Schlüssel hinein.",

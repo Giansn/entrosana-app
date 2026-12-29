@@ -1,4 +1,4 @@
-<!-- i18n-src: 0199908d -->
+<!-- i18n-src: 15ac3321 -->
 # Module und Punkte
 
 Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten. Diese Seite beschreibt das Bearbeiten, die Beitragenden, die Punkte, die Suche und die öffentlichen Angaben zum Katalog.
@@ -22,7 +22,7 @@ Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten
 
 | Feld | Regel |
 |---|---|
-| `title` | 3 bis 120 Zeichen |
+| `title` | 3 bis 160 Zeichen |
 | `who` | bis 160 |
 | `lede` | bis 300 |
 | `about` | bis 4’000 |
@@ -30,7 +30,9 @@ Veröffentlichte Module sind Einträge im Katalog, an denen Beitragende arbeiten
 | `state` | `idea`, `development` oder `finished` |
 | `meta` | bis 160; eine leere Zeichenfolge leert das Feld |
 | `facts` | bis zu 12 Paare `[label, value]`, Bezeichnung bis 60, Wert bis 200; Paare mit einer leeren Seite fallen weg |
-| `gets` | bis zu 8 Zeilen |
+| `gets` | bis zu 8 Zeilen, je bis 200 Zeichen |
+
+Ist ein Text länger als erlaubt, ist die Antwort 400, und nichts ändert sich.
 
 ```bash
 curl -X PATCH https://entrosana.app/api/me/modules/values-and-community -H "Authorization: Bearer $T" -H "Content-Type: application/json" \

@@ -11,7 +11,7 @@
   var I = window.I18N, t = I.t, tn = I.tn;
   var host = document.getElementById("request");
   if (!host) return;
-  var q = new URLSearchParams(location.search), uid = 0, out, PHONE = "077 529 73 01", TEL = "tel:+41775297301";
+  var q = new URLSearchParams(location.search), uid = 0, out, PHONE = "+41 77 529 73 01", TEL = "tel:+41775297301";
   var KINDS = ["module", "track", "tool", "service", "contribute", "report", "other"];
   // Anzeige der Arten; der Wert (KINDS) geht unverändert an den Server.
   function kindLabel(k) {

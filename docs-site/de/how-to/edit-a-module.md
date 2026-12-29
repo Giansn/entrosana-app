@@ -1,4 +1,4 @@
-<!-- i18n-src: d9e7f978 -->
+<!-- i18n-src: 9b0aa190 -->
 # Veröffentlichtes Modul ändern
 
 Alle, die bei einem Modul als Beitragende aufgeführt sind, können es ändern. Änderungen sind sofort öffentlich, und das Modul zeigt, wann es zuletzt geändert wurde.
@@ -13,7 +13,7 @@ Alle, die bei einem Modul als Beitragende aufgeführt sind, können es ändern. 
 
 | Feld | Grenze |
 |---|---|
-| Titel | 3 bis 120 Zeichen |
+| Titel | 3 bis 160 Zeichen |
 | Eine Zeile unter dem Titel | 160 |
 | Einleitungssatz | 300 |
 | Worum es geht | 4’000 |
@@ -21,7 +21,9 @@ Alle, die bei einem Modul als Beitragende aufgeführt sind, können es ändern. 
 | Status | erst eine Idee, noch in Entwicklung, fertig |
 | Fusszeile | 160 |
 | Eckdaten | bis zu 12 Paare aus Bezeichnung (60) und Wert (200) |
-| Was du erhältst | bis zu 8 Zeilen |
+| Was du erhältst | bis zu 8 Zeilen, je bis 200 Zeichen |
+
+Ein zu langer Text wird nicht abgeschnitten: Die Seite sagt, welcher es ist, und speichert nichts, bis du ihn gekürzt hast.
 
 Den Bereich, die Links zu Dateien und die Webadresse kannst du hier nicht ändern; schreib dem Team, wenn ein Modul im falschen Bereich steht oder ein Link nicht mehr stimmt.
 

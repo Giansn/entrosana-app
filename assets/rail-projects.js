@@ -57,7 +57,7 @@
       a.className = "navitem" + (id === s.active ? " is-on" : "");
       a.href = "/project?p=" + encodeURIComponent(id);
       a.appendChild(document.createElement("span")).className = "pdot";
-      var nm = document.createElement("span"); nm.className = "navitem__t"; nm.textContent = p.name || t("rail.projectUntitled", "Untitled"); a.appendChild(nm);   // Ellipse statt abgeschnittenem Zähler (2026-09-09)
+      var nm = document.createElement("span"); nm.className = "navitem__t"; nm.textContent = p.name || t("rail.projectUntitled", "Untitled"); a.appendChild(window.I18N ? window.I18N.asEnglish(nm) : nm);   // Ellipse statt abgeschnittenem Zähler (2026-09-09)
       var cnt = document.createElement("span");
       cnt.className = "cnt";
       cnt.textContent = done + "/" + tasks.length;

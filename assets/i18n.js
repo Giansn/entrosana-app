@@ -123,10 +123,11 @@
   }
   // Text aus Skripten: Übersetzung, sonst das mitgegebene Englisch, sonst der Schlüssel; nie leer.
   function t(key, fallback, vars) { return fill(lookup(key, fallback) || fallback || key, vars); }
-  // Zahl: für en wie bisher String(n), sonst in der Schreibweise der Sprache.
+  // Zahl: für en wie bisher String(n), sonst in der Schreibweise der Sprache. Spanisch ohne Zeichen zwischen den Tausendern (2026-12-29): «4,000»
+  // liest sich in vielen Ländern als vier, und die festen Texte schreiben 4000.
   function num(n, opts) {
     if (lang === "en" || typeof n !== "number" || !isFinite(n)) return String(n);
-    try { return new Intl.NumberFormat(locale, opts).format(n); } catch (e) { return String(n); }
+    try { return new Intl.NumberFormat(locale, Object.assign({ useGrouping: lang !== "es" }, opts)).format(n); } catch (e) { return String(n); }
   }
   // Mehrzahl: key.one / key.other (de, es); Englisch wie bisher n === 1. {count} ist die Zahl.
   var rules = null;
@@ -166,7 +167,18 @@
   // in ein Element, mit seiner Sprache, damit eine Vorlesestimme ihn nicht in der der Seite liest, und mit seiner Schreibrichtung.
   function textIn(x, key, l) { var v = (x.texts || {})[l || lang] || {}; return v[key] ? { text: v[key], lang: l || lang } : { text: (x.profile || {})[key] || "", lang: x.text_lang || "" }; }
   function put(n, x) { n.textContent = x.text; n.setAttribute("lang", x.lang); n.dir = "auto"; return n; }
+  // Texte des Katalogs und der Checklisten, die es in der Sprache der Seite noch nicht gibt, stehen englisch da (2026-12-29, mit Spanisch: die der Module warten).
+  // asEnglish(n) sagt es am Element (lang="en"), damit eine Vorlesestimme sie nicht spanisch liest, und nimmt es weg, sobald dort etwas anderes steht; still(x) sagt es
+  // von einem Text allein. Was jemand selbst geschrieben hat, gehört nicht dazu: dessen Sprache kennt die Seite nicht.
+  var only = {};
+  function still(x) { return Object.prototype.hasOwnProperty.call(only, glatt(x)); }
+  function asEnglish(n) {
+    if (still(/^(INPUT|TEXTAREA)$/.test(n.tagName) ? n.value : n.textContent)) n.setAttribute("lang", "en"); else if (n.getAttribute("lang") === "en") n.removeAttribute("lang");
+    return n;
+  }
   function erased(x) { return x === "(erased)" ? t("me.erased", "(erased)") : x; }
+  // Zum Suchen: klein, und Akzente zählen nicht. Wer «modulo» oder «aleman» tippt, meint «Módulo» und «Alemán» (2026-12-29; der Dienst rechnet ebenso, plain in api/db.mjs).
+  function plain(x) { return String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   // Gehören zwei Anmeldungen demselben Konto? Eine Seite bleibt bei dem Konto, für das sie gezeichnet ist (2026-12-28). Wer sich in einem zweiten Tab selbst neu
   // anmeldet, hat eine andere Marke und dieselbe Nummer. Bis zum 27.12. legte /contribute/status Anmeldungen ohne Nummer ab, sie gelten noch: dort zählt die Adresse.
   function sameAccount(a, b) { return !!a && !!b && (a.token === b.token || (a.id && b.id ? a.id === b.id : !!a.email && a.email === b.email)); }
@@ -297,7 +309,7 @@
   function overlay(kind, data) {
     if (!dict || !data) return data;
     contentKeys(kind, data, function (key, english, parent, field) {
-      var v = lookup(key, glatt(english)); if (!v) return;
+      var v = lookup(key, glatt(english)); if (!v) { only[glatt(english)] = 1; return; }
       // Das Englische bleibt unsichtbar am Eintrag (parent.__en), damit die Suche auch englische Wörter findet.
       try { if (!parent.__en) Object.defineProperty(parent, "__en", { value: {}, enumerable: false }); parent.__en[field] = english; } catch (e) {}
       parent[field] = v;
@@ -529,6 +541,6 @@
   if (SUGGEST) domReady(function () { ready(offer); });
 
   window.I18N = { lang: lang, locale: lang === "en" ? undefined : locale, enabled: ENABLED.slice(), known: KNOWN.slice(), names: NAMES, hint: hint,
-                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, textIn: textIn, put: put, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
+                  t: t, tn: tn, said: said, sentence: sentence, area: area, erased: erased, plain: plain, textIn: textIn, put: put, still: still, asEnglish: asEnglish, sameAccount: sameAccount, otherAccount: otherAccount, num: num, date: date, local: local, ago: ago, apply: apply, ready: ready, set: pick, heard: heard, switcher: switcher,
                   typed: typed, sending: sending, contentKeys: contentKeys, hash: hash, book: book };
 })();

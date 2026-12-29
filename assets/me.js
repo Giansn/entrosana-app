@@ -20,7 +20,8 @@
   // in der Sprache selbst (dritte Stelle) bleibt immer.
   if (window.I18N && I18N.lang !== "en" && window.Intl && Intl.DisplayNames) try {
     var dn = new Intl.DisplayNames([I18N.locale || I18N.lang], { type: "language" });
-    LANGS = LANGS.map(function (l) { var n = null; try { n = dn.of(l[0]); } catch (e) {} return n && n !== l[0] ? [l[0], n, l[2]] : l; });
+    // Als Eintrag einer Liste gross: auf Spanisch heisst eine Sprache im Satz «alemán», in einer Liste «Alemán».
+    LANGS = LANGS.map(function (l) { var n = null; try { n = dn.of(l[0]); } catch (e) {} return n && n !== l[0] ? [l[0], n.charAt(0).toUpperCase() + n.slice(1), l[2]] : l; });
   } catch (e) { /* ältere Browser: englische Namen */ }
   function langByCode(c) { for (var i = 0; i < LANGS.length; i++) if (LANGS[i][0] === c) return LANGS[i]; return null; }
   function langName(c) { var l = langByCode(c); return l ? (l[2] || l[1]) : c; }
@@ -37,8 +38,9 @@
     // das Feld nennt sie (aria-controls) und den markierten Treffer (aria-activedescendant), und jeder Treffer sagt,
     // ob er markiert ist (aria-selected).
     list.id = "langpick-list-" + (++uid); list.setAttribute("aria-label", t("me.edit.langs", "Languages")); input.setAttribute("aria-controls", list.id);
-    function starts(l, q) { return l[1].toLowerCase().indexOf(q) === 0 || (l[2] || "").toLowerCase().indexOf(q) === 0 || l[0] === q; }
-    function contains(l, q) { return l[1].toLowerCase().indexOf(q) >= 0 || (l[2] || "").toLowerCase().indexOf(q) >= 0; }
+    var plain = I18N.plain;   // «espanol» findet «Español» (2026-12-29)
+    function starts(l, q) { return plain(l[1]).indexOf(q) === 0 || plain(l[2]).indexOf(q) === 0 || l[0] === q; }
+    function contains(l, q) { return plain(l[1]).indexOf(q) >= 0 || plain(l[2]).indexOf(q) >= 0; }
     var pick = { el: wrap, input: input, value: function () { return sel.slice(); }, set: function (codes) { sel = codes.slice(); render(); }, changed: null };   // changed ruft, wer wissen will, dass sich die Auswahl geändert hat (K1)
     function render() {
       chips.textContent = "";
@@ -48,11 +50,11 @@
       if (pick.changed) pick.changed();
     }
     function filter() {
-      var q = input.value.trim().toLowerCase(); list.textContent = ""; hi = -1; input.removeAttribute("aria-activedescendant");
+      var q = plain(input.value.trim()); list.textContent = ""; hi = -1; input.removeAttribute("aria-activedescendant");
       if (!q) { list.hidden = true; input.setAttribute("aria-expanded", "false"); return; }
       var free = LANGS.filter(function (l) { return sel.indexOf(l[0]) < 0; });
       // Ein einzelner Buchstabe: nur englische Namen mit diesem Anfang, damit unter S nicht «Albanian · Shqip» steht.
-      var m = q.length === 1 ? free.filter(function (l) { return l[1].toLowerCase().indexOf(q) === 0; }) : free.filter(function (l) { return starts(l, q); });
+      var m = q.length === 1 ? free.filter(function (l) { return plain(l[1]).indexOf(q) === 0; }) : free.filter(function (l) { return starts(l, q); });
       if (!m.length) m = free.filter(function (l) { return contains(l, q); });
       m.slice(0, q.length === 1 ? 60 : 12).forEach(function (l) { var b = el("button", "langpick__opt", langBoth(l)); b.type = "button"; b.setAttribute("role", "option"); b.id = list.id + "-" + l[0]; b.setAttribute("aria-selected", "false"); b.setAttribute("data-code", l[0]); b.addEventListener("click", function () { add(l[0]); }); list.appendChild(b); });
       // Eine listbox enthält nur Einträge: auch der Satz «kein Treffer» ist einer, einer, den man nicht wählen kann.
@@ -767,7 +769,7 @@
         ml.textContent = ""; var items = r.j.items || [];
         if (r.j.team) sm.insertBefore(el("p", "quiet", I18N.t("me.modules.team", "As the owner you can edit every module in the catalogue.")), ml);
         if (!items.length) { var np = el("p", "quiet"); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.before", "No published module under your name yet. "))); var npa = el("a", null, I18N.t("me.modules.empty.link", "Propose a module")); npa.href = "/contribute/submit"; np.appendChild(npa); np.appendChild(document.createTextNode(I18N.t("me.modules.empty.after", " to start one."))); ml.appendChild(np); return; }
-        items.forEach(function (m) { ml.appendChild(row(m.url, I18N.t("cat.modules." + m.slug + ".title", m.title), [I18N.area(m.area), I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || ""))); });
+        items.forEach(function (m) { var r = row(m.url, I18N.t("cat.modules." + m.slug + ".title", m.title), [I18N.area(m.area), I18N.tn("me.modules.points", m.points, "{count} point", "{count} points")].filter(Boolean).join(" · "), STATE[m.state] || m.state || "", /finished|available|running/.test(m.state || "")); I18N.asEnglish(r.firstChild); ml.appendChild(r); });
       }).catch(function () { ml.textContent = ""; ml.appendChild(el("p", "quiet", I18N.t("me.modules.unreachable", "The platform's server is not reachable; the list waits."))); });
     }
 

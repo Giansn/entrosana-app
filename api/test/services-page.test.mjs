@@ -24,9 +24,9 @@ const TEAM_FORM = "Checks that connect from our server are for the team at prese
 const TEAM_ROW = "Not checked at present: checks that connect from our server are for the team.";
 const TEAM_INFO = "At present the first way, a check that connects from our server, is for the platform's team. The second, the heartbeat, works for every account.";
 // Die Seite mit der Antwort der Schnittstelle; sent sammelt, was das Formular abschickt.
-const open = async (answer, sent = [], words = null) => {
+const open = async (answer, sent = [], words = null, no = null) => {
   const p = await page({ script: "assets/services-ui.js", hosts: ["svc-ui"], prepare: formFromPage, store: answer ? signedIn : {}, words, api: {
-    "GET /api/me/services": () => [200, answer], "POST /api/me/services": (r) => { sent.push(r.body); return [200, { ok: true, item: item({ id: 9, kind: "webhook", name: r.body.name, state: "wait", status: "waiting for the first heartbeat" }), hook_url: "https://entrosana.app/api/hooks/abcdefghijklmnopqrstuv" }]; } } });
+    "GET /api/me/services": () => [200, answer], "POST /api/me/services": (r) => { sent.push(r.body); return no ? [400, no] : [200, { ok: true, item: item({ id: 9, kind: "webhook", name: r.body.name, state: "wait", status: "waiting for the first heartbeat" }), hook_url: "https://entrosana.app/api/hooks/abcdefghijklmnopqrstuv" }]; } } });
   const dlg = p.body.querySelector("#svc-add");
   return { p, dlg, kinds: () => dlg.querySelectorAll("#svc-kind option").map((o) => o.getAttribute("value")), hub: () => dlg.querySelector("#svc-dir [data-dir='hub']"),
     dir: () => dlg.querySelector("#svc-dir .is-on").getAttribute("data-dir"), note: () => dlg.querySelectorAll(".svc__team").map((n) => n.textContent),
@@ -72,6 +72,16 @@ test("seite: ein konto, dem prüfungen vom server aus nicht offenstehen, bekommt
   // Die Erklärung hinter dem (i) sagt es auch, und nennt die Schritte zur Wahl der Richtung nicht.
   const info = v.p.body.querySelector(".svc__infodlg").textContent;
   assert.ok(info.includes(TEAM_INFO)); assert.doesNotMatch(info, /Choose the direction|If the platform checks it/); assert.match(info, /If it reports to the platform:/);
+});
+
+// Bis 29.12.2026 schnitt der Dienst ab, was zu lang war, und das Fenster schloss sich. Eine Grenze im Feld täte dasselbe beim Einfügen, noch bevor der Dienst den Text sieht.
+test("seite: ein zu langer name geht ganz hinaus; die absage steht als satz im fenster, und was getippt ist, bleibt", async () => {
+  const sent = [], long = "n".repeat(81), what = "w".repeat(161), v = await open({ items: [], team: false, machine: null, kinds: ["webhook"], outbound: false, ...LISTS }, sent, null,
+    { error: "the name has at most 80 characters", say: { key: "msg.link.long", text: "{what} has at most {n} characters", vars: { what: { key: "msg.at.name", text: "the name" }, n: 80 } } });
+  v.add(); const name = v.dlg.querySelector("#svc-name"), serves = v.dlg.querySelector("#svc-what"); assert.deepEqual([name.getAttribute("maxlength"), serves.getAttribute("maxlength")], [null, null]);
+  name.value = long; serves.value = what; v.dlg.querySelector("[data-act='svc-save']").click(); await v.p.settle();
+  assert.deepEqual(sent.map((b) => [b.name, b.what]), [[long, what]]); assert.equal(v.dlg.querySelector(".svc__msg").textContent, "The name has at most 80 characters.");
+  assert.deepEqual([v.dlg.open, name.value, serves.value], [true, long, what]);
 });
 
 test("seite: dem team, und jedem konto, dem die antwort es nennt, steht jede art zur wahl", async () => {

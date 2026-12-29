@@ -1,4 +1,4 @@
-<!-- i18n-src: 01c92f50 -->
+<!-- i18n-src: 39b275b0 -->
 # Konten und Profile
 
 Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, seinen Bewerbungen und Einladungen. Alle Aufrufe brauchen ein Bearer-Token, ausser sie sind als «ohne Token» bezeichnet.
@@ -38,7 +38,7 @@ Alles zum angemeldeten Konto, zu seiner öffentlichen Seite, seinem Journal, sei
 | `contact` | eine E-Mail-Adresse für die öffentliche Seite und nichts dahinter, also kein `?subject=…` und kein `?cc=…`; eine Adresse bei entrosana ist dem Team vorbehalten, und ein Wort, das zwei Alphabete mischt, wird abgelehnt wie bei einem Namen |
 | `website` | eine Adresse mit `https://`, nach der Regel für `url` bei einem Link unter [Portfolio, Links, Arbeiten, Abschnitte und Art der Seite](#portfolio-links-arbeiten-abschnitte-und-art-der-seite) |
 | `langs` | ein Array mit Sprachcodes aus der Liste der entrosana-Plattform |
-| `ui_lang` | die Sprache, in der du die Plattform liest, `en` oder `de`; auch die Mails an dich kommen in dieser Sprache. Auch `es` wird angenommen; spanische Texte fehlen aber noch, und die Mails an dich kommen dann auf Englisch. Eine leere Zeichenfolge löscht die Wahl, und bei der nächsten Anmeldung übernimmt das Konto die Sprache der Seite |
+| `ui_lang` | die Sprache, in der du die Plattform liest, `en`, `de` oder `es`; auch die Mails an dich kommen in dieser Sprache. Eine leere Zeichenfolge löscht die Wahl, und bei der nächsten Anmeldung übernimmt das Konto die Sprache der Seite |
 | `public_page` | `true` oder `false`: ob es deine öffentliche Seite gibt. Bei einem neuen Konto ausgeschaltet, bis du `true` sendest; bei jedem anderen Wert ist die Antwort 400 |
 
 ```bash

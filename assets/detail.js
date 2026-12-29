@@ -21,6 +21,7 @@
     if (text != null) n.textContent = text;
     return n;
   }
+  function own(tag, cls, text) { return I.asEnglish(el(tag, cls, text)); }   // ein Text des Eintrags selbst: steht er noch englisch da, sagt es das Element (i18n.js)
   function block() { var s = el("section", "block hair"); host.appendChild(s); return s; }
   function fsClass(key) {
     if (!e) return "";
@@ -49,11 +50,11 @@
   var crumb = document.querySelector(".crumb");
   if (crumb) {
     crumb.textContent = "";
-    var up = el("a", "crumb__up", data.title);
+    var up = own("a", "crumb__up", data.title);
     up.href = "/" + section;
     crumb.appendChild(up);
     crumb.appendChild(document.createTextNode(" ")); crumb.appendChild(el("i", null, "/")); crumb.appendChild(document.createTextNode(" "));   // <i> wie auf den anderen Seiten: am Tablet fällt es mit dem Namen weg (app.css)
-    crumb.appendChild(el("b", null, e.title));
+    crumb.appendChild(own("b", null, e.title));
   }
 
   // Kopf
@@ -63,7 +64,7 @@
   back2.href = "/" + section;
   b1.appendChild(back2);
   var head = el("div", "mcard__head");
-  head.appendChild(el("span", "chip chip--head", trackName));
+  head.appendChild(own("span", "chip chip--head", trackName));
   var STATE = { finished: ["note--ok", I.t("detail.state.finished", "finished")], available: ["note--ok", I.t("detail.state.finished", "finished")], running: ["note--ok", I.t("detail.state.running", "running")],
                 development: ["note--dev", I.t("detail.state.development", "still in development")], idea: ["note--idea", I.t("detail.state.idea", "only an idea")] };
   if (STATE[e.state]) {
@@ -73,8 +74,8 @@
     head.appendChild(led);
   }
   b1.appendChild(head);
-  b1.appendChild(el("h1", "work__h" + fsClass("title"), e.title));
-  if (e.who) b1.appendChild(el("p", "mod__who" + fsClass("who"), e.who));
+  b1.appendChild(own("h1", "work__h" + fsClass("title"), e.title));
+  if (e.who) b1.appendChild(own("p", "mod__who" + fsClass("who"), e.who));
   if (e.by) {
     var byText = function (name) { return I.t("detail.by", "Contributed by {name}", { name: name }) + (e.updated ? " · " + I.t("detail.lastUpdate", "last update {date}", { date: I.date(e.updated, "day", e.updated) }) : ""); };
     var byLine = el("p", "mod__by", byText(e.by)); b1.appendChild(byLine);
@@ -86,7 +87,7 @@
       byLine.textContent = byText(l.map(function (p) { return p.kind === "organisation" ? I.t("name.organisation", "{name} (organisation)", { name: p.name }) : p.name; }).filter(Boolean).join(", "));
     }).catch(function () { /* ohne Antwort bleibt der Name aus dem Katalog */ });
   }
-  b1.appendChild(el("p", "mod__lede" + fsClass("lede"), e.lede));
+  b1.appendChild(own("p", "mod__lede" + fsClass("lede"), e.lede));
   if (e.draft) {
     b1.appendChild(el("p", "draftnote",
       I.t("detail.draftNote", "Draft page — the wording below is a placeholder until it is replaced.")));
@@ -102,10 +103,10 @@
     e.downloads.forEach(function (g) { g.files.forEach(function (f) { try { var h = new URL(f[1], location.href).host; if (h && hosts.indexOf(h) < 0) hosts.push(h); } catch (x) { /* keine Adresse */ } }); });
     if (hosts.length) bd.appendChild(el("p", "work__sub measure", I.t("detail.downloads.where", "The files sit on {hosts}.", { hosts: hosts.join(", ") })));
     e.downloads.forEach(function (g) {
-      bd.appendChild(el("p", "dl__lang", g.lang));
+      bd.appendChild(own("p", "dl__lang", g.lang));
       var row = el("div", "actions");
       g.files.forEach(function (f, i) {
-        var a = el("a", i ? "btn btn--ghost" : "btn", f[0]);
+        var a = own("a", i ? "btn btn--ghost" : "btn", f[0]);
         a.href = f[1];
         row.appendChild(a);
       });
@@ -118,8 +119,8 @@
   if ((e.about && e.about.trim()) || e.note) {
     var b2 = block();
     b2.appendChild(el("span", "eyebrow", I.t("detail.about.eyebrow", "What it is")));
-    if (e.about && e.about.trim()) b2.appendChild(el("p", "measure" + (e.draft ? " draft" : "") + fsClass("about"), e.about));
-    if (e.note) b2.appendChild(el("p", "hint" + fsClass("note"), e.note));
+    if (e.about && e.about.trim()) b2.appendChild(own("p", "measure" + (e.draft ? " draft" : "") + fsClass("about"), e.about));
+    if (e.note) b2.appendChild(own("p", "hint" + fsClass("note"), e.note));
   }
 
   // Eckdaten
@@ -129,8 +130,8 @@
     var dl = el("dl", "facts" + (e.draft ? " draft" : ""));
     e.facts.forEach(function (p) {
       var d = el("div");
-      d.appendChild(el("dt", null, p[0]));
-      d.appendChild(el("dd", null, p[1]));
+      d.appendChild(own("dt", null, p[0]));
+      d.appendChild(own("dd", null, p[1]));
       dl.appendChild(d);
     });
     b3.appendChild(dl);
@@ -143,14 +144,14 @@
     var b4 = block();
     b4.appendChild(el("span", "eyebrow", I.t("detail.steps.eyebrow", "How it is prepared")));
     var folds = el("div", "folds"), fold = el("details", "fold"), sm = el("summary");
-    sm.appendChild(el("b", null, "1. " + seed.steps[0].t));
+    var first = el("b", null, "1. "); first.appendChild(own("span", null, seed.steps[0].t)); sm.appendChild(first);
     sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step · your ticks stay in this browser", "{count} steps · your ticks stay in this browser")));
     fold.appendChild(sm);
     var ol = el("ol", "steps fold__body");
     seed.steps.forEach(function (s) {
       var li = el("li");
-      li.appendChild(el("b", null, s.t));
-      li.appendChild(el("span", null, s.n));
+      li.appendChild(own("b", null, s.t));
+      li.appendChild(own("span", null, s.n));
       ol.appendChild(li);
     });
     fold.appendChild(ol); folds.appendChild(fold); b4.appendChild(folds);
@@ -161,7 +162,7 @@
     var b5 = block();
     b5.appendChild(el("span", "eyebrow", I.t("detail.gets.eyebrow", "What you get")));
     var ul = el("ul", "measure" + (e.draft ? " draft" : ""));
-    e.gets.forEach(function (g) { ul.appendChild(el("li", null, g)); });
+    e.gets.forEach(function (g) { ul.appendChild(own("li", null, g)); });
     b5.appendChild(ul);
   }
 
@@ -222,9 +223,9 @@
     others.forEach(function (o) {
       var a = el("a", "mcard");
       a.href = "/" + section + "/" + o.slug;
-      a.appendChild(el("p", "mcard__t", o.title));
+      a.appendChild(own("p", "mcard__t", o.title));
       // Die kurze Kennzeile, nicht die lange Einleitung (2026-10-31: die drei Gebietsabsätze standen sonst auf jeder Seite nochmals).
-      if (o.who || o.meta) a.appendChild(el("p", "mcard__who", o.who || o.meta));
+      if (o.who || o.meta) a.appendChild(own("p", "mcard__who", o.who || o.meta));
       grid.appendChild(a);
     });
     b7.appendChild(grid);

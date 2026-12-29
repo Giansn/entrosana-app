@@ -11,7 +11,7 @@ You have things that must keep running: a school server, a shared folder, a back
 | address | a web address, `https://…` | opens it and expects an answer below 400 |
 | MCP | the streamable HTTP endpoint of an MCP server | sends `initialize` and `tools/list` and counts the tools; a server behind a key shows as «needs sign-in» |
 | port | `host:port` | checks that the port answers |
-| certificate | a host name | reads the TLS certificate and warns two weeks before it expires |
+| certificate | a host name | reads the TLS certificate; the dot turns amber two weeks before it expires |
 
 **Your service reports to the platform.** For things the platform cannot reach itself: a machine inside your network, a cron job, a backup script. The platform gives you a secret web address. Your job calls it every time it runs. While the calls keep coming, the dot stays green. When they stop for longer than the interval, it turns amber, and the list says «late»; after twice the interval it says «silent». This is a heartbeat.
 

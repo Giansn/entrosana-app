@@ -63,6 +63,12 @@ test("suche: sie findet wörter am ende einer beschreibung, andere endungen, zus
   assert.match(says.textContent, /^Nothing matches «quarz» yet\./);
 });
 
+// Auf Spanisch steht in den meisten Titeln ein Akzent, und viele tippen ihn nicht (2026-12-29): gefunden wurde so ein Titel, aber hinter allem, worin das Wort nur vorkommt.
+test("suche: wer ohne akzent tippt, sieht den titel mit akzent zuerst, und umgekehrt", async () => {
+  const { type, rows } = await open({ modules: { list: [{ slug: "a", title: "Notas", lede: "Para los modulos y para la contraseña." }, { slug: "b", title: "Módulos de otoño", lede: "" }, { slug: "c", title: "El módulo", lede: "" }] } }), found = async (q) => { await type(q); return rows().map((r) => String(r.href)).filter((h) => /^\/modules\//.test(h)); };
+  for (const [q, want] of [["modulos", ["/modules/b", "/modules/a", "/modules/c"]], ["Módulos", ["/modules/b", "/modules/a", "/modules/c"]], ["otono", ["/modules/b"]], ["contrasena", ["/modules/a"]], ["notás", ["/modules/a"]]]) assert.deepEqual(await found(q), want, q);
+});
+
 test("suche: jede gruppe von treffern sagt, was sie ist", async () => {
   const { list } = await open(); const groups = list.querySelectorAll(".palette__group");
   assert.ok(groups.length > 0); for (const g of groups) { assert.equal(g.getAttribute("role"), "group"); assert.equal(g.getAttribute("aria-label"), g.querySelector(".eyebrow").textContent); }

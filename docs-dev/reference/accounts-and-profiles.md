@@ -37,7 +37,7 @@ Everything about the signed-in account, its public page, journal, applications a
 | `contact` | an e-mail address for the public page and nothing after it, so no `?subject=…` or `?cc=…`; one at entrosana is for the team, and a word that mixes two alphabets is refused as in a name |
 | `website` | an `https://` address, by the rule for a link's `url` in [Portfolio: button, links, works, sections, kind of page](#portfolio-button-links-works-sections-kind-of-page) |
 | `langs` | an array of language codes from the entrosana platform's list |
-| `ui_lang` | the language you read the platform in, `en` or `de`; your mails come in it too. `es` is accepted as well, but there are no Spanish texts yet: your mails then come in English. An empty string clears the choice, and at the next sign-in the account takes the language of the page |
+| `ui_lang` | the language you read the platform in, `en`, `de` or `es`; your mails come in it too. An empty string clears the choice, and at the next sign-in the account takes the language of the page |
 | `public_page` | `true` or `false`: whether your public page exists. Off for a new account until you send `true`; anything but a boolean answers 400 |
 
 ```bash

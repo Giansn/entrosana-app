@@ -71,5 +71,5 @@ test("suche: gross und klein und akzente zählen nicht, bei personen, einträgen
   for (const q of ["%%", "__", "_zlem", "z%m"]) assert.deepEqual([people(q), journal(q), modules(q)], [[], [], []], "«" + q + "» steht für sich selbst, nicht für irgendein Zeichen");
   // Dieselbe Regel wie im Fenster, Zeichen für Zeichen.
   const read = (rel, rx) => rx.exec(readFileSync(new URL("../../" + rel, import.meta.url), "utf8"))[1], rule = read("api/db.mjs", /export const plain = \(x\) => ([^;]+);/);
-  assert.equal(rule, read("assets/search.js", /function plain\(x\) \{ return ([^;]+); \}/)); db.close();
+  assert.equal(rule, read("assets/i18n.js", /function plain\(x\) \{ return ([^;]+); \}/)); db.close();
 });

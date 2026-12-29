@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import { open } from "./db.mjs";
 import { append as auditAppend, verify as auditVerify } from "./audit.mjs";
 import { can, rolesOf } from "./policy.mjs";
-import { validate as validateContribution, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox, PUBLIC_MAIL } from "./contributions.mjs";
+import { validate as validateContribution, LIMITS as TEXT, actionFor, publishChecks, EMAIL, linkIn, webAddressIn, plainLinkIn, looksLike, line, lines, borrowedName, borrowedMailbox, PUBLIC_MAIL } from "./contributions.mjs";
 import { appendEntry, removeEntry, updateEntry as updateCatalogueEntry, entryFor, readCatalogue } from "./publish.mjs";
 import { takeBack } from "./gate.mjs";
 import { exportPieces, dormantSweep, confirmFromChain } from "./maintenance.mjs";
@@ -43,7 +43,7 @@ const LOG = process.env.LOG || join(process.env.HOME || HERE, ".sygnif", "logs",
 const PUBLIC = process.env.PUBLIC_ORIGIN || "https://entrosana.app";
 const INBOX = process.env.INBOX || "sygnif@entrosana.com";   // Postfach der Beitragenden, sortiert von sygnif
 const INFO = process.env.INFO_INBOX || "info@entrosana.com";   // Anfragen: Module, Tracks, Werkzeuge, Dienste
-const PHONE = "077 529 73 01";
+const PHONE = "+41 77 529 73 01";
 const REQUEST_KINDS = ["module", "track", "tool", "service", "report", "contribute", "other"];   // report/contribute (2026-09-09): zu einem Modul, gehen an sygnif@
 const MAIL = process.env.MAIL_SEND || join(HERE, "..", "tools", "mail-send.py");
 const BODY_CAP = 256 * 1024;  // Kette eines Geräts als Hashes passt hinein
@@ -143,6 +143,9 @@ async function sendPieces(ctx, pieces, extra = {}) {
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 // Ein Textfeld aus dem Rumpf: ohne Rand, höchstens max Zeichen; fehlt es, leer.
 const str = (v, max) => String(v == null ? "" : v).trim().slice(0, max);
+// Dasselbe für einen Text, der gespeichert wird und den jemand geschrieben hat (29.12.2026): ist er länger als erlaubt, sagt die Absage, welcher es ist. Bis dahin
+// fehlte sein Ende, und niemand erfuhr es. what steht in messages.mjs unter msg.at.
+const whole = (v, max, what) => { const s = String(v == null ? "" : v).trim(); if (s.length > max) throw new HttpError(400, `${what} has at most ${max} characters`); return s; };
 // Dasselbe einzeilig: für Namen, Betreff und die Kopfzeilen eines Briefs. Seit 2026-12-27 (Audit Fund 6) für jeden
 // Namen, nicht nur im Kontaktformular: ein Name mit Zeilenumbrüchen schrieb sonst ganze Absätze in einen Brief.
 // line(): eine Zeile ohne Steuerzeichen, seit der zweiten Runde (C10) aus contributions.mjs.
@@ -578,8 +581,9 @@ patterns.push([/^\/api\/contributions\/(\d{1,12})$/, {
     if (!can(ctx.actor, action, asResource(c))) throw new HttpError(ctx.actor ? 403 : 401, "not allowed");
     // «reviewing» ist ein Schritt, kein Entscheid (2026-12-27, Textprüfung T11): es geht kein Brief hinaus, also braucht es
     // keinen Grund, und ein mitgeschickter wird nicht aufbewahrt. Vorher stand er auf der Statusseite der Person.
-    const step = target === "reviewing", reason = step ? "" : String(body.reason || "").trim().slice(0, 2000);
+    const step = target === "reviewing", reason = step ? "" : String(body.reason || "").trim();
     if (!step && (action === "decide" || action === "publish") && reason.length < 3) throw new HttpError(400, "reason required");
+    if (reason.length > TEXT.reason) throw new HttpError(400, `the reason has at most ${TEXT.reason} characters`);
     const now = new Date().toISOString();
 
     if (target === "published") {
@@ -677,21 +681,21 @@ patterns.push([/^\/api\/me\/modules\/([a-z0-9-]{1,80})$/, {
     moduleAccess(ctx, slug);
     notOnHold(ctx, "you cannot change the text of a published module");
     const body = await readJson(ctx.req), fields = {};
-    if (body.title !== undefined) { const v = str(body.title, 120); if (v.length < 3) throw new HttpError(400, "title too short"); fields.title = v; }
-    if (body.who !== undefined) fields.who = str(body.who, 160);
-    if (body.lede !== undefined) fields.lede = str(body.lede, 300);
-    if (body.about !== undefined) fields.about = str(body.about, 4000);
-    if (body.note !== undefined) fields.note = str(body.note, 2000) || null;
+    if (body.title !== undefined) { const v = whole(body.title, TEXT.title[1], "the title"); if (v.length < 3) throw new HttpError(400, "title too short"); fields.title = v; }   // dieselbe Grenze wie beim Vorschlagen
+    if (body.who !== undefined) fields.who = whole(body.who, 160, "the line under the title");
+    if (body.lede !== undefined) fields.lede = whole(body.lede, 300, "the lead sentence");
+    if (body.about !== undefined) fields.about = whole(body.about, 4000, "the text under «What it is»");
+    if (body.note !== undefined) fields.note = whole(body.note, 2000, "the closing note") || null;
     if (body.state !== undefined) { if (!MODULE_STATES.includes(body.state)) throw new HttpError(400, "state unknown"); fields.state = body.state; }
-    if (body.meta !== undefined) fields.meta = str(body.meta, 160) || null;
+    if (body.meta !== undefined) fields.meta = whole(body.meta, 160, "the footer line") || null;
     if (body.facts !== undefined) {   // Paare [Beschriftung, Wert], höchstens zwölf
       if (!Array.isArray(body.facts) || body.facts.length > 12) throw new HttpError(400, "facts: up to 12 pairs");
-      const facts = body.facts.map(f => Array.isArray(f) ? [str(f[0], 60), str(f[1], 200)] : null).filter(f => f && f[0] && f[1]);
+      const facts = body.facts.map((f, i) => Array.isArray(f) ? [whole(f[0], 60, `fact ${i + 1}: the label`), whole(f[1], 200, `fact ${i + 1}: the value`)] : null).filter(f => f && f[0] && f[1]);
       fields.facts = facts.length ? facts : null;
     }
     if (body.gets !== undefined) {   // Zeilen «what you get», höchstens acht
       if (!Array.isArray(body.gets) || body.gets.length > 8) throw new HttpError(400, "gets: up to 8 lines");
-      const gets = body.gets.map(g => str(g, 200)).filter(Boolean);
+      const gets = body.gets.map((g, i) => whole(g, 200, `line ${i + 1} under «What you get»`)).filter(Boolean);
       fields.gets = gets.length ? gets : null;
     }
     if (!Object.keys(fields).length) throw new HttpError(400, "nothing to change");
@@ -895,7 +899,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   // an einen Nameserver.
   const p = parseCheck(body.check);
   if (p.kind && p.kind !== "webhook" && !svcOutbound(ctx.actor.roles)) throw new HttpError(403, SVC_TEAM_ONLY);
-  const name = str(body.name, 80); if (name.length < 2) throw new HttpError(400, "name too short");
+  const name = whole(body.name, 80, "the name"), what = whole(body.what, 160, "the text under «What it serves»") || null; if (name.length < 2) throw new HttpError(400, "name too short");
   if (p.error) throw new HttpError(400, p.error);
   const owner = ctx.actor.roles.has("owner");
   if (p.host) { const g = await guardTarget(p.host, owner); if (g) throw new HttpError(400, g); }
@@ -912,7 +916,7 @@ routes.set("POST /api/me/services", async (ctx) => {
   let hook = null, hookHash = null;
   if (p.kind === "webhook") { hook = newToken(); hookHash = sha(hook); }
   const id = db.prepare(`INSERT INTO services(actor_id, name, what, grp, place, kind, target, hook_hash, interval_min, created, updated)
-                         VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(ctx.actor.id, name, str(body.what, 160) || null, grp, place, p.kind, p.target, hookHash, interval, now, now).lastInsertRowid;
+                         VALUES (?,?,?,?,?,?,?,?,?,?,?)`).run(ctx.actor.id, name, what, grp, place, p.kind, p.target, hookHash, interval, now, now).lastInsertRowid;
   auditAppend(db, { kind: "service.add", actor_id: ctx.actor.id, resource: "service:" + id, text: `${p.kind} service added` });   // Kette pseudonym (2026-10-31): kein Dienstname (Freitext) in der Kette
   const r = db.prepare("SELECT * FROM services WHERE id = ?").get(id);
   await svcCheckAndStore(r);
@@ -926,8 +930,8 @@ patterns.push([/^\/api\/me\/services\/(\d{1,12})$/, {
     const r = svcOf(ctx, id);
     if (r.kind !== "webhook" && !svcOutbound(ctx.actor.roles)) throw new HttpError(403, SVC_TEAM_ONLY);   // entfernen darf das Konto ihn weiterhin
     const body = await readJson(ctx.req);
-    const name = body.name !== undefined ? str(body.name, 80) : r.name; if (name.length < 2) throw new HttpError(400, "name too short");
-    const what = body.what !== undefined ? (str(body.what, 160) || null) : r.what;
+    const name = body.name !== undefined ? whole(body.name, 80, "the name") : r.name; if (name.length < 2) throw new HttpError(400, "name too short");
+    const what = body.what !== undefined ? (whole(body.what, 160, "the text under «What it serves»") || null) : r.what;
     const grp = body.group !== undefined && SVC_GROUPS.includes(body.group) ? body.group : r.grp;
     const place = body.place !== undefined && SVC_PLACES.includes(body.place) ? body.place : r.place;
     const interval = body.interval !== undefined && SVC_INTERVALS.includes(Number(body.interval)) ? Number(body.interval) : r.interval_min;

@@ -12,7 +12,7 @@ Every contributor of a module can edit it. Changes are live at once and stamp th
 
 | Field | Limit |
 |---|---|
-| Title | 3 to 120 characters |
+| Title | 3 to 160 characters |
 | One line under the title | 160 |
 | Lead sentence | 300 |
 | What it is | 4000 |
@@ -20,7 +20,9 @@ Every contributor of a module can edit it. Changes are live at once and stamp th
 | State | only an idea, still in development, finished |
 | Footer line | 160 |
 | Facts | up to 12 pairs of label (60) and value (200) |
-| What you get | up to 8 lines |
+| What you get | up to 8 lines, each up to 200 characters |
+
+A text that is too long is not cut off: the page says which one it is, and nothing is saved until you shorten it.
 
 The area, the links to files and the web address cannot be changed here; ask the team if a module sits in the wrong area or a link no longer works.
 

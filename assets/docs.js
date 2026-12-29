@@ -3,6 +3,7 @@
 (function () {
   "use strict";
   var t = window.I18N ? I18N.t : function (k, f, v) { return String(f).replace(/\{(\w+)\}/g, function (m, x) { return v && v[x] != null ? v[x] : m; }); };
+  var plain = window.I18N ? I18N.plain : function (x) { return String(x || "").toLowerCase(); };   // zum Suchen: Akzente zählen nicht
   document.querySelectorAll(".code__copy").forEach(function (b) {
     b.addEventListener("click", function () {
       var pre = b.parentNode.querySelector("pre"); if (!pre || !navigator.clipboard) return;
@@ -35,14 +36,14 @@
     box.hidden = false;
   }
   q.addEventListener("input", function () {
-    var s = q.value.trim().toLowerCase(); if (s.length < 2) { box.hidden = true; return; }
+    var s = plain(q.value.trim()); if (s.length < 2) { box.hidden = true; return; }
     load().then(function (i) {
       var out = [];
       i.forEach(function (p) {
-        var head = (p.heads || []).filter(function (h) { return h.toLowerCase().indexOf(s) >= 0; })[0];
-        if (p.title.toLowerCase().indexOf(s) >= 0) out.push({ path: p.path, title: p.title, group: p.group });
+        var head = (p.heads || []).filter(function (h) { return plain(h).indexOf(s) >= 0; })[0];
+        if (plain(p.title).indexOf(s) >= 0) out.push({ path: p.path, title: p.title, group: p.group });
         else if (head) out.push({ path: p.path, title: p.title, group: p.group, head: head });
-        else if ((p.text || "").toLowerCase().indexOf(s) >= 0) out.push({ path: p.path, title: p.title, group: p.group });
+        else if (plain(p.text).indexOf(s) >= 0) out.push({ path: p.path, title: p.title, group: p.group });
       });
       show(out);
     }).catch(function () { box.hidden = true; });

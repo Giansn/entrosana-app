@@ -1,10 +1,12 @@
-<!-- i18n-src: 0e7d41f3 -->
+<!-- i18n-src: 0061d787 -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
 
 ## 29. Dezember 2026
 
+- Die Plattform gibt es jetzt auch auf Spanisch: die Seiten, die Checklisten, das Handbuch und die Mails, die sie verschickt. Die Sprache wählst du mit EN, DE und ES im Menü; auf Seiten ohne Menü stehen sie oben oder unten. Bist du angemeldet, merkt sich dein Konto die Wahl, und auch die Mails an dich kommen in dieser Sprache. Was andere beigetragen haben, bleibt in der Sprache, in der sie es geschrieben haben. Die Texte der Module gibt es noch nicht auf Spanisch.
+- Der Titel eines Moduls darf jetzt auch beim Bearbeiten bis zu 160 Zeichen haben, wie beim Vorschlagen. Ist eine Angabe unter «Eckdaten» oder eine Zeile unter «Was du erhältst» zu lang, sagt die Seite, welche es ist, und speichert nichts, bis du sie gekürzt hast; bisher ging das Ende ohne Hinweis verloren. In einer Einladung kannst du jetzt auch Abkürzungen wie «EE.UU.» (spanisch für USA) schreiben; bisher hielt die Plattform sie für Webadressen.
 - Titel, Beschreibungen und Anleitungen, die eine Checkliste mitbringt, stehen jetzt in der Sprache der Seite, auch in einem Projekt, an dem du schon gearbeitet hast. Bisher blieb ein solches Projekt in der Sprache, in der du es zum ersten Mal geändert hattest. Was du geschrieben oder geändert hast, bleibt, wie es ist, ebenso deine Häkchen, Fälligkeiten und die Reihenfolge der Karten.
 - Die Linien, die etwas trennen, sehen jetzt überall gleich aus: auf der Plattform, in diesem Handbuch und auf Atrium. Kästen haben keinen harten Rand mehr.
 - Auf der Seite «Module» lässt sich ein Bereich öffnen, sobald er einen eigenen Text hat, auch wenn es dort noch kein Modul gibt.

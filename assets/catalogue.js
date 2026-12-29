@@ -250,7 +250,7 @@ window.__catalogue = {
      "title":"Add your own language",
      "lede":"Bring the entrosana platform into a language you speak: the screens and mails first, then the docs.",
      "meta":"",
-     "about":"The platform is in English and German; Spanish is in preparation. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
+     "about":"The platform is in English, German and Spanish. Every further language comes from someone who speaks it. The checklist goes from asking whether the language is already under way to a test version you check before it goes live.",
      "facts":[["Who it is for", "Anyone who reads and writes a language well and knows schools"], ["What it leaves", "A new language on entrosana.app, checked by a native reader"], ["Where it goes", "A worksheet from the team, sent back by reply; questions through entrosana.app/request"]]
     },
     {
@@ -271,7 +271,7 @@ window.__catalogue = {
      "lede":"Put your school's need into words the entrosana platform can answer: the situation, the goal, what stands in the way. For a single module the request form is enough.",
      "meta":"",
      "about":"A clear request gets a clear answer. The checklist helps a school or organisation describe what it needs before it writes: how things run today, what should change, what blocks it, and who decides. It ends with the request on entrosana.app/request.",
-     "facts":[["Who it is for", "Schools, teams and organisations that need a module, a tool or a service"], ["What it leaves", "A request the team can answer without asking back"], ["Where it goes", "entrosana.app/request; by phone 077 529 73 01"]]
+     "facts":[["Who it is for", "Schools, teams and organisations that need a module, a tool or a service"], ["What it leaves", "A request the team can answer without asking back"], ["Where it goes", "entrosana.app/request; by phone +41 77 529 73 01"]]
     }
   ]
  }

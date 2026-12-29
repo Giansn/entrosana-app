@@ -1,4 +1,4 @@
-<!-- i18n-src: 24dbad79 -->
+<!-- i18n-src: 9ab6c045 -->
 # Fehler und Grenzen
 
 Jeder Fehler besteht aus einem Statuscode und einem Body `{"error": "…"}` mit dem Grund in einfachem Englisch. Für Skripte ist `error` da, immer auf Englisch. Bei den meisten Fehlern steht daneben `say`; damit zeigen die Seiten den Grund in der Sprache, in der sie gelesen werden. Das Feld enthält einen Schlüssel, einen englischen Satz und die Werte darin, zum Beispiel `{"key": "msg.work.noTitle", "text": "work {n} needs a title", "vars": {"n": 2}}`. Einige Fehler haben ein weiteres Feld; es steht dort, wo der Aufruf beschrieben ist.
@@ -30,6 +30,7 @@ Gezählt wird je Stunde im Arbeitsspeicher; gespeichert wird davon nichts, und e
 | Vorschläge, Anfragen, Kontaktformular und Einladungen | 5 in der Stunde je E-Mail-Adresse, zusammen gezählt |
 | Anmeldelinks insgesamt | 60 in der Stunde, für sich gezählt, damit die anderen Formulare sie nicht aufbrauchen; darüber ist die Antwort auf die Anforderung eines Links 429 |
 | gespeicherte Anfragen insgesamt | 200 in der Stunde |
+| Kontaktformular insgesamt | 20 in der Stunde; darüber ist die Antwort 429 |
 | Änderungen eines Kontos | 120 in der Stunde, beim Team 1’200: jeder Aufruf, der eine Zeile in die Aufzeichnung der Plattform schreibt, zum Beispiel das Speichern des Profils, des Portfolios, eines Bildes, eines Journaleintrags, einer Datei, eines Dienstes oder eines Moduls oder das Herunterladen der eigenen Daten; darüber ist die Antwort «too many changes this hour; try again later». Abmelden, auf diesem oder auf anderen Geräten, und das Löschen des Kontos zählen nicht und gehen immer. Etwas zurückzunehmen zählt, wird aber nie abgelehnt: einen Eintrag oder eine Datei privat stellen oder löschen, das Bild, einen Link oder eine Arbeit entfernen, einen Abschnitt oder die ganze öffentliche Seite ausschalten, einen Vorschlag zurückziehen oder löschen, den eigenen Namen von einem Modul nehmen, eine beitragende Person oder einen Dienst entfernen |
 | gleichzeitiges Herunterladen von Dateien | 40 für die ganze Plattform; darüber ist die Antwort 503 mit `Retry-After` |
 | alle anderen Mails insgesamt | 60 Aufrufe in der Stunde, die Mails senden; eine Anfrage sendet zwei. Darüber wird nichts nachgeholt. Bei einem Vorschlag ohne Anmeldung mit seiner E-Mail-Adresse, bei einer Einladung und beim Kontaktformular ist die Antwort 429, und gespeichert wird nichts (sende den Vorschlag später oder angemeldet noch einmal, oder schreib an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann). Eine Anfrage wird gespeichert, aber weder ihre Bestätigung noch die Mitteilung an das Team geht hinaus (das Team findet sie trotzdem in seiner Liste). Die Mitteilungen an das Team über eine neue Bewerbung oder einen bestätigten Vorschlag entfallen ebenso (beide stehen auf der Seite «Offene Entscheide»). Die Mitteilung an ein lange nicht benutztes Konto wartet auf den nächsten Durchgang, sechs Stunden später, und die drei Monate zählen erst ab einer Mitteilung, die hinausgegangen ist. Mails zu einem Entscheid und die Mitteilung über ein neues Gerät zählen nicht und gehen immer hinaus |
@@ -51,4 +52,5 @@ Gezählt wird je Stunde im Arbeitsspeicher; gespeichert wird davon nichts, und e
 | Dateien je Konto | 200, zusammen 400 MB |
 | Journaleintrag | 2’000 Zeichen |
 | Text eines Vorschlags | 4’000 Zeichen; 10 Links zu Dateien |
+| Begründung eines Entscheids | 3 bis 2’000 Zeichen |
 | Text eines Moduls | 4’000 Zeichen; 12 Eckdaten; 8 Zeilen unter «Was du erhältst» |

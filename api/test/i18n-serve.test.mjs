@@ -1,5 +1,5 @@
 // i18n-serve.test.mjs — serve.mjs und die Sprache (i18n, 2026-12-01). Echte Server: einer nur
-// mit en, einer wie veröffentlicht (seit 2026-12-28 en und de), einer als Testbau mit einem gestellten Wörterbuch aus
+// mit en, einer wie veröffentlicht (seit 2026-12-28 en und de, seit 2026-12-29 auch es), einer als Testbau mit einem gestellten Wörterbuch aus
 // I18N_EXTRA_DIR. Geprüft: data-i18n-on, Content-Language, ?lang= schon im HTML übersetzt, hreflang,
 // canonical, das Wörterbuch selbst, die Docs unter /de/ und dass ausgeschaltet nichts davon sichtbar ist.
 import { test } from "node:test";
@@ -39,22 +39,20 @@ test("serve: veröffentlicht nur en — nichts von der sprache sichtbar, ?lang=d
   } finally { p.kill(); }
 });
 
-// Der Stand, der ausgeliefert wird. Deutsch bekommt nur, wer es wählt: weder das Land noch die Sprache des Browsers führt hin, auch kein Hinweis.
-test("serve: wie veröffentlicht — deutsch steht bereit, niemand wird hingeführt, spanisch bleibt aus, und alles bleibt für suchmaschinen zu", async () => {
-  const { p, base } = await start({ I18N_ENABLED: "", I18N_COUNTRY: "", INDEXABLE_TEST: "", ATRIUM_HOST: "atrium.test" }), SWISS = { "Accept-Language": "de-CH,de;q=0.9", "CF-IPCountry": "CH" };
-  const de = JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "de.json"), "utf8")), skip = (de.strings || de)["a11y.skip"], word = typeof skip === "string" ? skip : skip.text;
-  const ask = async (path, host) => { const r = await fetch(base + path, { redirect: "manual", headers: { ...SWISS, ...(host ? { "X-Forwarded-Host": host } : {}) } }), h = await r.text(); return { s: r.status, l: r.headers.get("content-language"), tag: (h.match(/<html[^>]*>/) || [""])[0], h, robots: r.headers.get("x-robots-tag"), vary: r.headers.get("vary"), to: r.headers.get("location") }; };
+// Der Stand, der ausgeliefert wird. Deutsch oder Spanisch bekommt nur, wer es wählt: weder das Land noch die Sprache des Browsers führt hin, auch kein Hinweis.
+test("serve: wie veröffentlicht — deutsch und spanisch stehen bereit, niemand wird hingeführt, eine weitere sprache gibt es nicht, und alles bleibt für suchmaschinen zu", async () => {
+  const { p, base } = await start({ I18N_ENABLED: "", I18N_COUNTRY: "", INDEXABLE_TEST: "", ATRIUM_HOST: "atrium.test" }), SWISS = { "Accept-Language": "de-CH,de;q=0.9", "CF-IPCountry": "CH" }, MEXICO = { "Accept-Language": "es-MX,es;q=0.9", "CF-IPCountry": "MX" };
+  const word = Object.fromEntries(["de", "es"].map((l) => [l, JSON.parse(readFileSync(join(ROOT, "assets", "i18n", l + ".json"), "utf8"))["a11y.skip"].text]));
+  const ask = async (path, host, from = SWISS) => { const r = await fetch(base + path, { redirect: "manual", headers: { ...from, ...(host ? { "X-Forwarded-Host": host } : {}) } }), h = await r.text(); return { s: r.status, l: r.headers.get("content-language"), tag: (h.match(/<html[^>]*>/) || [""])[0], h, robots: r.headers.get("x-robots-tag"), vary: r.headers.get("vary") }; };
   try {
-    assert.ok(word && word !== "Skip to content");
+    assert.equal(new Set(["Skip to content", word.de, word.es]).size, 3);
     for (const path of ["/start", "/modules", "/me", "/request", "/guidelines"]) {
-      const en = await ask(path), es = await ask(path + "?lang=es"), g = await ask(path + "?lang=de");
-      for (const r of [en, es]) { assert.deepEqual([r.s, r.l, r.vary, r.robots], [200, "en", null, "noindex, nofollow"], path); assert.match(r.tag, / data-i18n-on="en,de"/); assert.match(r.tag, / lang="en"/); assert.doesNotMatch(r.tag, /data-i18n-(suggest|auto|stale)/); assert.ok(!r.h.includes(word), path); }
-      assert.deepEqual([g.s, g.l, g.robots], [200, "de", "noindex, nofollow"], path); assert.match(g.tag, / lang="de"/); assert.ok(g.h.includes(word), path + ": kein deutsches Wort im HTML");
+      for (const r of [await ask(path), await ask(path, null, MEXICO), await ask(path + "?lang=fr")]) { assert.deepEqual([r.s, r.l, r.vary, r.robots], [200, "en", null, "noindex, nofollow"], path); assert.match(r.tag, / data-i18n-on="en,de,es"/); assert.match(r.tag, / lang="en"/); assert.doesNotMatch(r.tag, /data-i18n-(suggest|auto|stale)/); for (const w of Object.values(word)) assert.ok(!r.h.includes(w), path); }
+      for (const l of ["de", "es"]) { const r = await ask(path + "?lang=" + l, null, l === "de" ? MEXICO : SWISS); assert.deepEqual([r.s, r.l, r.robots], [200, l, "noindex, nofollow"], path); assert.match(r.tag, new RegExp(` lang="${l}"`)); assert.ok(r.h.includes(word[l]) && !r.h.includes(">Skip to content<"), path + ": der Text im HTML ist nicht in der Sprache " + l); }
     }
-    for (const [host, pre] of [["docs.test", ""], ["atrium.test", "/docs"]]) { const key = "/how-to/propose-a-module";
-      const en = await ask(pre + key, host), g = await ask(pre + "/de" + key, host), es = await ask(pre + "/es" + key, host);
-      assert.deepEqual([en.s, en.l, en.robots, g.s, g.l, g.robots, es.s, es.to], [200, "en", "noindex, nofollow", 200, "de", "noindex, nofollow", 302, pre + key], host);
-      assert.doesNotMatch(g.h, /noch nicht übersetzt|not translated yet/); }
+    for (const [host, pre] of [["docs.test", ""], ["atrium.test", "/docs"]]) { const key = "/how-to/propose-a-module", en = await ask(pre + key, host);
+      assert.deepEqual([en.s, en.l, en.robots], [200, "en", "noindex, nofollow"], host); assert.equal((await ask(pre + "/fr" + key, host)).s, 404, host);
+      for (const l of ["de", "es"]) { const r = await ask(pre + "/" + l + key, host); assert.deepEqual([r.s, r.l, r.robots], [200, l, "noindex, nofollow"], host + " " + l); assert.doesNotMatch(r.h, /<article class="doc" lang="en">|not translated yet/, host + " " + l); } }
   } finally { p.kill(); }
 });
 
@@ -98,9 +96,9 @@ test("serve: testbau mit de — umschalter an, ?lang=de übersetzt im HTML, href
 });
 
 test("serve: eine sprache ohne übersetzte docs zeigt die englische seite mit hinweis", async () => {
-  const { p, base } = await start({ I18N_ENABLED: "en,es" });
+  const { p, base } = await start({ I18N_ENABLED: "en,fr" });
   try {
-    const r = await get(base, "/es/how-to/propose-a-module", "docs.test"), h = await r.text();
+    const r = await get(base, "/fr/how-to/propose-a-module", "docs.test"), h = await r.text();
     assert.equal(r.status, 200); assert.match(h, /This page is not translated yet/);
   } finally { p.kill(); }
 });

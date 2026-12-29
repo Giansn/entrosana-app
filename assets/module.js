@@ -57,15 +57,16 @@
 
   function card(m) {
     var c = el("div", "card me"); c.id = "m-" + m.slug;
-    var head = el("div", "ptbar"); head.appendChild(el("span", "chip", track(m.track))); if (m.area) head.appendChild(el("span", "fine", I.area(m.area))); var live = el("a", "fine", t("module.card.live", "open the live page ›")); live.href = m.url; head.appendChild(live); c.appendChild(head);
+    var head = el("div", "ptbar"); head.appendChild(I.asEnglish(el("span", "chip", track(m.track)))); if (m.area) head.appendChild(el("span", "fine", I.area(m.area))); var live = el("a", "fine", t("module.card.live", "open the live page ›")); live.href = m.url; head.appendChild(live); c.appendChild(head);
     var form = el("div", "rev__form");
-    var title = el("input"); title.value = m.title; title.maxLength = 120;
-    var who = el("input"); who.value = m.who; who.maxLength = 160;
-    var lede = el("textarea"); lede.value = m.lede; lede.rows = 2; lede.maxLength = 300;
-    var about = el("textarea"); about.value = m.about; about.rows = 6; about.maxLength = 4000;
-    var note = el("textarea"); note.value = m.note; note.rows = 3; note.maxLength = 2000;
+    // Kein Feld hat hier eine Grenze: der Browser schnitte einen eingefügten Text ohne ein Wort ab. Der Dienst nennt das Feld, das zu lang ist, und speichert nichts (29.12.2026).
+    var title = el("input"); title.value = m.title;
+    var who = el("input"); who.value = m.who;
+    var lede = el("textarea"); lede.value = m.lede; lede.rows = 2;
+    var about = el("textarea"); about.value = m.about; about.rows = 6;
+    var note = el("textarea"); note.value = m.note; note.rows = 3;
     var state = el("select"); STATES.forEach(function (s) { var o = el("option", null, s[1]); o.value = s[0]; state.appendChild(o); }); state.value = STATES.some(function (s) { return s[0] === m.state; }) ? m.state : "development";
-    var meta = el("input"); meta.value = m.meta || ""; meta.maxLength = 160;
+    var meta = el("input"); meta.value = m.meta || "";
     var facts = el("textarea"); facts.rows = Math.max(3, (m.facts || []).length + 1); facts.value = (m.facts || []).map(function (f) { return f[0] + ": " + f[1]; }).join("\n");
     var gets = el("textarea"); gets.rows = Math.max(3, (m.gets || []).length + 1); gets.value = (m.gets || []).join("\n");
     form.appendChild(field(t("module.field.title", "Title"), title, t("module.field.titleHelp", "The address of the page stays as it is.")));
@@ -79,8 +80,10 @@
     form.appendChild(field(t("module.field.gets", "What you get"), gets, t("module.field.getsHelp", "One line each, up to eight.")));
     var bar = el("div", "actions"); var save = el("button", "btn", t("module.save", "Save")); save.type = "button"; var msg = el("span", "fine", ""); msg.setAttribute("role", "status"); bar.appendChild(save); bar.appendChild(msg); form.appendChild(bar);
     save.addEventListener("click", function () {
+      // Eine Zeile ohne «Bezeichnung: Wert» fiel beim Speichern weg, ohne dass es jemand erfuhr (bis 29.12.2026). Jetzt wird sie genannt, und nichts geht hinaus.
+      var factPairs = facts.value.split("\n").filter(function (l) { return l.trim(); }).map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : ["", ""]; });
+      for (var n = 0; n < factPairs.length; n++) if (!factPairs[n][0] || !factPairs[n][1]) { msg.textContent = t("module.factForm", "Not saved: fact {n} needs the form «Label: value».", { n: n + 1 }); facts.focus(); return; }
       msg.textContent = "…"; var unlock = lock(save), kept = I.sending(form);
-      var factPairs = facts.value.split("\n").map(function (l) { var i = l.indexOf(":"); return i > 0 ? [l.slice(0, i).trim(), l.slice(i + 1).trim()] : null; }).filter(function (f) { return f && f[0] && f[1]; });
       var getLines = gets.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
       api("/api/me/modules/" + m.slug, { method: "PATCH", body: JSON.stringify({ title: title.value, who: who.value, lede: lede.value, about: about.value, note: note.value, state: state.value, meta: meta.value, facts: factPairs, gets: getLines }) })
         .then(function (r) { unlock(); if (r.s === 200) { kept(); msg.textContent = t("module.saved", "Saved. Live within seconds."); } else { msg.textContent = I.sentence(why(r)); } })

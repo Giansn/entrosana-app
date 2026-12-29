@@ -1,1 +1,226 @@
-{}
+{
+ "mail.application.body.approved": {
+  "text": "Su postulación al nivel «Contribuye» fue aceptada.",
+  "src": "86c1f6ca"
+ },
+ "mail.application.body.declined": {
+  "text": "Su postulación al nivel «Contribuye» fue rechazada.",
+  "src": "47e2104d"
+ },
+ "mail.application.body.other": {
+  "text": "Sobre su postulación al nivel «Contribuye»: {outcome}.",
+  "src": "fbcd5783"
+ },
+ "mail.application.next.approved": {
+  "text": "A partir de ahora, si se acepta una propuesta suya, se puede publicar con el nombre de usted. Proponer un módulo: {url}",
+  "src": "59536be8"
+ },
+ "mail.application.next.declined": {
+  "text": "Usted conserva todo lo que ofrece el nivel «Colecciona», y más adelante puede volver a postularse: {url}",
+  "src": "7f8d7a06"
+ },
+ "mail.application.reason": {
+  "text": "Motivo que indica el equipo:\n{reason}",
+  "src": "a42c6c13"
+ },
+ "mail.application.subject.approved": {
+  "text": "Plataforma entrosana: ya puede contribuir",
+  "src": "b9a41911"
+ },
+ "mail.application.subject.declined": {
+  "text": "Plataforma entrosana: sobre su postulación al nivel «Contribuye»",
+  "src": "41004d8a"
+ },
+ "mail.decision.body.admitted": {
+  "text": "Su contribución #{id} fue aceptada. Se puede publicar en cuanto usted tenga el nivel «Contribuye»; si todavía no lo tiene, postúlese en la página de su cuenta.",
+  "src": "9989523c"
+ },
+ "mail.decision.body.other": {
+  "text": "Su contribución #{id}: {what}.",
+  "src": "36a1d94f"
+ },
+ "mail.decision.body.published": {
+  "text": "Su contribución #{id} fue publicada.",
+  "src": "3d764e29"
+ },
+ "mail.decision.body.rejected": {
+  "text": "Su contribución #{id} fue rechazada.",
+  "src": "01f1508f"
+ },
+ "mail.decision.listed": {
+  "text": "Aparece en el catálogo con el nombre de usted y con la indicación «todavía en desarrollo»: {url}",
+  "src": "3226f320"
+ },
+ "mail.decision.reason": {
+  "text": "Motivo que indica la persona que la revisó:\n{reason}",
+  "src": "6dad6439"
+ },
+ "mail.decision.status": {
+  "text": "Estado de su contribución: {url}",
+  "src": "d35ba7b7"
+ },
+ "mail.decision.subject.admitted": {
+  "text": "Plataforma entrosana: su contribución #{id} fue aceptada",
+  "src": "e4039abf"
+ },
+ "mail.decision.subject.other": {
+  "text": "Plataforma entrosana, su contribución #{id}: {what}",
+  "src": "46c820cb"
+ },
+ "mail.decision.subject.published": {
+  "text": "Plataforma entrosana: su contribución #{id} fue publicada",
+  "src": "18ea3acd"
+ },
+ "mail.decision.subject.rejected": {
+  "text": "Plataforma entrosana: su contribución #{id} fue rechazada",
+  "src": "06af2ecb"
+ },
+ "mail.decision.title": {
+  "text": "Título:\n{title}",
+  "src": "52cae8f1"
+ },
+ "mail.dormant.body": {
+  "text": "Desde hace 24 meses nadie inicia sesión en su cuenta de la plataforma entrosana. Si quiere conservarla, inicie sesión una vez en los próximos tres meses: {url}",
+  "src": "81bb3486"
+ },
+ "mail.dormant.erase": {
+  "text": "Si no inicia sesión, la cuenta se borra después de forma definitiva, con todo lo que contiene: dirección de correo, nombre, perfil, archivos, diario, portafolio, propuestas y servicios. Un módulo publicado permanece, con el nombre de usted, solo donde usted así lo eligió. Este es el único correo al respecto.",
+  "src": "c5a52c72"
+ },
+ "mail.dormant.subject": {
+  "text": "Plataforma entrosana: su cuenta lleva dos años sin uso",
+  "src": "e88cfab6"
+ },
+ "mail.helloAnon": {
+  "text": "Hola:",
+  "src": "a721c525"
+ },
+ "mail.hold.body": {
+  "text": "El equipo de entrosana retiró de la vista pública lo que su cuenta muestra a otras personas.",
+  "src": "63749fd8"
+ },
+ "mail.hold.effect": {
+  "text": "Mientras esta medida esté en vigor, nadie más puede abrir su página pública, sus archivos públicos ni su imagen. Sus entradas públicas del diario y su portafolio no se muestran, usted no aparece en la búsqueda, y su nombre en un módulo no lleva a ninguna página. Un módulo publicado permanece en el catálogo con el nombre de usted.",
+  "src": "e3111bda"
+ },
+ "mail.hold.object": {
+  "text": "Si quiere oponerse, escriba a {mailbox} y explique por qué. Si responde a este correo, su respuesta llega al mismo buzón. Decide una persona de nuestro equipo. El correo también puede leerlo un modelo de lenguaje grande (LLM).",
+  "src": "8f4a1d23"
+ },
+ "mail.hold.subject": {
+  "text": "Plataforma entrosana: su página está, por ahora, fuera de la vista pública",
+  "src": "bef5998c"
+ },
+ "mail.hold.yours": {
+  "text": "En su cuenta no se cambió ni se borró nada. Puede iniciar sesión y leer, cambiar, descargar y borrar lo que contiene, igual que antes: {url}\nCuando el equipo levante la medida, otras personas volverán a ver lo que usted hizo público. Hasta entonces no sale ninguna invitación en nombre de usted, y usted no puede cambiar el texto de un módulo publicado. Activar su página pública no levanta la medida.",
+  "src": "f8f7cefb"
+ },
+ "mail.invite.body": {
+  "text": "{inviter} le invita a la plataforma entrosana. Allí encontrará módulos y herramientas, y podrá llevar un Record Trail: una lista de los pasos de su propio trabajo que puede comprobar y exportar en su navegador.",
+  "src": "464c490f"
+ },
+ "mail.invite.ignore": {
+  "text": "Si no lo desea, ignore este correo; no ocurrirá nada. Su dirección de correo se guarda entonces durante 180 días, solo como invitación sin respuesta.",
+  "src": "600bc174"
+ },
+ "mail.invite.open": {
+  "text": "Abra este enlace en un plazo de siete días en el dispositivo que quiera usar. Cuando confirme allí la regla de edad, se creará su cuenta con esta dirección de correo, sin contraseña y con el nivel «Colecciona»:",
+  "src": "11a8faae"
+ },
+ "mail.invite.reply": {
+  "text": "Si responde a este correo, su respuesta llega a sygnif@entrosana.com, el buzón del equipo de entrosana, y no a {inviter}. Un modelo de lenguaje grande (LLM) puede leer ese buzón.",
+  "src": "b5555dfc"
+ },
+ "mail.invite.subject": {
+  "text": "{inviter} le invita a la plataforma entrosana",
+  "src": "83781eef"
+ },
+ "mail.invite.words": {
+  "text": "La persona que le invita escribe:\n{message}",
+  "src": "0831dec9"
+ },
+ "mail.lift.body": {
+  "text": "El equipo de entrosana levantó la medida sobre su cuenta; otras personas vuelven a ver lo que usted hizo público.",
+  "src": "7b3c2487"
+ },
+ "mail.lift.subject": {
+  "text": "Plataforma entrosana: se levantó la medida sobre su cuenta",
+  "src": "66cb56ee"
+ },
+ "mail.requestReceived.body": {
+  "text": "Su solicitud #{id} llegó a entrosana. Va a {mailbox}, un buzón que puede leer un modelo de lenguaje grande (LLM); usted también puede llamar al {phone}.",
+  "src": "99b28070"
+ },
+ "mail.requestReceived.ignore": {
+  "text": "Si usted no envió nada a entrosana.app, ignore este correo.",
+  "src": "706ac700"
+ },
+ "mail.requestReceived.subject": {
+  "text": "entrosana: recibimos su solicitud",
+  "src": "e8ce6b9d"
+ },
+ "mail.signature": {
+  "text": "entrosana",
+  "src": "7aaa19ac"
+ },
+ "mail.signin.action": {
+  "text": "Si fue usted, no tiene que hacer nada. Si no fue usted, abra {url} y vaya a la pestaña «Cuenta»; en «Dispositivos y cierre de sesión», presione «Cerrar todas las sesiones». Después pida un enlace de acceso nuevo.",
+  "src": "10bc68a4"
+ },
+ "mail.signin.body": {
+  "text": "Se acaba de iniciar sesión en su cuenta de la plataforma entrosana desde un dispositivo, con un enlace enviado a esta dirección.",
+  "src": "d6e967ec"
+ },
+ "mail.signin.subject": {
+  "text": "Plataforma entrosana: inicio de sesión en su cuenta desde un dispositivo nuevo",
+  "src": "6146ea04"
+ },
+ "mail.signin.when": {
+  "text": "Cuándo: {when}, hora de Suiza\nDirección IP, abreviada: {from}",
+  "src": "532a566d"
+ },
+ "mail.takenBack.body": {
+  "text": "El módulo de su contribución #{id} fue retirado: ya no está en el catálogo.",
+  "src": "eeedf18e"
+ },
+ "mail.takenBack.effect": {
+  "text": "También se borraron la página y los puntos del módulo, todos los cambios posteriores del texto y la lista de quienes contribuyen. Su contribución permanece tal como usted la envió; sigue aceptada, pero ya no está publicada.",
+  "src": "415a5fe5"
+ },
+ "mail.takenBack.subject": {
+  "text": "Plataforma entrosana: el módulo de su contribución #{id} fue retirado",
+  "src": "99095a4e"
+ },
+ "mail.unknown": {
+  "text": "desconocida",
+  "src": "9b759fb9"
+ },
+ "mail.verify.body.address": {
+  "text": "Alguien (probablemente usted) escribió esta dirección de correo en entrosana.app.\nPara confirmarla, abra este enlace en el plazo de una hora:",
+  "src": "a6fdf0e7"
+ },
+ "mail.verify.body.contribution": {
+  "text": "Alguien (probablemente usted) envió una contribución a la plataforma entrosana con esta dirección de correo. Si todavía no hay una cuenta con ella, se crea al abrir el enlace.\nPara confirmar la contribución, abra este enlace en el plazo de una hora:",
+  "src": "b583aa25"
+ },
+ "mail.verify.body.login": {
+  "text": "Alguien (probablemente usted) pidió iniciar sesión en la plataforma entrosana con esta dirección de correo. Si todavía no hay una cuenta con ella, se crea al abrir el enlace.\nPara iniciar sesión, abra este enlace en un plazo de 20 minutos en el dispositivo que quiera usar:",
+  "src": "b767f8ad"
+ },
+ "mail.verify.ignore": {
+  "text": "Si no fue usted, ignore este correo; no ocurrirá nada.",
+  "src": "9d44d6fc"
+ },
+ "mail.verify.subject.address": {
+  "text": "Plataforma entrosana: confirme su dirección de correo",
+  "src": "0103ba1e"
+ },
+ "mail.verify.subject.contribution": {
+  "text": "Plataforma entrosana: confirme su contribución",
+  "src": "0c8223ac"
+ },
+ "mail.verify.subject.login": {
+  "text": "Plataforma entrosana: su enlace de acceso",
+  "src": "7c904beb"
+ }
+}
