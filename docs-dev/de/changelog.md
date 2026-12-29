@@ -1,4 +1,4 @@
-<!-- i18n-src: eabc436d -->
+<!-- i18n-src: 084f4eea -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
@@ -6,6 +6,7 @@ Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datu
 ## 29. Dezember 2026
 
 - Die Linien, die etwas trennen, sehen jetzt überall gleich aus: auf der Plattform, in diesem Handbuch und auf Atrium. Kästen haben keinen harten Rand mehr.
+- Auf der Seite «Module» lässt sich ein Bereich öffnen, sobald er einen eigenen Text hat, auch wenn es dort noch kein Modul gibt.
 
 ## 28. Dezember 2026
 

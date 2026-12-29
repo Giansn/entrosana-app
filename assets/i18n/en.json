@@ -777,7 +777,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:222"
+  "at": "assets/cards.js:224"
  },
  "cards.area.introLink": {
   "text": "What this area covers, and how a module is scoped on request ›",
@@ -788,7 +788,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/cards.js:243"
+  "at": "assets/cards.js:245"
  },
  "cards.area.nature": {
   "text": "Nature",

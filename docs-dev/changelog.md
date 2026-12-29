@@ -5,6 +5,7 @@ What changed on the entrosana platform, newest first. Dates are the day a change
 ## 2026-12-29
 
 - The lines that separate things now look the same everywhere: on the platform, in these docs and on Atrium. Boxes no longer have a hard outline.
+- On the modules page an area opens as soon as it has a text of its own, also while it has no module yet.
 
 ## 2026-12-28
 
