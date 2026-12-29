@@ -55,7 +55,7 @@ button{ cursor:pointer }
 
 /* —— left nav (Todoist sidebar) —— */
 .nav{
-  background:var(--bg-2); border-right:1px solid var(--line);
+  background:var(--bg-2);
   padding:.85rem .65rem 1rem; display:flex; flex-direction:column; gap:.15rem;
   overflow:auto;
 }
@@ -114,7 +114,7 @@ button{ cursor:pointer }
 .section{ margin-top:.35rem }
 .section__h{
   display:flex; align-items:center; gap:.4rem;
-  padding:.65rem 0 .35rem; border-bottom:1px solid var(--line);
+  padding:.65rem 0 .35rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
   user-select:none; position:sticky; top:0; background:var(--bg); z-index:5;
 }
 .section__chev{
@@ -141,11 +141,11 @@ button{ cursor:pointer }
 .task{
   display:grid; grid-template-columns:1.5rem minmax(0,1fr); gap:.35rem .5rem; align-items:start;
   padding:.6rem .65rem; position:relative; width:100%; max-width:100%; box-sizing:border-box;
-  border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .task__desc, .task__info, .task__meta{ grid-column:2; min-width:0 }
 .col .task__desc, .col .task__info, .col .task__meta{ grid-column:1 / -1 }   /* in der schmalen Spalte auch unter dem Kreis */
-.task:hover{ background:var(--bg-hover); border-radius:var(--r); border-bottom-color:transparent }
+.task:hover{ background:var(--bg-hover); border-radius:var(--r); border-bottom-color:transparent; border-image:none }
 .task.is-dragging{ opacity:.35 }
 .task.drop-before{ box-shadow:inset 0 2px 0 var(--accent) }
 .task.drop-after{ box-shadow:inset 0 -2px 0 var(--accent) }
@@ -246,8 +246,8 @@ button{ cursor:pointer }
 .add.is-open{ display:none }
 
 .composer{
-  display:none; margin:.35rem 0 .75rem; border:1px solid var(--line);
-  border-radius:var(--r-lg); background:var(--bg-2); overflow:hidden;
+  display:none; margin:.35rem 0 .75rem; border:1px solid var(--fest);
+  border-radius:var(--r-lg); background:var(--rand-grund), var(--bg-2); overflow:hidden;
   box-shadow:0 8px 24px rgba(0,0,0,.25);
 }
 .composer.is-open{ display:block }
@@ -257,7 +257,7 @@ button{ cursor:pointer }
 }
 .composer__bar{
   display:flex; flex-wrap:wrap; gap:.35rem; align-items:center;
-  padding:.45rem .65rem .6rem; border-top:1px solid var(--line);
+  padding:.45rem .65rem .6rem; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .composer__bar .spacer{ flex:1 }
 .btn-primary{
@@ -279,7 +279,7 @@ button{ cursor:pointer }
 }
 .col{
   flex:1 1 16rem; min-width:15.5rem; max-width:none;
-  background:var(--bg-2); border:1px solid var(--line);
+  background:var(--rand), var(--bg-2); border:1px solid var(--fest);
   border-radius:var(--r-lg); padding:.65rem .7rem; min-height:18rem;
   display:flex; flex-direction:column; max-height:calc(100vh - 12rem);
 }
@@ -289,7 +289,7 @@ button{ cursor:pointer }
 }
 .col__h{
   display:flex; align-items:center; gap:.45rem; padding:.25rem .3rem .55rem;
-  font-weight:700; font-size:.85rem; border-bottom:1px solid var(--line); margin-bottom:.45rem;
+  font-weight:700; font-size:.85rem; margin-bottom:.45rem;
   flex:none;
 }
 .col__cnt{
@@ -316,11 +316,11 @@ button{ cursor:pointer }
 }
 .col__add:hover{ background:var(--bg-hover); color:var(--ink) }
 .col .task, .card{
-  border:1px solid var(--line); border-radius:var(--r); background:var(--bg);
+  border:1px solid var(--fest); border-radius:var(--r); background:var(--rand-grund), var(--bg);
   margin-bottom:.5rem; padding:.6rem .65rem;
   width:100%; max-width:100%; box-sizing:border-box;
 }
-.col .task:hover, .card:hover{ background:var(--bg-3) }
+.col .task:hover, .card:hover{ background-color:var(--bg-3) }
 
 /* status chips in list */
 .pill--status{ cursor:pointer; font-weight:600 }
@@ -331,8 +331,8 @@ button{ cursor:pointer }
 
 /* add bar under board/list */
 .addbar{
-  margin-top:1rem; border:1px solid var(--line); border-radius:var(--r-lg);
-  background:var(--bg-2); padding:.55rem .75rem;
+  margin-top:1rem; border:1px solid var(--fest); border-radius:var(--r-lg);
+  background:var(--rand-grund), var(--bg-2); padding:.55rem .75rem;
 }
 .addbar__input{
   width:100%; border:0; background:transparent; outline:none; font-size:.95rem;
@@ -349,8 +349,8 @@ button{ cursor:pointer }
   .lanes .task__meta{ grid-column:3; grid-row:1 }
 }
 .sec{
-  border:1px solid var(--line); border-radius:var(--r-lg);
-  background:var(--bg-2); overflow:hidden;
+  border:1px solid var(--fest); border-radius:var(--r-lg);
+  background:var(--rand), var(--bg-2); overflow:hidden;
 }
 .sec--over, .sec__body.is-over{
   outline:2px solid color-mix(in srgb, var(--accent) 55%, transparent);
@@ -359,7 +359,7 @@ button{ cursor:pointer }
 }
 .sec__h{
   display:flex; align-items:center; gap:.5rem;
-  padding:.65rem .85rem; border-bottom:1px solid var(--line);
+  padding:.65rem .85rem; border-bottom:1px solid var(--fest);   /* der eigene Grund setzt die Zeile ab */
   background:var(--bg-3); position:sticky; top:0; z-index:4;
   user-select:none;
 }
@@ -400,7 +400,7 @@ button{ cursor:pointer }
 .pill--move:hover{ border-color:var(--accent); color:var(--accent) }
 
 /* legacy aliases */
-.section__h{ display:flex; align-items:center; gap:.45rem; padding:.85rem 0 .35rem; border-bottom:1px solid var(--line); font-weight:700 }
+.section__h{ display:flex; align-items:center; gap:.45rem; padding:.85rem 0 .35rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1; font-weight:700 }
 .section__cnt{ margin-left:auto; color:var(--muted); font-size:.75rem }
 .section__body{ min-height:.25rem }
 .section__empty{ color:var(--muted); font-size:.85rem; padding:.5rem 0 }
@@ -425,7 +425,7 @@ button{ cursor:pointer }
 /* toast */
 .toast{
   position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%);
-  background:var(--bg-3); border:1px solid var(--line); color:var(--ink);
+  background:var(--rand-grund), var(--bg-3); border:1px solid var(--fest); color:var(--ink); box-shadow:var(--shadow-2);
   padding:.5rem .9rem; border-radius:999px; font-size:.8rem; z-index:120;
   opacity:0; pointer-events:none; transition:opacity .15s;
 }
@@ -452,8 +452,8 @@ button{ cursor:pointer }
 }
 .modal{
   width:min(560px, 100%); max-height:min(90vh, 720px);
-  overflow:auto; background:var(--bg-2); color:var(--ink);
-  border:1px solid var(--line); border-radius:12px;
+  overflow:auto; background:var(--rand-grund), var(--bg-2); color:var(--ink);
+  border:1px solid var(--fest); border-radius:12px;
   box-shadow:0 20px 60px rgba(0,0,0,.45);
   padding:1rem 1.15rem 1.1rem;
   display:flex; flex-direction:column; gap:.45rem;
@@ -493,7 +493,7 @@ button{ cursor:pointer }
 /* Speichern bleibt sichtbar, auch wenn das Fenster höher ist als der Schirm. */
 .modal__foot{
   display:flex; justify-content:flex-end; gap:.5rem; margin:.5rem 0 -1.1rem;
-  padding:.65rem 0 1.1rem; border-top:1px solid var(--line);
+  padding:.65rem 0 1.1rem; border-top:1px solid var(--line); border-image:var(--trenn) 1;
   position:sticky; bottom:-1.1rem; background:var(--bg-2);
 }
 .btn-primary{
@@ -531,23 +531,10 @@ body{
   background-attachment:fixed;
 }
 
-/* ---- Der filigrane Trennstrich statt harter Kanten (§4, 26 %) ----
-   Als Hintergrundbild gesetzt, damit keine vorhandene Pseudoklasse kollidiert. */
-.sec__h, .section__h, .col__h, .addbar, .composer, .nav__label, .modal__head{
-  border-bottom-color:transparent !important;
-  background-image:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
-  background-repeat:no-repeat;
-  background-size:100% 1px;
-  background-position:0 100%;
-}
-
 /* ---- Leiste als schwebender Körper (gerundet, Rand, Lichtkante) ---- */
 .nav{
   margin:.85rem 0 .85rem .85rem;
   border:1px solid var(--line);
-  border-right:1px solid var(--line);
   border-radius:var(--r-lg);
   background:color-mix(in srgb, #000 13%, transparent);
   backdrop-filter:blur(6px);
@@ -569,7 +556,7 @@ body{
 
 /* ---- Karten und Spalten ---- */
 .card, .col, .sec, .section, .modal{
-  border-radius:var(--r); border-color:var(--line);
+  border-radius:var(--r);
   background-color:var(--card-bg);
 }
 .col, .sec, .section{ box-shadow:var(--shadow-1) }

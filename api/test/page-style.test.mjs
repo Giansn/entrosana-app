@@ -125,13 +125,10 @@ const at = (query) => new RegExp("@media " + query.replace(/[.()]/g, "\\$&") + "
 // Alle Regeln, die an einem dieser Teile selbst hängen und etwas zu «what» sagen, aus beiden Dateien: so fällt auch eine auf, die anderswo steht und etwas wieder wegnimmt.
 const about = (part, what) => [...(plain + pageCss).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, list, body]) => what.test(body) && list.split(",").some((x) => new RegExp("\\." + part + "(?![\\w-])[^\\s>+~]*$").test(x.trim()))).map(([, list]) => list.trim());
 const FIRST = ".solo--page .pgrid--side .psect:first-child, .solo--page .pgrid--side .psect[hidden]:first-child + .psect";
-// Eigentümer am Abend: «use the trennlinien that are on com for the portfolio separations». Ein Leser nahm die frühere Linie weg, und kein Test merkte es (2026-12-28).
+// Es ist die eine Linie der Plattform; ihre Werte stehen in app.css und in one-line.test.mjs. Ein Leser nahm die frühere Linie weg, und kein Test merkte es (2026-12-28).
 test("öffentliche seite: die auslaufende linie von entrosana.com trennt die teile der seite, und nur die teile", () => {
-  const LINE = ".pgrid, .solo--page .psect, .pfr", tone = (selector) => Number(/--trenn-ton:color-mix\(in srgb, var\(--seal\) (\d+)%, transparent\)/.exec(own(selector))[1]);
+  const LINE = ".pgrid, .solo--page .psect, .pfr";
   assert.equal(own(LINE).trim(), "border-top:1px solid var(--line-ui); border-image:var(--trenn) 1", "unter dem Kopf, über jedem Abschnitt, über dem Hinweis am Fuss");
-  assert.match(own(".solo--page"), /--trenn:linear-gradient\(90deg, transparent, var\(--trenn-ton\) 18%, var\(--trenn-ton\) 82%, transparent\)/, "sie läuft an beiden Enden aus, wie dort");
-  assert.equal(tone(':root[data-theme="light"] .solo--page'), 60, "hell wie dort"); assert.ok(tone(".solo--page") >= 40, "im Dunkeln trennt sie allein, denn der Grund wechselt nicht: 26 % wie dort wären zu schwach");
-  assert.equal(at("(forced-colors:active)").trim(), ".solo--page{ --trenn:none }", "mit erzwungenen Farben gilt die feste Linie darunter");
   // Keine andere Regel nimmt sie weg, ausser beim ersten Abschnitt neben den Angaben, und zwischen den Angaben steht keine: sonst sähe man nicht mehr, wo ein Teil aufhört.
   assert.deepEqual(about("psect", /border/), [LINE, FIRST]); assert.deepEqual(about("pgrid", /border/), [LINE]); assert.deepEqual(about("pfr", /border/), [LINE]);
   for (const part of ["pfact", "pfacts", "pmain", "pgrid--side"]) assert.deepEqual(about(part, /border|outline|box-shadow|background/), [], part);
@@ -178,7 +175,7 @@ test("öffentliche seite: fehlt neben den texten der platz, weichen die knöpfe 
   // Ohne eigene Mindestbreite verlangt die Spalte die Breite ihres längsten Wortes, höchstens die ganze Reihe; «anywhere» beim Namen oder «min-width:0» an der Spalte nähme ihr das.
   assert.match(own(".hero__id"), /max-width:100%/); assert.doesNotMatch(own(".hero__id"), /min-width/); assert.match(own(".hero__name"), /overflow-wrap:break-word/); assert.match(own(".hero__act .btn"), /white-space:normal/, "auch ein langer Knopf bricht um, statt hinauszuragen");
   const asked = [...pageCss.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^{}]*\})*)/g)].filter(([, , body]) => /\.hero|\.pfact|\.solo--page/.test(body)).map((m) => m[1]);
-  assert.deepEqual(asked, ["(forced-colors:active)", "(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:62em)", "(min-width:30em) and (max-height:26em)", "(min-width:30em) and (max-width:44.99em) and (max-height:26em)", "(min-width:45em) and (max-width:59.99em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
+  assert.deepEqual(asked, ["(max-width:22.49em)", "(min-width:45em)", "(min-width:56.25em)", "(min-width:62em)", "(min-width:30em) and (max-height:26em)", "(min-width:30em) and (max-width:44.99em) and (max-height:26em)", "(min-width:45em) and (max-width:59.99em) and (max-height:26em)"], "in em: wer im Browser grössere Buchstaben einstellt, behält die schmale Ansicht länger");
   // Ein Telefon quer: das Bild ist klein und steht nah bei den Texten. Mit dem grossen fiel ein langer Name darunter, und der Satz über die Organisation lag bei 568 × 320 unter dem Rand (Leser, 2026-12-28).
   const low = at("(min-width:30em) and (max-height:26em)"); assert.match(own(".hero", low), /column-gap:1\.4rem/); assert.match(own(".hero__av", low), /width:4\.6rem; height:4\.6rem/); assert.match(own(".hero__id", low), /flex-basis:14rem/);
   // Dort stehen die Knöpfe unter den Texten, sonst nehmen sie ihnen den Platz und der Satz ist auch bei gewöhnlichen Namen abgeschnitten. Über 45em nur bei einer Organisation: eine Person behält

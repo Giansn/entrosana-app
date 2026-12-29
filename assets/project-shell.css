@@ -48,10 +48,10 @@
 /* Die Eingabeleiste klebt unten, statt hinter dem Brett zu verschwinden. */
 .addbar{
   position:sticky; bottom:0; z-index:6; margin-top:.75rem;
-  background:color-mix(in srgb, var(--paper) 90%, transparent);
+  background:var(--rand-grund), color-mix(in srgb, var(--paper) 90%, transparent);
   backdrop-filter:blur(10px);
-  border:1px solid var(--line); border-radius:16px;
-  box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 14%, transparent);
+  border-radius:16px;
+  box-shadow:var(--shadow-2);
 }
 
 /* Etwas dichter, wie §7 es für eine Arbeitsfläche vorsieht. */
@@ -227,7 +227,7 @@ body{
 .addbar{
   position:static; margin:1rem 1.5rem 1.5rem 1rem;
   backdrop-filter:none;
-  background:color-mix(in srgb, var(--card-bg) 70%, transparent);
+  background:var(--rand-grund), color-mix(in srgb, var(--card-bg) 70%, transparent);
 }
 
 /* ---------- Kopfzeile und Projektzeile (2026-12-27) ----------
@@ -292,20 +292,19 @@ body{
 
 /* Schichtung: Wanne unten, Karte oben. */
 .col{
-  background:color-mix(in srgb, var(--paper) 55%, transparent);
-  border-color:color-mix(in srgb, var(--line) 85%, transparent);
+  background:var(--rand), color-mix(in srgb, var(--paper) 55%, transparent);
 }
 .col__h{
-  border-bottom:0; font-weight:400; letter-spacing:.12em;
+  font-weight:400; letter-spacing:.12em;
   background:color-mix(in srgb, var(--paper) 78%, transparent);
   backdrop-filter:blur(6px);
 }
 .col__cnt{ background:var(--field-bg); font-family:var(--font-mono); font-weight:400 }
 .col .task, .card{
-  background:var(--card-bg); border-color:var(--line); box-shadow:var(--shadow-1);
+  background:var(--rand-grund), var(--card-bg); box-shadow:var(--shadow-1);
 }
-.col .task:hover, .card:hover{ background:color-mix(in srgb, var(--seal) 6%, var(--card-bg)) }
-.sec{ background:color-mix(in srgb, var(--paper) 55%, transparent) }
+.col .task:hover, .card:hover{ background-color:color-mix(in srgb, var(--seal) 6%, var(--card-bg)) }
+.sec{ background:var(--rand), color-mix(in srgb, var(--paper) 55%, transparent) }
 .sec__h{ background:color-mix(in srgb, var(--paper-2) 88%, transparent); backdrop-filter:blur(6px) }
 
 /* Zustände im Vorrat des Hauses, gleiche Rezeptur wie die Bahnenpunkte in app.css. */

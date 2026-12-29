@@ -1,7 +1,11 @@
-<!-- i18n-src: 00878938 -->
+<!-- i18n-src: eabc436d -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
+
+## 29. Dezember 2026
+
+- Die Linien, die etwas trennen, sehen jetzt überall gleich aus: auf der Plattform, in diesem Handbuch und auf Atrium. Kästen haben keinen harten Rand mehr.
 
 ## 28. Dezember 2026
 

@@ -2,6 +2,10 @@
 
 What changed on the entrosana platform, newest first. Dates are the day a change went live on entrosana.app.
 
+## 2026-12-29
+
+- The lines that separate things now look the same everywhere: on the platform, in these docs and on Atrium. Boxes no longer have a hard outline.
+
 ## 2026-12-28
 
 - Public pages have clearer parts. At the top stand the picture, the name, the line about you and the buttons; below them a list with labels: portfolio, contact, role, place, languages and the day you joined. In a wide window this list stands beside the sections, and a fading line separates the parts of the page. The numbers of entries beside the headings are gone. Until now much of this stood close together in small grey print. A school or organisation that you entered without a role now shows too; until now your page left it out as soon as there was a line about you. The sentence at the foot of a public page no longer says that a large language model (LLM) can read mail to us; the privacy statement still does.

@@ -44,6 +44,20 @@
   --pad-para:12px;
   --rail:15.5rem;
 
+  /* Die eine Trennlinie, dieselbe wie auf entrosana.com (2026-12-29): was zwei Dinge trennt, läuft an beiden Enden aus. --trenn liegt, --trenn-hoch steht zwischen
+     Spalten. Sie steht immer an Ort und Stelle als «border-top:1px solid var(--line); border-image:var(--trenn) 1»: auf Papier und wo der Browser die Farben
+     vorgibt, ist der Verlauf «none», und es gilt die feste Linie darunter.
+     Ein Kasten trägt sie an seinen vier Kanten, als Lagen über seinem Grund: «border:1px solid var(--fest); background:var(--rand), var(--card-bg)». Hat er einen
+     eigenen Grund, nimmt er --rand-grund: hell hebt ihn dieser Grund allein ab, dunkel braucht er die Linie.
+     Was man drückt oder ausfüllt (Knopf, Feld, Menü, Schalter), behält seinen geschlossenen Rand. api/test/one-line.test.mjs hält das fest. */
+  --trenn-ton:color-mix(in srgb, var(--seal) 45%, transparent);
+  --trenn:linear-gradient(90deg, transparent, var(--trenn-ton) 18%, var(--trenn-ton) 82%, transparent);
+  --trenn-hoch:linear-gradient(180deg, transparent, var(--trenn-ton) 18%, var(--trenn-ton) 82%, transparent);
+  --rand:var(--trenn) top / 100% 1px no-repeat border-box, var(--trenn) bottom / 100% 1px no-repeat border-box,
+    var(--trenn-hoch) left / 1px 100% no-repeat border-box, var(--trenn-hoch) right / 1px 100% no-repeat border-box;
+  --rand-grund:var(--rand);
+  --fest:transparent;
+
   /* Lichtschimmer wie auf .com. Keine neue Farbe, nur --seal und --verify in
      geringer Sättigung über --paper (§8: der Vorrat bleibt geschlossen). Als
      eigener Wert, weil ihn zwei Stellen brauchen: body hier und body in
@@ -75,7 +89,13 @@
   --card-bg:#FFFFFF; --field-bg:#FFFFFF; --btn-fg:#FFFFFF;
   --shadow-1:0 1px 2px rgba(22,24,29,.06),0 4px 10px rgba(22,24,29,.07);
   --shadow-2:0 3px 6px rgba(22,24,29,.08),0 12px 28px rgba(22,24,29,.11),0 28px 56px rgba(22,24,29,.07);
+  --trenn-ton:color-mix(in srgb, var(--seal) 60%, transparent); --rand-grund:none;
 }
+
+/* Kein Verlauf auf Papier und bei vorgegebenen Farben, sondern die feste Linie. Auf Papier auch um jeden Kasten, denn sein Grund wird meist nicht gedruckt; bei
+   vorgegebenen Farben zeigt der Browser den durchsichtigen Rand von sich aus. */
+@media print, (forced-colors:active){ :root{ --trenn:none; --trenn-hoch:none } }
+@media print{ :root{ --fest:var(--line) } }
 
 *,*::before,*::after{ box-sizing:border-box }
 html,body{ margin:0; height:100% }
@@ -120,31 +140,18 @@ a.vh:focus{ position:fixed; top:.6rem; left:.6rem; z-index:210; width:auto; heig
 html{ scroll-padding-block:6rem 2rem }
 
 /* ---------- §4 Der filigrane Trennstrich ----------
-   Eine Rezeptur, vier Stärken. Waagerecht 26 %, senkrecht 34 % und 42 %,
-   kurz mit Schimmer 65 %. Nie eine harte Kante. */
+   Eine Linie, eine Stärke (2026-12-29, vorher vier): --trenn und --trenn-hoch,
+   oben in :root. Nie eine harte Kante. */
 .hair{ position:relative }
 .hair + .hair::before{
   content:""; position:absolute; top:0; left:50%; transform:translateX(-50%);
-  width:min(var(--wrap,1140px), calc(100% - 3rem)); height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 18%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 82%, transparent);
+  width:min(var(--wrap,1140px), calc(100% - 3rem)); border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
-/* Senkrecht in einer Fuge, 34 %. Ohne Spalten keine Fuge. */
+/* Eine Linie je Überschrift: steht vor einer Gruppe, die mit ihrer eigenen Linie beginnt, nur die Überschrift, zieht der Abschnitt keine. */
+.hair + .hair:has(> .eyebrow + .folds)::before{ content:none }
+/* Senkrecht in einer Fuge. Ohne Spalten keine Fuge. */
 .seam{ position:relative }
-.seam::before{
-  content:""; position:absolute; top:0; right:0; width:1px; height:min(70%, 40rem);
-  background:linear-gradient(180deg, transparent,
-    color-mix(in srgb, var(--seal) 34%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 34%, transparent) 88%, transparent);
-}
-/* Kurz und mit Schimmer, 65 %. Laufender Verweis und Wortmarke. */
-.glow::after{
-  content:""; position:absolute; left:0; bottom:-6px; height:2px; width:100%;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 65%, transparent), transparent);
-  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--seal) 55%, transparent));
-}
+.seam::before{ content:""; position:absolute; top:0; right:0; height:min(70%, 40rem); border-right:1px solid var(--line); border-image:var(--trenn-hoch) 1 }
 
 /* ---------- Marke ----------
    §8: einfarbig. Zeichen, «entro» und «sana» tragen dieselbe Farbe.
@@ -171,13 +178,8 @@ html{ scroll-padding-block:6rem 2rem }
 }
 .rail__brand{ padding:.2rem .3rem 1.05rem }
 /* Der Strich gehört zur Marke, nicht als Deckel auf den ersten Eintrag.
-   Darum eigenes Element mit Luft nach unten, §4 in der 26-%-Stärke. */
-.rail__rule{
-  height:1px; margin:0 .3rem 1.15rem;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent) 0,
-    color-mix(in srgb, var(--seal) 26%, transparent) 72%, transparent);
-}
+   Darum eigenes Element mit Luft nach unten. */
+.rail__rule{ margin:0 .3rem 1.15rem; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .rail__group{
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.16em;
   text-transform:uppercase; color:var(--muted); padding:1.15rem .55rem .45rem;
@@ -209,10 +211,7 @@ html{ scroll-padding-block:6rem 2rem }
 .rail__count{ margin-left:auto; font-family:var(--font-mono); font-size:.72rem; color:var(--muted) }
 .rail__foot{ margin-top:auto; padding-top:1rem; position:relative }
 .rail__foot::before{
-  content:""; position:absolute; top:0; left:.3rem; right:.3rem; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 18%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 82%, transparent);
+  content:""; position:absolute; top:0; left:.3rem; right:.3rem; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .rail__acct{ display:flex; align-items:center; gap:.6rem; padding:.5rem .55rem }
 .rail__avatar{
@@ -287,15 +286,15 @@ html{ scroll-padding-block:6rem 2rem }
 /* ---------- Karten und Kacheln ---------- */
 .grid{ display:grid; gap:var(--gap-grid); grid-template-columns:repeat(3,1fr) }
 .card{
-  border:1px solid var(--line); border-radius:var(--radius);
-  background:var(--card-bg); padding:var(--pad-card); box-shadow:var(--shadow-1);
+  border:1px solid var(--fest); border-radius:var(--radius);
+  background:var(--rand-grund), var(--card-bg); padding:var(--pad-card); box-shadow:var(--shadow-1);
 }
 /* Verlauf statt Fläche: --seal in geringer Sättigung über --card-bg. Der
    Schimmer in der rechten Ecke ist weg (Wunsch des Eigentümers, 2026-09-10). */
 .tile{
   display:flex; flex-direction:column; gap:.45rem; color:inherit;
   position:relative; overflow:hidden; box-shadow:var(--shadow-2);
-  background:linear-gradient(165deg,
+  background:var(--rand-grund), linear-gradient(165deg,
     color-mix(in srgb, var(--seal) 9%, var(--card-bg)) 0%, var(--card-bg) 58%);
 }
 .tile > *{ position:relative }
@@ -309,11 +308,7 @@ html{ scroll-padding-block:6rem 2rem }
   font-size:.74rem; color:var(--muted); padding-top:.7rem; position:relative;
   margin-top:auto; /* 2026-09-09: Fusszeile «Open» in allen Karten einer Reihe auf gleicher Höhe */
 }
-.tile__foot::before{
-  content:""; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent), transparent 82%);
-}
+.tile__foot::before{ content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .tile__go{ margin-left:auto; color:var(--seal) }
 
 /* Fortsetzen */
@@ -344,9 +339,12 @@ html{ scroll-padding-block:6rem 2rem }
 .tbl th{
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.08em;
   text-transform:uppercase; color:var(--muted); font-weight:400;
-  text-align:left; padding:.7em .8em; border-bottom:1px solid var(--line);
+  text-align:left; padding:.7em .8em; border-bottom:1px solid var(--fest);
 }
-.tbl td{ padding:.7em .8em; border-bottom:1px solid var(--line); vertical-align:baseline }
+.tbl td{ padding:.7em .8em; border-bottom:1px solid var(--fest); vertical-align:baseline }
+/* Eine Linie je Zeile, nicht eine je Zelle (2026-12-29). Der Rand der Zellen hält den Platz und trägt sie auf Papier und bei vorgegebenen Farben. */
+.tbl tr, .rev__tbl tr, .doc tr{ background:var(--trenn) bottom / 100% 1px no-repeat }
+.tbl tbody tr:last-child{ background:none }
 .tbl .svc__w{ overflow-wrap:anywhere }   /* «what happened» in der Spur trägt Namen, die eine Person vergeben hat */
 .tbl tr:last-child td{ border-bottom:0 }
 .tbl td.num, .tbl th.num{ text-align:right }
@@ -368,22 +366,19 @@ html{ scroll-padding-block:6rem 2rem }
 
 /* ---------- Die Projektdatei ----------
    §9: «.open» hiess zweierlei. Das Aufklappfeld heisst jetzt .disclosure. */
-.disclosure{ border:1px solid var(--line); border-radius:var(--radius); background:var(--card-bg) }
+.disclosure{ border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand-grund), var(--card-bg) }
 .split{ display:grid; grid-template-columns:1fr 19.5rem; gap:1.6rem; align-items:start }
-.file{ border:1px solid var(--line); border-radius:var(--radius); background:var(--card-bg); box-shadow:var(--shadow-1) }
+.file{ border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand-grund), var(--card-bg); box-shadow:var(--shadow-1) }
 .file__h{ padding:var(--pad-card); display:flex; gap:1rem; align-items:center; position:relative }
 .file__h::after{
-  content:""; position:absolute; left:var(--pad-card); right:var(--pad-card); bottom:0; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; left:var(--pad-card); right:var(--pad-card); bottom:0; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .file__m{ font-family:var(--font-mono); font-size:.76rem; color:var(--muted); margin:.15rem 0 0 }
 .file__act{ margin-left:auto; display:flex; gap:.5rem }
 
 .step{
   display:grid; grid-template-columns:1.1rem 1.5rem minmax(0,1fr) 6.5rem; gap:.3rem .55rem;
-  padding:.75rem var(--pad-card); align-items:start; border-bottom:1px solid var(--line);
+  padding:.75rem var(--pad-card); align-items:start; border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
   position:relative;
 }
 .step:last-of-type{ border-bottom:0 }
@@ -408,30 +403,24 @@ html{ scroll-padding-block:6rem 2rem }
   font-family:var(--font-mono); font-size:.82rem; color:var(--muted); position:relative;
 }
 .file__add::before{
-  content:""; position:absolute; top:0; left:var(--pad-card); right:var(--pad-card); height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; top:0; left:var(--pad-card); right:var(--pad-card); border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 
 .side{ display:grid; gap:1rem }
-.panel{ border:1px solid var(--line); border-radius:var(--radius); background:var(--card-bg) }
+.panel{ border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand-grund), var(--card-bg) }
 .panel__h{
   padding:.65rem .9rem; font-family:var(--font-mono); font-size:var(--step--1);
   letter-spacing:.08em; text-transform:uppercase; color:var(--muted); position:relative;
 }
 .panel__h::after{
-  content:""; position:absolute; left:.9rem; right:.9rem; bottom:0; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; left:.9rem; right:.9rem; bottom:0; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .panel__b{ padding:.8rem .9rem; font-size:.88rem; color:var(--ink-2) }
 .kv{ display:flex; justify-content:space-between; gap:1rem; padding:.25rem 0; font-family:var(--font-mono); font-size:.78rem }
 .kv b{ font-weight:600; color:var(--ink) }
 .hash{ font-family:var(--font-mono); font-size:.74rem; color:var(--seal) }
 
-.plan{ border:1px dashed var(--line-ui); border-radius:var(--radius); padding:.85rem .95rem }
+.plan{ border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand); padding:.85rem .95rem }
 .tag{
   display:inline-block; font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em;
   text-transform:uppercase; border:1px solid var(--line-ui); border-radius:999px;
@@ -496,7 +485,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 /* Rückmeldezeile, §6: drei Ausgänge, sonst nichts. */
 .saybar{
   position:fixed; left:50%; bottom:1.2rem; transform:translateX(-50%); z-index:20;
-  background:var(--card-bg); border:1px solid var(--line-ui); border-radius:var(--radius);
+  background:var(--rand-grund), var(--card-bg); border:1px solid var(--fest); border-radius:var(--radius);
   padding:.55rem .9rem; box-shadow:var(--shadow-2); max-width:min(90vw,40rem);
 }
 .saybar:empty{ padding:0; border:0; box-shadow:none; background:none }   /* leer und unsichtbar, aber da: siehe sayBar() in app.js */
@@ -612,8 +601,8 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 }
 
 .pick{
-  border:1px solid var(--line-ui); border-radius:var(--radius); padding:0;
-  background:var(--card-bg); color:var(--ink); max-width:min(94vw, 34rem); width:100%;
+  border:1px solid var(--fest); border-radius:var(--radius); padding:0;
+  background:var(--rand-grund), var(--card-bg); color:var(--ink); max-width:min(94vw, 34rem); width:100%;
   box-shadow:var(--shadow-2);
 }
 .pick::backdrop{ background:rgba(0,0,0,.55); backdrop-filter:blur(2px) }
@@ -635,10 +624,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 .pick__m{ font-family:var(--font-mono); font-size:.74rem; color:var(--muted) }
 .pick .field{ margin-top:1.2rem; position:relative; padding-top:1rem }
 .pick .field::before{
-  content:""; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 18%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 82%, transparent);
+  content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .pick .actions{ margin-top:1.1rem }
 
@@ -667,7 +653,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
   .top{ margin-inline:.6rem }
 }
 /* Der Auswahlkasten folgt derselben Rundung wie Leiste und Kopf. */
-.pick{ border-radius:22px; box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 16%, transparent) }
+.pick{ border-radius:22px; box-shadow:var(--shadow-2) }
 
 /* ---------- Aufgaben: volle Struktur ---------- */
 .sec{ position:relative }
@@ -712,10 +698,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 
 .qa{ display:flex; gap:.5rem; padding:.75rem var(--pad-card); align-items:center; position:relative }
 .qa::before{
-  content:""; position:absolute; top:0; left:var(--pad-card); right:var(--pad-card); height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; top:0; left:var(--pad-card); right:var(--pad-card); border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .qa input{
   flex:1; min-width:0; font:inherit; font-size:.92rem; color:var(--ink);
@@ -755,10 +738,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
   font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted);
 }
 .bar::after{
-  content:""; position:absolute; left:var(--pad-card); right:var(--pad-card); bottom:0; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; left:var(--pad-card); right:var(--pad-card); bottom:0; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .bar__b{
   font:inherit; cursor:pointer; color:var(--ink-2); background:none;
@@ -865,13 +845,13 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 .col__h{
   display:flex; gap:.5rem; align-items:baseline; padding-bottom:.4rem;
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.12em;
-  text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line);
+  text-transform:uppercase; color:var(--muted);
 }
 .col__h .sec__n{ margin-left:auto }
 .card2{
   display:flex; gap:.45rem; align-items:flex-start;
-  border:1px solid var(--line); border-radius:var(--radius);
-  background:var(--card-bg); padding:.6rem .7rem;
+  border:1px solid var(--fest); border-radius:var(--radius);
+  background:var(--rand-grund), var(--card-bg); padding:.6rem .7rem;
   min-width:0;
 }
 .card2.done .card2__t{ color:var(--muted) }
@@ -933,16 +913,13 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 }
 .modal{
   width:min(94vw, 40rem); max-height:88vh; overflow:auto;
-  background:var(--card-bg); color:var(--ink);
-  border:1px solid var(--line-ui); border-radius:22px; padding:var(--pad-card);
-  box-shadow:var(--shadow-2), inset 0 1px 0 color-mix(in srgb, var(--seal) 16%, transparent);
+  background:var(--rand-grund), var(--card-bg); color:var(--ink);
+  border:1px solid var(--fest); border-radius:22px; padding:var(--pad-card);
+  box-shadow:var(--shadow-2);
 }
 .modal__head{ display:flex; align-items:baseline; gap:1rem; padding-bottom:.6rem; position:relative }
 .modal__head::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
-  background:linear-gradient(90deg, transparent,
-    color-mix(in srgb, var(--seal) 26%, transparent) 12%,
-    color-mix(in srgb, var(--seal) 26%, transparent) 88%, transparent);
+  content:""; position:absolute; left:0; right:0; bottom:0; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .modal__title{ margin:0; font-size:var(--step-1); font-weight:600; letter-spacing:-.015em }
 .modal__x{
@@ -1004,7 +981,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
    in die Kästchenspalte von .step. */
 .step--empty{
   display:block; padding:1.1rem var(--pad-card) 1.3rem;
-  border-bottom:1px solid var(--line);
+  border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .step--empty .step__t{ margin:0; font-size:var(--step-1); font-weight:600; letter-spacing:-.015em }
 .step--empty .step__n{ display:block; margin-top:.35rem; font-weight:400; max-width:60ch }
@@ -1016,7 +993,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 }
 .col{
   flex:1 1 16rem; min-width:15.5rem; max-width:none;
-  background:var(--paper-2); border:1px solid var(--line);
+  background:var(--rand-grund), var(--paper-2); border:1px solid var(--fest);
   border-radius:16px; padding:.65rem .7rem; min-height:18rem;
   display:flex; flex-direction:column; max-height:calc(100vh - 14rem);
 }
@@ -1024,12 +1001,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
   display:flex; align-items:center; gap:.45rem; padding:.25rem .3rem .55rem;
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.12em;
   text-transform:uppercase; color:var(--muted);
-  border-bottom:0; margin-bottom:.45rem; flex:none; position:relative;
-}
-.col__h::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent), transparent 88%);
+  margin-bottom:.45rem; flex:none; position:relative;   /* ohne Linie darunter: die Karten beginnen mit ihrer eigenen Kante */
 }
 .col__cnt{
   margin-left:auto; font-family:var(--font-mono); font-size:.72rem; color:var(--muted);
@@ -1063,7 +1035,7 @@ p.note, .actions > .fine{ overflow-wrap:anywhere }
 .task{
   display:flex; flex-direction:row; align-items:flex-start; gap:.5rem;
   padding:.75rem 2.2rem .75rem .45rem;
-  border-bottom:1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
   position:relative; width:100%; max-width:100%; box-sizing:border-box;
 }
 .task:last-of-type{ border-bottom:0 }
@@ -1180,7 +1152,7 @@ html{ scrollbar-gutter:stable }
   display:flex; flex-direction:column; gap:.9rem; text-decoration:none; color:inherit;
   border-top:2px solid var(--seal);
 }
-.ov__card:hover{ border-color:var(--seal); background:color-mix(in srgb, var(--seal) 6%, var(--card-bg)) }
+.ov__card:hover{ border-color:var(--seal); background-color:color-mix(in srgb, var(--seal) 6%, var(--card-bg)) }
 .ov__head{ display:flex; gap:.9rem; align-items:center }
 .ov__m{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); margin:.15rem 0 0 }
 .ov__lanes{ display:grid; gap:.3rem }
@@ -1192,10 +1164,7 @@ html{ scrollbar-gutter:stable }
   display:flex; align-items:center; gap:.6rem; padding-top:.7rem; position:relative;
   font-family:var(--font-mono); font-size:.76rem; color:var(--muted);
 }
-.ov__foot::before{
-  content:""; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg, color-mix(in srgb, var(--seal) 26%, transparent), transparent 82%);
-}
+.ov__foot::before{ content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .ov__p1{ color:var(--warn) }
 .ov__go{ margin-left:auto; color:var(--seal) }
 
@@ -1254,7 +1223,7 @@ html{ scrollbar-gutter:stable }
 }
 .dlg__box{
   width:min(94vw, 27rem); padding:var(--pad-card);
-  background:var(--card-bg); border:1px solid var(--line-ui); border-radius:16px;
+  background:var(--rand-grund), var(--card-bg); border:1px solid var(--fest); border-radius:16px;
   box-shadow:var(--shadow-2);
 }
 .dlg__title{ font-size:var(--step-1); margin:0 0 .5rem; line-height:1.25 }
@@ -1279,7 +1248,7 @@ html{ scrollbar-gutter:stable }
   display:flex; align-items:center; gap:.75rem; padding:.5rem .3rem;
   font-family:var(--font-mono); font-size:.78rem; color:var(--muted);
 }
-.ov__row + .ov__row{ border-top:1px solid color-mix(in srgb, var(--line) 60%, transparent) }
+.ov__row + .ov__row{ border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .ov__row .pdot{ width:.9rem; height:.9rem; flex:none; display:grid; place-items:center }
 .ov__row .pdot::before{
   content:""; width:.4rem; height:.4rem; border-radius:999px;
@@ -1374,8 +1343,8 @@ html{ scrollbar-gutter:stable }
    auf dem Telefon ist die Trefferfläche sonst der einzige Fehler. */
 .mcard{
   display:flex; flex-direction:column; gap:.55rem;
-  padding:var(--pad-card); background:var(--card-bg);
-  border:1px solid var(--line); border-radius:var(--radius);
+  padding:var(--pad-card); background:var(--rand-grund), var(--card-bg);
+  border:1px solid var(--fest); border-radius:var(--radius);
   box-shadow:var(--shadow-1); text-decoration:none; color:inherit;
   transition:border-color .16s ease, transform .16s ease, box-shadow .16s ease;
 }
@@ -1389,7 +1358,7 @@ html{ scrollbar-gutter:stable }
 .mcard__t{ font-size:var(--step-1); font-weight:600; letter-spacing:-.015em; margin:0 }
 .mcard__l{ color:var(--ink-2); margin:0; font-size:.94rem }
 .mcard__m{
-  margin-top:auto; padding-top:.6rem; border-top:1px solid var(--line);
+  margin-top:auto; padding-top:.6rem; border-top:1px solid var(--line); border-image:var(--trenn) 1;
   font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted);
   display:flex; align-items:center; gap:.5rem;
 }
@@ -1419,11 +1388,13 @@ html{ scrollbar-gutter:stable }
 .mod__lede{ font-size:var(--step-1); color:var(--ink-2); max-width:56ch; margin:.4rem 0 0 }
 .facts{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 var(--gap-grid) }
 @media (max-width:759.98px){ .facts{ grid-template-columns:minmax(0,1fr) } }
-.facts div{ padding:.7rem 0; border-bottom:1px solid var(--line) }
+.facts div{ padding:.7rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
+.facts div:last-child{ border-bottom:0 }
+@media (min-width:760px){ .facts div:nth-last-child(2):nth-child(odd){ border-bottom:0 } }   /* zwei Spalten: die letzte Reihe hat zwei Angaben */
 .facts dt{ font-size:var(--step--1); color:var(--muted) }
 .facts dd{ margin:.15rem 0 0; color:var(--ink) }
 .steps{ list-style:none; margin:0; padding:0; counter-reset:s }
-.steps li{ position:relative; padding:.55rem 0 .55rem 2.2rem; border-bottom:1px solid var(--line) }
+.steps li{ position:relative; padding:.55rem 0 .55rem 2.2rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .steps li:last-child{ border-bottom:0 }
 .steps li::before{
   counter-increment:s; content:counter(s);
@@ -1448,8 +1419,8 @@ html{ scrollbar-gutter:stable }
 .svcbar .btn{ margin-left:auto }
 
 .grp{
-  border:1px solid var(--line); border-radius:var(--radius);
-  background:var(--card-bg); box-shadow:var(--shadow-1); margin-bottom:.7rem;
+  border:1px solid var(--fest); border-radius:var(--radius);
+  background:var(--rand-grund), var(--card-bg); box-shadow:var(--shadow-1); margin-bottom:.7rem;
 }
 .grp > summary{
   display:flex; align-items:center; gap:.7rem; cursor:pointer;
@@ -1468,7 +1439,7 @@ html{ scrollbar-gutter:stable }
 .grp__s{ margin-left:auto; font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted) }
 .grp__s.ok{ color:var(--verify-text) }
 .grp__s.warn{ color:var(--warn) }
-.grp__body{ border-top:1px solid var(--line); padding:0 }
+.grp__body{ border-top:1px solid var(--line); border-image:var(--trenn) 1; padding:0 }
 .grp .tbl th{ padding-top:.6em }
 
 .origin{
@@ -1484,7 +1455,7 @@ html{ scrollbar-gutter:stable }
 .rowact--danger:hover{ color:var(--warn) }
 
 .hint{
-  border:1px solid var(--line); border-left:2px solid var(--seal);
+  border:1px solid var(--fest); border-left:2px solid var(--seal); background:var(--rand);
   border-radius:var(--radius); padding:.8rem 1rem; color:var(--ink-2);
   font-size:.92rem; margin:.9rem 0 0;
 }
@@ -1525,7 +1496,7 @@ html{ scrollbar-gutter:stable }
   .grp .tbl, .grp .tbl tbody{ display:block }
   .grp .tbl tr{
     display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .6rem;
-    padding:.75rem var(--pad-card); border-bottom:1px solid var(--line);
+    padding:.75rem var(--pad-card); border-bottom:1px solid var(--fest);
   }
   .grp .tbl tr:last-child{ border-bottom:0 }
   .grp .tbl td{ display:block; padding:0; border:0 }
@@ -1552,7 +1523,7 @@ html{ scrollbar-gutter:stable }
 .hint p{ margin:0 0 .6rem }
 .watchline{
   font-family:var(--font-mono); font-size:.78rem; color:var(--seal);
-  background:var(--field-bg); border:1px solid var(--line); border-radius:var(--radius);
+  background:var(--rand-grund), var(--field-bg); border:1px solid var(--fest); border-radius:var(--radius);
   padding:.6rem .7rem; margin:.2rem 0 .8rem; overflow-x:auto; white-space:pre;
 }
 .row2{ display:grid; grid-template-columns:1fr 1fr; gap:0 var(--gap-grid) }
@@ -1582,7 +1553,7 @@ html{ scrollbar-gutter:stable }
 .asks{ list-style:none; margin:0; padding:0 }
 .asks li{
   display:flex; align-items:baseline; gap:1rem; flex-wrap:wrap;
-  padding:.7rem 0; border-bottom:1px solid var(--line);
+  padding:.7rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .asks li:last-child{ border-bottom:0 }
 .ask__t{ flex:1 1 22rem; min-width:0 }
@@ -1622,11 +1593,7 @@ html{ scrollbar-gutter:stable }
    Reiter von einem Listeneintrag. Die Höhe von 2.75rem ist die
    Fingergrösse — die Reiter tragen in jeder Breite, ohne Sonderfassung. */
 .tabs{ display:flex; flex-wrap:wrap; gap:.3rem; margin:0 0 1.3rem; position:relative }
-.tabs::after{
-  content:""; position:absolute; left:0; right:0; bottom:0; height:1px;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent), transparent 82%);
-}
+.tabs::after{ content:""; position:absolute; left:0; right:0; bottom:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .tabs__b{
   position:relative; z-index:1; display:inline-flex; align-items:center;
   min-height:2.75rem; padding:.4rem .85rem; border:0; cursor:pointer;
@@ -1675,9 +1642,7 @@ html{ scrollbar-gutter:stable }
 /* Die Lichtkante am oberen Rand ist auf Weiss unsichtbar; dort trägt eine
    feine dunkle Kante die Form. */
 :root[data-theme="light"] .rail,
-:root[data-theme="light"] .top,
-:root[data-theme="light"] .pick,
-:root[data-theme="light"] .modal{
+:root[data-theme="light"] .top{
   box-shadow:var(--shadow-2), inset 0 1px 0 rgba(255,255,255,.9);
 }
 
@@ -1697,7 +1662,7 @@ html{ scrollbar-gutter:stable }
 .submit{ margin-top:1.2rem }
 .submit .field{ max-width:none }
 .submit__out{ margin-top:.8rem }
-.status__row{ display:grid; grid-template-columns:9rem minmax(0,1fr); gap:.3rem 1rem; padding:.45rem 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.status__row{ display:grid; grid-template-columns:9rem minmax(0,1fr); gap:.3rem 1rem; padding:.45rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1; overflow-wrap:anywhere }
 .status__row:last-child{ border-bottom:0 }
 /* Unter 360 px bleiben neben den 9rem der ersten Spalte keine 70 px: dort stand «confirmed,» über den Rand der Karte
    hinaus. Auf so schmalen Schirmen steht der Wert darum unter seiner Bezeichnung (2026-12-27, vierte Runde, N4). */
@@ -1730,18 +1695,13 @@ html{ scrollbar-gutter:stable }
    Vier Felder nebeneinander mit je eigenem Hilfetext liefen ungleich hoch, und
    die Beschriftungen hingen nicht an den Feldern. Jetzt eine Spalte auf 560 px
    wie .form auf entrosana.com (Handoff §6), drei Gruppen durch den Trennstrich
-   (§4, 26 %) gegliedert; Pflicht ist die Regel, «optional» die Ausnahme.
+   (§4) gegliedert; Pflicht ist die Regel, «optional» die Ausnahme.
    Kontrast bleibt, wo er trägt: Schaltfläche, Fehler, die Entscheidung zur
    Namensnennung. */
 .submit{ max-width:560px }
 .submit fieldset{ border:0; padding:0; margin:0; min-width:0; display:grid; gap:.9rem }
 .submit fieldset + fieldset{ margin-top:1.4rem; padding-top:1.3rem; position:relative }
-.submit fieldset + fieldset::before{
-  content:""; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent) 0,
-    color-mix(in srgb, var(--seal) 26%, transparent) 60%, transparent);
-}
+.submit fieldset + fieldset::before{ content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .submit legend{
   font-family:var(--font-mono); font-size:var(--step--1); letter-spacing:.14em;
   text-transform:uppercase; color:var(--muted); padding:0; margin-bottom:.2rem;
@@ -1758,7 +1718,7 @@ html{ scrollbar-gutter:stable }
 .submit__rule{ font-size:var(--step--1); color:var(--muted); margin:0 0 1.1rem }
 .submit__choice{
   display:grid; gap:.5rem; padding:.85rem .95rem; border-radius:var(--radius);
-  border:1px solid var(--line); background:color-mix(in srgb, var(--seal) 4%, transparent);
+  border:1px solid var(--fest); background:var(--rand), color-mix(in srgb, var(--seal) 4%, transparent);
 }
 .submit__choice .toggle{ align-items:flex-start }
 .submit__choice .toggle__track{ flex:none; margin-top:.15rem }
@@ -1824,7 +1784,7 @@ html{ scrollbar-gutter:stable }
 .langpick__opt:hover, .langpick__opt.is-hi{ border-color:var(--seal); color:var(--ink); background:color-mix(in srgb, var(--seal) 10%, transparent) }
 .langpick__none{ font-size:var(--step--1); color:var(--muted) }
 .me__list{ list-style:none; margin:0; padding:0; display:grid; gap:.1rem }
-.me__row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; padding:.5rem 0; border-top:1px solid var(--line) }
+.me__row{ display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .8rem; padding:.5rem 0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .me__row:first-child{ border-top:0 }
 .me__t{ color:var(--ink); flex:1 1 14rem; min-width:0 }
 .me__n{ font-family:var(--font-mono); font-size:var(--step--1); color:var(--muted); white-space:nowrap }
@@ -1860,7 +1820,7 @@ html{ scrollbar-gutter:stable }
 .search__g{ opacity:.8 }
 .palette{ width:min(92vw, 640px); max-width:640px; margin:7vh auto 0; padding:0 }
 .palette .pick__box{ padding:.5rem .55rem .7rem }
-.palette__head{ display:flex; align-items:center; gap:.6rem; padding:.15rem .5rem; border-bottom:1px solid var(--line) }
+.palette__head{ display:flex; align-items:center; gap:.6rem; padding:.15rem .5rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .palette__g{ color:var(--muted); font-size:1.1rem }
 .palette__in{ flex:1; font:inherit; font-size:1.05rem; background:none; border:0; color:var(--ink); padding:.7rem .2rem; outline:none; min-width:0 }
 .palette__in::-webkit-search-cancel-button{ appearance:none }
@@ -1899,7 +1859,7 @@ html{ scrollbar-gutter:stable }
 button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .chip--on{ background:var(--seal); color:#071316; border-color:var(--seal) }
 .rev{ display:grid; grid-template-columns:8rem minmax(0,1fr) 12rem 6rem 4rem; gap:.8rem; align-items:start;
-  border:1px solid var(--line); border-radius:var(--radius); background:var(--card-bg); box-shadow:var(--shadow-1);
+  border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand-grund), var(--card-bg); box-shadow:var(--shadow-1);
   padding:var(--pad-card); margin:0 0 .8rem; overflow-wrap:anywhere }   /* 2026-09-09: jede Zeile ein Kasten, wie die Karten der Seite */
 .rev .btn--quiet{ justify-self:end }
 /* 2026-09-09: in den Kästen dieselbe Schrift wie im Rest der Seite (Calibri/Carlito), keine Mono-Spalten. */
@@ -1907,12 +1867,12 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .rev__id{ color:var(--muted) } .rev__id > span:first-child{ color:var(--seal); font-weight:600 }
 /* Abgeschlossene Kästen (2026-09-09): grüne Marke «done», leicht zurückgenommen. Seit 2026-12-27 liegen sie flach, ohne
    Karte und Schatten: die Deckkraft von 78 % nahm auch der Schrift den Kontrast (3.28:1 bis 3.88:1). */
-.rev--done{ background:none; box-shadow:none }
+.rev--done{ background:var(--rand); box-shadow:none }
 .rev__done{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.08em; text-transform:uppercase }
 .rev__t{ font-weight:600; margin:0 } .rev__t a{ color:inherit }
 .rev__pre{ white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.55; margin:.4rem 0 1rem }
 .rev__tbl{ width:100%; border-collapse:collapse; font-size:.9rem }
-.rev__tbl td,.rev__tbl th{ padding:.4rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; text-align:left }
+.rev__tbl td,.rev__tbl th{ padding:.4rem .5rem; border-bottom:1px solid var(--fest); vertical-align:top; text-align:left }
 .rev__tbl th{ color:var(--muted); font-weight:400 }
 .rev__form{ display:grid; gap:.6rem; max-width:44rem; margin:.6rem 0 }
 .rev__form select,.rev__form textarea,.rev__form input{ font:inherit; font-size:.95rem; padding:.55em .7em; border:1px solid var(--line); border-radius:8px; background:transparent; color:inherit; max-width:100% }
@@ -1987,11 +1947,11 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .svc__hookview .actions{ margin-top:.9rem }
 .svc__dir{ display:inline-flex; flex-wrap:wrap; max-width:100%; margin:.1rem 0 }
 .svc__dir .bar__b{ font:inherit; font-size:var(--step--1); cursor:pointer; background:none; color:var(--ink-2); border:0; border-radius:0; padding:.45rem .8rem }
-.svc__dir .bar__b + .bar__b{ border-left:1px solid var(--line) }
+.svc__dir .bar__b + .bar__b{ border-left:1px solid var(--line); border-image:var(--trenn-hoch) 1 }
 .svc__dir .bar__b.is-on{ background:color-mix(in srgb, var(--seal) 16%, transparent); color:var(--ink) }
 .svc__dir .bar__b:focus-visible{ outline:2px solid var(--seal); outline-offset:-2px }
 #svc-kind-field[hidden]{ display:none }
-.svc__snap{ margin-top:2.2rem; padding-top:1.2rem; border-top:1px solid var(--line) }
+.svc__snap{ margin-top:2.2rem; padding-top:1.2rem; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .svc__snap .tbl{ margin-top:.6rem }
 .svc__legacy{ margin:0 0 1.2rem }
 .svc__legacy ul{ margin:.5rem 0 .2rem; padding-left:1.2rem }
@@ -2099,11 +2059,11 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 /* Die Erklärung als grosses Fenster in der Mitte (2026-09-10): breiter als der Dialog, scrollt in sich. */
 .svc__infodlg{ max-width:min(94vw, 46rem) }
 .svc__infodlg .pick__box{ max-height:84vh; overflow:auto; overscroll-behavior:contain }
-.svc__pop__head{ display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; position:sticky; top:0; z-index:1; background:var(--card-bg); padding:0 0 .5rem; margin:0 0 .2rem; border-bottom:1px solid var(--line) }
+.svc__pop__head{ display:flex; align-items:flex-start; justify-content:space-between; gap:.6rem; position:sticky; top:0; z-index:1; background:var(--card-bg); padding:0 0 .5rem; margin:0 0 .2rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .svc__pop__head .h3{ margin:0 }
 .svc__pop__x{ width:2rem; height:2rem; flex:none; font-size:1.25rem; line-height:1; color:var(--muted) }
 .svc__pop__x:hover{ color:var(--seal); border-color:var(--seal) }
-.svc__infodlg .svc__bubble{ border:0; padding:0; margin:.6rem 0 0; font-size:.98rem; line-height:1.55; color:var(--ink-2) }
+.svc__infodlg .svc__bubble{ border:0; background:none; padding:0; margin:.6rem 0 0; font-size:.98rem; line-height:1.55; color:var(--ink-2) }
 .svc__infodlg .svc__bubble .measure{ max-width:none }
 .svc__infodlg .svc__bubble .hint__t{ margin:1.1rem 0 .4rem; font-size:1.02rem; color:var(--ink) }
 .svc__infodlg .svc__bubble li{ margin:.4rem 0 }
@@ -2141,7 +2101,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 
 /* Abschluss der Leiste (2026-09-10).
    Seit das Konto in der Kopfleiste sitzt, hörte die Leiste nach «Export trail»
-   einfach auf. Hier schliesst sie, mit derselben Haarlinie wie unter der Marke,
+   einfach auf. Hier schliesst sie, mit derselben Linie wie unter der Marke,
    und trägt zugleich die Verweise, die es im Hub sonst nirgends gab: eine
    Fusszeile im Seitenkörper existiert auf keiner der 17 Seiten. */
 .rail__end{
@@ -2150,10 +2110,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
   font-family:var(--font-mono); font-size:.7rem; color:var(--muted);
 }
 .rail__end::before{
-  content:""; position:absolute; top:0; left:0; right:.25rem; height:1px;
-  background:linear-gradient(90deg,
-    color-mix(in srgb, var(--seal) 26%, transparent) 0,
-    color-mix(in srgb, var(--seal) 26%, transparent) 72%, transparent);
+  content:""; position:absolute; top:0; left:0; right:.25rem; border-top:1px solid var(--line); border-image:var(--trenn) 1;
 }
 .rail__end a{ color:var(--muted); text-decoration:none }
 .rail__end a:hover{ color:var(--seal) }
@@ -2177,7 +2134,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .me__bio{ white-space:pre-wrap }
 
 .sumrows{ display:grid; gap:0; margin:.4rem 0 .2rem }
-.sumrow{ display:flex; align-items:center; gap:1rem; padding:.8rem .1rem; border-bottom:1px solid var(--line); color:inherit; text-decoration:none }
+.sumrow{ display:flex; align-items:center; gap:1rem; padding:.8rem .1rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1; color:inherit; text-decoration:none }
 .sumrow:last-child{ border-bottom:0 }
 .sumrow:hover .sumrow__t{ color:var(--seal) }
 .sumrow__t{ font-size:.98rem }
@@ -2187,13 +2144,13 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 
 /* Der Kasten trug eine Tönung in der Warnfarbe (9 %), und auf ihr stand die Schrift in derselben Farbe: 4.04:1 in der
    helleren dunklen Fassung, 4.03:1 in der hellen (2026-12-27, vierte Runde, dritte Prüfung N5; verlangt sind 4.5:1).
-   Jede Tönung nimmt der Warnfarbe Abstand zu ihrem Grund. Der Rahmen in der Warnfarbe bleibt, die Tönung nicht. */
+   Jede Tönung nimmt der Warnfarbe Abstand zu ihrem Grund. Vor der Gefahr warnen Überschrift und Knöpfe; die Kanten sind seit 2026-12-29 die eine Linie. */
 .danger{
-  border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line)); border-radius:var(--radius);
+  border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand);
   padding:var(--pad-card); margin:1.6rem 0 2rem;
 }
 .danger .h3{ color:var(--warn) }
-.danger__row{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.75rem 0; border-bottom:1px solid color-mix(in srgb,var(--warn) 22%,transparent) }
+.danger__row{ display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:.75rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .danger__row:last-child{ border-bottom:0 }
 .danger__row p{ margin:0; font-size:.9rem; color:var(--ink-2); flex:1 1 22rem }
 
@@ -2229,10 +2186,10 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .piece__t{ font-size:var(--step-1); font-weight:600; letter-spacing:-.015em; margin:0 0 .35rem; line-height:1.2 }
 .piece__l{ color:var(--ink-2); font-size:.92rem; margin:0 0 .9rem; flex:1 }
 .piece__f{ font-family:var(--font-mono); font-size:.74rem; color:var(--muted); display:flex; justify-content:space-between; gap:.6rem; padding-top:.7rem; position:relative }
-.piece__f::before{ content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
+.piece__f::before{ content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .piece__f .st{ color:var(--seal) }
 .tl{ display:grid }
-.tl__d{ display:grid; grid-template-columns:6rem minmax(0,1fr); gap:1.2rem; padding:.8rem 0; border-bottom:1px solid var(--line) }
+.tl__d{ display:grid; grid-template-columns:6rem minmax(0,1fr); gap:1.2rem; padding:.8rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .tl__d:last-child{ border-bottom:0 }
 .tl__k{ font-family:var(--font-mono); font-size:.78rem; color:var(--muted); padding-top:.15rem }
 .tl__t{ margin:0; color:var(--ink-2); max-width:62ch; white-space:pre-wrap; overflow-wrap:anywhere }
@@ -2262,7 +2219,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .pf__main{ min-width:0 }
 .pf__lede{ font-size:var(--step-1); line-height:1.5; color:var(--ink-2); max-width:60ch; margin:0 0 2rem }
 .rowlist{ display:grid }
-.row2{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2rem 1.5rem; padding:1rem 0; border-bottom:1px solid var(--line); text-decoration:none; color:inherit }
+.row2{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.2rem 1.5rem; padding:1rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1; text-decoration:none; color:inherit }
 .row2:last-child{ border-bottom:0 }
 .row2:hover .row2__t{ color:var(--seal) }
 .row2__t{ font-size:1.05rem; font-weight:500; grid-column:1; overflow-wrap:anywhere }
@@ -2272,7 +2229,7 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .pf__edit-form{ margin-top:1rem }
 .pf__edit-form[hidden]{ display:none }
 .acct{ margin-top:3rem; padding-top:2rem; position:relative }
-.acct::before{ content:""; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
+.acct::before{ content:""; position:absolute; top:0; left:0; right:0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .acct .block{ padding-top:1.2rem }
 @media (max-width:900px){
   .pf{ grid-template-columns:minmax(0,1fr); gap:1.6rem } .pf__id{ position:static } .pf__av{ width:5rem; height:5rem; font-size:1.8rem }
@@ -2292,21 +2249,20 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .solo__main .block{ padding-top:.4rem }
 .solo__foot{ display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; padding:1.2rem var(--gutter) 1.6rem; max-width:72rem; width:100%; margin:0 auto;
   font-family:var(--font-mono); font-size:.72rem; color:var(--muted); position:relative }
-.solo__foot::before{ content:""; position:absolute; top:0; left:var(--gutter); right:var(--gutter); height:1px;
-  background:linear-gradient(90deg, color-mix(in srgb,var(--seal) 26%,transparent), transparent 82%) }
+.solo__foot::before{ content:""; position:absolute; top:0; left:var(--gutter); right:var(--gutter); border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .solo__foot a{ color:var(--muted); text-decoration:none } .solo__foot a:hover{ color:var(--seal) }
 
 /* PDF-Vorschau auf der Profilseite (2026-11-07): ein <dialog> im obersten Layer,
    Rahmen über ?inline=1 der API; auf dem Telefon füllt er den Bildschirm. */
 .pdfdlg{
   width:min(96vw, 62rem); max-width:none; max-height:none; margin:auto; padding:0;
-  border:1px solid var(--line-ui); border-radius:16px; background:var(--card-bg); color:var(--ink);
+  border:1px solid var(--fest); border-radius:16px; background:var(--rand-grund), var(--card-bg); color:var(--ink);
   box-shadow:var(--shadow-2);
 }
 .pdfdlg::backdrop{ background:color-mix(in srgb, #000 52%, transparent) }
 .pdfdlg__box{ padding:var(--pad-card) }
 .pdfdlg__title{ font-size:var(--step-1); margin:0 0 .7rem; line-height:1.25 }
-.pdfdlg__frame{ display:block; width:100%; height:min(72vh, 60rem); border:1px solid var(--line); border-radius:10px; background:#525659 }
+.pdfdlg__frame{ display:block; width:100%; height:min(72vh, 60rem); border:1px solid var(--fest); border-radius:10px; background:var(--rand-grund), #525659 }
 .pdfdlg__foot{ display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; margin-top:1rem }
 .pdfdlg__foot a, .pdfdlg__foot button{
   font:inherit; font-size:.88rem; cursor:pointer; padding:.45rem .9rem; min-height:44px; display:inline-flex; align-items:center;
@@ -2329,20 +2285,22 @@ button.chip{ cursor:pointer; background:none; font:inherit; font-size:inherit }
 .doc b{ color:var(--ink) }
 .doc a{ color:var(--seal) }
 .doc code{ font-family:var(--font-mono); font-size:.86em; color:var(--seal); background:var(--field-bg); padding:.05em .35em; border-radius:3px; overflow-wrap:anywhere }
-.doc pre{ font-family:var(--font-mono); font-size:.8rem; line-height:1.5; color:var(--ink); background:var(--field-bg); border:1px solid var(--line); border-radius:var(--radius); padding:.7rem .85rem; margin:.4rem 0 1.15rem; overflow-x:auto }
+.doc pre{ font-family:var(--font-mono); font-size:.8rem; line-height:1.5; color:var(--ink); background:var(--rand-grund), var(--field-bg); border:1px solid var(--fest); border-radius:var(--radius); padding:.7rem .85rem; margin:.4rem 0 1.15rem; overflow-x:auto }
 .doc pre code{ background:none; padding:0; color:inherit; font-size:inherit }
 .doc__scroll{ overflow-x:auto; margin:.4rem 0 1.2rem }
 .doc table{ width:100%; min-width:32rem; border-collapse:collapse; font-size:.92rem }
-.doc th, .doc td{ text-align:left; padding:.5em .65em; border-bottom:1px solid var(--line); vertical-align:top }
+.doc th, .doc td{ text-align:left; padding:.5em .65em; border-bottom:1px solid var(--fest); vertical-align:top }
+.doc__scroll:has(+ .callout, + .code) tbody tr:last-child{ background:none }   /* gleich darunter beginnt ein Kasten mit seiner Kante */
+.doc__scroll:has(+ .callout, + .code) tbody tr:last-child td{ border-bottom:0 }
 .doc th{ color:var(--muted); font-weight:500; font-size:.76rem; letter-spacing:.06em; text-transform:uppercase }
 /* Die erste Spalte bricht um (2026-12-27): ohne Umbruch bestimmte eine einzige lange Zeile die Breite für alle, und die Texte daneben wurden schmal. */
 @media (min-width:760px){ .doc td:first-child{ min-width:8.5rem } }
 .doc blockquote{ margin:0 0 1rem; padding:.6rem 1rem; border-left:2px solid var(--seal) }
-.doc hr{ border:0; border-top:1px solid var(--line); margin:1.6rem 0 }
+.doc hr{ border:0; border-top:1px solid var(--line); border-image:var(--trenn) 1; margin:1.6rem 0 }
 .doc__toc{ display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .9rem; margin:0 0 1.4rem; font-size:.9rem }
 .doc__toc .eyebrow{ margin:0 }
-.doc__toc a{ color:var(--ink-2); text-decoration:none; border-bottom:1px solid var(--line) }
-.doc__toc a:hover{ color:var(--seal); border-color:var(--seal) }
+.doc__toc a{ color:var(--ink-2); text-decoration:underline var(--line-ui) 1px; text-underline-offset:.3em }
+.doc__toc a:hover{ color:var(--seal); text-decoration-color:var(--seal) }
 
 .app--docs .rail__proj, .app--docs .nav__projects{ display:none }   /* die Docs haben keine Projekte; rail-projects.js schreibt sonst «none yet» */
 #docs .work__sub code{ font-family:var(--font-mono); font-size:.86em; color:var(--seal) }
@@ -2364,7 +2322,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 .pf__btns{ display:grid; gap:.5rem; margin-top:1rem }
 .pf__btns .btn{ width:100%; display:inline-flex; justify-content:center }
 .row2__m .btn{ font-family:var(--font-sans); margin-left:.6rem; vertical-align:middle }
-.edit-panel{ display:grid; gap:.8rem; padding:1rem 1.1rem; margin:.3rem 0 1rem; border:1px solid var(--line-ui); border-radius:.7rem; background:color-mix(in srgb, var(--ink) 3%, transparent) }
+.edit-panel{ display:grid; gap:.8rem; padding:1rem 1.1rem; margin:.3rem 0 1rem; border:1px solid var(--fest); border-radius:.7rem; background:var(--rand), color-mix(in srgb, var(--ink) 3%, transparent) }
 .edit-panel[hidden]{ display:none }
 .edit-panel__t{ margin:0; font-family:var(--font-mono); font-size:.8rem; color:var(--muted) }
 .edit-panel .actions .btn--danger{ margin-left:auto }
@@ -2452,12 +2410,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 @media (max-width:759.98px){
   .top__acct{ display:none }
   .rail.is-open .rail__account{ display:block; margin-top:.6rem; padding-top:.75rem; position:relative }
-  .rail.is-open .rail__account::before{   /* dieselbe Haarlinie wie .rail__end */
-    content:""; position:absolute; top:0; left:0; right:.25rem; height:1px;
-    background:linear-gradient(90deg,
-      color-mix(in srgb, var(--seal) 26%, transparent) 0,
-      color-mix(in srgb, var(--seal) 26%, transparent) 72%, transparent);
-  }
+  .rail.is-open .rail__account::before{ content:""; position:absolute; top:0; left:0; right:.25rem; border-top:1px solid var(--line); border-image:var(--trenn) 1 }   /* wie .rail__end */
   .rail__account .rail__acct{ display:flex; align-items:center; gap:.6rem; padding:.5rem .55rem }
 }
 
@@ -2500,7 +2453,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 .doc h2 .anchor:hover::after, .doc h3 .anchor:hover::after{ content:" #"; color:var(--seal); font-weight:400 }
 /* Der Kasten trägt die Kartenfarbe, die Art steht am linken Rand und im Wort (2026-12-27): auf der Tönung mit derselben Farbe
    hatten Wort und Verweise nur 2.94:1 bis 4.39:1. */
-.callout{ margin:0 0 1.1rem; padding:.7rem 1rem; border:1px solid var(--line); border-left:3px solid var(--seal); border-radius:var(--radius); background:color-mix(in srgb, var(--card-bg) 60%, transparent) }
+.callout{ margin:0 0 1.1rem; padding:.7rem 1rem; border:1px solid var(--fest); border-left:3px solid var(--seal); border-radius:var(--radius); background:var(--rand-grund), color-mix(in srgb, var(--card-bg) 60%, transparent) }
 .callout__k{ display:block; font-size:.72rem; letter-spacing:.07em; text-transform:uppercase; color:var(--seal); margin:0 0 .25rem }
 .callout p{ margin:0 }
 .callout--warning{ border-left-color:var(--warn) } .callout--warning .callout__k{ color:var(--warn) }
@@ -2512,8 +2465,8 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 .code__copy:hover{ color:var(--seal); border-color:var(--seal) }
 .doc pre[data-lang]{ position:relative }
 .doc pre[data-lang]::before{ content:attr(data-lang); position:absolute; top:.5rem; left:.85rem; font-size:.66rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted) }
-.doc__pn{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:2.4rem 0 .6rem; border-top:1px solid var(--line); padding-top:1.2rem }
-.doc__pn-a{ display:flex; flex-direction:column; gap:.15rem; text-decoration:none; color:var(--ink); padding:.6rem .85rem; border:1px solid var(--line); border-radius:var(--radius) }
+.doc__pn{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:2.4rem 0 .6rem; padding-top:1.2rem }   /* ohne eigene Linie: die beiden Kästen bringen ihre mit */
+.doc__pn-a{ display:flex; flex-direction:column; gap:.15rem; text-decoration:none; color:var(--ink); padding:.6rem .85rem; border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand) }
 .doc__pn-a--next{ text-align:right; align-items:flex-end }
 .doc__pn-a:hover{ border-color:var(--seal) } .doc__pn-a b{ font-weight:500 }
 .doc__meta{ margin:0 0 2rem }
@@ -2523,8 +2476,8 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
   /* Unter der festen Kopfleiste, nicht dahinter (2026-12-27). Ein Kasten, der rollen kann, schneidet auch den Rahmen um den Fokus ab: rechts und
      unten steht darum Platz dafür. Der Text behält seine Breite. */
   .doctoc{ position:sticky; top:6rem; max-height:calc(100vh - 7rem); overflow-y:auto; padding:0 .3rem .3rem 0; margin-right:-.3rem }
-  .doctoc .doc__toc{ flex-direction:column; align-items:flex-start; gap:.4rem; margin:0; border-left:1px solid var(--line); padding-left:1rem; font-size:.88rem }
-  .doctoc .doc__toc a{ border:0 }
+  .doctoc .doc__toc{ flex-direction:column; align-items:flex-start; gap:.4rem; margin:0; border-left:1px solid var(--line); border-image:var(--trenn-hoch) 1; padding-left:1rem; font-size:.88rem }
+  .doctoc .doc__toc a{ text-decoration:none }
 }
 @media (max-width:759.98px){ .docsearch{ flex-basis:100%; max-width:none; margin:0; order:5 } .docsearch input{ padding-inline:.55rem } .doc__pn{ grid-template-columns:1fr } .doc__pn-a--next{ text-align:left; align-items:flex-start } }
 
@@ -2558,21 +2511,22 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 .lp-stack:hover .lp-stack__s--front{ transform:rotate(0) translate(-1%,2%) }
 .lp-stack__cap{ position:absolute; left:0; right:0; bottom:0; color:var(--ink-2); font-family:var(--font-mono); font-size:var(--step--1); line-height:1.4 }
 .lp-stack__go{ color:var(--seal); white-space:nowrap }
-.lp-sec{ padding:clamp(2rem,6vh,3.5rem) 0; border-top:1px solid var(--line) }
+.lp-sec{ padding:clamp(2rem,6vh,3.5rem) 0; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
+.lp-hero + .lp-sec{ border-top:0 }   /* unter der Überschrift beginnen die Kästen mit ihrer eigenen Linie */
 .lp-sec__h{ font-family:var(--font-head); font-weight:400; letter-spacing:0; font-size:var(--step-2); margin:0 0 1.4rem }
 .lp-ways{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem }
-.lp-way{ display:flex; flex-direction:column; gap:.55rem; padding:1.4rem; border:1px solid var(--line); border-radius:var(--radius);
-  background:color-mix(in srgb, var(--paper) 70%, transparent); color:var(--ink); text-decoration:none; transition:border-color .2s }
+.lp-way{ display:flex; flex-direction:column; gap:.55rem; padding:1.4rem; border:1px solid var(--fest); border-radius:var(--radius);
+  background:var(--rand), color-mix(in srgb, var(--paper) 70%, transparent); color:var(--ink); text-decoration:none; transition:border-color .2s }
 .lp-way:hover{ border-color:var(--seal) }
 .lp-way__i{ color:var(--seal) } .lp-way__i .ico{ width:1.7rem; height:1.7rem }
 .lp-way__t{ font-family:var(--font-head); font-size:var(--step-1) }
 .lp-way__l{ color:var(--ink-2) }
-.lp-way__ex{ margin-top:auto; padding-top:.8rem; border-top:1px solid var(--line); color:var(--muted); font-size:var(--step--1) }
+.lp-way__ex{ margin-top:auto; padding-top:.8rem; border-top:1px solid var(--line); border-image:var(--trenn) 1; color:var(--muted); font-size:var(--step--1) }
 .lp-way__ex b{ display:block; font-family:var(--font-mono); font-weight:400; letter-spacing:.12em; text-transform:uppercase; font-size:.72rem; color:var(--seal); margin-bottom:.2rem }
 .lp-faq{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.6rem 2rem }
 .lp-faq__c h3{ font-family:var(--font-sans); font-weight:700; font-size:var(--step-0); margin:0 0 .35rem }
 .lp-faq__c p{ margin:0; color:var(--ink-2) }
-.lp-end{ padding:clamp(2rem,6vh,3.5rem) 0 1rem; border-top:1px solid var(--line) }
+.lp-end{ padding:clamp(2rem,6vh,3.5rem) 0 1rem; border-top:1px solid var(--line); border-image:var(--trenn) 1 }
 .lp-end__t{ max-width:52ch; color:var(--ink-2); margin:0 0 1.4rem }
 @media (max-width:900px){
   .lp-hero{ grid-template-columns:1fr; min-height:0; gap:2.2rem }
@@ -2675,8 +2629,10 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 
 /* Zwei Ebenen (2026-10-31, /guidelines und «Good to know» auf /contribute): eine Zeile je Thema,
    Titel und Kurzsatz; der Inhalt klappt auf Klick auf. Ersetzt details.more. */
-.folds{ border-top:1px solid var(--line); max-width:52rem; margin-top:1.2rem }
-.fold{ border-bottom:1px solid var(--line) }
+.folds{ border-top:1px solid var(--line); border-image:var(--trenn) 1; max-width:52rem; margin-top:1.2rem }
+.fold{ border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
+/* Beginnt gleich danach etwas mit seiner eigenen Linie, schliesst die letzte Zeile ohne. */
+.hair:has(+ .hair) > .folds:last-child > .fold:last-child, .psect:has(+ .danger) > .folds:last-child > .fold:last-child{ border-bottom-color:transparent; border-image:none }
 .fold > summary{ list-style:none; cursor:pointer; display:grid; grid-template-columns:1rem minmax(10rem,16rem) 1fr; gap:.4rem 1rem; align-items:baseline; padding:.85rem 0 }
 .fold > summary::-webkit-details-marker{ display:none }
 .fold > summary::before{ content:"›"; color:var(--seal); transition:transform .15s; display:inline-block }
@@ -2752,8 +2708,8 @@ a.rail__langbtn[aria-current="true"]{ color:var(--ink); border-color:var(--seal)
 /* Hinweis der Länder-Erkennung (2026-12-01, aus; assets/i18n.js offer): einmal, unten rechts, in der vorgeschlagenen
    Sprache. Fest positioniert, damit keine Seite ihr Raster dafür ändern muss. */
 .langhint{ position:fixed; right:1rem; bottom:1rem; z-index:19; display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem .9rem;
-  max-width:min(30rem, calc(100% - 2rem)); padding:.6rem .7rem .6rem 1rem; border:1px solid var(--line-ui); border-radius:12px;
-  background:var(--card-bg); color:var(--ink-2); font-size:.88rem; box-shadow:0 6px 24px rgba(0,0,0,.25) }
+  max-width:min(30rem, calc(100% - 2rem)); padding:.6rem .7rem .6rem 1rem; border:1px solid var(--fest); border-radius:12px;
+  background:var(--rand-grund), var(--card-bg); color:var(--ink-2); font-size:.88rem; box-shadow:0 6px 24px rgba(0,0,0,.25) }
 .langhint__text{ margin:0 }
 .langhint__go{ font:inherit; padding:0; border:0; background:none; color:var(--seal); cursor:pointer; text-decoration:underline; text-underline-offset:.2em }
 .langhint__close{ margin-left:auto; font:inherit; font-size:1.2em; line-height:1; padding:0 .3rem; border:0; background:none; color:var(--muted); cursor:pointer }
@@ -2781,8 +2737,8 @@ button.iconbtn[data-theme-toggle]{ border:1px solid var(--line-ui); border-radiu
 
 /* Unbekannte Adresse: serve.mjs liefert die Arbeitsfläche mit 404 und nimmt diesem Hinweis das hidden weg.
    Vorher kam die Arbeitsfläche ohne ein Wort dazu, als wäre die Adresse richtig gewesen. */
-.missing{ margin:1.2rem 0 0; padding:.75rem .95rem; max-width:62ch; border:1px solid var(--line-ui); border-left:3px solid var(--warn);
-  border-radius:var(--radius); background:var(--field-bg); color:var(--ink) }
+.missing{ margin:1.2rem 0 0; padding:.75rem .95rem; max-width:62ch; border:1px solid var(--fest); border-left:3px solid var(--warn);
+  border-radius:var(--radius); background:var(--rand-grund), var(--field-bg); color:var(--ink) }
 
 /* Anmelden auf /me: «.submit .field{ margin-bottom:0 }» nahm diesem Formular die Abstände (die Karte trägt .submit),
    Hinweis und nächste Beschriftung klebten aneinander. Die Zeilen unter der Karte liefen über die ganze Breite (rund 170 Zeichen je Zeile). */
@@ -2870,7 +2826,7 @@ html[data-rail="short"] .rail__list > .rail__fold{ display:none }
 .me__pane .pf__edit-form{ margin-top:0; max-width:36rem }
 .me__pane .me__pic{ margin-bottom:1.1rem }
 /* Was es je Sprache gibt (030): ein Rahmen zeigt, für welche Felder die Zeile «These texts are in» und die Reiter gelten */
-.pft{ border:1px solid var(--line); border-radius:var(--radius); padding:1rem } .pft__pane{ display:grid; gap:1rem } .pft__tabs{ margin:0 0 1rem } .pft__tabs[hidden]{ display:none }
+.pft{ border:1px solid var(--fest); border-radius:var(--radius); background:var(--rand); padding:1rem } .pft__pane{ display:grid; gap:1rem } .pft__tabs{ margin:0 0 1rem } .pft__tabs[hidden]{ display:none }
 .pft__act{ display:flex; flex-wrap:wrap; gap:.5rem .75rem; align-items:center; margin-top:-.35rem }
 /* Sprachreiter so breit wie ihr Wort, auch am Handy: mit der allgemeinen Regel (8rem je Reiter) füllte der dritte allein eine zweite Zeile */
 @media (max-width:559.98px){ .pft__tabs .tabs__b{ flex:none; max-width:100% } }

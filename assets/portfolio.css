@@ -21,7 +21,7 @@
 .pfk .submit__out{ margin-top:.4rem }
 
 /* Das Team hält die Seite zurück (029): der Hinweis unter dem Schalter, und je ein Satz bei Dateien und Journal. */
-.pfh{ margin:.6rem 0 0; padding:.85rem 1.1rem .9rem; border:1px solid var(--warn); border-radius:var(--radius, 10px); font-size:.95rem; line-height:1.45; color:var(--ink-2) }
+.pfh{ margin:.6rem 0 0; padding:.85rem 1.1rem .9rem calc(1.1rem - 2px); border:1px solid var(--fest); border-left:3px solid var(--warn); border-radius:var(--radius, 10px); background:var(--rand); font-size:.95rem; line-height:1.45; color:var(--ink-2) }
 .pfh p{ margin:0 0 .55rem } .pfh p:last-child{ margin-bottom:0 }
 .pfh__t{ font-weight:600; color:var(--ink) }
 .pfh__r{ color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere }
@@ -35,7 +35,7 @@
 .pfo__sub{ margin:0 0 .5rem; font-size:1.05rem; font-weight:600 }
 .pfo__list{ display:grid }
 /* align-items:start: sonst streckt das Raster das kürzere Feld auf die Höhe des längeren, und sein Eingabefeld wird höher. */
-.pfo__row{ display:grid; align-items:start; gap:0 var(--gap-grid, 1.5rem); padding:1rem 0 .9rem; border-bottom:1px solid var(--line); min-width:0 }
+.pfo__row{ display:grid; align-items:start; gap:0 var(--gap-grid, 1.5rem); padding:1rem 0 .9rem; border-bottom:1px solid var(--line); border-image:var(--trenn) 1; min-width:0 }
 .pfo__row:first-child{ padding-top:.2rem }
 .pfo__row .field{ max-width:none; min-width:0; margin-bottom:.7rem }
 .pfo__row--link{ grid-template-columns:minmax(0, 2fr) minmax(0, 3fr) }
@@ -55,19 +55,14 @@
 
 /* Abschnitte der Seite: sechs Zeilen, jede ein Schalter mit dem Namen des Abschnitts und zwei Knöpfe. */
 .pfs{ list-style:none; margin:0; padding:0; max-width:30rem }
-.pfs__row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--line) }
+.pfs__row{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.55rem 0; border-bottom:1px solid var(--line); border-image:var(--trenn) 1 }
 .pfs__row:last-child{ border-bottom:0 }
 .pfs__row .toggle{ min-height:1.75rem }
 .pfs__row .toggle__label{ font-size:1rem; color:var(--ink) }
 .pfs__help{ display:block; max-width:30rem; margin:.7rem 0 0; font-size:var(--step--1); line-height:1.4; color:var(--muted) }
 
 /* ---------- /p/<id>: die Linie zwischen den Teilen ---------- */
-/* Eigentümer 2026-12-28: «use the trennlinien that are on com for the portfolio separations». Es ist die auslaufende Linie von entrosana.com (global.css, .section + .section::before) in der Farbe des
-   Siegels, hell mit 60 % wie dort. Im Dunkeln sind es 45 statt 26 %: hier wechselt der Grund zwischen den Teilen nicht, sie trennt allein. Als border-image, damit auch der Drucker sie zeichnet;
-   darunter liegt eine feste Linie für Fenster mit erzwungenen Farben (Windows, hoher Kontrast). Sie steht unter dem Kopf, über jedem Abschnitt und über dem Hinweis am Fuss, sonst nirgends. */
-.solo--page{ --trenn-ton:color-mix(in srgb, var(--seal) 45%, transparent); --trenn:linear-gradient(90deg, transparent, var(--trenn-ton) 18%, var(--trenn-ton) 82%, transparent) }
-:root[data-theme="light"] .solo--page{ --trenn-ton:color-mix(in srgb, var(--seal) 60%, transparent) }
-@media (forced-colors:active){ .solo--page{ --trenn:none } }
+/* Die eine Linie aus app.css (:root). Sie steht unter dem Kopf, über jedem Abschnitt und über dem Hinweis am Fuss, sonst nirgends. */
 .pgrid, .solo--page .psect, .pfr{ border-top:1px solid var(--line-ui); border-image:var(--trenn) 1 }
 
 /* ---------- /p/<id>: der Kopf ---------- */
@@ -166,7 +161,7 @@
 
 /* ---------- /p/<id>: Works and papers ---------- */
 .pwl{ display:grid }
-.pw{ border-bottom:1px solid var(--line); min-width:0 }
+.pw{ border-bottom:1px solid var(--line); border-image:var(--trenn) 1; min-width:0 }
 .pw:last-child{ border-bottom:0 }
 .pw__t{ font-size:1.05rem; font-weight:500; color:inherit; overflow-wrap:anywhere }
 a.pw__t{ text-decoration:underline; text-decoration-color:color-mix(in srgb, var(--seal) 55%, transparent); text-underline-offset:.18em }

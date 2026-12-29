@@ -55,10 +55,10 @@ test("farben: «Danger zone» steht auf einem grund, auf dem die warnfarbe 4.5:1
   const t = tokens("assets/app.css");
   const rule = /\.danger\s*\{([^}]*)\}/.exec(t.css); assert.ok(rule, "die Regel .danger fehlt");
   assert.match(t.css, /\.danger \.h3\s*\{\s*color:var\(--warn\)/, "die Überschrift des Kastens trägt nicht mehr die Warnfarbe: dann prüft dieser Test nichts");
-  // Der Kasten liegt auf dem Grund der Seite. Tönt er ihn mit der Warnfarbe, zählt die Mischung.
+  // Der Kasten liegt auf dem Grund der Seite. Tönt er ihn mit der Warnfarbe, zählt die Mischung. «--rand» sind nur die vier Linien an seinen Kanten, kein Grund.
   const tint = /background\s*:\s*color-mix\(in srgb,\s*var\(--warn\)\s*(\d+)%\s*,\s*transparent\)/.exec(rule[1]);
   const share = tint ? Number(tint[1]) / 100 : 0;
-  if (!tint) assert.doesNotMatch(rule[1], /background\s*:/, "der Kasten hat einen Grund, den dieser Test nicht lesen kann: " + rule[1].trim());
+  if (!tint) assert.doesNotMatch(rule[1].replace("background:var(--rand);", ""), /background\s*:/, "der Kasten hat einen Grund, den dieser Test nicht lesen kann: " + rule[1].trim());
   for (const variant of ["dark", "lighter", "light"]) {
     const v = t[variant], warn = rgb(v["--warn"]), r = ratio(warn, mix(rgb(v["--paper"]), warn, share));
     assert.ok(r >= 4.5, `${NAMES[variant]}: --warn ${v["--warn"]} im Kasten «Danger zone» (${Math.round(share * 100)} % Warnfarbe über ${v["--paper"]}) hat ${r.toFixed(2)}:1`);

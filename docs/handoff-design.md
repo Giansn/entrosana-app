@@ -195,6 +195,13 @@ betriebssystemabhängig. Der fehlende Latein-Bereich ist es nicht.
 
 ## 4. Der filigrane Trennstrich
 
+**Stand 2026-12-29: eine Linie, eine Stärke.** Auf der Plattform, in den Docs und auf
+Atrium trennt überall dieselbe auslaufende Linie wie auf entrosana.com, auch an den
+Kanten der Kästen: das Siegel mit 60 % hell und 45 % dunkel. Die Werte stehen einmal in
+`assets/app.css` unter `:root` (`--trenn`, `--trenn-hoch`, `--rand`, `--rand-grund`);
+`api/test/one-line.test.mjs` hält die Regel fest. Der Rest dieses Abschnitts beschreibt,
+woher die Form kommt; seine vier Stärken und seine Setzregel gelten hier nicht mehr.
+
 Er ist das wiedererkennbare Mittel und muss in der Anwendung überleben. Es gibt
 ihn in vier Stärken, alle aus derselben Rezeptur.
 
