@@ -268,41 +268,6 @@ window.__seeds = {
    }
   ]
  },
- "modules/001": {
-  "section": "modules",
-  "title": "Take a group outdoors",
-  "who": "nature driven · ecology · outdoor learning",
-  "steps": [
-   {
-    "t": "Pick the place and walk it first",
-    "n": "Once, before the group ever sees it."
-   },
-   {
-    "t": "Write down the weather you would cancel in",
-    "n": "Decided in advance, not on the morning."
-   },
-   {
-    "t": "Check the ratio and the insurance",
-    "n": "Adults per child as your canton asks for, and who is covered on the way there and back."
-   },
-   {
-    "t": "List what each person carries",
-    "n": "Short enough that a parent can read it in one go."
-   },
-   {
-    "t": "Name who holds the first-aid kit",
-    "n": "A person, not a rucksack."
-   },
-   {
-    "t": "Write to the parents and set a date for the reply",
-    "n": "One page, one address to answer to, one date after which you follow up by phone."
-   },
-   {
-    "t": "Agree the call chain for the day",
-    "n": "Who rings whom, in which order, with the school number on paper as well as in a phone."
-   }
-  ]
- },
  "modules/002": {
   "section": "modules",
   "title": "Teach how a machine actually works",

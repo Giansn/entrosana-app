@@ -11,11 +11,11 @@ import { contentKeys } from "../../tools/i18n-extract.mjs";
 const CAT = {
   modules: { title: "Modules", tracks: [{ id: "available", name: "Available now", short: "run it yourself" }, { id: "onrequest", name: "On request", short: "on request" }], list: [
     { slug: "forest", title: "Forest day", who: "ecology and play", lede: "Out of the classroom, into the forest.", about: "What the day is about.", note: "Bring boots.", meta: "two pages", track: "available", state: "finished", area: "nature-based", by: "entrosana", updated: "2026-12-01",
-      seed: "modules/001", facts: [["Cost", "None at all"]], gets: ["A plan for the day"], downloads: [{ lang: "In English", files: [["Slides as PDF", "https://example.org/a.pdf"], ["Sheet as PDF", "https://example.org/b.pdf"]] }] },
+      seed: "modules/900", facts: [["Cost", "None at all"]], gets: ["A plan for the day"], downloads: [{ lang: "In English", files: [["Slides as PDF", "https://example.org/a.pdf"], ["Sheet as PDF", "https://example.org/b.pdf"]] }] },
     { slug: "nature-based", title: "Nature first", who: "", lede: "How we work outdoors.", about: "", meta: "", track: "onrequest", area: "nature-based", by: "entrosana" }] },
   tools: { title: "Tools", tracks: [{ id: "run", name: "Running", short: "runs" }], list: [{ slug: "quote", title: "Quote well", who: "teachers", lede: "A quotation with its source.", about: "What it does.", meta: "a program", track: "run", state: "running", by: "entrosana", updated: "2026-12-01", seed: "tools/001", facts: [["Price", "Free of charge"]], gets: ["A source"] }] },
 };
-const SEEDS = { "modules/001": { title: "Take a group outdoors", section: "modules", steps: [{ t: "Pick the place", n: "Once, before the day.", i: "Walk it first.\n\nThen write it down." }, { t: "Pack the bags", n: "The evening before.", i: "" }] },
+const SEEDS = { "modules/900": { title: "Plan a day outside", section: "modules", steps: [{ t: "Pick the place", n: "Once, before the day.", i: "Walk it first.\n\nThen write it down." }, { t: "Pack the bags", n: "The evening before.", i: "" }] },
   "tools/001": { title: "Quote a text", section: "tools", steps: [{ t: "Find the source", n: "In the book.", i: "Look twice." }] } };
 const all = []; contentKeys("cat", CAT, (k, en) => all.push([k, en])); contentKeys("seed", SEEDS, (k, en) => all.push([k, en]));
 const waits = (k) => /^(cat|seed)\.modules\./.test(k), ES = Object.fromEntries(all.filter(([k]) => !waits(k)).map(([k, en]) => [k, { text: "es: " + en, src: hashOf(en) }]));
@@ -36,7 +36,7 @@ function check(p, want, what) {
   assert.deepEqual(left.filter((r) => !r[1]).map((r) => r[0]), [], what + ": englisch und ohne Angabe"); assert.deepEqual(rows.filter((r) => r[1] && !LEFT.has(r[0])).map((r) => r[0]), [], what + ": als englisch bezeichnet, obwohl es das nicht ist");
   for (const x of want) assert.ok(left.some((r) => r[0] === flat(x)), what + ": «" + x + "» steht nicht auf der Seite"); return rows;
 }
-const M = CAT.modules.list[0], S = SEEDS["modules/001"];
+const M = CAT.modules.list[0], S = SEEDS["modules/900"];
 
 test("die seite eines moduls: jeder text des moduls und seiner checkliste sagt, dass er englisch ist; der rahmen und die seite eines übersetzten werkzeugs nicht", async () => {
   const one = await open(["assets/detail.js"], "/modules/forest", { hosts: ["detail"], prepare: (body, make) => { body.appendChild(make("span", { class: "crumb" })); }, api: { "GET /api/modules/meta": () => [200, { items: {} }], "GET /api/points": () => [200, { counts: {}, mine: [] }] } });
@@ -62,10 +62,10 @@ test("das suchfenster: titel und zeile eines moduls; zeile eines werkzeugs und n
 
 const BOARD = "entrosana-todo-demo:v3", task = (i, s) => ({ id: "t" + i, content: s.t, description: s.n, instructions: s.i, section_id: "pending", parent_id: null, child_order: i, priority: 1, labels: [], checked: false });
 const list = (id, name, seed, more = {}) => ({ id, name, seed: id, created_at: "2026-12-01T00:00:00.000Z", updated_at: "2026-12-01T00:00:00.000Z", sort: "manual", view: "board", showDone: true, tasks: seed.steps.map((s, i) => task(i, s)), ...more });
-const stored = () => JSON.stringify({ projects: { "modules/001": list("modules/001", S.title, S), "own/1": list("own/1", "Mi proyecto", { steps: [{ t: "Una tarea", n: "", i: "" }] }), "own/2": list("own/2", S.title, S, { is_archived: true, archived_at: "2026-12-02T00:00:00.000Z" }) }, active: "modules/001" });
+const stored = () => JSON.stringify({ projects: { "modules/900": list("modules/900", S.title, S), "own/1": list("own/1", "Mi proyecto", { steps: [{ t: "Una tarea", n: "", i: "" }] }), "own/2": list("own/2", S.title, S, { is_archived: true, archived_at: "2026-12-02T00:00:00.000Z" }) }, active: "modules/900" });
 
 test("das brett: name, titel, erklärung und anleitung einer checkliste, die es nur englisch gibt; was jemand tippt, ist es nicht mehr", async () => {
-  const p = await open(["assets/rail-projects.js", "assets/project.js"], "/project", { search: "?p=modules%2F001", hosts: ["projects", "main"], store: { [BOARD]: stored() }, prepare: (body, make) => { body.appendChild(make("b", { id: "proj-name" })); } });
+  const p = await open(["assets/rail-projects.js", "assets/project.js"], "/project", { search: "?p=modules%2F900", hosts: ["projects", "main"], store: { [BOARD]: stored() }, prepare: (body, make) => { body.appendChild(make("b", { id: "proj-name" })); } });
   check(p, [S.title, S.steps[0].t, S.steps[0].n, S.steps[1].t, S.steps[1].n], "Brett");
   const title = p.all((n) => n.tag === "textarea" && /task__content/.test(n.className))[0], name = p.all((n) => n.tag === "input" && n.getAttribute("aria-label") === "Project name")[0], lang = (n) => n.getAttribute("lang");
   assert.deepEqual([lang(title), lang(name)], ["en", "en"]);

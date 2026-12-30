@@ -314,7 +314,7 @@
   // Frühere Wortlaute der Plattform; je Paar das Kürzel des Textes und das des Englischen, zu dem er gehört. WAS: englische Texte, die seit August an diesen Stellen standen.
   // SIE: die deutschen, wie sie am 2026-12-28 einen Tag lang mit «Sie» dastanden; das Wörterbuch von damals kennt der Browser nur, bis er das neue holt, und das kann auf
   // einer Seite ohne Checklisten sein. Der Test nennt alle im Wortlaut. Gebraucht werden sie, wo ours noch fehlt: wer heute einen Text ändert, muss hier nichts nachtragen.
-  // Die je zwei letzten änderten sich, als Spanisch dazukam (Stand der Sprachen, Telefonnummer), einen Tag nach ours: da hatte es noch kaum ein Browser. Zuallerletzt in SIE: der erste Schritt von modules/001, bis 2026-12-30.
+  // Die je zwei letzten änderten sich, als Spanisch dazukam (Stand der Sprachen, Telefonnummer), einen Tag nach ours: da hatte es noch kaum ein Browser.
   function pairs(text) { var m = {}; text.split(" ").forEach(function (x) { m[x.slice(0, 8)] = x.slice(8); }); return m; }
   var WAS = pairs("dac59de96f65c0e3 b2f9662b314936f1 57b64afeba39d787 d308ec15651ea060 c40bf48b706b701d 4b78d851661e2cbb 3b258a55661e2cbb a475773fad2b82e1 " +
                     "e999b71d810b2346 57866857516c7bd9 fb09995b9b3071f6 a33acbe362730814 949ab84a55093b7d df749973466e181e fde3e83ba96b4446 bbe43575a96b4446 " +
@@ -324,13 +324,13 @@
   var SIE = pairs("fa833f29b23afbab c8b48b91314936f1 bf9feeeb651ea060 f7a845f4c9900acb c9fb0875ad2b82e1 b701c5e7516c7bd9 598efb409b3071f6 389327e4c5b7c49f " +
                     "cd5a0f46c837b816 5cb6c3adb8e9f001 5fa146f9f61ef3df 203ee67a62730814 67e40a9ba96b4446 cd08becb10bd4d55 317e3d2420ad1be8 245bc39ddff2c38a " +
                     "8506e60c313c8d97 08b6ac841d99c930 4270d3992856faec 7ddaa398d589ef2c f2248df986b45403 04c56d17b684aac5 810add49e62a8782 81a3ddb84393019f " +
-                    "f3fe52cf8a5fcc40 85b84bd347c9a33a 19093689cba9d3c6 2abc571cc26fbe0e 28d3991924f3b139 c1e2871fe8159b2c 2f501402652f6d80 b7347089254922a4 " +
-                    "2861f82baa1481ab 342178e0888b841e 3bb181ef8a097110 aa59d21b7ce49295 c9953da25dd38c7f a9afa52efaf33686 ee96986454402118 5fb357b8655572b1 " +
-                    "360d0234c830d8d0 dcb9d70adecab6be a431f482d7fb93f4 5f23b8c1040cd148 2a0c0d2c221f1399 5edb6276b0c53ba3 1d89a3166f65c0e3 ecc177eecba9d3c6 f0f6a0c691d19671");
+                    "f3fe52cf8a5fcc40 85b84bd347c9a33a 19093689cba9d3c6 2abc571cc26fbe0e 28d3991924f3b139 c1e2871fe8159b2c " +
+                    "342178e0888b841e 3bb181ef8a097110 aa59d21b7ce49295 c9953da25dd38c7f a9afa52efaf33686 ee96986454402118 5fb357b8655572b1 " +
+                    "360d0234c830d8d0 dcb9d70adecab6be a431f482d7fb93f4 5f23b8c1040cd148 2a0c0d2c221f1399 5edb6276b0c53ba3 1d89a3166f65c0e3 ecc177eecba9d3c6");
   // MANY: so viele Schritte hatte jede Checkliste, solange die Plattform noch kein Kürzel dazuschrieb (vom 2026-08-02 bis zum 2026-12-28). Hat ihre Vorlage heute eine
   // andere Zahl, lässt sich an einer Liste aus dieser Zeit nicht mehr sagen, ob jemand einen Schritt gelöscht hat: wer damals den letzten löschte, bekam ihn zurück,
   // sobald das Team einen anderen wegnahm, denn beide hatten wieder gleich viele (Leser zu Fassung 2a, N1). Diese Zahlen ändern sich nie mehr.
-  var MANY = { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 };
+  var MANY = { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/002": 6 };
   var books = null;   // die gemerkten Wörterbücher; gelesen erst, wenn es darauf ankommt, und jedes Mal neu: ein zweiter Reiter holt eines dazu
   function known() {
     return (books = books || I.known.filter(function (l) { return l !== "en"; }).map(function (l) {

@@ -154,12 +154,11 @@ test("ein brett von früher: ein alter englischer wortlaut der plattform ist nic
     for (const [key, { p, done }] of Object.entries(mine)) { assert.deepEqual(texts(now[key]), want(p.seed, l), l + ": " + key); assert.deepEqual(now[key].tasks.map((x) => !!x.checked), p.tasks.map((_, i) => i === done)); assert.equal(!!now[key].sum, done < 0, key); } }
 });
 
-// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js); seither sagt die Plattform «du». Zuvorderst die drei,
-// die sich danach änderten: zwei, als Spanisch dazukam, und am 2026-12-30 der erste Schritt von modules/001.
+// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js); seither sagt die Plattform «du». Zuvorderst die zwei,
+// die sich änderten, als Spanisch dazukam.
 const THEN = [
   ["hub/004","0.n","Die Vorlage ist Englisch; Deutsch gibt es schon, Spanisch ist in Vorbereitung."],
   ["hub/006","5.i","Name, E-Mail-Adresse, Organisation, worum es geht, und dein Text aus den Schritten oben. Telefonisch: 077 529 73 01."],
-  ["modules/001","0.t","Ort auswählen und zuerst selbst hingehen"],
   ["hub/004","0.i","Senden Sie eine Anfrage auf entrosana.app/request, wählen Sie «Etwas anderes» und nennen Sie die Sprache. Wenn zwei Personen dieselben Seiten übersetzen, wird die Arbeit doppelt gemacht."],
   ["hub/004","1.i","Das Team schickt sie Ihnen als Antwort auf Ihre Anfrage. Schreiben Sie nur in die Spalte «translation»; alles andere bleibt, wie es ist."],
   ["hub/004","2.i","Zur Tabelle gehört das Glossar mit den deutschen und den spanischen Wörtern. Legen Sie die Anrede einmal fest (förmlich oder vertraut), und sagen Sie dem Team, welche Sie gewählt haben."],
@@ -190,9 +189,6 @@ const THEN = [
   ["modules/000","0.n","Soziales, Natur oder Technik. Oder eine Mischung; sagen Sie dann, welche Teile."],
   ["modules/000","6.n","Über das Formular auf entrosana.app/request. Nennen Sie die Altersgruppe, die Termine und was wir mitbringen sollen."],
   ["modules/000","title","Modul für Ihre Gruppe planen"],
-  ["modules/001","1.t","Aufschreiben, bei welchem Wetter Sie absagen"],
-  ["modules/001","2.n","Wie viele Begleitpersonen Ihr Kanton für Ihre Gruppe verlangt, und wer auf dem Hin- und Rückweg versichert ist."],
-  ["modules/001","5.n","Eine Seite, eine Adresse für die Antwort und ein Datum, nach dem Sie telefonisch nachfragen."],
   ["modules/002","2.n","Welche Geräte im Zimmer benutzt werden dürfen und was mit den Daten darauf geschieht. Das klären Sie mit der Person, die für die IT zuständig ist, nicht in der Lektion."],
   ["modules/002","5.n","Über das Formular auf entrosana.app/request. Nennen Sie die Altersgruppe und wie viel Zeit Sie haben. Sie erhalten Material, mit dem Sie die Lektion auch ohne uns wiederholen können."],
   ["tools/000","0.n","In Ihren eigenen Worten, so, wie Sie es einer neuen Person im Team erklären würden."],
@@ -208,7 +204,7 @@ const THEN = [
   ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
 ];
 test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
-  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 49);
+  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 45);
   for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
 });
 // Das Wörterbuch von gestern (von zwei Texten zur selben Stelle gilt der spätere in der Liste), und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
@@ -220,15 +216,15 @@ const yesterday = (deed = () => {}, book = YESTERDAY) => { const b = sameBrowser
 // Die erste Seite nach der Umstellung zeigt noch das Wörterbuch von gestern und holt das heutige für die nächste (i18n.js).
 const firstPage = async (b, l) => { const p = await visit(b, l, { hosts: ["projects"], held: YESTERDAY, api: { "GET /assets/i18n/de.json": () => [200, DE] }, clock: true }); await p.settle(); await p.advance(2000); if (l === "de") assert.deepEqual(JSON.parse(b.storage[BOOK]), { v: "v1", d: DE }); return p; };
 test("eine unberührte checkliste von gestern: auf der ersten deutschen seite steht sie deutsch, auf der nächsten mit «du», und auf englischen seiten englisch", async () => {
-  assert.equal(ALL.length, 9); assert.ok(ALL.every((id) => then(id).join() !== want(id, "de").join()), "in jeder ist etwas neu");
+  assert.equal(ALL.length, 8); assert.ok(ALL.every((id) => then(id).join() !== want(id, "de").join()), "in jeder ist etwas neu");
   let b = yesterday(); await firstPage(b, "de"); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), then(id), id + ", erste Seite"); assert.ok(board(b).projects[id].sum, id); }
   await visit(b, "de"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + ", nächste Seite"); await visit(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id);
   b = yesterday(); await firstPage(b, "en"); for (const id of ALL) assert.deepEqual(texts(board(b).projects[id]), want(id, "en"), id + ", erste Seite englisch");
   // War die erste Seite eine ohne Checklisten (/start, ein öffentliches Profil), ist das Wörterbuch von gestern schon weg, bevor jemand sie ansieht.
   for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); assert.ok(board(b).projects[id].sum, id + ": als Ganzes unsere, sie folgt auch einem neuen Schritt"); } }
 });
-test("die drei sätze, die sich seither änderten (stand der sprachen, telefonnummer, erster schritt von modules/001): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
-  const rows = THEN.slice(0, 3), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 |selbst hingehen/.test(r[2])), [true, true, true]);
+test("die zwei sätze, die sich mit spanisch änderten (stand der sprachen, telefonnummer): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
+  const rows = THEN.slice(0, 2), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 /.test(r[2])), [true, true]);
   for (const l of ["de", "en"]) for (const used of [false, true]) { const b = yesterday((p) => { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); }, bookOf(rows)); for (const [id, , text] of rows) assert.ok(texts(board(b).projects[id]).includes(text));
     await visit(b, l); for (const id of ids) { const p = board(b).projects[id]; assert.deepEqual(texts(p), want(id, l), `${id}, ${l}, ${used}`); assert.deepEqual([!!p.sum, p.tasks[1].checked], [!used, used], id); } }
 });
@@ -512,7 +508,7 @@ const without = (cut) => ({ seeds: Object.fromEntries(Object.entries(SEEDS).map(
   book: Object.fromEntries(Object.entries(DE).flatMap(([k, v]) => { const m = /^(seed\..+\.steps\.)(\d+)(\..+)$/.exec(k), i = m && Number(m[2]); return !m || i < cut ? [[k, v]] : i === cut ? [] : [[m[1] + (i - 1) + m[3], v]]; })) });
 test("eine checkliste von vorher, aus der jemand den letzten schritt gelöscht hat: er kommt nicht zurück, wenn das team danach einen anderen wegnimmt, und jede karte bleibt derselbe schritt", async () => {
   const many = JSON.parse(/var MANY = (\{[^}]+\});/.exec(readFileSync(join(ROOT, "assets", "app.js"), "utf8"))[1]);
-  assert.deepEqual(many, { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/001": 7, "modules/002": 6 }, "so viele Schritte hatten sie, bis es Kürzel gab; das bleibt so, auch wenn eine Checkliste heute mehr oder weniger hat");
+  assert.deepEqual(many, { "hub/004": 7, "hub/005": 8, "hub/006": 6, "tools/000": 7, "tools/001": 6, "tools/002": 6, "modules/000": 7, "modules/002": 6 }, "so viele Schritte hatten sie, bis es Kürzel gab; das bleibt so, auch wenn eine Checkliste heute mehr oder weniger hat");
   for (const cut of [0, 2]) { const N = without(cut); for (const id of ALL) assert.equal(N.seeds[id].steps.length, many[id] - 1, id);
     for (const from of ["de", "en"]) for (const held of [YESTERDAY, DE, N.book]) for (const l of ["de", "en"]) {
       const b = yesterday((p) => { if (from === "en") { const t = want(p.id, "en"); p.name = t[0]; p.tasks.forEach((x, i) => Object.assign(x, { content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i] })); } p.tasks.pop(); }), mine = board(b).projects;
@@ -530,6 +526,23 @@ test("eine checkliste mit kürzel, deren vorlage weniger schritte hat als frühe
   for (const cut of [0, 5]) { const N = without(cut), b = sameBrowser(), go = (l) => visit(b, l, { held: N.book, seeds: N.seeds }), all = () => THREE.map((id) => board(b).projects[id]);
     await go("de"); const de = all(); await go("en"); const en = all(); for (const [i, id] of THREE.entries()) { assert.equal(en[i].tasks.length, SEEDS[id].steps.length - 1); assert.ok(en[i].sum && de[i].sum !== en[i].sum); }
     const s = board(b); THREE.forEach((id, i) => { s.projects[id] = { ...de[i], sum: en[i].sum }; }); b.storage[BOARD] = JSON.stringify(s); await go("en"); assert.deepEqual(all(), en, "Schritt " + cut); }
+});
+
+// ---------------------------------------------------------------- Eine Vorlage geht ganz (2026-12-30: die der Seite «Natur», die seither die allgemeine zeigt)
+test("jede seite des katalogs, die eine checkliste nennt, nennt eine, die es gibt", () => {
+  const CAT = readGlobal(join(ROOT, "assets", "catalogue.js"), "__catalogue"), named = Object.values(CAT).flatMap((s) => s.list || []).filter((e) => e.seed);
+  assert.ok(named.length > 5); for (const e of named) assert.ok(SEEDS[e.seed] && SEEDS[e.seed].steps.length, `${e.slug}: ${e.seed}`);
+});
+test("nimmt das team eine vorlage weg, bleibt eine begonnene checkliste, wie sie dasteht, und lässt sich weiter brauchen; angeboten wird sie nirgends mehr", async () => {
+  const id = "tools/000", search = "?p=" + encodeURIComponent(id), gone = { seeds: Object.fromEntries(Object.entries(SEEDS).filter(([k]) => k !== id)) }, named = (p, l) => p.all((n) => /navitem__t/.test(n.className) && n.textContent === want(id, l)[0]).length;
+  for (const from of ["de", "en"]) for (const used of [false, true]) { const b = sameBrowser(), what = `begonnen auf ${from}, ${used ? "in Gebrauch" : "unberührt"}`; let p = await open(b, from, search); if (used) { ticks(p)[0].click(); await p.settle(); await p.advance(2000); }
+    const mine = board(b).projects[id]; assert.deepEqual(texts(mine), want(id, from), what);
+    for (const l of ["de", "en", "de"]) { p = await visit(b, l, gone); assert.deepEqual(board(b).projects[id], mine, what + ", dann eine Seite auf " + l); assert.equal(named(p, from), 1, what + ": in der Leiste"); }
+    if (used) assert.ok(p.text().includes(mine.name) && p.text().includes(mine.tasks[1].content), "der Arbeitsplatz setzt sie fort");
+    p = await open(b, "de", search, gone); assert.deepEqual(shown(p).sort(), steps(id, from).sort(), what + ": auf dem Brett"); const free = ticks(p).findIndex((n) => n.getAttribute("aria-label") !== DE["project.task.markNotDone"].text); ticks(p)[free].click(); await p.settle(); await p.advance(2000);
+    assert.equal(board(b).projects[id].tasks.filter((x) => x.checked).length, used ? 2 : 1, what); assert.deepEqual(texts(board(b).projects[id]), want(id, from), what + ", nach einem Häkchen"); }
+  const list = await visit(sameBrowser(), "de", { ...gone, hosts: [], add: (body, make) => body.appendChild(make("div", { "data-seed-list": "tools" })) }); assert.ok(list.text().includes(want("tools/001", "de")[0])); assert.ok(!list.text().includes(want(id, "de")[0]), "sie steht noch zur Auswahl");
+  const none = sameBrowser(), p = await open(none, "de", search, gone); assert.ok(p.text().includes(DE["project.toast.notHere"].text), "eine alte Adresse ohne eine solche Checkliste"); assert.ok(!board(none).projects[id]);
 });
 
 // ---------------------------------------------------------------- Zehnter Leser (2026-12-28)
