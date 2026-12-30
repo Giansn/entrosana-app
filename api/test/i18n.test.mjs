@@ -60,6 +60,39 @@ test("i18n.js: der rahmen der seite wartet höchstens eine sekunde auf die texte
   p.window.I18N.ready(() => drawn.push(p.window.I18N.t("a.b", "Save"))); await p.advance(2000); assert.deepEqual(drawn, []); give([200, { "a.b": "Speichern" }]); await p.settle(); assert.deepEqual(drawn, ["Speichern"]); await p.advance(2000); assert.deepEqual(drawn, ["Speichern"], "einmal gezeichnet, nicht zweimal");
 });
 
+// Nach einer neuen Fassung hat der Browser noch das Wörterbuch der vorigen. Bis 2026-12-30 zeichnete die erste Seite damit, und was sich seither geändert hatte, stand dort englisch.
+test("i18n.js: ein gemerktes wörterbuch eines früheren stands gilt nur, wenn das heutige ausbleibt: nach einer sekunde oder mit einer absage, für rahmen und skripte, und nur auf dieser seite", async () => {
+  const BOOK = "entrosana-app:i18n:de", OLD = { "a.b": tr("Sichern", "Save"), "c.d": tr("Schliessen", "Close") }, NEW = { "a.b": tr("Speichern", "Save"), "c.d": tr("Zumachen", "Close") };
+  // Die Seite, ihr Rahmen, was ein Skript gezeichnet hat und was es jetzt zeichnete, book(), und wie oft die Seite «entrosana:i18n» meldet: jedes Mal zeichnen die Skripte neu.
+  const WAITS = ["wartet", "Save", "", "Close", 0, 0], PAST = ["da", "Sichern", "Schliessen", "Schliessen", 1, 1], TODAY = ["da", "Speichern", "Zumachen", "Zumachen", 2, 1];
+  const open = async (answer, { v = "v0", inline = null } = {}) => { const drawn = []; let told = 0;
+    const p = await page({ script: "assets/i18n.js", path: "/modules", store: { "entrosana-app:lang": "de", [BOOK]: JSON.stringify({ v, d: OLD }) }, clock: true, globals: { CustomEvent: class {}, dispatchEvent: () => { told++; } }, api: { "GET /assets/i18n/de.json": answer },
+      prepare: (body, make) => { const add = (tag, attrs, text) => { const n = make(tag, attrs), x = make("#text"); x.textContent = text; n.appendChild(x); body.appendChild(n); }; body.parentNode.setAttribute("data-i18n-on", "de"); body.parentNode.setAttribute("data-i18n-v", "v1"); add("p", { id: "frame", "data-i18n": "a.b" }, "Save"); if (inline) add("script", { id: "i18n-dict", "data-lang": "de" }, JSON.stringify(inline)); } });
+    const I = p.window.I18N; I.ready(() => drawn.push(I.t("c.d", "Close"))); await p.settle();
+    return { p, look: () => [p.document.documentElement.classList.contains("i18n-wait") ? "wartet" : "da", p.document.getElementById("frame").textContent, drawn.join(), I.t("c.d", "Close"), I.book(), told], kept: () => JSON.parse(p.storage[BOOK]) }; };
+  const slow = () => { const s = {}; s.answer = () => new Promise((ok, no) => { s.come = ok; s.fail = no; }); return s; };
+  // Das heutige kommt, sofort oder nach einer halben Sekunde: vom früheren ist nichts zu sehen.
+  let x = await open(() => [200, NEW]); assert.deepEqual(x.look(), TODAY); assert.deepEqual(x.kept(), { v: "v1", d: NEW }); await x.p.advance(4000); assert.deepEqual(x.look(), TODAY);
+  let s = slow(); x = await open(s.answer); assert.deepEqual(x.look(), WAITS); await x.p.advance(500); assert.deepEqual(x.look(), WAITS); s.come([200, NEW]); await x.p.settle(); assert.deepEqual(x.look(), TODAY); await x.p.advance(4000); assert.deepEqual(x.look(), TODAY);
+  // Es kommt nicht: nach einer Sekunde das frühere, für alles; kommt das heutige danach noch, ist es für die nächste Seite, und diese bleibt, wie sie ist.
+  for (const end of ["come", "fail", null]) { s = slow(); x = await open(s.answer); await x.p.advance(990); assert.deepEqual(x.look(), WAITS); await x.p.advance(20); assert.deepEqual(x.look(), PAST); assert.deepEqual(x.kept(), { v: "v0", d: OLD });
+    if (end) s[end](end === "come" ? [200, NEW] : new Error("weg")); await x.p.settle(); await x.p.advance(4000); assert.deepEqual(x.look(), PAST, "danach: " + end); assert.deepEqual(x.kept(), end === "come" ? { v: "v1", d: NEW } : { v: "v0", d: OLD }); }
+  for (const [why, answer] of [["eine Absage", () => [503, { error: "x" }]], ["kein Netz", () => Promise.reject(new Error("weg"))], ["kein Wörterbuch", () => [200, null]]]) { x = await open(answer); assert.deepEqual(x.look(), PAST, why); assert.equal(x.kept().v, "v0", why); assert.equal(x.p.calls.length, 1); }
+  // Es liegt in der Seite selbst (?lang=): sofort, ohne Abruf. Und wer das heutige schon hat, holt nichts.
+  x = await open(() => [500, null], { inline: NEW }); assert.deepEqual(x.look(), [...TODAY.slice(0, 5), 0]); assert.deepEqual(x.kept(), { v: "v1", d: NEW }); assert.equal(x.p.calls.length, 0);
+  x = await open(() => [500, null], { v: "v1", inline: NEW }); assert.deepEqual(x.look(), ["da", "Sichern", "Schliessen", "Schliessen", 2, 0]); assert.equal(x.p.calls.length, 0);
+});
+
+// Die Leiste schreiben Skripte schon, bevor die Texte da sind. Verborgen ist bis dahin, was die Regel in app.css nennt; «Login» stand für einen Augenblick englisch da (2026-12-30).
+test("solange eine seite auf ihre texte wartet, steht in der leiste kein englisches wort da, auch keines, das ein skript schon hineingeschrieben hat", async () => {
+  const hidden = /^(html\.i18n-wait [^{\n]+)\{ visibility:hidden \}$/m.exec(readFileSync(join(ROOT, "assets", "app.css"), "utf8"))[1].split(",").map((s) => s.trim().replace(/^html\.i18n-wait /, "")), EN = new Set(Object.values(JSON.parse(readFileSync(join(ROOT, "assets", "i18n", "en.json"), "utf8"))).map((v) => v.text));
+  for (const [who, words] of [[null, ["Login", "none yet"]], [JSON.stringify({ token: "t", name: "Anna", email: "anna@example.org", standing: "collector", expires: "2999-01-01T00:00:00.000Z", ui_lang: "de" }), ["Sign out", "none yet"]]]) {
+    const p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", "assets/seeds.js", "assets/app.js"], hosts: ["projects"], path: "/workspace", store: { "entrosana-app:lang": "de", ...(who ? { [TOKEN]: who } : {}) }, clock: true, globals: { CustomEvent: class {} }, api: { "GET /assets/i18n/de.json": () => new Promise(() => {}) },
+      prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); const box = make("div"), a = make("a", { class: "rail__acct" }); for (const [c, key] of [["rail__avatar"], ["rail__acctname", "account.notSignedIn"], ["rail__acctsub", "account.localOnly"]]) a.appendChild(make("span", { class: c, ...(key ? { "data-i18n": key } : {}) })); box.appendChild(a); body.appendChild(box); } });
+    assert.deepEqual(p.errors, []); assert.ok(p.document.documentElement.classList.contains("i18n-wait")); const covered = (n) => hidden.some((s) => n.closest(s)), english = p.all((n) => !n.children.length && EN.has(n.textContent));
+    for (const w of words) assert.ok(english.some((n) => n.textContent === w), "das Skript schreibt nicht mehr: " + w); assert.deepEqual(english.filter((n) => !covered(n)).map((n) => n.textContent), []); assert.ok(p.all((n) => /rail__acctsub/.test(n.className)).every(covered)); }
+});
+
 test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seite: die aufbewahrte seite lädt neu, ohne ?lang=; mit getipptem bleibt sie", async () => {
   // Der Browser hält eine verlassene Seite fertig gezeichnet bereit: wer dort Englisch las, auf der nächsten DE drückte und zurückging, las wieder Englisch (2026-12-28).
   const LANG = "entrosana-app:lang", token = (ui_lang) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang });

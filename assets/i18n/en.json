@@ -2646,7 +2646,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:325"
+  "at": "assets/i18n.js:326"
  },
  "contributed.fact.by": {
   "text": "Contributed by",
@@ -2657,7 +2657,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:325"
+  "at": "assets/i18n.js:326"
  },
  "contributed.fact.published": {
   "text": "published; text as submitted by the contributor",
@@ -2668,7 +2668,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:326"
+  "at": "assets/i18n.js:327"
  },
  "contributed.fact.status": {
   "text": "Status",
@@ -2679,7 +2679,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:326"
+  "at": "assets/i18n.js:327"
  },
  "contributed.fact.trail": {
   "text": "Record trail",
@@ -2690,7 +2690,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:327"
+  "at": "assets/i18n.js:328"
  },
  "contributed.fact.verified": {
   "text": "verified on the server",
@@ -2701,7 +2701,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:327"
+  "at": "assets/i18n.js:328"
  },
  "contributed.files": {
   "text": "Files",
@@ -2712,7 +2712,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:338"
+  "at": "assets/i18n.js:339"
  },
  "contributed.meta": {
   "text": "contributed · text by the contributor",
@@ -2723,7 +2723,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:331"
+  "at": "assets/i18n.js:332"
  },
  "contributed.who": {
   "text": "{area} · contributed",
@@ -2734,7 +2734,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:330"
+  "at": "assets/i18n.js:331"
  },
  "crumb.account": {
   "text": "Account",
@@ -4968,7 +4968,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:525"
+  "at": "assets/i18n.js:524"
  },
  "lang.hint.go": {
   "text": "Read it in English",
@@ -4979,7 +4979,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:524"
+  "at": "assets/i18n.js:523"
  },
  "lang.hint.text": {
   "text": "This page is also available in English.",
@@ -4990,7 +4990,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:524"
+  "at": "assets/i18n.js:523"
  },
  "lang.label": {
   "text": "Language",
@@ -5002,7 +5002,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:497"
+  "at": "assets/i18n.js:496"
  },
  "lang.typed": {
   "text": "What you typed on this page is not saved yet. If you change the language now, it is lost. Change it all the same?",
@@ -5013,7 +5013,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:436"
+  "at": "assets/i18n.js:435"
  },
  "mail.application.body.approved": {
   "text": "your application to contribute was approved.",
@@ -6686,7 +6686,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:179"
+  "at": "assets/i18n.js:180"
  },
  "me.expired": {
   "text": "Your sign-in on this device has expired. Ask for a new link.",
@@ -9845,7 +9845,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:188"
+  "at": "assets/i18n.js:189"
  },
  "me.why.signedOut": {
   "text": "your sign-in on this device has ended; sign in again in a second tab, then try again here",
@@ -11992,7 +11992,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:157"
+  "at": "assets/i18n.js:158"
  },
  "msg.reasonLong": {
   "text": "the reason has at most {n} characters",
@@ -23110,7 +23110,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:162"
+  "at": "assets/i18n.js:163"
  },
  "status.area.other": {
   "text": "other",
@@ -23121,7 +23121,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:163"
+  "at": "assets/i18n.js:164"
  },
  "status.area.social": {
   "text": "social",
@@ -23132,7 +23132,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:162"
+  "at": "assets/i18n.js:163"
  },
  "status.area.technical": {
   "text": "technical",
@@ -23143,7 +23143,7 @@
   "part": "shell",
   "bundle": "ui",
   "how": "t()",
-  "at": "assets/i18n.js:163"
+  "at": "assets/i18n.js:164"
  },
  "status.attribution.fresh": {
   "text": "needs a fresh sign-in",

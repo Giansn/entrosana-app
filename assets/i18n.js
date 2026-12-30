@@ -45,7 +45,8 @@
  * aus), bis das Wörterbuch angewandt ist, höchstens SHOW_MS lang; dann steht Englisch da. Was Skripte
  * mit ready() zeichnen, wartet länger, bis WAIT_MS: einmal englisch gezeichnet, bliebe es so.
  * Das Wörterbuch kommt aus localStorage, solange es zum Stand des Servers passt (serve.mjs
- * setzt data-i18n-v am <html>), sonst einmal per Abruf. Wer beim Laden mit t() zeichnet und
+ * setzt data-i18n-v am <html>), sonst einmal per Abruf. Bleibt der aus, gilt für diese Seite das
+ * gemerkte eines früheren Stands, und zwar nach SHOW_MS für Rahmen und Skripte. Wer beim Laden mit t() zeichnet und
  * auch beim allerersten Besuch übersetzt sein will, wartet mit I18N.ready(fn); für en ruft
  * ready() sofort und synchron zurück, die Reihenfolge der Skripte bleibt dieselbe. */
 (function () {
@@ -368,32 +369,30 @@
     root.setAttribute("lang", lang);
     root.classList.add("i18n-wait");
     trap("__catalogue", "cat"); trap("__seeds", "seed");
-    var ver = root.getAttribute("data-i18n-v") || "0", cachedV = null;
+    var ver = root.getAttribute("data-i18n-v") || "0", past = null;
     // Woher das Wörterbuch kommt, in dieser Reihenfolge, damit auch der allererste Besuch übersetzt zeichnet:
-    // 1. aus dem Speicher des Geräts, auch wenn es zu einem älteren Stand gehört (jede Übersetzung gilt ohnehin
-    //    nur über ihrem Englisch); ein neuerer Stand wird dann leise für die nächste Seite geholt;
+    // 1. aus dem Speicher des Geräts, wenn es zum heutigen Stand gehört;
     // 2. aus der Seite selbst: bei ?lang=xx legt serve.mjs es als <script type="application/json" id="i18n-dict">
     //    vor dieses Skript (Daten, kein Code, also mit der CSP vereinbar);
     // 3. per Abruf, höchstens WAIT_MS gewartet.
-    try { var c = JSON.parse(get(CACHE + lang) || "null"); if (c && c.d) { dict = c.d; cachedV = c.v; } } catch (e) {}
+    // Ein gemerktes eines früheren Stands (past) galt bis 2026-12-30 auf der ersten Seite nach jeder neuen Fassung, und was sich seither geändert hatte, stand dort englisch oder im alten
+    // Wortlaut. Jetzt gilt es nur, wenn das heutige ausbleibt, nach SHOW_MS oder mit einer Absage, und dann für die ganze Seite; kommt das heutige später doch, ist es für die nächste.
+    try { var c = JSON.parse(get(CACHE + lang) || "null"); if (c && c.d) { if (c.v === ver) dict = c.d; else past = c.d; } } catch (e) {}
     if (!dict) try {
       var inl = document.getElementById("i18n-dict");
-      if (inl && inl.getAttribute("data-lang") === lang) { dict = JSON.parse(inl.textContent); cachedV = ver; set(CACHE + lang, JSON.stringify({ v: ver, d: dict })); }
+      if (inl && inl.getAttribute("data-lang") === lang) { dict = JSON.parse(inl.textContent); set(CACHE + lang, JSON.stringify({ v: ver, d: dict })); }
     } catch (e) { dict = null; }
-    if (dict) {
-      older = cachedV !== ver; settle(); domReady(function () { apply(); show(); });
-      if (older) fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) { if (d && typeof d === "object") set(CACHE + lang, JSON.stringify({ v: ver, d: d })); }).catch(function () {});
-    }
+    if (dict) { settle(); domReady(function () { apply(); show(); }); }
     else {
       // Langsames Netz oder Gerät: der Rahmen der Seite steht nach einer Sekunde englisch da, lieber als leer, und wird deutsch, sobald die Texte kommen. Was Skripte zeichnen, wurde
-      // es nicht mehr und wartet darum drei (2026-12-28, vom Manager auf /me gesehen). Kommt statt der Texte eine Absage, wartet niemand. Das alles nur, solange der Browser noch keine hat.
-      var early = setTimeout(show, SHOW_MS), late = setTimeout(settle, WAIT_MS), none = function () { show(); settle(); };
+      // es nicht mehr und wartet darum drei (2026-12-28, vom Manager auf /me gesehen). Kommt statt der Texte eine Absage, wartet niemand. Hat der Browser noch die eines früheren Stands, wartet
+      // auch das Gezeichnete nur eine Sekunde, und statt des Englischen kommen sie.
+      var use = function (d) { dict = d; overlayAll(); domReady(function () { clearTimeout(early); clearTimeout(late); apply(); show(); settle(); announce(); }); };
+      var none = function () { if (past && !dict) { older = true; use(past); } else if (!older) { show(); settle(); } };
+      var early = setTimeout(past ? function () { if (!dict) none(); } : show, SHOW_MS), late = setTimeout(settle, WAIT_MS);
       fetch("/assets/i18n/" + lang + ".json?v=" + encodeURIComponent(ver)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         if (!d || typeof d !== "object") return none();
-        dict = d; set(CACHE + lang, JSON.stringify({ v: ver, d: d }));
-        overlayAll();
-        domReady(function () { clearTimeout(early); clearTimeout(late); apply(); show(); settle(); announce(); });
+        set(CACHE + lang, JSON.stringify({ v: ver, d: d })); if (!older) use(d);
       }).catch(none);
     }
   }

@@ -44,6 +44,7 @@ class El {
   get nextSibling() { const p = this.parentNode; return p ? p.children[p.children.indexOf(this) + 1] || null : null; }
   get textContent() { return this._text + this.children.map(c => c.textContent).join(""); }
   set textContent(v) { for (const c of this.children) c.parentNode = null; this.children = []; this._text = v == null ? "" : String(v); }
+  get nodeValue() { return this.nodeType === 3 ? this._text : null; } set nodeValue(v) { if (this.nodeType === 3) this._text = String(v); }   // damit i18n.js den Rahmen übersetzt (apply)
   get innerHTML() { return this._html || ""; }
   set innerHTML(v) { this.textContent = ""; this._html = String(v); }
   setAttribute(k, v) { this.attrs[k] = String(v); if (k === "class") this.className = String(v); if (k === "id") this.id = String(v); }

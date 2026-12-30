@@ -339,7 +339,7 @@ function localized(entry, lang, path, cacheKey) {
   if (d) {
     html = applyI18n(html, d.lookup).replace(/(<html\b[^>]*\slang=")en(")/, (m, a, b) => a + lang + b);
     // Das Wörterbuch als Datenblock vor i18n.js: so zeichnen auch die Skripte schon beim ersten Besuch übersetzt
-    // (assets/i18n.js liest ihn, wenn das Gerät noch keins hat). Kein Code, deshalb mit script-src 'self' vereinbar.
+    // (assets/i18n.js liest ihn, wenn das Gerät keins vom heutigen Stand hat). Kein Code, deshalb mit script-src 'self' vereinbar.
     const data = JSON.stringify(d.dict).replace(/</g, "\\u003c");
     html = html.replace(/<script src="\/assets\/i18n\.js/, (m) => `<script type="application/json" id="i18n-dict" data-lang="${lang}">${data}</script>\n${m}`);
     const self = attr(langUrl(path, lang));
