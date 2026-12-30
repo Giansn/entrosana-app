@@ -23,9 +23,9 @@ const spots = (id) => [["title", SEEDS[id].title], ...SEEDS[id].steps.flatMap((s
 const want = (id, l) => spots(id).map(([at, en]) => !en || l === "en" ? en : l === "de" ? german(id, at, en) : "es: " + en);
 // Die dritte Sprache: jeder Text der Checklisten mit «es: » davor. three: die Seite kennt sie.
 const ES = Object.fromEntries(Object.keys(SEEDS).flatMap((id) => spots(id).filter((r) => r[1]).map(([at, en]) => ["seed." + id.replace("/", ".") + "." + at, { text: "es: " + en, src: hashOf(en) }])));
-// Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz. held: eines von früher. seeds: andere Checklisten.
-async function visit(browser, lang, { book = true, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, held = null, seeds = null, three = false, ...rest } = {}) {
-  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: DE }); else delete browser.storage[BOOK]; if (three) browser.storage[BOOK.replace(/de$/, "es")] = JSON.stringify({ v: "v1", d: ES });
+// Eine Seite dieses Browsers in der Sprache, die er sich gemerkt hat. book: das gemerkte Wörterbuch; ohne es bleibt die Seite englisch, wie bei langsamem Netz. held: eines von früher. today: was heute gilt. seeds: andere Checklisten.
+async function visit(browser, lang, { book = true, today = DE, hosts = ["oversight", "projects", "state-resume", "resume"], globals = {}, more = [], add = null, held = null, seeds = null, three = false, ...rest } = {}) {
+  browser.storage["entrosana-app:lang"] = lang; if (book) browser.storage[BOOK] = JSON.stringify(held ? { v: "v0", d: held } : { v: "v1", d: today }); else delete browser.storage[BOOK]; if (three) browser.storage[BOOK.replace(/de$/, "es")] = JSON.stringify({ v: "v1", d: ES });
   let p = null; const own = { CustomEvent: class { constructor(type) { this.type = type; } }, dispatchEvent: (ev) => { if (p) p.fireWindow(ev.type); } };   // was die Seite sich selbst meldet («entrosana:i18n»)
   p = await page({ script: ["assets/i18n.js", "assets/rail-projects.js", seeds ? { name: "seeds.js", text: "window.__seeds = " + JSON.stringify(seeds) + ";" } : "assets/seeds.js", "assets/app.js", ...more], hosts, browser, globals: { ...own, ...globals }, ...rest,
     prepare: (body, make) => { body.parentNode.setAttribute("data-i18n-on", three ? "en,de,es" : "en,de"); body.parentNode.setAttribute("data-i18n-v", "v1"); if (add) add(body, make); } });
@@ -101,7 +101,7 @@ test("nur angeschaut ist unberührt: das brett legt felder ohne wert dazu, abgel
 });
 
 // Texte, die ein Brett von früher noch hält: [Checkliste, Stelle, Wortlaut], aus der Geschichte von assets/seeds.js, wo die Zahl der Schritte dieselbe war.
-// Sie gelten Checklisten, an denen noch nicht steht, welche Texte von uns sind (ours, 2026-12-29). Wer heute einen Text ändert, muss hier nichts nachtragen.
+// Sie gelten Checklisten, an denen noch nicht steht, welche Texte von uns sind (ours, 2026-12-29). Ändert sich ein Text, der damals schon so dastand, kommt er mit seinem alten Wortlaut dazu.
 const OLD = [
   ["hub/004","0.n","English is the source; German and Spanish are in preparation."],
   ["hub/004","0.n","English is the source; German is there already, Spanish is in preparation."],
@@ -203,19 +203,31 @@ const THEN = [
   ["tools/002","3.n","Eine Person aus Ihrer Organisation, die am Entscheid nicht beteiligt war, oder entrosana, über das Formular auf entrosana.app/request."],
   ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
 ];
-test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
-  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 45);
-  for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
+// Und die neun, die bis zum 2026-12-30 einen Strichpunkt zwischen zwei Sätzen hatten; seither steht dort ein Komma oder ein Punkt.
+const SEMI = [
+  ["hub/004","0.n","Die Vorlage ist Englisch; Deutsch und Spanisch gibt es schon."],
+  ["hub/004","1.i","Das Team schickt sie dir als Antwort auf deine Anfrage. Schreib nur in die Spalte «translation»; alles andere bleibt, wie es ist."],
+  ["hub/005","2.n","Natur, Soziales oder Technik; «Anderes», wenn nichts davon passt."],
+  ["hub/005","4.i","Im Vorschlag verlinkst du die Dateien, statt sie anzuhängen. Ablegen kannst du sie auf deiner Kontoseite unter «Dokumente»; was du dort öffentlich stellst, kann öffnen, wer den Link hat. Nichts Persönliches über Kinder, keine Gesichter von Lernenden."],
+  ["hub/005","6.i","Was veröffentlicht wird, steht unter der AGPL-3.0 und unter deinem Namen; sende nur, woran du die Rechte hast. Auf der Statusseite siehst du, wie weit dein Vorschlag ist und wie der letzte Entscheid begründet wurde."],
+  ["hub/005","6.n","Auf entrosana.app/contribute/submit; der Text gehört ins Feld «Vorschlag»."],
+  ["hub/006","3.i","Diese Möglichkeiten stehen im Anfrageformular. Wenn du nicht sicher bist, wähle «Etwas anderes»; das Team ordnet die Anfrage ein."],
+  ["modules/000","0.n","Soziales, Natur oder Technik. Oder eine Mischung; sag dann, welche Teile."],
+  ["tools/000","6.n","Schreib uns über das Formular auf entrosana.app/request, welche Schritte erledigt sind und wo du nicht weiterkommst. Was wir antworten, entscheidet ein Mensch. Diese Checkliste bleibt in deinem Browser; wir sehen sie nicht."],
+];
+test("die checklisten von gestern, mit «Sie» und mit strichpunkten: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
+  const sie = pairs("SIE"), all = THEN.concat(SEMI); belongs(sie, all); assert.equal(sie.size, 54);
+  for (const [id, spot, text] of all) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
 });
 // Das Wörterbuch von gestern (von zwei Texten zur selben Stelle gilt der spätere in der Liste), und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
-const at = (id, spot) => "seed." + id.replace("/", ".") + (spot === "title" ? ".title" : ".steps." + spot), bookOf = (rows) => ({ ...DE, ...Object.fromEntries(rows.map(([id, spot, text]) => [at(id, spot), { ...DE[at(id, spot)], text }])) }), YESTERDAY = bookOf(THEN);
+const at = (id, spot) => "seed." + id.replace("/", ".") + (spot === "title" ? ".title" : ".steps." + spot), bookOf = (rows) => ({ ...DE, ...Object.fromEntries(rows.map(([id, spot, text]) => [at(id, spot), { ...DE[at(id, spot)], text }])) }), YESTERDAY = bookOf(SEMI.concat(THEN));
 const ALL = [...new Set([...THREE, ...THEN.map((r) => r[0])])], then = (id, book = YESTERDAY) => want(id, "de").map((text, i) => { const k = i ? Math.floor((i - 1) / 3) + "." + "tni"[(i - 1) % 3] : "title", v = book[at(id, k)]; return v ? v.text : text; });
 const yesterday = (deed = () => {}, book = YESTERDAY) => { const b = sameBrowser({ "entrosana-proposed:v2": "1" }), projects = {};
   for (const id of ALL) { const t = then(id, book), p = projects[id] = { id, name: t[0], seed: id, created_at: "2026-12-28T07:00:00.000Z", tasks: SEEDS[id].steps.map((x, i) => ({ id: "t" + i, content: t[1 + 3 * i], description: t[2 + 3 * i], instructions: t[3 + 3 * i], priority: 1, section_id: "pending", parent_id: null, order: i, labels: [], due: null, checked: false, completed_at: null })) }; deed(p); }
   b.storage[BOARD] = JSON.stringify({ projects }); return b; };
 // Die erste Seite nach der Umstellung. Kommt das heutige Wörterbuch gleich, gilt es schon auf ihr; bleibt es länger als eine Sekunde aus (slow), zeigt sie noch das von gestern, und das
 // heutige ist für die nächste (i18n.js, 2026-12-30).
-const firstPage = async (b, l, slow = false) => { let come = () => {}; const p = await visit(b, l, { hosts: ["projects"], held: YESTERDAY, api: { "GET /assets/i18n/de.json": () => (slow ? new Promise((ok) => { come = () => ok([200, DE]); }) : [200, DE]) }, clock: true }); await p.settle(); await p.advance(1100); come(); await p.settle(); await p.advance(900); if (l === "de") assert.deepEqual(JSON.parse(b.storage[BOOK]), { v: "v1", d: DE }); return p; };
+const firstPage = async (b, l, slow = false, held = YESTERDAY) => { let come = () => {}; const p = await visit(b, l, { hosts: ["projects"], held, api: { "GET /assets/i18n/de.json": () => (slow ? new Promise((ok) => { come = () => ok([200, DE]); }) : [200, DE]) }, clock: true }); await p.settle(); await p.advance(1100); come(); await p.settle(); await p.advance(900); if (l === "de") assert.deepEqual(JSON.parse(b.storage[BOOK]), { v: "v1", d: DE }); return p; };
 test("eine unberührte checkliste von gestern: auf der ersten deutschen seite steht sie mit «du», bei langsamem netz noch wie gestern und erst auf der nächsten mit «du», und auf englischen seiten englisch", async () => {
   assert.equal(ALL.length, 8); assert.ok(ALL.every((id) => then(id).join() !== want(id, "de").join()), "in jeder ist etwas neu");
   let b = yesterday(); await firstPage(b, "de"); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), want(id, "de"), id + ", erste Seite"); assert.ok(board(b).projects[id].sum, id); }
@@ -227,7 +239,7 @@ test("eine unberührte checkliste von gestern: auf der ersten deutschen seite st
 });
 test("die zwei sätze, die sich mit spanisch änderten (stand der sprachen, telefonnummer): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
   const rows = THEN.slice(0, 2), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 /.test(r[2])), [true, true]);
-  for (const l of ["de", "en"]) for (const used of [false, true]) { const b = yesterday((p) => { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); }, bookOf(rows)); for (const [id, , text] of rows) assert.ok(texts(board(b).projects[id]).includes(text));
+  for (const l of ["de", "en"]) for (const used of [false, true]) { const b = yesterday((p) => { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); }, bookOf(SEMI.concat(rows))); for (const [id, , text] of rows) assert.ok(texts(board(b).projects[id]).includes(text));
     await visit(b, l); for (const id of ids) { const p = board(b).projects[id]; assert.deepEqual(texts(p), want(id, l), `${id}, ${l}, ${used}`); assert.deepEqual([!!p.sum, p.tasks[1].checked], [!used, used], id); } }
 });
 test("eine checkliste von gestern in gebrauch: ein häkchen, der gelöschte letzte schritt, ein umgeschriebener, zwei vertauschte bleiben, und unsere texte stehen mit «du» da oder englisch", async () => {
@@ -240,8 +252,19 @@ test("eine checkliste von gestern in gebrauch: ein häkchen, der gelöschte letz
   // Steht an der Checkliste, welche Texte von uns sind, zählt nur das: wer einen Schritt von Hand wieder mit «Sie» schreibt, behält ihn. Und ein Satz von gestern in einer
   // englischen Checkliste, an der es noch nicht steht, ist nicht von uns: alle Texte in einer Sprache.
   for (const from of ["de", "en"]) { const b = sameBrowser(); await visit(b, from); const s = board(b), mine = {}, was = structuredClone(s.projects);
-    for (const [id, spot, text] of THEN.filter((r) => THREE.includes(r[0]) && r[1] !== "title")) { const p = structuredClone(was[id]); if (from === "en") AGES["von vorher"](p); put(p, spot, text); p.id = id + " " + spot; mine[p.id] = { p, text }; s.projects[p.id] = p; } b.storage[BOARD] = JSON.stringify(s);
+    for (const [id, spot, text] of THEN.concat(SEMI).filter((r) => THREE.includes(r[0]) && r[1] !== "title")) { const p = structuredClone(was[id]); if (from === "en") AGES["von vorher"](p); put(p, spot, text); p.id = id + " " + spot; mine[p.id] = { p, text }; s.projects[p.id] = p; } b.storage[BOARD] = JSON.stringify(s);
     for (const l of ["de", "en"]) { await visit(b, l); const now = board(b).projects; for (const [key, { p, text }] of Object.entries(mine)) { assert.deepEqual(plain(now[key]), should(p, was[p.seed], p.seed, l), `${key}, ${from} → ${l}`); assert.ok(texts(now[key]).includes(text)); } } }
+});
+
+test("die neun schritte, die bis zum 2026-12-30 einen strichpunkt hatten: jede checkliste mit dem wortlaut davor folgt, unberührt als ganzes, in gebrauch text um text, gleich aus welcher zeit sie ist", async () => {
+  const ids = [...new Set(SEMI.map((r) => r[0]))]; assert.equal(ids.length, 5);
+  // Mit beiden Angaben kommt sie von der Fassung davor; ohne ours aus den anderthalb Tagen mit «du», als zwei weitere Sätze noch anders lauteten.
+  for (const [age, forget] of Object.entries(AGES)) for (const used of [false, true]) { const book = bookOf(age === "von heute" ? SEMI : SEMI.concat(THEN.slice(0, 2)));
+    const start = async () => { const b = yesterday(() => {}, book); await visit(b, "de", { today: book, hosts: [] }); const s = board(b), first = structuredClone(s.projects); for (const id of ids) { const p = s.projects[id]; assert.deepEqual(texts(p), then(id, book), id); assert.ok(p.sum && p.ours, id);
+      if (used) { Object.assign(p.tasks[2], { checked: true, section_id: "done", completed_at: "2026-12-30T08:00:00.000Z" }); p.tasks[1].instructions += "\nZuerst Olga fragen; sie weiss es."; } forget(p); } b.storage[BOARD] = JSON.stringify(s); return [b, first, s.projects]; };
+    const all = (b, first, mine, l, what) => { for (const id of ids) { const p = board(b).projects[id]; assert.deepEqual(plain(p), l ? should(mine[id], first[id], id, l) : plain(mine[id]), `${id}, ${age}, ${used ? "in Gebrauch" : "unberührt"}, ${what}`); if (l && !used) assert.deepEqual([texts(p), !!p.sum], [want(id, l), true]); if (l && used) assert.ok(texts(p)[6].endsWith("fragen; sie weiss es."), "was jemand selbst schrieb, behält den Strichpunkt"); } };
+    for (const l of ["de", "en"]) { let [b, first, mine] = await start(); await firstPage(b, l, false, book); all(b, first, mine, l, l + ", erste Seite"); [b, first, mine] = await start(); await visit(b, l); all(b, first, mine, l, l + ", das Wörterbuch ist schon das heutige"); await visit(b, "en"); all(b, first, mine, "en", l + ", dann englisch"); await visit(b, "de"); all(b, first, mine, "de", l + ", dann wieder deutsch"); }
+    const [b, first, mine] = await start(); await firstPage(b, "de", true, book); all(b, first, mine, null, "erste Seite, langsam"); await visit(b, "de"); all(b, first, mine, "de", "nächste Seite"); }
 });
 
 test("ohne wörterbuch, bei vollem speicher und bei unlesbarem bleibt alles, wie es ist, und die seite steht", async () => {

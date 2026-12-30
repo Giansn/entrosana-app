@@ -244,6 +244,21 @@ test("docs: beide ordner sagen dasselbe wie die verbindliche erklärung, und was
   assert.match(read("api", "server.mjs"), /const open = !!\(row && row\.public && !holdOf\(db, actorId\)\);[\s\S]{0,1200}"Cache-Control": open \? "public, max-age=300" : "private, no-store"/);
 });
 
+// Zwischen zwei Sätzen steht im Deutschen ein Komma oder ein Punkt, kein Strichpunkt (2026-12-30). Er bleibt nur in einer Aufzählung, deren Teile selbst Kommas haben: LISTS nennt sie,
+// auf den Seiten mit dem Schlüssel, im Handbuch mit dem Anfang des Absatzes oder der Tabellenzeile. Eine Antwort des Diensts steht im Handbuch englisch in «…», wie er sie gibt, mit
+// ihrem Strichpunkt; Beispiele im Code zählen nicht. Ein Eintrag, den es nicht mehr braucht, fällt ebenso auf wie ein neuer Strichpunkt.
+test("deutsch: kein strichpunkt zwischen zwei sätzen, auf den seiten, in den mails und im handbuch", () => {
+  const LISTS = { "assets/i18n/de.json": ["me.info.public"], "api/i18n/de.json": [],
+    "changelog.md": ["- Die Seiten zum Datenschutz sind in drei Punkten genauer: "], "concepts/services-and-heartbeats.md": ["Du hast Dinge, die laufen müssen: "],
+    "privacy/retention.md": ["| Konto | ", "| Profil | ", "| Dienste | "], "privacy/summary.md": ["Infomaniak Network SA, Schweiz "] };
+  const say = (where) => where + ": zwischen zwei Sätzen ein Komma oder ein Punkt; ist es eine Aufzählung mit eigenen Kommas, gehört sie in LISTS";
+  for (const f of ["assets/i18n/de.json", "api/i18n/de.json"]) { const D = JSON.parse(read(f)); assert.ok(Object.keys(D).length > 50, f); assert.deepEqual(Object.keys(D).filter((k) => (typeof D[k] === "string" ? D[k] : D[k].text).includes(";")), LISTS[f], say(f)); }
+  const answers = new Set(Object.values(EN).map((v) => v.text)), prose = (t) => t.replace(/^(```|~~~)[^]*?^\1.*$/gm, "").replace(/`[^`\n]*`/g, "").replace(/&#?\w+;/g, "").replace(/«([^«»]*)»/g, (m, x) => (answers.has(x) ? "" : m));
+  let pages = 0; for (const dir of ["docs-site", "docs-dev"]) for (const f of readdirSync(join(ROOT, dir, "de"), { recursive: true }).filter((x) => x.endsWith(".md"))) { pages++;
+    const left = prose(read(dir, "de", f)).split("\n").map((l) => l.trim()).filter((l) => l.includes(";")), begins = LISTS[f] || []; assert.deepEqual(left.filter((l) => !begins.some((x) => l.startsWith(x))), [], say(dir + "/de/" + f)); assert.equal(left.length, begins.length, dir + "/de/" + f + ": LISTS nennt eine Zeile, in der keiner mehr steht"); }
+  assert.ok(pages > 50, "beide Ordner des Handbuchs");
+});
+
 // Befund 8 der Durchsicht vom 27.12.2026: wer zu einem unserer Postfächer geführt wird, erfährt dort, dass ein grosses Sprachmodell mitlesen kann.
 test("postfächer: wer info@ oder sygnif@ nennt, sagt dazu, dass ein grosses sprachmodell mitlesen kann", async () => {
   const BOX = /(info|sygnif)@entrosana\.com/, NOTE = /large language model \(LLM\)/, NOTE_LINK = ", a mailbox that a large language model (LLM) can read";
