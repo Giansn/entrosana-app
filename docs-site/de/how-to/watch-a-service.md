@@ -17,7 +17,7 @@ Die entrosana-Plattform ruft deinen Dienst in einem festen Abstand auf und zeigt
 
 ## Die Liste lesen
 
-- **Grün:** Der Dienst hat geantwortet; die Spalte «Zustand» sagt, was zurückkam, bei einem MCP-Server die Zahl der Werkzeuge.
+- **Grün:** Der Dienst hat geantwortet. Die Spalte «Zustand» sagt, was zurückkam, bei einem MCP-Server die Zahl der Werkzeuge.
 - **Gelb:** Etwas stimmt nicht: zum Beispiel keine Antwort, ein Status ab 400 oder ein Zertifikat, das innert zwei Wochen abläuft.
 - **Leerer Ring:** Die Plattform hat von diesem Dienst noch nichts gehört, oder sie prüft ihn zurzeit nicht.
 
@@ -25,8 +25,8 @@ Fällt etwas aus, schickt die Plattform keine Nachricht. Schau deshalb ab und zu
 
 **jetzt prüfen** startet die Prüfung sofort, bis zu 60 Mal in der Stunde. **entfernen** löscht den Eintrag.
 
-> **Note:** Adressen in privaten Netzen werden abgelehnt, auch beim Team; nur für den Gründer der Plattform gilt das nicht. Für Rechner in deinem Netz verwendest du ein Lebenszeichen, siehe [Lebenszeichen einrichten](/how-to/report-with-a-heartbeat).
+> **Note:** Adressen in privaten Netzen werden abgelehnt, auch beim Team. Nur für den Gründer der Plattform gilt das nicht. Für Rechner in deinem Netz verwendest du ein Lebenszeichen, siehe [Lebenszeichen einrichten](/how-to/report-with-a-heartbeat).
 
 > **Note:** Das Team der Plattform kann die Adresse sehen, die du eingibst. Schreib keine Passwörter und keine Schlüssel hinein.
 
-> **Note:** Eine Prüfung von Zertifikat oder `https://` meldet den Dienst als nicht erreichbar, wenn der Server nur den alten Diffie-Hellman-Schlüsselaustausch über endliche Körper (DHE) anbietet; die Plattform verwendet ihn für Prüfungen nicht.
+> **Note:** Eine Prüfung von Zertifikat oder `https://` meldet den Dienst als nicht erreichbar, wenn der Server nur den alten Diffie-Hellman-Schlüsselaustausch über endliche Körper (DHE) anbietet. Die Plattform verwendet ihn für Prüfungen nicht.

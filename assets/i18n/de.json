@@ -244,7 +244,7 @@
   "src": "048a6ac7"
  },
  "atrium.shell.devNote": {
-  "text": "Entwicklungskopie. Das veröffentlichte Handbuch liegt unter <0>docs.entrosana.app</0>; das Atrium selbst, das künftige Forum der entrosana-Plattform, wird <1>hier vorgestellt</1>.",
+  "text": "Entwicklungskopie. Das veröffentlichte Handbuch liegt unter <0>docs.entrosana.app</0>. Das Atrium selbst, das künftige Forum der entrosana-Plattform, wird <1>hier vorgestellt</1>.",
   "src": "9d3cd4ac"
  },
  "cards.area.emptyNature": {
@@ -400,7 +400,7 @@
   "src": "6e56ac09"
  },
  "cat.contribute.add-your-language.facts.2.1": {
-  "text": "Die Tabelle, die du vom Team erhältst, geht ausgefüllt als Antwort zurück; Fragen über entrosana.app/request",
+  "text": "Die Tabelle, die du vom Team erhältst, geht ausgefüllt als Antwort zurück. Fragen über entrosana.app/request",
   "src": "2c3f032b"
  },
  "cat.contribute.add-your-language.lede": {
@@ -436,7 +436,7 @@
   "src": "6e56ac09"
  },
  "cat.contribute.prepare-a-request.facts.2.1": {
-  "text": "entrosana.app/request; telefonisch +41 77 529 73 01",
+  "text": "entrosana.app/request, telefonisch +41 77 529 73 01",
   "src": "6c9e5d98"
  },
  "cat.contribute.prepare-a-request.lede": {
@@ -476,7 +476,7 @@
   "src": "d59fc53c"
  },
  "cat.contribute.work-out-a-module.facts.1.1": {
-  "text": "Ein Vorschlag mit Titel, Text und verlinkten Dateien; wird er veröffentlicht, dann unter deinem Namen",
+  "text": "Ein Vorschlag mit Titel, Text und verlinkten Dateien. Wird er veröffentlicht, dann unter deinem Namen",
   "src": "8cc3ce84"
  },
  "cat.contribute.work-out-a-module.facts.2.0": {
@@ -484,7 +484,7 @@
   "src": "6e56ac09"
  },
  "cat.contribute.work-out-a-module.facts.2.1": {
-  "text": "entrosana.app/contribute/submit; Fragen über entrosana.app/request",
+  "text": "entrosana.app/contribute/submit, Fragen über entrosana.app/request",
   "src": "0c7b8493"
  },
  "cat.contribute.work-out-a-module.lede": {
@@ -504,7 +504,7 @@
   "src": "891c1ca7"
  },
  "cat.modules.nature-based.facts.0.1": {
-  "text": "Eine Schule oder eine Familie im Homeschooling fragt an; wir machen einen Vorschlag mit Preis",
+  "text": "Eine Schule oder eine Familie im Homeschooling fragt an, wir machen einen Vorschlag mit Preis",
   "src": "3ffa948e"
  },
  "cat.modules.nature-based.facts.1.0": {
@@ -564,7 +564,7 @@
   "src": "891c1ca7"
  },
  "cat.modules.social.facts.0.1": {
-  "text": "Eine Schule oder eine Familie im Homeschooling fragt an; wir machen einen Vorschlag mit Preis",
+  "text": "Eine Schule oder eine Familie im Homeschooling fragt an, wir machen einen Vorschlag mit Preis",
   "src": "3ffa948e"
  },
  "cat.modules.social.facts.1.0": {
@@ -624,7 +624,7 @@
   "src": "891c1ca7"
  },
  "cat.modules.technical.facts.0.1": {
-  "text": "Eine Schule oder eine Familie im Homeschooling fragt an; wir machen einen Vorschlag mit Preis",
+  "text": "Eine Schule oder eine Familie im Homeschooling fragt an, wir machen einen Vorschlag mit Preis",
   "src": "3ffa948e"
  },
  "cat.modules.technical.facts.1.0": {
@@ -752,7 +752,7 @@
   "src": "04b7937a"
  },
  "cat.modules.your-value-system.facts.2.1": {
-  "text": "Wenig: Die Gesprächsimpulse und Denkpausen stehen in den Folien; die Sprache passen Sie Ihrer Klasse an",
+  "text": "Wenig: Die Gesprächsimpulse und Denkpausen stehen in den Folien. Die Sprache passen Sie Ihrer Klasse an",
   "src": "239bdb8e"
  },
  "cat.modules.your-value-system.gets.0": {
@@ -1004,7 +1004,7 @@
   "src": "de57d867"
  },
  "contributed.fact.published": {
-  "text": "veröffentlicht; Text wie von der beitragenden Person eingereicht",
+  "text": "veröffentlicht, Text wie von der beitragenden Person eingereicht",
   "src": "1908bd6d"
  },
  "contributed.fact.status": {
@@ -1872,7 +1872,7 @@
   "src": "6b67c247"
  },
  "docs.untranslated": {
-  "text": "Diese Seite ist noch nicht übersetzt; sie erscheint auf Englisch.",
+  "text": "Diese Seite ist noch nicht übersetzt, sie erscheint auf Englisch.",
   "src": "d4b3938d"
  },
  "lang.hint.dismiss": {
@@ -1912,7 +1912,7 @@
   "src": "9567b16d"
  },
  "me.apply.help": {
-  "text": "20 bis 2’000 Zeichen. Das Team prüft den Text anhand der Regeln auf der Seite «Beitragen»; er erreicht das Team als Meldung an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "text": "20 bis 2’000 Zeichen. Das Team prüft den Text anhand der Regeln auf der Seite «Beitragen». Er erreicht das Team als Meldung an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
   "src": "841f3d27"
  },
  "me.apply.intro": {
@@ -1924,7 +1924,7 @@
   "src": "1d99c930"
  },
  "me.apply.nameFirst": {
-  "text": "Gib zuerst deinen Namen an; der Entscheid und jede Veröffentlichung nennen ihn.",
+  "text": "Gib zuerst deinen Namen an. Der Entscheid und jede Veröffentlichung nennen ihn.",
   "src": "153dbe22"
  },
  "me.apply.noReason": {
@@ -1988,7 +1988,7 @@
   "src": "cbc14408"
  },
  "me.danger.ownerRest": {
-  "text": "Gib zuerst deine Rechte an ein anderes Konto weiter; alle anderen, auch die Prüfenden, löschen ihr Konto hier selbst.",
+  "text": "Gib zuerst deine Rechte an ein anderes Konto weiter. Alle anderen, auch die Prüfenden, löschen ihr Konto hier selbst.",
   "src": "3fbfa930"
  },
  "me.danger.title": {
@@ -1996,7 +1996,7 @@
   "src": "68ed19b4"
  },
  "me.data.brokeOff": {
-  "text": "Die Antwort der Plattform kam nicht vollständig an; versuche es noch einmal",
+  "text": "Die Antwort der Plattform kam nicht vollständig an, versuche es noch einmal",
   "src": "32ebf200"
  },
  "me.data.download": {
@@ -2136,7 +2136,7 @@
   "src": "5a036285"
  },
  "me.docs.unreachable": {
-  "text": "Der Server der Plattform ist nicht erreichbar; die Liste der Vorschläge lässt sich im Moment nicht anzeigen.",
+  "text": "Der Server der Plattform ist nicht erreichbar, die Liste der Vorschläge lässt sich im Moment nicht anzeigen.",
   "src": "86dec576"
  },
  "me.edit.about": {
@@ -2144,7 +2144,7 @@
   "src": "577f3e6d"
  },
  "me.edit.aboutHelp": {
-  "text": "Bis 280 Zeichen; die Zeile unter deinem Namen.",
+  "text": "Bis 280 Zeichen, die Zeile unter deinem Namen.",
   "src": "c6ce4fcb"
  },
  "me.edit.badContact": {
@@ -2232,7 +2232,7 @@
   "src": "34fe3ddf"
  },
  "me.edit.publicPageIsOnNoName": {
-  "text": "Deine öffentliche Seite ist eingeschaltet; sie erscheint, sobald du einen Namen gespeichert hast.",
+  "text": "Deine öffentliche Seite ist eingeschaltet. Sie erscheint, sobald du einen Namen gespeichert hast.",
   "src": "4f095bdf"
  },
  "me.edit.publicPageNoAnswer": {
@@ -2264,7 +2264,7 @@
   "src": "94a82fb8"
  },
  "me.edit.publicPagePending": {
-  "text": "Eine frühere Änderung ist noch unterwegs; diese Zeile ändert sich, wenn sie ankommt.",
+  "text": "Eine frühere Änderung ist noch unterwegs. Diese Zeile ändert sich, wenn sie ankommt.",
   "src": "2e275669"
  },
  "me.edit.publicPageSignedOut": {
@@ -2272,7 +2272,7 @@
   "src": "36b76d17"
  },
  "me.edit.publicPageUnknown": {
-  "text": "Was gespeichert ist, liess sich nicht abfragen; lade die Seite neu, um zu sehen, ob deine öffentliche Seite eingeschaltet ist.",
+  "text": "Was gespeichert ist, liess sich nicht abfragen. Lade die Seite neu, um zu sehen, ob deine öffentliche Seite eingeschaltet ist.",
   "src": "bd38d003"
  },
  "me.edit.publicPageUnreachable": {
@@ -2332,7 +2332,7 @@
   "src": "182d8232"
  },
  "me.files.brokeOff": {
-  "text": "Die Datei kam nicht vollständig an; versuche es noch einmal",
+  "text": "Die Datei kam nicht vollständig an, versuche es noch einmal",
   "src": "c3a749ad"
  },
  "me.files.choose": {
@@ -2400,7 +2400,7 @@
   "src": "c8e894f7"
  },
  "me.files.tooBig": {
-  "text": "Eine Datei darf bis 50 MB gross sein; diese hat {size}.",
+  "text": "Eine Datei darf bis 50 MB gross sein, diese hat {size}.",
   "src": "5c57e8c9"
  },
  "me.files.upload": {
@@ -2484,7 +2484,7 @@
   "src": "e0260a32"
  },
  "me.info.files": {
-  "text": "Dateien: bis 400 MB je Konto, 50 MB je Datei, gespeichert auf dem Server der Plattform in der Schweiz, wo auch die Konten liegen. Eine Datei ist privat, bis du sie öffentlich stellst. Eine öffentliche Datei können alle herunterladen, die den Link haben, auch wenn deine öffentliche Seite ausgeschaltet ist; auf der Seite selbst erscheint sie nur, solange diese eingeschaltet ist. Löschst du eine Datei, ist sie entfernt; löschst du das Konto, sind alle entfernt.",
+  "text": "Dateien: bis 400 MB je Konto, 50 MB je Datei, gespeichert auf dem Server der Plattform in der Schweiz, wo auch die Konten liegen. Eine Datei ist privat, bis du sie öffentlich stellst. Eine öffentliche Datei können alle herunterladen, die den Link haben, auch wenn deine öffentliche Seite ausgeschaltet ist. Auf der Seite selbst erscheint sie nur, solange diese eingeschaltet ist. Löschst du eine Datei, ist sie entfernt. Löschst du das Konto, sind alle entfernt.",
   "src": "84efd31f"
  },
  "me.info.privacy": {
@@ -2492,11 +2492,11 @@
   "src": "6cc8040f"
  },
  "me.info.private": {
-  "text": "Nur für dich sichtbar: private Journaleinträge, private Dateien und der Record Trail in diesem Browser. Die Plattform bietet dem Team keinen Weg, sie zu öffnen; wer den Server betreibt, könnte die Einträge und Dateien dort technisch lesen. Was das Team (Gründer und Prüfende) für seine Arbeit sieht: dein Konto mit der E-Mail-Adresse, mit der du dich anmeldest, dein Profil (auch wenn deine öffentliche Seite ausgeschaltet ist), Vorschläge, bevor sie veröffentlicht sind, Bewerbungen, Anfragen, die Einladungen, die du sendest (E-Mail-Adresse und Nachricht), und die Dienste, die du beobachtest (mit ihrer Adresse).",
+  "text": "Nur für dich sichtbar: private Journaleinträge, private Dateien und der Record Trail in diesem Browser. Die Plattform bietet dem Team keinen Weg, sie zu öffnen. Wer den Server betreibt, könnte die Einträge und Dateien dort technisch lesen. Was das Team (Gründer und Prüfende) für seine Arbeit sieht: dein Konto mit der E-Mail-Adresse, mit der du dich anmeldest, dein Profil (auch wenn deine öffentliche Seite ausgeschaltet ist), Vorschläge, bevor sie veröffentlicht sind, Bewerbungen, Anfragen, die Einladungen, die du sendest (E-Mail-Adresse und Nachricht), und die Dienste, die du beobachtest (mit ihrer Adresse).",
   "src": "a1c92277"
  },
  "me.info.public": {
-  "text": "Öffentlich, wenn deine öffentliche Seite eingeschaltet ist: deine Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, der öffentlichen E-Mail-Adresse, wenn du eine angibst, Website, der Adresse deines Portfolios, deinen Links, deinen Arbeiten und Publikationen, Sprachen, der Angabe, seit wann du dabei bist, deinen veröffentlichten Modulen und den Journaleinträgen und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg; ein Abschnitt, den du ausschaltest, fehlt. In jedem Fall öffentlich: Module, die unter deinem Namen veröffentlicht sind; eine Datei, die du öffentlich stellst, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhältst du die Begründung per Mail.",
+  "text": "Öffentlich, wenn deine öffentliche Seite eingeschaltet ist: deine Profilseite mit Name, Stand, Bild, Organisation, Rolle, der Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, der öffentlichen E-Mail-Adresse, wenn du eine angibst, Website, der Adresse deines Portfolios, deinen Links, deinen Arbeiten und Publikationen, Sprachen, der Angabe, seit wann du dabei bist, deinen veröffentlichten Modulen und den Journaleinträgen und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Ein Abschnitt, den du ausschaltest, fehlt. In jedem Fall öffentlich: Module, die unter deinem Namen veröffentlicht sind; eine Datei, die du öffentlich stellst, für alle, die ihren Link haben; Punkte als Zahl, nie mit Namen. Nimmt das Team etwas davon aus der Öffentlichkeit, erhältst du die Begründung per Mail.",
   "src": "8d20b098"
  },
  "me.info.title": {
@@ -2504,7 +2504,7 @@
   "src": "221943a4"
  },
  "me.info.trail": {
-  "text": "Record Trail: eine Liste der Seiten und Projekte, die du in diesem Browser geöffnet hast, und der Schritte, die du abgehakt, verschoben oder wieder geöffnet hast, mit deren Wortlaut. Sie liegt nur hier: Wir sehen sie nicht, und sie verlässt das Gerät nur, wenn du sie exportierst. Ohne Konto ist sie weg, sobald du die Seite neu lädst oder eine andere öffnest. Bist du angemeldet, bleibt sie auch nach dem Abmelden in diesem Browser, ebenso deine Projekte; an einem gemeinsam genutzten Computer kann die nächste Person beides sehen. «Abmelden und diesen Browser leeren» löscht beides. Davon getrennt führt die Plattform eine eigene Aufzeichnung: wer wann was getan hat, unter einer Kontonummer. Was darin steht, sagt die Datenschutzerklärung.",
+  "text": "Record Trail: eine Liste der Seiten und Projekte, die du in diesem Browser geöffnet hast, und der Schritte, die du abgehakt, verschoben oder wieder geöffnet hast, mit deren Wortlaut. Sie liegt nur hier: Wir sehen sie nicht, und sie verlässt das Gerät nur, wenn du sie exportierst. Ohne Konto ist sie weg, sobald du die Seite neu lädst oder eine andere öffnest. Bist du angemeldet, bleibt sie auch nach dem Abmelden in diesem Browser, ebenso deine Projekte. An einem gemeinsam genutzten Computer kann die nächste Person beides sehen. «Abmelden und diesen Browser leeren» löscht beides. Davon getrennt führt die Plattform eine eigene Aufzeichnung: wer wann was getan hat, unter einer Kontonummer. Was darin steht, sagt die Datenschutzerklärung.",
   "src": "c408c693"
  },
  "me.info.unused": {
@@ -2540,7 +2540,7 @@
   "src": "d916205d"
  },
  "me.invite.messageHelp": {
-  "text": "Freiwillig, bis 500 Zeichen, ohne Links oder Webadressen; sie steht als dein Text in der Mail.",
+  "text": "Freiwillig, bis 500 Zeichen, ohne Links oder Webadressen. Sie steht als dein Text in der Mail.",
   "src": "b3c10622"
  },
  "me.invite.msgPlaceholder": {
@@ -2548,7 +2548,7 @@
   "src": "a6fd7a58"
  },
  "me.invite.nameFirst": {
-  "text": "Gib zuerst deinen Namen an; er steht in der Einladung.",
+  "text": "Gib zuerst deinen Namen an, er steht in der Einladung.",
   "src": "8ebf0514"
  },
  "me.invite.notSent": {
@@ -2592,7 +2592,7 @@
   "src": "949cddde"
  },
  "me.invited.sub": {
-  "text": "Eine Frage, bevor dein Konto angelegt wird. Die Plattform speichert kein Alter; sie fragt nur danach.",
+  "text": "Eine Frage, bevor dein Konto angelegt wird. Die Plattform speichert kein Alter, sie fragt nur danach.",
   "src": "e7061fc6"
  },
  "me.invited.title": {
@@ -2640,7 +2640,7 @@
   "src": "62cb0d0c"
  },
  "me.journal.sub": {
-  "text": "Was du gelernt, ausprobiert oder geändert hast. Öffentliche Einträge erscheinen auf deiner öffentlichen Seite, solange die Seite und ihr Abschnitt «Journal» eingeschaltet sind; private bleiben bei deinem Konto.",
+  "text": "Was du gelernt, ausprobiert oder geändert hast. Öffentliche Einträge erscheinen auf deiner öffentlichen Seite, solange die Seite und ihr Abschnitt «Journal» eingeschaltet sind. Private bleiben bei deinem Konto.",
   "src": "dee62590"
  },
  "me.journal.title": {
@@ -2648,7 +2648,7 @@
   "src": "2edb7f18"
  },
  "me.journal.unreachable": {
-  "text": "Der Server der Plattform ist nicht erreichbar; die Einträge lassen sich im Moment nicht anzeigen.",
+  "text": "Der Server der Plattform ist nicht erreichbar, die Einträge lassen sich im Moment nicht anzeigen.",
   "src": "ed60dfde"
  },
  "me.journal.visible": {
@@ -2736,7 +2736,7 @@
   "src": "e74c644a"
  },
  "me.modules.unreachable": {
-  "text": "Der Server der Plattform ist nicht erreichbar; die Liste lässt sich im Moment nicht anzeigen.",
+  "text": "Der Server der Plattform ist nicht erreichbar, die Liste lässt sich im Moment nicht anzeigen.",
   "src": "7ae411e4"
  },
  "me.notDeleted": {
@@ -2864,7 +2864,7 @@
   "src": "323b05da"
  },
  "me.portfolio.kind.help": {
-  "text": "Das gibst du selbst an; entrosana prüft es nicht. Wählst du «Organisation», steht unter dem Namen, dass entrosana die Angabe nicht geprüft hat. Über dem Namen steht dann «Organisation»; ist die Seite eingeschaltet, steht das Wort auch in der Suche und bei Modulen neben dem Namen. Rolle und Schule erscheinen auf der Seite einer Organisation nicht. Die Auswahl wird von selbst gespeichert.",
+  "text": "Das gibst du selbst an, entrosana prüft es nicht. Wählst du «Organisation», steht unter dem Namen, dass entrosana die Angabe nicht geprüft hat. Über dem Namen steht dann «Organisation». Ist die Seite eingeschaltet, steht das Wort auch in der Suche und bei Modulen neben dem Namen. Rolle und Schule erscheinen auf der Seite einer Organisation nicht. Die Auswahl wird von selbst gespeichert.",
   "src": "ebc2f2bb"
  },
  "me.portfolio.kind.legend": {
@@ -2944,7 +2944,7 @@
   "src": "609e8d03"
  },
  "me.portfolio.noAnswer": {
-  "text": "Keine Antwort vom Server der Plattform; diese Seite weiss deshalb nicht, ob das gespeichert wurde. Lade sie neu, um zu sehen, was gespeichert ist.",
+  "text": "Keine Antwort vom Server der Plattform. Diese Seite weiss deshalb nicht, ob das gespeichert wurde. Lade sie neu, um zu sehen, was gespeichert ist.",
   "src": "3c1f62f0"
  },
  "me.portfolio.notLoaded": {
@@ -3228,7 +3228,7 @@
   "src": "8114c195"
  },
  "me.signIn.ageHelp": {
-  "text": "Pflicht. Die Plattform speichert kein Alter; sie fragt nur danach. Jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
+  "text": "Pflicht. Die Plattform speichert kein Alter, sie fragt nur danach. Jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
   "src": "39dd1c17"
  },
  "me.signIn.badAge": {
@@ -3244,7 +3244,7 @@
   "src": "dd1c53db"
  },
  "me.signIn.emailHelp": {
-  "text": "Dorthin senden wir den Link. Öffne ihn auf dem Gerät, das du benutzen möchtest; er gilt 20 Minuten.",
+  "text": "Dorthin senden wir den Link. Öffne ihn auf dem Gerät, das du benutzen möchtest. Er gilt 20 Minuten.",
   "src": "b63018d0"
  },
  "me.signIn.files": {
@@ -3268,7 +3268,7 @@
   "src": "cc9fd76c"
  },
  "me.signIn.sub": {
-  "text": "Ein Link per Mail genügt für beides, ohne Passwort. Mitmachen können alle; für Veröffentlichungen unter deinem Namen braucht es die Zustimmung des Teams.",
+  "text": "Ein Link per Mail genügt für beides, ohne Passwort. Mitmachen können alle, für Veröffentlichungen unter deinem Namen braucht es die Zustimmung des Teams.",
   "src": "88e93215"
  },
  "me.signIn.title": {
@@ -3408,7 +3408,7 @@
   "src": "1c66ab08"
  },
  "me.verify.confirmedOnly": {
-  "text": "Deine E-Mail-Adresse ist bestätigt. Mit diesem Link bist du noch nicht angemeldet; fordere unten einen Anmeldelink an.",
+  "text": "Deine E-Mail-Adresse ist bestätigt. Mit diesem Link bist du noch nicht angemeldet, fordere unten einen Anmeldelink an.",
   "src": "6e5c6e16"
  },
  "me.verify.expired": {
@@ -3428,7 +3428,7 @@
   "src": "cf936b69"
  },
  "me.verify.used": {
-  "text": "Dieser Link wurde bereits verwendet; jeder Link funktioniert nur einmal. Fordere unten einen neuen an.",
+  "text": "Dieser Link wurde bereits verwendet, jeder Link funktioniert nur einmal. Fordere unten einen neuen an.",
   "src": "b9489ece"
  },
  "me.verify.void": {
@@ -3436,15 +3436,15 @@
   "src": "8cbcbd89"
  },
  "me.why.noAnswer": {
-  "text": "Die Plattform hat nicht wie erwartet geantwortet; versuche es in einem Moment noch einmal",
+  "text": "Die Plattform hat nicht wie erwartet geantwortet, versuche es in einem Moment noch einmal",
   "src": "e0cf36bd"
  },
  "me.why.other": {
-  "text": "In diesem Browser ist jetzt ein anderes Konto angemeldet; melde dich in einem zweiten Tab ab und mit {email} wieder an, und versuche es dann hier noch einmal",
+  "text": "In diesem Browser ist jetzt ein anderes Konto angemeldet, melde dich in einem zweiten Tab ab und mit {email} wieder an, und versuche es dann hier noch einmal",
   "src": "df947bd8"
  },
  "me.why.signedOut": {
-  "text": "Deine Anmeldung auf diesem Gerät ist beendet; melde dich in einem zweiten Tab wieder an und versuche es hier noch einmal",
+  "text": "Deine Anmeldung auf diesem Gerät ist beendet, melde dich in einem zweiten Tab wieder an und versuche es hier noch einmal",
   "src": "b5cfaeea"
  },
  "module.actor": {
@@ -3472,7 +3472,7 @@
   "src": "ed832cda"
  },
  "module.card.editors": {
-  "text": "Alle Aufgeführten können dieses Modul bearbeiten; auf der Karte steht «von {by}».",
+  "text": "Alle Aufgeführten können dieses Modul bearbeiten, auf der Karte steht «von {by}».",
   "src": "686a7cae"
  },
  "module.card.live": {
@@ -3532,7 +3532,7 @@
   "src": "a7775444"
  },
  "module.field.factsHelp": {
-  "text": "Je Zeile eine Angabe als «Bezeichnung: Wert», bis zu zwölf; sie erscheinen als Tabelle auf der Seite des Moduls.",
+  "text": "Je Zeile eine Angabe als «Bezeichnung: Wert», bis zu zwölf. Sie erscheinen als Tabelle auf der Seite des Moduls.",
   "src": "151f197d"
  },
  "module.field.gets": {
@@ -3584,7 +3584,7 @@
   "src": "7d6b03e8"
  },
  "module.field.whoHelp": {
-  "text": "Bereich, Form, Sprachen; zum Beispiel «Soziales · 9 Folien · Deutsch und Englisch».",
+  "text": "Bereich, Form, Sprachen. Zum Beispiel «Soziales · 9 Folien · Deutsch und Englisch».",
   "src": "0c886953"
  },
  "module.loadFailed": {
@@ -3760,7 +3760,7 @@
   "src": "c08e31ab"
  },
  "msg.brokeOff": {
-  "text": "Die Verbindung ist abgebrochen; versuche es noch einmal",
+  "text": "Die Verbindung ist abgebrochen, versuche es noch einmal",
   "src": "50c049f4"
  },
  "msg.date.day": {
@@ -3780,7 +3780,7 @@
   "src": "98bf93ef"
  },
  "msg.file.busy": {
-  "text": "Gerade laufen viele Downloads; versuche es in ein paar Sekunden noch einmal",
+  "text": "Gerade laufen viele Downloads, versuche es in ein paar Sekunden noch einmal",
   "src": "69dff4d3"
  },
  "msg.file.empty": {
@@ -3796,7 +3796,7 @@
   "src": "a9c94f62"
  },
  "msg.file.incomplete": {
-  "text": "Die Datei ist nicht vollständig angekommen; versuche es noch einmal",
+  "text": "Die Datei ist nicht vollständig angekommen, versuche es noch einmal",
   "src": "3e48dcdc"
  },
  "msg.file.kind": {
@@ -3816,7 +3816,7 @@
   "src": "4773bcf8"
  },
  "msg.file.notStored": {
-  "text": "Die Plattform konnte die Datei nicht speichern; versuche es später noch einmal",
+  "text": "Die Plattform konnte die Datei nicht speichern, versuche es später noch einmal",
   "src": "dff7fa51"
  },
  "msg.file.quota": {
@@ -3836,11 +3836,11 @@
   "src": "67284d19"
  },
  "msg.hold.now": {
-  "text": "Das Team hat dein Konto aus der Öffentlichkeit genommen; bis es diesen Entscheid aufhebt, {what}",
+  "text": "Das Team hat dein Konto aus der Öffentlichkeit genommen, und bis es diesen Entscheid aufhebt, {what}",
   "src": "7c67633e"
  },
  "msg.internal": {
-  "text": "Bei uns ist etwas schiefgegangen; versuche es in einem Moment noch einmal",
+  "text": "Bei uns ist etwas schiefgegangen, versuche es in einem Moment noch einmal",
   "src": "705e8564"
  },
  "msg.invite.hasAccount": {
@@ -3852,15 +3852,15 @@
   "src": "61bca15e"
  },
  "msg.invite.name": {
-  "text": "Gib zuerst deinen Namen an; er steht in der Einladung",
+  "text": "Gib zuerst deinen Namen an, er steht in der Einladung",
   "src": "19cf7792"
  },
  "msg.invite.nameFirst": {
-  "text": "{why}; ändere zuerst deinen Namen, denn er steht in der Einladung",
+  "text": "{why}, ändere zuerst deinen Namen, denn er steht in der Einladung",
   "src": "5a6efc7b"
  },
  "msg.invite.nameLink": {
-  "text": "Dein Name enthält einen Link, eine Webadresse oder eine E-Mail-Adresse: {look}; ändere zuerst deinen Namen, denn er steht in der Einladung",
+  "text": "Dein Name enthält einen Link, eine Webadresse oder eine E-Mail-Adresse: {look}, ändere zuerst deinen Namen, denn er steht in der Einladung",
   "src": "3081f776"
  },
  "msg.invite.recent": {
@@ -3872,7 +3872,7 @@
   "src": "a9bc5763"
  },
  "msg.invite.tooMany": {
-  "text": "zu viele Einladungen; versuche es später noch einmal",
+  "text": "zu viele Einladungen, versuche es später noch einmal",
   "src": "e8fe6dc2"
  },
  "msg.link.encoded": {
@@ -3932,11 +3932,11 @@
   "src": "2ba0222c"
  },
  "msg.mailFailed": {
-  "text": "Die Mail konnte nicht verschickt werden; versuche es später noch einmal",
+  "text": "Die Mail konnte nicht verschickt werden, versuche es später noch einmal",
   "src": "44204bcc"
  },
  "msg.mailFull": {
-  "text": "Die Plattform hat in dieser Stunde so viele Mails verschickt, wie sie darf; versuche es später noch einmal",
+  "text": "Die Plattform hat in dieser Stunde so viele Mails verschickt, wie sie darf, versuche es später noch einmal",
   "src": "78c058d0"
  },
  "msg.module.facts": {
@@ -3948,7 +3948,7 @@
   "src": "a07296ab"
  },
  "msg.module.isArea": {
-  "text": "Dieser Eintrag beschreibt einen Bereich und ist kein Modul; das Team bearbeitet ihn in der Konsole",
+  "text": "Dieser Eintrag beschreibt einen Bereich und ist kein Modul, das Team bearbeitet ihn in der Konsole",
   "src": "253195b4"
  },
  "msg.module.lastOne": {
@@ -3984,7 +3984,7 @@
   "src": "e003f636"
  },
  "msg.name.alphabets": {
-  "text": "«{word}» mischt Buchstaben aus zwei Alphabeten; schreib es noch einmal, mit Buchstaben aus nur einem Alphabet",
+  "text": "«{word}» mischt Buchstaben aus zwei Alphabeten, schreib es noch einmal, mit Buchstaben aus nur einem Alphabet",
   "src": "7959e24c"
  },
  "msg.name.first": {
@@ -4012,7 +4012,7 @@
   "src": "09742921"
  },
  "msg.name.published": {
-  "text": "Dein Name fehlt; ein veröffentlichtes Modul trägt ihn",
+  "text": "Dein Name fehlt, ein veröffentlichtes Modul trägt ihn",
   "src": "e977a855"
  },
  "msg.name.short": {
@@ -4024,7 +4024,7 @@
   "src": "019da4c2"
  },
  "msg.notFound": {
-  "text": "Es wurde nicht gefunden; vielleicht ist es gelöscht worden",
+  "text": "Es wurde nicht gefunden, vielleicht ist es gelöscht worden",
   "src": "fd0c60cb"
  },
  "msg.nothingToChange": {
@@ -4052,7 +4052,7 @@
   "src": "0297024e"
  },
  "msg.profile.owner": {
-  "text": "Als Gründer kannst du dein Konto nicht löschen; gib zuerst deine Rechte an ein anderes Konto weiter",
+  "text": "Als Gründer kannst du dein Konto nicht löschen, gib zuerst deine Rechte an ein anderes Konto weiter",
   "src": "f9a259b1"
  },
  "msg.proposal.area": {
@@ -4080,7 +4080,7 @@
   "src": "79143569"
  },
  "msg.proposal.step": {
-  "text": "Dieser Schritt ist nicht mehr möglich; lade die Seite neu",
+  "text": "Dieser Schritt ist nicht mehr möglich, lade die Seite neu",
   "src": "703a2bda"
  },
  "msg.proposal.text": {
@@ -4100,7 +4100,7 @@
   "src": "c4ddf09b"
  },
  "msg.proposal.tooMany": {
-  "text": "zu viele Vorschläge in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele Vorschläge in dieser Stunde, versuche es später noch einmal",
   "src": "a5bce3c5"
  },
  "msg.publish.area": {
@@ -4112,7 +4112,7 @@
   "src": "5d781d12"
  },
  "msg.publish.file": {
-  "text": "Die Datei des Katalogs liess sich nicht ändern; das Modul ist weiterhin veröffentlicht",
+  "text": "Die Datei des Katalogs liess sich nicht ändern, das Modul ist weiterhin veröffentlicht",
   "src": "d1e03254"
  },
  "msg.publish.fileLink": {
@@ -4168,11 +4168,11 @@
   "src": "d13205b5"
  },
  "msg.service.busy": {
-  "text": "Es laufen schon sechs Prüfungen; versuche es in einem Moment noch einmal",
+  "text": "Es laufen schon sechs Prüfungen, versuche es in einem Moment noch einmal",
   "src": "95f85487"
  },
  "msg.service.checks": {
-  "text": "zu viele Prüfungen; die regelmässige Prüfung läuft von selbst weiter",
+  "text": "zu viele Prüfungen, die regelmässige Prüfung läuft von selbst weiter",
   "src": "c37c09bd"
  },
  "msg.service.gone": {
@@ -4216,11 +4216,11 @@
   "src": "b878caac"
  },
  "msg.service.teamOnly": {
-  "text": "Prüfungen, die von unserem Server aus eine Verbindung aufbauen, sind zurzeit dem Team vorbehalten; ein Lebenszeichen funktioniert mit jedem Konto",
+  "text": "Prüfungen, die von unserem Server aus eine Verbindung aufbauen, sind zurzeit dem Team vorbehalten, ein Lebenszeichen funktioniert mit jedem Konto",
   "src": "0716373c"
  },
  "msg.service.tooMany": {
-  "text": "zu viele neue Dienste in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele neue Dienste in dieser Stunde, versuche es später noch einmal",
   "src": "a2dff9ea"
  },
  "msg.service.unknownHost": {
@@ -4248,23 +4248,23 @@
   "src": "a1f2067b"
  },
  "msg.signIn.link": {
-  "text": "Dieser Link gilt nicht mehr; fordere einen neuen an",
+  "text": "Dieser Link gilt nicht mehr, fordere einen neuen an",
   "src": "0247da63"
  },
  "msg.signIn.three": {
-  "text": "An diese E-Mail-Adresse gingen in den letzten 20 Minuten drei Anmeldelinks; öffne den neusten, oder versuche es später noch einmal",
+  "text": "An diese E-Mail-Adresse gingen in den letzten 20 Minuten drei Anmeldelinks, öffne den neusten, oder versuche es später noch einmal",
   "src": "b51096f4"
  },
  "msg.signIn.tooMany": {
-  "text": "zu viele Anmeldelinks in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele Anmeldelinks in dieser Stunde, versuche es später noch einmal",
   "src": "cca04205"
  },
  "msg.signIn.void": {
-  "text": "Diese Einladung gilt nicht mehr, weil es zu dieser E-Mail-Adresse inzwischen ein Konto gibt; fordere stattdessen einen Anmeldelink an",
+  "text": "Diese Einladung gilt nicht mehr, weil es zu dieser E-Mail-Adresse inzwischen ein Konto gibt, fordere stattdessen einen Anmeldelink an",
   "src": "e91a531e"
  },
  "msg.signedOut": {
-  "text": "Deine Anmeldung auf diesem Gerät ist beendet; melde dich wieder an",
+  "text": "Deine Anmeldung auf diesem Gerät ist beendet, melde dich wieder an",
   "src": "e596d185"
  },
  "msg.state.answerSize": {
@@ -4408,7 +4408,7 @@
   "src": "957fe264"
  },
  "msg.texts.moved": {
-  "text": "Inzwischen steht eine andere Fassung deiner Texte an erster Stelle; lade dein Profil neu",
+  "text": "Inzwischen steht eine andere Fassung deiner Texte an erster Stelle, lade dein Profil neu",
   "src": "223d6963"
  },
  "msg.texts.twice": {
@@ -4424,23 +4424,23 @@
   "src": "dc648e9b"
  },
  "msg.tooManyChanges": {
-  "text": "zu viele Änderungen in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele Änderungen in dieser Stunde, versuche es später noch einmal",
   "src": "ee24511b"
  },
  "msg.tooManyEntries": {
-  "text": "zu viele Einträge in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele Einträge in dieser Stunde, versuche es später noch einmal",
   "src": "04acb170"
  },
  "msg.tooManyRequests": {
-  "text": "zu viele Anfragen; versuche es später noch einmal",
+  "text": "zu viele Anfragen, versuche es später noch einmal",
   "src": "0147444c"
  },
  "msg.tooManySearches": {
-  "text": "zu viele Suchanfragen über deinen Internetanschluss; versuche es später noch einmal",
+  "text": "zu viele Suchanfragen über deinen Internetanschluss, versuche es später noch einmal",
   "src": "c57f5f19"
  },
  "msg.tooManyUploads": {
-  "text": "zu viele hochgeladene Dateien in dieser Stunde; versuche es später noch einmal",
+  "text": "zu viele hochgeladene Dateien in dieser Stunde, versuche es später noch einmal",
   "src": "f70560c2"
  },
  "msg.work.most": {
@@ -4756,11 +4756,11 @@
   "src": "c6881169"
  },
  "page.contribute.neverSendPersonalData": {
-  "text": "Sende nie Personendaten von Kindern; nenne die Gruppe, nicht das Kind.",
+  "text": "Sende nie Personendaten von Kindern, nenne die Gruppe, nicht das Kind.",
   "src": "b9db8a3f"
  },
  "page.contribute.noAccountNeededQuestions": {
-  "text": "Vorschlagen kannst du, ohne dich anzumelden; wenn du den Bestätigungslink öffnest, entsteht dein Konto. Fragen oder eine Anfrage: <0>Anfrage senden</0> oder <1/> anrufen.",
+  "text": "Vorschlagen kannst du, ohne dich anzumelden. Wenn du den Bestätigungslink öffnest, entsteht dein Konto. Fragen oder eine Anfrage: <0>Anfrage senden</0> oder <1/> anrufen.",
   "src": "36a23894"
  },
  "page.contribute.oneLessonTeachers": {
@@ -4876,15 +4876,15 @@
   "src": "6d62bdb9"
  },
  "page.guidelines.aNameIsNeeded": {
-  "text": "Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen; unter ihm wird deine Arbeit veröffentlicht. Dein Profil ist nur öffentlich, wenn du deine öffentliche Seite einschaltest, unter «Profil» auf deiner Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, eine E-Mail-Adresse für den Kontakt, wenn du eine angibst, Website, die Adresse deines Portfolios, deine Links, deine Arbeiten und Publikationen, Sprachen, seit wann du dabei bist, deine veröffentlichten Module sowie die Journaleinträge und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der du dich anmeldest, ist nie öffentlich.",
+  "text": "Bevor du etwas vorschlägst oder beiträgst, braucht es deinen Namen. Unter ihm wird deine Arbeit veröffentlicht. Dein Profil ist nur öffentlich, wenn du deine öffentliche Seite einschaltest, unter «Profil» auf deiner Kontoseite: Dann zeigt sie Name, Stand, Bild, Organisation, Rolle, die Zeile über dich, Biographie und Ort in jeder Sprache, in der du sie angibst, eine E-Mail-Adresse für den Kontakt, wenn du eine angibst, Website, die Adresse deines Portfolios, deine Links, deine Arbeiten und Publikationen, Sprachen, seit wann du dabei bist, deine veröffentlichten Module sowie die Journaleinträge und Dateien, die du öffentlich stellst. Eine Seite, die eine Organisation vorstellt, sagt das, sagt auch, dass entrosana es nicht geprüft hat, und lässt Organisation und Rolle weg. Die E-Mail-Adresse, mit der du dich anmeldest, ist nie öffentlich.",
   "src": "5b382f4b"
  },
  "page.guidelines.aPersonDecidesWith": {
-  "text": "Ein Mensch entscheidet, mit Begründung; veröffentlichen kann nur der Gründer.",
+  "text": "Ein Mensch entscheidet, mit Begründung. Veröffentlichen kann nur der Gründer.",
   "src": "09540a33"
  },
  "page.guidelines.aPersonOnOurTeam": {
-  "text": "Über jeden Vorschlag entscheidet ein Mensch aus unserem Team; wir veröffentlichen nichts, was Menschenrechte verletzt.",
+  "text": "Über jeden Vorschlag entscheidet ein Mensch aus unserem Team. Wir veröffentlichen nichts, was Menschenrechte verletzt.",
   "src": "5ac9fe2b"
  },
  "page.guidelines.accountsAndData": {
@@ -4900,7 +4900,7 @@
   "src": "62535e8a"
  },
  "page.guidelines.anyoneWithAnE2": {
-  "text": "Alle mit einer E-Mail-Adresse. Für die Registrierung genügt eine Mail, ohne Passwort. Konten sind für Personen ab 13 Jahren; jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
+  "text": "Alle mit einer E-Mail-Adresse. Für die Registrierung genügt eine Mail, ohne Passwort. Konten sind für Personen ab 13 Jahren, jüngere Lernende nehmen über das Konto einer Lehrperson oder eines Elternteils teil.",
   "src": "60174076"
  },
  "page.guidelines.conduct": {
@@ -4916,11 +4916,11 @@
   "src": "33ea2828"
  },
  "page.guidelines.disagreeWithTheWork2": {
-  "text": "Kritisiere die Arbeit, nicht die Person. Meldungen zu einem Modul gehen über das Formular auf der Seite des Moduls an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann; über die Antwort entscheiden Menschen aus unserem Team. Eine öffentliche Seite stellt dich vor oder eine Organisation, für die du sprechen darfst. Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen.",
+  "text": "Kritisiere die Arbeit, nicht die Person. Meldungen zu einem Modul gehen über das Formular auf der Seite des Moduls an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Über die Antwort entscheiden Menschen aus unserem Team. Eine öffentliche Seite stellt dich vor oder eine Organisation, für die du sprechen darfst. Um eine öffentliche Seite oder eine Datei zu melden, schreib an info@entrosana.com: Nenne die Adresse der Seite oder Datei und schreib, was daran nicht stimmt. Ein Mensch aus unserem Team entscheidet darüber. Auch ein grosses Sprachmodell (LLM) kann die Mail lesen. Nehmen wir etwas aus der Öffentlichkeit, erhält die Person, der das Konto gehört, die Begründung und kann widersprechen.",
   "src": "eb8c12cb"
  },
  "page.guidelines.everythingInTheHub": {
-  "text": "Die Plattform und die Module im Katalog stehen unter AGPL-3.0; ein Vorschlag erscheint unter dieser Lizenz und unter deinem Namen, sobald er veröffentlicht ist. Für deine eigene Seite, dein Journal und deine übrigen Dateien gilt sie nicht. Keine kommerzielle oder religiöse Absicht, keine Personendaten von Kindern, nichts, woran du die Rechte nicht hast.",
+  "text": "Die Plattform und die Module im Katalog stehen unter AGPL-3.0. Ein Vorschlag erscheint unter dieser Lizenz und unter deinem Namen, sobald er veröffentlicht ist. Für deine eigene Seite, dein Journal und deine übrigen Dateien gilt sie nicht. Keine kommerzielle oder religiöse Absicht, keine Personendaten von Kindern, nichts, woran du die Rechte nicht hast.",
   "src": "6bb44a7b"
  },
  "page.guidelines.exportOrEraseYour": {
@@ -4944,19 +4944,19 @@
   "src": "598cfe60"
  },
  "page.guidelines.oneLinePerTopic": {
-  "text": "Eine Zeile je Thema; öffne sie für die Einzelheiten. Das Übrige steht in der <0>Datenschutzerklärung</0>.",
+  "text": "Eine Zeile je Thema, öffne sie für die Einzelheiten. Das Übrige steht in der <0>Datenschutzerklärung</0>.",
   "src": "8aa01ce1"
  },
  "page.guidelines.proposalsAreReadAgainst": {
-  "text": "Vorschläge werden an dem gemessen, was sie behaupten. Du erhältst per Mail ein klares Ja oder Nein, mit der Begründung. Veröffentlichen kann nur der Gründer; ohne diesen Schritt kommt kein Modul in den Katalog. Der Gründer kann ein Modul auch zurücknehmen; die Begründung erhältst du per Mail. Auch ein Stand kann entzogen werden; das steht danach in der Aufzeichnung der Plattform.",
+  "text": "Vorschläge werden an dem gemessen, was sie behaupten. Du erhältst per Mail ein klares Ja oder Nein, mit der Begründung. Veröffentlichen kann nur der Gründer, ohne diesen Schritt kommt kein Modul in den Katalog. Der Gründer kann ein Modul auch zurücknehmen, die Begründung erhältst du per Mail. Auch ein Stand kann entzogen werden, das steht danach in der Aufzeichnung der Plattform.",
   "src": "f6253e25"
  },
  "page.guidelines.signInLinksLast": {
-  "text": "Anmeldelinks verfallen nach 20 Minuten, ein Gerät bleibt 30 Tage angemeldet, und wenn sich ein neues Gerät anmeldet, erhältst du eine Mail. Unbestätigte E-Mail-Adressen und nie bestätigte Vorschläge werden nach 7 Tagen gelöscht, Anfragen und nicht angenommene Einladungen nach 180 Tagen. Ein bestätigter Vorschlag hat kein Löschdatum: Ein angenommener bleibt, solange er angenommen oder veröffentlicht ist, ein abgelehnter oder zurückgezogener, bis du ihn löschst. Ein Konto ohne Anmeldung während zwei Jahren erhält einen Hinweis und wird drei Monate später gelöscht, ausser es meldet sich jemand an. Deine Daten kannst du auf deiner Kontoseite jederzeit herunterladen oder löschen; ein Modul bleibt nur dann unter deinem Namen, wenn du es so wählst.",
+  "text": "Anmeldelinks verfallen nach 20 Minuten, ein Gerät bleibt 30 Tage angemeldet, und wenn sich ein neues Gerät anmeldet, erhältst du eine Mail. Unbestätigte E-Mail-Adressen und nie bestätigte Vorschläge werden nach 7 Tagen gelöscht, Anfragen und nicht angenommene Einladungen nach 180 Tagen. Ein bestätigter Vorschlag hat kein Löschdatum: Ein angenommener bleibt, solange er angenommen oder veröffentlicht ist, ein abgelehnter oder zurückgezogener, bis du ihn löschst. Ein Konto ohne Anmeldung während zwei Jahren erhält einen Hinweis und wird drei Monate später gelöscht, ausser es meldet sich jemand an. Deine Daten kannst du auf deiner Kontoseite jederzeit herunterladen oder löschen. Ein Modul bleibt nur dann unter deinem Namen, wenn du es so wählst.",
   "src": "937b11c1"
  },
  "page.guidelines.theHubHoldsNo": {
-  "text": "Die Plattform führt keine Klassenlisten, und eine Schule kann für ihre Lernenden keine Konten anlegen. Jedes Konto legt die Person an, die es führt: Sie öffnet einen Link, der an ihre eigene E-Mail-Adresse ging, und bestätigt die Altersregel. Lehrpersonen und andere Mitarbeitende von Schulen registrieren sich als Erwachsene; eine Meldung zu einem Modul nennt die Gruppe, nie das Kind. Unser Bearbeitungsverzeichnis geben wir auf Anfrage heraus; schreib an <0>info@entrosana.com</0>, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "text": "Die Plattform führt keine Klassenlisten, und eine Schule kann für ihre Lernenden keine Konten anlegen. Jedes Konto legt die Person an, die es führt: Sie öffnet einen Link, der an ihre eigene E-Mail-Adresse ging, und bestätigt die Altersregel. Lehrpersonen und andere Mitarbeitende von Schulen registrieren sich als Erwachsene. Eine Meldung zu einem Modul nennt die Gruppe, nie das Kind. Unser Bearbeitungsverzeichnis geben wir auf Anfrage heraus. Schreib an <0>info@entrosana.com</0>, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
   "src": "b8a315e6"
  },
  "page.guidelines.title": {
@@ -4976,7 +4976,7 @@
   "src": "0fa9a181"
  },
  "page.guidelines.yourWorkCarriesYour": {
-  "text": "Deine Arbeit trägt deinen Namen; deine E-Mail-Adresse bleibt privat.",
+  "text": "Deine Arbeit trägt deinen Namen, deine E-Mail-Adresse bleibt privat.",
   "src": "d3cf7970"
  },
  "page.me.desc": {
@@ -4984,7 +4984,7 @@
   "src": "25ec45a1"
  },
  "page.me.signInOrCreate": {
-  "text": "Mit einem Link per Mail anmelden oder ein Konto anlegen. Mitmachen können alle; den Stand «Beitragende» vergibt das Team.",
+  "text": "Mit einem Link per Mail anmelden oder ein Konto anlegen. Mitmachen können alle, den Stand «Beitragende» vergibt das Team.",
   "src": "be33ea7b"
  },
  "page.me.title": {
@@ -5084,7 +5084,7 @@
   "src": "eb2474e3"
  },
  "page.records.howLong": {
-  "text": "Die Liste liegt nur in diesem Browser; wir sehen sie nicht. Ohne Konto ist sie weg, sobald du die Seite neu lädst oder eine andere öffnest; mit Anmeldung bleibt sie hier, auch nach dem Abmelden. «Abmelden und diesen Browser leeren» auf deiner Kontoseite löscht sie.",
+  "text": "Die Liste liegt nur in diesem Browser, wir sehen sie nicht. Ohne Konto ist sie weg, sobald du die Seite neu lädst oder eine andere öffnest. Mit Anmeldung bleibt sie hier, auch nach dem Abmelden. «Abmelden und diesen Browser leeren» auf deiner Kontoseite löscht sie.",
   "src": "b49eb2ba"
  },
  "page.records.nothingHereCanBe": {
@@ -5108,7 +5108,7 @@
   "src": "c4c44844"
  },
  "page.request.desc": {
-  "text": "Bei entrosana ein Modul, ein Werkzeug oder eine Dienstleistung anfragen, ein Problem mit einem Modul melden oder Mitarbeit anbieten. Ein Konto ist nicht nötig; du kannst auch anrufen: +41 77 529 73 01.",
+  "text": "Bei entrosana ein Modul, ein Werkzeug oder eine Dienstleistung anfragen, ein Problem mit einem Modul melden oder Mitarbeit anbieten. Ein Konto ist nicht nötig, du kannst auch anrufen: +41 77 529 73 01.",
   "src": "1f8ee0d4"
  },
  "page.request.title": {
@@ -5148,7 +5148,7 @@
   "src": "afb3e591"
  },
  "page.services.categoryAndPlaceOnly": {
-  "text": "Kategorie und Ort ordnen nur die Liste; «Wie oft» sagt, in welchem Abstand die Plattform prüft oder ein Lebenszeichen eintreffen muss.",
+  "text": "Kategorie und Ort ordnen nur die Liste. «Wie oft» sagt, in welchem Abstand die Plattform prüft oder ein Lebenszeichen eintreffen muss.",
   "src": "e7b18809"
  },
  "page.services.certificateTheHubReads": {
@@ -5232,7 +5232,7 @@
   "src": "57d5a45a"
  },
  "page.services.theAddressTheHub": {
-  "text": "Die Adresse, die die Plattform öffnen soll, https://… Erwartet wird eine Antwort mit einem Status unter 400. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse sehen. Schreib keine Passwörter und keine Schlüssel hinein.",
+  "text": "Die Adresse, die die Plattform öffnen soll, https://… Erwartet wird eine Antwort mit einem Status unter 400. Diese Liste siehst du, und auch das Team der Plattform sieht sie. Das Team kann auch die ganze Adresse sehen. Schreib keine Passwörter und keine Schlüssel hinein.",
   "src": "aa6c55e8"
  },
  "page.services.theHubChecksMy": {
@@ -5260,7 +5260,7 @@
   "src": "7c7e5269"
  },
  "page.services.youGiveTheHub": {
-  "text": "Du gibst der Plattform die Adresse deines Dienstes; die Plattform öffnet sie im gewählten Abstand und sagt dir, ob sie antwortet.",
+  "text": "Du gibst der Plattform die Adresse deines Dienstes. Die Plattform öffnet sie im gewählten Abstand und sagt dir, ob sie antwortet.",
   "src": "1817edd2"
  },
  "page.services.yourOwnListOf": {
@@ -5288,7 +5288,7 @@
   "src": "20f868d6"
  },
  "page.start.desc": {
-  "text": "Lektionen für Schulen und Familien zu Natur, Technik und Zusammenleben, dazu kleine digitale Helfer für Lehrpersonen. Umsehen kannst du dich frei; mit einem Konto kannst du mitmachen.",
+  "text": "Lektionen für Schulen und Familien zu Natur, Technik und Zusammenleben, dazu kleine digitale Helfer für Lehrpersonen. Umsehen kannst du dich frei, mit einem Konto kannst du mitmachen.",
   "src": "59ce6b92"
  },
  "page.start.doINeedAn": {
@@ -5324,7 +5324,7 @@
   "src": "799c628c"
  },
  "page.start.itIsKeptIn": {
-  "text": "Die Daten liegen auf einem Server in der Schweiz. Beteiligt sind auch Firmen in den USA, zum Beispiel für die Auslieferung der Seiten und für die verschlüsselte Sicherung; die Datenschutzerklärung nennt sie alle. Du kannst jederzeit herunterladen, was bei deinem Konto gespeichert ist, oder das Konto löschen.",
+  "text": "Die Daten liegen auf einem Server in der Schweiz. Beteiligt sind auch Firmen in den USA, zum Beispiel für die Auslieferung der Seiten und für die verschlüsselte Sicherung. Die Datenschutzerklärung nennt sie alle. Du kannst jederzeit herunterladen, was bei deinem Konto gespeichert ist, oder das Konto löschen.",
   "src": "9ed05f7b"
  },
  "page.start.lessons": {
@@ -5672,7 +5672,7 @@
   "src": "de43fd83"
  },
  "profile.report": {
-  "text": "Was auf dieser Seite steht, schreibt die Person, der das Konto gehört; entrosana prüft es nicht. Stimmt etwas mit der Seite oder mit einer ihrer Dateien nicht? Schreib an {mail}.",
+  "text": "Was auf dieser Seite steht, schreibt die Person, der das Konto gehört, und entrosana prüft es nicht. Stimmt etwas mit der Seite oder mit einer ihrer Dateien nicht? Schreib an {mail}.",
   "src": "8ec36d92"
  },
  "profile.role.developer": {
@@ -6076,7 +6076,7 @@
   "src": "f6dba818"
  },
  "propose.step.confirm.text": {
-  "text": "Wir schicken dir per Mail einen Link, der eine Stunde gilt. Öffne ihn zum Bestätigen; damit entsteht auch dein Konto, wenn du noch keines hattest. Ein Vorschlag, der nicht bestätigt wird, wird nach 7 Tagen gelöscht.",
+  "text": "Wir schicken dir per Mail einen Link, der eine Stunde gilt. Öffne ihn zum Bestätigen. Damit entsteht auch dein Konto, wenn du noch keines hattest. Ein Vorschlag, der nicht bestätigt wird, wird nach 7 Tagen gelöscht.",
   "src": "b0543848"
  },
  "propose.step.confirm.title": {
@@ -6092,7 +6092,7 @@
   "src": "be93ff03"
  },
  "propose.step.published.text": {
-  "text": "Das Modul kommt unter deinem Namen in den Katalog. Dafür brauchst du ein Konto mit dem Stand «Beitragende», den das Team vergibt; bewerben kannst du dich auf deiner Kontoseite.",
+  "text": "Das Modul kommt unter deinem Namen in den Katalog. Dafür brauchst du ein Konto mit dem Stand «Beitragende», den das Team vergibt. Bewerben kannst du dich auf deiner Kontoseite.",
   "src": "588866f1"
  },
  "propose.step.published.title": {
@@ -6332,7 +6332,7 @@
   "src": "56b9bdf4"
  },
  "request.price": {
-  "text": "Bevor etwas beginnt, gibt es einen Vorschlag mit Preis. Den Preis legen wir gemeinsam fest, nach euren Einnahmen; niemand soll aus Geldmangel auf unsere Leistungen verzichten müssen.",
+  "text": "Bevor etwas beginnt, gibt es einen Vorschlag mit Preis. Den Preis legen wir gemeinsam fest, nach euren Einnahmen. Niemand soll aus Geldmangel auf unsere Leistungen verzichten müssen.",
   "src": "467daddf"
  },
  "request.result.failed": {
@@ -6344,11 +6344,11 @@
   "src": "d167ecb7"
  },
  "request.result.received": {
-  "text": "Eingegangen als Anfrage #{id}. Sie geht an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Wir antworten innert weniger Tage. Eine kurze Bestätigung geht in der Regel an {email}; kommt keine an, ist deine Anfrage trotzdem gespeichert.",
+  "text": "Eingegangen als Anfrage #{id}. Sie geht an info@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Wir antworten innert weniger Tage. Eine kurze Bestätigung geht in der Regel an {email}. Kommt keine an, ist deine Anfrage trotzdem gespeichert.",
   "src": "1fa1fb05"
  },
  "request.result.receivedSygnif": {
-  "text": "Eingegangen als Anfrage #{id}. Sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Eine kurze Bestätigung geht in der Regel an {email}; kommt keine an, ist deine Anfrage trotzdem gespeichert.",
+  "text": "Eingegangen als Anfrage #{id}. Sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Eine kurze Bestätigung geht in der Regel an {email}. Kommt keine an, ist deine Anfrage trotzdem gespeichert.",
   "src": "6fdce67c"
  },
  "request.result.tooMany": {
@@ -6412,7 +6412,7 @@
   "src": "ce080a93"
  },
  "review.apps.sub": {
-  "text": "Sammler, die Beitragende werden möchten. Der Entscheid braucht eine Begründung; sie geht per Mail an die Person.",
+  "text": "Sammler, die Beitragende werden möchten. Der Entscheid braucht eine Begründung, sie geht per Mail an die Person.",
   "src": "2c8bd5fa"
  },
  "review.apps.title": {
@@ -6452,7 +6452,7 @@
   "src": "ab6e55c3"
  },
  "review.decide.placeholder": {
-  "text": "Begründung, mindestens drei Zeichen; sie geht per Mail an die Person.",
+  "text": "Begründung, mindestens drei Zeichen. Sie geht per Mail an die Person.",
   "src": "83c6ab54"
  },
  "review.decide.reason": {
@@ -6684,7 +6684,7 @@
   "src": "cb9503d7"
  },
  "review.members.sub": {
-  "text": "Alle mit einem Konto. Sammler registrieren sich frei; den Stand «Beitragende» gibt es auf Bewerbung. Rollen werden auf dem Server vergeben.",
+  "text": "Alle mit einem Konto. Sammler registrieren sich frei, den Stand «Beitragende» gibt es auf Bewerbung. Rollen werden auf dem Server vergeben.",
   "src": "e7e1306a"
  },
  "review.members.title": {
@@ -6988,7 +6988,7 @@
   "src": "b23afbab"
  },
  "seed.hub.004.steps.0.n": {
-  "text": "Die Vorlage ist Englisch; Deutsch und Spanisch gibt es schon.",
+  "text": "Die Vorlage ist Englisch. Deutsch und Spanisch gibt es schon.",
   "src": "6f65c0e3"
  },
  "seed.hub.004.steps.0.t": {
@@ -6996,7 +6996,7 @@
   "src": "f9bcb843"
  },
  "seed.hub.004.steps.1.i": {
-  "text": "Das Team schickt sie dir als Antwort auf deine Anfrage. Schreib nur in die Spalte «translation»; alles andere bleibt, wie es ist.",
+  "text": "Das Team schickt sie dir als Antwort auf deine Anfrage. Schreib nur in die Spalte «translation», alles andere bleibt, wie es ist.",
   "src": "314936f1"
  },
  "seed.hub.004.steps.1.n": {
@@ -7104,7 +7104,7 @@
   "src": "90c3f503"
  },
  "seed.hub.005.steps.2.n": {
-  "text": "Natur, Soziales oder Technik; «Anderes», wenn nichts davon passt.",
+  "text": "Natur, Soziales oder Technik. «Anderes», wenn nichts davon passt.",
   "src": "30f42ef8"
  },
  "seed.hub.005.steps.2.t": {
@@ -7124,7 +7124,7 @@
   "src": "466e181e"
  },
  "seed.hub.005.steps.4.i": {
-  "text": "Im Vorschlag verlinkst du die Dateien, statt sie anzuhängen. Ablegen kannst du sie auf deiner Kontoseite unter «Dokumente»; was du dort öffentlich stellst, kann öffnen, wer den Link hat. Nichts Persönliches über Kinder, keine Gesichter von Lernenden.",
+  "text": "Im Vorschlag verlinkst du die Dateien, statt sie anzuhängen. Ablegen kannst du sie auf deiner Kontoseite unter «Dokumente». Was du dort öffentlich stellst, kann öffnen, wer den Link hat. Nichts Persönliches über Kinder, keine Gesichter von Lernenden.",
   "src": "a96b4446"
  },
  "seed.hub.005.steps.4.n": {
@@ -7148,11 +7148,11 @@
   "src": "5361e2e3"
  },
  "seed.hub.005.steps.6.i": {
-  "text": "Was veröffentlicht wird, steht unter der AGPL-3.0 und unter deinem Namen; sende nur, woran du die Rechte hast. Auf der Statusseite siehst du, wie weit dein Vorschlag ist und wie der letzte Entscheid begründet wurde.",
+  "text": "Was veröffentlicht wird, steht unter der AGPL-3.0 und unter deinem Namen. Sende nur, woran du die Rechte hast. Auf der Statusseite siehst du, wie weit dein Vorschlag ist und wie der letzte Entscheid begründet wurde.",
   "src": "20ad1be8"
  },
  "seed.hub.005.steps.6.n": {
-  "text": "Auf entrosana.app/contribute/submit; der Text gehört ins Feld «Vorschlag».",
+  "text": "Auf entrosana.app/contribute/submit, der Text gehört ins Feld «Vorschlag».",
   "src": "20b3ddf1"
  },
  "seed.hub.005.steps.6.t": {
@@ -7216,7 +7216,7 @@
   "src": "6a8fb070"
  },
  "seed.hub.006.steps.3.i": {
-  "text": "Diese Möglichkeiten stehen im Anfrageformular. Wenn du nicht sicher bist, wähle «Etwas anderes»; das Team ordnet die Anfrage ein.",
+  "text": "Diese Möglichkeiten stehen im Anfrageformular. Wenn du nicht sicher bist, wähle «Etwas anderes». Das Team ordnet die Anfrage ein.",
   "src": "4393019f"
  },
  "seed.hub.006.steps.3.n": {
@@ -7260,7 +7260,7 @@
   "src": "bbd8cf8b"
  },
  "seed.modules.000.steps.0.n": {
-  "text": "Soziales, Natur oder Technik. Oder eine Mischung; sag dann, welche Teile.",
+  "text": "Soziales, Natur oder Technik. Oder eine Mischung, sag dann, welche Teile.",
   "src": "c26fbe0e"
  },
  "seed.modules.000.steps.0.t": {
@@ -7428,7 +7428,7 @@
   "src": "2c75647c"
  },
  "seed.tools.000.steps.6.n": {
-  "text": "Schreib uns über das Formular auf entrosana.app/request, welche Schritte erledigt sind und wo du nicht weiterkommst. Was wir antworten, entscheidet ein Mensch. Diese Checkliste bleibt in deinem Browser; wir sehen sie nicht.",
+  "text": "Schreib uns über das Formular auf entrosana.app/request, welche Schritte erledigt sind und wo du nicht weiterkommst. Was wir antworten, entscheidet ein Mensch. Diese Checkliste bleibt in deinem Browser, wir sehen sie nicht.",
   "src": "54402118"
  },
  "seed.tools.000.steps.6.t": {
@@ -7560,7 +7560,7 @@
   "src": "732bdad5"
  },
  "services.add.needName": {
-  "text": "Gib dem Dienst zuerst einen Namen; das ist das einzige Feld, das immer Pflicht ist.",
+  "text": "Gib dem Dienst zuerst einen Namen. Das ist das einzige Feld, das immer Pflicht ist.",
   "src": "4df62fbe"
  },
  "services.add.needTarget": {
@@ -7572,7 +7572,7 @@
   "src": "332b736d"
  },
  "services.dir.hub": {
-  "text": "Du gibst der Plattform die Adresse deines Dienstes; die Plattform öffnet sie im gewählten Abstand und sagt dir, ob sie antwortet.",
+  "text": "Du gibst der Plattform die Adresse deines Dienstes. Die Plattform öffnet sie im gewählten Abstand und sagt dir, ob sie antwortet.",
   "src": "1817edd2"
  },
  "services.dir.mine": {
@@ -7580,7 +7580,7 @@
   "src": "2b8ff718"
  },
  "services.empty.legacy": {
-  "text": "Die Einträge aus der früheren Fassung dieser Seite stehen oben; übernimm sie in dein Konto, oder trag einen neuen Dienst ein.",
+  "text": "Die Einträge aus der früheren Fassung dieser Seite stehen oben. Übernimm sie in dein Konto, oder trag einen neuen Dienst ein.",
   "src": "d29bb9e0"
  },
  "services.empty.text": {
@@ -7592,15 +7592,15 @@
   "src": "43467d2f"
  },
  "services.foot.heartbeats": {
-  "text": "Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse eines Eintrags sehen.",
+  "text": "Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie. Das Team kann auch die ganze Adresse eines Eintrags sehen.",
   "src": "3bcbc613"
  },
  "services.foot.own": {
-  "text": "Geprüft wird vom Server der Plattform aus, im Abstand, den du einstellst; Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse sehen.",
+  "text": "Geprüft wird vom Server der Plattform aus, im Abstand, den du einstellst. Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie. Das Team kann auch die ganze Adresse sehen.",
   "src": "e03a7b22"
  },
  "services.foot.withMachine": {
-  "text": "Zeilen mit {host} werden alle zehn Minuten auf dem Rechner selbst abgelesen; die anderen prüft der Server der Plattform im Abstand, den du einstellst. Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse sehen.",
+  "text": "Zeilen mit {host} werden alle zehn Minuten auf dem Rechner selbst abgelesen. Die anderen prüft der Server der Plattform im Abstand, den du einstellst. Lebenszeichen zählen, wenn sie eintreffen. Diese Liste siehst du, und auch das Team der Plattform sieht sie. Das Team kann auch die ganze Adresse sehen.",
   "src": "b4ee03e6"
  },
  "services.group.data": {
@@ -7628,15 +7628,15 @@
   "src": "a5a30b32"
  },
  "services.help.tls": {
-  "text": "Ein Hostname, zum Beispiel example.org. Die Plattform liest das Zertifikat; zwei Wochen bevor es abläuft, wird der Punkt gelb.",
+  "text": "Ein Hostname, zum Beispiel example.org. Die Plattform liest das Zertifikat. Zwei Wochen bevor es abläuft, wird der Punkt gelb.",
   "src": "4a5c2ab0"
  },
  "services.help.url": {
-  "text": "Die Adresse, die die Plattform öffnen soll, https://… Erwartet wird eine Antwort mit einem Status unter 400. Diese Liste siehst du, und auch das Team der Plattform sieht sie; das Team kann auch die ganze Adresse sehen. Schreib keine Passwörter und keine Schlüssel hinein.",
+  "text": "Die Adresse, die die Plattform öffnen soll, https://… Erwartet wird eine Antwort mit einem Status unter 400. Diese Liste siehst du, und auch das Team der Plattform sieht sie. Das Team kann auch die ganze Adresse sehen. Schreib keine Passwörter und keine Schlüssel hinein.",
   "src": "aa6c55e8"
  },
  "services.help.webhook": {
-  "text": "Hier musst du nichts eintippen. Drücke «Eintragen und Adresse anzeigen»; die Plattform zeigt dann, nur dieses eine Mal, die geheime Adresse für diesen Eintrag, mit einer fertigen curl-Zeile. Sie sieht so aus: https://entrosana.app/api/hooks/3f9c… Kopiere sie in das Programm oder auf den Rechner, den du beobachten möchtest, und lass die Adresse nach Zeitplan aufrufen, mindestens so oft, wie du es unter «Wie oft» einstellst. Bleiben die Aufrufe länger aus, wird der Punkt gelb. Adresse verloren? «neue Adresse» in der Zeile erstellt eine neue.",
+  "text": "Hier musst du nichts eintippen. Drücke «Eintragen und Adresse anzeigen». Die Plattform zeigt dann, nur dieses eine Mal, die geheime Adresse für diesen Eintrag, mit einer fertigen curl-Zeile. Sie sieht so aus: https://entrosana.app/api/hooks/3f9c… Kopiere sie in das Programm oder auf den Rechner, den du beobachten möchtest, und lass die Adresse nach Zeitplan aufrufen, mindestens so oft, wie du es unter «Wie oft» einstellst. Bleiben die Aufrufe länger aus, wird der Punkt gelb. Adresse verloren? «neue Adresse» in der Zeile erstellt eine neue.",
   "src": "9f5653f7"
  },
  "services.hook.copied": {
@@ -7660,7 +7660,7 @@
   "src": "5e66e7d7"
  },
  "services.hook.text": {
-  "text": "Sie gehört nur zu diesem Eintrag und wird nur jetzt gezeigt. Kopiere sie in das Programm oder auf den Rechner, den du beobachten möchtest, und lass die Adresse nach Zeitplan aufrufen, mindestens so oft, wie du es unter «Wie oft» eingestellt hast; GET und POST zählen beide, ein freiwilliger Text «status» wird gespeichert. Der Punkt in der Liste bleibt grün, solange die Aufrufe kommen. Geht die Adresse verloren, erstellt «neue Adresse» in der Zeile eine neue.",
+  "text": "Sie gehört nur zu diesem Eintrag und wird nur jetzt gezeigt. Kopiere sie in das Programm oder auf den Rechner, den du beobachten möchtest, und lass die Adresse nach Zeitplan aufrufen, mindestens so oft, wie du es unter «Wie oft» eingestellt hast. GET und POST zählen beide, ein freiwilliger Text «status» wird gespeichert. Der Punkt in der Liste bleibt grün, solange die Aufrufe kommen. Geht die Adresse verloren, erstellt «neue Adresse» in der Zeile eine neue.",
   "src": "215ac60c"
  },
  "services.hook.title": {
@@ -7684,7 +7684,7 @@
   "src": "0e07ce03"
  },
  "services.info.intro": {
-  "text": "Du hast Dinge, die laufen müssen: einen Schulserver, einen gemeinsamen Ordner, eine Sicherung in der Nacht, einen MCP-Server, den dein Assistent benutzt. Diese Seite führt deine Liste davon und zeigt für jeden Eintrag einen Punkt. Grün: Der Dienst hat geantwortet. Gelb: Etwas stimmt nicht. Ein leerer Ring: Die Plattform hat noch nichts von ihm gehört oder prüft ihn zurzeit nicht. Das Prüfen übernimmt die Plattform. Fällt etwas aus, schickt sie keine Nachricht; schau deshalb ab und zu hier nach.",
+  "text": "Du hast Dinge, die laufen müssen: einen Schulserver, einen gemeinsamen Ordner, eine Sicherung in der Nacht, einen MCP-Server, den dein Assistent benutzt. Diese Seite führt deine Liste davon und zeigt für jeden Eintrag einen Punkt. Grün: Der Dienst hat geantwortet. Gelb: Etwas stimmt nicht. Ein leerer Ring: Die Plattform hat noch nichts von ihm gehört oder prüft ihn zurzeit nicht. Das Prüfen übernimmt die Plattform. Fällt etwas aus, schickt sie keine Nachricht. Schau deshalb ab und zu hier nach.",
   "src": "26953c69"
  },
  "services.info.reports": {
@@ -7692,7 +7692,7 @@
   "src": "c75a7be0"
  },
  "services.info.reportsText": {
-  "text": "Für Dinge, die die Plattform nicht selbst erreicht: einen Rechner in deinem Netz, einen Cronjob, ein Skript für die Sicherung. Die Plattform gibt dir eine geheime Webadresse. Dein Programm ruft sie bei jedem Lauf auf. Solange die Aufrufe kommen, bleibt der Punkt grün; bleiben sie aus, wird er gelb.",
+  "text": "Für Dinge, die die Plattform nicht selbst erreicht: einen Rechner in deinem Netz, einen Cronjob, ein Skript für die Sicherung. Die Plattform gibt dir eine geheime Webadresse. Dein Programm ruft sie bei jedem Lauf auf. Solange die Aufrufe kommen, bleibt der Punkt grün. Bleiben sie aus, wird er gelb.",
   "src": "1f59444b"
  },
  "services.info.setupTitle": {
@@ -7760,11 +7760,11 @@
   "src": "b87563be"
  },
  "services.info.whoOwner": {
-  "text": "Als Gründer siehst du hier auch die Dienste des Rechners, auf dem die Plattform läuft; sie werden alle zehn Minuten dort abgelesen.",
+  "text": "Als Gründer siehst du hier auch die Dienste des Rechners, auf dem die Plattform läuft. Sie werden alle zehn Minuten dort abgelesen.",
   "src": "6d16fd52"
  },
  "services.info.whoSignedIn": {
-  "text": "Du und das Team der Plattform. Deine Liste zeigt Name, Kategorie und Ergebnis; das Team kann auch die ganze Adresse sehen, an die eine Prüfung geht.",
+  "text": "Du und das Team der Plattform. Deine Liste zeigt Name, Kategorie und Ergebnis. Das Team kann auch die ganze Adresse sehen, an die eine Prüfung geht.",
   "src": "ecf8b0e7"
  },
  "services.info.whoTitle": {
@@ -7812,15 +7812,15 @@
   "src": "6f4392f0"
  },
  "services.legacy.signedOut.one": {
-  "text": "{count} Eintrag aus der früheren Fassung dieser Seite liegt noch in diesem Browser; melde dich an, dann kannst du ihn in dein Konto übernehmen.",
+  "text": "{count} Eintrag aus der früheren Fassung dieser Seite liegt noch in diesem Browser. Melde dich an, dann kannst du ihn in dein Konto übernehmen.",
   "src": "fb35bad0"
  },
  "services.legacy.signedOut.other": {
-  "text": "{count} Einträge aus der früheren Fassung dieser Seite liegen noch in diesem Browser; melde dich an, dann kannst du sie in dein Konto übernehmen.",
+  "text": "{count} Einträge aus der früheren Fassung dieser Seite liegen noch in diesem Browser. Melde dich an, dann kannst du sie in dein Konto übernehmen.",
   "src": "670fc467"
  },
  "services.legacy.text": {
-  "text": "Was hier steht, liegt nur in diesem Browser: Der Server hat es nie gesehen, und kein anderes Gerät zeigt es. Übernimm es in dein Konto; aus einem Eintrag ohne Prüfung wird dabei ein Lebenszeichen. Prüfungen, die von unserem Server aus eine Verbindung aufbauen, sind zurzeit dem Team der Plattform vorbehalten; bei jedem anderen Konto bleibt ein Eintrag mit einer solchen Prüfung in diesem Browser.",
+  "text": "Was hier steht, liegt nur in diesem Browser: Der Server hat es nie gesehen, und kein anderes Gerät zeigt es. Übernimm es in dein Konto, aus einem Eintrag ohne Prüfung wird dabei ein Lebenszeichen. Prüfungen, die von unserem Server aus eine Verbindung aufbauen, sind zurzeit dem Team der Plattform vorbehalten. Bei jedem anderen Konto bleibt ein Eintrag mit einer solchen Prüfung in diesem Browser.",
   "src": "80d7c303"
  },
  "services.legacy.title.one": {
@@ -7836,7 +7836,7 @@
   "src": "ebb030b4"
  },
  "services.machine.note": {
-  "text": "{n} davon liest ein Skript direkt auf {host} ab (zuletzt: {read}); die anderen prüft die Plattform im Abstand, den du einstellst.",
+  "text": "{n} davon liest ein Skript direkt auf {host} ab (zuletzt: {read}). Die anderen prüft die Plattform im Abstand, den du einstellst.",
   "src": "f80b7d44"
  },
  "services.machine.read": {
@@ -8024,7 +8024,7 @@
   "src": "cf8386f0"
  },
  "status.delete.confirm": {
-  "text": "Diesen Beitrag ganz löschen? Sein Text und seine Links werden gelöscht; was die Plattform über seine Schritte aufgezeichnet hat, bleibt, ohne deinen Namen.",
+  "text": "Diesen Beitrag ganz löschen? Sein Text und seine Links werden gelöscht. Was die Plattform über seine Schritte aufgezeichnet hat, bleibt, ohne deinen Namen.",
   "src": "a75ac601"
  },
  "status.delete.failed": {
@@ -8032,7 +8032,7 @@
   "src": "a9f8a6f3"
  },
  "status.erase.brokeOff": {
-  "text": "Die Antwort der Plattform kam nicht vollständig an; versuche es noch einmal",
+  "text": "Die Antwort der Plattform kam nicht vollständig an, versuche es noch einmal",
   "src": "32ebf200"
  },
  "status.erase.button": {
@@ -8072,11 +8072,11 @@
   "src": "97754f04"
  },
  "status.erase.owner": {
-  "text": "Als Gründer kannst du dein Konto hier nicht löschen. Gib zuerst deine Rechte an ein anderes Konto weiter; alle anderen löschen ihr Konto hier selbst.",
+  "text": "Als Gründer kannst du dein Konto hier nicht löschen. Gib zuerst deine Rechte an ein anderes Konto weiter, alle anderen löschen ihr Konto hier selbst.",
   "src": "e36114af"
  },
  "status.erase.signedOut": {
-  "text": "Deine Anmeldung auf diesem Gerät ist beendet; öffne deine Kontoseite und melde dich neu an",
+  "text": "Deine Anmeldung auf diesem Gerät ist beendet, öffne deine Kontoseite und melde dich neu an",
   "src": "bb412dbd"
  },
  "status.erase.tag": {
@@ -8088,7 +8088,7 @@
   "src": "42e810c7"
  },
  "status.erased.counts": {
-  "text": "Module unter deinem Namen behalten: {kept}; aus dem Katalog genommen: {unpublished}; Beiträge gelöscht: {deleted}.",
+  "text": "Module unter deinem Namen behalten: {kept}, aus dem Katalog genommen: {unpublished}, Beiträge gelöscht: {deleted}.",
   "src": "5d807158"
  },
  "status.erased.eyebrow": {
@@ -8104,7 +8104,7 @@
   "src": "113f18e8"
  },
  "status.fresh.hint": {
-  "text": "{why} Wir schicken dir per Mail einen neuen Link; öffne ihn auf diesem Gerät, komm dann hierher zurück, und versuche es noch einmal.",
+  "text": "{why} Wir schicken dir per Mail einen neuen Link. Öffne ihn auf diesem Gerät, komm dann hierher zurück, und versuche es noch einmal.",
   "src": "649edf15"
  },
  "status.fresh.notSent": {
@@ -8180,7 +8180,7 @@
   "src": "005ef20f"
  },
  "status.offline": {
-  "text": "Der Server der Plattform ist zurzeit nicht erreichbar. Versuche es in einem Moment noch einmal; die Projekte auf diesem Gerät sind davon nicht betroffen.",
+  "text": "Der Server der Plattform ist zurzeit nicht erreichbar. Versuche es in einem Moment noch einmal, die Projekte auf diesem Gerät sind davon nicht betroffen.",
   "src": "a0d6c8b7"
  },
  "status.row.area": {
@@ -8284,7 +8284,7 @@
   "src": "5a7b4d74"
  },
  "status.verify.noSession": {
-  "text": "Mit diesem Link bist du noch nicht angemeldet. Um deine Vorschläge hier zu verfolgen, melde dich auf deiner Kontoseite an; dafür braucht es noch einen Link per Mail.",
+  "text": "Mit diesem Link bist du noch nicht angemeldet. Um deine Vorschläge hier zu verfolgen, melde dich auf deiner Kontoseite an. Dafür braucht es noch einen Link per Mail.",
   "src": "6064b079"
  },
  "status.verify.ok": {
@@ -8320,7 +8320,7 @@
   "src": "f5910557"
  },
  "submit.age.help": {
-  "text": "Pflicht: Wenn du den Bestätigungslink öffnest, entsteht dein Konto. Die Plattform speichert kein Alter; sie fragt nur danach.",
+  "text": "Pflicht: Wenn du den Bestätigungslink öffnest, entsteht dein Konto. Die Plattform speichert kein Alter, sie fragt nur danach.",
   "src": "a9e3956d"
  },
  "submit.area.label": {
@@ -8376,11 +8376,11 @@
   "src": "a9cdf426"
  },
  "submit.email.help": {
-  "text": "Für den Bestätigungslink und unsere Antwort. Die Meldung über deinen Vorschlag nennt dich und diese E-Mail-Adresse; sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "text": "Für den Bestätigungslink und unsere Antwort. Die Meldung über deinen Vorschlag nennt dich und diese E-Mail-Adresse. Sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
   "src": "bfb7459a"
  },
  "submit.email.helpOwn": {
-  "text": "Für unsere Antwort. Die Meldung über deinen Vorschlag nennt dich und diese E-Mail-Adresse; sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
+  "text": "Für unsere Antwort. Die Meldung über deinen Vorschlag nennt dich und diese E-Mail-Adresse. Sie geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann.",
   "src": "55e19e53"
  },
  "submit.email.label": {
@@ -8432,7 +8432,7 @@
   "src": "d01bd7e7"
  },
  "submit.links.help": {
-  "text": "Ein Link je Zeile; jeder beginnt mit https://. Die Dateien bleiben, wo sie sind. Mit einem Konto kannst du eine Datei unter «Dokumente» hochladen, sie öffentlich stellen und ihren Link hier einsetzen. Ein Wort vor dem Link gibt ihm seinen Namen.",
+  "text": "Ein Link je Zeile, jeder beginnt mit https://. Die Dateien bleiben, wo sie sind. Mit einem Konto kannst du eine Datei unter «Dokumente» hochladen, sie öffentlich stellen und ihren Link hier einsetzen. Ein Wort vor dem Link gibt ihm seinen Namen.",
   "src": "d1d0955a"
  },
  "submit.links.label": {
@@ -8504,7 +8504,7 @@
   "src": "02fca081"
  },
  "submit.result.received": {
-  "text": "Eingegangen als #{id}. Wir haben einen Link an {email} geschickt; der Vorschlag zählt erst, wenn du diesen Link öffnest.",
+  "text": "Eingegangen als #{id}. Wir haben einen Link an {email} geschickt. Der Vorschlag zählt erst, wenn du diesen Link öffnest.",
   "src": "058aa2e7"
  },
  "submit.result.tooMany": {
@@ -8532,11 +8532,11 @@
   "src": "e28dfb9f"
  },
  "submit.standing": {
-  "text": "Das Team liest deinen Vorschlag und schreibt dir. Damit dein Modul veröffentlicht werden kann, brauchst du ausserdem den Stand «Beitragende»; bewerben kannst du dich auf deiner Kontoseite.",
+  "text": "Das Team liest deinen Vorschlag und schreibt dir. Damit dein Modul veröffentlicht werden kann, brauchst du ausserdem den Stand «Beitragende». Bewerben kannst du dich auf deiner Kontoseite.",
   "src": "524776e3"
  },
  "submit.summary.help": {
-  "text": "Ein paar Zeilen genügen. Nichts muss fertig sein; wir arbeiten es mit dir aus.",
+  "text": "Ein paar Zeilen genügen. Nichts muss fertig sein, wir arbeiten es mit dir aus.",
   "src": "8ffa4226"
  },
  "submit.summary.label": {

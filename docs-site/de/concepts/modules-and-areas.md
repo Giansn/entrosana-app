@@ -5,7 +5,7 @@ Ein Modul ist Unterrichtsmaterial mit einer eigenen Seite im Katalog: mit Titel,
 
 ## Bereiche
 
-Der Katalog ordnet die Module in drei Bereiche; auf der Seite «Module» sind das die Reiter:
+Der Katalog ordnet die Module in drei Bereiche, auf der Seite «Module» sind das die Reiter:
 
 | Bereich | In einem Vorschlag | Beispiele |
 |---|---|---|
@@ -13,7 +13,7 @@ Der Katalog ordnet die Module in drei Bereiche; auf der Seite «Module» sind da
 | Soziales | `social` | Gruppen, Konflikte, Werte, Gemeinschaft |
 | Technik | `technical` | Werkzeuge, Code, Maschinen, Messen |
 
-Ein Vorschlag kann auch `other` angeben; im Katalog steht das Modul dann unter «Anderes», bis das Team es einem Bereich zuordnet.
+Ein Vorschlag kann auch `other` angeben. Im Katalog steht das Modul dann unter «Anderes», bis das Team es einem Bereich zuordnet.
 
 ## Status
 
@@ -36,8 +36,8 @@ Ein neu veröffentlichtes Modul beginnt als *noch in Entwicklung*. Seine Beitrag
 
 ## Punkte und Meldungen
 
-Wer angemeldet ist, kann einem Modul einen Punkt geben und ihn wieder zurücknehmen. Die Zahl der Punkte steht auf der Karte. Ein Problem mit einem Modul können alle melden, über **Problem melden** auf seiner Seite; die Meldung geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann, und das Team antwortet.
+Wer angemeldet ist, kann einem Modul einen Punkt geben und ihn wieder zurücknehmen. Die Zahl der Punkte steht auf der Karte. Ein Problem mit einem Modul können alle melden, über **Problem melden** auf seiner Seite. Die Meldung geht an sygnif@entrosana.com, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann, und das Team antwortet.
 
 ## Beitragende
 
-Ein Modul hat mindestens eine beitragende Person. Die erste ist die, deren Vorschlag veröffentlicht wurde; weitere werden über die E-Mail-Adresse ihres Kontos hinzugefügt, das den Stand «Beitragende» haben muss. Alle Beitragenden können das Modul bearbeiten, siehe [Veröffentlichtes Modul ändern](/how-to/edit-a-module).
+Ein Modul hat mindestens eine beitragende Person. Die erste ist die, deren Vorschlag veröffentlicht wurde. Weitere werden über die E-Mail-Adresse ihres Kontos hinzugefügt, das den Stand «Beitragende» haben muss. Alle Beitragenden können das Modul bearbeiten, siehe [Veröffentlichtes Modul ändern](/how-to/edit-a-module).

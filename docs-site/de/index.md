@@ -7,8 +7,8 @@ Die Plattform ist der Ort, an dem bei entrosana gearbeitet wird: Hier werden Mod
 
 - **Neu hier?** [Lege ein Konto an](/get-started/create-an-account), [richte dein Profil ein](/get-started/set-up-your-profile) und öffne [dein erstes Projekt](/get-started/your-first-project).
 - **Du möchtest ein Modul einbringen?** Lies zuerst [Prüfung und Veröffentlichung](/concepts/review-and-publishing), dann [Modul vorschlagen](/how-to/propose-a-module).
-- **Etwas muss weiterlaufen?** [Dienste und Lebenszeichen](/concepts/services-and-heartbeats) erklärt die zwei Wege, das zu prüfen. [Lebenszeichen einrichten](/how-to/report-with-a-heartbeat) zeigt die Schritte für alle Konten; [Dienst beobachten](/how-to/watch-a-service) gilt zurzeit nur für das Team der Plattform.
-- **Du entwickelst etwas für die Plattform?** Beginne mit [API im Überblick](/reference/api-overview) und [Authentifizierung](/reference/authentication); der Rest der Referenz ist nach Themen geordnet.
+- **Etwas muss weiterlaufen?** [Dienste und Lebenszeichen](/concepts/services-and-heartbeats) erklärt die zwei Wege, das zu prüfen. [Lebenszeichen einrichten](/how-to/report-with-a-heartbeat) zeigt die Schritte für alle Konten, [Dienst beobachten](/how-to/watch-a-service) gilt zurzeit nur für das Team der Plattform.
+- **Du entwickelst etwas für die Plattform?** Beginne mit [API im Überblick](/reference/api-overview) und [Authentifizierung](/reference/authentication), der Rest der Referenz ist nach Themen geordnet.
 - **Fragen zu deinen Daten?** Lies [Datenschutz in Kürze](/privacy/summary) und die Tabelle [Was wir speichern, und wie lange](/privacy/retention). Verbindlich ist die Datenschutzerklärung auf entrosana.com.
 
 ## Wie das Handbuch aufgebaut ist

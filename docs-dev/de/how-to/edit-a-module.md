@@ -25,12 +25,12 @@ Alle, die bei einem Modul als Beitragende aufgeführt sind, können es ändern. 
 
 Ein zu langer Text wird nicht abgeschnitten: Die Seite sagt, welcher es ist, und speichert nichts, bis du ihn gekürzt hast.
 
-Den Bereich, die Links zu Dateien und die Webadresse kannst du hier nicht ändern; schreib dem Team, wenn ein Modul im falschen Bereich steht oder ein Link nicht mehr stimmt.
+Den Bereich, die Links zu Dateien und die Webadresse kannst du hier nicht ändern. Schreib dem Team, wenn ein Modul im falschen Bereich steht oder ein Link nicht mehr stimmt.
 
 ## Schritte
 
 1. Öffne das Modul an einer der Stellen oben zum Bearbeiten.
-2. Ändere die Felder. Was du speicherst, steht sofort im Katalog; einen Entwurf gibt es nicht.
+2. Ändere die Felder. Was du speicherst, steht sofort im Katalog, einen Entwurf gibt es nicht.
 3. Passe den Status an, wenn er sich ändert: von *erst eine Idee* zu *noch in Entwicklung*, wenn sich das Modul mit Vorsicht einsetzen lässt, und zu *fertig*, wenn es ausgereift ist.
 
 > **Note:** Jedes Speichern hinterlässt eine Zeile in der Aufzeichnung der Plattform, mit deiner Kontonummer und den Namen der gespeicherten Felder, nicht mit deren Inhalt.

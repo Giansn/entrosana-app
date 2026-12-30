@@ -1,7 +1,7 @@
 <!-- i18n-src: b553386b -->
 # Stand und Rollen
 
-Jede Person hat ihr eigenes Konto. Was es darf, sagt sein Stand; der Stand ergibt sich aus den Rollen, die das Konto hat. Die Rolle «Beitragende» vergibt das Team mit dem Entscheid zu einer Bewerbung, die Rollen darüber nur der Gründer.
+Jede Person hat ihr eigenes Konto. Was es darf, sagt sein Stand. Der Stand ergibt sich aus den Rollen, die das Konto hat. Die Rolle «Beitragende» vergibt das Team mit dem Entscheid zu einer Bewerbung, die Rollen darüber nur der Gründer.
 
 ## Die vier Stände
 
@@ -14,7 +14,7 @@ Jede Person hat ihr eigenes Konto. Was es darf, sagt sein Stand; der Stand ergib
 
 ## Wie sich der Stand ändert
 
-- **Von «Sammler» zu «Beitragende».** Bewirb dich auf deiner Kontoseite mit einem Text von 20 bis 2’000 Zeichen. Das Team entscheidet, und du erhältst eine Mail mit der Begründung. Wird die Bewerbung angenommen, erhält dein Konto die Rolle; wird sie abgelehnt, bleibt dein Stand, wie er war. Entschiedene Bewerbungen werden 24 Monate später gelöscht.
+- **Von «Sammler» zu «Beitragende».** Bewirb dich auf deiner Kontoseite mit einem Text von 20 bis 2’000 Zeichen. Das Team entscheidet, und du erhältst eine Mail mit der Begründung. Wird die Bewerbung angenommen, erhält dein Konto die Rolle. Wird sie abgelehnt, bleibt dein Stand, wie er war. Entschiedene Bewerbungen werden 24 Monate später gelöscht.
 - **Prüfende und Gründer.** Diese Rollen vergibt nur der Gründer, auf dem Server und über eine Befehlszeile. Dafür gibt es weder eine Schaltfläche noch eine Bewerbung.
 - **Die Konsole.** Die Konsole des Gründers handelt über ein Dienstkonto mit der Rolle «Gründer». Ein Entscheid dort ist also ein Entscheid des Gründers.
 
@@ -22,4 +22,4 @@ Jede Person hat ihr eigenes Konto. Was es darf, sagt sein Stand; der Stand ergib
 
 Prüfende können nichts veröffentlichen, kein Modul zurücknehmen, ausser «Beitragende» keine Rollen vergeben und keine Daten anderer löschen. Veröffentlichen kann nur der Gründer, siehe [Prüfung und Veröffentlichung](/concepts/review-and-publishing).
 
-> **Note:** Jede vergebene Rolle und jeder Entscheid hinterlässt eine Zeile in der Aufzeichnung der Plattform (siehe [Record Trail](/concepts/record-trail)); bei einem Entscheid steht dort auch die Kontonummer der Person, die ihn getroffen hat.
+> **Note:** Jede vergebene Rolle und jeder Entscheid hinterlässt eine Zeile in der Aufzeichnung der Plattform (siehe [Record Trail](/concepts/record-trail)). Bei einem Entscheid steht dort auch die Kontonummer der Person, die ihn getroffen hat.

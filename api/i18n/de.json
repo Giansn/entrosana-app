@@ -32,7 +32,7 @@
   "src": "41004d8a"
  },
  "mail.decision.body.admitted": {
-  "text": "Dein Beitrag #{id} wurde angenommen. Veröffentlicht werden kann er, sobald du den Stand «Beitragende» hast; wenn du ihn noch nicht hast, bewirb dich auf deiner Kontoseite.",
+  "text": "Dein Beitrag #{id} wurde angenommen. Veröffentlicht werden kann er, sobald du den Stand «Beitragende» hast. Wenn du ihn noch nicht hast, bewirb dich auf deiner Kontoseite.",
   "src": "9989523c"
  },
  "mail.decision.body.other": {
@@ -120,7 +120,7 @@
   "src": "464c490f"
  },
  "mail.invite.ignore": {
-  "text": "Wenn du das nicht möchtest, kannst du diese Mail ignorieren; es geschieht nichts. Deine E-Mail-Adresse bleibt dann 180 Tage lang gespeichert, aber nur als unbeantwortete Einladung.",
+  "text": "Wenn du das nicht möchtest, kannst du diese Mail ignorieren. Es geschieht nichts. Deine E-Mail-Adresse bleibt dann 180 Tage lang gespeichert, aber nur als unbeantwortete Einladung.",
   "src": "600bc174"
  },
  "mail.invite.open": {
@@ -128,7 +128,7 @@
   "src": "11a8faae"
  },
  "mail.invite.reply": {
-  "text": "Eine Antwort auf diese Mail geht an sygnif@entrosana.com, das Postfach des Teams von entrosana, das ein grosses Sprachmodell (LLM) lesen kann; sie geht nicht an {inviter}.",
+  "text": "Eine Antwort auf diese Mail geht an sygnif@entrosana.com, das Postfach des Teams von entrosana, das ein grosses Sprachmodell (LLM) lesen kann. Sie geht nicht an {inviter}.",
   "src": "b5555dfc"
  },
  "mail.invite.subject": {
@@ -140,7 +140,7 @@
   "src": "0831dec9"
  },
  "mail.lift.body": {
-  "text": "Das Team von entrosana hat seinen Entscheid aufgehoben, dein Konto aus der Öffentlichkeit zu nehmen; andere sehen wieder, was du öffentlich gestellt hast.",
+  "text": "Das Team von entrosana hat seinen Entscheid aufgehoben, dein Konto aus der Öffentlichkeit zu nehmen. Andere sehen wieder, was du öffentlich gestellt hast.",
   "src": "7b3c2487"
  },
  "mail.lift.subject": {
@@ -148,7 +148,7 @@
   "src": "66cb56ee"
  },
  "mail.requestReceived.body": {
-  "text": "Deine Anfrage #{id} ist bei entrosana angekommen. Sie geht an {mailbox}, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann; du kannst auch anrufen: {phone}.",
+  "text": "Deine Anfrage #{id} ist bei entrosana angekommen. Sie geht an {mailbox}, ein Postfach, das ein grosses Sprachmodell (LLM) lesen kann. Du kannst auch anrufen: {phone}.",
   "src": "99b28070"
  },
  "mail.requestReceived.ignore": {
@@ -184,7 +184,7 @@
   "src": "eeedf18e"
  },
  "mail.takenBack.effect": {
-  "text": "Die Seite des Moduls mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden sind gelöscht. Dein Beitrag selbst bleibt so, wie du ihn eingereicht hast; er gilt weiter als angenommen, aber nicht mehr als veröffentlicht.",
+  "text": "Die Seite des Moduls mit allen späteren Änderungen am Text, seine Punkte und die Liste der Beitragenden sind gelöscht. Dein Beitrag selbst bleibt so, wie du ihn eingereicht hast. Er gilt weiter als angenommen, aber nicht mehr als veröffentlicht.",
   "src": "415a5fe5"
  },
  "mail.takenBack.subject": {
@@ -208,7 +208,7 @@
   "src": "b767f8ad"
  },
  "mail.verify.ignore": {
-  "text": "Wenn du das nicht warst, kannst du diese Mail ignorieren; es geschieht nichts.",
+  "text": "Wenn du das nicht warst, kannst du diese Mail ignorieren. Es geschieht nichts.",
   "src": "9d44d6fc"
  },
  "mail.verify.subject.address": {

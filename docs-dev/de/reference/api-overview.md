@@ -1,16 +1,16 @@
 <!-- i18n-src: 53de2d33 -->
 # API im Überblick
 
-Die API der entrosana-Plattform liegt unter `https://entrosana.app/api/`. Was die Seiten auf dem Server abfragen, speichern oder ändern, läuft über diese API; das alles kannst du also auch aus einem Skript tun. Nicht dabei sind Projekte und Record Trail: Beides liegt nur in deinem Browser.
+Die API der entrosana-Plattform liegt unter `https://entrosana.app/api/`. Was die Seiten auf dem Server abfragen, speichern oder ändern, läuft über diese API. Das alles kannst du also auch aus einem Skript tun. Nicht dabei sind Projekte und Record Trail: Beides liegt nur in deinem Browser.
 
 ## Grundregeln
 
-- **JSON hinein, JSON heraus.** Sende `Content-Type: application/json`; Antworten sind JSON mit einem Statuscode. Ausnahmen sind Dateien und Profilbilder: Beim Hochladen einer Datei sind ihre Bytes der Body, und beim Lesen kommt die Datei oder das Bild als Bytes zurück.
+- **JSON hinein, JSON heraus.** Sende `Content-Type: application/json`, Antworten sind JSON mit einem Statuscode. Ausnahmen sind Dateien und Profilbilder: Beim Hochladen einer Datei sind ihre Bytes der Body, und beim Lesen kommt die Datei oder das Bild als Bytes zurück.
 - **Fehler** haben einen Statuscode und einen Body `{"error": "…"}` mit dem Grund in einfachem Englisch. Siehe [Fehler und Grenzen](/reference/errors-and-limits).
 - **Öffentliches liest du ohne Token.** Aufrufe für ein Konto senden `Authorization: Bearer <token>`, siehe [Authentifizierung](/reference/authentication).
 - **Zeiten** stehen im Format ISO 8601 in UTC, zum Beispiel `2026-09-11T14:02:10.421Z`.
-- **Kennungen** sind ganze Zahlen für Konten, Vorschläge, Dienste, Dateien und Journaleinträge; Module haben einen Slug, einen Kurznamen für die Webadresse, zum Beispiel `values-and-community`.
-- **Noch keine Versionen.** Die API ändert sich mit der Plattform; was sich wann geändert hat, steht unter [Änderungen](/changelog).
+- **Kennungen** sind ganze Zahlen für Konten, Vorschläge, Dienste, Dateien und Journaleinträge. Module haben einen Slug, einen Kurznamen für die Webadresse, zum Beispiel `values-and-community`.
+- **Noch keine Versionen.** Die API ändert sich mit der Plattform. Was sich wann geändert hat, steht unter [Änderungen](/changelog).
 
 ## Ein erster Aufruf
 
@@ -39,7 +39,7 @@ curl https://entrosana.app/api/healthz
 
 | Aufruf | Worum es geht |
 |---|---|
-| `GET /api/healthz` | `{"ok": true, "db": "ok", "migrations": n}`; 503 mit `"db": "fail"`, wenn die Datenbank nicht antwortet |
+| `GET /api/healthz` | `{"ok": true, "db": "ok", "migrations": n}`. 503 mit `"db": "fail"`, wenn die Datenbank nicht antwortet |
 | `GET /api/modules/meta` | Beitragende und Punkte je Modul, nach Slug |
 | `GET /api/points` | die Zahl der Punkte je Modul und, wenn du angemeldet bist, deine eigenen Punkte |
 | `GET /api/search?q=…` | Personen, öffentliche Journaleinträge und veröffentlichte Module |
