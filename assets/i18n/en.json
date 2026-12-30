@@ -3385,8 +3385,8 @@
   "at": "assets/detail.js:145"
  },
  "detail.steps.summary.one": {
-  "text": "one step · your ticks stay in this browser",
-  "src": "9ea146c9",
+  "text": "one step",
+  "src": "9db9a4c7",
   "where": [
    "assets/detail.js"
   ],
@@ -3396,8 +3396,8 @@
   "at": "assets/detail.js:148"
  },
  "detail.steps.summary.other": {
-  "text": "{count} steps · your ticks stay in this browser",
-  "src": "969345f9",
+  "text": "{count} steps",
+  "src": "2b943d57",
   "where": [
    "assets/detail.js"
   ],

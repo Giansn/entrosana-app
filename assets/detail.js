@@ -145,7 +145,7 @@
     b4.appendChild(el("span", "eyebrow", I.t("detail.steps.eyebrow", "How it is prepared")));
     var folds = el("div", "folds"), fold = el("details", "fold"), sm = el("summary");
     var first = el("b", null, "1. "); first.appendChild(own("span", null, seed.steps[0].t)); sm.appendChild(first);
-    sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step · your ticks stay in this browser", "{count} steps · your ticks stay in this browser")));
+    sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step", "{count} steps")));
     fold.appendChild(sm);
     var ol = el("ol", "steps fold__body");
     seed.steps.forEach(function (s) {

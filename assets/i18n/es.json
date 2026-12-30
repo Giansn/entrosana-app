@@ -1000,12 +1000,12 @@
   "src": "9b23e483"
  },
  "detail.steps.summary.one": {
-  "text": "un paso · sus marcas se quedan en este navegador",
-  "src": "9ea146c9"
+  "text": "un paso",
+  "src": "9db9a4c7"
  },
  "detail.steps.summary.other": {
-  "text": "{count} pasos · sus marcas se quedan en este navegador",
-  "src": "969345f9"
+  "text": "{count} pasos",
+  "src": "2b943d57"
  },
  "dev.nav.changelog.desc": {
   "text": "Qué cambió en la plataforma, por fecha.",

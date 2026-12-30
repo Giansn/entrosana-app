@@ -1260,12 +1260,12 @@
   "src": "9b23e483"
  },
  "detail.steps.summary.one": {
-  "text": "ein Schritt · deine Häkchen bleiben in diesem Browser",
-  "src": "9ea146c9"
+  "text": "ein Schritt",
+  "src": "9db9a4c7"
  },
  "detail.steps.summary.other": {
-  "text": "{count} Schritte · deine Häkchen bleiben in diesem Browser",
-  "src": "969345f9"
+  "text": "{count} Schritte",
+  "src": "2b943d57"
  },
  "dev.nav.changelog.desc": {
   "text": "Was sich auf der Plattform geändert hat, nach Datum.",
@@ -7328,7 +7328,7 @@
   "src": "37915942"
  },
  "seed.modules.001.steps.0.t": {
-  "text": "Ort auswählen und zuerst selbst hingehen",
+  "text": "Ort auswählen und vorab selbst anschauen",
   "src": "91d19671"
  },
  "seed.modules.001.steps.1.n": {

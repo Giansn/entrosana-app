@@ -154,11 +154,12 @@ test("ein brett von früher: ein alter englischer wortlaut der plattform ist nic
     for (const [key, { p, done }] of Object.entries(mine)) { assert.deepEqual(texts(now[key]), want(p.seed, l), l + ": " + key); assert.deepEqual(now[key].tasks.map((x) => !!x.checked), p.tasks.map((_, i) => i === done)); assert.equal(!!now[key].sum, done < 0, key); } }
 });
 
-// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js); seither sagt die Plattform «du». Zuvorderst die zwei,
-// die sich änderten, als Spanisch dazukam.
+// Dasselbe auf Deutsch: die Texte, die am 2026-12-28 einen Tag lang mit «Sie» an diesen Stellen standen (SIE in app.js); seither sagt die Plattform «du». Zuvorderst die drei,
+// die sich danach änderten: zwei, als Spanisch dazukam, und am 2026-12-30 der erste Schritt von modules/001.
 const THEN = [
   ["hub/004","0.n","Die Vorlage ist Englisch; Deutsch gibt es schon, Spanisch ist in Vorbereitung."],
   ["hub/006","5.i","Name, E-Mail-Adresse, Organisation, worum es geht, und dein Text aus den Schritten oben. Telefonisch: 077 529 73 01."],
+  ["modules/001","0.t","Ort auswählen und zuerst selbst hingehen"],
   ["hub/004","0.i","Senden Sie eine Anfrage auf entrosana.app/request, wählen Sie «Etwas anderes» und nennen Sie die Sprache. Wenn zwei Personen dieselben Seiten übersetzen, wird die Arbeit doppelt gemacht."],
   ["hub/004","1.i","Das Team schickt sie Ihnen als Antwort auf Ihre Anfrage. Schreiben Sie nur in die Spalte «translation»; alles andere bleibt, wie es ist."],
   ["hub/004","2.i","Zur Tabelle gehört das Glossar mit den deutschen und den spanischen Wörtern. Legen Sie die Anrede einmal fest (förmlich oder vertraut), und sagen Sie dem Team, welche Sie gewählt haben."],
@@ -207,7 +208,7 @@ const THEN = [
   ["tools/002","5.n","Auch die Teile, denen Sie nicht gefolgt sind."],
 ];
 test("die checklisten von gestern, mit «Sie»: was app.js davon kennt, steht hier im wortlaut, und keiner davon steht heute noch da", () => {
-  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 48);
+  const sie = pairs("SIE"); belongs(sie, THEN); assert.equal(sie.size, 49);
   for (const [id, spot, text] of THEN) assert.notEqual(DE[at(id, spot)].text, text, id + " " + spot + " heisst heute wieder so");
 });
 // Das Wörterbuch von gestern (von zwei Texten zur selben Stelle gilt der spätere in der Liste), und ein Brett, wie es die Fassung davor auf Deutsch anlegte: ohne Kürzel.
@@ -226,8 +227,8 @@ test("eine unberührte checkliste von gestern: auf der ersten deutschen seite st
   // War die erste Seite eine ohne Checklisten (/start, ein öffentliches Profil), ist das Wörterbuch von gestern schon weg, bevor jemand sie ansieht.
   for (const l of ["de", "en"]) { b = yesterday(); await visit(b, l); for (const id of ALL) { assert.deepEqual(texts(board(b).projects[id]), want(id, l), id + ", das Wörterbuch ist schon das heutige, " + l); assert.ok(board(b).projects[id].sum, id + ": als Ganzes unsere, sie folgt auch einem neuen Schritt"); } }
 });
-test("die zwei sätze, die sich mit spanisch änderten (stand der sprachen, telefonnummer): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
-  const rows = THEN.slice(0, 2), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 /.test(r[2])), [true, true]);
+test("die drei sätze, die sich seither änderten (stand der sprachen, telefonnummer, erster schritt von modules/001): eine liste mit dem wortlaut davor folgt der seite, unberührt als ganzes, in gebrauch text um text", async () => {
+  const rows = THEN.slice(0, 3), ids = rows.map((r) => r[0]); assert.deepEqual(rows.map((r) => /in Vorbereitung|: 077 |selbst hingehen/.test(r[2])), [true, true, true]);
   for (const l of ["de", "en"]) for (const used of [false, true]) { const b = yesterday((p) => { if (used) Object.assign(p.tasks[1], { checked: true, section_id: "done" }); }, bookOf(rows)); for (const [id, , text] of rows) assert.ok(texts(board(b).projects[id]).includes(text));
     await visit(b, l); for (const id of ids) { const p = board(b).projects[id]; assert.deepEqual(texts(p), want(id, l), `${id}, ${l}, ${used}`); assert.deepEqual([!!p.sum, p.tasks[1].checked], [!used, used], id); } }
 });
