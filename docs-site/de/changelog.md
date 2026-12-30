@@ -1,7 +1,13 @@
-<!-- i18n-src: 0061d787 -->
+<!-- i18n-src: dd1ee8cf -->
 # Änderungen
 
 Was sich auf der entrosana-Plattform geändert hat, das Neueste zuerst. Das Datum ist der Tag, an dem eine Änderung auf entrosana.app erschienen ist.
+
+## 30. Dezember 2026
+
+- Die Sprache, die du zuletzt gewählt hast, im Menü oder über einen Link, bleibt jetzt auf diesem Gerät eingestellt, auch wenn in deinem Konto eine andere steht. Bisher führte der nächste Klick nach einem solchen Link zurück zur Sprache deines Kontos. Ein Link ändert weder die Sprache deines Kontos noch die der Mails an dich.
+- Auf der Seite eines Moduls, eines Werkzeugs oder eines Projekts sind die Schritte jetzt von Anfang an aufgeklappt. Die Seite zum Bereich Natur zeigt jetzt die allgemeinen Schritte für ein Modul.
+- Die erste Seite, die du nach einer Aktualisierung der Plattform öffnest, zeigt ihre Texte jetzt in deiner Sprache. Bisher konnten einzelne dort noch auf Englisch stehen.
 
 ## 29. Dezember 2026
 

@@ -2,6 +2,12 @@
 
 What changed on the entrosana platform, newest first. Dates are the day a change went live on entrosana.app.
 
+## 2026-12-30
+
+- The language you last asked for, in the menu or by a link, now stays on this device, also when your account has another one. Until now the next click after such a link led back to the language of your account. A link does not change the language of your account or of your letters.
+- On the page of a module, a tool or a project the steps now stand open from the start. The nature-based page now shows the general steps for a module.
+- The first page you open after an update of the platform now has its texts in your language. Until now a few could still be in English there.
+
 ## 2026-12-29
 
 - The platform can now be read in Spanish too: its pages, the checklists, the docs and the letters it sends. You choose the language with EN, DE and ES in the menu; on pages without a menu they stand at the top or the bottom. If you are signed in, your account remembers it, and your letters come in that language. What people contributed stays in the language they wrote it in. The texts of the modules are not in Spanish yet.

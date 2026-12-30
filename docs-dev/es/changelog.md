@@ -1,7 +1,13 @@
-<!-- i18n-src: 0061d787 -->
+<!-- i18n-src: dd1ee8cf -->
 # Cambios
 
 Qué cambió en la plataforma entrosana, lo más reciente primero. Cada fecha es el día en que un cambio llegó a entrosana.app.
+
+## 30 de diciembre de 2026
+
+- El último idioma que usted eligió, en el menú o con un enlace, se mantiene ahora en este dispositivo, aunque su cuenta tenga otro. Antes, si usted abría un enlace así, la página siguiente volvía a aparecer en el idioma de su cuenta. Un enlace no cambia el idioma de su cuenta ni el de los correos que recibe.
+- En la página de un módulo, de una herramienta o de un proyecto, los pasos aparecen ahora desplegados desde el principio. La página del área Naturaleza muestra ahora los pasos generales para un módulo.
+- La primera página que usted abre después de una actualización de la plataforma muestra ahora los textos en su idioma. Antes, algunos podían aparecer todavía en inglés.
 
 ## 29 de diciembre de 2026
 
