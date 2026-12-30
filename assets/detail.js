@@ -139,11 +139,11 @@
 
   // Ablauf aus dem Seed — keine zweite Fassung derselben Schritte
   if (seed && seed.steps && seed.steps.length) {
-    // Zwei Ebenen (2026-10-31, wie /guidelines): erster Schritt und Zahl stehen da,
-    // die ganze Liste auf Klick. «Open the checklist» unten zeigt sie ohnehin.
+    // Zwei Ebenen (2026-10-31, wie /guidelines), seit 2026-12-30 von Anfang an offen: ein Klick auf die Zeile schliesst die
+    // Liste. Geschlossen stehen der erste Schritt und die Zahl da, offen nur die Zahl (app.css), der Schritt folgt ja gleich.
     var b4 = block();
     b4.appendChild(el("span", "eyebrow", I.t("detail.steps.eyebrow", "How it is prepared")));
-    var folds = el("div", "folds"), fold = el("details", "fold"), sm = el("summary");
+    var folds = el("div", "folds"), fold = el("details", "fold fold--steps"), sm = el("summary"); fold.open = true;
     var first = el("b", null, "1. "); first.appendChild(own("span", null, seed.steps[0].t)); sm.appendChild(first);
     sm.appendChild(el("span", null, I.tn("detail.steps.summary", seed.steps.length, "one step", "{count} steps")));
     fold.appendChild(sm);

@@ -2645,6 +2645,7 @@ h1, h2, h3, h4, .h3, .work__h, .work__h2, .view__title, .pf__name, .psect__h h2,
 .fold > summary b{ color:var(--ink); font-weight:600 }
 .fold > summary span{ color:var(--muted) }
 .fold > summary:hover b{ color:var(--seal) }
+.fold--steps[open] > summary b{ display:none }   /* die Schritte auf den Seiten der Module, Werkzeuge und Vorhaben: offen steht der erste gleich darunter (2026-12-30) */
 .fold__body{ margin:0 0 1.1rem 2rem; color:var(--ink-2); max-width:44rem }
 ul.fold__body{ padding-left:1.1rem } ul.fold__body li + li{ margin-top:.35rem }
 .fold .propose__steps{ margin-bottom:1.1rem }

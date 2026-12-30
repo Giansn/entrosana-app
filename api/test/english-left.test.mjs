@@ -4,6 +4,7 @@
 // beides: jeder Text, den es nur englisch gibt, trägt lang="en", und nichts anderes trägt es.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { page } from "./page-stand-in.mjs";
 import { hashOf } from "../../i18n-html.mjs";
 import { contentKeys } from "../../tools/i18n-extract.mjs";
@@ -61,6 +62,16 @@ test("das suchfenster: titel und zeile eines moduls; zeile eines werkzeugs und n
 });
 
 const BOARD = "entrosana-todo-demo:v3", task = (i, s) => ({ id: "t" + i, content: s.t, description: s.n, instructions: s.i, section_id: "pending", parent_id: null, child_order: i, priority: 1, labels: [], checked: false });
+// Die Schritte sind offen, wenn die Seite kommt (2026-12-30); die übrigen Zeilen zum Aufklappen bleiben zu. Ob die Zeile offen nur die Zahl zeigt, sagt das Stylesheet.
+test("die seite eines moduls und eines werkzeugs: die schritte stehen offen da, in der zeile darüber der erste und die zahl, und offen zeigt sie nur die zahl", async () => {
+  for (const [path, seed, count] of [["/modules/forest", S, "2 steps"], ["/tools/quote", SEEDS["tools/001"], "one step"]]) {
+    const p = await open(["assets/detail.js"], path, { lang: "en", hosts: ["detail"], api: { "GET /api/modules/meta": () => [200, { items: {} }], "GET /api/points": () => [200, { counts: {}, mine: [] }] } }), folds = p.all((n) => n.tag === "details");
+    assert.equal(folds.length, 1, path); const [f] = folds, [row, steps] = f.children; assert.equal(f.open, true, path); assert.equal(f.className, "fold fold--steps"); assert.equal(row.tag, "summary"); assert.deepEqual(row.children.map((n) => [n.tag, n.textContent]), [["b", "1. " + seed.steps[0].t], ["span", count]]);
+    assert.deepEqual(steps.children.map((li) => li.children.map((n) => n.textContent)), seed.steps.map((s) => [s.t, s.n])); }
+  const read = (f) => readFileSync(new URL("../../" + f, import.meta.url), "utf8"); assert.match(read("assets/app.css"), /^\.fold--steps\[open\] > summary b\{ display:none \}/m);
+  for (const file of ["contribute.html", "guidelines.html"]) { const all = read(file).match(/<details class="fold"[^>]*>/g); assert.ok(all.length >= 4, file); assert.deepEqual([...new Set(all)], ['<details class="fold">'], file); } assert.doesNotMatch(read("assets/me.js"), /fold--steps|fold\.open/);
+});
+
 const list = (id, name, seed, more = {}) => ({ id, name, seed: id, created_at: "2026-12-01T00:00:00.000Z", updated_at: "2026-12-01T00:00:00.000Z", sort: "manual", view: "board", showDone: true, tasks: seed.steps.map((s, i) => task(i, s)), ...more });
 const stored = () => JSON.stringify({ projects: { "modules/900": list("modules/900", S.title, S), "own/1": list("own/1", "Mi proyecto", { steps: [{ t: "Una tarea", n: "", i: "" }] }), "own/2": list("own/2", S.title, S, { is_archived: true, archived_at: "2026-12-02T00:00:00.000Z" }) }, active: "modules/900" });
 
