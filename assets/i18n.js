@@ -30,10 +30,11 @@
  *
  * Welche Sprachen an sind, setzt serve.mjs als data-i18n-on am <html> (UI_LANGS_ON, die eine
  * Stelle); ohne das Attribut nur en. Welche Sprache gilt: ?lang=xx in der Adresse (wird gemerkt;
- * so kommt man von entrosana.com/de/ in Deutsch an), sonst angemeldet die des Kontos (ui_lang),
- * sonst localStorage["entrosana-app:lang"], sonst, wenn serve.mjs data-i18n-auto="1" setzt, die
- * Sprache des Browsers (mit der Länder-Erkennung: data-i18n-suggest), sonst en. Die Sprache des Browsers
- * liegt immer als Hinweis in I18N.hint.
+ * so kommt man von entrosana.com/de/ in Deutsch an), sonst angemeldet die zuletzt verlangte, wenn das
+ * Konto eine andere hat (ui_lang_here in der Marke), oder die des Kontos (ui_lang), sonst
+ * localStorage["entrosana-app:lang"], sonst, wenn serve.mjs data-i18n-auto="1" setzt, die Sprache des
+ * Browsers (mit der Länder-Erkennung: data-i18n-suggest), sonst en. Die Sprache des Browsers liegt
+ * immer als Hinweis in I18N.hint.
  *
  * Länder-Erkennung (2026-12-01, aus; COUNTRY_HINT in serve.mjs): setzt serve.mjs data-i18n-suggest="de",
  * erscheint einmal ein Hinweis in dieser Sprache («Diese Seite gibt es auch auf Deutsch»), aber nur ohne
@@ -77,22 +78,28 @@
   try { (navigator.languages || [navigator.language]).some(function (x) { var l = String(x || "").slice(0, 2).toLowerCase(); if (KNOWN.indexOf(l) >= 0) { hint = l; return true; } return false; }); } catch (e) {}
   var asked = null;
   try { asked = (new URLSearchParams(location.search).get("lang") || "").toLowerCase(); } catch (e) {}
-  if (asked && on(asked) && !FIXED) set(KEY, asked);   // ausdrücklich verlangt: gilt und wird gemerkt
+  if (asked && on(asked) && !FIXED) { set(KEY, asked); here(asked); }   // ausdrücklich verlangt: gilt und wird gemerkt
+  // Verlangt eine Adresse eine andere Sprache als die des Kontos, gilt sie auf diesem Gerät, bis jemand etwas anderes verlangt (2026-12-30): bis dahin galt sie nur für die eine Seite,
+  // und der nächste Klick führte in die Sprache des Kontos zurück. Sie steht in der Marke (ui_lang_here) und geht mit ihr. Das Konto erfährt nichts davon und behält seine Sprache, auch
+  // für die Briefe: einen Verweis kann jemand anderes geschickt haben. Der Vermerk geht mit jeder Wahl im Umschalter, wenn eine Adresse die Sprache des Kontos verlangt, und wenn das
+  // Konto eine andere nennt als zuletzt (heard): dann wurde seither auf einem anderen Gerät gewählt.
+  function here(l) {
+    var t = token(), x = t && t.ui_lang && t.ui_lang !== l ? l : undefined; if (!t || t.ui_lang_here === x) return;
+    t.ui_lang_here = x; set(TOKEN, JSON.stringify(t));
+  }
+  function held(t) { return t && on(t.ui_lang_here) ? t.ui_lang_here : (t && t.ui_lang) || ""; }   // was angemeldet auf diesem Gerät gilt
   function choose() {
     if (FIXED) return on(FIXED) ? FIXED : "en";
     if (asked && on(asked)) return asked;
-    var t = token();
-    if (t && t.ui_lang && on(t.ui_lang)) return t.ui_lang;   // das Konto gewinnt, sobald es bekannt ist
-    var l = get(KEY) || "";
+    var l = held(token());
+    if (on(l)) return l;   // das Konto gewinnt, sobald es bekannt ist
+    l = get(KEY) || "";
     if (on(l)) return l;
     var auto = SUGGEST || hint;
     return AUTO && auto && on(auto) ? auto : "en";
   }
   // Eine Wahl liegt vor: ?lang=, die Sprache des Kontos oder die auf dem Gerät gemerkte.
-  function chosen() {
-    var t = token();
-    return !!((asked && on(asked)) || (t && t.ui_lang) || on(get(KEY) || ""));
-  }
+  function chosen() { return !!((asked && on(asked)) || held(token()) || on(get(KEY) || "")); }
 
   var lang = choose(), dict = null, older = false /* dict gehört zu einem früheren Stand */, waiting = [], settled = lang === "en";
   // Ohne ?lang= in der Adresse: es gälte bei jedem «Zurück» und jedem Neuladen von vorn, auch über einer neueren Wahl.
@@ -100,7 +107,7 @@
     if (!asked) return;
     try { var u = new URL(location.href); u.searchParams.delete("lang"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); asked = null; } catch (e) {}
   }
-  // Ist die verlangte Sprache gemerkt, braucht die Adresse sie nicht mehr. Sie bleibt, wo sie sonst verloren wäre: ohne Speicher, und wo das Konto eine andere hat.
+  // Ist die verlangte Sprache gemerkt, braucht die Adresse sie nicht mehr. Sie bleibt, wo sie sonst verloren wäre: ohne Speicher.
   if (on(asked) && !FIXED && wish() === asked) drop();
   var locale = LOCALES[lang] || lang;
 
@@ -425,7 +432,7 @@
   var picks = 0, before = null;
   function stay() {
     var was = before, now = token(); picks++; before = null; if (!was) return;
-    set(KEY, was[0]); if (was[1] && now && now.token === was[1].token) save(was[1].ui_lang || null);
+    set(KEY, was[0]); if (was[1] && now && now.token === was[1].token) save(was[1].ui_lang || null, was[1].ui_lang_here);
   }
   function pick(l) {
     if (!on(l)) return;
@@ -450,11 +457,12 @@
   // Die Wahl ans Konto. Bis das Konto sie bestätigt, steht in der Marke ui_lang_open: die Sprache, die das Konto davor hatte («» für keine). Vorher sprang die Sprache
   // wortlos zurück, wenn das Speichern einmal scheiterte (2026-12-28). Bestätigt ist sie mit der Antwort auf das letzte Speichern, wenn kein früheres mehr unterwegs ist:
   // wer DE, EN, DE drückte, verlor den Vermerk schon mit der ersten Zusage (dritte Durchsicht).
+  // stays: was dabei als ui_lang_here stehen bleibt; ohne geht der Vermerk, denn gewählt ist jetzt l.
   var saves = 0, under = 0;
-  function save(l) {
+  function save(l, stays) {
     var tk = token(); if (!tk) return null;
     if (tk.ui_lang_open === undefined) tk.ui_lang_open = tk.ui_lang || "";
-    tk.ui_lang = l; set(TOKEN, JSON.stringify(tk));
+    tk.ui_lang = l; tk.ui_lang_here = stays; set(TOKEN, JSON.stringify(tk));
     var mine = ++saves; under++;
     try {
       return fetch("/api/me", { method: "PATCH", keepalive: true, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + tk.token }, body: JSON.stringify({ ui_lang: l }) }).then(function (r) {
@@ -467,7 +475,8 @@
   function heard(l) {
     var tk = token(); if (!tk || saves) return;
     l = l || "";
-    if (tk.ui_lang_open !== undefined && l === tk.ui_lang_open && l !== (tk.ui_lang || "")) { save(tk.ui_lang); return; }
+    if (tk.ui_lang_open !== undefined && l === tk.ui_lang_open && l !== (tk.ui_lang || "")) { save(tk.ui_lang, tk.ui_lang_here); return; }
+    if (l !== (tk.ui_lang || "")) delete tk.ui_lang_here;
     tk.ui_lang = l || null; delete tk.ui_lang_open; set(TOKEN, JSON.stringify(tk));
   }
   // Blieb die Antwort aus, etwa weil die Seite schon neu lud, fragt die nächste Seite nach, gleich welche. Bis dahin wartete das auf die Kontoseite (die fragt ohnehin,
@@ -482,7 +491,7 @@
   // «Zurück» nach einem Wechsel auf einer anderen Seite (2026-12-28): der Browser hält eine verlassene Seite fertig gezeichnet bereit, in der Sprache von vorher; wer DE
   // gedrückt hatte und zurückging, las wieder Englisch. Sie lädt neu, wenn sich die Wahl geändert hat, seit sie verlassen wurde. Ist auf ihr etwas getippt, bleibt sie.
   var left = "", touched = false;   // touched: etwas getippt oder gewählt, gespeichert oder nicht
-  function wish() { var tk = token(); return (tk && tk.ui_lang) || get(KEY) || ""; }
+  function wish() { return held(token()) || get(KEY) || ""; }
   window.addEventListener("pagehide", function () { left = wish(); });
   window.addEventListener("pageshow", function (ev) { var l = wish(); if (ev.persisted && !FIXED && !touched && !(window.__typed || typed)() && l !== left && l !== lang && on(l)) again(); });
   // Der Umschalter; erscheint erst, wenn mehr als eine Sprache an ist. Orte: auf dem Schreibtisch über den

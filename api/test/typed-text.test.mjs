@@ -100,10 +100,11 @@ test("sprache wechseln: wer zu tippen beginnt, während das wörterbuch noch unt
 // Und wer zweimal gedrückt hatte, wurde zweimal gefragt (dritte Durchsicht, 28.12.).
 test("sprache wechseln: ein nein kurz vor dem laden stellt alles zurück, hier und im konto; gefragt wird einmal, auch nach zwei drücken", async () => {
   const slow = { "GET /assets/i18n/de.json": () => new Promise(() => {}) }, ES = { [LANG]: "es" };
-  for (const [why, store, back] of [["ohne Konto", {}, []], ["ohne Konto, gemerkt war eine andere", ES, []], ["mit Konto", signed(), ["de", "en"]], ["mit Konto, das noch keine Sprache hatte", signed({ ui_lang: null }), ["de", null]]]) for (const presses of [1, 2]) {
+  for (const [why, store, back, here] of [["ohne Konto", {}, []], ["ohne Konto, gemerkt war eine andere", ES, []], ["mit Konto", signed(), ["de", "en"]], ["mit Konto, das noch keine Sprache hatte", signed({ ui_lang: null }), ["de", null]],
+    ["mit Konto, und auf diesem Gerät gilt die Sprache aus einer Adresse", signed({ ui_lang: "de", ui_lang_here: "en" }), ["de", "de"], "en"]]) for (const presses of [1, 2]) {
     const p = await open([], area({ store: { ...store }, answer: false, api: slow })), f = p.fields("textarea")[0]; for (let i = 0; i < presses; i++) await p.press("de"); assert.equal(p.storage[LANG], "de", why);
     p.type(f, "Ein Satz"); await p.advance(2000); await p.settle(); const mark = JSON.parse(p.storage[TOKEN] || "{}");
-    assert.deepEqual([p.asked, p.reloads(), f.value, p.storage[LANG], mark.ui_lang, mark.ui_lang_open], [[EN], 0, "Ein Satz", store[LANG], store[TOKEN] ? back[1] : undefined, undefined], why + ", " + presses); assert.deepEqual(p.sent(), presses === 2 && back.length ? ["de", ...back] : back, why);
+    assert.deepEqual([p.asked, p.reloads(), f.value, p.storage[LANG], mark.ui_lang, mark.ui_lang_open, mark.ui_lang_here], [[EN], 0, "Ein Satz", store[LANG], store[TOKEN] ? back[1] : undefined, undefined, here], why + ", " + presses); assert.deepEqual(p.sent(), presses === 2 && back.length ? ["de", ...back] : back, why);
     p.type(f, ""); await p.press("de"); await p.advance(2000); assert.deepEqual([p.asked.length, p.reloads(), p.storage[LANG]], [1, 1, "de"], why + ": danach geht es wie immer");
   }
   // Das Nein gilt auch, wenn es beim zweiten Druck kommt: der erste ist noch unterwegs und lädt nun nicht mehr. Ein Ja gilt für beide.

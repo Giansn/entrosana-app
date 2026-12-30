@@ -95,7 +95,7 @@ test("solange eine seite auf ihre texte wartet, steht in der leiste kein englisc
 
 test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seite: die aufbewahrte seite lädt neu, ohne ?lang=; mit getipptem bleibt sie", async () => {
   // Der Browser hält eine verlassene Seite fertig gezeichnet bereit: wer dort Englisch las, auf der nächsten DE drückte und zurückging, las wieder Englisch (2026-12-28).
-  const LANG = "entrosana-app:lang", token = (ui_lang) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang });
+  const LANG = "entrosana-app:lang", token = (ui_lang, ui_lang_here) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ui_lang, ui_lang_here });
   const back = async (before, after, { search = "", typed = false, persisted = true, fixed = false, field = null } = {}) => {
     const b = sameBrowser(before), p = await page({ script: "assets/i18n.js", path: "/modules", search, hash: "#a", browser: b, globals: { CustomEvent: class {}, fetch: () => new Promise(() => {}) },
       ready: true, prepare: (body, el) => { body.parentNode.setAttribute("data-i18n-on", "en,de"); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); if (field) body.appendChild(el("textarea")); } });
@@ -104,9 +104,11 @@ test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seit
     assert.deepEqual(p.errors, []); return [p.reloads(), ...p.history.replaced];
   };
   assert.deepEqual(await back({}, { [LANG]: "de" }), [1]); assert.deepEqual(await back({ [LANG]: "de" }, { [LANG]: "en" }), [1]); assert.deepEqual(await back({ [TOKEN]: token("en") }, { [TOKEN]: token("de"), [LANG]: "en" }), [1], "die Wahl steht im Konto");
+  assert.deepEqual(await back({ [TOKEN]: token("en") }, { [TOKEN]: token("en", "de"), [LANG]: "de" }), [1], "seither verlangte eine Adresse Deutsch; das Konto hat weiter Englisch");
+  assert.deepEqual(await back({ [TOKEN]: token("en") }, { [TOKEN]: token("en", "de"), [LANG]: "de" }, { search: "?lang=de" }), [0, "/modules#a"], "die Adresse dieser Seite verlangte Deutsch, und seither hat niemand etwas anderes verlangt");
   assert.deepEqual(await back({}, { [LANG]: "en" }, { search: "?lang=de&area=x" }), [1, "/modules?area=x#a"], "die Adresse nennt noch die alte Sprache und gälte wieder");
   for (const [why, args] of Object.entries({ "nichts gewählt": [{}, {}], "dieselbe Wahl": [{ [LANG]: "de" }, { [LANG]: "de" }], "gewählt ist, was dasteht": [{}, { [LANG]: "en" }], "getippt": [{}, { [LANG]: "de" }, { typed: true }], "nicht aufbewahrt": [{}, { [LANG]: "de" }, { persisted: false }],
-    "eine Sprache, die nicht an ist": [{}, { [LANG]: "es" }], "geleert: das macht theme.js": [{ [LANG]: "de" }, {}], "der Verweis verlangte Deutsch, das Konto steht auf Englisch, und niemand hat etwas gewählt": [{ [TOKEN]: token("en") }, { [TOKEN]: token("en"), [LANG]: "de" }, { search: "?lang=de" }],
+    "eine Sprache, die nicht an ist": [{}, { [LANG]: "es" }], "geleert: das macht theme.js": [{ [LANG]: "de" }, {}],
     "die Docs nennen die Sprache in der Adresse": [{}, { [LANG]: "de" }, { fixed: true }],
     // Den Text hatte der Browser selbst wieder eingesetzt, ohne ein Ereignis: nach zehn Seiten hält er die Seite nicht mehr bereit und lädt sie neu, mit dem Text (siebter Leser).
     "der Browser hat Text wieder eingesetzt": [{}, { [LANG]: "de" }, { field: (p, f) => { f.value = "Vor dem Weggehen geschrieben."; } }], "die Seite weiss selbst, dass etwas offen ist": [{}, { [LANG]: "de" }, { field: (p) => { p.window.__typed = () => true; } }] })) assert.deepEqual(await back(...args), [0], why);
@@ -114,26 +116,54 @@ test("i18n.js: «zurück» nach einem wechsel der sprache auf einer anderen seit
 });
 
 // «Zurück» lud eine Adresse mit ?lang=en noch einmal, und sie überschrieb die Wahl, die seither getroffen war (2026-12-28).
+const shut = { getItem() { throw new Error("zu"); }, setItem() { throw new Error("zu"); }, removeItem() { throw new Error("zu"); } };   // ein Browser, der nichts speichert
 const german = (body) => body.parentNode.setAttribute("data-i18n-on", "en,de"), marke = (more) => JSON.stringify({ token: "t", expires: new Date(Date.now() + 864e5).toISOString(), ...more });
 test("i18n.js: ist die verlangte sprache gemerkt, steht sie nicht mehr in der adresse; wo sie sonst verloren wäre, bleibt sie", async () => {
-  const LANG = "entrosana-app:lang", shut = { getItem() { throw new Error("zu"); }, setItem() { throw new Error("zu"); }, removeItem() { throw new Error("zu"); } };
+  const LANG = "entrosana-app:lang";
   const open = async (search, store = {}, { fixed = false, globals = {} } = {}) => {
     const p = await page({ script: "assets/i18n.js", path: "/modules", search, hash: "#a", store, state: { von: 3 }, globals: { CustomEvent: class {}, fetch: () => new Promise(() => {}), ...globals }, prepare: (body) => { german(body); if (fixed) body.parentNode.setAttribute("data-i18n-fixed", "en"); } });
     assert.deepEqual(p.errors, []); assert.deepEqual(p.history.state, { von: 3 }, "der Vermerk im Verlauf bleibt"); return [p.window.I18N.lang, p.storage[LANG], p.history.replaced, p.reloads()];
   };
   assert.deepEqual(await open("?lang=de&area=x"), ["de", "de", ["/modules?area=x#a"], 0]); assert.deepEqual(await open("?area=x&lang=EN", { [LANG]: "de" }), ["en", "en", ["/modules?area=x#a"], 0]);
   assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: "de" }) }), ["de", "de", ["/modules#a"], 0], "das Konto hat dieselbe"); assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: null }) }), ["de", "de", ["/modules#a"], 0], "das Konto hat keine");
-  assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: "en" }) }), ["de", "de", [], 0], "das Konto hat eine andere: beim nächsten Laden gälte sie");
+  assert.deepEqual(await open("?lang=de", { [TOKEN]: marke({ ui_lang: "en" }) }), ["de", "de", ["/modules#a"], 0], "das Konto hat eine andere: auf diesem Gerät gilt die verlangte weiter");
   assert.deepEqual(await open("?lang=de", {}, { globals: { localStorage: shut } }), ["de", undefined, [], 0], "gemerkt ist nichts"); assert.deepEqual(await open("?lang=es"), ["en", undefined, [], 0], "eine Sprache, die nicht an ist");
   assert.deepEqual(await open("?lang=de", {}, { fixed: true }), ["en", undefined, [], 0], "die Docs nennen die Sprache in der Adresse"); assert.deepEqual(await open("?area=x"), ["en", undefined, [], 0]);
 });
 
 // Zwei Stellen, die niemand bewachte (dritte Durchsicht): der Knopf der Sprache, in der die Seite schon steht, und die Adresse beim Neuladen.
-test("i18n.js: steht die sprache noch in der adresse, weil das konto eine andere hat, nimmt jede wahl sie heraus, auch die der seite selbst", async () => {
-  for (const [to, loads] of [["en", 1], ["de", 0]]) {   // die Seite steht schon auf Deutsch: DE merkt es sich und lädt nichts
-    const p = await page({ script: "assets/i18n.js", path: "/modules", search: "?lang=de&area=x", hash: "#a", store: { [TOKEN]: marke({ ui_lang: "en" }) }, clock: true, globals: { CustomEvent: class {} }, prepare: german, api: { "GET /api/me": () => [200, { ui_lang: "en" }], "PATCH /api/me": () => [200, { ok: true }], "GET /assets/i18n/de.json": () => [200, {}] } });
-    await p.settle(); assert.deepEqual([p.window.I18N.lang, p.history.replaced], ["de", []]); p.window.I18N.set(to); await p.settle(); assert.deepEqual([p.history.replaced, p.reloads(), JSON.parse(p.storage[TOKEN]).ui_lang, p.storage["entrosana-app:lang"]], [["/modules?area=x#a"], loads, to, to], to);
+test("i18n.js: steht die sprache noch in der adresse, weil der browser nichts speichert, nimmt jede wahl sie heraus, auch die der seite selbst", async () => {
+  for (const [to, loads] of [["en", 1], ["de", 0]]) {   // die Seite steht schon auf Deutsch: DE lädt nichts
+    const p = await page({ script: "assets/i18n.js", path: "/modules", search: "?lang=de&area=x", hash: "#a", clock: true, globals: { CustomEvent: class {}, localStorage: shut }, prepare: german, api: { "GET /assets/i18n/de.json": () => [200, {}] } });
+    await p.settle(); assert.deepEqual([p.window.I18N.lang, p.history.replaced], ["de", []]); p.window.I18N.set(to); await p.settle(); assert.deepEqual([p.history.replaced, p.reloads()], [["/modules?area=x#a"], loads], to);
   }
+});
+
+// Wer angemeldet einem Verweis in eine andere Sprache folgte, stand mit dem nächsten Klick wieder in der des Kontos (2026-12-30). Es gilt, was auf diesem Gerät zuletzt verlangt wurde, ob mit
+// dem Umschalter oder mit einer Adresse. Dem Konto gehört nur, was jemand im Umschalter wählt: einen Verweis kann jemand anderes geschickt haben.
+test("i18n.js: verlangt eine adresse eine andere sprache als die des kontos, gilt sie auf diesem gerät weiter, bis jemand etwas anderes verlangt; das konto erfährt nichts davon", async () => {
+  const b = sameBrowser({ [TOKEN]: marke({ ui_lang: "de", name: "Anna" }) }); let account = "de";
+  // Eine Seite in diesem Browser: ihre Sprache, die Marke danach (die des Kontos, die verlangte), was ans Konto ging, die Adresse ohne ?lang=, wie oft sie lud. hears: das Konto nennt seine Sprache, wie auf /me.
+  const open = async (address, { set = null, hears = false, on = "en,de,es" } = {}) => { const [path, search] = address.split("?");
+    const p = await page({ script: "assets/i18n.js", path, search: search ? "?" + search : "", browser: b, clock: true, globals: { CustomEvent: class {} }, prepare: (body) => body.parentNode.setAttribute("data-i18n-on", on),
+      api: { "GET /api/me": () => [200, { ui_lang: account }], "PATCH /api/me": (r) => { account = r.body.ui_lang; return [200, { ok: true }]; }, "GET /assets/i18n/de.json": () => [200, {}], "GET /assets/i18n/es.json": () => [200, {}] } });
+    if (hears) p.window.I18N.heard(account); if (set) p.window.I18N.set(set); await p.settle(); await p.advance(2000); assert.deepEqual(p.errors, []); const m = JSON.parse(b.storage[TOKEN] || "{}");
+    return [p.window.I18N.lang, m.ui_lang, m.ui_lang_here, p.calls.filter((c) => c.path === "/api/me").map((c) => c.method + (c.body ? " " + c.body.ui_lang : "")).join(", "), p.history.replaced.join(), p.reloads()]; };
+  const link = () => open("/contribute?lang=es"), HERE = ["es", "de", "es", "", "", 0], plain = (l) => [l, l, undefined, "", "", 0];
+  assert.deepEqual(await open("/contribute?lang=es&area=x"), ["es", "de", "es", "", "/contribute?area=x", 0]); for (const path of ["/contribute/docs", "/project?p=tools%2F001", "/modules", "/start"]) assert.deepEqual(await open(path), HERE, path);
+  assert.equal(account, "de"); assert.equal(JSON.parse(b.storage[TOKEN]).name, "Anna"); assert.equal((await open("/tools", { on: "en,de" }))[0], "de", "eine Sprache, die nicht mehr an ist");
+  // Der Umschalter geht ans Konto, wie immer: auch mit der Sprache, die es schon hat, und mit der, in der die Seite schon steht.
+  assert.deepEqual(await open("/modules", { set: "de" }), ["es", "de", undefined, "PATCH de", "", 1]); assert.deepEqual(await open("/tools"), plain("de"));
+  await link(); assert.deepEqual(await open("/modules", { set: "es" }), ["es", "es", undefined, "PATCH es", "", 0]); assert.deepEqual(await open("/tools"), plain("es")); assert.equal(account, "es"); await open("/tools", { set: "de" });
+  // Eine Adresse verlangt die Sprache des Kontos.
+  await link(); assert.deepEqual(await open("/start?lang=de"), ["de", "de", undefined, "", "/start", 0]); assert.deepEqual(await open("/tools"), plain("de"));
+  // Das Konto nennt seine Sprache: dieselbe ändert nichts; eine andere wurde seither auf einem anderen Gerät gewählt.
+  await link(); assert.deepEqual(await open("/me", { hears: true }), HERE); account = "en"; assert.deepEqual(await open("/me", { hears: true }), ["es", "en", undefined, "", "", 0]); assert.deepEqual(await open("/tools"), plain("en"));
+  // Eine frühere Wahl, die das Konto noch nicht hat, geht noch einmal hinaus und nimmt der verlangten Sprache nichts.
+  const open2 = () => { b.storage[TOKEN] = marke({ ui_lang: "de", ui_lang_open: "en", ui_lang_here: "es" }); }; open2(); assert.deepEqual(await open("/tools"), ["es", "de", "es", "GET, PATCH de", "", 0]); assert.deepEqual(await open("/tools"), HERE);
+  open2(); account = "es"; assert.deepEqual(await open("/tools"), ["es", "es", undefined, "GET", "", 0]);
+  // Der Vermerk gehört zur Anmeldung: abgemeldet gilt, was der Browser sich gemerkt hat, und neu angemeldet das Konto.
+  account = "de"; b.storage[TOKEN] = marke({ ui_lang: "de" }); await link(); delete b.storage[TOKEN]; assert.deepEqual(await open("/tools"), ["es", undefined, undefined, "", "", 0]); b.storage[TOKEN] = marke({ ui_lang: "de" }); assert.deepEqual(await open("/tools"), plain("de"));
 });
 
 // Scheiterte das Speichern im Konto, zeigte die Seite Deutsch, bis jemand die Kontoseite öffnete: dort galt wieder die alte Sprache, ohne ein Wort (2026-12-28).
